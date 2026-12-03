@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-1b6cd05bad4339bd",
-  "sourceCommit": "0201622cd5a8f32720fb7262d3d32a742540ebb2",
-  "fingerprint": "1b6cd05bad4339bdce79c419aad2162d1e54f2503e1ea4e0b77eb10efb7a66c4",
+  "releaseId": "game-cb4ad5af43e2c5de",
+  "sourceCommit": "62369e064cacbdf5bfe6dc72e169d1337fcd78b3",
+  "fingerprint": "cb4ad5af43e2c5de7f0825fed1d203f43f935e480c8642e7b97def53283907ef",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -514,7 +514,7 @@
     },
     {
       "path": "game/src/fresh-page-travel.js",
-      "sha256": "40f8756acfd12a39254f33f3b450edcd946ba956e6ac9bb0601ea83a117dcf06"
+      "sha256": "50b034c36169b75b837a5bf3b7e182a0bae102b5118a732f3e740be82462c77d"
     },
     {
       "path": "game/src/fuel-canopy-review.js",
@@ -562,7 +562,7 @@
     },
     {
       "path": "game/src/game-story.js",
-      "sha256": "dc16cc47b10c979a8d2c44b685ef1219b3cd4a8bdc4847de0ba885dfa2c94329"
+      "sha256": "6cba168ccc4e9f266711ec1910cc4ed09048d968764dd3f9dbbe5a47100bb7f8"
     },
     {
       "path": "game/src/garage-decks.js",
@@ -762,7 +762,7 @@
     },
     {
       "path": "game/src/main.js",
-      "sha256": "b82f3d54f7260ccedab64e9c4866628c52bc7ddfc0ad4afa4ae739afae83cdd7"
+      "sha256": "4dfadc91fbde3ff7ed36345e460021f73e2ed475e77fbb4f2166ba2a036d9eac"
     },
     {
       "path": "game/src/map-place-actions.js",
@@ -1722,7 +1722,7 @@
     },
     {
       "path": "game/src/telemetry-game.js",
-      "sha256": "bbe9df1036d7fdb06bd666027011d90a0d1c66fa322d32efee19130e933966ef"
+      "sha256": "3bc86f36371e52bee621b4e29f8394b75c251f34f516be3c850dc3ab3beb9419"
     },
     {
       "path": "game/src/telemetry-health.js",

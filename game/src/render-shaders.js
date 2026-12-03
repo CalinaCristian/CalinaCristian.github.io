@@ -115,12 +115,21 @@ void main(){
     col += uSunColor * disc * uSunPower * sunVis;
     if (uNight > 0.01) {
         // stars (fade near the horizon and behind clouds) + moon
+        // a star never covers less than a pixel (its light spreads over the pixel instead), so a moving view does not
+        // switch sub-pixel points on and off; the 3 x 3 cells around are read because a wide star crosses its cell edge
         vec2 sp = vec2(atan(d.z, d.x), asin(clamp(d.y, -1.0, 1.0))) * 160.0;
-        vec2 cell = floor(sp); float hs = hash(cell);
-        vec2 off = vec2(hash(cell + 7.1), hash(cell + 3.7)) - 0.5;
-        float sd = length(fract(sp) - 0.5 - off * 0.6);
-        float star = step(0.985, hs) * smoothstep(0.12, 0.0, sd) * (0.5 + 0.5 * sin(uTime * (1.0 + hs * 3.0) + hs * 40.0));
-        col += vec3(0.8, 0.85, 1.0) * star * 2.5 * uNight * sunVis * smoothstep(0.02, 0.25, h);
+        float cl = sqrt(max(1.0 - d.y * d.y, 0.0)); // a longitude cell narrows by cos(latitude): stars stay round and evenly spread
+        vec2 fw = fwidth(sp); float rad = clamp(max(fw.x * cl, fw.y) * 1.2, 0.12, 1.0);
+        vec2 base = floor(sp) - 1.0; float star = 0.0;
+        for (int j = 0; j < 3; j++) for (int i = 0; i < 3; i++) {
+            vec2 cell = base + vec2(float(i), float(j)); float hs = hash(cell);
+            if (hs < 0.991 || hash(cell + 1.3) > cl) continue;
+            float mag = (hs - 0.991) / 0.009; // a few bright stars among faint ones
+            vec2 off = vec2(hash(cell + 7.1), hash(cell + 3.7)) - 0.5;
+            float sd = length((sp - cell - 0.5 - off * 0.6) * vec2(cl, 1.0));
+            star += smoothstep(rad, 0.0, sd) * (0.12 / rad) * (0.3 + 0.7 * mag * mag) * (0.7 + 0.3 * sin(uTime * (1.0 + hs * 3.0) + hs * 40.0));
+        }
+        col += vec3(0.8, 0.85, 1.0) * star * 4.5 * uNight * sunVis * smoothstep(0.02, 0.25, h) * smoothstep(0.97, 0.9, h);
         float md = acos(clamp(dot(d, uMoonDir), -1.0, 1.0));
         col += vec3(0.85, 0.88, 0.95) * (1.0 - smoothstep(0.016, 0.019, md)) * 3.5 * uNight * (0.3 + 0.7 * sunVis);
         col += vec3(0.25, 0.3, 0.45) * pow(max(dot(d, uMoonDir), 0.0), 60.0) * 0.25 * uNight;

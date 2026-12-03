@@ -3,7 +3,8 @@
 Owner role: **render** (render.js, weather.js).
 
 ## Requirements
-R18.1 Real solar position from local time + lat/lon; dawn/day/sunset/dusk/night; stars + moon.
+R18.1 Real solar position from local time + lat/lon; dawn/day/sunset/dusk/night; stars + moon. A star covers at least
+  one rendered pixel at every render resolution, so it keeps its brightness while the view moves.
 R18.2 Street lamps at real positions; night light pool without flicker; headlights `L` + auto.
 R18.3 Live weather (Open-Meteo, cached 15 min) with climate-normal fallback; rain/snow/fog/storm; wet roads; snow dusting.
 R18.4 Seasons by date/latitude: blossom, summer, autumn per tree, bare winter crowns, dormant grass; conifers green.

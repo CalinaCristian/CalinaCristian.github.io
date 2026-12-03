@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-471c29e471420e0e",
-  "sourceCommit": "8d4e525891b1df249bfe14ec135396215687d3ef",
-  "fingerprint": "471c29e471420e0e311d378e23a9a7c4fbb479e5ce0bbbf8beb1e801dc8e62a0",
+  "releaseId": "game-5305e77d7d1bcaac",
+  "sourceCommit": "d09b4006a07379af75eef4d17fdcc835f77ac472",
+  "fingerprint": "5305e77d7d1bcaaccf01d5f2039a23117bb449f354c30d72bdafefbbfe74f839",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -1962,7 +1962,7 @@
     },
     {
       "path": "game/src/world-materials.js",
-      "sha256": "cbab0b9b739a4f43770ddaf3d2db71a4739a31c70fa02765165fc6e6c2725970"
+      "sha256": "8eb0eac8ced9dc4d8b844962d32efb9034577e1734dece33f9ab6e2c7de89063"
     },
     {
       "path": "game/src/world-paint-setup.js",

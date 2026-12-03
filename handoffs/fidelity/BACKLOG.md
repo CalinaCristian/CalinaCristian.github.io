@@ -8,7 +8,7 @@ folder may hold: [`AGENTS.md`](../../AGENTS.md).
 
 | Report | State | Next step |
 |---|---|---|
-| Phone: the game "crashes to the main menu" when a district is finished (2026-12-03) | Touch devices now build each district in a fresh page (spec 10 R10.5a); proven in a phone-emulated Chromium, not on a physical iPhone | Owner re-check on the phone across several chapters; then watch `load_interrupted` in telemetry |
+| Phone: the game "crashes to the main menu" when a district is finished (2026-12-03, again after the fresh-page travel) | iPhone Safari telemetry: the reloaded page ended within 6 s of the reload and the browser reloaded it to the menu. The leaving page now releases its buffers and GL context before reloading, and an ended page resumes the same target (spec 10 R10.5a); proven in a phone-emulated Chromium only | Owner re-check on the phone across several chapters; watch `travel_retry` and `load_interrupted` in telemetry |
 | Night stars flicker while moving (2026-12-03) | Stars cover at least one rendered pixel (spec 18 R18.1); a one-pixel pan no longer drops any star at 1280×720 and 852×393 | Owner re-check on the phone |
 
 ## Other open work

@@ -413,6 +413,7 @@ class Game {
         syncModalControls(this);
     }
     loop() {
+        if (this.leaving) return; // (touch travel: this page released its buffers and is reloading)
         requestAnimationFrame(this.loop);
         if (this._modeAttr !== this.state) { this._modeAttr = this.state; document.body.dataset.mode = this.state; } // (round 6 note 36: context-based touch buttons in CSS)
         this.syncModalControls();

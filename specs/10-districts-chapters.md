@@ -32,7 +32,10 @@ R10.5a **A touch device builds every district in a fresh page.** A district chan
   world-map travel) on a touch device reloads the page and boots straight into the target behind the loading screen,
   never the title menu; fuel, stats, visited stops, headlights and the chosen time / weather / season cross the reload
   (`game/src/fresh-page-travel.js`). Phone browsers end a page whose memory peaks while a second district is built in
-  it. Other devices, and a touch device whose session storage is unavailable, replace the district in the page.
+  it. A reload keeps the browser process, so the leaving page first stops drawing, detaches its geometry and world-data
+  buffers and drops its GL context. The travel record stays until the target is entered: a page the browser ends
+  mid-build and reloads tries the same target again (three tries, `travel_retry` in telemetry), then the title menu.
+  Other devices, and a touch device whose session storage is unavailable, replace the district in the page.
   `?freshpage=1` / `?freshpage=0` force either path; automated browsers default to the in-page path.
 R10.6 Chapter select (menu and map) for chapters reached.
 R10.7 Progress UI shows chapters (n/10) and the year; the finale follows uipath-bel.

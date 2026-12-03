@@ -194,6 +194,7 @@ function start(game) {
         prev.state = st;
     }, 1000);
 
+    if (game.travelRetry) track('travel_retry', { tries: game.travelRetry }); // (touch travel: an earlier page ended while building this district)
     setInterval(() => sendPerf(false), 60000);
     addEventListener('pagehide', () => {
         sendPerf(true);

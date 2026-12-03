@@ -55,7 +55,18 @@ async function run() {
         const roam = await state(); result.steps.push({ step: 'roam', ...roam });
         need(roam.district === roamTo && roam.freeRoam?.district === roamTo && roam.freeRoam.tod === 'noon' && roam.weather === 'clear', 'the reload did not enter the requested free roam');
         need(roam.fuel > 39 && roam.fuel <= 40 && roam.visited.includes('probe-stop') && !roam.menu && !roam.pending && !roam.menuSeen, 'free-roam state did not cross the reload');
-        // a stale record is ignored: the title menu shows
+        // a page that ended mid-build left its record behind: the next page enters the same target, the leaving page
+        // having released its buffers
+        await page.evaluate((i) => sessionStorage.setItem('dmcv.travel.v1', JSON.stringify({ v: 1, t: Date.now(), tries: 1, chapter: i })), plan.next);
+        await page.reload({ waitUntil: 'load' });
+        await arrived(4);
+        const retry = await state(); result.steps.push({ step: 'retry', ...retry, retryCount: await page.evaluate(() => game.travelRetry) });
+        need(retry.district === plan.nextDistrict && !retry.menu && !retry.pending && result.steps.at(-1).retryCount === 1, 'an interrupted travel was not resumed');
+        // a record out of tries or stale is ignored: the title menu shows
+        await page.evaluate(() => sessionStorage.setItem('dmcv.travel.v1', JSON.stringify({ v: 1, t: Date.now(), tries: 3, chapter: 0 })));
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForFunction(() => window.game?.explore && !document.documentElement.classList.contains('travel-boot'), { timeout: 60000 });
+        need((await state()).state === 'menu', 'a travel record out of tries was acted on');
         await page.evaluate(() => sessionStorage.setItem('dmcv.travel.v1', JSON.stringify({ v: 1, t: Date.now() - 10 * 60 * 1000, chapter: 0 })));
         await page.reload({ waitUntil: 'load' });
         await page.waitForFunction(() => window.game?.explore && !document.documentElement.classList.contains('travel-boot'), { timeout: 60000 });

@@ -220,7 +220,7 @@ function crowdMaterial() {
         sh.uniforms.uCrowdTime = UTIME;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD + `
             attribute vec3 aTop; attribute vec3 aBottom; attribute vec3 aSkin; attribute vec3 aHair; attribute vec3 aAcc;
-            varying float vRough; varying float vEmis;`)
+            varying float vRough; varying float vEmis; varying vec3 vCrP;`)
             .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 pDummy = crowdPose(position, objectNormal); }')
             .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE)
             .replace('#include <color_vertex>', `#include <color_vertex>
@@ -251,12 +251,21 @@ function crowdMaterial() {
             else if (aPart > 25.5) { cc = vec3(0.3, 0.5, 0.85); vEmis = 0.9; }   // selfie phone screen
             else if (aPart > 24.5) { cc = vec3(0.02); vRough = 0.3; }             // selfie phone body
             else { float tx = aPart < 23.5 ? position.x / 0.075 : (position.x + 0.05) / 0.022; cc = tx < -0.33 ? vec3(0.0, 0.12, 0.5) : tx < 0.33 ? vec3(0.95, 0.75, 0.0) : vec3(0.7, 0.03, 0.06); } // tricolour (blue / yellow / red)
+            // soft contact shading from the rest pose: faces turned toward the body (inner legs, inner arms, flanks under
+            // the arms) and faces turned down (under the chin, hems, soles) sit in the figure's own shade; a little darker toward the feet
+            if (vEmis < 0.5) cc *= (1.0 - 0.42 * clamp(-normal.x * sign(position.x), 0.0, 1.0) * step(0.03, abs(position.x)) - 0.38 * clamp(-normal.y, 0.0, 1.0)) * mix(0.84, 1.05, smoothstep(0.0, 1.6, position.y));
+            vCrP = position;
             vColor.rgb = cc;`);
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRough; varying float vEmis;')
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRough; varying float vEmis; varying vec3 vCrP;')
+            // cloth weave on matte parts (11 mm cells, ±8 %), fading out once a cell is smaller than a pixel
+            .replace('#include <color_fragment>', `#include <color_fragment>
+            { vec3 crQ = vCrP * 90.0; float crFw = max(fwidth(crQ.x), max(fwidth(crQ.y), fwidth(crQ.z)));
+              float crN = fract(sin(dot(floor(crQ), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+              diffuseColor.rgb *= 1.0 + (crN - 0.5) * 0.16 * step(0.8, vRough) * (1.0 - smoothstep(0.5, 1.5, crFw)); }`)
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRough;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vEmis;');
     };
-    m.customProgramCacheKey = () => 'crowd7';
+    m.customProgramCacheKey = () => 'crowd8';
     const env = getVehicleEnvMap?.(); if (env) { m.envMap = env; m.envMapIntensity = 0.35; }
     return (MAT = m);
 }

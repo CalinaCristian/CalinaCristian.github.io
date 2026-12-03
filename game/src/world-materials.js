@@ -3,7 +3,7 @@
 //  ground noise texture and the sign atlas (split out of world.js, spec 22)
 // ============================================================================
 import * as THREE from '../vendor/three.module.min.js';
-import { makeCanvasTexture } from './util.js';
+import { isTouch, makeCanvasTexture } from './util.js';
 import { rgb } from './geobuild.js';
 import { makeTextures } from './buildings.js';
 import { FACADE_DETAIL_GLSL } from './facade-detail.js';
@@ -54,7 +54,7 @@ export function makeAtlas() {
         [x, y] = at(15); ctx.fillStyle = '#e9e6df'; ctx.fillRect(x, y, S, S); ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2; for (let i = 0; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(x + i * S / 4, y); ctx.lineTo(x + i * S / 4, y + S); ctx.stroke(); } // plain: panels
     });
     tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
-    tex.anisotropy = 8;
+    tex.anisotropy = isTouch() ? 8 : 16;
     for (const t of Object.values(T)) t.dispose();
     return tex;
 }
@@ -277,15 +277,32 @@ export function solidMaterial(atlas, preparedNight = null) {
     return m;
 }
 
-export function noiseTexture() {
-    const t = makeCanvasTexture(256, 256, (ctx, w, h) => {
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
-        const img = ctx.getImageData(0, 0, w, h);
-        for (let i = 0; i < img.data.length; i += 4) { const v = 235 + Math.random() * 20 - (Math.random() < 0.03 ? 30 : 0); img.data[i] = img.data[i + 1] = img.data[i + 2] = v; }
+/** The ground tile (roads, sidewalks, paving, grass: 8 m per repeat, tinted by vertex colours): per-texel grain, pits and
+ *  light stones over three periodic value-noise octaves (6 cm aggregate, 33 cm patches, 1.6 m tone). Every layer wraps,
+ *  so the tile has no seam, and nothing in it is a recognisable shape that would show the 8 m repeat down a street.
+ *  1024 px (8 mm per texel) on desktop, 512 px on touch devices; the mean value is that of the tile it replaced. */
+export function noiseTexture(size = isTouch() ? 512 : 1024) {
+    // periodic value noise: a lattice of `cells` random values per side, smooth-interpolated, wrapping at the tile edge
+    const octave = (cells) => {
+        const g = new Float32Array(cells * cells); for (let i = 0; i < g.length; i++) g[i] = Math.random();
+        const k = cells / size;
+        return (x, y) => {
+            const fx = x * k, fy = y * k, x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = (x0 + 1) % cells, y1 = (y0 + 1) % cells;
+            let tx = fx - x0, ty = fy - y0; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+            const a = g[y0 * cells + x0], b = g[y0 * cells + x1], c = g[y1 * cells + x0], d = g[y1 * cells + x1];
+            return a + (b - a) * tx + (c - a + (a - b + d - c) * tx) * ty - 0.5;
+        };
+    };
+    const t = makeCanvasTexture(size, size, (ctx, w, h) => {
+        const img = ctx.createImageData(w, h), px = img.data, fine = octave(128), patch = octave(24), tone = octave(5);
+        for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+            const r = Math.random();
+            const v = 243 + (Math.random() - 0.5) * 18 + fine(x, y) * 24 + patch(x, y) * 18 + tone(x, y) * 11 - (r < 0.03 ? 34 : 0) + (r > 0.98 ? 12 : 0);
+            px[i] = px[i + 1] = px[i + 2] = v < 255 ? v : 255; px[i + 3] = 255;
+        }
         ctx.putImageData(img, 0, 0);
-        for (let i = 0; i < 40; i++) { ctx.fillStyle = `rgba(0,0,0,${0.02 + Math.random() * 0.03})`; ctx.beginPath(); ctx.arc(Math.random() * w, Math.random() * h, 6 + Math.random() * 30, 0, 7); ctx.fill(); }
     });
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = isTouch() ? 8 : 16; // (capped by the device's own maximum)
     return t;
 }
 
@@ -343,7 +360,7 @@ export class SignAtlas {
         this.map.set(k, r); return r;
     }
     textures() {
-        return this.pages.map(p => { const t = new THREE.CanvasTexture(p.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; });
+        return this.pages.map(p => { const t = new THREE.CanvasTexture(p.canvas); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = isTouch() ? 8 : 16; return t; });
     }
 }
 

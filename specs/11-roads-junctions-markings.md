@@ -29,6 +29,9 @@ carriageway polygons (incl. lane strips).
 R11.7 Sidewalks with real widths and sides (`sidewalk:left/right/both/separate`), kerbs and paving colours; inferred
 shoulders, sidewalks and bridge margins yield to a known flat tram corridor, never mapped footways or furniture.
 R11.8 All `world.audit()` counts 0; every CV door reachable from a lane.
+R11.9 Ground surfaces (carriageways, sidewalks, paving, grass) share one seamless grain tile, 8 m per repeat: fine
+  aggregate grain that stays sharp at walking distance and no shape that shows the repeat along a street. 1024 px on
+  desktop, 512 px on touch devices; 16× anisotropic filtering on desktop, 8× on touch (`noiseTexture`).
 
 ## Acceptance
 - `npm run harness -- --audit`: 0 high, 0 medium in every district.

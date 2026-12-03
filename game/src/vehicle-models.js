@@ -149,15 +149,15 @@ const GLASS = { r: 0.04, m: 0.6 }, HEAD = { e: 0.5, r: 0.12 }, DRL = { e: 0.8, r
 const PAINT = { r: 0.32, m: 0.3, p: 1 }, PAINT_MATTE = { r: 0.5, m: 0.15, p: 1 };
 const SIGN = (e = 0.9) => ({ e: 20 + e, r: 0.3 });
 
-function wheels(b, { W, wr, wz, tw = 0.22, inset = 0.04, arch = true, rim = C.rim, archPaint = false, archLip = 0.07, spokes = 5 }) {
+function wheels(b, { W, wr, wz, tw = 0.22, inset = 0.04, arch = true, rim = C.rim, archPaint = false, archLip = 0.07, spokes = 5, twin = false }) {
     for (const z of wz) for (const s of [-1, 1]) {
         const x = s * (W / 2 - tw / 2 - inset), rr = wr * 0.66;
         b.add(TYRE, M(x, wr, z, tw, wr, wr), C.tyre, TYREM);
         b.add(RIM, M(x, wr, z, tw * 1.02, rr, rr), C.rimDark, { r: 0.45, m: 0.7 });                      // dished barrel (dark well)
         b.add(LIP, M(x + s * tw * 0.5, wr, z, 0.03, rr, rr), rim, RIMM);                                 // bright outer lip
-        for (let i = 0; i < spokes; i++) {                                                               // spokes from the hub to the lip
-            const a = (i / spokes) * Math.PI * 2 + (s > 0 ? 0 : Math.PI / spokes);
-            b.add(BOX, M(x + s * tw * 0.4, wr + Math.cos(a) * rr * 0.55, z + Math.sin(a) * rr * 0.55, 0.035, rr * 0.86, rr * 0.2, a), rim, RIMM);
+        for (let i = 0; i < spokes; i++) for (const d of twin ? [-0.17, 0.17] : [0]) {                 // spokes from the hub to the lip (twin: two slim blades each)
+            const a = (i / spokes) * Math.PI * 2 + (s > 0 ? 0 : Math.PI / spokes) + d;
+            b.add(BOX, M(x + s * tw * 0.4, wr + Math.cos(a) * rr * 0.55, z + Math.sin(a) * rr * 0.55, 0.035, rr * 0.86, rr * (twin ? 0.11 : 0.2), a), rim, RIMM);
         }
         b.add(HUB, M(x + s * tw * 0.43, wr, z, 0.05, rr * 0.26, rr * 0.26), rim, RIMM);
         if (arch) {
@@ -387,26 +387,45 @@ export const CARS = {
     // the player's car (see PLAYER_CAR): blunt nose with a full-width dark grille whose outer cells are the daytime
     // lights, main lamps low in the bumper, rising belt line, cladded arches, tail light bar with two fangs per side
     tucson: (pl) => buildCar({
-        L: 4.5, W: 1.865, H: 1.65, wr: 0.36, wz: [-1.355, 1.325], belt: 1.07, top: 1.61, taper: 0.14, chamfer: 0.12, plate: pl, archLip: 0.11, tw: 0.235, rim: '#8f959b',
-        low: [[-2.2, 0.3], [-2.25, 0.56], [-2.24, 0.86], [-2.13, 0.98], [-1.7, 1.04], [-0.95, 1.08], [1.75, 1.14], [2.17, 1.1], [2.25, 0.82], [2.22, 0.34]],
-        gh: [[-0.95, 1.07], [-0.22, 1.59], [0.5, 1.61], [1.3, 1.58], [1.82, 1.45], [2.12, 1.12]],
-        ws: [[-0.95, 1.07], [-0.22, 1.59]], rw: [[1.85, 1.41], [2.1, 1.15]],
-        side: [[[-0.8, 1.13], [-0.26, 1.53], [0.38, 1.54], [0.38, 1.14]], [[0.48, 1.14], [0.48, 1.54], [1.16, 1.52], [1.24, 1.16]], [[1.34, 1.17], [1.27, 1.5], [1.42, 1.48], [1.72, 1.2]]],
-        pillars: [0.43, 1.29], seams: [-0.98, 0.43, 1.3], handles: [0.15, 1.05], headY: 0.72, tailY: 1.03, headW: 0.2, tailW: 0.22, lightH: 0.17, bumperY: 0.46,
-        mirror: [-0.85, 1.14], roofRails: [-0.1, 1.55], antenna: 1.55, grille: false, lightBar: true,
+        L: 4.5, W: 1.865, H: 1.65, wr: 0.36, wz: [-1.355, 1.325], belt: 1.07, top: 1.61, taper: 0.15, chamfer: 0.09, plate: pl, archLip: 0.11, tw: 0.235,
+        rim: '#b4b9bf', twin: true,
+        // side profile: upright nose, bonnet rising in a slow curve, belt line climbing to the tail, tailgate leaning in
+        low: [[-2.19, 0.3], [-2.24, 0.48], [-2.25, 0.7], [-2.235, 0.86], [-2.17, 0.955], [-2.0, 1.0], [-1.6, 1.045], [-1.2, 1.07], [-0.95, 1.08], [0.4, 1.1], [1.75, 1.14],
+            [2.12, 1.125], [2.2, 1.05], [2.25, 0.86], [2.25, 0.6], [2.22, 0.34]],
+        gh: [[-0.95, 1.07], [-0.62, 1.34], [-0.3, 1.55], [-0.05, 1.6], [0.5, 1.615], [1.0, 1.6], [1.45, 1.565], [1.8, 1.49], [1.9, 1.42], [2.12, 1.12]],
+        ws: [[-0.93, 1.09], [-0.3, 1.55]], rw: [[1.91, 1.4], [2.1, 1.15]],
+        side: [[[-0.78, 1.13], [-0.3, 1.5], [-0.1, 1.535], [0.38, 1.545], [0.38, 1.14]], [[0.48, 1.14], [0.48, 1.545], [1.14, 1.525], [1.24, 1.16]],
+            [[1.34, 1.17], [1.26, 1.5], [1.4, 1.485], [1.74, 1.2]]],
+        pillars: [0.43, 1.29], seams: [-0.98, 0.43, 1.3], handles: [0.15, 1.05], headY: 0.7, tailY: 0.99, headW: 0.2, tailW: 0.13, lightH: 0.1, bumperY: 0.46,
+        mirror: [-0.85, 1.14], roofRails: [-0.1, 1.5], antenna: 1.5, grille: false, lightBar: true,
         extra: (b) => {
-            // grille: dark field across the nose, stepped daytime-light cells at both ends, a bright lower edge
-            b.add(BOX, M(0, 0.84, -2.243, 1.34, 0.26, 0.05), C.grille, { r: 0.4, m: 0.3 });
-            for (const s of [-1, 1]) for (let i = 0; i < 4; i++) b.add(BOX, M(s * (0.52 + i * 0.07), 0.9 - i * 0.035, -2.262, 0.06, 0.09 - i * 0.012, 0.03), C.drl, DRL);
-            for (let i = -4; i <= 4; i++) b.add(BOX, M(i * 0.1, 0.84, -2.27, 0.012, 0.2, 0.012), '#2a2d31', { r: 0.3, m: 0.6 });
-            b.add(BOX, M(0, 0.4, -2.2, 1.1, 0.07, 0.06), '#9aa0a6', { r: 0.4, m: 0.5 });           // front skid plate
-            b.add(BOX, M(0, 0.42, 2.2, 1.2, 0.08, 0.06), '#9aa0a6', { r: 0.4, m: 0.5 });           // rear skid plate
+            // nose: a dark grille field across the whole width with a fine cell pattern; its outer cells are the daytime
+            // lights (five per side, stepping down toward the middle); the main lamps sit in dark pods at the bumper corners
+            b.add(BOX, M(0, 0.845, -2.243, 1.34, 0.25, 0.05), C.grille, { r: 0.35, m: 0.4 });
+            for (let i = -6; i <= 6; i++) b.add(BOX, M(i * 0.085, 0.845, -2.27, 0.008, 0.23, 0.01), '#30343a', { r: 0.3, m: 0.7 });
+            for (const y of [0.78, 0.845, 0.91]) b.add(BOX, M(0, y, -2.27, 1.1, 0.006, 0.01), '#30343a', { r: 0.3, m: 0.7 });
             for (const s of [-1, 1]) {
-                b.add(BOX, M(s * 0.938, 0.45, -0.02, 0.02, 0.16, 1.95), C.plastic, { r: 0.8 });     // door cladding
-                for (const dx of [0.0, 0.11]) b.add(BOX, M(s * (0.6 + dx), 0.93, 2.2, 0.05, 0.16, 0.05, 0.12), C.tail, TAIL); // fangs under the bar
-                b.add(BOX, beamM(new THREE.Vector3(s * 0.8, 1.565, -0.2), new THREE.Vector3(s * 0.81, 1.49, 1.6), 0.012, 0.03), C.chrome, { r: 0.15, m: 1 }); // bright strip over the windows
+                for (let i = 0; i < 5; i++) b.add(BOX, M(s * (0.63 - i * 0.06), 0.925 - i * 0.03, -2.262, 0.052, 0.05, 0.03, 0, 0, s * 0.5), C.drl, DRL);
+                b.add(BOX, M(s * 0.655, 0.7, -2.236, 0.25, 0.22, 0.05), C.grille, { r: 0.5 });                // lamp pod
+                b.add(BOX, M(s * 0.56, 0.52, -2.225, 0.26, 0.07, 0.05), C.grille, { r: 0.6 });                // side intake
             }
-            b.add(BOX, M(0, 1.5, 1.92, 1.1, 0.03, 0.2, -0.3), C.trim, { r: 0.4 });                  // roof spoiler
+            b.add(BOX, M(0, 0.6, -2.235, 0.95, 0.14, 0.05), C.grille, { r: 0.55 });                          // lower intake
+            b.add(BOX, M(0, 0.4, -2.2, 1.15, 0.07, 0.06), '#a4aab0', { r: 0.35, m: 0.6 });                   // front skid plate
+            b.add(BOX, M(0, 0.55, 2.238, 1.34, 0.3, 0.04), C.plastic, { r: 0.8 });                            // rear bumper lower (dark)
+            b.add(BOX, M(0, 0.42, 2.21, 1.2, 0.08, 0.06), '#a4aab0', { r: 0.35, m: 0.6 });                   // rear skid plate
+            for (const s of [-1, 1]) {
+                b.add(BOX, M(s * 0.938, 0.45, -0.02, 0.02, 0.16, 1.95), C.plastic, { r: 0.8 });             // door cladding
+                b.add(BOX, M(s * 0.93, 0.52, -0.02, 0.012, 0.03, 1.5), '#a4aab0', { r: 0.35, m: 0.6 });     // bright sill insert
+                for (const dx of [0.0, 0.1]) b.add(BOX, M(s * (0.52 + dx), 0.88, 2.225, 0.045, 0.16, 0.05, 0.2), C.tail, TAIL); // fangs under the bar
+                b.add(BOX, M(s * 0.55, 0.56, 2.25, 0.2, 0.035, 0.02), '#7a1014', { r: 0.4 });               // rear reflectors
+                // body side: two pressed lines climbing toward the tail (they catch the light like the real creases)
+                b.add(BOX, beamM(new THREE.Vector3(s * 0.936, 0.9, -0.95), new THREE.Vector3(s * 0.936, 1.03, 1.25), 0.014, 0.012), '#ffffff', PAINT);
+                b.add(BOX, beamM(new THREE.Vector3(s * 0.936, 0.6, -0.6), new THREE.Vector3(s * 0.936, 0.8, 0.9), 0.014, 0.012), '#ffffff', PAINT);
+                b.add(BOX, beamM(new THREE.Vector3(s * 0.785, 1.575, -0.25), new THREE.Vector3(s * 0.8, 1.5, 1.5), 0.012, 0.022), C.chrome, { r: 0.15, m: 1 }); // bright strip over the windows…
+                b.add(BOX, beamM(new THREE.Vector3(s * 0.8, 1.5, 1.5), new THREE.Vector3(s * 0.84, 1.3, 1.9), 0.012, 0.07), C.chrome, { r: 0.15, m: 1 });      // …widening down the rear pillar
+            }
+            b.add(BOX, M(0, 1.47, 1.93, 1.2, 0.03, 0.22, -0.32), C.trim, { r: 0.4 });                       // roof spoiler
+            b.add(BOX, M(0, 1.16, 2.155, 0.5, 0.02, 0.02), C.trim, { r: 0.4 });                             // tailgate handle recess
         },
     }),
     // compact three-box saloon (Logan-like proportions): 4.36 × 1.73 × 1.52

@@ -2,7 +2,7 @@
 // angle from the driver's eye. vehicles.js re-exports makeCockpit.
 import * as THREE from '../vendor/three.module.min.js';
 import { drawFitText } from './canvasText.js';
-import { BOX, Batch, IDENT, M, PLAYER_CAR, beamM, extrude, shell } from './vehicle-models.js';
+import { BOX, Batch, IDENT, M, PLAYER_CAR, beamM, extrude, shell, smoothNormals } from './vehicle-models.js';
 import { cockpitMaterial, track } from './vehicle-materials.js';
 
 // ============================================================================
@@ -23,7 +23,7 @@ function drawGauges(ctx, speedMs, rpm01, fuel01, mph) {
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     const dial = (cx, cy, r, max, step, label, value, redFrom) => {
         const a0 = Math.PI * 0.75, a1 = Math.PI * 2.25;
-        ctx.lineWidth = 3; ctx.strokeStyle = '#2b3440'; ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
+        ctx.lineWidth = 3; ctx.strokeStyle = '#2f6fb3'; ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
         if (redFrom != null) { ctx.strokeStyle = '#c0262d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(cx, cy, r - 3, a0 + (a1 - a0) * redFrom / max, a1); ctx.stroke(); }
         ctx.fillStyle = '#cfd8e3';
         for (let v = 0; v <= max + 1e-6; v += step / 2) {
@@ -35,7 +35,7 @@ function drawGauges(ctx, speedMs, rpm01, fuel01, mph) {
         }
         ctx.fillStyle = '#7d8a99'; drawFitText(ctx, label, cx, cy + r * 0.47, r * 0.95, { maxSize: 13, minSize: 8, font: GF5, label: 'gauge label' });
         const a = a0 + (a1 - a0) * Math.min(value, max * 1.02) / max;
-        ctx.strokeStyle = '#ff5a2a'; ctx.lineWidth = 4; ctx.shadowColor = '#ff5a2a'; ctx.shadowBlur = 8;
+        ctx.strokeStyle = '#f2f6fa'; ctx.lineWidth = 3.5; ctx.shadowColor = '#5ab0ff'; ctx.shadowBlur = 10;
         ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * 10, cy - Math.sin(a) * 10); ctx.lineTo(cx + Math.cos(a) * (r - 10), cy + Math.sin(a) * (r - 10)); ctx.stroke();
         ctx.shadowBlur = 0; ctx.fillStyle = '#1b2129'; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill();
     };
@@ -123,15 +123,14 @@ export function makeCockpit() {
     // ---- dashboard (extruded profile): top just under the glass, rounded lip, driver-facing front ----
     const dashProfile = [[-1.86, 0.5], [-1.86, 1.0], [-1.8, 1.036], [-1.6, 1.04], [-1.38, 1.03], [-1.27, 1.012], [-1.215, 0.985], [-1.2, 0.95],
         [-1.2, 0.86], [-1.215, 0.66], [-1.32, 0.56], [-1.5, 0.5]];
-    interior.add(extrude(dashProfile, -0.8, 0.8), IDENT, DASH, DR);
-    interior.add(BOX, M(0, 0.905, -1.197, 1.58, 0.05, 0.012), TRIM, { r: 0.4, m: 0.3 }); // trim strip across the dash face
+    interior.add(smoothNormals(extrude(dashProfile, -0.8, 0.8), 50), IDENT, DASH, DR); // (soft, rounded dash top and lip)
+    interior.add(BOX, M(0, 0.93, -1.197, 1.58, 0.01, 0.012), '#aeb4ba', { r: 0.25, m: 0.9 }); // bright line across the dash face, under the vent slot
     interior.add(BOX, M(0.5, 0.79, -1.207, 0.5, 0.004, 0.012), '#0d0e10', { r: 0.6 });   // glovebox seam
     interior.add(BOX, M(0.5, 0.74, -1.205, 0.08, 0.018, 0.016), '#3a3d42', { r: 0.4, m: 0.4 }); // glovebox latch
-    // outboard air vents (dark grille + two slats)
-    for (const x of [-0.66, 0.66]) {
-        interior.add(BOX, M(x, 0.958, -1.2, 0.15, 0.06, 0.014), '#0d0e10', { r: 0.6 });
-        for (const dy of [-0.012, 0.012]) interior.add(BOX, M(x, 0.958 + dy, -1.192, 0.14, 0.006, 0.006), '#3a3d42', { r: 0.4, m: 0.4 });
-    }
+    // one slim vent slot across the whole dash face (dark, two fine slats, a divider every 12 cm)
+    interior.add(BOX, M(0, 0.958, -1.2, 1.56, 0.034, 0.014), '#0b0c0e', { r: 0.6 });
+    for (const dy of [-0.008, 0.008]) interior.add(BOX, M(0, 0.958 + dy, -1.192, 1.54, 0.004, 0.006), '#3a3d42', { r: 0.4, m: 0.4 });
+    for (let x = -0.72; x <= 0.721; x += 0.12) interior.add(BOX, M(x, 0.958, -1.191, 0.005, 0.03, 0.007), '#2a2d31', { r: 0.4, m: 0.4 });
     interior.add(BOX, M(-0.68, 0.8, -1.205, 0.1, 0.05, 0.016), '#24272b', DR2); // light switch panel
     // stitching hints: dashed seam along the dash lip (passenger half) and over the door armrests
     for (let x = 0.2; x < 0.76; x += 0.026) interior.add(BOX, M(x, 0.972, -1.21, 0.013, 0.003, 0.004), '#4d4a44', { r: 0.8 });
@@ -146,11 +145,11 @@ export function makeCockpit() {
         const up = new THREE.Vector3(0, 1, 0).applyEuler(cRot), nrm = new THREE.Vector3(0, 0, 1).applyEuler(cRot);
         const top = cPos.clone().addScaledVector(up, CLUSTER.h / 2).addScaledVector(nrm, -0.008);
         const bot = cPos.clone().addScaledVector(up, -CLUSTER.h / 2).addScaledVector(nrm, -0.008);
-        const tip = top.clone().addScaledVector(up, 0.012).addScaledVector(nrm, 0.02);
-        const pod = [[bot.z + 0.004, 0.94], [bot.z + 0.004, bot.y - 0.004], [bot.z, bot.y], [top.z, top.y], [tip.z, tip.y], [tip.z - 0.02, tip.y + 0.012],
-            [-1.3, tip.y + 0.01], [-1.44, 1.06], [-1.44, 0.94]];
-        const hw = CLUSTER.w / 2 + 0.012;
-        interior.add(extrude(pod, cPos.x - hw, cPos.x + hw), IDENT, DASH2, DR);
+        // hoodless display: a slim gloss panel standing on the dash, no visor
+        const P2 = (v, u, n) => { const q = v.clone().addScaledVector(up, u).addScaledVector(nrm, n); return [q.z, q.y]; };
+        const hw = CLUSTER.w / 2 + 0.01;
+        interior.add(extrude([P2(bot, -0.008, 0), P2(top, 0.008, 0), P2(top, 0.008, -0.026), P2(bot, -0.008, -0.026)], cPos.x - hw, cPos.x + hw), IDENT, GLOSS, { r: 0.18, m: 0.3 });
+        interior.add(BOX, M(cPos.x, (bot.y + 0.99) / 2, bot.z - 0.03, 0.16, Math.max(0.02, bot.y - 0.99) + 0.03, 0.05), DASH2, DR);
     }
     const gc = gaugeCanvas(), gctx = gc.getContext('2d');
     const gtex = new THREE.CanvasTexture(gc); gtex.colorSpace = THREE.SRGBColorSpace; gtex.anisotropy = 4;
@@ -171,15 +170,15 @@ export function makeCockpit() {
         const stackTop = by - 0.004, stackFront = bz - 0.03, stackBottom = 0.6 - sPos.y;
         const sc = at(0, (stackTop + stackBottom) / 2, stackFront - 0.07);
         const SM = (x, y, z, sx, sy, sz) => M(at(x, y, z).x, at(x, y, z).y, at(x, y, z).z, sx, sy, sz, 0, sRot.y, 0);
-        interior.add(BOX, M(sc.x, sc.y, sc.z, 0.3, stackTop - stackBottom, 0.14, 0, sRot.y, 0), DASH2, DR2);
+        interior.add(BOX, M(sc.x, sc.y, sc.z, 0.3, stackTop - stackBottom, 0.14, 0, sRot.y, 0), GLOSS, { r: 0.16, m: 0.3 }); // gloss-black centre stack
         // stack face: two centre vents, climate strip with knobs, hazard button
         for (const x of [-0.075, 0.075]) {
             interior.add(BOX, SM(x, stackTop - 0.045, stackFront + 0.002, 0.11, 0.05, 0.01), '#0d0e10', { r: 0.6 });
             for (const dy of [-0.01, 0.01]) interior.add(BOX, SM(x, stackTop - 0.045 + dy, stackFront + 0.008, 0.1, 0.005, 0.006), '#3a3d42', { r: 0.4, m: 0.4 });
         }
-        interior.add(BOX, SM(0, stackTop - 0.1, stackFront + 0.004, 0.06, 0.03, 0.012), '#7a1d1f', { r: 0.4 }); // hazard
+        interior.add(BOX, SM(0, stackTop - 0.1, stackFront + 0.004, 0.034, 0.02, 0.008), '#5a1517', { r: 0.4 }); // hazard
         interior.add(BOX, SM(0, stackTop - 0.165, stackFront + 0.002, 0.26, 0.07, 0.01), '#111214', { r: 0.25, m: 0.2 }); // climate panel
-        for (const x of [-0.09, 0.09]) interior.add(new THREE.CylinderGeometry(0.022, 0.024, 0.024, 12), M(at(x, stackTop - 0.165, stackFront + 0.014).x, at(x, stackTop - 0.165, stackFront + 0.014).y, at(x, stackTop - 0.165, stackFront + 0.014).z, 1, 1, 1, Math.PI / 2, sRot.y, 0), '#4a4e55', { r: 0.35, m: 0.6 });
+        for (const x of [-0.1, 0.1]) interior.add(BOX, SM(x, stackTop - 0.165, stackFront + 0.008, 0.04, 0.03, 0.004), '#6f8fb0', { e: 0.55, r: 0.4 }); // touch climate read-outs
         for (let i = -1; i <= 1; i++) interior.add(BOX, SM(i * 0.035, stackTop - 0.165, stackFront + 0.008, 0.024, 0.014, 0.004), '#5d6670', { e: 0.6, r: 0.4 });
     }
     // home screen (clock, media, hint) shown wherever the assigned map texture is still empty (alpha 0: e.g. before the
@@ -365,10 +364,12 @@ export function makeCockpit() {
     wb.add(new THREE.TorusGeometry(WR, WHEEL.tube, 7, 28), IDENT, '#151619', { r: 0.65 });
     wb.add(new THREE.CylinderGeometry(0.06, 0.07, 0.05, 12), M(0, 0, 0.012, 1, 1, 1, Math.PI / 2), '#1d1f22', { r: 0.7 });
     wb.add(BOX, M(0, -0.005, 0.04, 0.09, 0.07, 0.012), '#25282c', { r: 0.6 }); // airbag pad (logo-less)
-    for (const a of [0, Math.PI, -Math.PI / 2]) {
-        const r = WR * 0.65, l = WR * 0.7, vert = a === -Math.PI / 2;
-        wb.add(BOX, M(Math.cos(a) * r, Math.sin(a) * r * (vert ? 0.95 : 1) - (vert ? 0 : 0.02), 0.01, vert ? 0.05 : l, vert ? l : 0.05, 0.02), '#1d1f22', { r: 0.6 });
+    for (const a of [0, Math.PI, -Math.PI / 2 - 0.55, -Math.PI / 2 + 0.55]) { // four spokes: two level, two splayed down
+        const r = WR * 0.62, l = WR * 0.78, low = Math.sin(a) < -0.5;
+        wb.add(BOX, M(Math.cos(a) * r, Math.sin(a) * r - (low ? 0 : 0.012), 0.01, l, low ? 0.034 : 0.05, 0.02, 0, 0, a), '#1d1f22', { r: 0.6 });
     }
+    for (const sx of [-1, 1]) wb.add(BOX, M(sx * WR * 0.6, -0.012, 0.022, 0.05, 0.03, 0.006), '#2c3035', { r: 0.4, m: 0.3 }); // thumb controls
+    wb.add(BOX, M(0, -0.01, 0.036, 0.13, 0.095, 0.02), '#202327', { r: 0.6 });                                   // wide hub pad
     wb.add(new THREE.CylinderGeometry(0.035, 0.045, 0.34, 8), M(0, 0, -0.18, 1, 1, 1, Math.PI / 2), '#141517', { r: 0.8 }); // column
     const wheel = new THREE.Group();
     const wheelMat = cockpitMaterial(WHEEL.pos);

@@ -9,6 +9,12 @@ R17.0 The player's car is the owner's own: a 2022 compact SUV in Amazon Gray, 4.
   body and shadow, and the parked exterior seen on foot (`tucson` model: full-width grille with daytime-light cells,
   low main lamps, cladded arches, tail light bar with two fangs per side) all use those numbers and that paint. It
   never appears in the traffic mix.
+R17.0a Its cabin follows that car's layout: a hoodless digital instrument panel standing on the dash (no visor), a
+  gloss-black centre stack under the centre screen with touch climate read-outs, one slim vent slot and a bright line
+  across the whole dash face, a rounded dash top, and a four-spoke wheel with a wide hub pad. Outside: a fine-celled
+  grille field whose five outer cells per side are the daytime lights, main lamps in dark pods at the bumper corners,
+  skid plates, twin-blade wheels, two pressed lines along the doors, a bright strip over the windows that widens down
+  the rear pillar, a roof spoiler, and a tail light bar with two fangs per side.
 R17.1 Centre nav screen in a proper housing on the console: fully visible and unoccluded at FOV 72–86 and aspect 16:9,
 16:10, 21:9, phone landscape; tilted to the driver; instrument cluster readable behind the wheel.
 R17.2 The mirror camera excludes all cockpit/cabin layers; correct position and frame. Enabling the mirror (e.g. after a

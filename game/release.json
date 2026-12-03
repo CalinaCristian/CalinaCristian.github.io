@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-5305e77d7d1bcaac",
-  "sourceCommit": "d09b4006a07379af75eef4d17fdcc835f77ac472",
-  "fingerprint": "5305e77d7d1bcaaccf01d5f2039a23117bb449f354c30d72bdafefbbfe74f839",
+  "releaseId": "game-f6ab438766191522",
+  "sourceCommit": "d9e23065af38bf2c5e7fe58b8f22d51c135f3340",
+  "fingerprint": "f6ab4387661915228670b1fa00ff5927aa52e6f9860b6b085f61d0f231aa9e43",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -422,7 +422,7 @@
     },
     {
       "path": "game/src/crowd.js",
-      "sha256": "471a54082ee62d412cb118f1ce1ac1e2ccef9f1e751180c7bdf246a06dc90a6b"
+      "sha256": "e38806d9960f467326de009e7e0e7c66c0651e84b9080660a43b2344d3bf3608"
     },
     {
       "path": "game/src/data.js",
@@ -1842,7 +1842,7 @@
     },
     {
       "path": "game/src/vehicle-materials.js",
-      "sha256": "17a8fc182d8edd7eea1346991dc8992f411d4cc2d2d24a0c622f501746b8617e"
+      "sha256": "a293aebc83f7db77717f7649be39fc4f4dc8d4dd02e36260866f1543a1daa1cc"
     },
     {
       "path": "game/src/vehicle-models.js",
@@ -1962,7 +1962,7 @@
     },
     {
       "path": "game/src/world-materials.js",
-      "sha256": "8eb0eac8ced9dc4d8b844962d32efb9034577e1734dece33f9ab6e2c7de89063"
+      "sha256": "1f99ab8e4119a179e3d64f75c473534d3b2df57bfe5bb01195d43786b9829f9d"
     },
     {
       "path": "game/src/world-paint-setup.js",

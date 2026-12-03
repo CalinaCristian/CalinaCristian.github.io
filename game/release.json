@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-75458bb5322dd45b",
-  "sourceCommit": "27b1917902ad72e6c6cde4ae61524cd099edca69",
-  "fingerprint": "75458bb5322dd45bf759417cd40f1fce819b8c4359378f6ef99be9415993f551",
+  "releaseId": "game-21181b8123eb113b",
+  "sourceCommit": "cbb1115e650c4343d89bfbcc0c71e2dc2d3c9326",
+  "fingerprint": "21181b8123eb113b17907d6d18f19996377e47ed707449fa97d56145e2192652",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -426,7 +426,7 @@
     },
     {
       "path": "game/src/data.js",
-      "sha256": "06ca39fde74877837f8a9fc9c1010c165e800097813c57cbee45763055d08843"
+      "sha256": "f1a55a648f5988cc9830f12689be3e8ab4899de5975a76ee4d31d78c72865791"
     },
     {
       "path": "game/src/deck-lamps.js",
@@ -1122,7 +1122,7 @@
     },
     {
       "path": "game/src/spot-availability.js",
-      "sha256": "935aa1f0313152b99dcca4b49534e1b5aa6cf6ee964b17c39defbf69d71ed362"
+      "sha256": "983f8a4049c7bfac82fb753b44902f334304747441d4ecdf2070574a56b24a47"
     },
     {
       "path": "game/src/spots/activity-offer.js",
@@ -1250,7 +1250,7 @@
     },
     {
       "path": "game/src/spots/index.js",
-      "sha256": "ba4dd5d464bf8ab7fc598d94555f69b25de80124c0742e1c194fc04c2c2e9c1e"
+      "sha256": "42599a24ccafc48bf638eb2e3b779309994b6e65d7d85ca3c42cbc281d3a8edf"
     },
     {
       "path": "game/src/spots/kit.js",
@@ -1306,11 +1306,15 @@
     },
     {
       "path": "game/src/spots/race-course.js",
-      "sha256": "2a87547b3d12a25b63bde00dd92715b07cbff0e8b23bd8f19c6a3933ee486759"
+      "sha256": "ff81db9c3a1b2e47797c21bde8ded4116c1fa34542fba89c1523cc787b690183"
+    },
+    {
+      "path": "game/src/spots/runners-race.js",
+      "sha256": "ca271c1109da3b8d97c118fabab49f95e70d9c700e862240d31980ff3c59bc88"
     },
     {
       "path": "game/src/spots/scenes/arcul-activities.js",
-      "sha256": "a13c03a0409634c34bcc05620719a3e5a81af3cddccc1aef62eee1a1e590d0ac"
+      "sha256": "caf98f5fb9c80b412e23c43bdf991b81a87be7b7521222208538401ea9ee8008"
     },
     {
       "path": "game/src/spots/scenes/arcul-de-triumf.js",
@@ -1394,7 +1398,7 @@
     },
     {
       "path": "game/src/spots/scenes/buc-parliament.js",
-      "sha256": "19666427cd6f555f24e8b2d2c19b724243a718e42b27c2877aae6d0383282c82"
+      "sha256": "6f73bd8cb92301376846b93a85343a6b5346689a17991f697b7cb58047dd26f0"
     },
     {
       "path": "game/src/spots/scenes/buc-walls.js",

@@ -10,12 +10,11 @@ driving). Owner role: **spots**. Inputs: research dossiers (spec 20), `OnFootCon
 R15.1 Top 10 spots per city chosen by evidence (tourism rankings, Wikipedia / Wikivoyage "see" lists, visitor numbers) in research.
 Candidates:
 - **Seattle + Bellevue**: Pike Place Market (Gum Wall, original Starbucks, fish throwing, the neon sign), Space Needle +
-  Seattle Center, Chihuly Garden and Glass, MoPOP, Fremont Troll, Kerry Park, Waterfront + Great Wheel, Pioneer Square +
-  Smith Tower, Ballard Locks, Gas Works Park; Bellevue: Lincoln Square + Bellevue Square (UiPath's office), Downtown Park,
-  Botanical Garden, Meydenbauer Bay Park.
-- **Bucharest**: Palace of the Parliament, Old Town (Lipscani, Hanul lui Manuc, Stavropoleos), Romanian Athenaeum +
-  Piața Revoluției, Cărturești Carusel, Arcul de Triumf, Herăstrău + Village Museum, Calea Victoriei + CEC Palace,
-  Cișmigiu Gardens, People's Salvation Cathedral, Spring Palace.
+  Seattle Center, Chihuly Garden and Glass, MoPOP, Fremont Troll, Waterfront + Great Wheel, Ballard Locks, Gas Works
+  Park.
+- **Bucharest**: Palace of the Parliament, Old Town (Lipscani, Hanul lui Manuc, Stavropoleos),
+  Cărturești Carusel, Arcul de Triumf, Herăstrău + Village Museum, Calea Victoriei + CEC Palace, Cișmigiu Gardens,
+  People's Salvation Cathedral.
 
 R15.2 Each spot: a walk-only scene (~150–400 m across) at 1:1, built at high fidelity from research (dimensions,
 materials, colours, signage, props, vegetation), with the real neighbouring façades as backdrop, ambient crowd and sound,
@@ -26,9 +25,8 @@ R15.3 Interactions: 3–6 info plaques per spot (short facts, sources), a postca
 spot-specific activities.
 
 R15.4 Access: the menu lists the ordered `MENU_ORDER` set in `game/src/spot-availability.js`; a spot joins it only with
-at least one current (not retired) interactive activity. The menu holds fourteen: Old Town, Cișmigiu, Arcul de Triumf,
-the Athenaeum, the Spring Palace, the Palace of the Parliament, Pike Place, Space Needle (combined with Chihuly), Kerry
-Park, Pioneer Square, Meydenbauer, Downtown Park, Lincoln Square, the Botanical Garden. Every other spot stays loadable by id (dev page,
+at least one current (not retired) interactive activity. The menu holds six: Old Town, Cișmigiu, Arcul de Triumf,
+the Palace of the Parliament, Pike Place, Space Needle (combined with Chihuly). Every other spot stays loadable by id (dev page,
 `?spots=all`). Retired visits and activities (`RETIRED_ACTIVITIES`) keep earned history but do not count toward current
 completion; achievement ids stay stable for saves (an achievement may accept an old activity key, e.g. the Glasshouse's
 `chihuly:` key). Menu touch targets are at least 44 px. The historical `READY` review set is not a menu gate.

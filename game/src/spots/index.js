@@ -36,27 +36,19 @@ export const SPOTS_ALL = [
     { id: 'chihuly', city: 'seattle', name: 'Chihuly Garden and Glass', lat: 47.6204, lon: -122.3504, kind: 'walk', scene: 'seattle-center', blurb: 'Dale Chihuly\'s glass art at the foot of the Space Needle: the Glasshouse with its 100-ft red-orange-yellow suspended sculpture and a garden of glass among plants.' },
     { id: 'space-needle', city: 'seattle', name: 'Seattle Center · Space Needle & Chihuly', lat: 47.61995, lon: -122.34935, kind: 'walk', scene: 'seattle-center', blurb: 'One Seattle Center visit: ride the Space Needle elevator, explore the observation deck and discover the Chihuly garden.' },
     { id: 'fremont-troll', city: 'seattle', name: 'Fremont Troll', lat: 47.6506, lon: -122.34722, kind: 'walk', scene: 'fremont-troll', blurb: 'An 18-ft (5.5 m) concrete troll crouching under the north end of the Aurora Bridge, crushing a real Volkswagen Beetle in its left hand.' },
-    { id: 'kerry-park', city: 'seattle', name: 'Kerry Park viewpoint', lat: 47.6295, lon: -122.3601, kind: 'walk', scene: 'kerry-park', blurb: 'A small terrace on Queen Anne Hill with Seattle\'s postcard view: the Space Needle in front of downtown, Elliott Bay, and Mount Rainier on clear days.' },
     { id: 'mopop', city: 'seattle', name: 'Museum of Pop Culture (MoPOP)', lat: 47.6216, lon: -122.3474, kind: 'walk', scene: 'seattle-center', blurb: 'Frank Gehry\'s "smashed guitar" of 21,000 stainless-steel and painted-aluminium shingles, with the Monorail gliding straight through it.' },
     { id: 'waterfront', city: 'seattle', name: 'Waterfront: Great Wheel & Pier 57', lat: 47.6069, lon: -122.3416, kind: 'walk', scene: 'waterfront', blurb: 'The rebuilt Elliott Bay waterfront: the 175-ft Great Wheel over the water at Pier 57, Miners Landing, the Aquarium and the Overlook Walk.' },
-    { id: 'pioneer-square', city: 'seattle', name: 'Pioneer Square & Smith Tower', lat: 47.60166, lon: -122.3342, kind: 'walk', scene: 'pioneer-square', blurb: 'Seattle\'s 1890s birthplace: the cast-iron 1909 pergola, the totem pole, red-brick Romanesque blocks and the white terracotta Smith Tower.' },
     { id: 'ballard-locks', city: 'seattle', name: 'Ballard Locks & fish ladder', lat: 47.6664, lon: -122.397, kind: 'walk', scene: 'ballard-locks', blurb: 'Boats rise and fall 26 ft between Puget Sound and the lakes; salmon climb the fish ladder; a botanical garden on the north bank.' },
     { id: 'gas-works', city: 'seattle', name: 'Gas Works Park', lat: 47.6456, lon: -122.3356, kind: 'walk', scene: 'gas-works', blurb: 'The rusted towers of the last US coal-gasification plant on a lawn promontory in Lake Union, a kite hill and a skyline view.' },
-    { id: 'bel-lincoln-square', city: 'seattle', area: 'bellevue', name: 'Lincoln Square & Bellevue Square (UiPath)', lat: 47.61755, lon: -122.20195, kind: 'walk', scene: 'bel-lincoln-square', blurb: 'Downtown Bellevue at NE 8th St × Bellevue Way: Bellevue Square, the Lincoln Square towers (UiPath\'s office since 2025) and the skybridges between them.' },
-    { id: 'bel-downtown-park', city: 'seattle', area: 'bellevue', name: 'Bellevue Downtown Park', lat: 47.6133, lon: -122.2034, kind: 'walk', scene: 'bel-downtown-park', blurb: 'A circle of lawn ringed by a half-mile promenade and canal ending in a 240-ft-wide waterfall, with the skyline rising behind.' },
-    { id: 'bel-botanical-garden', city: 'seattle', area: 'bellevue', name: 'Bellevue Botanical Garden', lat: 47.6088, lon: -122.1793, kind: 'walk', scene: 'bel-botanical-garden', blurb: '53 free acres of Pacific Northwest gardens: the Perennial Border, the Yao Japanese garden and a suspension bridge over a ravine.' },
     // ---- Bucharest (research: game/research/bucharest-spots.json; scenes share a module when adjacent)
     { id: 'palace-parliament', city: 'bucharest', name: 'Palace of the Parliament & Piața Constituției', lat: 44.42741, lon: 26.09205, kind: 'walk', scene: 'buc-parliament', blurb: 'The heaviest building on Earth, seen from the vast square at the head of Bulevardul Unirii: 270 m of cream stone façade, 84 m tall, built 1984–97.' },
     { id: 'peoples-salvation-cathedral', city: 'bucharest', name: 'People\'s Salvation Cathedral', lat: 44.42528, lon: 26.08135, kind: 'walk', scene: 'buc-parliament', blurb: 'The tallest Orthodox church in the world (127 m), white stone and gilded domes on the hill behind the Palace of the Parliament; consecrated 2018–2025.' },
     { id: 'old-town-lipscani', city: 'bucharest', name: 'Old Town · clubs, Carusel & a hidden bar', lat: 44.43218, lon: 26.10100, kind: 'walk', scene: 'buc-old-town', blurb: 'Lipscani and Smârdan by day and by night: a coffee, papanași, a photo walk and Carusel by day; karaoke, Freddo’s dance floor and a virtual shot after dark; and a secret sports room.' },
     { id: 'stavropoleos-cec', city: 'bucharest', name: 'Stavropoleos, Caru\' cu Bere & CEC Palace', lat: 44.43212, lon: 26.09830, kind: 'walk', scene: 'buc-old-town', blurb: 'A tiny 1724 Brâncovenesc jewel of a church between a neo-Gothic beer hall, the domed CEC Palace and the National History Museum.' },
-    { id: 'athenaeum-revolution', city: 'bucharest', name: 'Romanian Athenaeum & Piața Revoluției', lat: 44.44085, lon: 26.09765, kind: 'walk', scene: 'athenaeum-revolution', blurb: 'The domed 1888 concert hall in its garden, and the square where the December 1989 revolution began under the Central Committee balcony.' },
     { id: 'arcul-de-triumf', city: 'bucharest', name: 'Arcul de Triumf', lat: 44.46632, lon: 26.07850, kind: 'walk', scene: 'arcul-de-triumf', blurb: 'Bucharest\'s 27 m granite triumphal arch (1936) for the First World War and the 1918 union, in a busy roundabout on Șoseaua Kiseleff.' },
     { id: 'village-museum', city: 'bucharest', name: 'Dimitrie Gusti National Village Museum', lat: 44.47085, lon: 26.07800, kind: 'walk', scene: 'buc-herastrau', blurb: 'A whole Romanian village of real wooden houses, wells and churches moved to the shore of Lake Herăstrău in 1936, with the 1722 church from Dragomirești.' },
     { id: 'herastrau-park', city: 'bucharest', name: 'King Michael I (Herăstrău) Park', lat: 44.46985, lon: 26.08310, kind: 'walk', scene: 'buc-herastrau', blurb: 'Bucharest\'s biggest park: an alley of stone busts of writers and composers, the Sleeping Nymph, a Japanese garden and the south tip of Lake Herăstrău.' },
-    { id: 'spring-palace', city: 'bucharest', name: 'Spring Palace (Ceaușescu Mansion)', lat: 44.46850, lon: 26.09235, kind: 'walk', scene: 'spring-palace', blurb: 'The Ceaușescus\' private home for 24 years on a quiet villa boulevard: a cream 1960s mansion with a mosaic pool wing — and peacocks in the garden.' },
     { id: 'cismigiu', city: 'bucharest', name: 'Cișmigiu Gardens', lat: 44.43700, lon: 26.09120, kind: 'walk', scene: 'cismigiu', blurb: 'Bucharest\'s oldest public garden (1847–54): row on the winding lake and play table — backgammon — against a park regular.' },
-    { id: 'bel-meydenbauer', city: 'seattle', area: 'bellevue', name: 'Meydenbauer Bay Park', lat: 47.6106, lon: -122.2108, kind: 'walk', scene: 'bel-meydenbauer', blurb: 'Bellevue\'s lakefront: a sandy beach and a floating 420-ft crescent pier on Lake Washington with Seattle on the horizon.' },
 ];
 /** spots still being built: loadable by id (dev page) but not listed in SPOTS / the game menu until verified */
 export const DEV_SPOTS = [
@@ -77,15 +69,9 @@ export const ACTIVITIES = [
     ['old-town-lipscani', 'lipscani-coffee', 'Have a coffee on Lipscani'],
     ['old-town-lipscani', 'lipscani-busker', 'Toss a coin to the busker'], ['old-town-lipscani', 'mojo-karaoke', 'Sing karaoke at Mojo'], ['old-town-lipscani', 'jacks-papanasi', 'Eat papanași at Jack’s Pub'],
     ['peoples-salvation-cathedral', 'candle', 'Light a candle'], ['stavropoleos-cec', 'stavropoleos', 'Stavropoleos courtyard'],
-    ['bel-meydenbauer', 'kayak', 'Kayak on Meydenbauer Bay'], ['pike-place', 'starbucks-coffee', 'Coffee at the first Starbucks'],
+    ['pike-place', 'starbucks-coffee', 'Coffee at the first Starbucks'],
     ['arcul-de-triumf', 'arcul-race', 'Win the island race'], ['arcul-de-triumf', 'arcul-petanque', 'Pétanque at the Arc'],
     ['palace-parliament', 'palace-sprint', 'Win the lap on the marathon square'],
-    // Bellevue parks (2026-11-15, bel-park-activities.js): the pier and loop walks retired (spot-availability.js)
-    ['bel-downtown-park', 'frisbee', 'Play frisbee on the lawn'], ['bel-downtown-park', 'swing', 'Pump a swing sky-high'], ['bel-downtown-park', 'skate', 'Skate the seasonal ice rink'],
-    ['bel-meydenbauer', 'sup', 'Paddleboard round the pier buoys'], ['bel-meydenbauer', 'swim', 'Swim to the float and back'], ['bel-meydenbauer', 'skip', 'Skip stones across the bay'],
-    // the spots that had nothing to do (2026-11-15): one activity each, open by the in-game hour
-    ['kerry-park', 'hoops', 'Shoot hoops below Kerry Park'], ['athenaeum-revolution', 'concert', 'Applaud at an Athenaeum concert'], ['spring-palace', 'peacock', 'Creep up on a peacock'],
-    ['bel-botanical-garden', 'dlights-hunt', 'Hunt the Garden d’Lights critters'], ['bel-lincoln-square', 'bowling', 'Bowl at Lucky Strike'], ['pioneer-square', 'ping-pong', 'Ping pong in Occidental Square'],
 ].map(([spot, id, title]) => ({ spot, id, title }));
 /**
  * READY retains historical side-by-side review records. MENU_AVAILABLE separately
@@ -94,9 +80,8 @@ export const ACTIVITIES = [
  * reviewer lists all with `?spots=all` in the URL or localStorage `dmcv.spots.showAll` = '1'.
  */
 export const READY = new Set([ // Historical round5 review (2026-11-07); not the current menu-access gate.
-    'palace-parliament', 'peoples-salvation-cathedral', 'arcul-de-triumf', 'athenaeum-revolution', 'cismigiu', 'village-museum', 'herastrau-park',
-    'bel-lincoln-square', 'bel-meydenbauer', 'bel-downtown-park',
-    'kerry-park', 'gas-works',
+    'palace-parliament', 'peoples-salvation-cathedral', 'arcul-de-triumf', 'cismigiu', 'village-museum', 'herastrau-park',
+    'gas-works',
 ]);
 const showAll = (() => { try { return /[?&]spots=all\b/.test(globalThis.location?.search || '') || globalThis.localStorage?.getItem('dmcv.spots.showAll') === '1'; } catch { return false; } })();
 for (const s of SPOTS_ALL) { s.ready = READY.has(s.id); s.available = MENU_AVAILABLE.has(s.id); s.menuTier = RECOMMENDED_SPOTS.has(s.id) ? 'recommended' : PARK_WALKS.has(s.id) ? 'parks' : 'views'; }

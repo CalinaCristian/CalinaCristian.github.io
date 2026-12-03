@@ -6,11 +6,10 @@ const out = process.env.OUT || '/tmp/tourist-final-sweep'; fs.mkdirSync(out, { r
 const targets = [
     ['fremont-troll', 'climb'], ['peoples-salvation-cathedral', 'candle'], ['old-town-lipscani', 'stairs'], ['stavropoleos-cec', 'candle'],
     ['pike-place', 'coin'], ['chihuly', 'photo-hunt'], ['space-needle', 'Ride the elevator to the observation level'], ['mopop', 'photo-hunt'],
-    ['kerry-park', 'photo-hunt'], ['waterfront', 'ride'], ['pioneer-square', 'Frame the seven pole figures'], ['ballard-locks', 'lockage'], ['gas-works', 'kite'],
-    ['bel-lincoln-square', 'photo-hunt'], ['athenaeum-revolution', 'photo-hunt'], ['arcul-de-triumf', 'photo-hunt'], ['spring-palace', 'photo-hunt'], ['palace-parliament', 'photo-hunt'],
+    ['waterfront', 'ride'], ['ballard-locks', 'lockage'], ['gas-works', 'kite'],
+    ['arcul-de-triumf', 'photo-hunt'], ['palace-parliament', 'photo-hunt'],
     ['cismigiu', 'Row a boat from Debarcader'], ['herastrau-park', 'rowboat'], ['village-museum', 'Record a virtual passport visit:'],
-    ['bel-meydenbauer', 'sup'], ['bel-downtown-park', 'coin'], ['bel-botanical-garden', 'Cross the ravine suspension bridge'],
-];
+    ];
 (async () => {
     const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     const report = { sourceCommit: cp.execFileSync('git', ['rev-parse', process.env.SOURCE_COMMIT || 'HEAD'], { encoding: 'utf8' }).trim(), setup: 'Each route starts at its actual destination arrival. Production OnFootController.auto provides running/heading input; no pose writes. Phone uses an actual touch-enabled browser context and CDP gestures.', records: [], errors: [] };

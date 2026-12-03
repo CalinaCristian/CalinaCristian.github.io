@@ -41,15 +41,15 @@ that chapter tells its part of the CV.
   400 ft, ~800 m range, 10-minute battery with return-home) and photo mode; it stays within the playable area plus
   150 m. Hidden interactions include a football on the Dinamo pitch (score with the drone for a secret achievement)
   and, on foot, a basketball you can throw at Rosetti's court.
-- **Tourist spots.** Fourteen visits: Old Town, Cișmigiu, Arcul de Triumf, the Athenaeum, the Spring Palace and the
-  Palace of the Parliament (Bucharest); Pike Place, the Space Needle–Chihuly visit, Kerry Park and Pioneer Square
-  (Seattle); Meydenbauer, Downtown Park, Lincoln Square and the Botanical Garden (Bellevue). Each has chatting crowds (Romanian lines
+- **Tourist spots.** Six visits: Old Town, Cișmigiu, Arcul de Triumf and the Palace of the Parliament (Bucharest); Pike
+  Place and the Space Needle–Chihuly visit (Seattle). Each has chatting crowds (Romanian lines
   with English underneath), info plaques, a spot map with waypoints, a short guided tour (at most three stops /
   300 m, `J` skips a step), a postcard challenge and activities, for example: the Freddo club dance, coffee,
   papanași, a busker and karaoke in Old Town (each at a real place, only while it is open); table (Romanian
-  backgammon) against a park regular, rowing and bike rental in Cișmigiu; an island race and pétanque at the Arc; the
-  Space Needle elevator and catching a fish at Pike Place; kayak, paddleboard and stone skipping at Meydenbauer.
-  Activities need participation; pausing or leaving cancels them. The older 24-spot catalogue stays in saves; retired visits do not count.
+  backgammon) against a park regular, rowing and bike rental in Cișmigiu; an island race and pétanque at the Arc; a
+  runners' lap on the square at the Palace of the Parliament; the Space Needle elevator and catching a fish at Pike
+  Place. Activities need participation; pausing or leaving cancels them. Visits and achievements from removed spots
+  stay in old saves and do not count.
 - **A living city.** Country-specific traffic (taxis, vans, police; STB trams, trolleybuses and buses; King County
   Metro) on real lanes, one-ways, turn lanes, signals and speed limits; density by hour and rush-hour standstills at
   real hotspots (Piața Victoriei, Piața Unirii, Bd. Dimitrie Pompeiu, I-405); trams on their mapped rails and stops;

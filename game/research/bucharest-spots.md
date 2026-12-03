@@ -39,7 +39,7 @@ Reference images: [`refs/buc-spots/`](refs/LICENSES.md).
 - **Name boards.** Mapped named venues get a board on their own building; names are the OSM names, colours procedural.
   Closed venues (OSM `disused:` / lifecycle tags) get none. Strip clubs, massage parlours and erotic shops (17 adult-venue
   POIs in Old Town) stay unsigned by design, although Street View shows their lit signs. The north scenes (Arcul,
-  Herăstrău / Village Museum, Spring Palace) build with `urban: false`: no shopfronts (villas, embassies, museum and park
+  Herăstrău / Village Museum) build with `urban: false`: no shopfronts (villas, embassies, museum and park
   buildings behind walls and trees); named businesses / embassies / museums get a plain board on the façade facing the
   nearest mapped way, slid and narrowed so it never hangs past a corner (`scenes/buc-green.js` `businessSigns`,
   `boardOnWall`).
@@ -254,40 +254,6 @@ The entry arrives on Str. Stavropoleos.
   painted medallions; setts in fan arcs with light slab bands; Caru' cu Bere usually has a queue; CEC glass dome plus four
   corner domes; the naked bronze Trajan on the History Museum steps.
 
-## Romanian Athenaeum & Piața Revoluției (`athenaeum-revolution`)
-
-- **Ateneul Român** w16291602 (41 m, peristyle 48 m, hall Ø 28.5 m, 794 seats; frieze "ATHENEUL ROMAN"). Garden w23556716:
-  white stone balustrade on a low wall, tall old trees with many conifers (panoramas Aug 2023); Eminescu n1911337561 a
-  standing bronze on a low base.
-- **Royal Palace / MNAR** w232472401: drawn on the mapped outline, 17.5 m (mapped parts 15.7–18 m); beige limestone,
-  rusticated ground floor with arched windows, piano-nobile windows as tall round arches with balustrades, paired
-  pilasters, attic balustrade (panoramas Sept 2024). Court railings w1478814648, w1476829138, w1476829137 (`height=2`,
-  metal), w1457045952, w1457045969: iron on a low base. Three sculptures in the court n11068954269–71.
-- **Central University Library** r19896250: dark slate mansard, domes with lanterns on the two rounded corner pavilions
-  facing the square (sized to the mapped pavilion outlines). Carol I n1883108499 at the mapped 13 m.
-- **Kretzulescu church** w1476760553: red brick, two towers domed per the OSM parts. Part w1476833908 (31–31.5 m, no
-  base) is open sky in the 2024 panoramas: not drawn, listed in `extras.sourceContradictions`.
-- **Revolution Square:** Memorialul Renașterii n1393030628, a plain white spire with a dark woven ball about 3/4 up (sizes
-  estimated; no Commons images, deleted for no FoP). Memorial Revoluție w996044652, a white marble wedge on the mapped 6 m
-  outline (size and orientation estimated). Former CC building: white stone, giant columns, balcony at the recessed centre.
-  Wall of Remembrance w1454592908 / w1454592909 (1.6 m, estimate). Fountain basin w175449008 with jets at the 7 mapped
-  nodes. Busts Corneliu Coposu, Avram Iancu, Alexander Dubček; Iuliu Maniu memorial w1454535798. The bronze figure group is
-  not in OSM: not placed.
-- **Calea Victoriei 68–70** w958584624 (`building=apartments`, 7 levels, `start_date=1954`): stone neoclassical in the 2024
-  panorama, so the eclectic stone façade (`athenaeum-revolution.js` `STYLE_BY_ID`) instead of the levels rule's 1980s bloc.
-- **Car parks:** 190 parked cars on the mapped aisles of w241119386, w239206890, w23556698 and neighbours
-  (`scenes/ctr-parking.js`); the perpendicular bay layout is an estimate. The CC lot w23556698 shows more rows in 2024 than
-  the mapped lawns allow: OSM's lawns are kept.
-- **Venues:** boards for the mapped venues and named hotels / theatres; Hotel Lido w162494340 (`disused:tourism=hotel`) and
-  English Bar n2463617058 (`disused:shop`) closed, no sign. Crocante n14363552618 (fast food, 44.443518, 26.09266) is in
-  the data but about 200 m outside the walk (sign area = walk + 40 m): no board.
-- **Panoramas used:** Calea Victoriei 47 / Piața Revoluției (44.43877, 26.09709), Piața George Enescu and Revolution Square
-  2024–25, Piața Revoluției 1 (0sGmssKDFO598LkYM63_-A).
-- **Not compared:** Athénée Palace (InterContinental) and the library's other sides.
-- **A local would notice if wrong:** dark grey dome over a white drum with lyre medallions; six fluted Ionic columns, gold
-  mosaic medallions behind; cars park in front behind steel bollards; equestrian Carol I in front of the library, the CC
-  balcony opposite.
-
 ## Arcul de Triumf (`arcul-de-triumf`)
 
 - **Modelled (OSM):** the arch w217851530 (27 m on a 25 × 11.5 m base, opening 11 × 9.5 m, long axis 69.7°, passage along
@@ -348,28 +314,6 @@ The entry arrives on Str. Stavropoleos.
 - **A local would notice if wrong:** houses in small fenced yards on grass; the church's needle spire and shingles
   everywhere, a tall spruce beside it; steep shingle or reed roofs, whitewashed walls in Oltenia / Muntenia; well sweeps,
   wayside crosses, wattle fences; dirt alleys under big old trees.
-
-## Spring Palace (`spring-palace`)
-
-- **Modelled (OSM):** main building w549676146 (53.5 × 42.3 m, identified by size), annex w549676153 (32 × 30.7 m, probably
-  the pool wing), grounds w38236017. The grounds polygon is a 4-node outline in live OSM, much smaller than the real
-  14,830 m² plot, so the tree belt behind the wall is thin. Architect attribution conflicts in the
-  sources (Grimberg-Solari vs Lăzărescu).
-- **Frontage:** on Bd. Primăverii a plain rendered wall about 2 m high with greenery over it (height estimated); the other
-  sides keep a railing. The scene's gate on the boulevard is an estimate: none of the 11 mapped gate nodes in the extent
-  lies on w38236017 (nearest 46 m; n6262632759–61 belong to neighbours); the mapped gates are drawn by `osmPlaces`. Planted
-  grass median on the boulevard. No far city filler: north and east are Lake Floreasca and the park.
-- **UN House** w216674220 / n12857652820 (`scenes/nth-un-house.js`; panoramas 44.468815, 26.091417 and 44.46881, 26.09142):
-  white modernist block, ground floor + three storeys + a set-back top floor with a railing, stacked rounded balconies on the
-  corner toward the palace, gold "UN HOUSE" letters with an emblem, and on the pavement a grey stone base wall with dark
-  green bar panels and gates (the neighbouring lot has the same). Footprint from OSM, letters from the OSM name; storey
-  heights (3.8 + 3 × 3.1 + 3.0 m), balcony radius 2.5 m, wall line (kerb + 3 m pavement) and gate positions are estimates;
-  windows are continuous bands (reality: separate windows).
-- **Kuwait embassy:** live OSM has n5470974719 "Ambasada Kuweit" (Bd. Aviatorilor 94-96, v4 2022-01-09) and w781162166
-  "Ambasada Statului Kuwait" (Bd. Primăverii 52, v4 2022-09-21). Both stay (OSM decides); the board sits on the villa's east front (panorama `SX8mIxs3UE94qbTFIlKK4g`).
-- Mapped and drawn: playground n6401707601. Other villas and embassies keep generic façades.
-- **A local would notice if wrong:** a quiet villa street with high fences and embassies, not a grand square; cream stucco
-  villa with arched ground-floor windows and a balustraded terrace; peacocks in the garden.
 
 ## Cișmigiu Gardens (`cismigiu`)
 

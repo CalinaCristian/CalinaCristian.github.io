@@ -57,7 +57,7 @@ exports plus focused modules; importers never import the parts.
   `spots/session.js` (`SpotSession`, progress) and `spots/audit.js` (`auditSpot`, `floorProbe`). The registry stays in
   `index.js`: the overview generator, the visual harness and tests read it as text. Kits with parts: `buc.js`
   (+ `buc-terraces.js`), `space-needle.js` (+ `space-needle-frame.js`), `scenes/sea-common.js`
-  (+ `scenes/sea-models.js`); scene parts `scenes/old-town-landmarks.js`, `scenes/bel-meydenbauer-kit.js`,
+  (+ `scenes/sea-models.js`); scene parts `scenes/old-town-landmarks.js`,
   `scenes/seattle-center-chihuly.js`.
 - **Dinamo pitch paint**: `landmark-pitch-paint-coverage.js` joins the two generated halves
   `landmark-pitch-paint-coverage-a.js` / `-b.js` (`tools/landmarks/generate-pitch-paint.py`).

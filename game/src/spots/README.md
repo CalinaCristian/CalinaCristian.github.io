@@ -62,8 +62,8 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
 - `onActivityCancel(ctx, cancel)`: walking courses (no panel) register here so `cancelActivities()` clears their partial
   progress.
 - Helpers: `free-boat.js` (WASD boat / kayak, buoys, E ashore), `petanque.js`, `spot-bikes.js` (a stand at every large
-  spot), `race-course.js`, `water-route.js` (paddle courses, dry-bank landings), `photo-hunt.js`, `venue-activities.js`
-  (held-item sequences), `candle-light.js`, `coin-drop.js`, `stone-skipping.js`, `dance-camera.js`, `bike.js`,
+  spot), `race-course.js` and `runners-race.js` (a lap against two runners), `water-route.js` (paddle courses, dry-bank landings), `photo-hunt.js`, `venue-activities.js`
+  (held-item sequences), `candle-light.js`, `coin-drop.js`, `dance-camera.js`, `bike.js`,
   `backgammon-*.js`, `chess-opening.js`, `tour.js` (guided-walk routing), `walk-boundary.js`
   (visit boundary applied after walker and crowd collision).
 
@@ -91,7 +91,7 @@ separate modules instead (`furniture-extra.js`, `canopy-posts.js`, `willow.js`, 
   the 20 m grid is too coarse), `source-*.js` (literal source context shared with the street worlds).
 - Building kits: `osm.js` and `kit.js` (hash-locked, see above), `sdf.js` (sculptures), `props.js`, `space-needle.js`
   (`spaceNeedleModel`, `needlePavilion`, `NEEDLE` from `space-needle-frame.js`; estimates in its header),
-  `backdrop.js` (Seattle far backdrop), `buc.js` (Bucharest kit: `bucBackdrop`, `classicFacade`, `placeLandmark`,
+  `buc.js` (Bucharest kit: `bucBackdrop`, `classicFacade`, `placeLandmark`,
   `signAtlas`, …; `oldTownTerraces` in `buc-terraces.js`),
   `buc-barriers.js` (`osmBarriers`), `buc-places.js` (`osmPlaces`), `buc-streetscape.js`, `scenes/buc-green.js`,
   `scenes/buc-walls.js` (`stoneWall`), `landmark-colliders.js`.

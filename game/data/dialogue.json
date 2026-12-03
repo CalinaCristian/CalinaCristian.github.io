@@ -569,40 +569,6 @@
 "wx": "rain"
 },
 {
-"spot": "kerry-park",
-"p": "local",
-"ctx": "spot",
-"text": "Summer sunsets are after nine — the wall gets packed.",
-"season": "summer"
-},
-{
-"spot": "kerry-park",
-"p": "local",
-"ctx": "spot",
-"text": "Locals say \"the mountain is out\" — not today.",
-"wx": "rain"
-},
-{
-"spot": "pioneer-square",
-"p": "guide",
-"ctx": "spot",
-"text": "The Underground Tour leaves from Doc Maynard's on First Avenue.",
-"when": "day"
-},
-{
-"spot": "pioneer-square",
-"p": "guide",
-"ctx": "spot",
-"text": "The Klondike Gold Rush started here in 1897 — the park museum is round the corner."
-},
-{
-"spot": "pioneer-square",
-"p": "local",
-"ctx": "spot",
-"text": "Game night: the square fills with Seahawks and Mariners fans.",
-"when": "evening"
-},
-{
 "spot": "waterfront",
 "p": "local",
 "ctx": "spot",
@@ -629,61 +595,6 @@
 "ctx": "spot",
 "text": "After the sockeye come the chinook, then coho into the autumn.",
 "season": "autumn"
-},
-{
-"spot": "bel-botanical-garden",
-"p": "local",
-"ctx": "spot",
-"text": "Garden d'Lights is on — half a million lights shaped like plants.",
-"season": "xmas"
-},
-{
-"spot": "bel-botanical-garden",
-"p": "staff",
-"ctx": "spot",
-"text": "Rhododendrons peak in May — it's the state flower.",
-"season": "spring"
-},
-{
-"spot": "bel-downtown-park",
-"p": "local",
-"ctx": "spot",
-"text": "Snowflake Lane is just across Bellevue Way — drummers and \"snow\" every evening.",
-"season": "xmas"
-},
-{
-"spot": "bel-downtown-park",
-"p": "local",
-"ctx": "spot",
-"text": "The ice rink is up in the park for the winter.",
-"season": "winter"
-},
-{
-"spot": "bel-downtown-park",
-"p": "local",
-"ctx": "spot",
-"text": "Arts fair weekend in late July — the streets around here fill with booths.",
-"season": "summer"
-},
-{
-"spot": "bel-lincoln-square",
-"p": "local",
-"ctx": "spot",
-"text": "Movie at Lincoln Square after dinner?",
-"when": "evening"
-},
-{
-"spot": "bel-meydenbauer",
-"p": "guide",
-"ctx": "spot",
-"text": "Whaling ships wintered in this bay until the 1940s."
-},
-{
-"spot": "bel-meydenbauer",
-"p": "kid",
-"ctx": "spot",
-"text": "The beach is open — can we swim?",
-"season": "summer"
 }
 ],
 "culture": [
@@ -1364,22 +1275,6 @@
 "ctx": "spot",
 "text": "On Christmas Eve the carollers come round to the doors.",
 "orig": "În Ajun vin colindătorii pe la porți.",
-"lang": "ro",
-"season": "xmas"
-},
-{
-"spot": "athenaeum-revolution",
-"p": "tour_guide",
-"ctx": "spot",
-"text": "Every other September the Enescu Festival fills this hall.",
-"season": "autumn"
-},
-{
-"spot": "athenaeum-revolution",
-"p": "local_elder",
-"ctx": "spot",
-"text": "In December we light candles for the people of '89.",
-"orig": "În decembrie aprindem lumânări pentru cei din '89.",
 "lang": "ro",
 "season": "xmas"
 },

@@ -27,10 +27,10 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** one icon per tourist spot (what it is) */
 const SPOT_ICON = {
-    'pike-place': '🐟', chihuly: '🌺', 'space-needle': '🗼', 'fremont-troll': '🧌', 'kerry-park': '🔭', mopop: '🎸', waterfront: '🎡', 'pioneer-square': '🏛️',
-    'ballard-locks': '⚓', 'gas-works': '🏭', 'bel-lincoln-square': '🏙️', 'bel-downtown-park': '🌳', 'bel-botanical-garden': '🌿', 'bel-meydenbauer': '🏖️',
-    'palace-parliament': '🏛️', 'peoples-salvation-cathedral': '⛪', 'old-town-lipscani': '📚', 'stavropoleos-cec': '⛪', 'athenaeum-revolution': '🎻',
-    'arcul-de-triumf': '🏟️', 'village-museum': '🛖', 'herastrau-park': '🌳', 'spring-palace': '🦚', cismigiu: '🚣',
+    'pike-place': '🐟', chihuly: '🌺', 'space-needle': '🗼', 'fremont-troll': '🧌', mopop: '🎸', waterfront: '🎡',
+    'ballard-locks': '⚓', 'gas-works': '🏭',
+    'palace-parliament': '🏛️', 'peoples-salvation-cathedral': '⛪', 'old-town-lipscani': '📚', 'stavropoleos-cec': '⛪',
+    'arcul-de-triumf': '🏟️', 'village-museum': '🛖', 'herastrau-park': '🌳', cismigiu: '🚣',
 };
 const DISTRICT_ICON = { grozavesti: '🎓', unirii: '⛲', romana: '🏢', floreasca: '🏫', pipera: '💼', otopeni: '✈️', seatac: '🛫', bellevue: '🏙️' };
 

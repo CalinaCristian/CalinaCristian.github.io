@@ -304,7 +304,7 @@ class Progression {
         if (meta.filter === 'bw') this.unlock('photo-bw');
         this.evaluate();
     }
-    /** per spot session: plaques read (+ secrets) and postcard toasts (Mountain out, peacock) */
+    /** per spot session: plaques read (+ secrets) */
     wrapSession(sess) {
         if (!sess || sess._achv) return; sess._achv = true;
         const self = this, scene = sess.spot?.sceneId || sess.spot?.id || 'spot';
@@ -315,7 +315,6 @@ class Progression {
                 try {
                     if (p?.title) {
                         if (self.addTo('plaques', key(p))) self.evaluate();
-                        if (/Memorial of Rebirth/i.test(p.title)) self.unlock('potato');
                         if (/^Curtea Veche, 1459/.test(p.title)) self.unlock('vlad');
                         const all = sess.spot?.plaques || [];
                         if (all.length && all.every(q => self.state.sets.plaques.includes(key(q)))) self.unlock('plaques-spot');
@@ -330,8 +329,6 @@ class Progression {
             ui.toast = (title, body, ...rest) => {
                 try {
                     if (/Postcard/i.test(String(title))) {
-                        if (/Mountain out/i.test(String(body))) self.unlock('mountain-out');
-                        if (/peacock/i.test(String(body))) self.unlock('peacock');
                         setTimeout(() => self.evaluate(), 0);
                     }
                 } catch { /* ignore */ }

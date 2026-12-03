@@ -164,21 +164,21 @@ async function runSave() {
             for (const id of [...ids, 'landmarks-all']) delete A.state.unlocked[id]; A.state.sets.activities = []; A.save(true);
             return r;
         });
-        check('activities (note 57, tours, bike), drone and parking events unlock on the event; bike becomes live (+1); spots total = SPOTS_ALL', act.got.length === act.n && act.toursBuc === 1 && !act.all && act.after === act.before + 1 && act.spotsTotal === 24, JSON.stringify(act));
+        check('activities (note 57, tours, bike), drone and parking events unlock on the event; bike becomes live (+1); spots total = SPOTS_ALL', act.got.length === act.n && act.toursBuc === 1 && !act.all && act.after === act.before + 1 && act.spotsTotal === 16, JSON.stringify(act));
         check('hidden project event unlocks the restored secret', act.hiddenProjectUnlocked);
         const cv = await page.evaluate(async () => {
             const A = window.game.achievements, fire = (t, d) => window.dispatchEvent(new CustomEvent(t, { detail: d }));
             fire('cv-answer', { stop: 'gts', index: 1, title: 'x', part: 0, first: true }); fire('cv-answer', { stop: 'gts', index: 1, part: 1 });
-            fire('dmcv:activity', { spot: 'spring-palace', id: 'tour' });
+            fire('dmcv:activity', { spot: 'palace-parliament', id: 'tour' });
             await new Promise(r => setTimeout(r, 50));
-            const r1 = { cv: A.completion().parts.find(p => p.key === 'cv').n, goldTapsOnGuided: A.isUnlocked('lm-spring-tour'), toursBuc: A.count('tours-buc') };
-            fire('dmcv:activity', { spot: 'spring-palace', id: 'residence-tour' });
+            const r1 = { cv: A.completion().parts.find(p => p.key === 'cv').n, goldTapsOnGuided: A.isUnlocked('lm-palace-balcony'), toursBuc: A.count('tours-buc') };
+            fire('dmcv:activity', { spot: 'palace-parliament', id: 'balcony' });
             await new Promise(r => setTimeout(r, 50));
-            const r = { ...r1, goldTaps: A.isUnlocked('lm-spring-tour') };
-            for (const id of ['lm-spring-tour', 'tour-first']) delete A.state.unlocked[id]; A.state.sets.activities = []; A.state.sets.screens = []; A.save(true);
+            const r = { ...r1, goldTaps: A.isUnlocked('lm-palace-balcony') };
+            for (const id of ['lm-palace-balcony', 'tour-first']) delete A.state.unlocked[id]; A.state.sets.activities = []; A.state.sets.screens = []; A.save(true);
             return r;
         });
-        check('cv-answer counts one CV topic per stop:index; spring-palace guided tour ≠ Gold taps (residence-tour)', cv.cv === 1 && !cv.goldTapsOnGuided && cv.toursBuc === 1 && cv.goldTaps, JSON.stringify(cv));
+        check('cv-answer counts one CV topic per stop:index; palace-parliament guided tour ≠ the facade framing (balcony)', cv.cv === 1 && !cv.goldTapsOnGuided && cv.toursBuc === 1 && cv.goldTaps, JSON.stringify(cv));
         await load(page); // (the live-activity set is per page: start clean)
         // ---- 3. persistence across reload
         const legacy = await page.evaluate(() => {
@@ -292,7 +292,7 @@ async function runSave() {
             const foot = await page.evaluate(() => ({ st: window.game.state, walk: window.game.achievements.state.counters.walk, first: window.game.achievements.isUnlocked('foot-first'), jump: window.game.achievements.isUnlocked('foot-jump') }));
             check('on foot: foot-first, foot-jump, distance counted', foot.first && foot.jump && foot.walk > 0, JSON.stringify(foot) + ' (software GL: few frames per second, distance small)');
             await page.evaluate(() => { const g = window.game; if (g.foot) g.foot.auto = null; g.enterCar(); });
-            const ok = await page.evaluate(() => window.game.enterSpot('kerry-park'));
+            const ok = await page.evaluate(() => window.game.enterSpot('arcul-de-triumf'));
             await page.waitForFunction(() => window.game.state === 'spot', null, { timeout: 240000 });
             await sleep(1000);
             const pl = await page.evaluate(async () => {

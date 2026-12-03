@@ -17,6 +17,7 @@ const oldSavedVisits=new Set(all.map(s=>s.id)),oldSavedUnlocks=new Set([...ACHIE
 assert.equal(visible.filter(s=>oldSavedVisits.has(s.id)).length,visible.length);
 assert(!ACHIEVEMENTS.some(a=>['lm-needle-360','lm-bbg-plants'].includes(a.id)));
 assert(ACHIEVEMENTS.filter(a=>activityAvailable(a)).every(a=>oldSavedUnlocks.has(a.id)));
+assert.deepEqual(MENU_ORDER,['old-town-lipscani','cismigiu','arcul-de-triumf','palace-parliament','pike-place','space-needle']);
 for(const id of MENU_ORDER)assert(ACHIEVEMENTS.some(a=>a.activity?.startsWith(id+':')&&activityAvailable(a)),id+' is on the menu with a current activity');
 assert(MENU_AVAILABLE.has('palace-parliament'));assert(activityAvailable({activity:'palace-parliament:palace-sprint'}));assert(!activityAvailable({activity:'palace-parliament:pace'}));
 assert(!MENU_AVAILABLE.has('herastrau-park'));assert(!MENU_AVAILABLE.has('village-museum'));

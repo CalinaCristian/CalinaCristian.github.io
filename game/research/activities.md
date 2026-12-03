@@ -37,10 +37,6 @@ backgammon)" there.
 - **Ride** (`lm-great-wheel`): 175 ft, 42 gondolas (8 people), ≈ 12 min, three turns, 40 ft out over Elliott Bay;
   11:00–21:00 daily (varies). Sources: Wikipedia, seattlegreatwheel.com (+ /faq/).
 
-### Pioneer Square (`pioneer-square`)
-- **Ping pong in Occidental Square** (`lm-pioneer-ping-pong`): "bocce courts and ping pong tables" and park concierges who
-  hand out games; table OSM n14005376908; daily 6:00–22:00. Source: seattle.gov/parks/allparks/occidental-square.
-
 ### Fremont Troll (`fremont-troll`)
 - **Climb on the Troll** (`lm-troll-climb`): climbing the 18 ft concrete troll (1990) for photos is the classic visit.
   Source: Wikipedia.
@@ -55,41 +51,6 @@ backgammon)" there.
   dangerous and entering the lake is prohibited (contaminated sediment). Sources: seattle.gov/parks/allparks/gas-works-park,
   Wikipedia.
 
-### Kerry Park (`kerry-park`)
-- **Shoot hoops on the lower park court** (`lm-kerry-hoops`): Kerry Park and Bayview-Kinnear ("Lower Kerry Park") list a
-  play area and basketball courts; OSM maps the half court below the terrace (w730946886); daily 6:00–22:00. Sources:
-  seattle.gov/parks (Kerry Park, Bayview-Kinnear).
-
-## Bellevue
-
-### Lincoln Square (`bel-lincoln-square`)
-- **Bowling at Lucky Strike** (`lm-bel-bowling`): Lucky Strike Lanes & Power Play, Lincoln Square North 2nd floor (OSM
-  n4188521492): 16 lanes, billiards, arcade; Sun–Thu 11 am – midnight, Fri–Sat to 2 am, 21+ after 8 pm (game
-  11:00–24:00). Sources: luckystrikeent.com, bellevuecollection.com.
-
-### Bellevue Downtown Park (`bel-downtown-park`)
-- **Frisbee on the lawn** (`lm-bdp-frisbee`): the 10-acre lawn inside the canal ring is the park's open lawn for picnics
-  (game 6:00–23:00). Source: bellevuewa.gov.
-- **Inspiration Playground swing** (`lm-bdp-swing`): opened June 2017 for children of all abilities; open year-round,
-  spray park Memorial Day to Labor Day 10 am – 8 pm (game 6:00–23:00). Source: bellevuewa.gov.
-- **Public skating** (`lm-bdp-skate`): the Bellevue Downtown Ice Rink (formerly Magic Season Ice Arena), a seasonal tent
-  rink on the lower plaza by NE 1st St; last season Nov 21 – Jan 19, session times vary (game 10:00–22:00, estimate).
-  Source: bellevuedowntown.com.
-
-### Bellevue Botanical Garden (`bel-botanical-garden`)
-- **Garden d'Lights critter hunt** (`lm-bbg-dlights`): the holiday light show's "plants and critters" scavenger-hunt map;
-  2026: Nov 28 – Jan 3 (closed Dec 25), first entry 4:30 pm, last 9 pm, lights out 9:30 pm. Sources: bellevuebotanical.org
-  (garden-dlights, hours, etiquette).
-
-### Meydenbauer Bay Park (`bel-meydenbauer`)
-- **Stand-up paddleboard** (`lm-meyd-sup`) and **kayak round the marina** (`lm-meyd-kayak`): non-motorised launch on the
-  crescent pier; Best Kayak Rentals rents kayaks, canoes and paddleboards from the boathouse in season (Thu–Fri 1–9 pm,
-  Sat–Sun 10 am – 9 pm per Visit Bellevue; game 10:00–21:00, not winter). Sources: bellevuewa.gov, visitbellevuewa.com.
-- **Swim to the float** (`lm-meyd-swim`): lifeguarded swimming beach in summer (late June – Labor Day, noon – 7 pm) with a
-  summer float inside the buoy line (game: float season or Summer, 12:00–19:00). Source: bellevuewa.gov.
-- **Skip stones** (`lm-meyd-skip`): the sand-and-pebble beach, outside the swimming area (game 6:00–23:00). Source:
-  bellevuewa.gov.
-
 ## Bucharest
 
 ### Old Town (`old-town-lipscani`)
@@ -103,12 +64,6 @@ backgammon)" there.
 - **Stavropoleos courtyard** (`lm-stavropoleos`): 1724 Brâncovenesc church of a convent of nuns; stone crosses and
   tombstones in the courtyard; open daily, services on stavropoleos.ro. Sources: Wikipedia, stavropoleos.ro.
 
-### Romanian Athenaeum (`athenaeum-revolution`)
-- **Evening concert, applause at the right moments** (`lm-ateneu-bravo`): 1888 hall of the George Enescu Philharmonic;
-  tickets online and at the box office (2025/26: Tue–Fri 12:00–19:00, weekends on concert days); symphonic concerts at
-  19:00, usually Thu/Fri (game: doors 18:00–21:00). Sources: agerpres.ro (12 Sep 2025), zilesinopti.ro listings,
-  Wikipedia.
-
 ### Village Museum (`village-museum`)
 - **Farmsteads** (`lm-village-passport`): open-air museum (1936) in King Michael I Park: 123 households, 363 monuments,
   Dragomirești church (1722); open all year (schedule on muzeul-satului.ro not readable). Sources: Wikipedia,
@@ -118,11 +73,6 @@ backgammon)" there.
 - **Boat round the lake** (`lm-herastrau-boat`) and **bike rental** (`lm-bike`): 74 ha lake, small boats allowed; I'Velo
   rental at Piața Charles de Gaulle (OSM n2858053386: Mo–Fr 11:30–20:30, Sa–Su 9:30–20:30, check_date 2022). Sources:
   Wikipedia (en, ro).
-
-### Spring Palace (`spring-palace`)
-- **Creep up on a peacock** (`lm-spring-peacock`): peacocks walk free in the garden (visitor accounts); the house is
-  visited only on a 45-min guided tour, no photography inside. Tue–Sun 10:00–17:00, closed Mondays. Sources:
-  casaceausescu.ro (detalii vizitare), bucharest.ro, traveltastefeel.com.
 
 ### Cișmigiu Gardens (`cismigiu`)
 - **Rowing boat / rink** (`lm-cismigiu-boat`): oldest central public park (1847); rowing in summer, skating since 1883

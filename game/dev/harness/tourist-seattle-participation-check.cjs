@@ -144,7 +144,6 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
             ['chihuly', 'chihulyFraming', 'Frame the suspended sculpture', 'lm-chihuly-glasshouse'],
             ['space-needle', 'loupeLook', 'Look down through the glass floor', 'lm-needle-loupe'],
             ['mopop', 'monorailFraming', 'Frame the Monorail passing MoPOP', 'lm-mopop-monorail'],
-            ['kerry-park', 'kerryNightFraming', 'Frame the city lights at dusk', 'lm-kerry-blue-hour'],
         ].filter(([id]) => !process.env.ONLY_SPOTS || process.env.ONLY_SPOTS.split(',').includes(id))) {
             await enter(id, key, title);
             const rec = { id, key, title, controls: await start(), frames: [], nativeLooks: [] }; result.cases.push(rec); save();
@@ -155,7 +154,6 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
             assert.ok(!await page.evaluate(() => flow().active));
             rec.idleAward = false; rec.cancelAward = false;
             assert.ok(Math.hypot((await page.evaluate(() => game.spot.position.x)) - before.x, (await page.evaluate(() => game.spot.position.z)) - before.z) < .5);
-            if (id === 'kerry-park') await page.evaluate(() => { game.setRoamHour(22); step(40); });
             await start();
             const count = await page.evaluate(() => hunt().targets.length);
             for (let i = 0; i < count; i++) {
@@ -173,7 +171,7 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
             rec.complete = true; rec.captures = await page.evaluate(() => hunt().captures); save();
         }
         await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.game?.achievements);
-        result.persisted = await page.evaluate(() => ['lm-chihuly-glasshouse', 'lm-needle-loupe', 'lm-mopop-monorail', 'lm-kerry-blue-hour'].map(id => ({ id, unlocked: game.achievements.isUnlocked(id) })));
+        result.persisted = await page.evaluate(() => ['lm-chihuly-glasshouse', 'lm-needle-loupe', 'lm-mopop-monorail'].map(id => ({ id, unlocked: game.achievements.isUnlocked(id) })));
         assert.deepEqual(result.errors, []); result.passed = true; save(); await context.close();
     } catch (error) {
         result.failure = { message: error.message, stack: error.stack };

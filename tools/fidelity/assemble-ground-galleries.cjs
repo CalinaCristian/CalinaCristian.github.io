@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'../..'),arg=k=>process.argv.find(v=>v.startsWith('--'+k+'='))?.slice(k.length+3),input=path.resolve(arg('input'));
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex'),read=p=>JSON.parse(fs.readFileSync(p)),write=(p,v)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(v,null,2)+'\n');};
 const ids=['summer-day','summer-night','winter-day','winter-night'];
-const visits=['old-town-lipscani','cismigiu','arcul-de-triumf','space-needle','pike-place','bel-meydenbauer','bel-downtown-park'];
+const visits=['old-town-lipscani','cismigiu','arcul-de-triumf','space-needle','pike-place',];
 const districts=['grozavesti','unirii','romana','floreasca','pipera','otopeni','seatac','bellevue'];
 const reports=(arg('reports')||'visits-v2,districts-final').split(',').map(dir=>({dir:path.join(input,dir),data:read(path.join(input,dir,'report.json'))}));
 const selected=new Map();
@@ -36,7 +36,6 @@ for(const [kind,places] of [['visit',visits],['district',districts]])for(const p
  if(place==='old-town-lipscani')limitations.push('The shipped renderer currently draws some snow particles inside the bookshop and bars. This remains a rendering defect. The Hagi screen here is its idle game surface; video playback is not demonstrated.');
  if(place==='space-needle')limitations.push('The Loupe picture is taken on its modeled supporting floor, not a drone. It does not establish a completed elevator ride or an accurate distant Seattle skyline. Snow particles currently appear inside the modeled Glasshouse; indoor weather occlusion needs work. The captured High-quality submitted workload reaches 1,532,282 triangles / 473 draw calls; full-scene performance remains open.');
  if(place==='pike-place')limitations.push('The market facades, windows and awnings remain coarse; these captures expose the remaining fidelity work. The Gum Wall overhang does not currently occlude every snow particle.');
- if(place==='bel-downtown-park')limitations.push('The waterfall remains a simplified sheet and foam strip; a source-led cascade rebuild is requested. Fixed pictures do not verify loop timing or coin-throw completion.');
  const gallery={schemaVersion:1,sourceCommit:[...sources][0],notice:`${day.length} matched walking-height viewpoints in each of four conditions, captured from the recorded production game source. Open any picture at its original size.`,setup:'Production app, scene, actors, lighting and renderer at High quality, 1280 × 800. Automatic animation was paused and explicit frames rendered at fixed on-foot cameras 1.65 m above their supporting surfaces. Local simulation dates and weather were controlled; capturedAt records the real capture time.',limitations,conditionSets};
  write(path.join(dest,'manifest.json'),{...gallery,captureScope:'appearance-only',captures:records});
  if(kind==='visit'){

@@ -5,11 +5,10 @@
 import { addBikeRental } from './bike.js';
 import { collide } from './walker.js';
 
-/** the large spots that get a stand: not the Arc's island, the Seattle Center / Space Needle visit, Kerry Park's
- *  terrace or the Fremont Troll's underpass */
-export const BIKE_SPOTS = new Set(['old-town-lipscani', 'stavropoleos-cec', 'palace-parliament', 'peoples-salvation-cathedral', 'athenaeum-revolution',
-    'spring-palace', 'village-museum', 'herastrau-park', 'cismigiu', 'pike-place', 'waterfront', 'pioneer-square', 'ballard-locks', 'gas-works',
-    'bel-lincoln-square', 'bel-downtown-park', 'bel-botanical-garden', 'bel-meydenbauer']);
+/** the large spots that get a stand: not the Arc's island, the Seattle Center / Space Needle visit or the Fremont
+ *  Troll's underpass */
+export const BIKE_SPOTS = new Set(['old-town-lipscani', 'stavropoleos-cec', 'palace-parliament', 'peoples-salvation-cathedral',
+    'village-museum', 'herastrau-park', 'cismigiu', 'pike-place', 'waterfront', 'ballard-locks', 'gas-works']);
 
 export function addSpotBikes(ctx, spotId, city) {
     if (!BIKE_SPOTS.has(spotId) || ctx.extras.bikeRental) return null;

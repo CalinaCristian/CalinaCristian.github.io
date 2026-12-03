@@ -48,39 +48,6 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
         }, { points, tolerance });
         const selected = id => !process.env.ONLY_SPOTS || process.env.ONLY_SPOTS.split(',').includes(id);
 
-        if (selected('bel-meydenbauer')) {
-            await enter('bel-meydenbauer');
-            const rec = { id: 'bel-meydenbauer', setup: 'Actual destination arrival; planned public approach then the complete source pier centreline. No setup pose write.' }; result.cases.push(rec); save();
-            rec.plan = await page.evaluate(async () => {
-                const s = game.spot, arc = [...s.spot.data.ways.find(w => w.id === 'w688415225').pts].reverse(), [x, z] = arc[0];
-                const path = s._navPath(s.position.x, s.position.z, x, z, { radius: .5, maxLength: 250 });
-                const tip = arc[arc.length - 1]; // (the pier-end activity was retired 2026-11-15: the walk itself is still checked)
-                return { approach: path, arc, terminal: { x: tip[0], z: tip[1], r: 4 }, sourceWay: 'w688415225', sourceDeck: 'w687934817', arrival: { ...s.position } };
-            });
-            assert.ok(rec.plan.approach, JSON.stringify(rec.plan));
-            rec.approach = await walk(rec.plan.approach); assert.ok(rec.approach.reached, JSON.stringify(rec.approach));
-            rec.pier = await walk(rec.plan.arc); rec.frame = await frame('meydenbauer-terminal');
-            assert.ok(rec.pier.reached, JSON.stringify(rec));
-            assert.ok(Math.hypot(rec.pier.position.x - rec.plan.terminal.x, rec.pier.position.z - rec.plan.terminal.z) < rec.plan.terminal.r); save();
-        }
-        if (selected('bel-botanical-garden')) {
-            await enter('bel-botanical-garden');
-            const rec = { id: 'bel-botanical-garden', setup: 'Initial pose at the actual modelled bridge endpoint to isolate continuous crossing; public arrival is a separate route gate.' }; result.cases.push(rec); save();
-            rec.bridge = await page.evaluate(() => {
-                const s = game.spot, b = s.spot.ctx.extras.botanicalBridge; s.ctl.enter(b.A.x, b.A.z, 0); s.input.flush(); step();
-                return { A: b.A, B: b.B, span: Math.hypot(b.B.x - b.A.x, b.B.z - b.A.z), initial: { ...s.position }, started: b.debug() };
-            });
-            save();
-            assert.ok(!await page.evaluate(() => game.achievements.isUnlocked('lm-bbg-bridge')));
-            rec.pauseCancel = await page.evaluate(() => {
-                const s = game.spot, b = s.spot.ctx.extras.botanicalBridge, before = b.debug(); game.togglePause(true);
-                const after = b.debug(); game.togglePause(false); s.input.flush(); step(); return { before, after };
-            });
-            assert.ok(rec.pauseCancel.before && !rec.pauseCancel.after, JSON.stringify(rec.pauseCancel));
-            rec.walk = await walk([[rec.bridge.B.x, rec.bridge.B.z]]); rec.frame = await frame('botanical-bridge-crossed');
-            rec.award = await page.evaluate(() => game.achievements.isUnlocked('lm-bbg-bridge'));
-            assert.ok(rec.walk.reached && rec.walk.walked >= rec.bridge.span - 6 && rec.award, JSON.stringify(rec)); save();
-        }
         if (selected('palace-parliament')) {
             await enter('palace-parliament');
             const rec = { id: 'palace-parliament', setup: 'Initial pose at the declared north public-course waypoint; continuous controller walking after setup.' }; result.cases.push(rec); save();
@@ -111,7 +78,7 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
             assert.ok(rec.award); save();
         }
         await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.game?.achievements);
-        result.persisted = await page.evaluate(() => ['lm-meyd-pier', 'lm-bbg-bridge', 'lm-palace-pace'].map(id => ({ id, unlocked: game.achievements.isUnlocked(id) })));
+        result.persisted = await page.evaluate(() => ['lm-palace-pace'].map(id => ({ id, unlocked: game.achievements.isUnlocked(id) })));
         assert.deepEqual(result.errors, []); result.passed = true; save(); await context.close();
     } catch (error) { result.failure = { message: error.message, stack: error.stack }; save(); throw error; }
     finally { await browser.close(); }

@@ -49,9 +49,9 @@ assert.equal(buoys.length, 3); for (const b of buoys) assert(water(b.x, b.z));
 for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) assert(Math.hypot(buoys[i].x - buoys[j].x, buoys[i].z - buoys[j].z) > 25);
 
 // ---- achievements follow the offer: retired ones do not count, the new ones do and are listed
-for (const key of ['old-town-lipscani:lipscani-photo-walk', 'arcul-de-triumf:arcul-baguette', 'space-needle:loupe', 'bel-meydenbauer:pier-end', 'bel-downtown-park:loop', 'cismigiu:rotunda'])
+for (const key of ['old-town-lipscani:lipscani-photo-walk', 'arcul-de-triumf:arcul-baguette', 'space-needle:loupe', 'cismigiu:rotunda'])
     assert(!activityAvailable(ACHIEVEMENTS.find((a) => a.activity === key)), key);
-for (const key of ['arcul-de-triumf:arcul-petanque', 'pike-place:starbucks-coffee', 'old-town-lipscani:wcp-halba', 'cismigiu:rowboat', 'bel-meydenbauer:kayak']) {
+for (const key of ['arcul-de-triumf:arcul-petanque', 'pike-place:starbucks-coffee', 'old-town-lipscani:wcp-halba', 'cismigiu:rowboat']) {
     const a = ACHIEVEMENTS.find((x) => x.activity === key); assert(a && a.live && activityAvailable(a), key);
     assert(ACTIVITIES.some((x) => `${x.spot}:${x.id}` === key), 'listed ' + key);
 }

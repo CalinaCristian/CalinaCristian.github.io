@@ -218,8 +218,11 @@ export function solidMaterial(atlas, preparedNight = null) {
     }
 #ifdef USE_MAP
     else if (isGlass > 0.5) { // window panes: calm sky reflection over the fake room (curtains / open windows reflect less)
-        float gl = 1.0 - glassOpen;
-        metalnessFactor = mix(metalnessFactor, 0.35, gl); roughnessFactor = mix(roughnessFactor, 0.12, gl);
+        // glass reflects more the shallower the view (Fresnel): windows along a street show the sky, a window faced
+        // square-on still shows its room
+        float gl = 1.0 - glassOpen, gF = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.0) * gl;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.83, 0.9), gF * 0.9);
+        metalnessFactor = mix(metalnessFactor, mix(0.35, 1.0, gF), gl); roughnessFactor = mix(roughnessFactor, mix(0.12, 0.05, gF), gl);
     }
 #endif`).replace('#include <emissivemap_fragment>', `
 #ifdef USE_MAP
@@ -273,7 +276,7 @@ export function solidMaterial(atlas, preparedNight = null) {
         // (the tile id is an interpolated varying: 7.99999 picked the wrong atlas cell on some pixels — the 'TV static' on
         //  windows; round it once per fragment)
         sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n\tfloat vTile = floor(vTileRaw + 0.5);'); }; }
-    m.customProgramCacheKey = () => 'osm-solid-atlas-pbr5-anchored-rooms-facade-detail';
+    m.customProgramCacheKey = () => 'osm-solid-atlas-pbr6-anchored-rooms-facade-detail-fresnel';
     return m;
 }
 

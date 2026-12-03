@@ -9,9 +9,14 @@ R17.0 The player's car is the owner's own: a 2022 compact SUV in Amazon Gray, 4.
   body and shadow, and the parked exterior seen on foot (`tucson` model: full-width grille with daytime-light cells,
   low main lamps, cladded arches, tail light bar with two fangs per side) all use those numbers and that paint. It
   never appears in the traffic mix.
+R17.0b Its body is a lofted surface, not a flat-sided extrusion: crowned bonnet and roof, rounded shoulders and nose,
+  sides that tuck in at the sill and lean in above the shoulder, fenders slightly proud, wheel-arch openings, and
+  glass that is part of the cabin surface. The paint is metallic (higher metalness, lower roughness than the fleet).
+  The instrument panel never covers any part of the centre screen from the driver's eye.
 R17.0a Its cabin follows that car's layout: a hoodless digital instrument panel standing on the dash (no visor), a
   gloss-black centre stack under the centre screen with touch climate read-outs, one slim vent slot and a bright line
-  across the whole dash face, a rounded dash top, and a four-spoke wheel with a wide hub pad. Cabin trim reads
+  across the whole dash face, a rounded dash top, shift buttons instead of a lever, cup holders, the bright line carried along the doors, and a
+  four-spoke wheel with a wide hub pad. Cabin trim reads
   neutral dark grey under a blue sky, and the bonnet shows over the dash from the driver's seat. Outside: a fine-celled
   grille field whose five outer cells per side are the daytime lights, main lamps in dark pods at the bumper corners,
   skid plates, twin-blade wheels, two pressed lines along the doors, a bright strip over the windows that widens down

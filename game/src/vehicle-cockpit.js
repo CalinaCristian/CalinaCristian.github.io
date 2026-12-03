@@ -62,8 +62,8 @@ const faceEyeEuler = (p) => { const n = EYE.clone().sub(p).normalize(); return n
 // layout (degrees from the eye). FOV 72 puts the bottom of the view 36° below the horizon; the HUD's speedometer
 // block starts ~41° right of centre at 16:9. Wheel rim top 27.5° (hub 44°, below the view), cluster above the
 // rim, screen right of the rim and left of the HUD, everything below the windshield's bottom edge (rain overlay).
-const CLUSTER = { az: 0, el: 20.6, dist: 0.75, w: 0.33, h: 0.33 * GAUGE_H / GAUGE_W, tilt: 18 };
-const SCREEN = { az: 22, el: 20.5, dist: 0.86, w: 0.34, h: 0.2125, yaw: 0, tilt: 16 }; // integrated in the centre stack on the car's centreline, square to the dash (not turned toward the driver: after round 6), 16° back-tilt
+const CLUSTER = { az: 0, el: 20.6, dist: 0.75, w: 0.3, h: 0.3 * GAUGE_H / GAUGE_W, tilt: 18 }; // (its right edge stays clear of the centre screen)
+const SCREEN = { az: 25.5, el: 20.5, dist: 0.86, w: 0.34, h: 0.2125, yaw: 0, tilt: 16 }; // integrated in the centre stack on the car's centreline, square to the dash (not turned toward the driver: after round 6), 16° back-tilt
 const WHEEL = { pos: new THREE.Vector3(-0.3, 0.89, -0.945), tilt: -0.42, r: 0.178, tube: 0.02 };
 const B_Z = 0.1; // front door rear edge / B-pillar (z, cockpit space): beside the front seat back, in view when looking 90° to the side
 const MIRROR = { pos: new THREE.Vector3(0.0, 1.655, -1.125), w: 0.27, h: 0.09 };
@@ -215,7 +215,9 @@ export function makeCockpit() {
     // ---- centre console between the seats ----
     interior.add(BOX, M(0.03, 0.5, -0.62, 0.26, 0.2, 1.1), DASH2, DR2);
     interior.add(BOX, M(0.03, 0.605, -0.86, 0.2, 0.012, 0.3), '#111214', { r: 0.3, m: 0.2 }); // gear selector bezel
-    interior.add(BOX, M(0.03, 0.66, -0.84, 0.035, 0.1, 0.05), '#26292d', { r: 0.5 });       // selector
+    for (let i = 0; i < 4; i++) interior.add(BOX, M(0.03 + (i % 2 ? 0.035 : -0.035), 0.615, -0.94 + (i >> 1) * 0.07, 0.05, 0.012, 0.05), '#2a2e33', { r: 0.35, m: 0.4 }); // shift buttons (no lever)
+    for (let i = 0; i < 4; i++) interior.add(BOX, M(0.03 + (i % 2 ? 0.035 : -0.035), 0.622, -0.94 + (i >> 1) * 0.07, 0.016, 0.002, 0.016), '#cfd6de', { e: 0.35, r: 0.4 });
+    for (const dx of [-0.045, 0.045]) interior.add(new THREE.CylinderGeometry(0.04, 0.04, 0.012, 14), M(0.03 + dx, 0.607, -0.68), '#0b0c0e', { r: 0.4 }); // cup holders
     interior.add(BOX, M(0.03, 0.62, 0.1, 0.22, 0.08, 0.36), DASH2, DR2);                     // armrest
     // ---- A-pillars (slim), header, headliner, visors ----
     for (const s of [-1, 1]) {
@@ -239,6 +241,9 @@ export function makeCockpit() {
         interior.add(extrude([[-1.75, 0.43], [-1.75, 1.0], [-1.6, 1.07], [B_Z, 1.07], [B_Z, 0.43]], x - 0.03, x + 0.03), IDENT, SOFT, DR);
         interior.add(BOX, M(x - s * 0.035, 1.075, (-1.6 + B_Z) / 2, 0.05, 0.03, B_Z + 1.6), TRIM, { r: 0.5, m: 0.2 });
         interior.add(BOX, M(x - s * 0.012, 1.098, (-1.15 + B_Z) / 2, 0.03, 0.02, B_Z + 1.15), '#0c0d0f', { r: 0.6 }); // window channel seal at the sill
+        interior.add(BOX, M(x - s * 0.034, 0.93, (-1.6 + B_Z) / 2, 0.008, 0.01, B_Z + 1.55), '#aeb4ba', { r: 0.25, m: 0.9 });   // the dash's bright line runs on along the door
+        interior.add(BOX, M(x - s * 0.05, 0.84, -0.55, 0.05, 0.05, 0.6), DASH2, DR2);                                            // armrest pad with the window switches
+        interior.add(BOX, M(x - s * 0.05, 0.868, -0.7, 0.036, 0.004, 0.14), '#0b0c0e', { r: 0.3, m: 0.3 });
         // door window frame (#25): front edge up the A-pillar, top rail ~0.3 m above the eye (real greenhouse height),
         // sloping roof-side panel up to the headliner — what frames the side window when the driver looks left/right
         interior.add(BOX, beamM(new THREE.Vector3(s * 0.8, 1.09, -1.18), new THREE.Vector3(s * 0.795, 1.64, -1.02), 0.04, 0.05), HEAD, { r: 0.92 });

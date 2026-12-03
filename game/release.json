@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-77605084028e703b",
-  "sourceCommit": "74f93ead6efb3f894a54add3fad7a5de2241f6bc",
-  "fingerprint": "77605084028e703bb5b08d159f380400b8a08308dbf775ab9fb978fa8c862074",
+  "releaseId": "game-471c29e471420e0e",
+  "sourceCommit": "8d4e525891b1df249bfe14ec135396215687d3ef",
+  "fingerprint": "471c29e471420e0e311d378e23a9a7c4fbb479e5ce0bbbf8beb1e801dc8e62a0",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -190,7 +190,7 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "dd80673267d562e6b8951062a0c2d01c2a24d23ba1fc596754740b57f30b2d26"
+      "sha256": "f2f191d18ed9c9009104da99b4753a0d65180deb16420c199bc3048a46c2c157"
     },
     {
       "path": "game/src/achievements.js",
@@ -513,6 +513,10 @@
       "sha256": "d2a6d969700d04b9bd4f072ce535d5f98323c6e80827e03336e1e6e56f40d53c"
     },
     {
+      "path": "game/src/fresh-page-travel.js",
+      "sha256": "40f8756acfd12a39254f33f3b450edcd946ba956e6ac9bb0601ea83a117dcf06"
+    },
+    {
       "path": "game/src/fuel-canopy-review.js",
       "sha256": "dfeaa28746442c74689542a310acadac73f42645c9bcf3bea0ec50ab6ffe3001"
     },
@@ -558,7 +562,7 @@
     },
     {
       "path": "game/src/game-story.js",
-      "sha256": "08ae7dd75cefecc63aee611acef676e0687045ec4b2d5582a10c0a2c7dc1fa20"
+      "sha256": "dc16cc47b10c979a8d2c44b685ef1219b3cd4a8bdc4847de0ba885dfa2c94329"
     },
     {
       "path": "game/src/garage-decks.js",
@@ -758,7 +762,7 @@
     },
     {
       "path": "game/src/main.js",
-      "sha256": "343d8f880dcbfc3921a5d1514663f52e9565364f4cd84f2036bb761626da621e"
+      "sha256": "b82f3d54f7260ccedab64e9c4866628c52bc7ddfc0ad4afa4ae739afae83cdd7"
     },
     {
       "path": "game/src/map-place-actions.js",
@@ -986,7 +990,7 @@
     },
     {
       "path": "game/src/render-shaders.js",
-      "sha256": "fb44f2fcef2d43992cd8b57eade8bcf2e9e0fb66e9041e05b4c6ff8b2c460250"
+      "sha256": "91f0182b5ee5951bdcea72741a861764b000d9dbd055be741f81cb6ef2d0a0fa"
     },
     {
       "path": "game/src/render-weather.js",
@@ -2038,7 +2042,7 @@
     },
     {
       "path": "game/style.css",
-      "sha256": "29cd487f7c246a12facc05a96b29ad2951bc9ea9339566d4581803843b592c3c"
+      "sha256": "eedfdb9e89570bb0a179894375a753f7bf47c100317ffc24e189c22d08802b04"
     },
     {
       "path": "game/vendor/addons/CopyShader.js",

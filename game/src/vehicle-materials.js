@@ -43,15 +43,21 @@ export function fleetMaterial() { return FLEET_MAT || (FLEET_MAT = addSnow(newFl
 function newFleetMaterial(envI) {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: envI });
     m.onBeforeCompile = (sh) => {
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMat;\nattribute vec3 aPaint;\nattribute vec2 aLB;\nvarying vec4 vMat;\nvarying vec2 vLB;')
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMat;\nattribute vec3 aPaint;\nattribute vec2 aLB;\nvarying vec4 vMat;\nvarying vec2 vLB;\nvarying float vCarY;')
             .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = mix(color.rgb, aPaint, aMat.w);')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat; vLB = aLB;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMat;\nvarying vec2 vLB;')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat; vLB = aLB; vCarY = position.y;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMat;\nvarying vec2 vLB;\nvarying float vCarY;')
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vMat.y;')
-            .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vMat.z;')
+            // clear coat on the paint (aMat.w): the shallower the view, the more of the sky it mirrors; road film on the
+            // sills and lower doors (the body's own height, 0 = road)
+            .replace('#include <metalnessmap_fragment>', `float metalnessFactor = metalness * vMat.z;
+                float ccF = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.5) * vMat.w;
+                diffuseColor.rgb *= mix(0.76, 1.0, smoothstep(0.12, 0.5, vCarY));
+                diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), ccF * 0.6);
+                metalnessFactor = mix(metalnessFactor, 0.95, ccF * 0.85); roughnessFactor = mix(roughnessFactor, 0.06, ccF);`)
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + EMIS_GLSL);
     };
-    m.customProgramCacheKey = () => 'vehicleFleet';
+    m.customProgramCacheKey = () => 'vehicleFleet2';
     m.userData.envScale = envI;
     return track(m);
 }

@@ -27,7 +27,11 @@ function partsMaterial(lights) {
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMat;\nvarying vec4 vMat;')
             .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMat;\nuniform vec2 uLB;\nuniform float uDirect;\n#define vLB uLB')
-            .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= uDirect; reflectedLight.directSpecular *= uDirect;')
+            .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+                reflectedLight.directDiffuse *= uDirect; reflectedLight.directSpecular *= uDirect;
+                // sky light inside the cabin is mostly grey by the time it reaches the trim: keep a quarter of its colour
+                reflectedLight.indirectDiffuse = mix(vec3(dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.59, 0.11))), reflectedLight.indirectDiffuse, 0.25);
+                reflectedLight.indirectSpecular = mix(vec3(dot(reflectedLight.indirectSpecular, vec3(0.3, 0.59, 0.11))), reflectedLight.indirectSpecular, 0.25);`)
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vMat.y;')
             .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vMat.z;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + EMIS_GLSL);
@@ -76,7 +80,11 @@ export function cockpitMaterial(off = new THREE.Vector3()) {
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMat;\nvarying vec4 vMat;\nvarying vec3 vCab;\nuniform vec3 uOff;')
             .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat; vCab = position + uOff;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMat;\nvarying vec3 vCab;\nuniform float uDirect;\nuniform float uGlow;')
-            .replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= uDirect; reflectedLight.directSpecular *= uDirect;')
+            .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+                reflectedLight.directDiffuse *= uDirect; reflectedLight.directSpecular *= uDirect;
+                // sky light inside the cabin is mostly grey by the time it reaches the trim: keep a quarter of its colour
+                reflectedLight.indirectDiffuse = mix(vec3(dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.59, 0.11))), reflectedLight.indirectDiffuse, 0.25);
+                reflectedLight.indirectSpecular = mix(vec3(dot(reflectedLight.indirectSpecular, vec3(0.3, 0.59, 0.11))), reflectedLight.indirectSpecular, 0.25);`)
             .replace('#include <color_fragment>', `#include <color_fragment>
                 // soft-touch grain on matte trim (8 mm cells, ±3 %): reads as leather-grain plastic, not flat paint
                 float gn = fract(sin(dot(floor(vCab * 125.0), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
@@ -94,7 +102,7 @@ export function cockpitMaterial(off = new THREE.Vector3()) {
                     totalEmissiveRadiance += (base * glow + diffuseColor.rgb * vMat.x * 2.5) * uGlow;
                 }`);
     };
-    m.customProgramCacheKey = () => 'cockpitInterior2';
+    m.customProgramCacheKey = () => 'cockpitInterior3';
     return track(m);
 }
 const partsMats = [[partsMaterial(0), partsMaterial(1)], [null, null]]; // [lights][brake]

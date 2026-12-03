@@ -256,7 +256,7 @@ export function makeCockpit() {
         if (s < 0) interior.add(BOX, M(-0.985, 0.71, -0.2, 0.03, 0.58, 3.4), '#141518', { r: 0.95 });
         else interior.add(BOX, M(0.93, 0.75, -0.2, 0.03, 0.66, 3.4), '#141518', { r: 0.95 });
         // exterior side mirror (painted housing, mirror glass facing back, arm to the door)
-        interior.add(BOX, M(s * 1.0, 1.12, -1.6, 0.18, 0.11, 0.1), PLAYER_CAR.paint, { r: 0.3, m: 0.5 });
+        interior.add(new THREE.SphereGeometry(1, 10, 7), M(s * 1.0, 1.12, -1.6, 0.1, 0.062, 0.06), PLAYER_CAR.paint, { r: 0.3, m: 0.5 }); // rounded housing
         interior.add(BOX, M(s * 1.0, 1.12, -1.548, 0.155, 0.085, 0.006), '#5d6f80', { r: 0.02, m: 1 });
         interior.add(BOX, M(s * 0.88, 1.09, -1.62, 0.1, 0.035, 0.05), '#1a1b1e');
     }
@@ -339,7 +339,7 @@ export function makeCockpit() {
 
     // ---- hood (painted): the SUV's short, high bonnet with rounded shoulders, narrowing a little toward the nose ----
     const NOSE = -PLAYER_CAR.front, HW = PLAYER_CAR.W / 2;
-    const hoodGeo = shell([[-1.86, 1.065], [-2.2, 1.05], [-2.47, 1.015], [NOSE + 0.04, 0.94], [NOSE, 0.8], [NOSE + 0.02, 0.6], [-1.86, 0.6]], -HW, HW,
+    const hoodGeo = shell([[-1.86, 1.09], [-2.2, 1.078], [-2.47, 1.045], [NOSE + 0.04, 0.96], [NOSE, 0.8], [NOSE + 0.02, 0.6], [-1.86, 0.6]], -HW, HW,
         (x, y, z) => [x * (1 - 0.07 * THREE.MathUtils.clamp((-z - 1.86) / (-NOSE - 1.86), 0, 1) ** 2), y, z], { size: 0.045, thick: 0.09 });
     const hood = new THREE.Mesh(hoodGeo, track(new THREE.MeshStandardMaterial({ color: PLAYER_CAR.paint, roughness: 0.3, metalness: 0.55 })));
     hood.material.userData.envScale = 0.55; hood.receiveShadow = true; hood.name = 'hood'; g.add(hood);

@@ -25,9 +25,10 @@ heights; anything estimated is named as an estimate.
 R15.3 Interactions: 3–6 info plaques per spot (short facts, sources), a postcard photo challenge (spec 16), and
 spot-specific activities.
 
-R15.4 Access: the menu lists the ordered `MENU_ORDER` set in `game/src/spot-availability.js` — at most three visits per
-Bucharest / Seattle / Bellevue and six to eight in total. The menu holds seven: Old Town, Cișmigiu, Arcul de Triumf, Pike
-Place, Space Needle (combined with Chihuly), Meydenbauer, Downtown Park. Every other spot stays loadable by id (dev page,
+R15.4 Access: the menu lists the ordered `MENU_ORDER` set in `game/src/spot-availability.js`; a spot joins it only with
+at least one current (not retired) interactive activity. The menu holds fourteen: Old Town, Cișmigiu, Arcul de Triumf,
+the Athenaeum, the Spring Palace, the Palace of the Parliament, Pike Place, Space Needle (combined with Chihuly), Kerry
+Park, Pioneer Square, Meydenbauer, Downtown Park, Lincoln Square, the Botanical Garden. Every other spot stays loadable by id (dev page,
 `?spots=all`). Retired visits and activities (`RETIRED_ACTIVITIES`) keep earned history but do not count toward current
 completion; achievement ids stay stable for saves (an achievement may accept an old activity key, e.g. the Glasshouse's
 `chihuly:` key). Menu touch targets are at least 44 px. The historical `READY` review set is not a menu gate.
@@ -96,6 +97,9 @@ R15.11 **Visit content**:
 - **Arcul de Triumf.** `arcul-race`: beat both visible opponents over the complete legal walking course (mapped
   pedestrian ways plus short public-apron connectors that add no mapped paving); stopping, losing or cancelling never
   awards it.
+- **Palace of the Parliament.** `palace-sprint`: the same race (`spots/runners-race.js`) over one lap of the strip of
+  Piața Constituției that the parked rows leave clear on the palace axis, away from the lane round the east rim; the
+  course is a game exercise and adds no arch or marking to the square.
 - **Seattle Center.** One builder, `spots/space-needle.js`, serves the visit, every backdrop and the driving-world
   proportions (OSM parts of way 12903132, Street View, licensed reference photos). Both public levels are walkable and
   fitted out — 500 ft The Loupe (glass floor turning at its real rate, The Loupe Lounge) and 520 ft (Atmos Cafe, Atmos

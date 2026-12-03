@@ -20,6 +20,8 @@
 import * as THREE from '../../../vendor/three.module.min.js';
 import { candleLight } from '../candle-light.js';
 import { photoHunt } from '../photo-hunt.js';
+import { compileRaceCourse } from '../race-course.js';
+import { runnersRace } from '../runners-race.js';
 import { activityBlocked, onActivityCancel } from '../participation.js';
 import { GeoBatch, M, rng, headingFromBearing, centroid, polyBox, inPoly, offsetPolyline, distPolyline, canvas, canvasTexture, fitDraw, obb } from '../kit.js';
 import { clockFace } from '../props.js';
@@ -533,6 +535,17 @@ export default {
             {label:'The north wing',x:pt.x-18,y:pt.y+18,z:pt.z-78,radius:5},
             {label:'The south wing',x:pt.x-18,y:pt.y+18,z:pt.z+78,radius:5},
         ],onDone:s=>bucActivity(s,'palace-parliament','balcony','📷 Three Palace details','You framed the balcony and both wings from the public square.')});}
+        // A lap against two runners on the square's central axis, the strip of setts the parked rows leave clear in front
+        // of the palace (the Bucharest Marathon starts and finishes on this square). The course is a game exercise:
+        // clear of the parked rows and of the lane round the east rim; no start arch or permanent marking is added.
+        {
+            const lap = compileRaceCourse([[138, -15.5], [104, -15.5], [104, -4.5], [138, -4.5], [138, -15.5]]), at = lap.at(0), floor = g.heightAt(at.x, at.z);
+            const runners = runnersRace(ctx, lap, { floor, spot: 'palace-parliament', activity: 'palace-sprint', name: 'palace-race-opponents', routeName: 'virtual-palace-race-course', seed: 1984,
+                title: 'A lap on the marathon square', help: 'One lap of the open strip of the square, two runners. Follow the blue checkpoint. WASD to walk, hold Shift to run; touch movement works too.',
+                wonTitle: '🏁 First on the marathon square', lostBody: 'Walk back to the start and try again.' });
+            ctx.interactables.push({ x: at.x, z: at.z, y: floor, r: 2.3, cond: s => s.spot.entry.id === 'palace-parliament', label: 'Race the runners on the square', tourActivityIds: ['palace-sprint'], use: runners.begin });
+            ctx.extras.palaceRace = { course: lap, floor, get race() { return runners.race; }, get returning() { return runners.returning; }, opponents: runners.opponents };
+        }
         // cathedral: light a candle
         if (C) {
             const candle = candleLight(ctx, new THREE.Vector3(), { title: 'A virtual candle at the cathedral', portable: true, focus: new THREE.Vector3(C.x, C.PY + 30, C.z), onDone: s => bucActivity(s, 'peoples-salvation-cathedral', 'candle', '🕯 Candle practice completed', 'You lit and placed a virtual candle in a handheld holder. The real lumânărar location is unverified; this does not represent a permanent rack on the piazza.') });

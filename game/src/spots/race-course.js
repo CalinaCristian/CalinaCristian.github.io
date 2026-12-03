@@ -46,7 +46,7 @@ export function createRace(course,{opponents=[{name:'Mara',pace:2.7},{name:'Andr
             }
             elapsed+=dt;
             const near=project(p);
-            if(!near||near.distance>OFF_COURSE_M){offCourse+=dt;if(offCourse>3)fail('Left the island course');}
+            if(!near||near.distance>OFF_COURSE_M){offCourse+=dt;if(offCourse>3)fail('Left the course');}
             else{
                 offCourse=0;
                 // Progress cannot increase faster than the actual swept player

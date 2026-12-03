@@ -1,8 +1,9 @@
 // Menu access is separate from the historical architectural review flag.
 // (2026-11-15) Athenaeum, Spring Palace, Kerry Park, Pioneer Square, Lincoln Square and the Botanical Garden joined once
-// each had a real activity (concert, peacock, hoops, ping pong, bowling, the light hunt)
+// each had a real activity (concert, peacock, hoops, ping pong, bowling, the light hunt); the Palace of the Parliament has
+// the runners' lap on the square
 export const MENU_ORDER = [
-    'old-town-lipscani', 'cismigiu', 'arcul-de-triumf', 'athenaeum-revolution', 'spring-palace',
+    'old-town-lipscani', 'cismigiu', 'arcul-de-triumf', 'athenaeum-revolution', 'spring-palace', 'palace-parliament',
     'pike-place', 'space-needle', 'kerry-park', 'pioneer-square',
     'bel-meydenbauer', 'bel-downtown-park', 'bel-lincoln-square', 'bel-botanical-garden',
 ];

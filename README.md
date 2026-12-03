@@ -41,8 +41,9 @@ that chapter tells its part of the CV.
   400 ft, ~800 m range, 10-minute battery with return-home) and photo mode; it stays within the playable area plus
   150 m. Hidden interactions include a football on the Dinamo pitch (score with the drone for a secret achievement)
   and, on foot, a basketball you can throw at Rosetti's court.
-- **Tourist spots.** Seven visits: Old Town, Cișmigiu and Arcul de Triumf (Bucharest); Pike Place and the Space
-  Needle–Chihuly visit (Seattle); Meydenbauer and Downtown Park (Bellevue). Each has chatting crowds (Romanian lines
+- **Tourist spots.** Fourteen visits: Old Town, Cișmigiu, Arcul de Triumf, the Athenaeum, the Spring Palace and the
+  Palace of the Parliament (Bucharest); Pike Place, the Space Needle–Chihuly visit, Kerry Park and Pioneer Square
+  (Seattle); Meydenbauer, Downtown Park, Lincoln Square and the Botanical Garden (Bellevue). Each has chatting crowds (Romanian lines
   with English underneath), info plaques, a spot map with waypoints, a short guided tour (at most three stops /
   300 m, `J` skips a step), a postcard challenge and activities, for example: the Freddo club dance, coffee,
   papanași, a busker and karaoke in Old Town (each at a real place, only while it is open); table (Romanian

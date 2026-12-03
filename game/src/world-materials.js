@@ -122,7 +122,7 @@ export function solidMaterial(atlas, preparedNight = null) {
         sh.uniforms.winTexel = { value: 4 / atlas.image.width }; sh.uniforms.nightMap = { value: night }; sh.uniforms.winMap = { value: win }; sh.uniforms.uClosed = m.userData.uClosed;
         sh.vertexShader = 'attribute float tile;\nvarying float vTileRaw;\nvarying float vWY;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvTileRaw = tile;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvWY = (modelMatrix * vec4(transformed, 1.0)).y;');
         sh.fragmentShader = FACADE_DETAIL_GLSL + '\nconst vec2 FD_GRID[16] = vec2[16](vec2(2.,2.),vec2(3.,2.),vec2(4.,2.),vec2(4.,2.),vec2(4.,2.),vec2(3.,1.),vec2(1.,1.),vec2(1.,1.),vec2(3.,2.),vec2(3.,2.),vec2(2.,2.),vec2(4.,2.),vec2(2.,4.),vec2(2.,1.),vec2(1.,1.),vec2(4.,1.));\nconst float FD_KIND[16] = float[16](2.,2.,1.,3.,-1.,0.,-1.,0.,2.,2.,1.,3.,-1.,0.,-1.,4.);\n' + 'varying float vTileRaw;\nvarying float vWY;\nuniform sampler2D nightMap;\nuniform sampler2D winMap;\nuniform float winTexel;\nuniform float uClosed;\nfloat fh1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat fvn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fh1(i), fh1(i + vec2(1, 0)), f.x), mix(fh1(i + vec2(0, 1)), fh1(i + vec2(1, 1)), f.x), f.y); }\n' + sh.fragmentShader.replace('#include <map_fragment>', `
-    float isGlass = 0.0, winFar = 1.0, glassOpen = 0.0; vec3 roomCol = vec3(0.0);
+    float isGlass = 0.0, winFar = 1.0, glassOpen = 0.0, winFrame = 0.0; vec3 roomCol = vec3(0.0);
 #ifdef USE_MAP
     // Derivatives are evaluated before divergent window branches, in the current draw camera's view frame.
     vec3 facadeDx = dFdx(-vViewPosition), facadeDy = dFdy(-vViewPosition);
@@ -175,8 +175,26 @@ export function solidMaterial(atlas, preparedNight = null) {
             // reveal shadow along the top / one side of the opening
             float rev = 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.08, 1.0 - windowUV.y)) - 0.3 * (1.0 - smoothstep(0.0, 0.06, windowUV.x));
             diffuseColor.rgb = mix(c * 0.34 * rev, diffuseColor.rgb, winFar); // (rooms are darker than the street by day)
+            // joinery on the glass plane: a 5 cm frame, a mullion per ~0.75 m of width, a transom on tall windows.
+            // White on most fronts, wood on houses and civic fronts. Fades out with the room (winFar).
+            { float fx = 0.05 / RW, fy = 0.05 / RH, nP = max(1.0, floor(RW / 0.75 + 0.5));
+              float wEdge = min(min(windowUV.x, 1.0 - windowUV.x) / fx, min(windowUV.y, 1.0 - windowUV.y) / fy);
+              float wMul = abs(fract(windowUV.x * nP + 0.5) - 0.5) / nP / (fx * 0.6);
+              float wTr = RH > 1.7 ? abs(windowUV.y - 0.72) / (fy * 0.6) : 9.0;
+              winFrame = (1.0 - smoothstep(0.75, 1.0, min(wEdge, min(wMul, wTr)))) * (1.0 - smoothstep(0.25, 0.7, winFar));
+              bool wood = abs(vTile - 10.0) < 0.1 || abs(vTile - 13.0) < 0.1;
+              diffuseColor.rgb = mix(diffuseColor.rgb, (wood ? vec3(0.34, 0.23, 0.15) : vec3(0.93, 0.93, 0.9)) * (0.7 + 0.3 * rev), winFrame); }
         }
         if (!shopT && !glassT && isGlass < 0.5) { // weathering: grime near the ground, rain streaks, plaster patches
+            // a sill under every window: a light projecting band (6 cm) with its shadow on the wall below. The wall
+            // pixel finds the window by reading the window map a few centimetres up the facade.
+            { float sDet = uvDx.x * uvDy.y - uvDx.y * uvDy.x, sInv = 1.0 / (abs(sDet) > 1e-12 ? sDet : 1e-12);
+              float sMV = max(length((facadeDy * uvDx.x - facadeDx * uvDy.x) * sInv), 0.2);
+              vec2 sF = fract(vMapUv); float d1 = 0.06 / sMV, d2 = 0.15 / sMV, sNear = 1.0 - smoothstep(0.25, 0.7, winFar);
+              float g1 = sF.y + d1 < 0.99 ? step(0.002, texture(winMap, (cellId + 0.006 + (sF + vec2(0.0, d1)) * 0.988) * cellSz).z) : 0.0;
+              float g2 = sF.y + d2 < 0.99 ? step(0.002, texture(winMap, (cellId + 0.006 + (sF + vec2(0.0, d2)) * 0.988) * cellSz).z) : 0.0;
+              diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.12 + 0.05, g1 * sNear);
+              diffuseColor.rgb *= 1.0 - 0.32 * g2 * (1.0 - g1) * sNear; }
             float g = 1.0 - 0.16 * (1.0 - smoothstep(0.2, 1.8, vWY));
             float streak = fvn(vec2(vMapUv.x * 9.0, 0.5)) * smoothstep(0.55, 1.0, fvn(vec2(vMapUv.x * 23.0, vMapUv.y * 0.6)));
             g *= 1.0 - 0.07 * streak;
@@ -220,7 +238,7 @@ export function solidMaterial(atlas, preparedNight = null) {
     else if (isGlass > 0.5) { // window panes: calm sky reflection over the fake room (curtains / open windows reflect less)
         // glass reflects more the shallower the view (Fresnel): windows along a street show the sky, a window faced
         // square-on still shows its room
-        float gl = 1.0 - glassOpen, gF = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.0) * gl;
+        float gl = (1.0 - glassOpen) * (1.0 - winFrame), gF = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.0) * gl;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.83, 0.9), gF * 0.9);
         metalnessFactor = mix(metalnessFactor, mix(0.35, 1.0, gF), gl); roughnessFactor = mix(roughnessFactor, mix(0.12, 0.05, gF), gl);
     }
@@ -250,6 +268,7 @@ export function solidMaterial(atlas, preparedNight = null) {
         }
         float far = smoothstep(0.12, 0.45, max(length(dFdx(vMapUv)), length(dFdy(vMapUv)))); // facade tiles per pixel
         float mask = mix(step(0.5, nm.r), nm.r, far);
+        mask *= 1.0 - 0.88 * winFrame; // (the frame stands in front of the lit room)
         lit = mix(lit, mix(0.42, 1.0, max(shop, sign)), far);
         col = mix(col, shop + sign > 0.5 ? col : vec3(1.0, 0.74, 0.47), far);
         if (isGlass > 0.5) col *= mix(vec3(0.75), roomCol * 0.9 + 0.06, (1.0 - winFar) * (1.0 - far)); // (lit room, not a white card)
@@ -276,7 +295,7 @@ export function solidMaterial(atlas, preparedNight = null) {
         // (the tile id is an interpolated varying: 7.99999 picked the wrong atlas cell on some pixels — the 'TV static' on
         //  windows; round it once per fragment)
         sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n\tfloat vTile = floor(vTileRaw + 0.5);'); }; }
-    m.customProgramCacheKey = () => 'osm-solid-atlas-pbr6-anchored-rooms-facade-detail-fresnel';
+    m.customProgramCacheKey = () => 'osm-solid-atlas-pbr7-anchored-rooms-facade-detail-fresnel-joinery';
     return m;
 }
 

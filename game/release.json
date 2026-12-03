@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-f709bcc4955a83bd",
-  "sourceCommit": "6dc6377626045f039aac1492b8f662c1d5f77f94",
-  "fingerprint": "f709bcc4955a83bd785896ee514d85a7e55bb42fc1530efc959029f5ca4d5841",
+  "releaseId": "game-4e9eee3712d8dfef",
+  "sourceCommit": "343ad81c036db725523e24396cb6f114e4650a85",
+  "fingerprint": "4e9eee3712d8dfefa1a1e7aabcd81d5860d9510ae9c109fd229b1e2b1251f4c8",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -1838,11 +1838,11 @@
     },
     {
       "path": "game/src/vehicle-cockpit.js",
-      "sha256": "5876fea4a77dd6a2f38e3531ecb3fdefcb889b15298eb767cf84c7aa951b455d"
+      "sha256": "51b92ed817011083a380a72a5b5ce3192b8fdce943230d44411e0e90ac288578"
     },
     {
       "path": "game/src/vehicle-materials.js",
-      "sha256": "a293aebc83f7db77717f7649be39fc4f4dc8d4dd02e36260866f1543a1daa1cc"
+      "sha256": "3097d63cce3a6f1266ac000bc59a5719d9d8117e1c088852c412b38f36aea949"
     },
     {
       "path": "game/src/vehicle-models.js",

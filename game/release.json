@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-cb4ad5af43e2c5de",
-  "sourceCommit": "62369e064cacbdf5bfe6dc72e169d1337fcd78b3",
-  "fingerprint": "cb4ad5af43e2c5de7f0825fed1d203f43f935e480c8642e7b97def53283907ef",
+  "releaseId": "game-0bcdd4bf49b75bc6",
+  "sourceCommit": "be783d16c5990d6fd5eaa119391fa790554d96af",
+  "fingerprint": "0bcdd4bf49b75bc6ce84b2c0bbb0abfee2f2e98e9cb52b37f91687cbd03e9f56",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -422,7 +422,7 @@
     },
     {
       "path": "game/src/crowd.js",
-      "sha256": "6b960d7506a307fb130a40673f8b1ffbc606ac05eb3021ff7e6bada2eaec5474"
+      "sha256": "9d775a7d0e2d98027cc78713336f37ebfe8dabbcaf49a1916b44481112334345"
     },
     {
       "path": "game/src/data.js",
@@ -438,7 +438,7 @@
     },
     {
       "path": "game/src/district-boundary.js",
-      "sha256": "7fa0187e27a97617266d500a4f17b9ca37d38b6412464c37271d3ae9fd4b4acd"
+      "sha256": "6c0449215877edcc55fd2bbaa5c6017313418a6131778bea9a0f4125ca6cc258"
     },
     {
       "path": "game/src/district-pack.js",
@@ -546,7 +546,7 @@
     },
     {
       "path": "game/src/game-foot.js",
-      "sha256": "0c71639d1adbf45c4ab9e2d05acf9f07bb746b90f4b288fc13ac81692bcef4f8"
+      "sha256": "00f07eb5177f712f260f159edad6adaf9f8af9b49f1d0925bb1988b3f0af0e6d"
     },
     {
       "path": "game/src/game-menus.js",
@@ -962,7 +962,7 @@
     },
     {
       "path": "game/src/player.js",
-      "sha256": "805a8a384f620acf8e1f3ad35a130796d691f2a036360579b4507a616f7d6711"
+      "sha256": "f281694fbc60ca43696df0e5950a2b1632a81ff88b275ac63d9d96db051e8b71"
     },
     {
       "path": "game/src/playgrounds.js",
@@ -1838,7 +1838,7 @@
     },
     {
       "path": "game/src/vehicle-cockpit.js",
-      "sha256": "d306a0c53c5c1e6144c75caeccc86c4e6195837add7f3372278c364c56c6038f"
+      "sha256": "9375f27c6c65c4243ef9207f02a473fc622fc481eff0d9c1929e26dfda4240f9"
     },
     {
       "path": "game/src/vehicle-materials.js",
@@ -1846,11 +1846,11 @@
     },
     {
       "path": "game/src/vehicle-models.js",
-      "sha256": "fe7c2be5361b4ae4e9d7150a02ce2af41e9824510302f2ddaeca849cd3de56ec"
+      "sha256": "d645cf147413f6c6268f5184ab108f85ebe50b80a18dd19b950bbd335a49b1d4"
     },
     {
       "path": "game/src/vehicles.js",
-      "sha256": "ba274881c709fbdbfea40841bdde7a42a54d6162dcc246dc09c73cbc59025572"
+      "sha256": "598a5cddf723fd2769e6ee3575fc83f79d0d60aa442423174ab9c1b853222ce4"
     },
     {
       "path": "game/src/water-batch.js",

@@ -4,6 +4,11 @@ Owner role: **cockpit-ui** (vehicles.js, office.js, flight.js, canvasText.js, st
 **gameplay**.
 
 ## Requirements
+R17.0 The player's car is the owner's own: a 2022 compact SUV in Amazon Gray, 4.50 × 1.865 × 1.65 m on a 2.68 m
+  wheelbase (`PLAYER_CAR` in `game/src/vehicle-models.js`). The cockpit's bonnet, tailgate, mirror housings, collision
+  body and shadow, and the parked exterior seen on foot (`tucson` model: full-width grille with daytime-light cells,
+  low main lamps, cladded arches, tail light bar with two fangs per side) all use those numbers and that paint. It
+  never appears in the traffic mix.
 R17.1 Centre nav screen in a proper housing on the console: fully visible and unoccluded at FOV 72–86 and aspect 16:9,
 16:10, 21:9, phone landscape; tilted to the driver; instrument cluster readable behind the wheel.
 R17.2 The mirror camera excludes all cockpit/cabin layers; correct position and frame. Enabling the mirror (e.g. after a

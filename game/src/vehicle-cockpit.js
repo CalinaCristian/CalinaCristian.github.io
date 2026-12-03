@@ -2,7 +2,7 @@
 // angle from the driver's eye. vehicles.js re-exports makeCockpit.
 import * as THREE from '../vendor/three.module.min.js';
 import { drawFitText } from './canvasText.js';
-import { BOX, Batch, IDENT, M, beamM, extrude } from './vehicle-models.js';
+import { BOX, Batch, IDENT, M, PLAYER_CAR, beamM, extrude, shell } from './vehicle-models.js';
 import { cockpitMaterial, track } from './vehicle-materials.js';
 
 // ============================================================================
@@ -208,8 +208,8 @@ export function makeCockpit() {
     const housingMat = track(new THREE.MeshStandardMaterial({ color: GLOSS, roughness: 0.12, metalness: 0.35 })); // piano black
     const bezel = new THREE.Mesh(new THREE.BoxGeometry(SCREEN.w + 0.028, SCREEN.h + 0.028, 0.026), housingMat);
     bezel.position.z = -0.0135; bezel.name = 'screen-bezel'; screen.add(bezel);
-    const shell = new THREE.Mesh(new THREE.BoxGeometry(SCREEN.w - 0.03, SCREEN.h - 0.03, 0.05), new THREE.MeshStandardMaterial({ color: '#16181b', roughness: 0.8 }));
-    shell.position.z = -0.045; shell.name = 'screen-shell'; screen.add(shell);
+    const screenShell = new THREE.Mesh(new THREE.BoxGeometry(SCREEN.w - 0.03, SCREEN.h - 0.03, 0.05), new THREE.MeshStandardMaterial({ color: '#16181b', roughness: 0.8 }));
+    screenShell.position.z = -0.045; screenShell.name = 'screen-shell'; screen.add(screenShell);
     g.add(screen);
     g.userData.screen = screen;
 
@@ -257,7 +257,7 @@ export function makeCockpit() {
         if (s < 0) interior.add(BOX, M(-0.985, 0.71, -0.2, 0.03, 0.58, 3.4), '#141518', { r: 0.95 });
         else interior.add(BOX, M(0.93, 0.75, -0.2, 0.03, 0.66, 3.4), '#141518', { r: 0.95 });
         // exterior side mirror (painted housing, mirror glass facing back, arm to the door)
-        interior.add(BOX, M(s * 1.0, 1.12, -1.6, 0.18, 0.11, 0.1), '#a3242a', { r: 0.3, m: 0.3 });
+        interior.add(BOX, M(s * 1.0, 1.12, -1.6, 0.18, 0.11, 0.1), PLAYER_CAR.paint, { r: 0.3, m: 0.5 });
         interior.add(BOX, M(s * 1.0, 1.12, -1.548, 0.155, 0.085, 0.006), '#5d6f80', { r: 0.02, m: 1 });
         interior.add(BOX, M(s * 0.88, 1.09, -1.62, 0.1, 0.035, 0.05), '#1a1b1e');
     }
@@ -307,7 +307,7 @@ export function makeCockpit() {
         for (const dx of [-0.07, 0.07]) rear.add(BOX, M(x + dx, 1.18, 1.38, 0.012, 0.07, 0.012), '#8d939a', { r: 0.3, m: 0.8 });
     }
     // parcel shelf + rear window frame (no glass: the mirror and the player look straight through)
-    const rwTop = [1.17, 1.80], rwBot = [1.76, 1.15];
+    const rwTop = [1.52, 1.80], rwBot = [1.8, 1.2]; // (upright tailgate glass at the tail)
     rear.add(BOX, M(0, 1.135, 1.58, 1.46, 0.03, 0.4), '#18191c', FAB);
     rear.add(BOX, M(0, rwTop[1], rwTop[0], 1.4, 0.06, 0.07), HEAD, { r: 0.95 });
     rear.add(BOX, M(0, rwBot[1] + 0.02, rwBot[0], 1.42, 0.05, 0.06), '#141518', FAB);
@@ -330,7 +330,7 @@ export function makeCockpit() {
         rear.add(BOX, M(s * 0.7, 0.62, 1.3, 0.14, 0.2, 0.5), SOFT, DR);
     }
     // roof headliner over the rear cabin + dome light
-    rear.add(BOX, M(0, 1.83, 0.93, 1.5, 0.04, 0.58), HEAD, { r: 0.95 });
+    rear.add(BOX, M(0, 1.83, 1.1, 1.5, 0.04, 0.92), HEAD, { r: 0.95 });
     rear.add(BOX, M(0, 1.806, 0.55, 0.18, 0.012, 0.08), '#d9d6cf', { e: 0.25, r: 0.6 });
     rear.add(BOX, M(0, 0.43, 0.95, 1.56, 0.03, 1.1), CARPET, FAB); // rear floor
     rear.add(BOX, M(0, 0.5, 0.35, 0.3, 0.12, 0.5), DASH2, DR2);       // tunnel / rear console end
@@ -338,19 +338,21 @@ export function makeCockpit() {
     rearMesh.name = 'rear-cabin'; rearMesh.receiveShadow = true; g.add(rearMesh);
     g.userData.rearCabin = rearMesh;
 
-    // ---- hood (painted, tapered toward the nose) ----
-    const hoodGeo = extrude([[-1.86, 1.0], [-3.3, 0.88], [-3.42, 0.8], [-3.4, 0.6], [-1.86, 0.6]], -0.87, 0.87, (x, y, z) => 1 - 0.12 * THREE.MathUtils.clamp((-z - 1.86) / 1.5, 0, 1));
-    const hood = new THREE.Mesh(hoodGeo, track(new THREE.MeshStandardMaterial({ color: '#b3262b', roughness: 0.34, metalness: 0.3 })));
+    // ---- hood (painted): the SUV's short, high bonnet with rounded shoulders, narrowing a little toward the nose ----
+    const NOSE = -PLAYER_CAR.front, HW = PLAYER_CAR.W / 2;
+    const hoodGeo = shell([[-1.86, 1.065], [-2.2, 1.05], [-2.47, 1.015], [NOSE + 0.04, 0.94], [NOSE, 0.8], [NOSE + 0.02, 0.6], [-1.86, 0.6]], -HW, HW,
+        (x, y, z) => [x * (1 - 0.07 * THREE.MathUtils.clamp((-z - 1.86) / (-NOSE - 1.86), 0, 1) ** 2), y, z], { size: 0.045, thick: 0.09 });
+    const hood = new THREE.Mesh(hoodGeo, track(new THREE.MeshStandardMaterial({ color: PLAYER_CAR.paint, roughness: 0.3, metalness: 0.55 })));
     hood.material.userData.envScale = 0.55; hood.receiveShadow = true; hood.name = 'hood'; g.add(hood);
     g.userData.hood = hood;
-    g.userData.extent = { front: 3.42, rear: 2.36, half: 0.9 }; // (body from the eye: hood nose / boot / sides — the player's collision body)
-    // trunk lid behind the rear window
-    const trunk = new THREE.Mesh(extrude([[1.74, 1.12], [2.25, 1.04], [2.36, 0.92], [2.36, 0.6], [1.74, 0.6]], -0.82, 0.82), hood.material);
+    g.userData.extent = { front: PLAYER_CAR.front, rear: PLAYER_CAR.rear, half: HW }; // (body from the eye: hood nose / boot / sides — the player's collision body)
+    // tailgate below the rear window (the body ends here: an SUV has no boot lid)
+    const trunk = new THREE.Mesh(extrude([[1.7, 1.2], [1.82, 1.18], [PLAYER_CAR.rear, 1.0], [PLAYER_CAR.rear, 0.6], [1.7, 0.6]], -0.86, 0.86), hood.material);
     trunk.receiveShadow = true; trunk.name = 'trunk'; g.add(trunk);
 
     // ---- shadow proxy (lower body + roof + pillars): casts the car's shadow, never drawn (stays on layer 0) ----
     const proxyB = new Batch();
-    proxyB.add(BOX, M(0, 0.62, -0.2, 1.78, 0.66, 4.4));
+    proxyB.add(BOX, M(0, 0.62, (PLAYER_CAR.rear - PLAYER_CAR.front) / 2, PLAYER_CAR.W - 0.06, 0.66, PLAYER_CAR.L - 0.1));
     proxyB.add(BOX, M(0, 1.8, 0.05, 1.5, 0.06, 2.4)); // roof incl. the rear cabin
     for (const s of [-1, 1]) proxyB.add(BOX, beamM(new THREE.Vector3(s * 0.79, 1.05, -1.79), new THREE.Vector3(s * 0.72, 1.76, -1.14), 0.08, 0.08));
     for (const s of [-1, 1]) proxyB.add(BOX, M(s * 0.78, 1.4, B_Z + 0.09, 0.06, 0.75, 0.19));  // B-pillars

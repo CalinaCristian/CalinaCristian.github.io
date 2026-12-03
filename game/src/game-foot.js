@@ -5,6 +5,7 @@ import { canTravel, isMotorway, roadName, fmtDist, stepText, stepArrow, roadSide
 import { clamp, angleDiff } from './util.js';
 import { OnFootController } from './onfoot.js';
 import { $, makeVehicle, money, PRICES } from './game-common.js';
+import { PLAYER_CAR } from './vehicle-models.js';
 
 export class FootMethods {
     // ---------------------------------------------------------------- talking to people on foot (after round 6)
@@ -138,7 +139,7 @@ export class FootMethods {
         this.photo?.close?.();
         P.speed = 0; P.steer = 0;
         // the parked car: drawn by the shared fleet InstancedMeshes (the classic per-car meshes of the new models render as a grey veil over the view on foot)
-        if (!this.carBody) { this.carBody = makeVehicle('hatch', '#1e3a8a', { instanced: true, city: this.city.id }); this.carBody.userData.parked = true; }
+        if (!this.carBody) { this.carBody = makeVehicle(PLAYER_CAR.kind, PLAYER_CAR.paint, { instanced: true, city: this.city.id }); this.carBody.userData.parked = true; }
         this.carBody.position.set(P.x, P.surfY ?? 0.24, P.z); this.carBody.rotation.set(0, P.heading, 0);
         this.scene.add(this.carBody); this.setDriveRigShown(false);
         const len = this.carBody.userData.length || 4.2, wid = this.carBody.userData.width || 1.8;

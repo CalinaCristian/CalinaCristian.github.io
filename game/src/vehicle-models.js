@@ -135,7 +135,7 @@ const TYRE = lathe([[0.64, -0.5], [0.92, -0.5], [1, -0.3], [1, 0.3], [0.92, 0.5]
 const RIM = lathe([[0.001, -0.3], [0.95, -0.5], [0.95, 0.5], [0.001, 0.3]], 12);
 const LIP = lathe([[0.8, -0.5], [1, -0.5], [1, 0.5], [0.8, 0.5]], 12);
 const HUB = new THREE.CylinderGeometry(1, 1, 1, 8, 1); HUB.rotateZ(Math.PI / 2);
-const ARCH = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true, -Math.PI / 2, Math.PI); ARCH.rotateZ(Math.PI / 2);
+const ARCH = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true, 0, Math.PI); ARCH.rotateZ(Math.PI / 2); // (the upper half: over the wheel)
 const POLE = new THREE.CylinderGeometry(1, 1, 1, 5, 1);
 
 const C = {
@@ -380,7 +380,35 @@ function farBox(L, W, H, { z0 = -L / 2, wz = [], wr = 0.5, winY = [1.2, 2.6], en
 // ---------------------------------------------------------------------------
 //  Car kinds (real dimensions, unbranded silhouettes). L × W × H in metres.
 // ---------------------------------------------------------------------------
+/** The player's own car: a 2022 compact SUV in Amazon Gray (dark green-grey metallic). Body 4.50 × 1.865 × 1.65 m,
+ *  wheelbase 2.68 m, 19-inch wheels: the cockpit (vehicle-cockpit.js) and the parked exterior share these numbers. */
+export const PLAYER_CAR = { kind: 'tucson', paint: '#353d38', L: 4.5, W: 1.865, H: 1.65, wheelbase: 2.68, front: 2.64, rear: 1.86 };
 export const CARS = {
+    // the player's car (see PLAYER_CAR): blunt nose with a full-width dark grille whose outer cells are the daytime
+    // lights, main lamps low in the bumper, rising belt line, cladded arches, tail light bar with two fangs per side
+    tucson: (pl) => buildCar({
+        L: 4.5, W: 1.865, H: 1.65, wr: 0.36, wz: [-1.355, 1.325], belt: 1.07, top: 1.61, taper: 0.14, chamfer: 0.12, plate: pl, archLip: 0.11, tw: 0.235, rim: '#8f959b',
+        low: [[-2.2, 0.3], [-2.25, 0.56], [-2.24, 0.86], [-2.13, 0.98], [-1.7, 1.04], [-0.95, 1.08], [1.75, 1.14], [2.17, 1.1], [2.25, 0.82], [2.22, 0.34]],
+        gh: [[-0.95, 1.07], [-0.22, 1.59], [0.5, 1.61], [1.3, 1.58], [1.82, 1.45], [2.12, 1.12]],
+        ws: [[-0.95, 1.07], [-0.22, 1.59]], rw: [[1.85, 1.41], [2.1, 1.15]],
+        side: [[[-0.8, 1.13], [-0.26, 1.53], [0.38, 1.54], [0.38, 1.14]], [[0.48, 1.14], [0.48, 1.54], [1.16, 1.52], [1.24, 1.16]], [[1.34, 1.17], [1.27, 1.5], [1.42, 1.48], [1.72, 1.2]]],
+        pillars: [0.43, 1.29], seams: [-0.98, 0.43, 1.3], handles: [0.15, 1.05], headY: 0.72, tailY: 1.03, headW: 0.2, tailW: 0.22, lightH: 0.17, bumperY: 0.46,
+        mirror: [-0.85, 1.14], roofRails: [-0.1, 1.55], antenna: 1.55, grille: false, lightBar: true,
+        extra: (b) => {
+            // grille: dark field across the nose, stepped daytime-light cells at both ends, a bright lower edge
+            b.add(BOX, M(0, 0.84, -2.243, 1.34, 0.26, 0.05), C.grille, { r: 0.4, m: 0.3 });
+            for (const s of [-1, 1]) for (let i = 0; i < 4; i++) b.add(BOX, M(s * (0.52 + i * 0.07), 0.9 - i * 0.035, -2.262, 0.06, 0.09 - i * 0.012, 0.03), C.drl, DRL);
+            for (let i = -4; i <= 4; i++) b.add(BOX, M(i * 0.1, 0.84, -2.27, 0.012, 0.2, 0.012), '#2a2d31', { r: 0.3, m: 0.6 });
+            b.add(BOX, M(0, 0.4, -2.2, 1.1, 0.07, 0.06), '#9aa0a6', { r: 0.4, m: 0.5 });           // front skid plate
+            b.add(BOX, M(0, 0.42, 2.2, 1.2, 0.08, 0.06), '#9aa0a6', { r: 0.4, m: 0.5 });           // rear skid plate
+            for (const s of [-1, 1]) {
+                b.add(BOX, M(s * 0.938, 0.45, -0.02, 0.02, 0.16, 1.95), C.plastic, { r: 0.8 });     // door cladding
+                for (const dx of [0.0, 0.11]) b.add(BOX, M(s * (0.6 + dx), 0.93, 2.2, 0.05, 0.16, 0.05, 0.12), C.tail, TAIL); // fangs under the bar
+                b.add(BOX, beamM(new THREE.Vector3(s * 0.8, 1.565, -0.2), new THREE.Vector3(s * 0.81, 1.49, 1.6), 0.012, 0.03), C.chrome, { r: 0.15, m: 1 }); // bright strip over the windows
+            }
+            b.add(BOX, M(0, 1.5, 1.92, 1.1, 0.03, 0.2, -0.3), C.trim, { r: 0.4 });                  // roof spoiler
+        },
+    }),
     // compact three-box saloon (Logan-like proportions): 4.36 × 1.73 × 1.52
     'compact-sedan': (pl) => buildCar({
         L: 4.36, W: 1.73, H: 1.52, wr: 0.31, wz: [-1.31, 1.29], belt: 0.98, top: 1.51, taper: 0.17, plate: pl,

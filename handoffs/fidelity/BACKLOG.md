@@ -9,6 +9,7 @@ folder may hold: [`AGENTS.md`](../../AGENTS.md).
 | Report | State | Next step |
 |---|---|---|
 | Phone: the game "crashes to the main menu" when a district is finished (2026-12-03, again after the fresh-page travel) | iPhone Safari telemetry: the reloaded page ended within 6 s of the reload and the browser reloaded it to the menu. The leaving page now releases its buffers and GL context before reloading, and an ended page resumes the same target (spec 10 R10.5a); proven in a phone-emulated Chromium only | Owner re-check on the phone across several chapters; watch `travel_retry` and `load_interrupted` in telemetry |
+| Player car "mapped 1 to 1" to a 2022 Hyundai Tucson in Amazon Gray (2026-12-03) | Size, wheelbase, paint, light signature and SUV tail are in (spec 17 R17.0); the body is built from a side profile and the paint is an estimate, with no manufacturer drawing or paint reference behind them. The dashboard, wheel and seats are still the generic cockpit | Owner photos of the car (outside, dashboard) to match the body lines, the paint and the interior layout |
 | Night stars flicker while moving (2026-12-03) | Stars cover at least one rendered pixel (spec 18 R18.1); a one-pixel pan no longer drops any star at 1280×720 and 852×393 | Owner re-check on the phone |
 
 ## Other open work

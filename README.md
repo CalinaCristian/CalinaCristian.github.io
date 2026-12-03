@@ -54,7 +54,8 @@ that chapter tells its part of the CV.
   real hotspots (Piața Victoriei, Piața Unirii, Bd. Dimitrie Pompeiu, I-405); trams on their mapped rails and stops;
   honking and NPC dialogue (Romanian lines with an English gloss, gated by place, time and weather); pedestrians
   dressed for the season; fuel at the stations mapped in OSM; speed / red-light cameras; turn-by-turn navigation on the
-  car's screen. The car collides with its whole body.
+  car's screen. The car collides with its whole body. It is my own car: a 2022 compact SUV in Amazon Gray, at its
+  real size.
 - **Real light and weather.** Sun and moon from each place's position and local time, street lights, headlights, lit
   windows at night, live weather (Open-Meteo, 1991–2020 climate fallback) with rain, snow and fog, and seasons
   (autumn colours, bare winter trees, the Unirii fountains drained in winter).

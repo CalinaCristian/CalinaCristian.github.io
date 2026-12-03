@@ -8,7 +8,7 @@ import { playerBodySampler } from './player-body-interval.js';
 const GROUND_Y = 0.24;   // road surface top at street level (world Y.road)
 const SLAB_STEP = 0.2;  // a source bridge junction's drawn top this far above the road heights is the surface (player.surfaceAt)
 const MAX_STEP = 0.9;    // bigger height jumps between frames = deck edge / trench wall (not drivable)
-const WHEELBASE = 2.7;   // m, for the bicycle model
+const WHEELBASE = 2.68;  // m, for the bicycle model (the player's SUV)
 const LOOK_YAW = 150 * Math.PI / 180, LOOK_PITCH = 40 * Math.PI / 180;
 
 /** Arcade car with a first-person cockpit camera. */

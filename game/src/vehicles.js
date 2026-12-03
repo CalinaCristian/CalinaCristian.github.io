@@ -27,6 +27,7 @@ const BUILDERS = {
     crossover: (c) => CARS.crossover(US(c) ? 'us' : 'eu'), suv: (c) => CARS.suv(US(c) ? 'us' : 'eu'), 'ev-sedan': (c) => CARS['ev-sedan'](US(c) ? 'us' : 'eu'),
     minivan: (c) => CARS.minivan(US(c) ? 'us' : 'eu'), pickup: (c) => CARS.pickup(US(c) ? 'us' : 'eu'), van: (c) => CARS.van(US(c) ? 'us' : 'eu'),
     'delivery-van': (c) => deliveryVan(US(c) ? 'us' : 'eu'), truck: (c) => boxTruck(US(c) ? 'us' : 'eu'),
+    tucson: (c) => CARS.tucson(US(c) ? 'us' : 'eu'), // (the player's car: never in the traffic mix)
     taxi: (c) => taxiCar(US(c) ? 'us' : 'eu'), police: (c) => policeCar(US(c) ? 'us' : 'eu', c),
     'stb-bus': () => stbBus('eu'), trolleybus: () => stbBus('eu', true), 'kcm-bus': () => kcmBus('us'), 'kcm-artic': () => kcmBus('us', true),
     tram: () => stbTram('v3a'), 'tram-v3a': () => stbTram('v3a'), 'tram-imperio': () => stbTram('imperio'),

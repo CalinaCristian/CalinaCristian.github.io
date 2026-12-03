@@ -58,13 +58,19 @@ function personGeometry() {
     const b = new PBatch(), BOX = new THREE.BoxGeometry(1, 1, 1);
     for (const s of [-1, 1]) {
         const R = s > 0, x = s * 0.095;
-        b.add(BOX, TM(x, 0.04, -0.03, 0.088, 0.08, 0.235), P.SHOES, R ? 8 : 7);                  // shoe (slimmer)
-        b.add(taper(0.06, 0.075, 0.08, KNEE_Y + 0.02, 7, 1.05), TM(x, 0, 0), P.BOTTOM, R ? 8 : 7); // shin
-        b.add(taper(0.074, 0.088, KNEE_Y - 0.02, HIP_Y + 0.02, 7, 1.05), TM(x, 0, 0), P.BOTTOM, R ? 2 : 1); // thigh
-        b.add(taper(0.055, 0.058, ELBOW_Y - 0.02, SHOULDER_Y - 0.02, 6), TM(s * 0.24, 0, 0), P.SLEEVE, R ? 4 : 3); // upper arm
-        b.add(new THREE.SphereGeometry(0.064, 8, 6), TM(s * 0.238, SHOULDER_Y - 0.03, 0, 1, 0.95, 1.05), P.SLEEVE, R ? 4 : 3); // shoulder cap
-        b.add(taper(0.045, 0.053, 0.88, ELBOW_Y + 0.02, 6), TM(s * 0.245, 0, 0), P.SLEEVE, R ? 6 : 5);   // forearm
-        b.add(BOX, TM(s * 0.245, 0.83, 0, 0.065, 0.11, 0.085), P.SKIN, R ? 6 : 5);                 // hand
+        // shoe: rounded toe box + upper + heel (it was one box)
+        b.add(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), TM(x, 0.012, -0.075, 0.05, 0.062, 0.115), P.SHOES, R ? 8 : 7);
+        b.add(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), TM(x, 0.012, 0.012, 0.05, 0.085, 0.075), P.SHOES, R ? 8 : 7);
+        b.add(BOX, TM(x, 0.008, -0.03, 0.096, 0.016, 0.26), P.SHOES, R ? 8 : 7);                  // sole
+        b.add(taper(0.058, 0.075, 0.07, KNEE_Y + 0.02, 10, 1.05), TM(x, 0, 0), P.BOTTOM, R ? 8 : 7); // shin
+        b.add(new THREE.SphereGeometry(0.076, 10, 6), TM(x, KNEE_Y, 0, 1, 1, 1.05), P.BOTTOM, R ? 2 : 1); // knee (fills the bend)
+        b.add(taper(0.074, 0.09, KNEE_Y - 0.02, HIP_Y + 0.02, 10, 1.05), TM(x, 0, 0), P.BOTTOM, R ? 2 : 1); // thigh
+        b.add(taper(0.052, 0.058, ELBOW_Y - 0.02, SHOULDER_Y - 0.03, 8), TM(s * 0.24, 0, 0), P.SLEEVE, R ? 4 : 3); // upper arm
+        b.add(new THREE.SphereGeometry(0.058, 10, 6), TM(s * 0.236, SHOULDER_Y - 0.045, 0, 1, 1.05, 1.05), P.SLEEVE, R ? 4 : 3); // shoulder cap (inside the yoke line)
+        b.add(new THREE.SphereGeometry(0.052, 8, 6), TM(s * 0.242, ELBOW_Y, 0), P.SLEEVE, R ? 4 : 3);    // elbow (fills the bend)
+        b.add(taper(0.04, 0.052, 0.88, ELBOW_Y + 0.02, 8), TM(s * 0.245, 0, 0), P.SLEEVE, R ? 6 : 5);   // forearm
+        b.add(new THREE.SphereGeometry(1, 8, 6), TM(s * 0.245, 0.835, -0.004, 0.024, 0.06, 0.042), P.SKIN, R ? 6 : 5); // hand (rounded palm + fingers)
+        b.add(new THREE.SphereGeometry(1, 6, 4), TM(s * 0.24, 0.85, -0.04, 0.013, 0.032, 0.014, 0.5, 0, 0), P.SKIN, R ? 6 : 5); // thumb
     }
     b.add(taper(0.155, 0.158, HIP_Y - 0.07, HIP_Y + 0.08, 10, 0.64), TM(0, 0, 0), P.BOTTOM);       // pelvis (elliptical: the old box's corners poked out of coats as dark 'pockets' — after round 6)
     b.add(taper(0.165, 0.2, 0.96, 1.46, 9, 0.62), TM(0, 0, 0), P.TOP);                         // torso

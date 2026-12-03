@@ -31,7 +31,8 @@ R12.6d Detail that reads up close: every window shows its joinery (frame, mullio
   openings; unlit at night) and a sill with its shadow, drawn in the wall shader with no extra triangles. Near-LOD cars
   have rounded shoulders and roof edges, smooth-shaded panels, corners rounded and bumpers bowed in plan, lamps lying in
   the body surface, and wheels with a rounded tyre, a dished rim and spokes. Near-LOD pedestrians have rounded shoes
-  and hands and filled knees, elbows and shoulders (no box parts on the body).
+  and hands, filled knees, elbows and shoulders (no box parts on the body), and a face with a nose bridge and tip,
+  eyes with whites, irises and upper lids, brows in the hair colour and two lips.
 R12.7 Budget per district: ≤ 1.5 M visible triangles, ≤ 400 draw calls at high, including traffic and the mirror.
 
 ## Acceptance

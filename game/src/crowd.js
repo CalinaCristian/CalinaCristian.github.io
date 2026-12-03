@@ -83,12 +83,19 @@ function personGeometry() {
     const head = new THREE.SphereGeometry(0.105, 16, 12); b.add(head, TM(0, 1.645, -0.005, 0.9, 1.1, 1.0), P.SKIN);   // head (smoother)
     b.add(new THREE.SphereGeometry(0.06, 10, 6), TM(0, 1.585, -0.035, 1.25, 0.75, 1.0), P.SKIN);                       // jaw / chin
     for (const sx of [-1, 1]) b.add(new THREE.SphereGeometry(0.022, 6, 5), TM(sx * 0.094, 1.645, 0.0, 0.5, 1.1, 0.8), P.SKIN); // ears
-    b.add(BOX, TM(0, 1.62, -0.1, 0.035, 0.05, 0.03), P.SKIN);                                  // nose
-    for (const sx of [-1, 1]) {                                                                // face: eyes + brows (dark), mouth
-        b.add(BOX, TM(sx * 0.036, 1.655, -0.1, 0.02, 0.014, 0.012), P.FACE);
-        b.add(BOX, TM(sx * 0.037, 1.68, -0.097, 0.034, 0.007, 0.012, 0, 0, sx * 0.12), P.FACE);
+    // face: a nose with a bridge and a tip, eyes with whites, irises and upper lids, brows in the hair colour, two lips
+    const BALL = new THREE.SphereGeometry(1, 8, 5), DOT = new THREE.SphereGeometry(1, 6, 4);
+    b.add(BALL, TM(0, 1.634, -0.107, 0.013, 0.03, 0.014, -0.18, 0, 0), P.SKIN);                // nose bridge
+    b.add(BALL, TM(0, 1.614, -0.112, 0.0135, 0.011, 0.014), P.SKIN);                            // nose tip
+    for (const sx of [-1, 1]) {
+        b.add(DOT, TM(sx * 0.0115, 1.611, -0.105, 0.007, 0.006, 0.008), P.SKIN);                // nostril wing
+        b.add(BALL, TM(sx * 0.037, 1.657, -0.097, 0.0165, 0.0095, 0.008, 0, -sx * 0.32, 0), P.FACE + 0.3); // eye white
+        b.add(DOT, TM(sx * 0.037, 1.657, -0.1015, 0.0078, 0.0078, 0.005, 0, -sx * 0.32, 0), P.FACE);       // iris
+        b.add(BALL, TM(sx * 0.037, 1.667, -0.098, 0.019, 0.0065, 0.0095, 0, -sx * 0.32, 0), P.SKIN);       // upper lid
+        b.add(BALL, TM(sx * 0.038, 1.681, -0.0985, 0.02, 0.0045, 0.007, 0, -sx * 0.3, sx * 0.1), P.FACE - 0.2); // brow
     }
-    b.add(BOX, TM(0, 1.597, -0.099, 0.04, 0.008, 0.012), P.MOUTH);
+    b.add(BALL, TM(0, 1.5925, -0.097, 0.023, 0.0048, 0.008), P.MOUTH);                         // upper lip
+    b.add(BALL, TM(0, 1.5855, -0.0955, 0.019, 0.0058, 0.008), P.MOUTH);                        // lower lip
     b.add(taper(0.075, 0.072, 1.47, 1.53, 10, 1.1, false), TM(0, 0, 0), P.SCARF);                                       // fan scarf around the neck…
     for (const sx of [-1, 1]) b.add(BOX, TM(sx * 0.05, 1.33, -0.135, 0.07, 0.3, 0.012, 0.12, 0, 0), P.SCARF);           // …ends hanging down the front
     b.add(BOX, TM(-0.05, 1.63, -0.088, 0.045, 0.014, 0.01, 0, 0.5, 0), P.PAINT);                                          // face-paint stripe (tricolour)
@@ -252,7 +259,7 @@ function crowdMaterial() {
             else if (aPart < 18.5) { cc = vec3(0.42, 0.2, 0.07); vRough = 0.35; }  // guitar body
             else if (aPart < 19.5) cc = vec3(0.08, 0.05, 0.03);                     // guitar neck
             else if (aPart < 20.5) { cc = vec3(0.25, 0.45, 0.8); vEmis = 0.9; }      // phone screen
-            else if (aPart < 21.5) { cc = vec3(0.035, 0.028, 0.024); vRough = 0.4; }  // eyes / brows
+            else if (aPart < 21.5) { cc = aPart > 21.15 ? vec3(0.86, 0.85, 0.82) : aPart < 20.9 ? aHair * 0.75 : vec3(0.05, 0.035, 0.03); vRough = 0.35; }  // eye white / brow (hair colour) / iris
             else if (aPart < 22.5) cc = aSkin * vec3(0.72, 0.5, 0.48);                // mouth
             else if (aPart > 25.5) { cc = vec3(0.3, 0.5, 0.85); vEmis = 0.9; }   // selfie phone screen
             else if (aPart > 24.5) { cc = vec3(0.02); vRough = 0.3; }             // selfie phone body
@@ -271,7 +278,7 @@ function crowdMaterial() {
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRough;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vEmis;');
     };
-    m.customProgramCacheKey = () => 'crowd8';
+    m.customProgramCacheKey = () => 'crowd9';
     const env = getVehicleEnvMap?.(); if (env) { m.envMap = env; m.envMapIntensity = 0.35; }
     return (MAT = m);
 }

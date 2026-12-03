@@ -18,6 +18,7 @@ import { PhotoMode } from './photo.js';
 import * as VEHICLES from './vehicles.js';
 import { initAchievements } from './achievements.js'; // spec 23 (progression): observes window.game
 import { save } from './save.js'; // progression, note 73
+import { resumeTravel } from './fresh-page-travel.js';
 import { districtFile } from './district-pack.js';
 import { createDinamoFootball } from './football.js';
 import { createRosettiBasketball } from './basketball.js';
@@ -47,6 +48,9 @@ class Game {
         this.audio = new Audio();
         this.hud = new HUD();
         this.touch = isTouch();
+        // (spec 10) touch devices build each district in a fresh page (fresh-page-travel.js); automated browsers keep the
+        // in-page replacement unless ?freshpage=1 asks for the reload
+        { const q = new URLSearchParams(location.search).get('freshpage'); this.freshPageTravel = q === '1' || (q !== '0' && this.touch && !navigator.webdriver); }
         this.quality = 'auto'; // Renderer3D's auto mode starts high on desktop, low+ on touch, and adapts to frame time
         this.state = 'menu';
         this.visited = new Set();
@@ -452,3 +456,5 @@ initAchievements(window.game); // spec 23: achievements, completion %, panel
 try { initExplore(window.game); } catch (e) { console.error('[explore] init', e); } // explore lane: game.explore API
 
 window.game.inspection = mountInspection(window.game);
+resumeTravel(window.game, { save, cities: CITIES, weathers: WEATHER_OVERRIDES }); // a district change that arrived through a reload
+

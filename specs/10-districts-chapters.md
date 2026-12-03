@@ -28,6 +28,12 @@ the district's most characteristic streets.
 R10.5 Chapter flow: leaving the office (or reaching a waypoint) shows "Chapter complete" → "Next: <year> · <title>" with
 Continue / Free drive here; the transition is a 4–6 s montage on the city map; the next district loads (reused if the
 same); otopeni → flight cutscene → seatac.
+R10.5a **A touch device builds every district in a fresh page.** A district change (next chapter, chapter select,
+  world-map travel) on a touch device reloads the page and boots straight into the target behind the loading screen,
+  never the title menu; fuel, stats, visited stops, headlights and the chosen time / weather / season cross the reload
+  (`game/src/fresh-page-travel.js`). Phone browsers end a page whose memory peaks while a second district is built in
+  it. Other devices, and a touch device whose session storage is unavailable, replace the district in the page.
+  `?freshpage=1` / `?freshpage=0` force either path; automated browsers default to the in-page path.
 R10.6 Chapter select (menu and map) for chapters reached.
 R10.7 Progress UI shows chapters (n/10) and the year; the finale follows uipath-bel.
 R10.8 Congestion hotspots per district in `CITIES[city].districts[id].congestion` (spec 13).

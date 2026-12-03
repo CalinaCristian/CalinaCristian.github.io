@@ -113,6 +113,10 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   conditions kept across district / city changes, Resume and Continue after a reload. Starts its own server, fixes the
   clock, fails Open-Meteo on purpose, exits nonzero on a failed assertion, writes `report.json` + screenshots.
   `node game/dev/harness/conditions-check.cjs [--controls | --only-controls | --only-access] --out=<dir>`.
+- `fresh-page-travel-check.cjs` — touch district changes through a reload (spec 10 R10.5a): a chapter in another
+  district and a free-roam jump each arrive in a new page with the run state and conditions, without the title menu;
+  a stale travel record is ignored. `node game/dev/harness/fresh-page-travel-check.cjs <repo> <out.json>`.
+  `district-transitions.cjs` covers the in-page replacement (resource release, failed travel, Continue).
 - `viewpoints.js` — renders a district from real poses beside Google Street View (or an aerial mosaic for top-down
   poses). Street View is for visual comparison only: nothing from it enters the game data, and images are cached in the
   output folder, never committed. Key: `$GOOGLE_MAPS_KEY`. Images cost money: `--max` caps the poses (default 400) and

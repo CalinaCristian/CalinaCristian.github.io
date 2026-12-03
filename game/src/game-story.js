@@ -12,6 +12,7 @@ import { clamp } from './util.js';
 import { showFinale } from './finale.js';
 import { playChapterTransition } from './transition.js';
 import { save } from './save.js';
+import { leaveForFreshPage } from './fresh-page-travel.js';
 import { chapterStartPose } from './chapter-start.js';
 import { $, CITIES, FUEL_AERO, FUEL_GAME_MULT, FUEL_IDLE, FUEL_ROLL, GAL, makeVehicle, money, TANK_L, WEATHER_OVERRIDES } from './game-common.js';
 
@@ -30,6 +31,7 @@ export class StoryMethods {
         this._transit = true;
         try {
             await save.saveSession('before-travel'); // before changing destination/conditions or releasing the stable scene
+            if (leaveForFreshPage(this, { roam: d.id, tod, weather, season })) return await new Promise(() => { }); // (touch: the reload takes over)
             this.freeRoam = { district: d.id, tod, weather, season };
             this.applyRoamTime(tod, CITIES[d.city].timeZone);
             this.weatherOverride = weather === 'live' ? null : (WEATHER_OVERRIDES.includes(weather) ? weather : null);
@@ -95,6 +97,8 @@ export class StoryMethods {
         await save.saveSession('before-chapter');
         this.explore?.hooks?.beforeChapter?.(); // (any chapter entry is Story)
         const ch = this.chapters[idx]; if (!ch) return false;
+        // (touch: another district is built in a fresh page, which enters this chapter at boot)
+        if (!initial && !(this.city?.id === ch.city && this.district === ch.district) && leaveForFreshPage(this, { chapter: idx })) return new Promise(() => { });
         const conditions = this.travelConditions();
         if (this.freeRoam) { this.freeRoam = null; this.toggleConditions(false); document.body.classList.remove('free-roam'); }
         this.applyRoamTime(conditions.tod, CITIES[ch.city].timeZone);

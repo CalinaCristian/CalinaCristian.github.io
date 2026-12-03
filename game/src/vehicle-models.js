@@ -64,6 +64,41 @@ export function extrude(points, x0, x1, taper = null) {
     g.computeVertexNormals();
     return g;
 }
+/** Average the normals of faces that meet at a vertex within `crease` degrees (non-indexed geometry): curved runs
+ *  shade smooth, real edges stay hard. Coplanar triangles count once so big caps do not outweigh thin strips. */
+export function smoothNormals(g, crease = 40) {
+    const p = g.attributes.position, n = g.attributes.normal, cos = Math.cos(crease * Math.PI / 180), map = new Map();
+    const key = i => Math.round(p.getX(i) * 2000) + '_' + Math.round(p.getY(i) * 2000) + '_' + Math.round(p.getZ(i) * 2000);
+    for (let i = 0; i < p.count; i++) {
+        const k = key(i), x = n.getX(i), y = n.getY(i), z = n.getZ(i);
+        if (!(x * x + y * y + z * z > 0.5)) continue;
+        let l = map.get(k); if (!l) map.set(k, l = []);
+        if (!l.some(q => q[0] * x + q[1] * y + q[2] * z > 0.9995)) l.push([x, y, z]);
+    }
+    const out = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+        const x = n.getX(i), y = n.getY(i), z = n.getZ(i); let sx = 0, sy = 0, sz = 0;
+        for (const q of map.get(key(i)) || []) if (q[0] * x + q[1] * y + q[2] * z >= cos) { sx += q[0]; sy += q[1]; sz += q[2]; }
+        const l = Math.hypot(sx, sy, sz);
+        if (l > 1e-6) { out[i * 3] = sx / l; out[i * 3 + 1] = sy / l; out[i * 3 + 2] = sz / l; } else { out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = z; }
+    }
+    n.array.set(out); n.needsUpdate = true;
+    return g;
+}
+/** Body shell: a side profile [[z,y],...] extruded across x with its two long edges rounded (`size` m down the
+ *  profile, `thick` m in from each side) and smooth shading across gentle bends. warp(x,y,z) => [x,y,z] (optional). */
+export function shell(points, x0, x1, warp = null, { size = 0.05, thick = 0.06, segs = 2, crease = 50 } = {}) {
+    const shape = new THREE.Shape(points.map(([z, y]) => new THREE.Vector2(z, y)));
+    const g = new THREE.ExtrudeGeometry(shape, { depth: x1 - x0 - 2 * thick, bevelEnabled: true, bevelSize: size, bevelOffset: -size, bevelThickness: thick, bevelSegments: segs, curveSegments: 1 });
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+        const x = x1 - thick - p.getZ(i), y = p.getY(i), z = p.getX(i);
+        if (warp) { const w = warp(x, y, z); p.setXYZ(i, w[0], w[1], w[2]); } else p.setXYZ(i, x, y, z);
+    }
+    g.deleteAttribute('uv');
+    g.computeVertexNormals();
+    return smoothNormals(g, crease);
+}
 /** front-most (side=-1) or rear-most (side=1) z of a profile polygon at height y */
 function profileZ(points, y, side) {
     let best = side < 0 ? Infinity : -Infinity;
@@ -94,9 +129,12 @@ export function beamM(a, b, w, h) {
 // ---------------------------------------------------------------------------
 //  Shared geometries + palette
 // ---------------------------------------------------------------------------
-const TYRE = new THREE.CylinderGeometry(1, 1, 1, 14, 1); TYRE.rotateZ(Math.PI / 2);
-const RIM = new THREE.CylinderGeometry(1, 1, 1, 10, 1); RIM.rotateZ(Math.PI / 2);
-const HUB = new THREE.CylinderGeometry(1, 1, 1, 6, 1); HUB.rotateZ(Math.PI / 2);
+// unit wheel parts (radius 1, width 1 across x): tyre with rounded shoulders, dished rim barrel + face, hub cap
+const lathe = (pts, segs) => { const g = new THREE.LatheGeometry(pts.map(([r, x]) => new THREE.Vector2(r, x)), segs); g.rotateZ(Math.PI / 2); return g; };
+const TYRE = lathe([[0.64, -0.5], [0.92, -0.5], [1, -0.3], [1, 0.3], [0.92, 0.5], [0.64, 0.5]], 16);
+const RIM = lathe([[0.001, -0.3], [0.95, -0.5], [0.95, 0.5], [0.001, 0.3]], 12);
+const LIP = lathe([[0.8, -0.5], [1, -0.5], [1, 0.5], [0.8, 0.5]], 12);
+const HUB = new THREE.CylinderGeometry(1, 1, 1, 8, 1); HUB.rotateZ(Math.PI / 2);
 const ARCH = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true, -Math.PI / 2, Math.PI); ARCH.rotateZ(Math.PI / 2);
 const POLE = new THREE.CylinderGeometry(1, 1, 1, 5, 1);
 
@@ -111,20 +149,25 @@ const GLASS = { r: 0.04, m: 0.6 }, HEAD = { e: 0.5, r: 0.12 }, DRL = { e: 0.8, r
 const PAINT = { r: 0.32, m: 0.3, p: 1 }, PAINT_MATTE = { r: 0.5, m: 0.15, p: 1 };
 const SIGN = (e = 0.9) => ({ e: 20 + e, r: 0.3 });
 
-function wheels(b, { W, wr, wz, tw = 0.22, inset = 0.04, arch = true, rim = C.rim, archPaint = false, archLip = 0.07 }) {
+function wheels(b, { W, wr, wz, tw = 0.22, inset = 0.04, arch = true, rim = C.rim, archPaint = false, archLip = 0.07, spokes = 5 }) {
     for (const z of wz) for (const s of [-1, 1]) {
-        const x = s * (W / 2 - tw / 2 - inset);
+        const x = s * (W / 2 - tw / 2 - inset), rr = wr * 0.66;
         b.add(TYRE, M(x, wr, z, tw, wr, wr), C.tyre, TYREM);
-        b.add(RIM, M(x + s * 0.014, wr, z, tw * 0.9, wr * 0.64, wr * 0.64), rim, RIMM);
-        b.add(HUB, M(x + s * 0.03, wr, z, tw * 0.9, wr * 0.2, wr * 0.2), C.rimDark, { r: 0.5, m: 0.6 });
+        b.add(RIM, M(x, wr, z, tw * 1.02, rr, rr), C.rimDark, { r: 0.45, m: 0.7 });                      // dished barrel (dark well)
+        b.add(LIP, M(x + s * tw * 0.5, wr, z, 0.03, rr, rr), rim, RIMM);                                 // bright outer lip
+        for (let i = 0; i < spokes; i++) {                                                               // spokes from the hub to the lip
+            const a = (i / spokes) * Math.PI * 2 + (s > 0 ? 0 : Math.PI / spokes);
+            b.add(BOX, M(x + s * tw * 0.4, wr + Math.cos(a) * rr * 0.55, z + Math.sin(a) * rr * 0.55, 0.035, rr * 0.86, rr * 0.2, a), rim, RIMM);
+        }
+        b.add(HUB, M(x + s * tw * 0.43, wr, z, 0.05, rr * 0.26, rr * 0.26), rim, RIMM);
         if (arch) {
             b.add(ARCH, M(s * (W / 2 - 0.12), wr, z, 0.22, wr + 0.065, wr + 0.065), C.seal, { r: 0.95 }); // dark wheel-well liner
             if (archLip > 0.08) b.add(ARCH, M(s * (W / 2 + 0.005), wr, z, 0.03, wr + archLip, wr + archLip), archPaint ? '#ffffff' : C.plastic, archPaint ? PAINT : { r: 0.75 }); // cladding lip (SUVs)
         }
     }
 }
-function lightPair(b, z, y, x, w, h, color, opts, dz = 0.08) {
-    for (const s of [-1, 1]) b.add(BOX, M(s * x, y, z, w, h, dz), color, opts);
+function lightPair(b, z, y, x, w, h, color, opts, dz = 0.08, rx = 0) {
+    for (const s of [-1, 1]) b.add(BOX, M(s * x, y, z, w, h, dz, rx), color, opts);
 }
 /** number plate: 'eu' = 520×110 mm, blue strip; 'us' = 305×152 mm (Washington: white, dark-blue characters) */
 function plate(b, z, y, dir, style = 'eu', yellow = false) {
@@ -155,7 +198,7 @@ function planPieces(poly, zA, zB) {
     return [clipZ(poly, zA, true), clipZ(clipZ(poly, zA, false), zB, true), clipZ(poly, zB, false)].filter(p => p.length >= 3 && area(p) > 1e-4);
 }
 // ---------------------------------------------------------------------------
-//  Passenger-car builder from side profiles (near LOD, ≤ ~1.8k triangles)
+//  Passenger-car builder from side profiles (near LOD, ≤ ~3k triangles)
 // ---------------------------------------------------------------------------
 /**
  * o: { L, W, H, wr, wz, low (lower-body side profile [[z,y]]), gh (greenhouse profile) or null, belt, top, taper (greenhouse
@@ -171,19 +214,26 @@ function buildCar(o) {
     const zf = profileZ(o.low, belt - 0.05, -1), zr = profileZ(o.low, belt - 0.05, 1);
     // plan-view rounding: the body narrows linearly over the last CH_Z m toward both bumpers. The side profile is cut at
     // the two zone boundaries and each piece extruded on its own, so every side panel stays planar (no creases)
-    const zA = -L / 2 + CH_Z, zB = L / 2 - CH_Z, k = ch / (W / 2);
-    const plan = (x, y, z) => 1 - k * THREE.MathUtils.clamp(Math.max((zA - z) / CH_Z, (z - zB) / CH_Z), 0, 1);
-    const taper = (x, y, z) => (1 - o.taper * THREE.MathUtils.clamp((y - belt) / (top - belt), 0, 1)) * plan(x, y, z);
+    const zA = -L / 2 + CH_Z, zB = L / 2 - CH_Z, k = ch * 1.5 / (W / 2);
+    const plan = (x, y, z) => { const t = THREE.MathUtils.clamp(Math.max((zA - z) / CH_Z, (z - zB) / CH_Z), 0, 1); return 1 - k * t * t; };
+    const tumble = (y) => 1 - o.taper * THREE.MathUtils.clamp((y - belt) / (top - belt), 0, 1);
+    const taper = (x, y, z) => tumble(y) * plan(x, y, z);
     // wheel-arch cut-outs along the bottom edge of the side profile (closing edge = rear bottom → front bottom)
     const low = o.low.slice(), yb = Math.min(low[0][1], low[low.length - 1][1]), ra = o.wr + 0.075;
     for (const wz of [...o.wz].sort((p, q) => q - p)) {
         const t0 = Math.asin(THREE.MathUtils.clamp((yb - o.wr) / ra, -1, 1));
         for (let i = 0; i <= 8; i++) { const t = t0 + (Math.PI - 2 * t0) * i / 8; low.push([wz + ra * Math.cos(t), o.wr + ra * Math.sin(t)]); }
     }
-    for (const piece of planPieces(low, zA, zB)) b.add(extrude(piece, -W / 2, W / 2, plan), IDENT, '#ffffff', PAINT);
+    // body shells: rounded shoulders / roof edges and smooth panels; the long runs get extra profile points so the
+    // plan-view rounding has vertices to follow
+    const dense = (pts) => pts.flatMap((p, i) => {
+        const q = pts[(i + 1) % pts.length], n = Math.min(4, Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.7));
+        return [p, ...Array.from({ length: n }, (_, j) => [p[0] + (q[0] - p[0]) * (j + 1) / (n + 1), p[1] + (q[1] - p[1]) * (j + 1) / (n + 1)])];
+    });
+    b.add(shell(dense(low), -W / 2, W / 2, (x, y, z) => [x * plan(x, y, z), y, z], { size: 0.055, thick: 0.075 }), IDENT, '#ffffff', PAINT);
     if (o.gh) { // greenhouse sunk into the lower body (no coplanar faces at the belt line)
         const g = o.gh, f = g[0], r = g[g.length - 1];
-        for (const piece of planPieces([...g, [r[0], r[1] - 0.08], [f[0], f[1] - 0.08]], zA, zB)) b.add(extrude(piece, -gW / 2, gW / 2, taper), IDENT, '#ffffff', PAINT);
+        b.add(shell(dense([...g, [r[0], r[1] - 0.08], [f[0], f[1] - 0.08]]), -gW / 2, gW / 2, (x, y, z) => [x * taper(x, y, z), y, z], { size: 0.03, thick: 0.045 }), IDENT, '#ffffff', PAINT);
     }
     // glass (tinted, glossy)
     const gx = gW / 2 - 0.055;
@@ -204,12 +254,15 @@ function buildCar(o) {
     const hy = o.headY, ty = o.tailY;
     const fz = profileZ(o.low, hy, -1), rz = profileZ(o.low, ty, 1);
     const lh = o.lightH || 0.13, hw = o.headW || 0.36, tw = o.tailW || 0.32;
-    const xF = W / 2 * plan(0, 0, fz + 0.05) - hw / 2 - 0.05, xR = W / 2 * plan(0, 0, rz - 0.05) - tw / 2 - 0.04;
-    lightPair(b, fz + 0.035, hy, xF, hw, lh, C.head, HEAD, 0.1);
-    lightPair(b, fz + 0.02, hy - lh / 2 + 0.012, xF, hw * 0.8, 0.022, C.drl, DRL, 0.1);
-    lightPair(b, fz + 0.04, hy + lh / 2 - 0.02, xF + hw / 2 - 0.05, 0.08, 0.035, C.amber, { e: 0.08, r: 0.3 }, 0.1);
-    lightPair(b, rz - 0.035, ty, xR, tw, lh + 0.03, C.tail, TAIL, 0.1);
-    lightPair(b, rz - 0.03, ty - 0.035, xR - tw * 0.2, tw * 0.35, 0.04, C.reverse, { e: 0.05, r: 0.2 }, 0.1);
+    const xF = W / 2 * plan(0, 0, fz + 0.05) - hw / 2 - 0.085, xR = W / 2 * plan(0, 0, rz - 0.05) - tw / 2 - 0.075;
+    // lamps lie in the body surface: tilted to the nose / tail slope at their height, 1 cm proud
+    const slope = (y, h, side) => Math.atan2(profileZ(o.low, y + h / 2, side) - profileZ(o.low, y - h / 2, side), h);
+    const fa = slope(hy, lh, -1), ra2 = slope(ty, lh + 0.03, 1);
+    lightPair(b, fz + 0.03, hy, xF, hw, lh, C.head, HEAD, 0.08, fa);
+    lightPair(b, fz + 0.022, hy - lh / 2 + 0.014, xF, hw * 0.8, 0.022, C.drl, DRL, 0.08, fa);
+    lightPair(b, fz + 0.026, hy + lh / 2 - 0.022, xF + hw / 2 - 0.05, 0.08, 0.035, C.amber, { e: 0.08, r: 0.3 }, 0.08, fa);
+    lightPair(b, rz - 0.03, ty, xR, tw, lh + 0.03, C.tail, TAIL, 0.08, ra2);
+    lightPair(b, rz - 0.024, ty - 0.035, xR - tw * 0.2, tw * 0.35, 0.04, C.reverse, { e: 0.05, r: 0.2 }, 0.08, ra2);
     for (const s of [-1, 1]) b.add(BOX, M(s * (W / 2 * plan(0, 0, rz - 0.14) - 0.01), ty, rz - 0.14, 0.03, lh + 0.02, 0.2), C.tail, TAIL); // side wrap
     if (o.lightBar) b.add(BOX, M(0, ty + 0.02, rz - 0.03, W - 2 * tw - 0.1, 0.03, 0.08), C.tail, TAIL);         // full-width rear light bar
     if (o.cHMSL !== false && o.rw) { const p = o.rw[0]; b.add(BOX, M(0, p[1] - 0.04, p[0] + 0.04, 0.28, 0.025, 0.03), C.tail, TAIL); } // high brake light
@@ -230,8 +283,8 @@ function buildCar(o) {
     // below a high body (SUV: 0.42 m) as a loose bar across the wheels
     const sillY = Math.max(o.wr * 0.78, Math.min(...o.low.map(q => q[1])) + 0.04);
     for (const s of [-1, 1]) b.add(BOX, M(s * (W / 2 + 0.004), sillY, (z0 + z1) / 2, 0.03, 0.1, z1 - z0), C.plastic, { r: 0.75 });
-    for (const z of o.seams || []) for (const s of [-1, 1]) b.add(BOX, M(s * (W / 2 + 0.003), (o.wr * 0.9 + belt) / 2, z, 0.008, belt - o.wr * 0.9, 0.008), C.seal, { r: 0.6 });
-    if (o.handles) for (const z of o.handles) for (const s of [-1, 1]) b.add(BOX, M(s * (W / 2 + 0.012), belt - 0.07, z, 0.03, 0.03, 0.15), o.handleColor || '#ffffff', o.handleColor ? { r: 0.3, m: 0.6 } : PAINT);
+    for (const z of o.seams || []) for (const s of [-1, 1]) b.add(BOX, M(s * (W / 2 + 0.003), (o.wr * 0.9 + belt - 0.07) / 2, z, 0.008, belt - 0.07 - o.wr * 0.9, 0.008), C.seal, { r: 0.6 });
+    if (o.handles) for (const z of o.handles) for (const s of [-1, 1]) b.add(BOX, M(s * (W / 2 + 0.012), belt - 0.11, z, 0.03, 0.03, 0.15), o.handleColor || '#ffffff', o.handleColor ? { r: 0.3, m: 0.6 } : PAINT);
     // side mirrors: body-coloured housing + dark arm + glass
     if (o.mirror) for (const s of [-1, 1]) {
         b.add(BOX, M(s * (gW / 2 + 0.13), o.mirror[1] + 0.05, o.mirror[0], 0.2, 0.12, 0.1), '#ffffff', PAINT);
@@ -241,6 +294,16 @@ function buildCar(o) {
     if (o.roofRails) for (const s of [-1, 1]) b.add(BOX, M(s * (gW / 2 * (1 - o.taper) - 0.06), top + 0.03, (o.roofRails[0] + o.roofRails[1]) / 2, 0.04, 0.05, o.roofRails[1] - o.roofRails[0]), C.trim, { r: 0.35, m: 0.5 });
     if (o.antenna) b.add(BOX, M(0, top + 0.03, o.antenna, 0.05, 0.06, 0.14), C.trim, { r: 0.4 }); // shark fin
     if (o.extra) o.extra(b, o);
+    // bumpers bow in plan: the corners sweep back from the centre line, and everything mounted there follows
+    const bow = o.bow ?? 0.11, hw2 = (W / 2) * (W / 2);
+    for (let i = 0; i < b.pos.length; i += 3) {
+        const x = b.pos[i], z = b.pos[i + 2], f = z < zA ? 1 : z > zB ? -1 : 0;
+        if (!f) continue;
+        const t = Math.min(1, (f > 0 ? zA - z : z - zB) / CH_Z), fx = f * bow * t * 2 * x / hw2, fz = -bow * (x * x / hw2) / CH_Z;
+        b.pos[i + 2] = z + f * bow * t * x * x / hw2;
+        const mz = b.nor[i + 2] / (1 + fz), mx = b.nor[i] - fx * mz, l = Math.hypot(mx, b.nor[i + 1], mz) || 1;
+        b.nor[i] = mx / l; b.nor[i + 1] /= l; b.nor[i + 2] = mz / l;
+    }
     const g = b.build();
     return { geo: g, length: L, width: W, height: o.H || top, far: farCar(o, plan), parked: parkedCar(o) };
 }

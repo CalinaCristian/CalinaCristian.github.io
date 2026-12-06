@@ -51,8 +51,9 @@ that chapter tells its part of the CV.
   laps on the lake's rink in winter) and bike rental in Cișmigiu; crossing to the Arc on its signalised footway with
   the locals, and binoculars on its terrace; at the Palace of the Parliament a guessing game with a tour group
   ("Ghici cât?"), the marathon's finishing straight against two runners and, from 27 November to 27 December, a mulled
-  wine at the Christmas market on the square; the Space Needle elevator; at Pike Place catching a fish, the line at the
-  first Starbucks and a heart or an initial in gum on the Gum Wall. Activities need participation; pausing or leaving
+  wine at the Christmas market on the square; up the Space Needle (elevator, a Skyriser bench, the turning glass
+  floor), dodging the International Fountain's jets and playing the Sonic Bloom flowers at Seattle Center; at Pike
+  Place catching a fish, the line at the first Starbucks and a heart or an initial in gum on the Gum Wall. Activities need participation; pausing or leaving
   cancels them. Visits and achievements from removed spots
   stay in old saves and do not count.
 - **A living city.** Country-specific traffic (taxis, vans, police; STB trams, trolleybuses and buses; King County

@@ -109,7 +109,7 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
         };
 
         if (process.env.ELEVATOR === '1') {
-            await enter('space-needle', 'needleElevator', 'Ride the elevator to the observation level (41 s)');
+            await enter('space-needle', 'needleElevator', 'Up the Needle: ride the elevator (41 s)');
             const elevator = result.elevator = { cancels: [] }, origin = await page.evaluate(() => ({ ...game.spot.position }));
             for (const mode of ['leave', 'escape', 'pause', 'conditions', 'photo', 'map', 'hidden']) {
                 elevator.controls = await start(); await page.evaluate(() => step(40));
@@ -135,8 +135,8 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
             elevator.midpoint = await frame('elevator-moving');
             assert.ok(!await page.evaluate(() => game.achievements.isUnlocked('lm-needle-up')));
             await page.evaluate(() => step(110));
-            elevator.complete = await page.evaluate(() => ({ active: flow().active, ride: hunt().debug(), position: { ...game.spot.position }, walker: game.spot.ctl.active, award: game.achievements.isUnlocked('lm-needle-up'), retiredDeckAward: game.achievements.isUnlocked('lm-needle-360') }));
-            assert.ok(elevator.complete.award && !elevator.complete.active && elevator.complete.walker && !elevator.complete.retiredDeckAward);
+            elevator.complete = await page.evaluate(() => ({ active: flow().active, ride: hunt().debug(), position: { ...game.spot.position }, walker: game.spot.ctl.active, award: !!game.spot.progress.activities?.['space-needle:elevator'], retiredRideAward: game.achievements.isUnlocked('lm-needle-up'), retiredDeckAward: game.achievements.isUnlocked('lm-needle-360') }));
+            assert.ok(elevator.complete.award && !elevator.complete.active && elevator.complete.walker && !elevator.complete.retiredRideAward && !elevator.complete.retiredDeckAward); // the ride is the first beat of "Up the Needle"
             elevator.arrival = await frame('elevator-loupe-arrival'); save();
         }
 

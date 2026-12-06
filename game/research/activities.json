@@ -18,10 +18,10 @@
       "https://www.spaceneedle.com/"
      ],
      "confidence": "high",
-     "interaction": "41 s cut-scene in the glass car, the city dropping away; HUD shows the height rising to 158 m.",
+     "interaction": "First beat of \"Up the Needle\": the 41 s ride in the glass car.",
      "achievement": {
-      "id": "lm-needle-up",
-      "title": "520 feet in 41 seconds"
+      "id": "lm-needle-nerve",
+      "title": "Up the Needle"
      }
     },
     {
@@ -33,25 +33,62 @@
       "https://www.spaceneedle.com/"
      ],
      "confidence": "high",
-     "interaction": "Stand on the glass and look straight down 500 ft; the floor carries you around (one full turn = 45 min, or time-lapsed). Spot the elevator through the Oculus.",
+     "interaction": "Third beat of \"Up the Needle\": stand still for eight seconds looking down while the floor turns under you at its real rate (the eight seconds are a game value). One cocktail at The Loupe Lounge, with no price (no menu sourced).",
      "achievement": {
-      "id": "lm-needle-loupe",
-      "title": "Stand on the Loupe"
+      "id": "lm-needle-nerve",
+      "title": "Up the Needle"
      }
     },
     {
      "name": "Open-air deck and Skyriser benches",
-     "real": "The upper observation level is open-air behind floor-to-ceiling glass panels (2018 Century Project). The \"Skyriser\" glass benches tilt outward toward the view: downtown, Elliott Bay, Mount Rainier, the Olympics and Cascades, Mount Baker.",
+     "real": "The upper observation level is open-air behind floor-to-ceiling glass panels (2018 Century Project). The \"Skyriser\" glass benches tilt outward toward the view: downtown, Elliott Bay, Mount Rainier, the Olympics and Cascades, Mount Baker. The 2018 fact sheet counts 24 Skyrisers, seven feet long, that \"allow visitors to lean back\".",
      "when": "Same hours.",
      "sources": [
       "https://www.spaceneedle.com/",
-      "https://en.wikipedia.org/wiki/Space_Needle"
+      "https://en.wikipedia.org/wiki/Space_Needle",
+      "https://www.spaceneedle.com/wp-content/uploads/2018/07/Fact-Sheet-New-Experiences.pdf",
+      "https://www.geekwire.com/2018/kiss-sky-first-visitors-float-space-needles-new-glass-benches-520-feet-seattle/"
      ],
      "confidence": "high",
-     "interaction": "Lean back on a Skyriser bench (camera tilts outward); identify Rainier, Elliott Bay and downtown for a 360° checklist (Rainier only when the real weather is clear).",
+     "interaction": "Second beat of \"Up the Needle\": hold to lean all the way back on a free bench for three seconds (lean angle and time are game values; 23 of the 24 benches are free).",
      "achievement": {
-      "id": "lm-needle-360",
-      "title": "Seen from the Needle"
+      "id": "lm-needle-nerve",
+      "title": "Up the Needle"
+     }
+    },
+    {
+     "name": "International Fountain",
+     "real": "1962, Matsushita and Shimizu; rebuilt in 1995 by WET Design so that visitors can \"approach and play with the fountain\": 4 super shooters to 120 ft, 56 micro shooters, 77 fleur-de-lis nozzles, mist, shows synchronised to music for up to twelve minutes. \"Kids romp around inside the basin, squealing and running when the water jets in the stainless-steel dome start arcing farther\".",
+     "when": "Open all year. \"The music starts at 10 am and ends at 9:00 pm\" and \"should be on anytime the fountain is actually operating\"; it \"shuts off between programs\" (seattlecenter.com FAQ).",
+     "sources": [
+      "https://seattlecenter.com/about/faqs",
+      "https://en.wikipedia.org/wiki/International_Fountain",
+      "https://www.seattleweekly.com/news/until-someone-gets-injured-at-which-point-access-will-be-forbidden-forever",
+      "https://centerspotlight.seattle.gov/2021/07/29/international-fountain-at-seattle-center/"
+     ],
+     "confidence": "high",
+     "interaction": "Touch the dome three times between bursts, one touch per run; a burst inside the ring of small jets soaks you (drops on the lens that dry). Plays 10:00-21:00.",
+     "estimates": "The loop of calm, rising ring and burst (FOUNTAIN_BARS in game/src/spots/fountain-show.js), the 13 m radius of the ring of small jets and the soaked zone are game values; the dare is the game's framing, not a named custom.",
+     "achievement": {
+      "id": "lm-fountain-dare",
+      "title": "Beat the International Fountain"
+     }
+    },
+    {
+     "name": "Sonic Bloom",
+     "real": "Dan Corson, 2013, commissioned by Pacific Science Center: five solar-powered flowers \"40' high by 20' wide\" with striped green and orange stems; \"sensors located in each flower are triggered by people's movement, setting off a chorus of interactive harmonic tones\"; the petals glow and run colour patterns at night. OSM node 8442509712.",
+     "when": "Outdoors, always accessible.",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Sonic_Bloom_(sculpture)",
+      "https://www.designboom.com/art/dan-corsons-solar-powered-flower-installation-sonic-bloom/",
+      "https://powerlines.seattle.gov/2013/08/14/city-light-pacific-science-center-power-art-project-with-the-sun/"
+     ],
+     "confidence": "high",
+     "interaction": "Each flower hums when walked under. The game plays a phrase of 3, then 4, then 5 notes; walk under the flowers in that order to repeat it.",
+     "estimates": "Positions of the five flowers around the single OSM node, heights (9.7-12.2 m), leans, head colours, the five pitches (C D E G A) and the repeat-the-tune game are game values; the real flowers do not set a tune.",
+     "achievement": {
+      "id": "lm-sonic-bloom",
+      "title": "Sonic Bloom, conducted"
      }
     }
    ]

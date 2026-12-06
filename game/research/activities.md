@@ -11,9 +11,34 @@ backgammon)" there.
 ## Seattle
 
 ### Space Needle (`space-needle`)
-- **Elevator ride** (`lm-needle-up`): observation level about 520 ft up in 41 s; the first of three new double-deck glass
-  elevators went in in 2025. Sa 9:30–20:30, Su 9:30–19:30, Mo–Th 11:00–19:00, Fr 10:30–19:30 (seasonal); $35–55.
-  Sources: en.wikipedia.org/wiki/Space_Needle, spaceneedle.com.
+- **Up the Needle** (`lm-needle-nerve`): the elevator reaches the observation level about 520 ft up in 41 s (the first
+  of three new double-deck glass elevators went in in 2025). The 2018 rebuild added 24 tilted glass benches,
+  "Skyrisers", seven feet long, on the open-air deck, which "allow visitors to lean back" over the city, and The Loupe,
+  a revolving glass floor (one turn in about 45 minutes). Sa 9:30–20:30, Su 9:30–19:30, Mo–Th 11:00–19:00,
+  Fr 10:30–19:30 (seasonal); $35–55. The game does not gate the Needle by hour. Sources:
+  en.wikipedia.org/wiki/Space_Needle, spaceneedle.com (Fact Sheet "New Experiences", 2018), geekwire.com "Kiss the sky:
+  first visitors float on Space Needle's new glass benches". Estimates: the three-second lean, the eight seconds on
+  the glass and the lean angle are game values; 23 of the 24 benches can be sat on (a child and a parent have one).
+- **The Loupe Lounge**: one cocktail, with no price (no menu was sourced) and no achievement.
+- **Beat the International Fountain** (`lm-fountain-dare`): 1962, Matsushita and Shimizu; rebuilt in 1995 by WET
+  Design so that visitors can "approach and play with the fountain" (4 super shooters to 120 ft, 56 micro shooters).
+  "Kids romp around inside the basin, squealing and running when the water jets in the stainless-steel dome start
+  arcing farther". Hours used: "The music starts at 10 am and ends at 9:00 pm" and the music "should be on anytime the
+  fountain is actually operating"; it "shuts off between programs". Sources: seattlecenter.com/about/faqs,
+  en.wikipedia.org/wiki/International_Fountain, seattleweekly.com, centerspotlight.seattle.gov (2021-07-29).
+  Estimates: the real shows are music programmes of up to twelve minutes, so the game's loop (five bars of 8–13 s
+  calm, 2.5 s rising ring, 4–7 s burst; `FOUNTAIN_BARS`) is invented for readability; so are the radius of the ring of
+  small jets (13 m) and the soaked zone (0.5 m beyond it). Touching the dome three times is the game's framing of what
+  the children there do, not a named custom.
+- **Play Sonic Bloom** (`lm-sonic-bloom`): Dan Corson, 2013, commissioned by Pacific Science Center; five solar-powered
+  flowers "40' high by 20' wide" with striped green and orange stems, painted heads and frosted petals that glow when
+  backlit and run colour patterns at night; "sensors located in each flower are triggered by people's movement,
+  setting off a chorus of interactive harmonic tones", each flower with its own notes. OSM n8442509712. Sources:
+  en.wikipedia.org/wiki/Sonic_Bloom_(sculpture), designboom.com "Dan Corson's solar-powered flower installation Sonic
+  Bloom", powerlines.seattle.gov (2013-08-14). Estimates: OSM maps one node, so the five positions around it, their
+  heights (9.7–12.2 m, below the quoted 40 ft so that they clear the mapped buildings), leans and head colours (red,
+  yellow, green, blue, violet) are the game's; so are the five pitches (C, D, E, G, A) and the repeat-the-tune game of
+  three phrases (3, 4 and 5 notes). The real flowers answer movement with tones; they do not set a tune to repeat.
 
 ### Museum of Pop Culture (`mopop`)
 - **Museum and the monorail** (`lm-mopop-monorail`): the Seattle Center Monorail runs through the Gehry building; daily

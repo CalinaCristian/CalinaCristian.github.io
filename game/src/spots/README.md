@@ -101,6 +101,9 @@ separate modules instead (`furniture-extra.js`, `canopy-posts.js`, `willow.js`, 
   the 20 m grid is too coarse), `source-*.js` (literal source context shared with the street worlds).
 - Building kits: `osm.js` and `kit.js` (hash-locked, see above), `sdf.js` (sculptures), `props.js`, `space-needle.js`
   (`spaceNeedleModel`, `needlePavilion`, `NEEDLE` from `space-needle-frame.js`; estimates in its header),
+  `fountain-show.js` (International Fountain loop and the dome dare) and `sonic-bloom.js` (the flower tune game), both
+  pure and tested by `game/dev/seattle-center-activities.test.mjs`; their scene side is
+  `scenes/seattle-center-activities.js`,
   `buc.js` (Bucharest kit: `bucBackdrop`, `classicFacade`, `placeLandmark`,
   `signAtlas`, …; `oldTownTerraces` in `buc-terraces.js`),
   `buc-barriers.js` (`osmBarriers`), `buc-places.js` (`osmPlaces`), `buc-streetscape.js`, `scenes/buc-green.js`,

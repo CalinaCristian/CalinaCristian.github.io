@@ -4,7 +4,8 @@
 //  deck and The Loupe's turning glass floor), Chihuly Garden and Glass
 //  (Glasshouse with the 30 m red/orange/yellow suspended sculpture; glass in
 //  the garden beds — Dale Chihuly credited), actual mapped museum context, the 1962
-//  ALWEG monorail with a train looping to the station, the Wright fountain.
+//  ALWEG monorail with a train looping to the station, the Wright fountain. Activities (./seattle-center-activities.js):
+//  "Up the Needle" (the ride here, then a Skyriser and the glass floor), the International Fountain dare, Sonic Bloom.
 //  Artworks are modelled from descriptions (no photo textures).
 //  Local frame: x east, z south; origin = Space Needle centre (OSM w12903132).
 // ============================================================================
@@ -21,6 +22,7 @@ import {prepareSourceContext,addSourceContext} from '../source-context.js';
 import { batchSourceContext, horizonCuller, solidShells, onRenderCamera, distanceHide } from '../frame-budget.js';
 import { sourceRecord } from '../source-buildings.js';
 import { internationalFountain } from './seattle-center-fountain.js';
+import { needleNerve, fountainDare, sonicBloom, sonicBloomLayout } from './seattle-center-activities.js';
 import { seattleCenterHeroes, ARENA, arenaParts } from './seattle-center-heroes.js';
 import { mopopSkin, MOPOP_LOBES } from './seattle-center-mopop.js';
 import { seattleCenterPlanting } from './seattle-center-trees.js';
@@ -138,7 +140,10 @@ function buildNeedle(ctx) {
     const lobby = (yy) => ({ x: X + ca * (L.coreR + 1.4), z: Z + sa * (L.coreR + 1.4), yy });
     let ride = null;
     ctx.extras.needleElevator = { debug: () => ride && { t: ride.t, speed: ride.speed, y0: ride.y0, y1: ride.y1 } };
-    const done = (s, id, title, text) => seaActivity(s, id, 'space-needle', title, text);
+    // "Up the Needle" (spec 15 R15.11): the ride is its first beat; the Skyriser and the glass floor follow upstairs
+    const onLevel = (s, yy) => Math.abs(s.ctl.position.y - yy) < 1.2;
+    const nerve = needleNerve(ctx, { X, Z, L, DECK_Y, LOUPE_Y, loupe: N.loupe, turnRate: LOUPE_W, flow, riding: () => !!ride, onLevel });
+    ctx.extras.needleNerve = nerve;
     ctx.onUpdate((dt, s) => {
         if (!ride) return;
         ride.t += dt * ride.speed;
@@ -152,20 +157,19 @@ function buildNeedle(ctx) {
     });
     const startRide = (s, up) => {
         const origin = { ...s.position, heading: s.ctl.heading, pitch: s.ctl.pitch }, from = up ? y + L.cabBaseY : Math.abs(s.ctl.position.y - LOUPE_Y) < 1.2 ? LOUPE_Y : DECK_Y;
-        flow.begin(s, { title: up ? 'Ride to the observation level' : 'Return to the plaza', action: 'Hurry the game ride (×4)', cameraRide: true,
+        flow.begin(s, { title: up ? 'Up the Needle: the elevator' : 'Return to the plaza', action: 'Hurry the game ride (×4)', cameraRide: true,
             help: 'Look around while the gold car moves: the doors are behind you. Leave returns you to your starting floor without completing the ride.',
             started(s) { ride = { t: 0, speed: 1, y0: from, y1: up ? DECK_Y : y + L.cabBaseY, heading: Math.atan2(ca, sa) + Math.PI, pitch: up ? -.05 : .1 }; s.sound.play('whoosh'); },
             actioned(s, r) { if (ride) ride.speed = 4; r.busy = true; r.button.textContent = 'Enjoy the view'; },
             cancel(s) { ride = null; cab.pinned = false; s.ctl.enter(origin.x, origin.z, origin.heading, origin.y); s.ctl.pitch = origin.pitch; s.ctl.place?.(); },
             complete(s) {
                 ride = null; cab.pinned = false;
-                if (up) { const p = lobby(DECK_Y); s.ctl.y = DECK_Y; s.ctl.teleport(p.x, p.z, Math.atan2(ca, sa) + Math.PI); s.ctl.place?.(); done(s, 'lm-needle-up', '🛗 520 ft up', 'You are on the observation level. Walk out to the open-air deck, or take the stairs down to The Loupe and its glass floor.'); }
+                if (up) { const p = lobby(DECK_Y); s.ctl.y = DECK_Y; s.ctl.teleport(p.x, p.z, Math.atan2(ca, sa) + Math.PI); s.ctl.place?.(); nerve.beat(s, 'elevator', '🛗 520 ft up in 41 seconds', 'You are on the observation level.'); }
                 else { s.ctl.y = y; s.ctl.teleport(door.x, door.z + 1.2, 0); s.ctl.place?.(); }
             },
         });
     };
-    const onLevel = (s, yy) => Math.abs(s.ctl.position.y - yy) < 1.2;
-    ctx.interactables.push({ kind: 'activity', x: door.x, z: door.z, y, r: 3, label: 'Ride the elevator to the observation level (41 s)', cond: s => !ride && Math.abs(s.ctl.position.y - y) < 1.2, use: s => startRide(s, true) });
+    ctx.interactables.push({ kind: 'activity', x: door.x, z: door.z, y, r: 3, tourActivityIds: ['up-the-needle'], label: 'Up the Needle: ride the elevator (41 s)', cond: s => !ride && Math.abs(s.ctl.position.y - y) < 1.2, use: s => startRide(s, true) });
     for (const yy of [DECK_Y, LOUPE_Y]) { const p = lobby(yy); ctx.interactables.push({ kind: 'ride', x: p.x, z: p.z, y: yy, r: 2.4, label: 'Ride the elevator back down', cond: s => !ride && onLevel(s, yy), use: s => startRide(s, false) }); }
     // On the Loupe, manually frame the downward view through the glass.
     { const [hx, hz] = at(L.loupeTableR, Math.PI / 2 + 0.26), [tx, tz] = at(L.loupeTableR + 0.5, Math.PI / 2 + 0.34);
@@ -174,69 +178,47 @@ function buildNeedle(ctx) {
             unavailable: 'The floor below you rotates at its real slow speed.',
             targets: [{ label: 'The view beneath the revolving glass', x: tx, z: tz, y: LOUPE_Y - .04, radius: .18, minDistance: .6, maxDistance: 5, surfaceTolerance: .15, holdSeconds: .75 }],
             onDone: s => done(s, 'lm-needle-loupe', '👀 Through The Loupe', 'You aimed down through the revolving glass and captured the view. The floor turns once every 45 minutes.') }); }
-    // ---- eat and drink at the three counters (owner, 2026-11-12). Each order is a short held-item sequence: order, then
-    // sips / bites that only advance when their animation has played. The $35-39 ticket is the mapped price (OSM way
-    // 12903132, `charge`); the menu prices are the game's own guess, not a sourced menu.
+    // ---- one drink at The Loupe Lounge: an incidental, not a counted activity and not on the list (`offer: false`). A short
+    // held-item sequence: order, then sips that only advance when their animation has played. No price: none is sourced.
     {
-        const TICKET = 37, MENU = {
-            cocktail: { lm: 'lm-needle-cocktail', level: LOUPE_Y, c: L.bar, out: 1.2, da: 0, price: 24, title: 'The Loupe Lounge', label: 'Order a cocktail at The Loupe Lounge',
-                steps: ['Order an Old Fashioned ($24)', 'Take a sip', 'Another sip', 'Finish the glass'], say: ['The bartender stirs it over one large ice cube…', 'Smoky. The city turns slowly under your feet.', 'Each sip is about six dollars.', 'Gone. So are $24.'],
-                toast: ['🍸 $24, view included', 'One cocktail at The Loupe Lounge, 500 ft up.'] },
-            coffee: { lm: 'lm-needle-coffee', level: DECK_Y, c: L.cafe, out: 1.0, da: 0.32, price: 14, title: 'Atmos Cafe', label: 'Buy a coffee and a croissant at Atmos Cafe',
-                steps: ['Order a latte and a croissant ($14)', 'Sip the latte', 'Bite the croissant', 'Finish both'], say: ['One latte, one croissant, warmed up…', 'Hot. And 520 ft closer to the clouds.', 'Flaky, buttery, $6.50.', 'Crumbs only. That was $14.'],
-                toast: ['☕ $14 for coffee and a croissant', 'Atmos Cafe: breakfast with an altitude surcharge.'] },
-            wine: { lm: 'lm-needle-wine', level: DECK_Y, c: L.wine, out: 1.25, da: 0, price: 19, title: 'Atmos Wine Bar', label: 'Taste a Washington red at Atmos Wine Bar',
-                steps: ['Order a glass of Washington red ($19)', 'Swirl and sip', 'Another sip', 'Finish the glass'], say: ['A Columbia Valley red, poured to the line…', 'Dark fruit, and the Olympics on the horizon.', 'Under four cents per foot of altitude.', 'Empty. $19 well spent?'],
-                toast: ['🍷 $19 a glass', 'Atmos Wine Bar: priced by the foot.'] },
-        };
-        // what you hold: a glass or a cup with its drink, a croissant in the other hand
+        const M0 = { level: LOUPE_Y, c: L.bar, out: 1.2, title: 'The Loupe Lounge', label: 'Order a cocktail at The Loupe Lounge',
+            steps: ['Order a cocktail', 'Take a sip', 'Another sip', 'Finish the glass'], say: ['The bartender stirs it over one large ice cube…', 'Smoky. The city turns slowly under your feet.', 'The view is the garnish.', 'Gone. The floor has moved on without you.'],
+            toast: ['🍸 One for the view', 'A cocktail at The Loupe Lounge, 500 ft up. The game has no sourced menu, so it names no price.'] };
+        // what you hold: a glass with its drink
         const hold = new THREE.Group(); hold.name = 'needle-held-order'; hold.visible = false;
         const HM = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, emissive: new THREE.Color(color), emissiveIntensity: 0.22, ...o });
         const part = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.frustumCulled = false; m.castShadow = false; return m; };
         const clear = HM('#dcecf0', { transparent: true, opacity: 0.32, roughness: 0.08, side: THREE.DoubleSide, depthWrite: false });
-        const vessel = new THREE.Group(), drink = new THREE.Group(), pastry = new THREE.Group(); hold.add(vessel, pastry); vessel.add(drink);
-        const shapes = {
-            cocktail: () => { vessel.add(part(new THREE.CylinderGeometry(0.038, 0.034, 0.085, 16, 1, true), clear, 0, 0.043, 0), part(new THREE.CylinderGeometry(0.034, 0.034, 0.008, 16), clear, 0, 0.004, 0)); drink.add(part(new THREE.CylinderGeometry(0.034, 0.031, 0.05, 16), HM('#b9651f'), 0, 0.03, 0), part(new THREE.BoxGeometry(0.03, 0.03, 0.03), HM('#eaf4f6', { transparent: true, opacity: 0.7 }), 0.004, 0.05, 0)); },
-            wine: () => { vessel.add(part(new THREE.SphereGeometry(0.04, 16, 10, 0, Math.PI * 2, Math.PI * 0.32, Math.PI * 0.68), clear, 0, 0.14, 0), part(new THREE.CylinderGeometry(0.004, 0.004, 0.09, 6), clear, 0, 0.055, 0), part(new THREE.CylinderGeometry(0.03, 0.03, 0.004, 14), clear, 0, 0.008, 0)); drink.position.y = 0.104; drink.add(part(new THREE.SphereGeometry(0.036, 14, 8, 0, Math.PI * 2, Math.PI * 0.55, Math.PI * 0.45), HM('#5c1220', { side: THREE.DoubleSide }), 0, 0.036, 0), part(new THREE.CircleGeometry(0.0355, 16).rotateX(-Math.PI / 2), HM('#6d1626'), 0, 0.0305, 0)); },
-            coffee: () => { vessel.add(part(new THREE.CylinderGeometry(0.04, 0.03, 0.095, 16), HM('#f4f2ec'), 0, 0.048, 0), part(new THREE.CylinderGeometry(0.042, 0.042, 0.012, 16), HM('#2b2b2b'), 0, 0.1, 0)); pastry.add(part(new THREE.TorusGeometry(0.045, 0.022, 8, 14, Math.PI * 1.25), HM('#c98d4b'), 0, 0, 0)); },
-        };
-        let kind = null, step = 0, anim = 0;
-        const dress = (k) => { for (const g of [vessel, drink, pastry]) for (const m of [...g.children]) if (m !== drink) { g.remove(m); m.geometry.dispose(); } kind = k; drink.position.y = 0; shapes[k](); };
+        const vessel = new THREE.Group(), drink = new THREE.Group(); hold.add(vessel); vessel.add(drink);
+        vessel.add(part(new THREE.CylinderGeometry(0.038, 0.034, 0.085, 16, 1, true), clear, 0, 0.043, 0), part(new THREE.CylinderGeometry(0.034, 0.034, 0.008, 16), clear, 0, 0.004, 0));
+        drink.add(part(new THREE.CylinderGeometry(0.034, 0.031, 0.05, 16), HM('#b9651f'), 0, 0.03, 0), part(new THREE.BoxGeometry(0.03, 0.03, 0.03), HM('#eaf4f6', { transparent: true, opacity: 0.7 }), 0.004, 0.05, 0));
+        let step = 0, anim = 0;
         const pose = (s) => {
-            const u = anim, lift = Math.sin(Math.min(1, u) * Math.PI), side = s.camera.aspect < 0.75 ? 0.07 : 0.17, eat = kind === 'coffee' && step === 2, sip = step > 0 && !eat;
-            // (the walker's camera clips nearer than 0.25 m: the hands stay beyond 0.45 m and the items are drawn a third larger)
-            vessel.scale.setScalar(1.35); pastry.scale.setScalar(1.35);
-            vessel.position.set(side * 1.35 - (sip ? 0.14 * lift : 0), -0.3 + (sip ? 0.2 * lift : 0), -0.64 + (sip ? 0.17 * lift : 0)); vessel.rotation.set(sip ? 0.8 * lift : 0, 0, kind === 'wine' && step === 1 ? Math.sin(u * 14) * 0.12 * (1 - lift) : 0);
-            pastry.position.set(-side * 1.35 + (eat ? 0.14 * lift : 0), -0.25 + (eat ? 0.17 * lift : 0), -0.62 + (eat ? 0.15 * lift : 0)); pastry.rotation.set(1.2, 0.4, 0);
-            const n = MENU[kind].steps.length, left = step === 0 ? 1 : kind === 'coffee' ? (step === 1 ? 1 - 0.5 * u : step === 2 ? 0.5 : 0.5 - 0.5 * u) : Math.max(0, 1 - (step - 1 + u) / (n - 1));
-            drink.visible = left > 0.02; drink.scale.set(1, Math.max(0.05, left), 1); pastry.visible = kind === 'coffee' && step > 0 && !(step === 3 && u > 0.5); vessel.visible = step > 0;
+            const u = anim, lift = Math.sin(Math.min(1, u) * Math.PI), side = s.camera.aspect < 0.75 ? 0.07 : 0.17, sip = step > 0;
+            // (the walker's camera clips nearer than 0.25 m: the hand stays beyond 0.45 m and the glass is drawn a third larger)
+            vessel.scale.setScalar(1.35);
+            vessel.position.set(side * 1.35 - (sip ? 0.14 * lift : 0), -0.3 + (sip ? 0.2 * lift : 0), -0.64 + (sip ? 0.17 * lift : 0)); vessel.rotation.set(sip ? 0.8 * lift : 0, 0, 0);
+            const n = M0.steps.length, left = step === 0 ? 1 : Math.max(0, 1 - (step - 1 + u) / (n - 1));
+            drink.visible = left > 0.02; drink.scale.set(1, Math.max(0.05, left), 1); vessel.visible = step > 0;
         };
         const put = () => { hold.visible = false; hold.parent?.remove(hold); };
-        const spent = (s) => TICKET + Object.values(MENU).reduce((t, m) => t + (s.progress.activities?.['space-needle:' + m.lm.slice(10)] ? m.price : 0), 0);
-        const order = (s, k) => {
-            const m = MENU[k];
-            flow.begin(s, { title: m.title, action: m.steps[0], focus: m.focus,
-                help: `Your visit so far: $${spent(s)} with the ticket. Menu prices are the game's guess; the $35-39 ticket is the mapped one.`,
-                started(s) { dress(k); step = 0; anim = 0; s.camera.add(hold); hold.visible = true; pose(s); },
-                actioned(s, r) { if (anim > 0) return; anim = 1e-4; r.busy = true; r.status.textContent = m.say[step]; if (step === 0) s.sound?.play?.('coin'); },
+        const order = (s) => {
+            flow.begin(s, { title: M0.title, action: M0.steps[0], focus: M0.focus, help: 'One drink with the view. It does not count as an activity.',
+                started(s) { step = 0; anim = 0; s.camera.add(hold); hold.visible = true; pose(s); },
+                actioned(s, r) { if (anim > 0) return; anim = 1e-4; r.busy = true; r.status.textContent = M0.say[step]; if (step === 0) s.sound?.play?.('coin'); },
                 update(dt, s, r) {
-                    if (anim > 0) { anim += dt / (step === 0 ? 2.2 : 1.7); if (anim >= 1) { anim = 0; step++; r.busy = false; if (step >= m.steps.length) { flow.complete(); return; } r.button.textContent = m.steps[step]; } }
-                    pose(s); r.progress.value = (step + Math.min(1, anim)) / m.steps.length;
+                    if (anim > 0) { anim += dt / (step === 0 ? 2.2 : 1.7); if (anim >= 1) { anim = 0; step++; r.busy = false; if (step >= M0.steps.length) { flow.complete(); return; } r.button.textContent = M0.steps[step]; } }
+                    pose(s); r.progress.value = (step + Math.min(1, anim)) / M0.steps.length;
                 },
                 cancel() { put(); },
-                complete(s) {
-                    put(); done(s, m.lm, m.toast[0], m.toast[1]);
-                    if (Object.values(MENU).every((q) => s.progress.activities?.['space-needle:' + q.lm.slice(10)]) && !s.progress.activities['space-needle:bill']) done(s, 'lm-needle-bill', '💸 The view is not free', `Ticket, cocktail, coffee, croissant and wine: about $${spent(s)} for one visit, before tax and tip.`);
-                },
+                complete(s) { put(); s.ui.toast(M0.toast[0], M0.toast[1]); },
             });
         };
-        ctx.extras.needleMenu = { order, debug: () => ({ kind, step, anim, held: hold.visible && !!hold.parent }) };
+        ctx.extras.needleMenu = { order, debug: () => ({ step, anim, held: hold.visible && !!hold.parent }) };
         (ctx.extras.sceneCleanups ||= []).push(() => { put(); hold.traverse((o) => { o.geometry?.dispose?.(); o.material?.dispose?.(); }); });
-        for (const [k, m] of Object.entries(MENU)) {
-            const mid = (m.c.a0 + m.c.a1) / 2 + m.da, [ix, iz] = at(m.c.r1 + m.out, mid), [fx, fz] = at(m.c.r0 - 0.4, mid);
-            m.focus = { x: fx, z: fz, y: m.level + 1.35 };
-            ctx.interactables.push({ kind: 'activity', x: ix, z: iz, y: m.level, r: 1.9, label: m.label, cond: s => !ride && onLevel(s, m.level), use: s => order(s, k) });
-        }
+        const mid = (M0.c.a0 + M0.c.a1) / 2, [ix, iz] = at(M0.c.r1 + M0.out, mid), [fx, fz] = at(M0.c.r0 - 0.4, mid);
+        M0.focus = { x: fx, z: fz, y: M0.level + 1.35 };
+        ctx.interactables.push({ kind: 'activity', offer: false, x: ix, z: iz, y: M0.level, r: 1.9, label: M0.label, cond: s => !ride && onLevel(s, M0.level), use: order });
     }
     // ---- people upstairs (fixed heights: the crowd's floor search is for the ground)
     const face = (a, inward) => Math.atan2((inward ? -1 : 1) * Math.cos(a), (inward ? -1 : 1) * Math.sin(a));
@@ -250,6 +232,8 @@ function buildNeedle(ctx) {
         for (const i of [1, 3]) { const a = W.a0 + 0.07 + (W.a1 - W.a0 - 0.14) * i / (W.stools - 1); one(W.r1 + 0.5, a, DECK_Y + 0.76 - 0.45, 'sit', ['tourist_de', 'local', 'tourist_ca'], { yaw: face(a, true), fixedYaw: true, lookR: 0 }); } }
     for (const [a, p] of [[0.38, ['tourist_us', 'photographer']], [1.75, ['tourist_cn', 'tourist_kr']], [3.3, ['tourist_jp', 'kid']], [4.75, ['tourist_es', 'tourist_us']], [5.85, ['tech', 'local']]]) one(L.deckInR + 1.0, a, DECK_Y, a > 3 ? 'photo' : 'watch', p);
     for (const [a, p] of [[1.05, ['tourist_in', 'tourist_ca']], [2.9, ['tourist_us', 'tourist_de']], [4.1, ['kid', 'local']]]) one(L.deckInR - 0.75, a, DECK_Y, 'watch', p);
+    // a child on one of the Skyrisers, a parent standing by (the bench the visitor cannot take: needleNerve)
+    one(15.85, nerve.kidBench, DECK_Y, 'sit', ['kid'], { yaw: face(nerve.kidBench, true), fixedYaw: true, lookR: 0 }); one(14.7, nerve.kidBench + 0.09, DECK_Y, 'watch', ['tourist_us', 'local'], { lookR: 16 });
     return { DECK_Y, LOUPE_Y, groups: G, door };
 }
 
@@ -396,6 +380,8 @@ export default {
         ctx.treeLod = { cap: Infinity, near: 90, max: 700, force: true };
         { const c = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; c.push([NEEDLE.x + Math.cos(a) * 26, NEEDLE.z + Math.sin(a) * 26]); } ctx.exclude.push(c); } // the Needle's OSM parts → hero model
         { const fw = d.areas.find((a) => a.id === 'w241876412'); if (fw) { const c = centroid(fw.poly); ctx.exclude.push(Array.from({ length: 16 }, (_, i) => [c[0] + Math.cos(i / 16 * Math.PI * 2) * 6.2, c[1] + Math.sin(i / 16 * Math.PI * 2) * 6.2])); } } // no generated tree in the fountain
+        const bloomAt = sonicBloomLayout(d); // Sonic Bloom (OSM node 8442509712): no generated tree among the five stems
+        if (bloomAt) ctx.exclude.push(Array.from({ length: 16 }, (_, i) => [bloomAt.x + Math.cos(i / 16 * Math.PI * 2) * 10, bloomAt.z + Math.sin(i / 16 * Math.PI * 2) * 10]));
         const needle = buildNeedle(ctx);
         for (const id of ['w241876407', 'w394260006', 'w394260012']) glassCanopy(ctx, id); // the entrance canopies (all three mapped as glass roofs)
         const chi = buildChihuly(ctx);
@@ -418,6 +404,8 @@ export default {
         buildFountain(ctx);
         // the International Fountain (OSM w35352476), west of the spot extract: the native ground grows to take it
         const intl = internationalFountain(ctx);
+        fountainDare(ctx, intl, { toward: [NEEDLE.x, NEEDLE.z] });
+        sonicBloom(ctx, bloomAt);
         const heroes = seattleCenterHeroes(ctx);
         // the city around the grounds (seen from the deck: 360°) — real towers, blocks, ground, Elliott Bay + ferries, mountains
         addSourceContext(ctx);
@@ -463,6 +451,7 @@ export default {
             paths: d.ways.filter((w) => (w.k === 'pedestrian' || w.k === 'footway') && w.pts.length > 1 && !w.layer && w.indoor !== 'yes').map((w) => w.pts),
             groups: [
                 { line: [[NEEDLE.x + 1.6, NEEDLE.z + 20.6], [NEEDLE.x + 6.5, NEEDLE.z + 21.6], [NEEDLE.x + 10.5, NEEDLE.z + 24.6]], n: 10, act: 'queue', personas: ['tourist_us', 'tourist_cn', 'tourist_in', 'tourist_kr', 'kid', 'tourist_es'] },
+                ...(bloomAt ? [{ x: bloomAt.x + 9, z: bloomAt.z - 8, r: 2.5, n: 4, act: 'photo', look: [bloomAt.x, bloomAt.z], personas: ['tourist_us', 'kid', 'tourist_jp', 'local'] }] : []),
                 { x: NEEDLE.x - 2, z: NEEDLE.z + 34, r: 3, n: 7, act: 'photo', look: [NEEDLE.x, NEEDLE.z], personas: ['tourist_us', 'tourist_cn', 'tourist_jp', 'photographer'] },
                 { x: NEEDLE.x + 8, z: NEEDLE.z + 44, r: 4, n: 5, act: 'watch', look: [NEEDLE.x, NEEDLE.z], personas: ['tourist_de', 'tourist_ca', 'local'] },
                 { x: NEEDLE.x - 12, z: NEEDLE.z + 40, r: 0.5, n: 1, act: 'perform', look: [NEEDLE.x, NEEDLE.z + 34], personas: ['busker'], prop: 'guitar' },
@@ -472,8 +461,8 @@ export default {
                 { x: 111.3, z: -73.5, r: 1.2, n: 3, act: 'watch', look: [111.3, -76], personas: ['local', 'tourist_us'] },
                 { x: -20, z: -78, r: 3, n: 6, act: 'watch', look: [-40, -86], personas: ['tourist_us', 'local', 'tech', 'kid'] },
                 ...needle.groups,
-                // people down in the fountain's bowl and on its rim (as on any dry day)
-                { x: intl.cx + 9, z: intl.cz + 4, r: 6, n: 6, act: 'watch', look: [intl.cx, intl.cz], personas: ['kid', 'tourist_us', 'local', 'kid'] },
+                // people down in the fountain's bowl and on its rim
+                { x: intl.cx + 19, z: intl.cz + 7, r: 4.5, n: 6, act: 'watch', look: [intl.cx, intl.cz], personas: ['kid', 'tourist_us', 'local', 'kid'] }, // on the slope, outside the ring of jets
                 { x: intl.cx - 14, z: intl.cz - 15, r: 4, n: 4, act: 'photo', look: [intl.cx, intl.cz], personas: ['tourist_jp', 'tourist_us', 'photographer'] },
                 ...(heroes.groups || []),
             ],

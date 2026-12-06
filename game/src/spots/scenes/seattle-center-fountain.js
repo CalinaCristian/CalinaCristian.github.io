@@ -8,13 +8,14 @@
 //   - the dome: OSM way 394955907 (roof:shape=dome, height 3, 9.5 m across); stainless steel since the 1995 rebuild (WET Design;
 //     Wikipedia gives 8.2 m x 3.0 m, OSM's footprint wins); 4 "super shooters" on the dome up to 120 ft (37 m, = OSM height), a ring of 56 "micro shooters" set in the granite
 //     floor and a ring of floodlights between them and the dome (Wikipedia, "International Fountain").
-//  Estimates (no source): the micro-shooter ring's radius (13 m), the floodlight ring (7.5 m), the show's rhythm and
-//  the jets' widths, the granite's colour. The fountain is walkable, as it is in reality (people go down to the dome).
+//  Estimates (no source): the micro-shooter ring's radius (13 m), the floodlight ring (7.5 m), the show's rhythm
+//  (../fountain-show.js) and the jets' widths, the granite's colour. Hours 10:00–21:00: seattlecenter.com FAQ. The fountain is walkable, as it is in reality (people go down to the dome).
 //  The scene's native ground is extended west to take the whole bowl (the spot extract's terrain stops at x = −190).
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, M, clamp, inPoly, polyBox, distSeg } from '../kit.js';
 import { bench } from '../osm.js';
+import { fountainShow, fountainOpen, FOUNTAIN_REST } from '../fountain-show.js';
 
 // OSM way 35352476 (v. live 2026-11-12), closed ring
 export const FOUNTAIN_RING_LL = [[47.6224996, -122.3516482], [47.6225492, -122.3516544], [47.622597, -122.3516749], [47.6226413, -122.3517089], [47.6226802, -122.351755], [47.6227123, -122.3518115], [47.6227363, -122.3518761], [47.6227514, -122.3519465], [47.6227527, -122.3519635], [47.622757, -122.35202], [47.6227527, -122.3520936], [47.6227389, -122.3521646], [47.622716, -122.3522302], [47.622685, -122.3522879], [47.6226469, -122.3523355], [47.6226033, -122.3523712], [47.6225558, -122.3523936], [47.6225064, -122.3524018], [47.6224567, -122.3523956], [47.6224089, -122.3523751], [47.6223647, -122.3523411], [47.6223258, -122.352295], [47.6222937, -122.3522385], [47.6222696, -122.3521738], [47.6222545, -122.3521034], [47.622249, -122.35203], [47.6222532, -122.3519564], [47.622267, -122.3518854], [47.6222899, -122.3518198], [47.622321, -122.3517621], [47.622359, -122.3517145], [47.6224026, -122.3516788], [47.6224501, -122.3516564]];
@@ -91,28 +92,31 @@ export function internationalFountain(ctx) {
     const mic = new THREE.InstancedMesh(arcG, am, F.microJets); mic.name = 'international-fountain-micro'; mic.castShadow = false; mic.frustumCulled = false;
     ctx.add(sup); ctx.add(mic);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
-    let t = 0;
+    // the show (../fountain-show.js): bars of calm → tell (the ring rises and flutters, the nozzles sputter) → burst, between
+    // 10:00 and 21:00 local time (the published hours); outside them the water is down. `show` is what the dare reads.
+    let t = 0, show = FOUNTAIN_REST, open = false, clockT = 0;
     const pose = () => {
-        // a 150 s cycle (estimate): a 90 s show — the super shooters rise to their full 37 m in its middle, the micro ring
-        // pulses — then a minute with the jets off (the panoramas at the bowl show it still)
-        const cyc = t % 150, show = cyc < 90 ? Math.min(1, cyc / 3, (90 - cyc) / 3) : 0, k = Math.min(1, cyc / 90), sH = show * (6 + (F.superMaxH - 6) * Math.max(0, Math.sin(k * Math.PI)) ** 2);
+        const sH = show.superH * F.superMaxH;
         for (let i = 0; i < F.superJets; i++) { const ang = i / F.superJets * Math.PI * 2 + Math.PI / 4, rr = a * 0.45, hh = sH * (0.9 + 0.1 * Math.sin(t * 2.1 + i));
             const yTop = floorY + h - (rr * rr) / (2 * Rs); v.set(dcx + Math.cos(ang) * rr, yTop, dcz + Math.sin(ang) * rr); q.identity(); sc.set(1 + hh / 40, Math.max(1e-4, hh), 1 + hh / 40); m4.compose(v, q, sc); sup.setMatrixAt(i, m4); }
         sup.instanceMatrix.needsUpdate = true;
-        const on = 0.5 + 0.5 * Math.sin(t * 0.9);
-        for (let i = 0; i < F.microJets; i++) { const ang = i / F.microJets * Math.PI * 2, s = show * (0.35 + 0.75 * on * (0.8 + 0.2 * Math.sin(i * 1.7 + t * 3))) + 1e-4;
+        for (let i = 0; i < F.microJets; i++) { const ang = i / F.microJets * Math.PI * 2, s = show.micro * (0.9 + 0.1 * Math.sin(i * 1.7 + t * 3)) + 1e-4;
             v.set(dcx + Math.cos(ang) * F.microR, floorY, dcz + Math.sin(ang) * F.microR); q.setFromAxisAngle(up, -ang); sc.set(s, s, s); m4.compose(v, q, sc); mic.setMatrixAt(i, m4); }
-        mic.instanceMatrix.needsUpdate = true;
+        mic.instanceMatrix.needsUpdate = true; sup.visible = show.superH > 0; mic.visible = show.micro > 0;
     };
-    pose(); ctx.onUpdate((dt) => { t += dt; pose(); });
+    pose(); ctx.onUpdate((dt, s) => {
+        clockT -= dt; if (clockT <= 0) { clockT = 1; const now = fountainOpen(s?._conditions?.().hour ?? 12); if (now && !open) t = 0; open = now; }
+        t += dt; show = open ? fountainShow(t) : FOUNTAIN_REST; pose();
+    });
     // night: the floodlight ring
     for (let i = 0; i < 6; i++) { const ang = (i + 0.5) / 6 * Math.PI * 2; ctx.lampPoints.push({ x: dcx + Math.cos(ang) * F.lightR, z: dcz + Math.sin(ang) * F.lightR, y: floorY, h: 2, noPost: true }); }
     // ---- the mapped benches (facing the fountain)
     { const bb2 = new GeoBatch(); for (const [la, lo] of FOUNTAIN_BENCHES_LL) { const p = ctx.ll(la, lo), y = g.heightAt(p.x, p.z), ang = Math.atan2(cx - p.x, cz - p.z); bench(bb2, p.x, y, p.z, ang); ctx.collider({ x: p.x, z: p.z, r: 1, angle: ang, hw: 0.9, hd: 0.3, prop: true, h: 0.45 }); }
       ctx.add(bb2.build('international-fountain-benches')); }
     ctx.extras.internationalFountain = { sourceId: 'w35352476', centre: [cx, cz], rimR, floorY, dome: { ...dome, centre: [dcx, dcz] }, benches: FOUNTAIN_BENCHES_LL.length,
+        wetR: F.microR + 0.5, show: () => show, get open() { return open; }, // the ring of small jets bounds what a burst soaks
         provenance: 'Rim: OSM ring; floor/slopes: USGS 3DEP 1 m DEM; dome and jets: Wikipedia (1995 rebuild); jet ring radii and the show rhythm are estimates.' };
-    return { cx, cz, rimR, floorY, ring };
+    return { cx, cz, rimR, floorY, ring, dome: { x: dcx, z: dcz, r: a, h }, wetR: F.microR + 0.5, show: () => show, isOpen: () => open };
 }
 
 function rayHit(ox, oz, dx, dz, ax, az, bx, bz) {

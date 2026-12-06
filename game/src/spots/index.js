@@ -34,7 +34,7 @@ export { spotProgress, SpotSession, placeLabel, setNightWindows } from './sessio
 export const SPOTS_ALL = [
     { id: 'pike-place', city: 'seattle', name: 'Pike Place Market & the Gum Wall', lat: 47.60897, lon: -122.33987, kind: 'walk', scene: 'pike-place', blurb: 'Seattle\'s 1907 public market under the red PUBLIC MARKET CENTER neon sign: flying fish, Rachel the bronze pig, the original Starbucks and the Gum Wall in Post Alley.' },
     { id: 'chihuly', city: 'seattle', name: 'Chihuly Garden and Glass', lat: 47.6204, lon: -122.3504, kind: 'walk', scene: 'seattle-center', blurb: 'Dale Chihuly\'s glass art at the foot of the Space Needle: the Glasshouse with its 100-ft red-orange-yellow suspended sculpture and a garden of glass among plants.' },
-    { id: 'space-needle', city: 'seattle', name: 'Seattle Center · Space Needle & Chihuly', lat: 47.61995, lon: -122.34935, kind: 'walk', scene: 'seattle-center', blurb: 'One Seattle Center visit: ride the Space Needle elevator, explore the observation deck and discover the Chihuly garden.' },
+    { id: 'space-needle', city: 'seattle', name: 'Seattle Center · Space Needle & Chihuly', lat: 47.61995, lon: -122.34935, kind: 'walk', scene: 'seattle-center', blurb: 'One Seattle Center visit: ride up the Space Needle, lean back over the city, dodge the International Fountain and play the singing flowers.' },
     { id: 'fremont-troll', city: 'seattle', name: 'Fremont Troll', lat: 47.6506, lon: -122.34722, kind: 'walk', scene: 'fremont-troll', blurb: 'An 18-ft (5.5 m) concrete troll crouching under the north end of the Aurora Bridge, crushing a real Volkswagen Beetle in its left hand.' },
     { id: 'mopop', city: 'seattle', name: 'Museum of Pop Culture (MoPOP)', lat: 47.6216, lon: -122.3474, kind: 'walk', scene: 'seattle-center', blurb: 'Frank Gehry\'s "smashed guitar" of 21,000 stainless-steel and painted-aluminium shingles, with the Monorail gliding straight through it.' },
     { id: 'waterfront', city: 'seattle', name: 'Waterfront: Great Wheel & Pier 57', lat: 47.6069, lon: -122.3416, kind: 'walk', scene: 'waterfront', blurb: 'The rebuilt Elliott Bay waterfront: the 175-ft Great Wheel over the water at Pier 57, Miners Landing, the Aquarium and the Overlook Walk.' },
@@ -69,6 +69,7 @@ export const ACTIVITIES = [
     ['pike-place', 'fish', 'Catch a flying fish'], ['pike-place', 'fish-crew', 'Catch three salmon from the fish crew'], ['pike-place', 'starbucks-coffee', 'Stand in the line at the first Starbucks'], ['pike-place', 'gum-wall', 'Stick your mark on the Gum Wall'],
     ['arcul-de-triumf', 'arcul-crossing', 'Cross to the Arc on green'], ['arcul-de-triumf', 'arc-terrace-view', 'Binoculars on the terrace'],
     ['palace-parliament', 'palace-sprint', 'Win the marathon\'s finishing straight'], ['palace-parliament', 'ghici-cat', 'Out-guess the tour group at “Ghici cât?”'],
+    ['space-needle', 'up-the-needle', 'Up the Needle: elevator, Skyriser, glass floor'], ['space-needle', 'fountain', 'Beat the International Fountain'], ['space-needle', 'sonic-bloom', 'Play Sonic Bloom'],
 ].map(([spot, id, title]) => ({ spot, id, title }));
 /**
  * READY retains historical side-by-side review records. MENU_AVAILABLE separately

@@ -183,10 +183,22 @@ R15.11 **Visit content**:
   proportions (OSM parts of way 12903132, Street View, licensed reference photos). Both public levels are walkable and
   fitted out — 500 ft The Loupe (glass floor turning at its real rate, The Loupe Lounge) and 520 ft (Atmos Cafe, Atmos
   Wine Bar, open-air deck) — joined by a stair; the elevator runs from the base pavilion to 520 ft and back from either
-  level. Night: baked floodlighting, rooms lit by their fittings, halo and beacon from dusk. Eating and drinking at the
-  three counters are step-by-step held-item activities with a running bill; menu prices are game-authored and say so,
-  only the $35–39 ticket is the mapped `charge`. Photo exercises need manual looking, a steady frame and an explicit
-  shutter.
+  level. Night: baked floodlighting, rooms lit by their fittings, halo and beacon from dusk. Photo exercises need
+  manual looking, a steady frame and an explicit shutter. Three offered activities
+  (`scenes/seattle-center-activities.js`; sources and estimates in `game/research/activities.md`):
+  - `up-the-needle`: three beats, each kept once done and each with its own action — ride the elevator; hold to lean
+    all the way back on a free Skyriser bench of the open deck for three seconds (letting go sits back up); stand
+    still for eight seconds looking down on The Loupe's glass floor while it turns under the player at its real rate
+    (a step or looking up starts the count again). The third beat, in any order, completes the activity.
+  - `fountain`: the International Fountain plays a fixed loop of calm water, a rising ring (the tell) and a burst
+    (`spots/fountain-show.js`) from 10:00 to 21:00 and rests otherwise. The dare is to touch the dome three times, one
+    touch per run, leaving past the ring of small jets each time. A burst while inside the ring soaks the player: drops
+    on the lens that dry in under half a minute and a line, never a lock-out. Closed hours offer it as "later".
+  - `sonic-bloom`: five flowers at OSM n8442509712, each with its own note and colour, hum when walked under. The game
+    plays a phrase of three, then four, then five notes (flower lights, ground rings and colour names carry it
+    without sound); walking under the flowers in that order repeats it, a wrong flower restarts the phrase, and "Hear
+    it again" replays it (`spots/sonic-bloom.js`).
+  One cocktail at The Loupe Lounge stays as an unlisted held-item moment with no price and no achievement.
 - **Other scenes.** View activities need an aimed capture from the public approach. Walking courses need continuous
   walking on the existing paths; their waypoints add no physical markers. No activity implies an indoor visit that is
   not modelled.

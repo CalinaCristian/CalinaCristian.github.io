@@ -43,8 +43,8 @@ that chapter tells its part of the CV.
   and, on foot, a basketball you can throw at Rosetti's court.
 - **Tourist spots.** Six visits: Old Town, Cișmigiu, Arcul de Triumf and the Palace of the Parliament (Bucharest); Pike
   Place and the Space Needle–Chihuly visit (Seattle). Each has chatting crowds (Romanian lines
-  with English underneath), info plaques, a spot map with waypoints, a short guided tour (at most three stops /
-  300 m, `J` skips a step), a postcard challenge and activities, for example: in Old Town, ordering four mici and a
+  with English underneath), info plaques, a spot map with waypoints, a short guided tour (up to three activities
+  and a bike stand within 800 m of walking, `J` skips a step), a postcard challenge and activities, for example: in Old Town, ordering four mici and a
   halbă from a deadpan waiter at Caru' cu Bere, fetching the Romanian classic the Cărturești Carusel bookseller names
   from the galleries, and following a regular's moves into the circle on Freddo's dance floor at night; table (Romanian
   backgammon) against a park regular, a regular's mate-in-two chess bet, the boatman's errand by rowing boat (skating

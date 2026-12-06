@@ -49,13 +49,19 @@ dangerous structures stay unwalkable (Gas Works towers are fenced). Pike Place i
 MoPOP share one `seattle-center` scene; the `space-needle` entry owns its visit and activities, and MoPOP stays as mapped
 context with no activity, challenge, plaque or spawn.
 
-R15.8 **Short optional tours**: choose an available activity first, then a nearby fact and the spot's postcard view —
-at most three stops and 300 m of validated walking path. Free exploration stays available. A narration timer never
+R15.8 **Short optional tours**: up to three activities available at that hour, each next stop the shortest walk from
+the last, within 800 m of validated walking path in all (the activities of one visit stand up to 290 m apart on foot). A
+listed activity of the visit within 230 m of the arrival is always a candidate; anything else must also lie in or near
+the visit's outline, on the arrival's level and nearer to this arrival than to another visit's. A bike stand on the way
+is a stop of its own and never takes the place of one of the three activities; a tour does not end on it. Free
+exploration stays available. A narration timer never
 completes an activity; a photo stop needs the real postcard capture. Skip (J or the button) and End are always available
 and a skipped tour grants no tour achievement. Tour advancement pauses during maps, photos, drone flight, modal
 activities and boat rides. A rented bike is a vehicle: a "Rent a bike" stop is done once the player is on a bike, and the
-guide leads the rider on to the next stop (the 30 m park ride stays the bike's own activity); skipping a later stop never
-takes the rider off the bike.
+guide leads the rider on to the next stop (the 30 m park ride stays the bike's own goal); skipping a later stop never
+takes the rider off the bike. A bike is transport: it is not one of a visit's counted activities. The Palace of the
+Parliament's stand is the I'Velo docking station OSM maps on Bd. Libertății (n11064727155); the stands of Old Town,
+Cișmigiu and Pike Place are estimates near the arrival (`spots/spot-bikes.js`, `scenes/cismigiu.js`).
 Inaccessible destinations are rejected, never substituted. Switching entrance in a shared scene refreshes the title,
 objectives and photo metadata and cancels the previous tour without teleporting the guide.
 

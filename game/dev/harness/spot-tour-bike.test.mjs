@@ -70,6 +70,22 @@ test('skipping a stop keeps the rider on the bike and still cancels a modal acti
     assert.deepEqual(b.calls.cancelled, ['tour-skip']);
 });
 
+// ---- the Palace of the Parliament's stand stands on the docking station OSM maps; a bike is no listed activity
+import { readFileSync } from 'node:fs';
+import { ACTIVITIES } from '../../src/spots/index.js';
+
+test('the Palace of the Parliament stand is the mapped I\'Velo dock', () => {
+    const data = JSON.parse(readFileSync(new URL('../../data/spots/buc-parliament.json', import.meta.url), 'utf8'));
+    const dock = data.pois.find((p) => p.id === 'n11064727155');
+    assert.equal(dock?.amenity, 'bicycle_rental'); assert.equal(dock.bicycle_rental, 'docking_station');
+    const scene = readFileSync(new URL('../../src/spots/scenes/buc-parliament.js', import.meta.url), 'utf8');
+    assert.match(scene, /p\.id === 'n11064727155'[^\n]*\n[^\n]*addBikeRental\(ctx, \{ x: dock\.x, z: dock\.z,/);
+});
+
+test('a bike ride is not one of the counted activities', () => {
+    assert.ok(!ACTIVITIES.some((a) => a.id === 'bike'));
+});
+
 // ---- the crowd makes way for a standing player or rider instead of freezing in front of them
 import { Crowd } from '../../src/spots/people.js';
 

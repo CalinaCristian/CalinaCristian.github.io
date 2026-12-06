@@ -2,13 +2,17 @@
 // bike, the guide then leads the rider on, and the tour reaches its end whether the player rides along, hands the bike
 // back at once or declines the stop. Real key presses (E, J, W / S / A / D) or, with TOUCH=1, the touch buttons and the
 // left thumbstick. Later activity stops are completed through the session's own `completeTourActivity` (their play has
-// its own checks); only the walker's pose is placed for the legs on foot.
+// its own checks); only the walker's pose is placed for the legs on foot. The bike stop comes on top of the visit's
+// activities: a menu visit's tour still stops at each activity open at midday in summer (TOUR_ACTIVITIES), and the
+// Palace of the Parliament's stand is the I'Velo dock OSM maps (too far from the arrival to be a tour stop).
 //
 //   PORT=8188 [TOUCH=1] [SPOTS=cismigiu,gas-works] [OUT=/tmp/tour-bike] node game/dev/harness/tourist-tour-bike-check.cjs
 //   (serve the repo root on PORT first, e.g. `python3 -m http.server 8188`)
 const fs = require('node:fs'), assert = require('node:assert/strict'), { chromium } = require('playwright');
 const port = process.env.PORT || 8188, out = process.env.OUT || '/tmp/tourist-tour-bike', touch = process.env.TOUCH === '1';
 const SPOTS = (process.env.SPOTS || 'old-town-lipscani,stavropoleos-cec,palace-parliament,peoples-salvation-cathedral,village-museum,herastrau-park,cismigiu,pike-place,waterfront,ballard-locks,gas-works').split(',');
+/** activity stops of the menu visits' tours at midday in summer (the bike stop is extra) */
+const TOUR_ACTIVITIES = { 'old-town-lipscani': 2, cismigiu: 3, 'pike-place': 3 };
 fs.mkdirSync(out, { recursive: true });
 
 (async () => {
@@ -83,8 +87,9 @@ async function visit(page, context, id, errors) {
             for (const off of [0, .3, -.3, .6, -.6, .9, -.9, 1.2, -1.2]) if (free(want + off)) return want + off;
             return want;
         };
-        return { guide: true, bike: !!rental() };
+        return { guide: true, bike: !!rental(), source: s.spot.ctx.extras.bikeRentalSource || null, docks: (s.spot.data.pois || []).filter((p) => p.amenity === 'bicycle_rental').map((p) => p.id) };
     }, id);
+    if (id === 'palace-parliament') { assert.ok(setup.source?.sourced && setup.source.id === 'n11064727155' && setup.docks.includes(setup.source.id), 'the palace stand is the mapped dock: ' + JSON.stringify(setup.source)); }
     if (!setup.guide || !setup.bike) return { bikeStop: false, reason: setup.guide ? 'no bike stand' : 'no guide' };
     const r = { bikeStop: true, scenarios: {} };
     const state = () => page.evaluate(() => tourState()), steps = (n) => page.evaluate((n) => step(n), n);
@@ -103,6 +108,8 @@ async function visit(page, context, id, errors) {
     if (!first) return { bikeStop: false, reason: 'no tour route at this hour' };
     if (!first.at) return { bikeStop: false, reason: 'the tour has no bike stop', stops: first.stops };
     r.stops = first.stops; const bikeIndex = first.at.i, last = bikeIndex === first.at.n - 1;
+    assert.equal(first.stops.filter((k) => k === 'bike').length, 1, 'one bike stop');
+    if (TOUR_ACTIVITIES[id]) assert.equal(first.stops.filter((k) => k === 'activity').length, TOUR_ACTIVITIES[id], `${id}: the bike stop does not replace an activity: ${first.stops}`);
 
     // ---- declined: Skip (J / the button) moves on and the rest still runs to "Tour ended"
     await press('j', '[data-tour-skip]');

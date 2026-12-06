@@ -22,6 +22,7 @@ import { candleLight } from '../candle-light.js';
 import { photoHunt } from '../photo-hunt.js';
 import { compileRaceCourse } from '../race-course.js';
 import { runnersRace } from '../runners-race.js';
+import { addBikeRental } from '../bike.js';
 import { addChristmasMarket } from './palace-xmas.js';
 import { addPalaceQuiz } from './palace-quiz.js';
 import { GeoBatch, M, rng, headingFromBearing, centroid, polyBox, inPoly, offsetPolyline, distPolyline, canvas, canvasTexture, fitDraw, obb } from '../kit.js';
@@ -593,6 +594,13 @@ export default {
         };
         ctx.sound('traffic', 30, 0, 140, 1); ctx.sound('traffic', 150, -10, 110, 0.8); ctx.sound('wind', 95, 0, 160, 0.6); ctx.sound('water', 200, 14, 40, 0.6);
         ctx.sound('crowd', QUIZ.x, QUIZ.z, 30, 0.4); ctx.sound('traffic', -500, 285, 160, 0.7); ctx.sound('bell', cat.x, cat.z, 400, 0.6); ctx.sound('wind', cat.x, cat.z, 120, 0.5);
+        // The palace visit's bike stand is the mapped I'Velo dock on Bd. Libertății (OSM n11064727155, branch "Ministerul
+        // Mediului", capacity 10). The row's direction (along the building line, bikes facing the boulevard) and the six
+        // bikes shown are estimates. The other mapped dock (n11064727154, Strada Izvor) has no walking route from the
+        // square in this scene and is not built.
+        if (ctx.spotId === 'palace-parliament') { const dock = d.pois.find((p) => p.id === 'n11064727155' && p.amenity === 'bicycle_rental');
+            if (dock) { ctx.extras.bikeRental = addBikeRental(ctx, { x: dock.x, z: dock.z, heading: Math.PI / 2, n: 6, name: 'I\'Velo', colour: '#d7262e' });
+                ctx.extras.bikeRentalSource = { sourced: true, id: dock.id, branch: dock.branch, capacity: +dock.capacity, x: dock.x, z: dock.z, displayedBikes: 6, estimated: 'row direction, bikes shown' }; } }
         // spawns: the square by the clock looking at the palace; the piazza's south-west corner looking at the west front
         ctx.spawns['palace-parliament'] = { x: cl.x - 4, z: cl.z - 3, heading: headingFromBearing(268) };
         ctx.spawns['peoples-salvation-cathedral'] = { x: -732, z: 169, heading: headingFromBearing(85) };

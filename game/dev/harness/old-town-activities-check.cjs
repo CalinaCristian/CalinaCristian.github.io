@@ -193,6 +193,10 @@ async function tour(browser, results) {
     for (const t of results.tour) { const now = t.listed.filter((o) => o.kind === 'activity' && o.when === 'now'); assert.ok(now.length >= 2, `two activities at ${t.hour}:00: ${JSON.stringify(t.listed)}`); assert.ok(t.stops.length >= 1, `a tour at ${t.hour}:00`);
         assert.ok(!t.listed.some((o) => /coffee|papanași|busker|karaoke|shaorma|shot|candle|stairs/i.test(o.label)), JSON.stringify(t.listed)); }
     assert.equal(results.tour.find((t) => t.hour === 23).listed.filter((o) => o.kind === 'activity' && o.when === 'now').length, 3);
+    // the tour stops at every activity open at that hour, Caru' cu Bere included; the bike stand is an extra stop
+    for (const t of results.tour) { const now = t.listed.filter((o) => o.kind === 'activity' && o.when === 'now').length, acts = t.stops.filter((l) => !/Rent a bike/.test(l));
+        assert.equal(acts.length, now, `${t.hour}:00 ${JSON.stringify(t.stops)}`);
+        assert.ok(acts.some((l) => /Caru’/.test(l)) && acts.some((l) => /Carusel/.test(l)), `${t.hour}:00 ${JSON.stringify(t.stops)}`); }
     // a tour stop at the bookseller is completed by the errand itself, not by opening it
     const done = await page.evaluate(() => { const s = game.spot, E = X().caruselErrand; game.setRoamHour(13); step(30); s.endTour(); const sp = s.spot.spawns['old-town-lipscani']; goTo(sp.x, sp.z, sp.x, sp.z - 1); s.startTour();
         const i = s.tour.stops.findIndex((m) => m.interaction === E.interactable); if (i < 0) return { skipped: true, stops: s.tour.stops.map((m) => m.full) };

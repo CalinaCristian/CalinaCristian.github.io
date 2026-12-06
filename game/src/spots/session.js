@@ -10,7 +10,7 @@ import { LocalWalker } from './walker.js';
 import { offered, availability, offerName } from './activity-offer.js';
 import { findWalkPath, pathLength, walkHeight, walkSegment, withMovingBodies, walkingLevelGround, TOUR_WALK_LIMIT_M } from './tour.js';
 import { inPoly, polyBox, DEG, distPolyline } from './kit.js';
-import { spotById } from './index.js';
+import { spotById, ACTIVITIES } from './index.js';
 
 const STORE = 'dmcv.spots.v1';
 export function spotProgress() { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } }
@@ -229,26 +229,34 @@ export class SpotSession {
     startTour() {
         if (!this.guide || this.tour) return;
         const S = this.spot, sp0 = S.spawns[S.id] || S.spawn, ext = S.data.spots?.[S.id]?.extent?.polygon;
+        // A listed activity of this visit (ACTIVITIES) belongs to its tour wherever it stands within 230 m of the arrival:
+        // the extent outline, a nearer arrival of another visit in the same scene and the level of the arrival only
+        // filter what is not listed (Caru' cu Bere's terrace lies outside the Lipscani outline, the Starbucks line 4 m
+        // down Pike Place). Whether the guide can walk there is the route's business.
+        const listed = (it) => !!it && [it.activity, ...(it.tourActivityIds || [])].some((id) => id && ACTIVITIES.some((a) => a.spot === S.id && a.id === id));
         const near = (m) => {
             if (m.id && m.id !== S.id) return false;
             if (Math.hypot(m.x - sp0.x, m.z - sp0.z) > 230) return false;
-            if (ext?.length && !inPoly(m.x, m.z, ext) && distPolyline(m.x, m.z, [...ext, ext[0]]).d > 40) return false;
-            if (!m.id && Object.entries(S.spawns).some(([id, sp]) => id !== S.id && Math.hypot(m.x - sp.x, m.z - sp.z) + 5 < Math.hypot(m.x - sp0.x, m.z - sp0.z))) return false;
-            const it = m.interaction;
-            return !it || ((!it.cond || it.cond(this)) && (!it.tourAvailable || it.tourAvailable(this)) && Math.abs((it.y ?? this.ctl.y) - this.ctl.y) < 3);
+            const it = m.interaction, own = listed(it);
+            if (!own && ext?.length && !inPoly(m.x, m.z, ext) && distPolyline(m.x, m.z, [...ext, ext[0]]).d > 40) return false;
+            if (!own && !m.id && Object.entries(S.spawns).some(([id, sp]) => id !== S.id && Math.hypot(m.x - sp.x, m.z - sp.z) + 5 < Math.hypot(m.x - sp0.x, m.z - sp0.z))) return false;
+            return !it || ((!it.cond || it.cond(this)) && (!it.tourAvailable || it.tourAvailable(this)) && (own || Math.abs((it.y ?? this.ctl.y) - this.ctl.y) < 3));
         };
         const objs = this.objectives().filter((m) => !m.noTour && m.kind !== 'entrance' && near(m));
         const stops = []; let x = this.guide.x, z = this.guide.z, y = this.guide.y, walked = 0;
         const addNearest = (pool) => {
-            // A detour counts against the budget before the stop enters the itinerary.
-            for (const m of pool.sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z))) {
+            // The next stop is the one with the shortest walk from here (round a block or down a ramp, not as the crow
+            // flies); a detour counts against the budget before the stop enters the itinerary.
+            let best = null;
+            for (const m of pool) {
                 const radius = m.interaction ? Math.min(1.5, Math.max(0.4, (m.interaction.r || 2) - 0.4)) : m.kind === 'postcard' ? Math.min(2, (m.challenge.r || 8) - 0.4) : 1.5;
                 const path = this._navPath(x, z, m.x, m.z, { radius, maxLength: TOUR_WALK_LIMIT_M - walked, startY: y, targetY: m.floorY });
                 if (!path) continue;
-                const end = path.at(-1); m.tx = end[0]; m.tz = end[1]; m.path = path; m.radius = radius;
-                m.done = false; stops.push(m); walked += pathLength(path); x = m.tx; z = m.tz; y = this.spot.ground.groundAt(x,z,y); return true;
+                const length = pathLength(path); if (!best || length < best.length) best = { m, path, radius, length };
             }
-            return false;
+            if (!best) return false;
+            const { m, path, radius, length } = best, end = path.at(-1); m.tx = end[0]; m.tz = end[1]; m.path = path; m.radius = radius;
+            m.done = false; stops.push(m); walked += length; x = m.tx; z = m.tz; y = this.spot.ground.groundAt(x,z,y); return true;
         };
         const active = objs.filter((m) => ['activity', 'bike'].includes(m.kind));
         if (!addNearest(active)) {
@@ -256,8 +264,11 @@ export class SpotSession {
             return false;
         }
         // (owner, 2026-11-15: "reading signs should not be part of guided tours") the tour is up to three activities,
-        // nearest first; plaques and postcards stay on the map for whoever wants them
-        while (stops.length < 3 && addNearest(active.filter((m) => !stops.includes(m) && !stops.some((q) => q.interaction === m.interaction)))) { /* next activity */ }
+        // nearest first; plaques and postcards stay on the map for whoever wants them. A bike stand on the way is a stop
+        // of its own (the bike is transport): it never takes the place of one of the three activities.
+        const count = () => stops.filter((m) => m.kind === 'activity').length;
+        while (count() < 3 && addNearest(active.filter((m) => !stops.includes(m) && !stops.some((q) => q.interaction === m.interaction) && !(m.kind === 'bike' && stops.some((q) => q.kind === 'bike'))))) { /* next stop */ }
+        if (stops.length > 1 && stops.at(-1).kind === 'bike' && count()) { walked -= pathLength(stops.pop().path); } // (no bike to rent once the last activity is done)
         if (!stops.length) { this.ui.toast('No short walking route', 'Explore freely with M. The guide could not find a safe route from here.'); return false; }
         this.tour = { stops, i: 0, state: 'walk', wait: 0, said: false, t: 0, walked, travelled:0, skipped: 0 };
         this.guide.act = 'guide'; this.guide.sayCd = 1e9;

@@ -57,7 +57,10 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   rides set `cameraRide: true`; other locked activities keep mouse / touch look. A vehicle (`ride: true`: the bike, the
   free boat) is only paused by the map, pause, photo, conditions and the drone, and keeps the minimap and touch stick.
   The guided tour runs on while `session.riding` (the bike): its "Rent a bike" stop is done once the player is on a
-  bike; a modal activity or a boat holds the tour (`_tourHeldByActivity`). Check: `game/dev/harness/tourist-tour-bike-check.cjs`.
+  bike; a modal activity or a boat holds the tour (`_tourHeldByActivity`). The tour (`startTour`) takes up to three
+  activities, each next one the shortest walk away, plus a bike stand on the way, within `TOUR_WALK_LIMIT_M` (`tour.js`);
+  a listed activity of the visit (`ACTIVITIES`) within 230 m of the arrival is always a candidate. Check:
+  `game/dev/harness/tourist-tour-bike-check.cjs`.
 - What is offered (map list, 🎯 markers, guided tour): `activity-offer.js`. Only interactive activities; plaques,
   inscriptions, viewpoints, photo walks / framing rings (`photo-hunt.js` registers none), walk-to goals
   (`kind: 'walk-goal'`), stairs and exit / return steps are never listed. A closed venue is listed under "Opens later".

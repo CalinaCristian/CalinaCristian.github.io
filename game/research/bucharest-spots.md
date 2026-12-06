@@ -118,6 +118,10 @@ Reference images: [`refs/buc-spots/`](refs/LICENSES.md).
   wooden stalls, mulled wine and the tree's height come from the official programme ([activities.md](activities.md));
   the number of huts drawn (16 of 133), their plan, the tree's position and its look are estimates, and the huts carry
   no names, signs or prices. Outside those dates nothing of it exists in the scene.
+- **Bike stand.** OSM maps two I'Velo docking stations in the scene: n11064727155 (Bd. Libertății 14, branch "Ministerul
+  Mediului", capacity 10) and n11064727154 (Strada Izvor 2-4, branch "Palatul Parlamentului", capacity 20). The visit's
+  stand is built at n11064727155, about 250 m from the arrival. The direction of its row and the six bikes shown are
+  estimates. n11064727154 has no walking route from the square in the scene and is not built.
 
 ### People's Salvation Cathedral (`peoples-salvation-cathedral`)
 

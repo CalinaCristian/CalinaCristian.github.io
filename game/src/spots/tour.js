@@ -1,7 +1,10 @@
 // Short guided walks use the same clearance for planning, smoothing and movement.
 import { collide, colliderIndex } from './walker.js';
 
-export const TOUR_WALK_LIMIT_M = 300;
+// The whole guided walk, all legs together. The activities of one visit stand up to 290 m of walking apart (Old Town:
+// Freddo, Caru' cu Bere, Cărturești Carusel; Pike Place: the fish stall, the Starbucks line, the Gum Wall down the
+// ramp), so three stops and a bike stand need up to about 725 m.
+export const TOUR_WALK_LIMIT_M = 800;
 
 /** A planar walking route may remain on an actual raised floor, but cannot
  * silently switch to the terrain below its void. Inter-storey routing needs a

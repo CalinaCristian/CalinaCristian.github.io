@@ -505,7 +505,7 @@
       "sha256": "353faa22cc8a79cef81b45629b66ef8dea2b565986f9e562bd344cf9756fdbad",
       "sourceCommit": "ea89e2cfec191c97c8f9513adfa5ddb4928f85b1",
       "passed": true,
-      "scope": "Actual touch look and unobstructed native shutter events; selected exercise completes and persists. MoPOP retains a missed pass, waits for real animation frames and reacquires the moving train. Initial nearby setup is explicit.",
+      "scope": "Actual touch look and unobstructed native shutter events; selected exercise completes and persists. Initial nearby setup is explicit.",
       "cases": [
         "space-needle"
       ]

@@ -35,7 +35,6 @@
   ],
   "remainingGaps": [
     "Cabin shape, suspension offsets, A-frame connections and support deck are simplified; the registry wheel remains static.",
-    "The tourist waterfront has a separately animated framed-cabin wheel; this study does not verify its ride mechanics or lighting.",
     "These are isolated front/top/oblique model studies, not matched street-eye Street View/aerial comparisons. They do not establish full-world, night, weather or seasonal parity.",
     "The shared explicit-ID source-replacement implementation is integrated in production (2c73f3d986a4e52d85f5520ca6cb3d4b732f0d13). These studies retain their actual capture-era source and do not establish current district placement, road/body clearance, traffic/mirror budgets or seasonal parity. Registry entries outside a district list and context-only models with no replacement IDs do not replace neighbouring buildings."
   ],

@@ -67,11 +67,6 @@
       "type": "implementation"
     },
     {
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/blob/29f4533895e1abba65f342ebffed735791c1e301/game/overview/evidence/spots/stavropoleos-cec.json",
-      "label": "Current selected Stavropoleos/CEC source-stamped primary-route record",
-      "type": "validation"
-    },
-    {
       "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/blob/29f4533895e1abba65f342ebffed735791c1e301/handoffs/fidelity/tourist-context-activities/proof/final-24-integrated/initial/results.json",
       "label": "Existing 93b0d864 native scene/phone/primary-route report; scope remains limited",
       "type": "validation"
@@ -259,7 +254,7 @@
     "56 profiles retain unsupported or nonstandard roof tags, notably sloped with compass-valued roof:orientation and onion. The current native approximation visibly differs from rounded historic roof forms; these studies establish source-volume coverage, not complete architectural parity.",
     "Many source decorative parts have literal total heights and no minimum height. Their ground-based bands remain source-first, even where the resulting vertical faces appear stronger than the actual roof structure. No contradictory source tag is silently rewritten.",
     "Facade windows, cornices, clock, columns and absent material colours remain explicit architectural estimates.",
-    "Shaped-roof collision retains each complete source total-height band rather than a pointwise curved roof height. Canonical association and removal of obsolete blanket parent caps are integrated; complete independent courtyard/frontage, neighbouring-MNIR, public-access and crowd-behaviour comparison remains separate from the recorded primary candle approach.",
+    "Shaped-roof collision retains each complete source total-height band rather than a pointwise curved roof height. Canonical association and removal of obsolete blanket parent caps are integrated; complete independent courtyard/frontage, neighbouring-MNIR, public-access and crowd-behaviour comparison remains a separate check.",
     "Matched exterior Street View comparison and complete district traffic/mirror budgets are separate checks; isolated model captures do not establish those passes.",
     "Shell radii and rises are estimates fitted inside the mapped totals (roof:shape=dome / onion are not supported by the source roofs)."
   ],
@@ -302,7 +297,7 @@
     {
       "label": "Complete tourist-scene context and access (separate gate)",
       "passed": false,
-      "details": "Canonical association and obsolete blanket parent-cap removal are implemented in accepted bb32f06f2b84080edf7efef90e361498f4227e12 and 052ecc8d02358782b5e191050842952d529db853. Existing source93b0d8649e7c3a1217ae5b009f124347c41da6a8 tourist evidence records the physical 26.095 m primary candle approach with ordinary source solids/crowd enabled. This broad complete-context gate remains open: that route does not establish matched frontage/courtyard/adjacent-MNIR fidelity, all public approaches or all crowd behaviour. No new browser or test execution accompanies this wording update."
+      "details": "Canonical association and obsolete blanket parent-cap removal are implemented in accepted bb32f06f2b84080edf7efef90e361498f4227e12 and 052ecc8d02358782b5e191050842952d529db853. This broad complete-context gate remains open: the recorded native scene report does not establish matched frontage/courtyard/adjacent-MNIR fidelity, all public approaches or all crowd behaviour. No new browser or test execution accompanies this wording update."
     },
     {
       "label": "Matched exterior Street View comparison",

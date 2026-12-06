@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-56a354adee616fe3",
-  "sourceCommit": "3f390572caa64142f14aede968560425af834443",
-  "fingerprint": "56a354adee616fe31ec77489a723e32f7e6d36fb648acb36a88f6ea935d6e1c1",
+  "releaseId": "game-cd40b5da9e936d57",
+  "sourceCommit": "f078e70a49f6e4f0a885348a1906fa392ab259bb",
+  "fingerprint": "cd40b5da9e936d57b1f4714d376c1f3c6843af7d16dc3268de7b1b179db72166",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -1245,6 +1245,14 @@
       "sha256": "d62d35c2194cfb403903a35e07a011debab6b069c71d9dde8384ed398c1e74c0"
     },
     {
+      "path": "game/src/spots/guide-path.js",
+      "sha256": "09c756694c3b04ef817189a7a373d2218f17a03327699d359a85eae57e6089cc"
+    },
+    {
+      "path": "game/src/spots/guide-route.js",
+      "sha256": "cb1b49e0255119652c6e4c3ee3e5a76c17b597a2ac49aecc38c7b377f876d0bd"
+    },
+    {
       "path": "game/src/spots/gum-mark.js",
       "sha256": "ee724fa37b33c749fa5d7038e69ec30dda87a907b8e630745f53da3b9955125f"
     },
@@ -1346,7 +1354,7 @@
     },
     {
       "path": "game/src/spots/scenes/buc-parliament.js",
-      "sha256": "6c2d6736fb735cce1fcc3c0b38d432f8585edcd6a2cbbc3bcb910e4548038acd"
+      "sha256": "23a3213c06f6694c87c22350596b87038277a14a466680bb794dff210cc0382c"
     },
     {
       "path": "game/src/spots/scenes/buc-walls.js",
@@ -1550,7 +1558,7 @@
     },
     {
       "path": "game/src/spots/session.js",
-      "sha256": "a576e1be95861710fb4bcf3b4b58294c32a060be2623bf60c4943adc4d5f7e26"
+      "sha256": "1c2427d5a0adac32148db77a0245d86d67a6a71ee3fc4d20f17937be0e6589c6"
     },
     {
       "path": "game/src/spots/skate-rink.js",
@@ -1626,11 +1634,11 @@
     },
     {
       "path": "game/src/spots/tour.js",
-      "sha256": "11bc879318801193807dbba32f79d2a370b200266383df56a5a1839dc10a4e3a"
+      "sha256": "a04f8839d8d92b6bf17393ae85f14e16c8a4130f22f762435f3a37814e4c7566"
     },
     {
       "path": "game/src/spots/ui.js",
-      "sha256": "378c79610cf5c24af0e20625053854df59c8b68587412cc95032a4217ebc17cd"
+      "sha256": "c7b1ec5b6416d89a4637d9fa76f5fa7b17511ec6aa55d73c866d7228ecd285b8"
     },
     {
       "path": "game/src/spots/venue-activities.js",

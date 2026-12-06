@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-3e300b84c4504f14",
-  "sourceCommit": "5a5ef1db2d20dfe0d29a7b429e78c80d072ea0a8",
-  "fingerprint": "3e300b84c4504f14a15dbef8d5fb6e41c4c1e633c0445403350aeefe833746a1",
+  "releaseId": "game-994c0c50a6b90c5f",
+  "sourceCommit": "94037b5a62669f668b0a74d983b9b302ec8e1d13",
+  "fingerprint": "994c0c50a6b90c5f0b4a277e5772ba5ec5ef04252220cf0591f846b6adf355da",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -95,6 +95,10 @@
     {
       "path": "game/data/seattle-seatac.bin.gz",
       "sha256": "fb7c7f1455c76e8286abea8af731efe8e393b79cc0c18a7d23313d4edb2e7f98"
+    },
+    {
+      "path": "game/data/spots/arcul-de-triumf-far.json.gz",
+      "sha256": "a12a75150e15ffe3c3ac76330d2dc2ee6939cee3993a5d7ae0c6f4d8d06a1d94"
     },
     {
       "path": "game/data/spots/arcul-de-triumf.json",
@@ -1225,6 +1229,10 @@
       "sha256": "17b2db9288d133fb2575409f0a81725a39caa9cefea6ed2272fa083c446245b8"
     },
     {
+      "path": "game/src/spots/far-context.js",
+      "sha256": "34784648db1de48cc9c5103a97b0e670ef27130bcb38d5aa6dc8859078322605"
+    },
+    {
       "path": "game/src/spots/first-person-limbs.js",
       "sha256": "7a5a0c7171bc57ee01210db9737482286bced6534f12d9229a0b4f13aff8cd85"
     },
@@ -1346,11 +1354,11 @@
     },
     {
       "path": "game/src/spots/scenes/arcul-activities.js",
-      "sha256": "4fc6c10b2c1322f606ff780fb78c480082d7bfbde679e78f0d9d1e7adefd482a"
+      "sha256": "d9e0556d40d95783c3c6837f0bfb64b53733cb08f2129c64a80386ce27923ecb"
     },
     {
       "path": "game/src/spots/scenes/arcul-de-triumf.js",
-      "sha256": "808504bb5dc17d0e083154c835d74347d743ea0a6d82a2ee4402ea2ce2047a27"
+      "sha256": "e508259bd557810a4c9e63cc58f88ada0b758a9d9285a3d97fc634fe1d8c648c"
     },
     {
       "path": "game/src/spots/scenes/arcul-layout.js",
@@ -1626,7 +1634,7 @@
     },
     {
       "path": "game/src/spots/spotting-game.js",
-      "sha256": "105d8a13e10e31b6314984317651360bbdca8d4696cc212c038b5814a99926c6"
+      "sha256": "e6b42c939b01d91e7f100be5946a2b7f9fb4c0a419ca64098bd2d20df89d124e"
     },
     {
       "path": "game/src/spots/tour.js",

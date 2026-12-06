@@ -49,7 +49,9 @@ that chapter tells its part of the CV.
   with English underneath), info plaques, a spot map with waypoints, a short guided tour (up to three activities
   and a bike stand within 800 m of walking, `J` skips a step), a postcard challenge and activities, for example: in Old Town, ordering four mici and a
   halbă from a deadpan waiter at Caru' cu Bere, fetching the Romanian classic the Cărturești Carusel bookseller names
-  from the galleries, and following a regular's moves into the circle on Freddo's dance floor at night; table (Romanian
+  from the galleries, and at night a rhythm game on Freddo's dance floor (moves scroll to a hit line on the club
+  music's beat: A / S / W / D or the arrows, four pads on a phone; your own arms and feet dance, a regular leads, and
+  the floor forms a circle around you as the crowd meter rises); table (Romanian
   backgammon) against a park regular, a regular's mate-in-two chess bet, the boatman's errand by rowing boat (skating
   laps on the lake's rink in winter) and bike rental in Cișmigiu; crossing to the Arc on its signalised footway with
   the locals, and binoculars on its terrace; at the Palace of the Parliament a guessing game with a tour group

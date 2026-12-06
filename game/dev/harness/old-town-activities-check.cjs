@@ -1,5 +1,6 @@
 // The three Old Town activities, played end to end through their real inputs (keys on desktop, taps on a phone).
 //   PORT=8147 OUT=/tmp/old-town-qa [ONLY=caru,book,dance,tour,mobile] node game/dev/harness/old-town-activities-check.cjs
+// (the dance is played in real time on the audio clock: about four minutes for ONLY=dance, three more inside ONLY=mobile)
 // Serve the repo root first (any static server). Frames are stepped by the script; every stage is saved as a picture:
 // look at them, a pass on the numbers alone is not a visual pass.
 const assert = require('node:assert/strict');
@@ -132,16 +133,38 @@ async function book(browser, results) {
 }
 
 // ------------------------------------------------------------------ C · Intră în cerc
-const KEY = { left: 'a', right: 'd', spin: 'Space' };
+// The rhythm game runs on the club music's audio clock, so it is played in real time: a 16 ms frame loop in the page (the
+// harness disables requestAnimationFrame), a bot that presses each move's key at its time through the window key path, and
+// pictures in between (a picture stalls the page for a moment: the bot's presses after it land late, as a player's would).
 async function enterFreddo(page) {
     await page.evaluate(() => { game.setRoamHour(23); step(30); const N = X().oldTownNightlife; goTo(N.entry.x, N.entry.z, N.entry.x, N.entry.z - 1); });
 }
-/** one frame of real time (the club music runs on the audio clock, so the round is stepped at the wall clock's pace), then
- *  what the round looks like */
-const beat = async (page) => { await page.waitForTimeout(25); return page.evaluate(() => { const now = performance.now(), dt = Math.min(.1, Math.max(.001, (now - (window.lastBeatStep || now)) / 1000)); window.lastBeatStep = now; step(1, dt); const r = run(); return r?.circle ? { phase: r.circle.phase, index: r.circle.index, streak: r.circle.streak, misses: r.circle.misses, restarts: r.circle.restarts, pulse: Math.min(r.beatPhase, 1 - r.beatPhase), move: r.sequence[r.circle.index], finish: r.finish ?? null, watching: X().oldTownNightlife.circle.watching } : null; }); };
-const real = async (page, seconds) => { const end = Date.now() + seconds * 1000; while (Date.now() < end) await beat(page); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function danceTools(page) {
+    await page.evaluate(() => {
+        const BEAT = 60 / 126, CODE = ['KeyA', 'KeyS', 'KeyW', 'KeyD'];
+        window.loopOn = () => { clearInterval(window.loopId); let last = performance.now(); window.loopId = setInterval(() => { const now = performance.now(); step(1, Math.min(.1, Math.max(.001, (now - last) / 1000))); last = now; }, 16); };
+        window.loopOff = () => clearInterval(window.loopId);
+        /** milliseconds until a chart beat is heard */
+        window.noteMs = (beat) => { const r = run(); return (beat + r.startBeat + r.dance.offsetMs / 1000 / BEAT - r.dance.clock.shift) * BEAT * 1000 - performance.now(); };
+        const key = (type, code) => window.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true, cancelable: true }));
+        /** press every move still ahead, `err(i)` ms off its beat (null leaves it out) */
+        window.bot = (err = () => 0) => { const g = run().game; window.botOff(); g.chart.notes.forEach((n, i) => { const e = err(i, n), ms = noteMs(n.beat) + (e || 0); if (e == null || ms < 30 || g.state[i] !== 0) return;
+            window.botTimers.push(setTimeout(() => { if (run()?.game === g && g.state[i] === 0) key('keydown', CODE[n.lane]); }, ms), setTimeout(() => key('keyup', CODE[n.lane]), ms + (n.hold ? n.hold * BEAT * 1000 - 40 : 70))); }); };
+        window.botOff = () => { (window.botTimers || []).forEach(clearTimeout); window.botTimers = []; };
+        window.dance = () => { const r = run(), g = r?.game; if (!g) return null; const N = X().oldTownNightlife;
+            return { stage: r.dance.stage, beat: r.dance.beat, combo: g.combo, energy: g.energy, level: g.level, counts: [...g.counts], rescues: g.rescues, drops: g.drops, said: [...r.said], result: r.result, heard: r.dance.clock.heard,
+                turned: N.dancers.filter((p) => p.face > .9).length, inCircle: N.dancers.filter((p) => p.ring && Math.hypot(p.cx - p.ring.x, p.cz - p.ring.z) < .1).length }; };
+    });
+}
+const danceState = (page) => page.evaluate(() => dance());
+const toBeat = async (page, beat) => { for (;;) { const d = await danceState(page); if (!d || d.beat >= beat || d.stage === 'grade') return d; await sleep(Math.min(400, Math.max(15, (beat - d.beat) * 476 - 30))); } };
+const toGrade = async (page) => { for (let i = 0; i < 400; i++) { const d = await danceState(page); if (d?.stage === 'grade') return d; await sleep(300); } throw new Error('dance: the track never ended'); };
+/** nothing of the round is left: the walker, the camera, the screen */
+const danceGone = (page) => page.evaluate(() => ({ run: !!run(), walker: game.spot.ctl.active, hud: !!document.querySelector('.dance-hud'), limbs: X().oldTownNightlife.dance.limbs.object.visible, near: game.spot.camera.near, rig: game.spot.camera.parent === game.spot.ctl.rig }));
+const GONE = { run: false, walker: true, hud: false, limbs: false, near: .25, rig: true };
 async function dance(browser, results) {
-    const { context, page, errors, shot } = await open(browser);
+    const { context, page, errors, shot } = await open(browser); await danceTools(page);
     await page.evaluate(() => { game.setRoamHour(13); step(30); });
     results.dance = { byDay: await page.evaluate(() => game.spot.objectives().filter((o) => o.kind === 'activity').map((o) => ({ label: o.full, when: o.when }))) };
     assert.ok(results.dance.byDay.some((o) => /Freddo/.test(o.label) && o.when === 'later'), 'closed by day: listed under opens later');
@@ -149,35 +172,47 @@ async function dance(browser, results) {
     assert.ok(await page.evaluate(() => X().oldTownNightlife.room.visible), 'E enters Freddo');
     // walk to the dance slot with W
     await page.evaluate(() => { const N = X().oldTownNightlife, s = game.spot; s.ctl.heading = Math.atan2(-(N.slot.x - s.position.x), -(N.slot.z - s.position.z)); s.ctl.place(); });
-    await shot('dance-02-the-floor-and-the-regular');
+    const floor = await shot('dance-02-the-floor-and-the-regular');
     for (let n = 0; n < 80 && await page.evaluate(() => { const N = X().oldTownNightlife; return Math.hypot(game.spot.position.x - N.slot.x, game.spot.position.z - N.slot.z) > 1.2; }); n++) { await page.keyboard.down('w'); await page.evaluate(() => step(2)); await page.keyboard.up('w'); }
     assert.match(await page.evaluate(() => { step(2); return document.querySelector('.sp-prompt')?.textContent || ''; }), /Intră în cerc/);
-    await page.keyboard.press('e'); await page.evaluate(() => step(2)); assert.ok(await page.evaluate(() => !!run()?.circle), 'E starts the round');
-    const wait = async (test, label, limit = 900) => { for (let i = 0; i < limit; i++) { const b = await beat(page); if (b && test(b)) return b; } throw new Error('dance: never ' + label); };
-    const answer = async (pick) => { for (let i = 0; i < 400; i++) { const b = await beat(page); if (b.phase === 'answer' && b.pulse < .14) { await page.keyboard.press(KEY[pick(b)]); return b; } } throw new Error('dance: no pulse to answer'); };
-    await wait((b) => b.phase === 'cue', 'cue');
-    // a press while he is still showing does nothing
-    await page.keyboard.press('a'); assert.equal((await beat(page)).phase, 'cue'); await real(page, .3); await shot('dance-03-the-regular-shows-left');
-    // fail path: too late once, then the wrong move twice: three misses in a row send the round back to the start
-    await wait((b) => b.phase === 'answer', 'answer'); await shot('dance-04-your-turn');
-    await wait((b) => b.misses === 1, 'late miss'); await real(page, 0.15); await shot('dance-05-too-late-never-mind');
-    await answer((b) => (b.move === 'left' ? 'right' : 'left')); await wait((b) => b.misses === 2, 'wrong 1');
-    await answer((b) => (b.move === 'left' ? 'right' : 'left')); const again = await wait((b) => b.misses === 3, 'wrong 2'); assert.equal(again.restarts, 1); assert.equal(again.index, 0);
-    await real(page, 0.15); await shot('dance-06-from-the-top'); assert.ok(!(await page.evaluate(() => unlocked('lm-freddo-dance'))));
-    // the round: eight moves after the regular
-    const seen = new Set();
-    for (let k = 0; k < 8; k++) {
-        await answer((b) => b.move); const b = await wait((q) => q.index === k + 1 || q.finish != null, 'hit ' + (k + 1));
-        if (k === 4) { await wait((q) => q.phase === 'do' || q.phase === 'answer', 'spin'); }
-        for (const [n, name] of [[2, 'nearest-turn'], [4, 'ring-waves'], [6, 'floor-cheers']]) if (b.streak === n && !seen.has(n)) { seen.add(n); await real(page, 1.10); await shot(`dance-07-streak-${n}-${name}`); }
-    }
-    const end = await wait((b) => b.finish != null, 'complete'); assert.equal(end.index, 8); await real(page, 0.60); await shot('dance-08-the-circle-claps');
-    assert.ok(!(await page.evaluate(() => unlocked('lm-freddo-dance'))), 'not before the clap ends');
-    for (let i = 0; i < 200 && await page.evaluate(() => !!run()); i++) await real(page, 0.05);
+    await page.evaluate(() => loopOn()); await sleep(900); // (the audio clock settles in the first half second of the music)
+    // ---- 1 · step in, try a few moves, leave with Esc: nothing is given and nothing is left behind
+    await page.keyboard.press('e'); await sleep(120); assert.ok(await page.evaluate(() => !!run()?.game), 'E starts the round');
+    assert.notEqual((await danceState(page)).heard, null, 'the round runs on the audio clock');
+    const screen = await page.evaluate(() => { const L = run().dance.hud.L, panel = document.querySelector('.sp-participation.dance-panel').getBoundingClientRect().toJSON(); return { panel, x: L.x, width: L.width, top: L.top, hit: L.hit, bar: { ...L.bar }, keys: !document.body.classList.contains('touch') }; });
+    assert.ok(screen.panel.height < 70 && (screen.panel.right < screen.x || screen.panel.bottom < screen.top - 40) && (screen.panel.right < screen.bar.x || screen.panel.top > screen.bar.y + 40), 'the activity strip covers neither the highway nor the meter: ' + JSON.stringify(screen));
+    await shot('dance-03-stepping-in-your-own-arms-and-feet'); await page.evaluate(() => bot()); await toBeat(page, 9.3); await shot('dance-04-warm-up');
+    const first = await danceState(page); assert.ok(first.counts[3] + first.counts[2] >= 2, 'the first moves are hit: ' + JSON.stringify(first.counts));
+    await page.evaluate(() => botOff()); await page.keyboard.press('Escape'); await sleep(150);
+    assert.deepEqual(await danceGone(page), GONE); assert.ok(!(await page.evaluate(() => unlocked('lm-freddo-dance'))), 'Esc leaves without the achievement');
+    // ---- 2 · again (re-entry): nothing pressed until the floor turns away and the regular pulls the visitor back in, then on the beat
+    await page.keyboard.press('e'); await sleep(120); assert.ok(await page.evaluate(() => !!run()?.game), 're-entry');
+    let d; for (let i = 0; i < 300; i++) { d = await danceState(page); if (d.rescues) break; await sleep(200); }
+    assert.equal(d.rescues, 1, 'the rescue'); assert.equal(d.level, 0); assert.ok(d.said.includes('Hai că poți! Ușurel, după mine.')); assert.ok(d.beat < 40, 'during the first sections: beat ' + d.beat);
+    assert.equal(d.inCircle, 0); await sleep(300); await shot('dance-05-floor-turned-away-the-regular-pulls-you-back');
+    await page.evaluate(() => bot((i) => ((i * 37) % 21) - 10));
+    for (const [beat, name, test] of [[66.3, 'dance-06-combo-the-floor-turns', (q) => q.level >= 2 && q.turned >= 3], [86.2, 'dance-07-the-circle-forms', (q) => q.level >= 3], [98.2, 'dance-08-breakdown-he-calls', () => true], [102.4, 'dance-09-breakdown-your-answer', () => true], [141.2, 'dance-10-finale-hands-up', (q) => q.level === 4 && q.inCircle >= 5]]) {
+        const q = await toBeat(page, beat); assert.ok(test(q), `${name}: ${JSON.stringify(q)}`); const frame = await shot(name); (results.dance.frames ||= {})[name] = frame; await page.evaluate(() => bot((i) => ((i * 37) % 21) - 10)); }
+    const second = await toGrade(page); await sleep(400); await shot('dance-11-grade-after-a-rescue');
+    assert.ok(second.result.passed && second.result.rescues === 1 && !second.result.fullCombo && second.result.miss > 10, JSON.stringify(second.result)); assert.ok(second.said.includes('Uită-te la mine!') && second.said.includes('Acum tu!') && second.said.includes('Și acum, tot ce ai!'));
+    assert.ok(!(await page.evaluate(() => unlocked('lm-freddo-dance'))), 'not before the visitor leaves the grade card');
+    // ---- 3 · "Dance again": the whole track within 10 ms of the beat, with a 500 ms main-thread stall in the first bar
+    await page.locator('.dance-grade [data-again]').click(); await sleep(150); assert.equal((await danceState(page)).stage, 'intro');
+    await page.evaluate(() => bot((i) => ((i * 37) % 21) - 10)); await toBeat(page, .6);
+    const stall = await page.evaluate(() => { const a = { beat: run().dance.beat, t: performance.now() }; while (performance.now() - a.t < 500); return a; }); await sleep(150);
+    const drift = await page.evaluate((a) => (run().dance.beat - a.beat) * 60 / 126 * 1000 - (performance.now() - a.t), stall);
+    assert.ok(Math.abs(drift) < 12, `the beat holds through a stalled frame: ${drift.toFixed(1)} ms`);
+    const third = await toGrade(page); await sleep(400); await shot('dance-12-grade-full-combo');
+    const r = third.result; results.dance.results = { afterRescue: second.result, clean: r, stallDriftMs: +drift.toFixed(2) };
+    assert.ok(r.miss <= 1 && r.perfect + r.good >= r.total - 2 && r.total === 178 && r.passed && r.drops === 0 && (r.grade === 'S' || r.grade === 'A'), JSON.stringify(r)); assert.ok(Math.abs(r.lateMs) < 40, 'on the beat to the end: ' + r.lateMs);
+    assert.ok(third.said.includes(r.fullCombo ? 'Fără greșeală! De mâine ții tu cercul.' : 'Ce-a fost asta?! Rămâi în mijloc!'), third.said.join(' | '));
+    await page.keyboard.press('e'); await sleep(200); assert.deepEqual(await danceGone(page), GONE);
     assert.ok(await page.evaluate(() => unlocked('lm-freddo-dance'))); results.dance.said = await page.evaluate(() => [...document.querySelectorAll('.sp-toast b')].map((q) => q.textContent));
-    await real(page, 2.00); await shot('dance-09-back-on-the-floor');
-    // the guests have turned back to their own groups (no one is left staring), at their own pace
-    await real(page, 3.00); assert.ok(await page.evaluate(() => X().oldTownNightlife.dancers.every((p) => p.face < .05)));
+    await sleep(1500); await shot('dance-13-back-on-the-floor');
+    // the guests walk back to their own groups and turn away again (no one is left staring), at their own pace
+    await sleep(4500); assert.ok(await page.evaluate(() => X().oldTownNightlife.dancers.every((p) => p.face < .05 && Math.hypot(p.cx - p.x, p.cz - p.z) < .05)));
+    await page.evaluate(() => loopOff());
+    results.dance.budget = { floorBefore: floor, ...results.dance.frames };
     // the shot at the bar still leads to the secret, unlisted
     assert.ok(await page.evaluate(() => game.spot.spot.interactables.some((it) => /Pour a shot/.test(typeof it.label === 'function' ? it.label(game.spot) : it.label))));
     assert.deepEqual(errors, []); await context.close();
@@ -235,14 +270,31 @@ async function mobile(browser, results) {
         assert.ok(await page.evaluate(() => !!X().caruselErrand.errand), 'tap asks the bookseller'); await inside('.ot-chip'); await shot(`mobile-${tag}-book-errand`);
         await page.evaluate(() => { const E = X().caruselErrand, e = E.errand, st = E.stands.find((q) => q.book.id === e.book); goTo(st.point.x, st.point.z, st.g.position.x, st.g.position.z, st.point.y); }); await act(); await page.evaluate(() => step(8)); await inside('.ot-chip'); await shot(`mobile-${tag}-book-in-hand`);
         await page.evaluate(() => { const E = X().caruselErrand; goTo(E.meet.x, E.meet.z, E.seller.x, E.seller.z, E.frame.floorY); }); await act(); await page.evaluate(() => step(10)); assert.ok(await page.evaluate(() => unlocked('lm-carusel-book')));
-        // C: the whole round by tapping the three move buttons
-        await enterFreddo(page); await act(); assert.ok(await page.evaluate(() => X().oldTownNightlife.room.visible));
-        await page.evaluate(() => { const N = X().oldTownNightlife; goTo(N.slot.x + 1, N.slot.z + .1, N.slot.x, N.slot.z, N.slot.y); }); await act(); assert.ok(await page.evaluate(() => !!run()?.circle), 'tap starts the round');
-        const tapMove = { left: '.sp-participation [data-action]', right: '.sp-participation [data-move=right]', spin: '.sp-participation [data-move=spin]' };
-        for (let k = 0; k < 8; k++) { for (let i = 0; ; i++) { assert.ok(i < 500, 'pulse'); const b = await beat(page); if (b.phase === 'answer' && b.pulse < .14) { await page.locator(tapMove[b.move]).tap(); break; } }
-            for (let i = 0; ; i++) { assert.ok(i < 500, 'hit'); const b = await beat(page); if (b.index === k + 1 || b.finish != null) break; }
-            if (k === 3) { await real(page, .5); await inside('.sp-participation'); await shot(`mobile-${tag}-dance`); } }
-        for (let i = 0; i < 400 && await page.evaluate(() => !!run()); i++) await beat(page);
+        // C: the whole track on the four pads, two thumbs: doubles are two touches at once, a spin is a held touch with claps under the other thumb
+        await danceTools(page); await enterFreddo(page); await act(); assert.ok(await page.evaluate(() => X().oldTownNightlife.room.visible));
+        await page.evaluate(() => { const N = X().oldTownNightlife; goTo(N.slot.x + 1, N.slot.z + .1, N.slot.x, N.slot.z, N.slot.y); loopOn(); }); await sleep(900);
+        await page.locator('.sp-prompt [data-spot-use]').tap(); await sleep(150); assert.ok(await page.evaluate(() => !!run()?.game), 'tap starts the round');
+        const pads = await page.evaluate(() => run().dance.hud.L.pad.map((q) => ({ x: q.x + q.w / 2, y: q.y + q.h / 2, w: q.w, h: q.h })));
+        for (let i = 0; i < 4; i++) { const b = await inside(`.dance-pad[data-lane="${i}"]`); assert.ok(b.width >= 44 && b.height >= 44, 'pad size ' + JSON.stringify(b)); }
+        const strip = await inside('.sp-participation.dance-panel'), hw = await page.evaluate(() => { const L = run().dance.hud.L; return { x: L.x, right: L.x + L.width, top: L.top, bar: { ...L.bar } }; });
+        assert.ok(strip.height < 70 && (strip.bottom < hw.top - 40 || strip.right < hw.x) && (strip.bottom < hw.bar.y - 12 || strip.right < hw.bar.x), 'the strip covers neither the highway nor the meter ' + JSON.stringify({ strip, hw }));
+        assert.ok(await page.evaluate(() => document.querySelector('.dance-sync').hidden && getComputedStyle(document.querySelector('.dance-sync')).display === 'none'), 'no key controls on a phone');
+        const cdp = await context.newCDPSession(page), held = new Map(); let touchId = 1, doubles = 0;
+        const point = (lane) => ({ x: Math.round(pads[lane].x), y: Math.round(pads[lane].y), id: held.get(lane) });
+        const down = async (lanes) => { for (const l of lanes) held.set(l, touchId++); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [...held.keys()].map(point) }); };
+        const up = (lane) => { if (!held.has(lane)) return; const gone = [point(lane)]; held.delete(lane); return cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: gone }).catch(() => {}); }; // (CDP: a touchEnd lists the points lifted)
+        const notes = await page.evaluate(() => run().game.chart.notes.map((n) => ({ beat: n.beat, lane: n.lane, hold: n.hold }))), pictures = [[57.5, 'dance-double'], [77.5, 'dance-spin-with-claps']], taken = [];
+        for (let i = 0; i < notes.length;) { const n = notes[i], group = [n]; while (notes[i + group.length]?.beat === n.beat) group.push(notes[i + group.length]); i += group.length;
+            if (pictures.length && n.beat >= pictures[0][0]) { await inside('.sp-participation'); await shot(`mobile-${tag}-${pictures.shift()[1]}`); taken.push([n.beat - .5, (await danceState(page)).beat + 1.5]); continue; }
+            const ms = await page.evaluate((beat) => noteMs(beat), n.beat); if (ms < -150) continue; if (ms > 14) await sleep(ms - 14);
+            await down(group.map((q) => q.lane)); if (group.length > 1) doubles++;
+            for (const q of group) setTimeout(() => up(q.lane), q.hold ? q.hold * 476 - 50 : 55); }
+        const end = await toGrade(page); await sleep(400); await inside('.dance-grade'); await shot(`mobile-${tag}-dance-grade`);
+        // (a picture stalls the page: the moves that went by during one are not counted against the pads)
+        const missed = await page.evaluate((taken) => { const g = run().game; return g.chart.notes.filter((n, i) => g.state[i] === 2 && !taken.some(([from, to]) => n.beat >= from && n.beat < to)).map((n) => n.beat); }, taken);
+        assert.ok(end.result.passed && end.result.drops === 0 && missed.length <= 2 && doubles >= 20 && end.result.perfect + end.result.good >= 140, `${tag} ${doubles} doubles, missed at ${missed} ${JSON.stringify(end.result)}`);
+        assert.ok(await page.evaluate(() => { const g = run().game, n = g.chart.notes; let both = 0; for (let i = 1; i < n.length; i++) if (n[i].beat === n[i - 1].beat && g.state[i] === 1 && g.state[i - 1] === 1) both++; return both; }) >= 18, 'both pads of a double register');
+        await page.locator('.dance-grade [data-continue]').tap(); await sleep(200); await page.evaluate(() => loopOff()); (results.mobileDance ||= []).push({ viewport, result: end.result, doubles });
         assert.ok(await page.evaluate(() => unlocked('lm-freddo-dance'))); results.mobile.push({ viewport, verdict });
         assert.deepEqual(errors, []); await context.close();
     }

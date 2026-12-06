@@ -136,10 +136,34 @@ R15.11 **Visit content**:
     and a gallery and side; the three covers stand on that shelf. The visitor walks the modelled stairs, takes a cover
     (shown in the hand) and carries it down. A wrong book is taken back and the errand goes on; handing over the named
     one completes it. A reminder of the title and the shelf stays on screen. Asking alone completes nothing.
-  - `freddo-dance` (Freddo, 22:00–05:00): a regular shows each of eight moves, the visitor repeats it on a pulse of the
-    club music (A / D / Space, arrows, or the three buttons). A wrong move or a missed turn repeats the move; three
-    misses in a row restart from the first move. Guests nearby turn toward a growing streak and the floor claps at the
-    end. Entering the doorway alone completes nothing.
+  - `freddo-dance` (Freddo, 22:00–05:00): a rhythm game in first person (`scenes/freddo-dance.js`, `dance-hud.js`,
+    `first-person-limbs.js`). Moves scroll down four lanes to a hit line: left step, spin (held), clap, right step (A / S /
+    W / D or ← ↓ ↑ →, Space also spins; four pads on a phone, two per thumb; a standard gamepad's d-pad or face buttons).
+    - Time is the club music's audio clock (`club-music.js` `heardBeat`: the context time less its output latency),
+      carried between frames by the wall clock; a press is judged at its event time stamp. Frame time never moves a
+      note, and the screen alone is enough to play with the sound off. `[` / `]` (or the Timing buttons, and one button on
+      the grade card) shift the judgement by 10 ms steps, stored in `localStorage` `dmcv.dance.offsetMs`.
+    - The chart (`dance-circle.js`) is authored, without randomness, on the eighth-note grid of the 126 BPM track: 40
+      bars in five 8-bar sections (warm-up on the beat, groove with off-beats, doubles and held spins, a breakdown in
+      which the regular calls a bar and the visitor answers it in the next, finale) and a last stomp; it starts on a
+      bar of the track after a count-in. Never more than two pads at once, never two pads of one thumb together.
+    - A press is Perfect within 55 ms of its beat, Good within 110 ms, Early / Late within 170 ms; a move that goes by is
+      a Miss. A combo multiplies the score ×2 / ×3 / ×4 from 10 / 25 / 50; a spin let go more than half a beat early
+      breaks it.
+    - The crowd-energy meter (0–100, starts at 40) rises with hits and falls with misses and stray presses. Its four
+      marks change the room: from 25 the nearest guests turn to the visitor; from 45 a wider ring turns, some wave and
+      the regular mirrors the visitor's moves; from 65 the nearest guests walk into a circle around the visitor and
+      throw their hands up on claps; from 85 the whole floor has its hands up and jumps on the beat. The club lights
+      pulse harder at each level. Below the first mark everyone turns back to their own group.
+    - There is no fail state: at 8 the regular pulls the visitor back in (energy 22, four bars thinned to one move on
+      beats 1 and 3, never notes already on screen, never an answer of the breakdown). The track always plays to its
+      end, followed by a grade card (hits by rating, longest combo, score, grade S–D, average early / late, Dance
+      again). Ending with the energy at 25 or more completes the activity when the visitor leaves the card; leaving
+      earlier, pausing or a hidden tab cancels and restores the walker and its camera.
+    - The visitor's own arms, hands, legs and shoes are drawn and move with every press; the camera bobs with the beat
+      and turns once, eased and level, on a held spin (not under `prefers-reduced-motion`); looking down shows the feet.
+      The activity strip is one line and covers neither the highway nor the meter. Entering the doorway alone completes
+      nothing.
   The waiter, the bookseller and the regular are fictional and marked so in the scene. The hidden-bar secrets, the
   Freddo shot that leads to one of them and the Mojo karaoke door stay playable and are not offered or counted.
   Nothing is added to buildings or streets; props stand on the table or are held in the player's own hands (the

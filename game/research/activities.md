@@ -91,7 +91,7 @@ backgammon)" there.
   bistro; hours not confirmed. Source: ro.wikipedia Cărturești_Carusel.
 - **Mici and a halbă at Caru' cu Bere** (`lm-caru-mici`): beer hall on Str. Stavropoleos 5, business from 1879, building
   1899; current menu and hours not confirmed. Sources: en.wikipedia Caru'_cu_Bere, carucubere.ro/en/history.
-- **Freddo dance floor** (`lm-freddo-dance`).
+- **Freddo dance floor** (`lm-freddo-dance`): a rhythm game on the game's own club track; fictional regular and crowd.
   What is real and what is fictional in the three: bucharest-spots.md, "Things to do by day and night".
 
 ### Stavropoleos (`stavropoleos-cec`)

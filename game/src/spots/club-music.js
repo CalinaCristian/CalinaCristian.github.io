@@ -36,7 +36,7 @@ function clubPCM(sampleRate = 44100) {
 
 /** Reuses SpotSound's existing context/output, so all game volume/mute controls apply. */
 export function clubMusic() {
-    let source = null, gain = null, filter = null, disposed = false, startedAt = 0;
+    let source = null, gain = null, filter = null, disposed = false, startedAt = 0, muffle = 0;
     const pause = () => { if (gain) gain.gain.setValueAtTime(0, gain.context.currentTime); };
     const visibility = () => { if (document.hidden) pause(); };
     document.addEventListener('visibilitychange', visibility);
@@ -50,13 +50,17 @@ export function clubMusic() {
                 filter = c.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = indoors ? 14000 : 950; filter.Q.value = .7; filter.connect(gain);
                 source = c.createBufferSource(); source.buffer = buffer; source.loop = true; source.connect(filter); startedAt = c.currentTime; source.start();
             }
-            filter.frequency.setTargetAtTime(indoors ? 14000 : 950, sound.ctx.currentTime, .2);
+            filter.frequency.setTargetAtTime(indoors ? 14000 * (900 / 14000) ** muffle : 950, sound.ctx.currentTime, muffle ? .06 : .2);
             gain.gain.setTargetAtTime(document.hidden ? 0 : Math.max(0, Math.min(1, volume)) * .8, sound.ctx.currentTime, .15);
         },
         pause,
         dispose() { if (disposed) return; disposed = true; pause(); source?.stop(); source?.disconnect(); filter?.disconnect(); gain?.disconnect(); source = gain = filter = null; document.removeEventListener('visibilitychange', visibility); },
         get started() { return !!source; },
         get beat() { return source ? (gain.context.currentTime-startedAt)/CLUB_BEAT : null; },
+        /** the beat being heard now: the audio clock less the output latency; null while the context is not running */
+        get heardBeat() { if (!source) return null; const c = gain.context; return c.state === 'running' ? (c.currentTime - (c.outputLatency || c.baseLatency || 0) - startedAt) / CLUB_BEAT : null; },
+        /** 0-1: the dance's breakdown closes the low-pass over the room's music */
+        get muffle() { return muffle; }, set muffle(v) { muffle = Math.max(0, Math.min(1, v || 0)); },
         get disposed() { return disposed; },
     };
 }

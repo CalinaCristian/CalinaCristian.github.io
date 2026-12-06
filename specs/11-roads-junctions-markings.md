@@ -12,6 +12,9 @@ lines, turn arrows (from `turn:lanes`), a bus lane against a one-way (`busway=op
 bus-lane line with BUS lettering read by the bus; US white dashed lanes, double yellow centre on two-way roads, yellow left / white
 right edges on every one-way carriageway, HOV diamonds where tagged. Markings never cross junction pads (except stop
 lines/zebras at pad edges) and never leave their own ribbon. No markings on service roads.
+- A raised one-way carriageway that a tram sweep or a neighbouring deck narrows changes width along its length at
+  most 1 m per 12 m, never by a step between two segments; its lane lines divide the width actually paved at each
+  point, stay unbroken through the run, and return to the tagged lane width wherever the deck has room.
 R11.4 Vertical profile: grades ≤ 8 %; overlapping ribbons either share one surface or have ≥ 5 m clearance (never
 0.05–4 m stacked); local junctions at grade; floating bridges at water level; tunnels with portals.
 - A covered underground road gets a positive roof slab (not two crossing skins) below the street-level lid that keeps

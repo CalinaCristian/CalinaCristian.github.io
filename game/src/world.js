@@ -423,6 +423,100 @@ export async function buildWorld(city, renderer, opts = {}) {
         }
         if (narrowed) { for (const n of nodeArr) if (n.edges.length) n.radius = Math.max(...n.edges.map(e => e.halfW)) + .5; __buildRoadGraphAids.sccInfo.narrowedBesideTram = narrowed; }
     }
+    // (owner, 2026-12-06, Grozăvești: "the road markings on the Basarab bridge are still extremely broken … continuous
+    // markings that provide enough space for cars") the tram clearance above and in world-road-graph.js narrows each deck
+    // segment on its own (3.5 m down to 1.75 m on the tram side, lanes 2.6 m), so along Pasajul Basarab the kerb, the
+    // edge line and the lane line stepped in and out at every node, 10-40 m apart. Each one-way deck chain with such a
+    // segment is laid as one run: a side's width at a node is the narrowest its two segments allow and changes by at most
+    // 1 m in WIDTH_RUN_M_PER_M along the run (never wider than a segment's clearance allows), and what the tram side gives
+    // up is given back on the far side, up to the full lanes × lane width, wherever no tram and no other carriageway at
+    // that level stands there. The widths vary linearly along a segment (e.taperL / e.taperR, e.kerbTaper) and the lanes
+    // share the width at every point (e.widthRun, world-edge-ribbons.js), so kerbs and lines run on through the nodes.
+    // MODEL: the mapped centre lines stay; widths are estimates, a way with a mapped or reviewed width is left alone.
+    if (!distCfg?.kerbTapers && !distCfg?.rampTapers) { // (those districts taper their kerb steps below, world.js kerbTapers)
+        const WIDTH_RUN_M_PER_M = 12;
+        const roadLaneW = new Map(roads.map(rd => [rd.index, rd.laneW]));
+        const ok = e => e.oneway && e.bridge && !e.virtual && !e.tunnel && !e.roadWidthSource && !e.madeTwoWay && !e.contraflowBus && Math.min(e.ya || 0, e.yb || 0) > .15 && !e.taperL && !e.taperR && !e.rampTaper && !!e.name;
+        const nextOf = e => {
+            const n = e.b, outs = n.edges.filter(f => f !== e && f.a === n && ok(f) && f.name === e.name && f.lanesF === e.lanesF); if (outs.length !== 1) return null;
+            const f = outs[0]; if (n.edges.filter(g => g !== f && g.b === n && ok(g) && g.name === f.name).length !== 1) return null;
+            return e.dirx * f.dirx + e.dirz * f.dirz > .5 ? f : null;
+        };
+        const prev = new Map(); for (const e of edges) if (ok(e)) { const f = nextOf(e); if (f) prev.set(f, e); }
+        const done = new Set(), touched = new Set(), audit = [], runs = [];
+        for (const e0 of edges) {
+            if (!ok(e0) || done.has(e0)) continue;
+            let s0 = e0; const back = new Set([s0]); while (prev.has(s0) && !back.has(prev.get(s0)) && !done.has(prev.get(s0))) { s0 = prev.get(s0); back.add(s0); }
+            const chain = []; for (let c = s0; c && !done.has(c); c = nextOf(c)) { done.add(c); chain.push(c); }
+            if (chain.length < 2 || !(chain.some(c => c.tramClearShift) || chain.some((c, j) => j && (Math.abs(c.wL - chain[j - 1].wL) > .05 || Math.abs(c.wR - chain[j - 1].wR) > .05)))) continue;
+            const inChain = new Set(chain), lanes = Math.max(1, chain[0].lanesF + chain[0].lanesB), full = lanes * (roadLaneW.get(chain[0].road) ?? 3.5);
+            const S = [0]; for (const c of chain) S.push(S[S.length - 1] + c.len);
+            const K = chain.length, smooth = N => { for (let k = 1; k <= K; k++) N[k] = Math.min(N[k], N[k - 1] + (S[k] - S[k - 1]) / WIDTH_RUN_M_PER_M); for (let k = K - 1; k >= 0; k--) N[k] = Math.min(N[k], N[k + 1] + (S[k + 1] - S[k]) / WIDTH_RUN_M_PER_M); return N; };
+            const nodeMin = A => smooth(Array.from({ length: K + 1 }, (_, k) => Math.min(A[Math.max(0, k - 1)], A[Math.min(K - 1, k)])));
+            // how wide side sd of c may be: its own width, or up to `want` where the line 0.3 m past its shoulder stays clear of
+            // the trams' swept bodies and of every other carriageway at its level that it does not already touch
+            const roomOf = (c, sd, have, want) => {
+                if (want <= have + .05) return have;
+                const clear = w => {
+                    const o = (w + shoulderOf(c) + .3) * sd, o0 = (have + shoulderOf(c)) * sd;
+                    const a = [c.a.x + c.nx * o, c.a.z + c.nz * o], b = [c.b.x + c.nx * o, c.b.z + c.nz * o], ya = Y.road + yAlong(c, a[0], a[1]), yb = Y.road + yAlong(c, b[0], b[1]);
+                    if (tramSweep?.segment(a, b, .05, Math.min(ya, yb) - .6, Math.max(ya, yb) + 1.1)) return false;
+                    for (const t of [0, .25, .5, .75, 1]) {
+                        const cx = c.a.x + (c.b.x - c.a.x) * t, cz = c.a.z + (c.b.z - c.a.z) * t, x = cx + c.nx * o, z = cz + c.nz * o, x0 = cx + c.nx * o0, z0 = cz + c.nz * o0, y = yAlong(c, cx, cz);
+                        let blocked = false;
+                        edgesInBox(x - 14, z - 14, x + 14, z + 14, f => {
+                            if (blocked || f === c || inChain.has(f) || f.virtual || f.tunnel) return;
+                            const inside = (px, pz) => { const q = distPointSeg(px, pz, f.a.x, f.a.z, f.b.x, f.b.z), side = ((px - q.cx) * f.nx + (pz - q.cz) * f.nz) > 0 ? f.wR : f.wL; return q.d < side + shoulderOf(f) + .3 && Math.abs(yAlong(f, q.cx, q.cz) - y) < 3; };
+                            if (inside(x, z) && !inside(x0, z0)) blocked = true;
+                        });
+                        if (blocked) return false;
+                    }
+                    return true;
+                };
+                let w = have; for (let v = have + .25; v <= want + 1e-6; v += .25) { if (!clear(Math.min(v, want))) break; w = Math.min(v, want); }
+                if (w < want - 1e-6 && want - w < .25 && clear(want)) w = want;
+                return w;
+            };
+            // the widths as the clearances left them, per node; then the far side takes back what the other gave up
+            const AL = chain.map(c => c.wL), AR = chain.map(c => c.wR), NL = nodeMin(AL), NR = nodeMin(AR);
+            const grow = (A, N, other, sd) => {
+                const wantAt = k => Math.max(N[k], full - other[k]);
+                const room = chain.map((c, j) => A[j] < full / 2 - .05 ? A[j] : roomOf(c, sd, A[j], Math.max(wantAt(j), wantAt(j + 1)))); // (a side its own clearance narrowed stays there)
+                return smooth(Array.from({ length: K + 1 }, (_, k) => Math.max(N[k], Math.min(wantAt(k), room[Math.max(0, k - 1)], room[Math.min(K - 1, k)]))));
+            };
+            const WL = grow(AL, NL, NR, -1), WR = grow(AR, NR, NL, 1);
+            // (a run's end at a plain node meets the road it continues as at that road's widths (a ramp foot laid to one side by
+            // the lane alignment) and closes in or opens out to it at the same rate; any other end keeps its segment's width)
+            runs.push({ chain, WL, WR, AL, AR, S, K, smooth });
+        }
+        const runOf = new Map(); for (const r of runs) r.chain.forEach((c, j) => runOf.set(c, [r, j]));
+        const ext = (e, sd, end) => { const t = sd > 0 ? e.taperR : e.taperL; return t ? t[end] : 0; };
+        // the widths [left, right] of the road beyond a run's end, at that node: the one way on (or back) in line with it
+        const beyond = (c, end) => {
+            const n = end ? c.b : c.a, cand = n.edges.filter(f => f !== c && !f.virtual && f.oneway && f.lanesF === c.lanesF && (end ? f.a === n : f.b === n) && f.dirx * c.dirx + f.dirz * c.dirz > .7);
+            if (!cand.length || n.edges.filter(g => !g.virtual).length !== 2) return null; // (a split or a merge keeps each road's own end: its gore and guards are laid for those)
+            const f = cand.sort((p, q) => (q.dirx * c.dirx + q.dirz * c.dirz) - (p.dirx * c.dirx + p.dirz * c.dirz))[0], at = runOf.get(f);
+            if (at) { const [r, j] = at, k = end ? j : j + 1; return [r.WL[k], r.WR[k]]; }
+            return [f.wL + ext(f, -1, end ? 0 : 1), f.wR + ext(f, 1, end ? 0 : 1)];
+        };
+        for (let pass = 0; pass < 2; pass++) for (const r of runs) { // (twice: a branch pins to its carriageway's settled width)
+            const { chain, S, K } = r, ends = [beyond(chain[0], 0), beyond(chain[K - 1], 1)];
+            [[r.WL, r.AL, 0], [r.WR, r.AR, 1]].forEach(([W, A, side]) => {
+                const pin = [ends[0] ? ends[0][side] : Math.min(W[0], A[0]), ends[1] ? ends[1][side] : Math.min(W[K], A[K - 1])];
+                for (let k = 0; k <= K; k++) { const lo = Math.max(pin[0] - S[k] / WIDTH_RUN_M_PER_M, pin[1] - (S[K] - S[k]) / WIDTH_RUN_M_PER_M), hi = Math.min(pin[0] + S[k] / WIDTH_RUN_M_PER_M, pin[1] + (S[K] - S[k]) / WIDTH_RUN_M_PER_M); W[k] = Math.max(lo, Math.min(hi, W[k])); }
+            });
+        }
+        for (const { chain, WL, WR } of runs) {
+            const lanes = Math.max(1, chain[0].lanesF + chain[0].lanesB);
+            chain.forEach((c, j) => {
+                const before = [c.wL, c.wR], bl = Math.min(WL[j], WL[j + 1]), br = Math.min(WR[j], WR[j + 1]), xl = [WL[j] - bl, WL[j + 1] - bl], xr = [WR[j] - br, WR[j + 1] - br], big = x => Math.max(...x) > 1e-3;
+                c.wL = bl; c.wR = br; c.taperL = big(xl) ? xl : null; c.taperR = big(xr) ? xr : null; c.kerbTaper = !!(c.taperL || c.taperR); c.widthRun = true;
+                c.laneW = (bl + br) / lanes; c.median = -2 * c.wL; layContraflowLanes(c); c.halfW = Math.max(bl + Math.max(...xl), br + Math.max(...xr)); touched.add(c.a).add(c.b);
+                audit.push({ edge: c.id, road: data.roadSourceGeometry?.[c.road]?.sourceId ?? c.road, before: before.map(v => +v.toFixed(2)), left: [WL[j], WL[j + 1]].map(v => +v.toFixed(2)), right: [WR[j], WR[j + 1]].map(v => +v.toFixed(2)) });
+            });
+        }
+        if (audit.length) { for (const n of touched) if (n.edges.length) n.radius = Math.max(...n.edges.map(e => e.halfW)) + .5; __buildRoadGraphAids.sccInfo.deckWidthRuns = audit; }
+    }
     // (owner backlog, 2026-11-15, Bellevue: "lane lines jump up to ~3.5 m where a restored one-way run meets a different lane
     // count") each segment of a one-way keeps its own cross-section (the lane alignment's left kerb, a restored run's real
     // width, a lane added or dropped), so at every node where that changes both kerbs and every lane line stepped sideways:

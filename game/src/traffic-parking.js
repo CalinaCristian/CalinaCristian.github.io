@@ -203,7 +203,7 @@ export class TrafficParking {
             }
             if (!ok) { const h = hit(p0[0], p0[1]); if (h && h.pri < pri) drop(h); else return null; }
         }
-        const anchor = ox || oz ? { get x() { return target.x + ox; }, get z() { return target.z + oz; }, get bubbleY() { return target.bubbleY; } } : target;
+        const anchor = ox || oz ? { target, get x() { return target.x + ox; }, get z() { return target.z + oz; }, get bubbleY() { return target.bubbleY; } } : target;
         state._bub.push({ anchor, pri, until: now + 4300 });
         return anchor;
     }

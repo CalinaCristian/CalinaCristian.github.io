@@ -65,7 +65,12 @@ export class FootMethods {
         const persona = this.pedPersona(p); p.talkN = (p.talkN || 0) + 1; p.talkT = 6; p.talkTo = F; p.talkWave = p.talkN === 1 ? 1.4 : 0;
         const order = p.talkN === 1 ? ['greeting', 'street', 'idle'] : p.talkN === 2 ? ['street', 'idle'] : ['idle', 'street'];
         const l = this.talkLine(persona, order),dialogueEvent=this.traffic.dialogueEvent('greeting',F,{target:p,targetRole:'pedestrian'});
-        if (l) this.traffic.say(p, { t: l.orig || l.text, en: l.orig ? l.text : '' }, '', 3,{situational:true,event:dialogueEvent,role:'pedestrian'});
+        // You asked, so they answer every time: their previous bubble goes and the new line is shown directly (the
+        // reaction cooldowns that pace unprompted remarks do not apply to a conversation the player starts).
+        const mine = (v) => v === p || v?.actor === p || v?.target === p || v?.target?.actor === p;
+        for (const b of this.hud.bubbles) if (mine(b.v)) b.until = 0;
+        if (this.traffic._bub) this.traffic._bub = this.traffic._bub.filter((b) => !mine(b.anchor));
+        if (l) this.traffic.say(p, { t: l.orig || l.text, en: l.orig ? l.text : '' }, '', 3, { actual: true });
         else this.traffic.speakSituational(dialogueEvent,p,'pedestrian');
         const tips = this.talkData()?.culture || [];
         if (p.talkN >= 2 && tips.length && /^(local|tech)/.test(persona) && Math.random() < 0.6) {

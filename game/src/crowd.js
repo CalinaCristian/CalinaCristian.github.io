@@ -211,7 +211,9 @@ const GLSL_HEAD = `
         if (cIs(pose, 4.0) > 0.5 && R > 0.5) { pitch = 0.2; roll = 2.45 + sin(t * 7.0) * 0.28; elbow = 0.5; yaw = 0.0; } // wave
         if (cIs(pose, 5.0) > 0.5 && R > 0.5) { pitch = 1.45; roll = 0.1; elbow = 0.08; yaw = -0.15; }           // point
         if (cIs(pose, 6.0) > 0.5 && R > 0.5) { pitch = 2.75 + sin(t * 0.9) * 0.08; roll = 0.12; elbow = 0.1; yaw = 0.0; } // guide flag held up
-        if (cIs(pose, 7.0) > 0.5) { pitch = 0.3 + sin(t * 2.1 + side) * 0.18; roll = 0.0; elbow = 1.2 + sin(t * 3.3 + side * 1.7) * 0.35; yaw = 0.3; } // talk
+        if (cIs(pose, 7.0) > 0.5) {                                                                            // talk: the left arm hangs, the right hand comes up for a phrase, moves a little and settles again
+            float g = smoothstep(0.15, 0.75, sin(t * 0.8) * 0.5 + 0.5) * R;
+            pitch = mix(0.03 + sin(t * 1.1 + side) * 0.02, 0.2 + sin(t * 1.7) * 0.05, g); roll = 0.05; elbow = mix(0.28, 1.3 + sin(t * 2.3) * 0.12, g); yaw = 0.28 * g; }
         if (cIs(pose, 8.0) > 0.5) { if (R > 0.5) { pitch = -0.25; roll = 0.0; elbow = 1.5 + sin(t * 9.0) * 0.1; yaw = 0.5; } else { pitch = -0.45; roll = 0.0; elbow = 2.1; yaw = -0.4; } } // guitar
     }
     void legJoints(float side, out float hip, out float knee) {

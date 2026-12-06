@@ -39,7 +39,7 @@ export class Pedestrians {
         this.group = this.crowd.object; // (visual harness hides peds via .group)
         const clothes = traffic.buc ? CLOTHES_B : CLOTHES_S;
         for (let i = 0; i < count; i++) {
-            const p = { i, x: 0, z: 0, heading: 0, speed: this.rng.range(1.05, 1.6), state: 'walk', legs: [], waitT: 0, phase: this.rng() * 6, downT: 0, onRoad: false, scale: this.rng.range(0.92, 1.1), get bubbleY() { return (Number.isFinite(this._fy) ? this._fy : 0) + 0.25 + 1.75 * this.scale; } }; // (just above the head, from the drawn feet) // (bubbleY: chat bubbles sit just above the head, not at the 2.6 m driver height)
+            const p = { i, x: 0, z: 0, heading: 0, speed: this.rng.range(1.05, 1.6), state: 'walk', legs: [], waitT: 0, phase: this.rng() * 6, downT: 0, onRoad: false, scale: this.rng.range(0.92, 1.1), get bubbleY() { return (Number.isFinite(this._fy) ? this._fy : 0) + 0.08 + 1.75 * this.scale; } }; // (just above the head, from the drawn feet) // (bubbleY: chat bubbles sit just above the head, not at the 2.6 m driver height)
             if (stops.length && i < Math.min(count * 0.1, stops.length * 3)) { // (≤ 3 per stop at the start: they piled up)
                 const st = stops[i % stops.length]; const sx = st.x ?? st.doorX, sz = st.z ?? st.doorZ;
                 const a = this.rng() * 6.28, r = this.rng.range(0.4, 2.2);

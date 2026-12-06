@@ -146,5 +146,6 @@ evidence folders stay in Git but are excluded from the deploy in `_config.yml`.
 
 ## Technical overview
 [The game overview](https://cristiancalina.com/game/overview/) documents the architecture, simulation, controls and the
-spec-driven AI workflow, and has one inspector with the latest game pictures of every landmark and tourist visit
-(check it with `node game/dev/harness/overview-current-check.cjs`).
+spec-driven AI workflow, has one inspector with the latest game pictures of every landmark and tourist visit, and shows
+each district's current top-down game tiles beside live aerial imagery (check it with
+`node game/dev/harness/overview-current-check.cjs`).

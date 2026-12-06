@@ -15,7 +15,8 @@ const write = (f, obj) => fs.writeFileSync(path.join(out, f), JSON.stringify(obj
   fs.mkdirSync(out,{recursive:true});
   const cityBytes=read('game/src/cities.js'), dataBytes=read(`game/data/${city}-${district}.bin.gz`);
   const mod=await import('data:text/javascript;base64,'+cityBytes.toString('base64'));
-  const cfg=mod.CITIES[city].districts[district],data=JSON.parse(dataBytes),p=data.proj;
+  const {readDistrictData}=await import('../osm/district-data.mjs');
+  const cfg=mod.CITIES[city].districts[district],data=readDistrictData(path.join(root,`game/data/${city}-${district}.bin.gz`)),p=data.proj;
   const {projectDistrictGeometry,geometryBounds,rectangleMargin}=await import('./game-grid-geometry.mjs');
   if(p.scale!==1||p.compress)throw new Error('This grid requires a 1:1 uncompressed district projection');
   const project=(lat,lon)=>[(lon-p.lon0)*p.mPerLon,-(lat-p.lat0)*p.mPerLat];

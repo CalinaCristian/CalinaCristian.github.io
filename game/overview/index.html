@@ -8,6 +8,7 @@
   <title>Inside Drive My CV — Technical overview</title>
   <link rel="icon" href="../../public/favicon.ico">
   <link rel="stylesheet" href="style.css?v=20261206">
+  <link rel="stylesheet" href="comparison-viewer.css?v=20261206">
   <script type="module" src="overview.js?v=20261206"></script>
 </head>
 <body>
@@ -142,6 +143,7 @@
         <details open><summary>All eight driving districts</summary><div class="detail-body"><p>“Included landmarks” means the district’s configured catalogue list, which can include distant/scenery-only landmarks. It does not make all of them navigable destinations.</p><div id="district-table" class="table-wrap" aria-live="polite"></div></div></details>
         <details><summary>All 74 landmark entries · where each is used</summary><div class="detail-body"><p>There are 73 distinct builder functions: the two Murrow Bridge entries share a builder. Mountains are catalogue backdrops; several city/legacy entries are not in the eight current district lists. The table states that explicitly. Model source links are development viewers, not reality-comparison reports.</p><div id="landmark-table" class="table-wrap"></div></div></details>
         <div id="landmark-evidence" class="comparisons-block" tabindex="-1"><p class="eyebrow">Latest game pictures</p><h3>Inspect a landmark.</h3><p>Pick any landmark or tourist visit. Each entry shows its latest game pictures with their source revision and capture date, what is mapped, what is estimated and its source references. A top view also loads the live aerial image of the same ground square.</p><div id="landmark-evidence-viewer"></div></div>
+        <div id="comparisons" class="comparisons-block" tabindex="-1"><p class="eyebrow">Game beside aerial imagery</p><h3>Compare a district from above.</h3><p>Pick a district and a 250 m tile: the current game, seen from straight above, sits next to the live aerial image of the same ground square. The playable core is the default; nearby scenery and distant context are separate filters. Every tile of a district comes from one game revision, named under the picture.</p><div id="comparison-viewer"><p class="notice">Loading district tiles…</p></div></div>
         <p class="source-line" data-sources="game/src/cities.js,game/src/landmarks.js,game/data/README.md,specs/12-buildings-streetscape.md"></p>
       </section>
       <section id="tourist" class="chapter" data-search>

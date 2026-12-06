@@ -27,6 +27,7 @@ async function initInventory() {
     $('#source-index').innerHTML=inventory.sources.map(s=>`<li>${sourceLink(s.path)}</li>`).join('');
     const {mountEvidence}=await import('./landmark-evidence.js?v=20261206');
     evidence=mountEvidence($('#landmark-evidence-viewer'),inventory);
+    import('./comparison-viewer.js?v=20261206').then(({mountComparisonViewer})=>mountComparisonViewer($('#comparison-viewer'),{baseURL:new URL('./comparison-data/',import.meta.url)})).catch(error=>{$('#comparison-viewer').innerHTML='<p class="notice">The district comparison is unavailable in this copy.</p>';console.error('Comparison viewer could not load:',error.message);});
     applySearch();
   } catch (err) {
     $('#load-error').hidden=false;

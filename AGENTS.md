@@ -55,16 +55,20 @@ something the next agent needs, add it here (imperative) or in the relevant spec
 - `handoffs/fidelity/` holds BACKLOG.md plus only the evidence that game code, tools, tests or the overview read (for
   example `d-otopeni/terminal-roof-measurements.json`); delete an evidence folder once nothing reads it.
 - **Keep the published overview (`/game/overview/`) current.** The overview is the technical guide (architecture,
-  pipeline, simulation, rendering, controls, districts, visits, workflow, sources) plus **one** inspector, "Inspect a
-  landmark", which shows the latest game pictures of every landmark and menu visit. It is not a change log and not a
+  pipeline, simulation, rendering, controls, districts, visits, workflow, sources) plus two viewers and no more: "Inspect
+  a landmark" (the latest game pictures of every landmark and menu visit) and "Compare a district from above" (the
+  current top-down game tiles of each district beside the live aerial image). It is not a change log and not a
   comparison archive:
   - A change that affects it updates the affected prose, tables and inventory, and replaces the affected pictures **in
     place** in the landmark / visit record (`game/overview/evidence/`, images under `game/overview/assets/`). Recapture
     from the exact changed source and record the real commit, date, camera and conditions in the record; never relabel
     an old picture as current. Delete the pictures you replaced (git keeps them).
-  - Never add a second viewer or gallery, a per-fix section, a dated "checked on" / "round N" entry, before / after
-    pairs, historical collections or district comparison sets. Game-vs-reality review sheets are working material
-    (see "District reality pass") and stay out of the repo.
+  - District tiles (`game/overview/comparison-data/`) are one set per district, all from one commit: after a change that
+    is visible from above, recapture the whole district and publish it in place (`tools/aerial/README.md` → "Game
+    capture grid"). Aerial imagery is loaded live in the visitor's browser and never committed.
+  - Never add another viewer or gallery, a per-fix section, a dated "checked on" / "round N" entry, before / after
+    pairs, historical collections, retakes of single tiles or street-level comparison sets. Game-vs-reality review
+    sheets are working material (see "District reality pass") and stay out of the repo.
   - After a change: commit, run `node game/overview/generate.mjs` (pins `inventory.json` to that commit), then
     `node game/dev/harness/overview-current-check.cjs`; look at its desktop and phone screenshots, and check the live
     page after publishing.

@@ -66,3 +66,10 @@ tile. Defaults: summer, clear day, high quality, 640×640, north up, 250 m tiles
 (`--traffic=true` shows it). Output: `manifest.json`, source / asset hashes, geometry and mask polygons, camera records,
 thumbnails, pixel-variation checks, contact sheets; `boundsWgs84` gives each tile's ground extent for a reference export.
 Keep reference imagery out of git; a public comparison viewer should load it from the provider with attribution.
+
+Publish a validated grid as the district's tile set of the overview comparison (replaces
+`game/overview/comparison-data/<district>/` in place; always the whole district from one commit):
+
+```sh
+node tools/aerial/publish-game-grid.mjs --out="$GRID_OUT" --district=floreasca --label="Floreasca"
+```

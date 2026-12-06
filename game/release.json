@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-7ae7d8916b2dd1d9",
-  "sourceCommit": "ce084e189824ac281eb39256a6995414a34eaabc",
-  "fingerprint": "7ae7d8916b2dd1d9c4a1c1e10ef742879f4060e6144e8772243f1294692677ad",
+  "releaseId": "game-63ce2daf75fc4149",
+  "sourceCommit": "5db106ed25836ca0500808e1887bef76eaf5855b",
+  "fingerprint": "63ce2daf75fc4149220b79412432f9a8e917ff7d9d24ab660750782d94795d94",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -269,6 +269,10 @@
       "sha256": "76c7ff29d832db86718bdf98ed27db6c5b0fba812c7f19ee5a92fdbb1089dd0f"
     },
     {
+      "path": "game/src/building-fine-detail.js",
+      "sha256": "4c6be921f55a9de47232c89a6e2898d67607dc28bbebc3f080a6a9f5ef3fefea"
+    },
+    {
       "path": "game/src/building-overlap.js",
       "sha256": "c6496e550bb441a8d74220214c189c70c04e67604fdda2ce05aabada8cbfc586"
     },
@@ -386,7 +390,7 @@
     },
     {
       "path": "game/src/crowd.js",
-      "sha256": "9d775a7d0e2d98027cc78713336f37ebfe8dabbcaf49a1916b44481112334345"
+      "sha256": "6d09419ebf689eccddeb88ef0d20e60334ee4ccb7b3bcb0aa347df4b6854970d"
     },
     {
       "path": "game/src/data.js",
@@ -506,11 +510,11 @@
     },
     {
       "path": "game/src/game-drive.js",
-      "sha256": "20b9ca4b2257d74262e144aedb705dfb7bea6b85e1a2610a3d30d530940ccf77"
+      "sha256": "6fa0a608e0471000b9923e93e112636c056f54d681aa3b447fa4e0922280d39c"
     },
     {
       "path": "game/src/game-foot.js",
-      "sha256": "00f07eb5177f712f260f159edad6adaf9f8af9b49f1d0925bb1988b3f0af0e6d"
+      "sha256": "6f9c697735ca021df52afa11dd6478b081c24878bc880c4e11b24512e0c408d4"
     },
     {
       "path": "game/src/game-menus.js",
@@ -566,7 +570,7 @@
     },
     {
       "path": "game/src/hud.js",
-      "sha256": "9d2a7cd1e9c9357147a73ed9ea21951a0f41afce6852918e47fe0e3ffad09f0c"
+      "sha256": "a954b75f5db33d44ff33058fe5f2f967abfba23d1041892f2b1d66f70b002f32"
     },
     {
       "path": "game/src/inferred-road-sign.js",
@@ -726,7 +730,7 @@
     },
     {
       "path": "game/src/main.js",
-      "sha256": "0eb9f27802cf82ee5af14db7e3a1b649267d049a796e54e0c9af454fa27003d7"
+      "sha256": "ae4ea1e7301f39eb2f8414ec17961e2ac9dad2c26791f44a1183d050d5123fc1"
     },
     {
       "path": "game/src/map-place-actions.js",
@@ -922,7 +926,7 @@
     },
     {
       "path": "game/src/player-body-interval.js",
-      "sha256": "235cc3f12e8ff8f8f4a3e650c45942bc0c07d2547748d7104717cfc2f919f645"
+      "sha256": "636b8f3c5c6c39f6589af14908de5b039ee2345595a4d96b42d72a104f854310"
     },
     {
       "path": "game/src/player.js",
@@ -954,15 +958,15 @@
     },
     {
       "path": "game/src/render-shaders.js",
-      "sha256": "91f0182b5ee5951bdcea72741a861764b000d9dbd055be741f81cb6ef2d0a0fa"
+      "sha256": "a48e2a1f7dee67a090d561323bd2216abb9666645feaa97ec46f91612c6a53ec"
     },
     {
       "path": "game/src/render-weather.js",
-      "sha256": "0a712d52ed714ea5abee9500187cce90eb42a6a94232e3261358b2f8e247e928"
+      "sha256": "6e192abc369d15a01138d5afbdef5f059d4445594870fa2f6a8d4e12167d3a9f"
     },
     {
       "path": "game/src/render.js",
-      "sha256": "4ded5178c33d281deef635f80dc5af36fd24ca27ad04d8a76fe0483b63251db3"
+      "sha256": "553ed6783c326f1ffa814b20980f2262187e91ac11eb3993918742d496c49ca2"
     },
     {
       "path": "game/src/retaining-banks.js",
@@ -1578,7 +1582,7 @@
     },
     {
       "path": "game/src/traffic.js",
-      "sha256": "0f3c5a98168db0309ca0961f25633fdf729a6347495ac01aa4f5b36681d262af"
+      "sha256": "09b94e88136ce530ae87e9c135d91ae9455284f3a6305ada425d75b28d33fa7c"
     },
     {
       "path": "game/src/tram-body-support.js",
@@ -1630,7 +1634,7 @@
     },
     {
       "path": "game/src/trees.js",
-      "sha256": "e3117508a40e2ee320b04871d7c72ecaa0afde7e2d13d49de815ee43070bb599"
+      "sha256": "33869e3d73b5c4d8abb690e94c6c229a22c94511bd43e1c799e1e243d8caf34d"
     },
     {
       "path": "game/src/trench-parapets.js",
@@ -1661,20 +1665,28 @@
       "sha256": "56a0307f36d8bf2124e7022ea6a12393bb68362ce420ee388f2d0d019d87ce9b"
     },
     {
+      "path": "game/src/vehicle-body.js",
+      "sha256": "248cefc0768ff5b88012090235ba76bb417271b60454f164a7b06773b8c7d7de"
+    },
+    {
       "path": "game/src/vehicle-cockpit.js",
       "sha256": "06703344ee0cc2132e9f7b254e3e49f2b95b13220d2c2b051422219dc7b22e73"
     },
     {
+      "path": "game/src/vehicle-geom.js",
+      "sha256": "8b5071c037d9eb2ecb51e0b21a1232666775f3a94add156fe1cfa07d5d710fa0"
+    },
+    {
       "path": "game/src/vehicle-materials.js",
-      "sha256": "3097d63cce3a6f1266ac000bc59a5719d9d8117e1c088852c412b38f36aea949"
+      "sha256": "db8c9a97fa584708e36d75f53cfb62ca510ffe70fcec8625ff7daf83b781fd3d"
     },
     {
       "path": "game/src/vehicle-models.js",
-      "sha256": "045d5afd91600582f7b0e6d15be9e581e299bf185a4e535b55662f0f23ba3a4d"
+      "sha256": "cefb2c5121e8f9d1a05f4756ecfb0c240f84acd040bc4885717c9d1a5149be03"
     },
     {
       "path": "game/src/vehicles.js",
-      "sha256": "598a5cddf723fd2769e6ee3575fc83f79d0d60aa442423174ab9c1b853222ce4"
+      "sha256": "730db31b94bac9246a310d3487deda78b2909b353e1b047eb2d71d38a45230f6"
     },
     {
       "path": "game/src/water-batch.js",
@@ -1718,7 +1730,7 @@
     },
     {
       "path": "game/src/world-areas-water.js",
-      "sha256": "4c9965f7edcaa6a3658bb335282eb207ef56a69f66f3ead1490a0d1ab1e00777"
+      "sha256": "40c0a134d3d8b0d302ba7c1f0f171a1e70dcc322fd19fac7cfb0a48d955838ad"
     },
     {
       "path": "game/src/world-bridge-structures.js",
@@ -1746,11 +1758,11 @@
     },
     {
       "path": "game/src/world-extrusion.js",
-      "sha256": "1ef9fcbf487f0b72f55a7e34b3acb261f4d4ea4bc878720b609d556d1672ae84"
+      "sha256": "d9c5a3c203a91b29d31c93c32f4fcc544c9a479433dc6630492eea27b8096000"
     },
     {
       "path": "game/src/world-facade-detail.js",
-      "sha256": "9f1f28a2f95c5128ed9d5c227658d8b42b3537a9c00cfd83db2f3261d65762df"
+      "sha256": "a6a15d9513c2cc5896df2769dfaf595e4cf12cb75315b609ddc1fcdaece0cf3e"
     },
     {
       "path": "game/src/world-facades-guards.js",
@@ -1758,7 +1770,7 @@
     },
     {
       "path": "game/src/world-final-meshes.js",
-      "sha256": "b187ff2d44c84a78776751b64f26348617c6d71036a4efcb35b1dc473a4d0285"
+      "sha256": "4b73b77543c875badf52fb41558cf56010afb414ac9f6b32697d2b467f5901f3"
     },
     {
       "path": "game/src/world-finish.js",
@@ -1786,7 +1798,7 @@
     },
     {
       "path": "game/src/world-materials.js",
-      "sha256": "865c938927daf8c36a672eec9a2866b11c949cc7d397b8e7f90c22aebda92758"
+      "sha256": "f8643d39c630eab0219f545846f874448b5b69a1b44bf57524869407c5c9df69"
     },
     {
       "path": "game/src/world-paint-setup.js",
@@ -1822,7 +1834,7 @@
     },
     {
       "path": "game/src/world-scenery.js",
-      "sha256": "52fc66d68a6ddcb58b2351858d6be926f2a69d2859e1997b75da946fe0a48aed"
+      "sha256": "20cae9e7a46453800bfc9bb389c935877e95ab8b82abc98bde4538d14ae6bbcf"
     },
     {
       "path": "game/src/world-shared.js",
@@ -1842,7 +1854,7 @@
     },
     {
       "path": "game/src/world-trees-lamps.js",
-      "sha256": "595924cff69b06bf5319492a046d01a108eee66c8e814a0a024ddbd6189e962c"
+      "sha256": "261656f6e73447d81ccbc8c81284e7beefe2c7be3a51c52dea2d88c2f7182f7d"
     },
     {
       "path": "game/src/world-walls.js",

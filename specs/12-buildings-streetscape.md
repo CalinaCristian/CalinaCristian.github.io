@@ -36,6 +36,28 @@ R12.6d Detail that reads up close: every window shows its joinery (frame, mullio
   the body surface, and wheels with a rounded tyre, a dished rim and spokes. Near-LOD pedestrians have rounded shoes
   and hands, filled knees, elbows and shoulders (no box parts on the body), and a face with a nose bridge and tip,
   eyes with whites, irises and upper lids, brows in the hair colour and two lips.
+R12.6e Ordinary buildings read as buildings at street level without changing what or where they are (footprints,
+  courtyards, heights and roof shapes stay as the data gives them; landmarks keep their own builders):
+  - In the wall shader, with no extra triangles, draw calls or textures, on every tier: each opening is recessed (the
+    glass stands 0.14 m behind the wall face, 0.22 m in the old masonry fronts) with its jambs, soffit and sill in the
+    wall's plaster; curtains, slatted blinds and drawn-back side curtains hang at the glass and differ per window; a
+    pane mirrors some sky even square-on; a lintel band, the sill's run-off stain, a darker plinth with its splash
+    line, broad tone drift of the render coat and (on about half of the plaster fronts, chosen from the building's own
+    wall colour) a string course at every storey line. The rusticated ground storey of the eclectic fronts is drawn the
+    same way, on the wall only.
+  - In the roof shader, from the roof's own slope and colour: clay tile courses on pitched red / brown roofs,
+    standing-seam sheet on other pitched roofs, membrane lanes, grain and ponding on flat roofs. The pattern fades out
+    beyond about 0.3 m per pixel, so far roofs and top-down views keep the plain measured colour.
+  - As near geometry in the cell's `fine` layer (`building-fine-detail.js`): eaves with fascia and soffit on the eave
+    edges of gabled / hipped / pyramidal roofs (not on gable ends), a coping on low flat roofs, one or two chimneys on
+    pitched houses, villas and old-town fronts, and one entrance per building (door, surround, fanlight, step; a
+    concrete canopy on the blocks) between two window bays of its longest street wall, never on a shopfront face.
+    Entrances carry no name, number or sign. Door, chimney and trim types follow the building's style with a
+    deterministic choice per OSM id. Sizes are estimates.
+  - The `fine` layer is drawn within about 250 m, main view only, and only on the medium and higher quality tiers of
+    non-touch devices: on touch devices and the low tiers the frame has the triangles and draw calls it had without it.
+  - Window surrounds, sills, pilasters and balconies sit on the wall's own window columns (a whole number of bays per
+    wall, restarting at every corner).
 R12.7 Budget per district: ≤ 1.5 M visible triangles, ≤ 400 draw calls at high, including traffic and the mirror.
 
 ## Acceptance

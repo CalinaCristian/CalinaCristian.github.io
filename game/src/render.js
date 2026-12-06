@@ -160,6 +160,7 @@ export class Renderer3D {
         this.scene = scene; this.camera = camera; this.env = env; this.mph = o.units === 'mph';
         this._sourceBackdrops = [];
         scene.traverse(object => { if (Number.isFinite(object.userData?.sourceProjection?.cameraFarM)) this._sourceBackdrops.push(object); });
+        this._syncFineLayer();
         camera.layers.enable(1); // layer 1 = seen by the main camera only (rear cabin; the mirror camera stays on layer 0)
         const replace = o.replaceLights !== false;
         if (replace) for (const c of [...scene.children]) if ((c.isDirectionalLight || c.isHemisphereLight || c.isAmbientLight || (c.isLightProbe && c !== this.probe)) && c !== this.sun) scene.remove(c);
@@ -250,6 +251,12 @@ export class Renderer3D {
         this._block = {}; this._backoff = {};
         this._applyLevel(level);
     }
+    /** layer 3 = the buildings' fine detail (roof edges, chimneys, entrances: building-fine-detail.js): main view only, and
+     *  only on the medium and higher tiers of non-touch devices, so the cheaper tiers keep their triangle and draw-call count */
+    _syncFineLayer() {
+        const touch = typeof window !== 'undefined' && (('ontouchstart' in window) || navigator.maxTouchPoints > 0);
+        if (this.camera) this.camera.layers[!touch && this.level <= NAMED.medium ? 'enable' : 'disable'](3);
+    }
     _applyLevel(level) {
         level = THREE.MathUtils.clamp(level, 0, QUALITY_LADDER.length - 1);
         this.level = level;
@@ -279,6 +286,7 @@ export class Renderer3D {
             this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
             this.sun.shadow.mapPass?.dispose(); this.sun.shadow.mapPass = null;
         }
+        this._syncFineLayer();
         this._buildPasses();
         this.cockpitDisplays.prewarm(this.camera, this.scene, t.post === 'off');
         if (this._lampGroup) this._syncLampPool();

@@ -13,6 +13,7 @@ import { clipPassageWall } from './building-passages.js';
 import { carParkLevels, carParkOf, emitCarParkWall } from './car-parks.js';
 import { fasciaQuads, fuelLookFor, fuelStationRow } from './fuel-look.js';
 import { emitWorshipOpenings, worshipHasTowerTag, worshipTowerPlan, emitWorshipTowers } from './worship.js';
+import { emitFineDetail } from './building-fine-detail.js';
 import { TILE, TILE_GRID, VILLA_PAL, Y, brandStyle, mixRgb, polysCross, props, signedArea } from './world-shared.js';
 
 export function buildExtrusion(ctx) {
@@ -276,11 +277,13 @@ export function buildExtrusion(ctx) {
         // collider's roofHeightAt, so it is computed on its first use there (from the same ring, holes and profile)
         const roofLazy = b.roofProfile ? lazyRoofMesh(b, ring) : null;
         const cached = b.roofProfile ? data.buildingRoofSurfaces?.[b.i] : undefined, valid = cached?.sources?.every(s => { const source = bRecs[s.i]; return source && !source.skip && roofSignatureMatch(source)(s.signature); });
+        let fineRoofFaces = null;
         const sourceRoof = b.roofProfile ? (valid ? { heightAt: (...a) => roofLazy().heightAt(...a) } : prefetchedRoof(b, roofLazy) ?? roofLazy()) : null;
         if (sourceRoof) {
             if (cached) { if (valid) roofProfileAudit.surfacesApplied++; else roofProfileAudit.surfacesRejected.push(data.buildingIds?.[b.i] || b.i); }
             const unpack = face => data.buildingRoofGeometryPoints ? face.map(i => data.buildingRoofGeometryPoints[i]) : face;
             const visibleFaces = valid ? cached.faces.map(unpack) : sourceRoof.faces;
+            fineRoofFaces = visibleFaces;
             for (const face of visibleFaces) rmb.face3(...face, b.roofProfile.shape === 'flat' ? flatRoofCol : pitchCol, [0, 1, 0]);
             if (valid) for (const face of cached.walls) mb.face3(...unpack(face.vertices), wallCol, face.normal);
             else for (const [i, face] of sourceRoof.walls.entries()) {
@@ -406,6 +409,21 @@ export function buildExtrusion(ctx) {
             mb.geo(props().sphere, b.c[0], h + r * 2.4, b.c[1], 0, r * 1.05, r * 1.4, r * 1.05, rgb('#6f8f86'));
         }
         if (!b.assembly && !b.passages?.length && h >= 5 && b.style !== 'church' && !AR && !carPark && !(b.flags & 32)) { const start={ic:c.detail.ic,vc:c.detail.vc}; addNearDetail(b,c.detail,brng,wallCol,h,y0,shop,yShop,floorH,bayW,ccw,flatRoofCol); clipBuildingDetails(c.detail,start,b); } // (flags 32: the scenery ring outside the playable area — no street-level clutter)
+        // roof edges, chimneys and the street entrance (building-fine-detail.js): the `fine` layer, medium and higher tiers only
+        if (!b.assembly && !surface && !b.passages?.length && h >= 2.6 && b.style !== 'church' && !AR && !carPark && !(b.flags & 32) && !b.cv) {
+            const st = b.style, prof = b.roofProfile?.shape, lowProfile = b.roofProfile && b.h - h < 0.05;
+            const pitchedRoof = b.roofProfile ? !!sourceRoof && !lowProfile && /^(gabled|hipped|pyramidal|half-hipped)$/.test(prof) : !b.holes.length && (b.roof === 'gabled' || b.roof === 'pyramid' || b.roof === 'hipped');
+            const flatRoof = b.roofProfile ? prof === 'flat' || lowProfile : b.roof === 'flat' || b.holes.length > 0;
+            const start = { ic: c.fine.ic, vc: c.fine.vc };
+            const fine = emitFineDetail(c.fine, b, { ccw, eavesM: h, baseM: y0, wallCol, roofCol: pitchCol, pitched: pitchedRoof, US: city.id === 'seattle',
+                coping: flatRoof && st !== 'glass' && (st === 'house' || st === 'plain' || h < 6), roofFaces: fineRoofFaces, gabledQuad: !b.roofProfile && b.roof === 'gabled' && ring.length === 4,
+                roofTopM: b.roofProfile ? b.h : h + clamp(Math.sqrt(b.area) * 0.3, 1.2, 5), chimneys: (st === 'house' || st === 'interwar' || st === 'eclectic') && h <= 16 && b.area > 45 && b.area < 700,
+                door: b.minH <= 0 && st !== 'glass' && st !== 'shop' && b.area >= 30, bayW, shopFaces: shop ? (b.shopFaces || ring.map(() => true)) : null, streetFaces: streetFacing(b, ccw),
+                rng: makeRng(seedI * 7919 + 29), blocked: (x, z) => !!buildingAt(x, z), polyDist });
+            const fa = roofProfileAudit.fineDetail ||= { eaves: 0, coping: 0, chimneys: 0, doors: 0 };
+            fa.eaves += fine.eaves; fa.coping += fine.coping; fa.chimneys += fine.chimneys; fa.doors += fine.door;
+            clipBuildingDetails(c.fine, start, b);
+        }
         // collision
         collision.push({ x: b.c[0], z: b.c[1], r: Math.max(...ring.map(([x, z]) => Math.hypot(x - b.c[0], z - b.c[1]))), poly: ring, holes: b.holes, passageSolids: b.passageSolids, sourceId: data.buildingIds?.[b.derivedFrom ?? b.i], derived: b.derivedFrom !== undefined, minH: b.minH, angle: 0, hw: (b.x1 - b.x0) / 2, hd: (b.z1 - b.z0) / 2, h: sourceRoof ? b.h : h, ...(sourceRoof ? { y0: b.minH, y1: b.h, roofHeightAt: sourceRoof.heightAt } : {}), poi: b.cv || undefined });
         // facade sign

@@ -122,7 +122,7 @@ export function solidMaterial(atlas, preparedNight = null) {
         sh.uniforms.winTexel = { value: 4 / atlas.image.width }; sh.uniforms.nightMap = { value: night }; sh.uniforms.winMap = { value: win }; sh.uniforms.uClosed = m.userData.uClosed;
         sh.vertexShader = 'attribute float tile;\nvarying float vTileRaw;\nvarying float vWY;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n\tvTileRaw = tile;').replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvWY = (modelMatrix * vec4(transformed, 1.0)).y;');
         sh.fragmentShader = FACADE_DETAIL_GLSL + '\nconst vec2 FD_GRID[16] = vec2[16](vec2(2.,2.),vec2(3.,2.),vec2(4.,2.),vec2(4.,2.),vec2(4.,2.),vec2(3.,1.),vec2(1.,1.),vec2(1.,1.),vec2(3.,2.),vec2(3.,2.),vec2(2.,2.),vec2(4.,2.),vec2(2.,4.),vec2(2.,1.),vec2(1.,1.),vec2(4.,1.));\nconst float FD_KIND[16] = float[16](2.,2.,1.,3.,-1.,0.,-1.,0.,2.,2.,1.,3.,-1.,0.,-1.,4.);\n' + 'varying float vTileRaw;\nvarying float vWY;\nuniform sampler2D nightMap;\nuniform sampler2D winMap;\nuniform float winTexel;\nuniform float uClosed;\nfloat fh1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat fvn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fh1(i), fh1(i + vec2(1, 0)), f.x), mix(fh1(i + vec2(0, 1)), fh1(i + vec2(1, 1)), f.x), f.y); }\n' + sh.fragmentShader.replace('#include <map_fragment>', `
-    float isGlass = 0.0, winFar = 1.0, glassOpen = 0.0, winFrame = 0.0; vec3 roomCol = vec3(0.0);
+    float isGlass = 0.0, winFar = 1.0, glassOpen = 0.0, winFrame = 0.0, winReveal = 0.0, glassRnd = 0.5; vec3 roomCol = vec3(0.0);
 #ifdef USE_MAP
     // Derivatives are evaluated before divergent window branches, in the current draw camera's view frame.
     vec3 facadeDx = dFdx(-vViewPosition), facadeDy = dFdy(-vViewPosition);
@@ -154,6 +154,27 @@ export function solidMaterial(atlas, preparedNight = null) {
             vec3 dir = -normalize(vViewPosition);
             vec3 dd = vec3(dot(dir, Tv), dot(dir, Bv), max(1e-3, dot(dir, -Nv)));
             float RW = max(0.1, length(dPdu) * rect.z / 0.988), RH = max(0.1, length(dPdv) * rect.w / 0.988), RD = 2.6 + 2.4 * r1;
+            glassRnd = r3;
+            // recessed opening: the glass stands REC metres behind the wall face (deeper in the old masonry fronts). The sight
+            // line is followed to the glass plane; where it meets the reveal first (jamb, soffit or sill) that surface is
+            // drawn in the wall's own plaster: soffit in shade, sill lit by the sky, jambs between.
+            bool deepT = abs(vTile - 1.0) < 0.1 || abs(vTile - 9.0) < 0.1 || abs(vTile - 2.0) < 0.1 || abs(vTile - 10.0) < 0.1;
+            float REC = deepT ? 0.22 : 0.14;
+            vec2 wp = windowUV * vec2(RW, RH), wsl = dd.xy / max(dd.z, 0.2); // lateral metres per metre of depth
+            float wtx = abs(wsl.x) > 1e-4 ? (wsl.x > 0.0 ? RW - wp.x : wp.x) / abs(wsl.x) : 1e3;
+            float wty = abs(wsl.y) > 1e-4 ? (wsl.y > 0.0 ? RH - wp.y : wp.y) / abs(wsl.y) : 1e3;
+            vec2 wq = wp + wsl * REC;
+            if (min(wtx, wty) < REC) {
+                winReveal = 1.0 - smoothstep(0.35, 0.8, winFar);
+                float sh = (wty < wtx ? (wsl.y < 0.0 ? 1.08 : 0.5) : (wsl.x < 0.0 ? 0.66 : 0.84)) * mix(1.0, 0.82, min(wtx, wty) / REC);
+                vec3 wallTone = vec3(0.85);
+#ifdef USE_COLOR
+                wallTone = vColor.rgb;
+#endif
+                wallTone = mix(wallTone, vec3(dot(wallTone, vec3(0.3, 0.59, 0.11))), 0.6) * 0.96; // (plaster in shade loses its colour)
+                diffuseColor.rgb = mix(diffuseColor.rgb, wallTone * sh, winReveal);
+            }
+            windowUV = clamp(wq / vec2(RW, RH), 0.0, 1.0);
             vec3 p0 = vec3(windowUV * vec2(RW, RH), 0.0);
             float tx = dd.x > 0.0 ? (RW - p0.x) / max(dd.x, 1e-4) : -p0.x / min(dd.x, -1e-4);
             float ty = dd.y > 0.0 ? (RH - p0.y) / max(dd.y, 1e-4) : -p0.y / min(dd.y, -1e-4);
@@ -169,19 +190,25 @@ export function solidMaterial(atlas, preparedNight = null) {
             // curtains / blinds (fabric on the glass plane, top down to a random height); a few open windows
             float cl = r4 < 0.55 ? 1.0 - (0.15 + 0.6 * r3) : 2.0;
             vec3 fabric = mix(vec3(0.9, 0.88, 0.82), r2 < 0.3 ? vec3(0.62, 0.52, 0.42) : vec3(0.82, 0.8, 0.74), r1);
-            if (windowUV.y > cl) { c = fabric * (0.85 + 0.15 * sin(windowUV.x * 40.0)); glassOpen = 0.5; }
+            float roomLum = 0.34;
+            if (windowUV.y > cl) { // (fabric hangs at the glass, in daylight: far brighter than the room behind it)
+                bool blind = r2 > 0.62;
+                c = fabric * (blind ? 0.8 + 0.2 * step(0.35, fract(windowUV.y * RH / 0.06)) : 0.82 + 0.18 * sin(windowUV.x * RW * 21.0 + r1 * 6.0));
+                glassOpen = 0.55; roomLum = 0.74; }
+            else if (r4 > 0.55 && r4 < 0.8 && abs(windowUV.x - 0.5) > 0.5 - (0.1 + 0.16 * r3)) { // drawn-back side curtains
+                c = fabric * (0.8 + 0.2 * sin(windowUV.x * RW * 26.0)); glassOpen = 0.55; roomLum = 0.66; }
             if (r1 > 0.96 && r2 > 0.5) glassOpen = 1.0;
             roomCol = c;
             // reveal shadow along the top / one side of the opening
             float rev = 1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.08, 1.0 - windowUV.y)) - 0.3 * (1.0 - smoothstep(0.0, 0.06, windowUV.x));
-            diffuseColor.rgb = mix(c * 0.34 * rev, diffuseColor.rgb, winFar); // (rooms are darker than the street by day)
+            if (winReveal < 0.5) diffuseColor.rgb = mix(c * roomLum * rev, diffuseColor.rgb, winFar); // (rooms are darker than the street by day)
             // joinery on the glass plane: a 5 cm frame, a mullion per ~0.75 m of width, a transom on tall windows.
             // White on most fronts, wood on houses and civic fronts. Fades out with the room (winFar).
             { float fx = 0.05 / RW, fy = 0.05 / RH, nP = max(1.0, floor(RW / 0.75 + 0.5));
               float wEdge = min(min(windowUV.x, 1.0 - windowUV.x) / fx, min(windowUV.y, 1.0 - windowUV.y) / fy);
               float wMul = abs(fract(windowUV.x * nP + 0.5) - 0.5) / nP / (fx * 0.6);
               float wTr = RH > 1.7 ? abs(windowUV.y - 0.72) / (fy * 0.6) : 9.0;
-              winFrame = (1.0 - smoothstep(0.75, 1.0, min(wEdge, min(wMul, wTr)))) * (1.0 - smoothstep(0.25, 0.7, winFar));
+              winFrame = (1.0 - smoothstep(0.75, 1.0, min(wEdge, min(wMul, wTr)))) * (1.0 - smoothstep(0.25, 0.7, winFar)) * (1.0 - winReveal);
               bool wood = abs(vTile - 10.0) < 0.1 || abs(vTile - 13.0) < 0.1;
               diffuseColor.rgb = mix(diffuseColor.rgb, (wood ? vec3(0.34, 0.23, 0.15) : vec3(0.93, 0.93, 0.9)) * (0.7 + 0.3 * rev), winFrame); }
         }
@@ -193,8 +220,45 @@ export function solidMaterial(atlas, preparedNight = null) {
               vec2 sF = fract(vMapUv); float d1 = 0.06 / sMV, d2 = 0.15 / sMV, sNear = 1.0 - smoothstep(0.25, 0.7, winFar);
               float g1 = sF.y + d1 < 0.99 ? step(0.002, texture(winMap, (cellId + 0.006 + (sF + vec2(0.0, d1)) * 0.988) * cellSz).z) : 0.0;
               float g2 = sF.y + d2 < 0.99 ? step(0.002, texture(winMap, (cellId + 0.006 + (sF + vec2(0.0, d2)) * 0.988) * cellSz).z) : 0.0;
-              diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.12 + 0.05, g1 * sNear);
-              diffuseColor.rgb *= 1.0 - 0.32 * g2 * (1.0 - g1) * sNear; }
+              diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.14 + 0.06, g1 * sNear);
+              diffuseColor.rgb *= 1.0 - 0.36 * g2 * (1.0 - g1) * sNear;
+              if (sNear > 0.0) {
+                  // a lintel band over the opening (masonry and plaster fronts), the shade the wall above casts into the
+                  // opening's head, and the grey run-off the sill leaves on the wall below it
+                  float d3 = 0.11 / sMV, d4 = 0.75 / sMV, sMU = max(length((facadeDx * uvDy.y - facadeDy * uvDx.y) * sInv), 0.2);
+                  float g3 = sF.y - d3 > 0.01 ? step(0.002, texture(winMap, (cellId + 0.006 + (sF - vec2(0.0, d3)) * 0.988) * cellSz).z) : 0.0;
+                  float g4 = sF.y + d4 < 0.99 ? step(0.002, texture(winMap, (cellId + 0.006 + (sF + vec2(0.0, d4)) * 0.988) * cellSz).z) : 0.0;
+                  bool panelT = abs(vTile - 3.0) < 0.1 || abs(vTile - 11.0) < 0.1 || abs(vTile - 7.0) < 0.1 || abs(vTile - 15.0) < 0.1;
+                  if (!panelT) diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.1 + 0.04, g3 * sNear);
+                  float run = fvn(vec2(vMapUv.x * sMU * 7.0, vMapUv.y * sMV * 0.8));
+                  diffuseColor.rgb *= 1.0 - 0.1 * g4 * (1.0 - g2) * (1.0 - g1) * smoothstep(0.35, 0.8, run) * sNear;
+              } }
+            { // wall body: a darker plinth with its splash line, broad tone drift of the render coat, and (on about half of
+              // the plaster fronts, picked from the building's own wall colour) a string course at every storey line
+              float bRand = 0.5;
+#ifdef USE_COLOR
+              bRand = fract(sin(dot(vColor.rgb, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+#endif
+              float wDet = uvDx.x * uvDy.y - uvDx.y * uvDy.x, wInv = 1.0 / (abs(wDet) > 1e-12 ? wDet : 1e-12);
+              float wMU = length((facadeDx * uvDy.y - facadeDy * uvDx.y) * wInv), wMV = length((facadeDy * uvDx.x - facadeDx * uvDy.x) * wInv);
+              float wPix = (abs(uvDx.y) + abs(uvDy.y)) * wMV; // metres of wall height per pixel
+              float wFade = 1.0 - smoothstep(0.12, 0.5, wPix);
+              float drift = fvn(vec2(vMapUv.x * wMU * 0.23 + bRand * 31.0, vMapUv.y * wMV * 0.31)) - 0.5;
+              diffuseColor.rgb *= 1.0 + drift * 0.11 * wFade;
+              float pl = (1.0 - smoothstep(0.62, 0.62 + max(wPix, 0.01), vWY)) * step(-0.5, vWY);
+              diffuseColor.rgb *= mix(1.0, 0.76 + 0.06 * bRand, pl * wFade);
+              diffuseColor.rgb *= 1.0 - 0.3 * wFade * (1.0 - smoothstep(0.0, 0.035 + wPix, abs(vWY - 0.66)));
+              int wT = int(vTile + 0.5); float wK = (wT >= 0 && wT < 16) ? FD_KIND[wT] : -1.0;
+              if ((wK == 0.0 || wK == 2.0) && bRand < 0.55 && wMV > 0.5) {
+                  float gr = FD_GRID[wT].y, stM = fract(vMapUv.y * gr + 0.02) * wMV / gr, stI = floor(vMapUv.y * gr + 0.02);
+                  if (stI > 0.5) {
+                      float band = (1.0 - smoothstep(0.16, 0.16 + wPix, stM)) * wFade;
+                      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 1.1 + 0.05, band);
+                  }
+                  float below = (1.0 - fract(vMapUv.y * gr + 0.02)) * wMV / gr; // metres under the next storey line
+                  diffuseColor.rgb *= 1.0 - 0.26 * wFade * (1.0 - smoothstep(0.0, 0.06 + wPix, below));
+              }
+            }
             float g = 1.0 - 0.16 * (1.0 - smoothstep(0.2, 1.8, vWY));
             float streak = fvn(vec2(vMapUv.x * 9.0, 0.5)) * smoothstep(0.55, 1.0, fvn(vec2(vMapUv.x * 23.0, vMapUv.y * 0.6)));
             g *= 1.0 - 0.07 * streak;
@@ -238,7 +302,8 @@ export function solidMaterial(atlas, preparedNight = null) {
     else if (isGlass > 0.5) { // window panes: calm sky reflection over the fake room (curtains / open windows reflect less)
         // glass reflects more the shallower the view (Fresnel): windows along a street show the sky, a window faced
         // square-on still shows its room
-        float gl = (1.0 - glassOpen) * (1.0 - winFrame), gF = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.0) * gl;
+        // (a pane seen square-on still mirrors some sky; how much differs from window to window)
+        float gl = (1.0 - glassOpen) * (1.0 - winFrame) * (1.0 - winReveal), gF = min(1.0, 0.1 + 0.24 * glassRnd + pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.0)) * gl * (1.0 - winFar * 0.6);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.83, 0.9), gF * 0.9);
         metalnessFactor = mix(metalnessFactor, mix(0.35, 1.0, gF), gl); roughnessFactor = mix(roughnessFactor, mix(0.12, 0.05, gF), gl);
     }
@@ -268,7 +333,7 @@ export function solidMaterial(atlas, preparedNight = null) {
         }
         float far = smoothstep(0.12, 0.45, max(length(dFdx(vMapUv)), length(dFdy(vMapUv)))); // facade tiles per pixel
         float mask = mix(step(0.5, nm.r), nm.r, far);
-        mask *= 1.0 - 0.88 * winFrame; // (the frame stands in front of the lit room)
+        mask *= (1.0 - 0.88 * winFrame) * (1.0 - 0.9 * winReveal); // (the frame and the reveal stand in front of the lit room)
         lit = mix(lit, mix(0.42, 1.0, max(shop, sign)), far);
         col = mix(col, shop + sign > 0.5 ? col : vec3(1.0, 0.74, 0.47), far);
         if (isGlass > 0.5) col *= mix(vec3(0.75), roomCol * 0.9 + 0.06, (1.0 - winFar) * (1.0 - far)); // (lit room, not a white card)
@@ -295,7 +360,7 @@ export function solidMaterial(atlas, preparedNight = null) {
         // (the tile id is an interpolated varying: 7.99999 picked the wrong atlas cell on some pixels — the 'TV static' on
         //  windows; round it once per fragment)
         sh.fragmentShader = sh.fragmentShader.replace('void main() {', 'void main() {\n\tfloat vTile = floor(vTileRaw + 0.5);'); }; }
-    m.customProgramCacheKey = () => 'osm-solid-atlas-pbr7-anchored-rooms-facade-detail-fresnel-joinery';
+    m.customProgramCacheKey = () => 'osm-solid-atlas-pbr8-anchored-rooms-facade-detail-fresnel-joinery-reveals';
     return m;
 }
 

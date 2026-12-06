@@ -31,7 +31,8 @@ exports plus focused modules; importers never import the parts.
   projection, nodes, edges; profile pieces), `world-road-graph.js`, `world-levels.js` (+ `world-levels-gore.js`),
   `world-bridge-tram-signals.js`, `world-areas-water.js`, `world-raised-edges.js`, `world-ribbons.js`
   (+ `world-edge-ribbons.js`), `world-walls.js`, `world-railing-network.js`, `world-side-joins.js`,
-  `world-facades-guards.js` (+ `world-bridge-structures.js`), `world-buildings.js`, `world-extrusion.js`,
+  `world-facades-guards.js` (+ `world-bridge-structures.js`), `world-buildings.js`, `world-extrusion.js`
+  (+ `building-fine-detail.js`: roof edges, chimneys, entrances; camera layer 3, medium and higher tiers),
   `world-facade-detail.js`, `world-roofads-fuel.js`, `world-sports.js`, `world-pois.js`, `world-streetscape.js`
   (`world-trees-lamps.js`, `world-furniture.js`, `world-parking-lights.js`), `world-landmark-grounds.js`,
   `world-scenery.js`, `world-materials.js`, `world-paint-setup.js`, `world-final-meshes.js`, `world-finish.js`,

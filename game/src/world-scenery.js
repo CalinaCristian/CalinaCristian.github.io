@@ -38,6 +38,46 @@ export function buildScenery(ctx) {
     } = ctx;
  sportMat.name = 'sport-ground'; // (own weather: a dusting, not buried like a lawn)
     const roofMat = new THREE.MeshLambertMaterial({ vertexColors: true }); roofMat.name = 'roofs';
+    // roof coverings read by their slope and colour, from the roof's own world position (no texture, no extra geometry):
+    // a pitched red / brown roof is laid in tile courses with pan ribs, any other pitched roof in standing-seam sheet, a
+    // flat roof in membrane lanes with gravel grain and ponding stains. Sizes are estimates; the pattern fades out as a
+    // pixel covers more than about 0.3 m, so far roofs and the top-down views keep their plain measured colour.
+    roofMat.onBeforeCompile = (sh) => {
+        sh.vertexShader = 'varying vec3 vRoofW;\nvarying vec3 vRoofN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvRoofW = (modelMatrix * vec4(transformed, 1.0)).xyz;\n\tvRoofN = mat3(modelMatrix) * objectNormal;');
+        sh.fragmentShader = `varying vec3 vRoofW;\nvarying vec3 vRoofN;
+float rfH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float rfN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rfH(i), rfH(i + vec2(1.0, 0.0)), f.x), mix(rfH(i + vec2(0.0, 1.0)), rfH(i + vec2(1.0, 1.0)), f.x), f.y); }
+float rfLine(float x, float w, float fw){ float d = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(w, w + max(fw, 1e-4) * 1.5, d); }
+` + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    {
+        vec3 rn = normalize(vRoofN); float rPix = max(length(dFdx(vRoofW)), length(dFdy(vRoofW))), rFade = 1.0 - smoothstep(0.1, 0.3, rPix);
+        if (rFade > 0.0) {
+            float k = 1.0; vec3 c0 = diffuseColor.rgb;
+            if (rn.y < 0.985 && rn.y > 0.15) {
+                vec2 eDir = normalize(vec2(rn.z, -rn.x)); float sinS = sqrt(max(1e-4, 1.0 - rn.y * rn.y));
+                float along = dot(vRoofW.xz, eDir), down = vRoofW.y / sinS, fA = rPix, fD = rPix / max(sinS, 0.2);
+                if (c0.r > c0.b * 1.22 && c0.r > c0.g * 1.05) { // clay tiles
+                    float row = down / 0.33, rid = floor(row);
+                    k *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 0.22 + fD / 0.33, fract(row)));
+                    k *= 0.9 + 0.2 * abs(fract(along / 0.24 + 0.5 * mod(rid, 2.0)) - 0.5) * 2.0 * (1.0 - smoothstep(0.03, 0.09, rPix));
+                    k *= 0.9 + 0.2 * rfH(vec2(floor(along / 0.24 + 0.5 * mod(rid, 2.0)), rid));
+                    k *= 0.92 + 0.16 * rfN(vec2(along, down) * 0.35);
+                } else { // sheet metal / bitumen sheet: standing seams down the slope, a lap every 2 m
+                    k *= 1.0 - 0.3 * rfLine(along / 0.55, 0.03, fA / 0.55) + 0.1 * rfLine(along / 0.55 - 0.08, 0.03, fA / 0.55);
+                    k *= 1.0 - 0.12 * rfLine(down / 2.0, 0.008, fD / 2.0);
+                    k *= 0.95 + 0.1 * rfN(vec2(along * 0.4, down * 0.15));
+                }
+            } else if (rn.y >= 0.985) { // flat: membrane lanes, grain, ponding
+                k *= 1.0 - 0.14 * rfLine(vRoofW.x / 1.0, 0.012, rPix);
+                k *= 0.9 + 0.2 * rfN(vRoofW.xz * 0.22) ;
+                k *= 0.95 + 0.1 * rfH(floor(vRoofW.xz * 14.0)) * (1.0 - smoothstep(0.02, 0.07, rPix));
+                k *= 1.0 - 0.16 * smoothstep(0.62, 0.8, rfN(vRoofW.xz * 0.09 + 17.0));
+            }
+            diffuseColor.rgb *= mix(1.0, k, rFade);
+        }
+    }`);
+    };
+    roofMat.customProgramCacheKey = () => 'roofs-coverings-1';
     const backdropMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: atlas, emissive: new THREE.Color('#ffc98a'), emissiveIntensity: 0 }); backdropMat.name = 'backdrop';
     // (after round 6) the distant city keeps its lights on at night: a procedural window grid on the walls (≈ 38 % lit,
     // warm, per-window brightness), averaged into an even glow where the cells get sub-pixel (no shimmer); render.js eases

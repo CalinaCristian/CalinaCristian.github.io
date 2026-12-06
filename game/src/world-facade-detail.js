@@ -133,7 +133,10 @@ export async function buildFacadeDetail(ctx) {
                 if (ends) { db.wall(b0x, b0z, x0, z0, y, y + hh, -ux, -uz, shadeRgb(col, 0.9)); db.wall(x1, z1, b1x, b1z, y, y + hh, ux, uz, shadeRgb(col, 0.9)); }
             };
             // window centres along this edge: the atlas puts one window column per bay, centred at (i + 0.5) bays
-            const cols = []; for (let i = Math.ceil(p0 / bayW - 0.5); (i + 0.5) * bayW - p0 < L - 0.6; i++) { const s2 = (i + 0.5) * bayW - p0; if (s2 > 0.6) cols.push(s2); }
+            // (the walls restart their bays at every corner, world-extrusion.js: a whole number of bays per wall)
+            const cols = [], nBay = Math.round(L / bayW); for (let i = 0; i < nBay; i++) { const s2 = (i + 0.5) * L / nBay; if (s2 > 0.6 && s2 < L - 0.6) cols.push(s2); }
+            // (frame budget: never more columns of detail than the perimeter-phased layout this replaces gave the wall)
+            { let was = 0; for (let i = Math.ceil(p0 / bayW - 0.5); (i + 0.5) * bayW - p0 < L - 0.6; i++) if ((i + 0.5) * bayW - p0 > 0.6) was++; if (st === 'bloc' && cols.length > was) cols.length = was; }
             if (st === 'eclectic' || st === 'civic') {
                 for (let f = 0; f < Math.min(floors, 5); f++) { // (surrounds on the lower five storeys: what a driver sees)
                     const yb = yFirst + f * floorH, wTop = yb + floorH * 0.8, wBot = yb + floorH * 0.2;
@@ -146,9 +149,7 @@ export async function buildFacadeDetail(ctx) {
                 if (cols.length > 3) for (let i = 1; i < cols.length; i += 2) { // pilasters between bays
                     slab((cols[i - 1] + cols[i]) / 2, yFirst, 0.45, Math.max(0.5, yTop - 0.8 - yFirst), 0.16, trim, false);
                 }
-                if (!shop && y0 + 3.6 < yTop) for (let y = y0 + 0.5; y < y0 + 3.6; y += 0.55) { // rusticated ground floor
-                    const [x0, z0] = P(0, 0.05), [x1, z1] = P(L, 0.05); db.wall(x0, z0, x1, z1, y, y + 0.06, nx, nz, deep);
-                }
+                // (the rusticated ground storey is drawn by the facade shader, on the wall only: strips of geometry ran across the windows)
             } else if (st === 'interwar') {
                 for (let f = 0; f <= floors; f++) { // continuous parapet bands under the ribbon windows
                     const y = yFirst + f * floorH + floorH * 0.12; if (y > yTop - 0.8) break;

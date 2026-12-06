@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-dc2aead00672dd54",
-  "sourceCommit": "fa6805b31367e5960e9c0d65b45065e0c642a8db",
-  "fingerprint": "dc2aead00672dd54c0a108635d307fe8db23330a0b9c5d831a80fff7654bac60",
+  "releaseId": "game-4862fa89dd8a99c4",
+  "sourceCommit": "dfa04f3f9914fa6583cdf47ec5f68598377576af",
+  "fingerprint": "4862fa89dd8a99c444dd95b2f6f9dc30d79f8f038f2cb32352e75abe159a71eb",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -62,7 +62,7 @@
     },
     {
       "path": "game/data/dialogue.json",
-      "sha256": "7bd330b712d6774244deaf4694bf0254610a7ebdf44583e2a2d2fd9af17ca691"
+      "sha256": "574f682e26c8ded8e7eccc3b390ea677f174c6a580a7311f185b30b0005d926a"
     },
     {
       "path": "game/data/geo/lights.jpg",
@@ -101,14 +101,6 @@
       "sha256": "a02db15e31ceb6e6d4971025ed726a884abd020d4e6f5db282bdaa74bdebcf44"
     },
     {
-      "path": "game/data/spots/ballard-locks.json",
-      "sha256": "249c0a75bce6d4a87cfe56183f6cce16ab72735918a5588183451db1915d81c0"
-    },
-    {
-      "path": "game/data/spots/buc-herastrau.json",
-      "sha256": "9d7f95c28ef89f6c0661d1221be9f7df50e2d2e0449b24f3be8a5e1f72bc8d8a"
-    },
-    {
       "path": "game/data/spots/buc-old-town.json",
       "sha256": "1599b699e7d0737caf8473b5d8033621b0dce1f7b0c2d1d15ec14c45041b1506"
     },
@@ -123,10 +115,6 @@
     {
       "path": "game/data/spots/fremont-troll.json",
       "sha256": "93719cb9de9352f913a06ad61f4677fb82e9c695664639a13486f54e87702631"
-    },
-    {
-      "path": "game/data/spots/gas-works.json",
-      "sha256": "f81c438173d39f73df5e5e444abc537aa1d9b28fcea5e474f40b736e386b8ea5"
     },
     {
       "path": "game/data/spots/pike-place.json",
@@ -149,16 +137,12 @@
       "sha256": "8793003010552f72b13c305aded8af6e6caa6ba72e8a247822de87b75a4af7c6"
     },
     {
-      "path": "game/data/spots/waterfront.json",
-      "sha256": "aec399aa042effe76b1efd8ebaf1cdb7a0dfd61a61a573a4f4d8b7d8207e0635"
-    },
-    {
       "path": "game/index.html",
       "sha256": "88ef0f70f198943cee1ae000715e4d5bd3e223fb2edf6db9fc4e5c84f69221ee"
     },
     {
       "path": "game/src/achievements.js",
-      "sha256": "bc583801865b45273093ed17dd5dc843f62213c0250ad438068224f891500693"
+      "sha256": "30f17a98a04a8a7a0160581a573eceaa792cbdcd050d22c539f46e8e4e0bd031"
     },
     {
       "path": "game/src/airport-forecourt.js",
@@ -394,7 +378,7 @@
     },
     {
       "path": "game/src/data.js",
-      "sha256": "645b32c34ef115bb051a0b1b5643bd5158068b6d274e24a5f667108926d3f649"
+      "sha256": "221c947dec3f0f11c7865ffe9771cfebb8bca6fb9ed391ea34ec49f42a54254a"
     },
     {
       "path": "game/src/deck-lamps.js",
@@ -426,7 +410,7 @@
     },
     {
       "path": "game/src/explore.js",
-      "sha256": "db9526bc74c5730feefe0f53d8f5809dec122e9c18babf8e366206d05e2b861f"
+      "sha256": "2455ad4b608a876953d5a0c4b5e8484413875b398dd2487c27c93a1d9e546177"
     },
     {
       "path": "game/src/facade-bands.js",
@@ -1094,7 +1078,7 @@
     },
     {
       "path": "game/src/spot-availability.js",
-      "sha256": "a7cc9ae1b0a7308da798f3f8efa79e1275d3715a3707c02c0e9bc553f1611a72"
+      "sha256": "b75eac9cbc331303bf0ae5cff16804590015d28dd70cf68256c31082635b4f72"
     },
     {
       "path": "game/src/spots/activity-offer.js",
@@ -1118,7 +1102,7 @@
     },
     {
       "path": "game/src/spots/bike.js",
-      "sha256": "1527baca9ac525db8443e0f2debf85d6a5e70831444e1042c404c3587404cc0a"
+      "sha256": "09a750586abea20719160ad03f75d7d65fb4daeb9f4b6ca62f4c482c4665935e"
     },
     {
       "path": "game/src/spots/buc-barriers.js",
@@ -1139,10 +1123,6 @@
     {
       "path": "game/src/spots/buc.js",
       "sha256": "d1390ce8d2fe2593c9a910ca91e83ba76c1e88c589d278c8b7d493d57553ba79"
-    },
-    {
-      "path": "game/src/spots/candle-light.js",
-      "sha256": "779e0a236692496c744e89ce89000f7b41effd7b08a2ee2dc8391daae4248262"
     },
     {
       "path": "game/src/spots/canopy-posts.js",
@@ -1237,12 +1217,8 @@
       "sha256": "0501e3339e6a3bd6c159c0a244cc6f4fc22c21f2c6991e72aae8079b8de046ff"
     },
     {
-      "path": "game/src/spots/gable-plan.js",
-      "sha256": "86d2373de841039b42de1630598ff3bb43e492eb3ba167e73a64fdeb49400584"
-    },
-    {
       "path": "game/src/spots/ground.js",
-      "sha256": "f6befbca5bef48e955175919a00ac2167ca70c5ceeb7a65d0f46c646f839292f"
+      "sha256": "ef950818609648e1f9b3dfeb86d303ecfac9fcb3616145dcbb7843bd8142171f"
     },
     {
       "path": "game/src/spots/guess-quiz.js",
@@ -1266,7 +1242,7 @@
     },
     {
       "path": "game/src/spots/index.js",
-      "sha256": "ac55de767a2e403095ed455be351b98fd6e8d3cb5f4b558899cd0933a82f3759"
+      "sha256": "8553026ae3592fe23ec631e558e60a90da261d8f2fd53b42072da612b8bbc977"
     },
     {
       "path": "game/src/spots/kit.js",
@@ -1294,11 +1270,7 @@
     },
     {
       "path": "game/src/spots/photo-hunt.js",
-      "sha256": "efccf5664a237cdf165ebb27545658c90d96c9a9b67847d19e7770ebf5c1931e"
-    },
-    {
-      "path": "game/src/spots/playground-kit.js",
-      "sha256": "3a5bbf1ee0a3d5a0e1f876f5bb002833e4df937b29d0a0207ab300bebc874772"
+      "sha256": "bafdea3152d9c2df132c8279735c41f333b74aaf1c7e0a75fa3683dda8e42d40"
     },
     {
       "path": "game/src/spots/precip-shelter.js",
@@ -1306,7 +1278,7 @@
     },
     {
       "path": "game/src/spots/props.js",
-      "sha256": "4d90d8f26a0affc590322744ff6a740ccabcd4c06c62147ab79ecf56b1f41574"
+      "sha256": "1c25891f1e2ac202436aaa818e09d5f6eae3827071f86d7d87300aadd4e941ae"
     },
     {
       "path": "game/src/spots/race-course.js",
@@ -1329,36 +1301,20 @@
       "sha256": "a6bb3069bee22614e8f73252d4dac53eecbb77294a4911f2a2bea934a0d2bd0d"
     },
     {
-      "path": "game/src/spots/scenes/ballard-locks-art.js",
-      "sha256": "7051f9e55c81fec205611917b1562e6fc2c3dbf0040397b0f6014c541901d231"
-    },
-    {
-      "path": "game/src/spots/scenes/ballard-locks-buildings.js",
-      "sha256": "789e955be889cc3b0c2064d102d248915bfde20ea0d9685b867c5a0d74444e5a"
-    },
-    {
-      "path": "game/src/spots/scenes/ballard-locks.js",
-      "sha256": "d909b915b6503f459ef9cf700602545f8303fe4e2db0c7178c979244a46bf5de"
-    },
-    {
       "path": "game/src/spots/scenes/bar-broadcast.js",
       "sha256": "4e104b29bc686237853d9391783ac764066ede3f1a701887ac7ebdacf31da34a"
     },
     {
       "path": "game/src/spots/scenes/buc-green.js",
-      "sha256": "82707bae54fbe4ce60213d11dcbfdfa77678738e31235e88152eecfdb2ef3aef"
-    },
-    {
-      "path": "game/src/spots/scenes/buc-herastrau.js",
-      "sha256": "e12728564f02cc960da344bc25cd0d799a63c557c4a21cb8188239f4a02a0832"
+      "sha256": "d5c9279b6afb7cfa6b481d135be9c2f7c14c28d9b0efec72417a3c0887b9a04e"
     },
     {
       "path": "game/src/spots/scenes/buc-old-town.js",
-      "sha256": "844bf29e8f795ba0c51205ed5e609878bf133efbe1c3e268bbae632753c56630"
+      "sha256": "31b1812b48eb7f21ef5d3386808978ee11bb0a506aaba8180f72207d8eb661e1"
     },
     {
       "path": "game/src/spots/scenes/buc-parliament.js",
-      "sha256": "23a3213c06f6694c87c22350596b87038277a14a466680bb794dff210cc0382c"
+      "sha256": "742ac6b146b6dfcb2ca82b9a359d845c709d14c98e96a7d6f07003355bd5f8c2"
     },
     {
       "path": "game/src/spots/scenes/buc-walls.js",
@@ -1374,27 +1330,15 @@
     },
     {
       "path": "game/src/spots/scenes/cismigiu.js",
-      "sha256": "ae472aa27be3dac81a2cfb028125a277f7e3d0ddfd3d6f3f4c9e47b7d54af4cd"
+      "sha256": "2eb7f366c31351696a489b7f5b6e593e7c7a1d5dec400285aed9c5b8acd55003"
     },
     {
       "path": "game/src/spots/scenes/dinamo-hint-tv.js",
       "sha256": "c1dbe2057ebb1fedb92a5c72adf409790f08806606b36e6996d0ff1b254ab8d8"
     },
     {
-      "path": "game/src/spots/scenes/fine-dem-ballard-locks-south.js",
-      "sha256": "14ba7055a0250734909ba6addc1c5746b8b781bd37f8e39983a4530bb1c37b9d"
-    },
-    {
-      "path": "game/src/spots/scenes/fine-dem-ballard-locks.js",
-      "sha256": "cd74172a43002d7d9cd53c1fd676a3074ba4ed3d347d8122daf3660492809c2c"
-    },
-    {
       "path": "game/src/spots/scenes/fine-dem-fremont-troll.js",
       "sha256": "04a5e0889833a83353dd05e4079c0a8cef209c3c1375cbc90bb64c8415157cce"
-    },
-    {
-      "path": "game/src/spots/scenes/fine-dem-gas-works.js",
-      "sha256": "9942b85ccea83db26651413d1467d84054c18e02c913a2b149f46c7429bff736"
     },
     {
       "path": "game/src/spots/scenes/fine-dem.js",
@@ -1413,10 +1357,6 @@
       "sha256": "f5f1e70dde7d3d00c499c14c19073cbfb7a9a3a1956b48b00594a538a352b834"
     },
     {
-      "path": "game/src/spots/scenes/gas-works.js",
-      "sha256": "d916f19c03c0baccfcf6334883188e8818da630730563a236f921d085d737b47"
-    },
-    {
       "path": "game/src/spots/scenes/old-town-activities.js",
       "sha256": "7a581cdf7a2afe7723dd74a0642c3f3cd1119c7bf0c89c1795b3b1efbb45867f"
     },
@@ -1430,7 +1370,7 @@
     },
     {
       "path": "game/src/spots/scenes/old-town-nightlife.js",
-      "sha256": "9adc06b0ca882f1cae74a0da3ae8c015c476f64adcab691faecc410d30830053"
+      "sha256": "0847e4a89c96c6cacad202317d5504bcb0a3a9bcf4c8242d236b897376ead97c"
     },
     {
       "path": "game/src/spots/scenes/ot-fronts.js",
@@ -1474,7 +1414,7 @@
     },
     {
       "path": "game/src/spots/scenes/pike-place-shops.js",
-      "sha256": "fbe80acd60b6edfe09a614d213bd0d9e0afe474c8c4302f6407356938ca8888d"
+      "sha256": "1ac5d2edcd4276550a001d6ab94a4a7222d59038259011485bab981046f58d2a"
     },
     {
       "path": "game/src/spots/scenes/pike-place-skybridge.js",
@@ -1502,7 +1442,7 @@
     },
     {
       "path": "game/src/spots/scenes/sea-common.js",
-      "sha256": "210accd2d6b2d47ccc47e45307b03776b6d375ba4ad44ea3f0f4b29c0c626381"
+      "sha256": "751a52857e86907012dba904ddda0f54005fa066081b3cff1f19a2484f110775"
     },
     {
       "path": "game/src/spots/scenes/sea-models.js",
@@ -1534,23 +1474,7 @@
     },
     {
       "path": "game/src/spots/scenes/seattle-center.js",
-      "sha256": "de4b953b2b99250b0990678ad04e4e2bb8d0b8827949d0776365d23fc6b2784a"
-    },
-    {
-      "path": "game/src/spots/scenes/waterfront-pier-rings.js",
-      "sha256": "7b187c742887371e7c4e0e9d87b899439e7af1177194e53027c6f498a183a1d3"
-    },
-    {
-      "path": "game/src/spots/scenes/waterfront-piers.js",
-      "sha256": "2f94048bb3f809588d9196eea0bdfc8045dd7f4c1799c969aacb538f584f6811"
-    },
-    {
-      "path": "game/src/spots/scenes/waterfront-shore.js",
-      "sha256": "e6454e67e7b5419df7e871d632d2132819354ea785f0c8b98c89fef9404c7ba5"
-    },
-    {
-      "path": "game/src/spots/scenes/waterfront.js",
-      "sha256": "8c2b714f135726209241c03d9837d0b619aa0cba9dce897de6dccf15889f9b9a"
+      "sha256": "1fc51c88257f393293bbedddfdf4059291ad9d37e4fc8cc55168e84d253bff3c"
     },
     {
       "path": "game/src/spots/scenes/wcp-secret-bar.js",
@@ -1562,7 +1486,7 @@
     },
     {
       "path": "game/src/spots/session.js",
-      "sha256": "1c2427d5a0adac32148db77a0245d86d67a6a71ee3fc4d20f17937be0e6589c6"
+      "sha256": "978b21cea0407d821317b1f6589cdd15048404103c88cebec2cb4eef34883c89"
     },
     {
       "path": "game/src/spots/skate-rink.js",
@@ -1626,7 +1550,7 @@
     },
     {
       "path": "game/src/spots/spot-bikes.js",
-      "sha256": "5a1c52d50e22cb16b525d2b936f2f66b1e699c4bfcaec605d7fa090418ebc56c"
+      "sha256": "9183dfa4f698d17fb26f618fda2ef9a8f4c54300ca70750a65ebe9248247204d"
     },
     {
       "path": "game/src/spots/spot-cast.js",
@@ -1666,7 +1590,7 @@
     },
     {
       "path": "game/src/sunken-lakes.js",
-      "sha256": "95ab795e9a7b480a2a3e70711b83b0cf52635929f4a2dc35edfe33b32ca9d157"
+      "sha256": "b2745e60afa4595fa13220097c38b8b288136ed09a116625629b6ada47157ac2"
     },
     {
       "path": "game/src/telemetry-game.js",

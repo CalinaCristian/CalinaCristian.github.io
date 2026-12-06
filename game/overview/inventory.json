@@ -1,5 +1,5 @@
 {
-  "sourceSha": "c7ef7b8f8daf0d9730f834ed8054faf047233eec",
+  "sourceSha": "00350a70807656c4ae79e8299f3e78309d28aa19",
   "reviewedOn": "2026-12-06",
   "repository": "https://github.com/CalinaCristian/CalinaCristian.github.io",
   "counts": {
@@ -3332,11 +3332,11 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "30efcf0655bff5fc2744fb07cfc45e221a12fb9d601fc0ff06a68f95065c42b0"
+      "sha256": "783d18f056373a37c1644618e7c9243bd1c09bb429a7ba1cbb0b939775c0d4cf"
     },
     {
       "path": "README.md",
-      "sha256": "dec1b620e40e2757a91c980cf23ab86d11d1e7f01ada98c91aeae2b036434691"
+      "sha256": "ebc956cdaa4be36c94021f9435125f7c04f3352af539cfc271e3a63edb59aaba"
     },
     {
       "path": "specs/README.md",
@@ -3372,7 +3372,7 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "812cc76d868d662ddd7807d270f678f84ff2cbe644c42df83ec5b755a678d0c8"
+      "sha256": "6a746e37896e5643cc13003acdd41113f076d9aac1ec3390976405e8358f5c25"
     },
     {
       "path": "game/data/README.md",
@@ -3384,7 +3384,7 @@
     },
     {
       "path": "tools/aerial/README.md",
-      "sha256": "f3f081bd5d881a198a6ab8e1cdaceb22abaa4f4eae097419c40ead6fc05dc543"
+      "sha256": "012bf2825a2f47ed0f0b3b323718661e0c42ce4de65a90f85da420b307047fae"
     },
     {
       "path": "game/src/main.js",
@@ -3392,7 +3392,7 @@
     },
     {
       "path": "game/src/world.js",
-      "sha256": "1a191bb02ad551a6c3d970b1758b818acd11a9a9058970de14c43f56c7f144b2"
+      "sha256": "d8aa135601bee177f4a1b7a8a33a5ad4b2be6f0fb19997e1673e7ddbde973ea7"
     },
     {
       "path": "game/src/cities.js",
@@ -4996,7 +4996,7 @@
     },
     {
       "path": "game/src/world-edge-ribbons.js",
-      "sha256": "a6f9a2ef934ac3339fd1bdc894e7ab41a3b56f261cf7d1b6902e31cc0a48c115"
+      "sha256": "40795370edbc2a6159e12f6a503145f78b11433ce1ffc4d10e717a7895001716"
     },
     {
       "path": "game/src/world-extrusion.js",
@@ -5181,6 +5181,50 @@
     {
       "path": "game/overview/assets/spots/waterfront/visit-2b1a2511/capture.json",
       "sha256": "2cbb2214f84e5b9dac193d8aaec31cdffb5ad593c08faf4ff568cd68ef1e6361"
+    },
+    {
+      "path": "game/overview/comparison-data/bellevue/manifest.json",
+      "sha256": "4cd2d9718615afd144ae6ca196ced88384abedfc4ef206746fa51157336ad540"
+    },
+    {
+      "path": "game/overview/comparison-data/catalog.json",
+      "sha256": "2dc87f11a06950090035cf15447b6e0a2a19d90f36aefd9d0641e94b40f38598"
+    },
+    {
+      "path": "game/overview/comparison-data/floreasca/manifest.json",
+      "sha256": "2c9e5fc8603c65226391361a450f4f98bbccc039a6c1a9b00839fee6c2c683a5"
+    },
+    {
+      "path": "game/overview/comparison-data/grozavesti/manifest.json",
+      "sha256": "d4dd6362c985c0d3c54dd548e02865bc7dd9835897269143ba64c15e431ecbc8"
+    },
+    {
+      "path": "game/overview/comparison-data/otopeni/manifest.json",
+      "sha256": "b3eabb2f8e3f260854ed9530e5078cf45b88cd75861308f55c84fbc6923c3ce9"
+    },
+    {
+      "path": "game/overview/comparison-data/pipera/manifest.json",
+      "sha256": "9d174006f6cb1a615774c235e3b2307fa19232ca56eab9383914ecf448daf153"
+    },
+    {
+      "path": "game/overview/comparison-data/romana/manifest.json",
+      "sha256": "f635fc2a1efbe109e3888a63c510bdd6105115c403cf6ec6a5056390d0d0368e"
+    },
+    {
+      "path": "game/overview/comparison-data/seatac/manifest.json",
+      "sha256": "c8f0b15800139f7114f3cee8b2d6b5453a98841dee935f972cf7da85c55ac1c5"
+    },
+    {
+      "path": "game/overview/comparison-data/unirii/manifest.json",
+      "sha256": "9c0bbfcfd8ebe2e700604f7e2612377c15012fe123566ac074b5b1c4caf7741a"
+    },
+    {
+      "path": "game/overview/comparison-viewer.css",
+      "sha256": "de7ac8da561f88b142f880ddd8a6c404fd6c5de3c518b421dc74c4263fbbbecc"
+    },
+    {
+      "path": "game/overview/comparison-viewer.js",
+      "sha256": "89e8720ea8a31bffdecf42a3e269ceaa28ae2f545e98edb017039966e8cc8927"
     },
     {
       "path": "game/overview/condition-gallery.js",
@@ -5560,7 +5604,7 @@
     },
     {
       "path": "game/overview/index.html",
-      "sha256": "4bf85f48ace6e8182c1c0cc4a2b0d8fb54dc0c0494600b0812fed7ea93dbe9a3"
+      "sha256": "321d2eb4262b0fe077c18aaa06d26441a055827b35c03d6cc4f05cf681031c9f"
     },
     {
       "path": "game/overview/landmark-evidence.js",
@@ -5572,7 +5616,7 @@
     },
     {
       "path": "game/overview/overview.js",
-      "sha256": "3ece5a26729ece5b914e0fc9f0e849bcc8eb523912c4876ddabf3b5b92b04d0d"
+      "sha256": "e5861ee7269ad8ee8460490312620d5718bcd4d0e8eb2a8b3fd2fc01a8ea0aec"
     },
     {
       "path": "game/overview/search-highlights.js",

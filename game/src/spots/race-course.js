@@ -13,11 +13,11 @@ export function compileRaceCourse(points, { open = false } = {}) {
 
 /** how far from the start line the walker may stand to start (the prompt reaches 2.3 m), and how far off the centreline
  * the walker may run (the island walks are 3–6 m wide; runners and visitors are passed on either side) */
-const START_REACH = 3, OFF_COURSE_M = 3;
+const START_REACH = 3, OFF_COURSE_M = 3, RIVAL_START_M = 3.6; // (the runners toe the start line, ahead of where the visitor walks up, so both are in view on a narrow phone screen too)
 
 export function createRace(course,{opponents=[{name:'Mara',pace:2.7},{name:'Andrei',pace:3.25}],countdown=3,limit=90}={}) {
     let state='ready',elapsed=0,clock=0,progress=0,offCourse=0,last=null,reason=null;
-    const rivals=opponents.map((o,i)=>({...o,progress:i*1.1+.8,start:i*1.1+.8,finishTime:null}));
+    const rivals=opponents.map((o)=>({...o,progress:RIVAL_START_M,start:RIVAL_START_M,finishTime:null})); // (side by side on the start line: runners-race.js gives each a lane)
     const checkpoints=Array.from({length:Math.ceil(course.length/14)},(_,i)=>Math.min(course.length,(i+1)*14));checkpoints[checkpoints.length-1]=course.length;
     let checkpoint=0;
     const fail=why=>{state='lost';reason=why;};

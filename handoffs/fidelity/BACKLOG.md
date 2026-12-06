@@ -23,6 +23,7 @@ folder may hold: [`AGENTS.md`](../../AGENTS.md).
 
 | Item | Evidence | Next step |
 |---|---|---|
+| `integration-spot-menu-check.cjs` still asserts 21 listed and 24 registered visits; the registry now holds the seven menu visits, so the check exits 1 | `node game/dev/harness/integration-spot-menu-check.cjs` (its report shows total 7) | Rewrite its counts and its "legacy all24" comparison for the seven-visit registry |
 | Guiding path: a route stays on one storey (`walkingLevelGround`): a place on another floor (the Carusel galleries, the Needle's decks, Pike Place's lower levels reached by stairs inside) reads "No walking route on this level: use the stairs" instead of leading up the stairs | `game/src/spots/tour.js`, `guide-route.js` | Route over connected floors (stairs, ramps, lifts as links) |
 | Guiding path: in the parks the route takes the straight walkable line across lawns instead of keeping to the alleys | `<out>/cismigiu-12-routes.png` of `tourist-guide-path-check.cjs` | Give paved ways a lower cost than lawns in the search |
 | Guiding path on a phone while riding the rented bike: the card with the waypoint's Clear button is hidden with the rest of the card (the chip and the line stay); Clear is back after dismounting or on the map | `ui.js` `.sp-participating .sp-waypoint` | Keep a Clear control in the ride's panel |

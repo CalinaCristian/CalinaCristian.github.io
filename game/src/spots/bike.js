@@ -46,7 +46,7 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
     const tx = x + rx * ((n + 1) / 2 * 0.8), tz = z + rz * ((n + 1) / 2 * 0.8);
     b.box(tx, y0, tz, 0.45, 1.7, 0.3, '#30353a', 'metal', heading); b.boxC(tx - fx * 0.16, y0 + 1.45, tz - fz * 0.16, 0.42, 0.42, 0.02, colour, 'paint', heading);
     const dock = b.build('bike-dock'); ctx.add(dock);
-    ctx.box(x, z, (n * 0.8) / 2 + 0.2, 0.9, heading, { prop: true, h: 1.1, y: y0 }); ctx.circle(tx, tz, 0.3, 1.7);
+    ctx.box(x, z, (n - 1) * 0.4 + 0.3, 0.9, heading, { prop: true, h: 1.1, y: y0 }); ctx.circle(tx, tz, 0.3, 1.7); // (the row of bikes: handlebars to handlebars, wheel to stand)
     ctx.lampPoints?.push?.({ x: tx, z: tz, noPost: true, h: 2 });
     // ---- the ridden bike (one mesh, shown while riding)
     const rb = new GeoBatch(); bikeBatch(rb, 0, 0, 0, 0, colour, true, 1); const ride = rb.build('bike-ridden'); ride.visible = false; ride.userData.noFloor = true; ctx.add(ride);
@@ -103,13 +103,26 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
         const sgn = st.v < 0 ? -1 : 1, av = Math.abs(st.v);
         const turn = sgn * steer * dt * (0.9 + 1.4 / (1 + av)) * Math.min(1, 0.4 + av / 3); st.yaw -= turn; st.lean += ((-steer * Math.min(1, Math.max(0, st.v) / 4)) * 0.22 - st.lean) * Math.min(1, dt * 4);
         const dfx = -Math.sin(st.yaw), dfz = -Math.cos(st.yaw); let nx = st.x + dfx * st.v * dt, nz = st.z + dfz * st.v * dt;
-        let ny = g.groundAt(nx, nz, st.y + 0.5);
-        // a wall / steps up / water / the edge of the spot's walkable area: stop (the bike never leaves what the walker may reach)
+        // a wall / steps up / water / the edge of the spot's walkable area (the bike never leaves what the walker may reach).
+        // Contact is not a dead stop: like the walker, the bike keeps the part of its move that is free and slides along a
+        // wall, a kerb edge, a person or the visit's edge, slower the squarer it meets it, and its front wheel turns along
+        // the obstacle. Only a head-on meeting holds it; S backs out. (owner, 2026-12-06: "I keep getting invisible walls
+        // while walking/biking": any touch cut the speed to 30 % per frame, so a grazed wall or passer-by held the bike.)
         const boundary = s.spot.ctx.extras.walkBoundary, box = s.spot.ctx.extras.terrainBox, outside = (x, z) => (boundary && !boundary.inside(x, z)) || (g.walkInside && !g.walkInside(x, z)) || (box && (x < box.x0 + 8 || x > box.x1 - 8 || z < box.z0 + 8 || z > box.z1 - 8));
-        if (!Number.isFinite(ny) || Math.abs(ny-st.y)>.6 || (g.waterY != null && ny < g.waterY - 0.3) || outside(nx, nz)) { st.v = 0; nx = st.x; nz = st.z; ny = st.y; }
+        const rideY = (x, z) => { const y = g.groundAt(x, z, st.y + 0.5); return !Number.isFinite(y) || Math.abs(y - st.y) > .6 || (g.waterY != null && y < g.waterY - 0.3) || outside(x, z) ? null : y; };
+        const wantX = nx - st.x, wantZ = nz - st.z, want = Math.hypot(wantX, wantZ); let touched = false;
+        let ny = rideY(nx, nz);
+        if (ny === null) { touched = true; const alongX = rideY(nx, st.z), alongZ = rideY(st.x, nz); // an edge: the free axis of the move, else stay
+            if (alongX !== null && Math.abs(wantX) >= Math.abs(wantZ) * .15) { nz = st.z; ny = alongX; } else if (alongZ !== null && Math.abs(wantZ) >= Math.abs(wantX) * .15) { nx = st.x; ny = alongZ; } else { nx = st.x; nz = st.z; ny = st.y; } }
         const people=(s.spot.crowd?.obstacles(nx,nz,4)||[]).filter(o=>Math.abs((o.y??ny)-ny)<1.7).map(o=>({x:o.x,z:o.z,r:Math.hypot(o.width,o.length)/2,hw:o.width/2,hd:o.length/2,angle:Math.atan2(o.fx,o.fz),y0:o.y??ny,y1:(o.y??ny)+1.8}));
         const hit = collide(s.spot.colliders||[],nx,nz,.45,ny+.3)||collide(people,nx,nz,.45,ny+.3);
-        if (hit) { nx += hit.px; nz += hit.pz; st.v *= 0.3; ny = g.groundAt(nx, nz, st.y + 0.5); if (!(ny < st.y + 0.6)) { nx = st.x; nz = st.z; ny = st.y; } }
+        if (hit) { touched = true; nx += hit.px; nz += hit.pz; const y2 = rideY(nx, nz); if (y2 === null) { nx = st.x; nz = st.z; ny = st.y; } else ny = y2; }
+        if (touched && want > 1e-6) {
+            const gotX = nx - st.x, gotZ = nz - st.z, kept = Math.max(0, Math.min(1, (gotX * wantX + gotZ * wantZ) / (want * want))), cap = kept < 0.02 ? 0 : 0.8 + 3.4 * kept; // (held head-on: the speed falls to zero, it is not pedalled against the wall)
+            if (Math.abs(st.v) > cap) st.v = sgn * Math.max(cap, Math.abs(st.v) - 14 * dt);
+            // the wheel follows the obstacle: toward the direction the bike is actually sliding in (not from a head-on stop)
+            if (kept > 0.25 && kept < 0.995 && st.v > 0) { let turnTo = Math.atan2(-gotX, -gotZ) - st.yaw; turnTo = Math.atan2(Math.sin(turnTo), Math.cos(turnTo)); st.yaw += Math.max(-1.6 * dt, Math.min(1.6 * dt, turnTo)); }
+        }
         st.distance+=Math.hypot(nx-st.x,nz-st.z);if(thr>0&&!brk)st.pedalSeconds+=dt;
         st.x = nx; st.z = nz; st.y += (ny - st.y) * Math.min(1, dt * 12);
         wheels.forEach(m=>m.rotation.x-=st.v*dt/.33);if(thr>0&&!brk)pedals.rotation.x-=dt*(2+Math.abs(st.v));r.progress.value=Math.min(1,st.distance/30);r.status.textContent=`${Math.floor(st.distance)} / 30 m pedalled · ${st.distance>=30&&st.pedalSeconds>=3?'Dismount to finish':'keep to dry public paths'}`;

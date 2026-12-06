@@ -1,9 +1,8 @@
-// Spot activities after the 2026-11-15 owner pass: what the map offers, the island race rules, pétanque's meter, the
+// Spot activities: what the map offers, the runners' race rules, the
 // free boat's water and buoys, and the achievements that stay consistent with what is offered.
 import assert from 'node:assert/strict';
 import { offered, availability, offerName } from '../../src/spots/activity-offer.js';
 import { compileRaceCourse, createRace } from '../../src/spots/race-course.js';
-import { meter, reach } from '../../src/spots/petanque.js';
 import { waterTest, placeBuoys, reachableWater, bearingArrow } from '../../src/spots/free-boat.js';
 import { ACHIEVEMENTS } from '../../src/data.js';
 import { activityAvailable } from '../../src/spot-availability.js';
@@ -22,7 +21,7 @@ assert.equal(availability({ cond: () => false }, s), null);
 assert.equal(availability({}, s), 'now');
 assert.equal(offerName({ label: 'Freddo · closed · opens at 22:00' }, s), 'Freddo · opens at 22:00');
 
-// ---- the island race: a lap a little off the centreline, past a runner, at running pace, wins
+// ---- the runners' race: a lap a little off the centreline, past a runner, at running pace, wins
 const ring = []; for (let i = 0; i <= 48; i++) { const a = i / 48 * Math.PI * 2; ring.push([Math.cos(a) * 20, Math.sin(a) * 20]); } ring[48] = [...ring[0]];
 const course = compileRaceCourse(ring), race = createRace(course);
 assert(race.start({ x: 22.5, z: 0 }), 'a start 2.5 m from the line is accepted');
@@ -36,9 +35,6 @@ assert.equal(race.snapshot().state, 'won', JSON.stringify({ ...race.snapshot(), 
 // a teleport still loses
 const r2 = createRace(course); r2.start({ x: 20, z: 0 }); for (let t = 0; t < 3.2; t += .05) r2.tick(.05, { x: 20, z: 0 }); r2.tick(.05, { x: -20, z: 0 });
 assert.equal(r2.snapshot().state, 'lost');
-
-// ---- pétanque: the meter swings 0 → 1 → 0, a throw reaches 2.5–11 m
-assert.equal(meter(0), 0); assert(Math.abs(meter(.85) - 1) < 1e-9); assert(meter(1.7) < 1e-9); assert.equal(reach(0), 2.5); assert.equal(reach(1), 11);
 
 // ---- the free boat: a square lake with an island, a bridge no-go strip; buoys are on reachable open water, spread out
 const lake = [[0, 0], [120, 0], [120, 80], [0, 80]], island = [[50, 30], [70, 30], [70, 50], [50, 50]];
@@ -55,10 +51,10 @@ assert.deepEqual(reachableWater(water, { x: 60, z: 40 }), [], 'no water under th
 assert.equal(bearingArrow(0, 0, 0, 0, 10), '↑'); assert.equal(bearingArrow(0, 0, 0, 0, -10), '↓'); assert.equal(bearingArrow(0, 0, 0, -10, 0), '→'); assert.equal(bearingArrow(0, 0, Math.PI / 2, 10, 10), '↗');
 
 // ---- achievements follow the offer: retired ones do not count, the new ones do and are listed
-for (const key of ['old-town-lipscani:lipscani-photo-walk', 'arcul-de-triumf:arcul-baguette', 'space-needle:loupe', 'cismigiu:rotunda'])
+for (const key of ['old-town-lipscani:lipscani-photo-walk', 'arcul-de-triumf:arcul-baguette', 'arcul-de-triumf:arcul-race', 'arcul-de-triumf:arcul-petanque', 'space-needle:loupe', 'cismigiu:rotunda'])
     assert(!activityAvailable(ACHIEVEMENTS.find((a) => a.activity === key)), key);
-for (const key of ['arcul-de-triumf:arcul-petanque', 'pike-place:starbucks-coffee', 'old-town-lipscani:wcp-halba', 'cismigiu:rowboat', 'cismigiu:skating', 'cismigiu:chess-problem']) {
+for (const key of ['arcul-de-triumf:arcul-crossing', 'arcul-de-triumf:arc-terrace-view', 'pike-place:starbucks-coffee', 'old-town-lipscani:wcp-halba', 'cismigiu:rowboat', 'cismigiu:skating', 'cismigiu:chess-problem']) {
     const a = ACHIEVEMENTS.find((x) => x.activity === key); assert(a && a.live && activityAvailable(a), key);
     assert(ACTIVITIES.some((x) => `${x.spot}:${x.id}` === key), 'listed ' + key);
 }
-console.log('Spot activity offer, island race, pétanque, free boat and achievement consistency passed.');
+console.log('Spot activity offer, runners\' race, free boat and achievement consistency passed.');

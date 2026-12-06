@@ -75,6 +75,12 @@ backgammon)" there.
   rental at Piața Charles de Gaulle (OSM n2858053386: Mo–Fr 11:30–20:30, Sa–Su 9:30–20:30, check_date 2022). Sources:
   Wikipedia (en, ro).
 
+### Arcul de Triumf (`arcul-de-triumf`)
+- **The crossing** (`lm-arc-crossing`) and **the terrace** (`lm-arc-terrace-view`): the arch stands on a roundabout
+  island reached by a mapped signalised footway; a stair inside leads to the terrace (ro.wikipedia). Opening times are
+  not settled between Wikipedia and OSM, so none are shown: [bucharest-spots.md](bucharest-spots.md), "Arcul de
+  Triumf".
+
 ### Cișmigiu Gardens (`cismigiu`)
 - **Rowing boat** (`lm-cismigiu-boat`) and **rink** (`lm-cismigiu-skate`): oldest central public park (1847); rowing
   in summer, skating since 1883 (rink, OSM w1508293151 `leisure=ice_rink`, seasonal=winter); hours and prices not

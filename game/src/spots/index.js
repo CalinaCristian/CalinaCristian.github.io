@@ -67,7 +67,7 @@ export const ACTIVITIES = [
     ['old-town-lipscani', 'freddo-dance', 'Intră în cerc at Freddo'],
     ['peoples-salvation-cathedral', 'candle', 'Light a candle'], ['stavropoleos-cec', 'stavropoleos', 'Stavropoleos courtyard'],
     ['pike-place', 'starbucks-coffee', 'Coffee at the first Starbucks'],
-    ['arcul-de-triumf', 'arcul-race', 'Win the island race'], ['arcul-de-triumf', 'arcul-petanque', 'Pétanque at the Arc'],
+    ['arcul-de-triumf', 'arcul-crossing', 'Cross to the Arc on green'], ['arcul-de-triumf', 'arc-terrace-view', 'Binoculars on the terrace'],
     ['palace-parliament', 'palace-sprint', 'Win the lap on the marathon square'],
 ].map(([spot, id, title]) => ({ spot, id, title }));
 /**

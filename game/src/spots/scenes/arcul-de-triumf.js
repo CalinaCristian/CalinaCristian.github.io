@@ -1,6 +1,5 @@
 // Arcul de Triumf: literal source roads/paved walks and the low public passage.
-// Races, blue course markers and the baguette are explicitly authored game play.
-import { photoHunt } from '../photo-hunt.js';
+// The signal timing of the crossing and the people of both activities are authored game play (arcul-activities.js).
 import { GeoBatch, offsetPolyline, inPoly, distPolyline, polylineLength, alongPolyline } from '../kit.js';
 import { bucBackdrop, placeLandmark } from '../buc.js';
 import { roadWidth } from '../osm.js';
@@ -96,9 +95,22 @@ export default {
         const way=id=>d.ways.find(w=>w.id===id)?.pts||[];
         // Same28 ambient cars, source-legal directions. The old reverse copy
         // of one-way Kiseleff is replaced by another lane on the actual way.
-        ctx.extras.arcAmbientTraffic=addTraffic(ctx,{lanes:[{pts:roundabout.points,n:7,speed:8},{pts:offsetPolyline(roundabout.points,-3.1),n:5,speed:7},
+        // The two carriageways the mapped footway to the island crosses carry stop lines at their mapped signals
+        // (OSM highway=traffic_signals at 35.4, -87.4 on Bd. Prezan and -0.6, -91.1 on the circular way); the phases
+        // are set by the crossing (arcul-activities.js). The Prezan lane follows the mapped one-way chain: in from
+        // Bd. Mareșal Prezan, a few metres of the circular way, out on the south-west arm.
+        const follow=(pts,back)=>{let len=0;for(let k=0;k<12&&len<260;k++){const e=back?pts[0]:pts.at(-1),n=d.ways.find(w=>w.oneway==='yes'&&w.lanes&&w.pts.length>1&&Math.hypot((back?w.pts.at(-1):w.pts[0])[0]-e[0],(back?w.pts.at(-1):w.pts[0])[1]-e[1])<1e-6&&!pts.includes(back?w.pts.at(-2):w.pts[1]));if(!n)break;
+                const add=back?n.pts.slice(0,-1):n.pts.slice(1);len+=polylineLength(n.pts);if(back)pts.unshift(...add);else pts.push(...add);}return pts;};
+        const prezanAll=follow(follow([...way('w418951539'),...way('w12823585').slice(1),...way('w1110051053').slice(1),...way('w303937055').slice(1)]),true);
+        // (cars join and leave it out of sight: about 240 m before the signal to 300 m after)
+        const prezan=(()=>{const at=distPolyline(35.4,-87.4,prezanAll).i;let a=at,b=at;for(let l=0;a>0&&l<240;a--)l+=Math.hypot(prezanAll[a][0]-prezanAll[a-1][0],prezanAll[a][1]-prezanAll[a-1][1]);
+            for(let l=0;b<prezanAll.length-1&&l<300;b++)l+=Math.hypot(prezanAll[b+1][0]-prezanAll[b][0],prezanAll[b+1][1]-prezanAll[b][1]);return prezanAll.slice(a,b+1);})();
+        const ringStop={x:-0.6,z:-91.1,cross:{x:-0.4,z:-95.4}},prezanStop={x:35.4,z:-87.4,cross:{x:24.3,z:-92.7}};
+        const lanes=[{pts:roundabout.points,n:7,speed:8,stops:[{...ringStop,closed:()=>false}]},{pts:offsetPolyline(roundabout.points,-3.1),n:5,speed:7,stops:[{...ringStop,closed:()=>false}]},
             {pts:way('w281701377'),n:6,speed:12},{pts:offsetPolyline(way('w281701377'),3.2),n:6,speed:12},
-            {pts:offsetPolyline(way('w229373804'),4.8),n:4,speed:12}]});
+            {pts:offsetPolyline(way('w229373804'),4.8),n:4,speed:12},
+            {pts:prezan,n:Math.max(4,Math.round(polylineLength(prezan)/70)),speed:10,stops:[{...prezanStop,closed:()=>false}]}];
+        const traffic=addTraffic(ctx,{lanes});ctx.extras.arcAmbientTraffic=traffic;
         const credits=[null,null,'Architect Petre Antonescu; sculptors Ion Jalea, Constantin Baraschi, Mac Constantinescu, Dimitrie Paciurea (1935–36).','Medallions of King Ferdinand and Queen Maria restored after 1989.',null];
         // Game interpretation plaques sit beside the mapped walks, outside the
         // actual race centreline and carriageway; they claim no surveyed signs.
@@ -115,20 +127,15 @@ export default {
         // what it says, and none is offered as an activity or a tour stop (kind 'inscription', activity-offer.js)
         const NAMES={south:'the dedication over the arch',north:'King Ferdinand\'s entry, 1922',east:'"Glory to those who prepared the unity"',west:'"Glory to those who achieved the unity"'};
         for(const ins of INSCRIPTIONS){const p=faces[ins.face];ctx.interactables.push({kind:'inscription',...p,y:floor,r:2.3,label:`Read ${NAMES[ins.face]}`,use:s=>{read.add(ins.face);s.ui.toast(ins.ro,ins.en);}});}
-        const photoAt=local(0,17.5),left=local(-9,-4.8),right=local(9,-4.8);
-        photoHunt(ctx,{...photoAt,title:'Frame the Arc memorial',unavailable:'Current museum and roof admission are not verified; interior access is unavailable.',targets:[
-            {label:'The central arch opening',x:AR.x,y:AR.y+10,z:AR.z,radius:2},{label:'The western sculpted pier',...left,y:AR.y+15,radius:1.8},{label:'The eastern sculpted pier',...right,y:AR.y+15,radius:1.8}],
-            onDone:s=>s.ui.toast('The Arc memorial','You framed the opening and both sculpted piers. The race and baguette catch are separate activities.')});
-        createArcActivities(ctx,course,{floor,arch:AR});
+        const activities=createArcActivities(ctx,{floor,arch:AR,local,onRoad,blocked:(x,z,r)=>!!collideBuildings(ctx.colliders,x,z,r,floor+.2),traffic:{cars:traffic.cars,lanes}});
         ctx.extras.arcBusinessSigns=businessSigns(ctx,{name:'arc-business-signs'});
         // Frame cost: only the 900 trees nearest the walkable extent stay in the stock builder (about its original budget).
         // (round 4, r3-buc-spots-nth-5) no one-lump far crowns here: Kiseleff north of the museum and the Charles de Gaulle
         // entrance, 410–460 m from the walk extents, are walkable and the lean crown read faceted there
         ctx.extras.arcFarCanopy=farCanopy(ctx,{near:900,keep:t=>sourceTrees.has(Math.round(t.x*10)+','+Math.round(t.z*10))});
-        // Actual north-apron path arrival. Both activities are reachable without
-        // crossing the roundabout. The optional pitch is a normal entry pose.
-        const start=course.at(course.length-1.2),dx=AR.x-start.x,dz=AR.z-start.z;
-        ctx.spawns['arcul-de-triumf']={x:start.x,z:start.z,heading:Math.atan2(-dx,-dz),pitch:.5};
+        // Arrival on the park side, where the mapped footway to the island starts: the Arc is reached by crossing.
+        {const k=activities.crossing.startPoint,dx=AR.x-k.x,dz=AR.z-k.z,l=Math.hypot(dx,dz);
+            ctx.spawns['arcul-de-triumf']={x:k.x-dx/l*7,z:k.z-dz/l*7,heading:Math.atan2(-dx,-dz),pitch:.12};}
         const photo=way('w1571030032')[0];
         if(photo){const bearing=(Math.atan2(AR.x-photo[0],photo[1]-AR.z)*180/Math.PI+360)%360;ctx.challenge('arcul-de-triumf',{view:[AR.x,AR.z],x:photo[0],z:photo[1],heading:bearing,pitch:11,r:8,tol:20});}
         // (round 4) the mapped walls, fences and hedges this scene does not draw itself (buc-barriers.js)
@@ -136,7 +143,7 @@ export default {
         // (round 4) mapped unnamed waterfalls, viewpoints and playgrounds (buc-places.js)
         osmPlaces(ctx);
         ctx.crowdCfg={personas:{local_young:3,local_elder:1.5,tourist_de:1.5,tourist_it:1.5,kid:.6,local_parent:1},walkers:26,paths:ctx.footLines(),groups:[
-            {x:29,z:-99,r:2,n:5,act:'photo',look:[AR.x,AR.z],personas:['tourist_de','tourist_it','local_young']},
+            {x:40,z:-108,r:2,n:5,act:'photo',look:[AR.x,AR.z],personas:['tourist_de','tourist_it','local_young']},
             {x:-45,z:-121,r:1,n:3,act:'photo',look:[AR.x,AR.z],personas:['tourist_it','tourist_de']},
             {x:AR.x+6,z:AR.z-8,r:.2,n:1,act:'watch',look:[AR.x,AR.z],personas:['guard']}]};
         ctx.extras.arcSource={courseSources:course.sourceWays,courseLengthM:course.length,publicApronConnectors:course.publicApronConnectors,

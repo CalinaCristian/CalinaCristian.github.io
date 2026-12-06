@@ -5,12 +5,14 @@
 // ============================================================================
 import * as THREE from '../../vendor/three.module.min.js';
 import { makeVehicle, CAR_COLORS, pickFleetKind, fleetColor } from '../vehicles.js';
-import { alongPolyline, polylineLength, rng, GeoBatch } from './kit.js';
+import { alongPolyline, polylineLength, distPolyline, rng, GeoBatch } from './kit.js';
 
 const KINDS = ['sedan', 'sedan', 'hatch', 'suv', 'suv', 'pickup', 'van', 'sedan'];
 /**
  * @param {SceneContext} ctx
- * @param {{ lanes?: [{pts:[[x,z]], n?:number, speed?:number, kinds?:string[]}], parked?: [{x,z,yaw,kind?,color?}], seed?:number }} o
+ * A lane may carry stop lines: `stops: [{ x, z, closed(session) }]` (a signal: cars wait with their nose at the point
+ * of the lane nearest x, z while closed() is true; a car too close to brake drives through).
+ * @param {{ lanes?: [{pts:[[x,z]], n?:number, speed?:number, kinds?:string[], stops?:[{x:number,z:number,closed:Function}]}], parked?: [{x,z,yaw,kind?,color?}], seed?:number }} o
  */
 export function addTraffic(ctx, o = {}) {
     const r = rng(o.seed || 11), cars = [];
@@ -40,6 +42,7 @@ export function addTraffic(ctx, o = {}) {
     }
     for (const lane of o.lanes || []) {
         const L = polylineLength(lane.pts), n = lane.n ?? Math.max(1, Math.round(L / 60));
+        for (const st of lane.stops || []) { const q = distPolyline(st.x, st.z, lane.pts); let s = Math.hypot(q.cx - lane.pts[q.i][0], q.cz - lane.pts[q.i][1]); for (let k = 1; k <= q.i; k++) s += Math.hypot(lane.pts[k][0] - lane.pts[k - 1][0], lane.pts[k][1] - lane.pts[k - 1][1]); st.s = s; }
         for (let i = 0; i < n; i++) {
             const k = lane.kinds ? r.pick(lane.kinds) : kindOf(null), v = makeVehicle(k, colOf(null, k), vo); ctx.add(v);
             cars.push({ v, lane, L, s: (i / n) * L + r() * 10, speed: 0, vmax: (lane.speed || 9) * (0.85 + r() * 0.3), len: v.userData.length || 4.5, wid: v.userData.width || 1.8, x: 0, z: 0, yaw: 0 });
@@ -71,6 +74,11 @@ export function addTraffic(ctx, o = {}) {
             for (const d of cars) if (d !== c && d.lane === c.lane) { let ds = d.s - c.s; if (ds < 0) ds += c.L; if (ds < gap) gap = ds - (d.len + c.len) / 2; }
             for (const d of cars) { if (d === c || d.lane === c.lane) continue; const g = inPath(c, d, 16 + c.speed * 1.5); if (g === null) continue; if (inPath(d, c, 16 + d.speed * 1.5) !== null && c.id < d.id) continue; gap = Math.min(gap, g); }
             if (pl) { const ax = pl.x - c.x, az = pl.z - c.z, along = ax * Math.sin(c.yaw + Math.PI) + az * Math.cos(c.yaw + Math.PI), lat = Math.abs(ax * Math.cos(c.yaw) - az * Math.sin(c.yaw)); if (along > 0 && along < 14 && lat < 1.8) gap = Math.min(gap, along - c.len / 2 - 1.5); }
+            for (const st of c.lane.stops || []) { // a signal: stop with the nose on the line, unless it is too late to brake
+                if (!st.closed(session)) { if (c.stopAt === st) c.stopAt = null; continue; }
+                const ds = st.s - c.s - c.len / 2; if (ds < -1 || ds > 70) continue;
+                if (c.stopAt !== st && c.speed * c.speed / 14 > ds + 1.5) continue;
+                c.stopAt = st; gap = Math.min(gap, ds + 3); }
             const want = gap < 3 ? 0 : Math.min(c.vmax, (gap - 3) * 0.9);
             c.speed += Math.max(-7 * dt, Math.min(2.5 * dt, want - c.speed));
             c.s += c.speed * dt; if (c.s > c.L) c.s -= c.L;

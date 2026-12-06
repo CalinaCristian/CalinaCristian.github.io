@@ -48,7 +48,8 @@ that chapter tells its part of the CV.
   halbă from a deadpan waiter at Caru' cu Bere, fetching the Romanian classic the Cărturești Carusel bookseller names
   from the galleries, and following a regular's moves into the circle on Freddo's dance floor at night; table (Romanian
   backgammon) against a park regular, a regular's mate-in-two chess bet, the boatman's errand by rowing boat (skating
-  laps on the lake's rink in winter) and bike rental in Cișmigiu; an island race and pétanque at the Arc; a
+  laps on the lake's rink in winter) and bike rental in Cișmigiu; crossing to the Arc on its signalised footway with
+  the locals, and binoculars on its terrace; a
   runners' lap on the square at the Palace of the Parliament; the Space Needle elevator and catching a fish at Pike
   Place. Activities need participation; pausing or leaving cancels them. Visits and achievements from removed spots
   stay in old saves and do not count.

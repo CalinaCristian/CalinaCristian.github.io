@@ -445,18 +445,33 @@
    "landmark": null,
    "activities": [
     {
+     "name": "Cross the roundabout to the Arc",
+     "real": "The Arc stands on the island of a busy roundabout; a mapped footway (OSM way 1186890185) leads to it from the park side across the Prezan entry and the circular carriageway, with mapped traffic signals on both.",
+     "when": "Any time.",
+     "sources": [
+      "OSM way 1186890185",
+      "OSM highway=traffic_signals nodes on Bd. Mareșal Prezan and Piața Arcul de Triumf"
+     ],
+     "confidence": "medium",
+     "interaction": "Cross both carriageways on green with the locals; stepping off on red gets a horn and a walk back (signal timing estimated).",
+     "achievement": {
+      "id": "lm-arc-crossing",
+      "title": "Cu răbdare"
+     }
+    },
+    {
      "name": "Climb to the roof terrace and the small museum",
      "real": "Inside the arch is a small museum with four exhibitions (the Great War, heraldry, the arch in pictures, the 1918 Union). Per ro.wikipedia it can be visited only on special occasions, typically national holidays such as 1 December. Stairs lead up to the terrace on top, with a view down Kiseleff.",
-     "when": "Special occasions / public holidays. Note: OSM opening_hours on the node read Apr–Oct Tu–Fr 10–18, Sa–Su 11–19; Nov–Mar Tu–Su 9–17 (earlier dossier). The two sources disagree: in game, open the terrace on Romanian public holidays and weekends.",
+     "when": "Special occasions / public holidays per ro.wikipedia; the OSM node carries regular opening_hours (Apr–Oct Tu–Fr 10–18, Sa–Su 11–19; Nov–Mar Tu–Su 9–17). The two sources disagree: the game offers the climb at every hour and shows no hours.",
      "sources": [
       "https://ro.wikipedia.org/wiki/Arcul_de_Triumf_din_București",
       "bucharest-spots.json arcul-de-triumf.interaction"
      ],
      "confidence": "medium",
-     "interaction": "On an open day climb the internal stairs to the terrace; the 1 December parade passes underneath.",
+     "interaction": "Climb the stair to the terrace and find three named places through binoculars inside a minute.",
      "achievement": {
-      "id": "lm-arc-terrace",
-      "title": "On top of the Arc"
+      "id": "lm-arc-terrace-view",
+      "title": "Sus pe Arc"
      }
     }
    ]

@@ -268,6 +268,26 @@ The entry arrives on Str. Stavropoleos.
   PREGĂTIT UNITATEA NAȚIONALĂ", west "GLORIE CELOR CE PRIN VITEJIA ȘI PRIN JERTFA LOR DE SÂNGE AU ÎNFĂPTUIT UNITATEA
   NAȚIONALĂ" (full wording in `scenes/arcul-de-triumf.js` `INSCRIPTIONS` and the landmark). Carved five lines per long face,
   three per short face; the line breaks are not in the source (balanced by length).
+- **The crossing** (`arcul-crossing`). Real (OSM): footway w1186890185 from the park side (34.6, -101.6) over the slip
+  lane w202755007 and the Prezan entry w12823585 (one stretch of asphalt, no refuge between them), the splitter
+  island, then the circular way w1110051056 to the island; `highway=traffic_signals` nodes at (35.4, -87.4) on
+  Bd. Mareșal Prezan and (-0.6, -91.1) on the circular way, where the cars stop. Estimates: the two-stage plan (4 s
+  all-red, 16 s green, 4 s flashing per stage, one stage at a time), the two-lamp pedestrian heads and their places
+  beside the walk; no zebra is painted (the footway carries no crossing tag). The Prezan traffic lane follows the
+  mapped one-way chain. Written for the game: five locals, the driver and all lines (`CROSSING_LINES`,
+  `scenes/arcul-activities.js`); "de când era Arcul de lemn" refers to the 1922 arch of wood and plaster, as in the
+  visit's dialogue (`game/data/spots/arcul-de-triumf.json`).
+- **Sus pe Arc** (`arc-terrace-view`). Real: a stair inside the arch leads to the terrace on top (Romanian Wikipedia,
+  "Arcul de Triumf din București"). When it is open is not settled: Wikipedia says special occasions such as
+  1 December, the OSM node carries regular opening hours; the game offers the climb at every hour and shows no
+  hours, price or interior. Estimates: where the attendant stands (in the passage), the eye point (1.65 m above the
+  27 m roof, north-west of the mapped flagpole), a 13 s climb. No telescope is modelled on the terrace: the visitor
+  is handed binoculars. Places to find, each a named object of the scene data aimed at by its coordinates: Stadionul
+  Arcul de Triumf (w860306171), Parcul Regele Mihai I (Herăstrău) (w88337000), Muzeul Național al Satului Dimitrie
+  Gusti (w29701978), Biserica Cașin (w88120970). Written for the game: the attendant and the lines
+  (`TERRACE_LINES`).
+- **Not built:** the 1 December parade (no parade route, stands or timetable in OSM and no sourced programme in this
+  dossier).
 - **Approaches:** splitter islands and the strips between carriageways are open (signals, paving, low grass): generated
   trees there are removed; the five mapped trees on the east side stay. Both sides of Kiseleff are closed mature woodland
   (estimated canopy).

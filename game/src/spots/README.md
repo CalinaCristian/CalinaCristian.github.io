@@ -63,7 +63,8 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   (`kind: 'walk-goal'`), stairs and exit / return steps are never listed. A closed venue is listed under "Opens later".
 - `onActivityCancel(ctx, cancel)`: walking courses (no panel) register here so `cancelActivities()` clears their partial
   progress.
-- Helpers: `free-boat.js` (WASD boat / kayak, buoys or an errand of named goals, E ashore), `petanque.js`, `spot-bikes.js` (a stand at every large
+- Helpers: `free-boat.js` (WASD boat / kayak, buoys or an errand of named goals, E ashore), `crossing-signals.js` (signal phases, carriageway stages of a footway, the
+  crossing itself), `spotting-game.js` (binocular aim and a timed round), `spot-bikes.js` (a stand at every large
   spot), `race-course.js` and `runners-race.js` (a lap against two runners), `water-route.js` (paddle courses, dry-bank landings), `photo-hunt.js`, `venue-activities.js`
   (held-item sequences), `caru-order.js` / `carusel-errand.js` / `dance-circle.js` (rules of the Old Town activities), `candle-light.js`, `coin-drop.js`, `dance-camera.js`, `bike.js`,
   `backgammon-*.js`, `chess-problem.js` (chess rules, mate-in-two problems) and `chess-puzzle.js` (the bet at the table),

@@ -125,9 +125,21 @@ R15.11 **Visit content**:
   Nothing is added to buildings or streets; props are held in the hand or stand on the table. Terrace furniture needs
   OSM `outdoor_seating=yes`; a name alone gives a sign only. The visit boundary is enforced after walker movement and
   crowd push-out; the source streets beyond stay as scenery.
-- **Arcul de Triumf.** `arcul-race`: beat both visible opponents over the complete legal walking course (mapped
-  pedestrian ways plus short public-apron connectors that add no mapped paving); stopping, losing or cancelling never
-  awards it.
+- **Arcul de Triumf — the crossing.** The visit starts on the park side, where the mapped footway to the island (OSM
+  w1186890185) begins. `arcul-crossing`: walk it to the island over the Prezan entry and the circular carriageway. Each
+  carriageway is a stage with its own pedestrian phase, one at a time, so the walker waits again on the refuge; the
+  cars of a stage stop at its mapped signal for that phase. Fictional locals wait and cross both ways on the same
+  phases, keep to the right and never push the walker. Stepping off against the signal (red or flashing green) gets
+  a horn, a driver's shout and a walk back to the kerb at walking pace; outside the activity it gets the horn only.
+  Reaching the island's kerb after crossing every stage on green completes it. Phases turn over faster at night.
+  Signal timing and the pedestrian heads are estimates.
+- **Arcul de Triumf — sus pe Arc.** `arc-terrace-view`: an attendant (fictional) in the passage sends the player up
+  the stair, a dark climb that advances only while forward is held (no interior is modelled). On the terrace the
+  player looks around freely, raises binoculars and has a minute to find three places the attendant names; a place is
+  found by holding it in the glass. The places are named objects of the scene's own OSM data, aimed at by their
+  coordinates, with a compass point and a turn hint in the panel; running out of time offers another round. Finding
+  all three completes it. Offered at every hour and season; no opening hours, price or museum interior are shown.
+- The four carved inscriptions are read where they are carved and are not listed as activities.
 - **Palace of the Parliament.** `palace-sprint`: the same race (`spots/runners-race.js`) over one lap of the strip of
   Piața Constituției that the parked rows leave clear on the palace axis, away from the lane round the east rim; the
   course is a game exercise and adds no arch or marking to the square.
@@ -168,6 +180,6 @@ R15.12 **Technical contracts**:
 - Plaques have sources; the photo challenge works on desktop and mobile.
 - Every menu activity completes through normal input on desktop, touch and keyboard, awards nothing when cancelled, and
   fits 390×844 and 844×390 alongside the tour controls.
-- Arc: each interpretation plaque (the whole tilted .62 × .42 m plate) clears every course leg, source road and solid;
+- Arc: each interpretation plaque (the whole tilted .62 × .42 m plate) clears every island walk, source road and solid;
   the mapped flagpole (node 11056553808, 27–31 m) stands once on the roof.
 - R15.5 is met in a cold load on hardware, and the overview evidence for each spot is current.

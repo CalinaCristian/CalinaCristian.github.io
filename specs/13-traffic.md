@@ -90,10 +90,24 @@ parked car at most 280 unless its kind is lighter); the close-up model (cars wit
 parked cars (within 36 m) are drawn in the main view only, from the medium quality tier up and never on touch devices,
 through the shared per-kind instanced pools (no per-car draw call).
 
+R13.26 **Cars lean with the street** (`car-pose.js`): a car stands on the plane through the ground under its four
+wheels, so its height, pitch and roll are the street's own, parked or moving, in the visits and in the districts.
+- Visits (`spots/cars.js`): every parked car (merged or single) and every moving car; a moving car's lean is eased
+  over time and each wheel reads its ground over a 0.5 m contact patch, so a kerb or a facet of the height field never
+  snaps it; its height is the ground's own (no lag on a climb). Lamps, colliders and contact follow the same pose.
+- Districts: a moving car on a graded edge takes its height and pitch from the road's vertical profile under its axles
+  (not the straight line between the edge's nodes); a short joining edge between two levels never pitches a car more
+  than the 8 % grade limit allows. A kerbside parked car on a graded sidewalk leans with it (an instance rotation;
+  the pools stay instanced). The player's car already takes its pitch from the surface ahead and behind.
+- Trams keep their rail support; a bus or trolleybus bridges a change of grade on its long wheelbase.
+
 ## Acceptance
 - Harness: vehicle-overlap ≤ 5, ped-in-vehicle 0, vehicle-overlaps-player 0, scenario `i` passes.
 - Rush hour in `romana` at 08:00: average speed in the Piața Victoriei hotspot < 2 m/s, outside > 6 m/s; the player
   crosses it in < 4 min.
 - Night run: light traffic.
+- `node --test game/dev/car-pose.test.mjs` and `node game/dev/harness/car-slope-check.cjs <repo> <out>`: in the Fremont
+  Troll visit and in Grozăvești every car's wheel points lie within 3 cm of its ground and its up axis within 4° of
+  the ground's normal.
 - `node game/dev/harness/tram-sweep-audit.cjs` and `tram-progress-check.cjs`: nothing generated in a tram's swept path,
   no tram held > 10 s.

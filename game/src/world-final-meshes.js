@@ -4,7 +4,8 @@
 // ============================================================================
 import * as THREE from '../vendor/three.module.min.js';
 import { makeRng } from './util.js';
-import { CAR_COLORS, makeParkedCars } from './vehicles.js';
+import { CAR_COLORS, makeParkedCars, vehicleSize } from './vehicles.js';
+import { groundPose, poseQuaternion, wheelPoints } from './car-pose.js';
 import { batchWaterChunks } from './water-batch.js';
 import { cullMergedCells } from './cell-frustum.js';
 import { buildTramTrenchCutter } from './tram-trench.js';
@@ -155,7 +156,9 @@ export function buildFinalMeshes(ctx) {
                     pcGrid.insert(x - 2.4, z - 2.4, x + 2.4, z + 2.4, box);
                     const k2 = Math.floor(x / (CELL * 2)) + ',' + Math.floor(z / (CELL * 2)); let L = parkedLots.get(k2); if (!L) parkedLots.set(k2, L = []);
                     const kind = kinds[Math.floor(kRng() * kinds.length)], color = cols[Math.floor(kRng() * cols.length)], cyaw = yaw + (kRng() - 0.5) * 0.05;
-                    L.push({ kind, color, x, y: ry + 0.005, z, yaw: cyaw });
+                    // on a graded street (a ramp, a bridge approach) the car leans with the sidewalk under its wheels
+                    const vs = vehicleSize(kind, city.id), pose = groundPose((qx, qz) => raisedTop(qx, qz), x, z, cyaw, wheelPoints(vs?.length, vs?.width)), lean = pose.known && (Math.abs(pose.a) > 1e-4 || Math.abs(pose.b) > 1e-4) && Math.abs(pose.a) < 0.12 && Math.abs(pose.b) < 0.12 && pose.twist < 0.05 && Math.abs(pose.y - ry) < 0.2; // (a wheel point that reads another level is no slope)
+                    L.push({ kind, color, x, y: (lean ? pose.y : ry) + 0.005, z, yaw: cyaw, q: lean ? poseQuaternion(cyaw, pose.a, pose.b) : null });
                     propColl.push(box); kerbParked++;
                 }
             }

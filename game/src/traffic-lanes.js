@@ -428,15 +428,25 @@ export class TrafficLanes {
         if (e.rail) { const p = sampleTramPath(v); if (!p) throw new Error('Unresolved native rail grade'); v.y = p.y + .24; }
         else if (e.sourceBridgeGrade?.known) { v.y=e.sourceBridgeGrade.heightAtWorld(v.x,v.z)+.24; }
         else if (e.a.y !== undefined && e.b.y !== undefined) { const tt = clamp(v.dir > 0 ? v.s / e.len : 1 - v.s / e.len, 0, 1); v.y = e.a.y + (e.b.y - e.a.y) * tt + 0.24; }
+        // a graded edge: the road's own vertical profile under the wheels (its curve between the nodes), so the car
+        // neither floats over a sag nor sinks into a crest and leans as the surface does (car-pose.js)
+        let profilePitch = null;
+        if (!e.rail && !e.sourceBridgeGrade?.known && e.a.y !== undefined && e.b.y !== undefined && e.a.y !== e.b.y && this.world?.roadHeight) {
+            const d = v.length * .29, fx = -Math.sin(v.heading), fz = -Math.cos(v.heading), at = (u) => this.world.roadHeight(v.x + fx * u, v.z + fz * u, e);
+            const hF = at(d), hR = at(-d), near = (h) => Number.isFinite(h) && Math.abs(h - v.y) < 0.6;
+            if (near(hF) && near(hR)) { v.y = (hF + hR) / 2; profilePitch = Math.atan((hF - hR) / (2 * d)); }
+        }
         v.mesh.position.set(v.x, v.y, v.z);
         // pitch with the ramp (bridges / tunnels)
         const railF = e.rail ? sampleTramPath(v, v.length * .36) : null, railR = e.rail ? sampleTramPath(v, -v.length * .36) : null;
         const slope = e.rail ? (railF.y - railR.y) / Math.max(1e-6, Math.hypot(railF.x - railR.x, railF.z - railR.z)) : e.a.y !== undefined && e.b.y !== undefined ? (e.b.y - e.a.y) / Math.max(1, e.len) * v.dir : 0;
-        let pitch = Math.atan(slope);
+        let pitch = profilePitch ?? clamp(Math.atan(slope), -0.14, 0.14); // (grades stay under 8 %: a short joining edge between two levels is no 40° ramp)
         if(!e.rail&&e.sourceBridgeGrade?.known){
             const d=v.length*.36,F=this.pathPoint(v,d,this._pf||(this._pf={})),R=this.pathPoint(v,-d,this._pr||(this._pr={}));
             const height=p=>this.world?.roadHeight?this.world.roadHeight(p.x,p.z,{y:v.y,edge:e})-.24:e.sourceBridgeGrade.heightAtWorld(p.x,p.z);
             pitch=Math.atan((height(F)-height(R))/Math.max(1e-6,Math.hypot(F.x-R.x,F.z-R.z)));
+            // (a wheel point that read another level, under or over the bridge: the bridge's own grade)
+            if(!(Math.abs(pitch)<.14))pitch=clamp(Math.atan((e.sourceBridgeGrade.heightAtWorld(F.x,F.z)-e.sourceBridgeGrade.heightAtWorld(R.x,R.z))/Math.max(1e-6,Math.hypot(F.x-R.x,F.z-R.z)))||0,-.14,.14);
         }
         if (e.rail) {
             const support = fitTramBodySupport(v, { samplePath: sampleTramPath, supportAt: this.world?.tramDeckSupportAt, nativePitch: pitch });

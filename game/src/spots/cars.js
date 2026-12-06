@@ -6,6 +6,17 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { makeVehicle, CAR_COLORS, pickFleetKind, fleetColor } from '../vehicles.js';
 import { alongPolyline, polylineLength, distPolyline, rng, GeoBatch } from './kit.js';
+import { groundPose, poseQuaternion, easePose, wheelPoints } from '../car-pose.js';
+
+const CLEAR = 0.01, _q = [0, 0, 0, 1]; // (tyres a centimetre above the surface: no z-fight with their contact shadow)
+/** stands a vehicle on the ground under its four wheels: height, pitch and roll of the street (car-pose.js) */
+function standOn(ground, v, x, z, yaw, state = null, dt = 0) {
+    const u = v.userData, wp = u.wheelPts || (u.wheelPts = { ...wheelPoints(u.length, u.width), patch: 0.5 });
+    let p = groundPose((qx, qz) => ground.heightAt(qx, qz), x, z, yaw, wp);
+    if (state) p = easePose(state, p, dt);
+    v.position.set(x, p.y + CLEAR, z); poseQuaternion(yaw, p.a, p.b, _q); v.quaternion.set(_q[0], _q[1], _q[2], _q[3]);
+    return p;
+}
 
 const KINDS = ['sedan', 'sedan', 'hatch', 'suv', 'suv', 'pickup', 'van', 'sedan'];
 /**
@@ -15,7 +26,7 @@ const KINDS = ['sedan', 'sedan', 'hatch', 'suv', 'suv', 'pickup', 'van', 'sedan'
  * @param {{ lanes?: [{pts:[[x,z]], n?:number, speed?:number, kinds?:string[], stops?:[{x:number,z:number,closed:Function}]}], parked?: [{x,z,yaw,kind?,color?}], seed?:number }} o
  */
 export function addTraffic(ctx, o = {}) {
-    const r = rng(o.seed || 11), cars = [];
+    const r = rng(o.seed || 11), cars = [], posed = []; // posed: every car as it stands, for car-slope-check.cjs
     // Bucharest scenes: the city's own fleet mix / colours (Dacia & co.), whatever city the game drove last
     const buc = ctx.data.city === 'bucharest', vo = buc ? { city: 'bucharest' } : {};
     const kindOf = (k) => k || (buc ? pickFleetKind('bucharest', r) : r.pick(KINDS));
@@ -23,8 +34,8 @@ export function addTraffic(ctx, o = {}) {
     if (o.merge && o.parked?.length) { // static parked cars merged into 2 draw calls (bodies + parts)
         const bodies = new GeoBatch(), parts = []; let partsMat = null;
         for (const p of o.parked) {
-            const k = kindOf(p.kind), v = makeVehicle(k, colOf(p.color, k), vo), y = ctx.ground.heightAt(p.x, p.z) + 0.02;
-            v.position.set(p.x, y, p.z); v.rotation.y = p.yaw; v.updateMatrixWorld(true);
+            const k = kindOf(p.kind), v = makeVehicle(k, colOf(p.color, k), vo), y = standOn(ctx.ground, v, p.x, p.z, p.yaw).y;
+            v.updateMatrixWorld(true); posed.push({ kind: 'parked', matrix: v.matrixWorld.clone(), ...v.userData.wheelPts, clear: CLEAR });
             const [body, pt] = v.children;
             if (body?.geometry) bodies.add(body.geometry, 'carpaint', body.matrixWorld, body.material.color, { roughness: 0.32, metalness: 0.3 });
             if (pt?.geometry) { parts.push(pt.geometry.clone().applyMatrix4(pt.matrixWorld)); partsMat = pt.material; }
@@ -36,18 +47,21 @@ export function addTraffic(ctx, o = {}) {
     }
     for (const p of o.merge ? [] : o.parked || []) {
         const k = kindOf(p.kind), v = makeVehicle(k, colOf(p.color, k), vo);
-        v.position.set(p.x, ctx.ground.heightAt(p.x, p.z) + 0.02, p.z); v.rotation.y = p.yaw; ctx.add(v);
+        const y = standOn(ctx.ground, v, p.x, p.z, p.yaw).y; ctx.add(v); posed.push({ kind: 'parked', object: v, ...v.userData.wheelPts, clear: CLEAR });
         const L = v.userData.length || 4.5, W = v.userData.width || 1.8;
-        ctx.box(p.x, p.z, W / 2, L / 2, p.yaw, { prop: true, h: 1.5, y: ctx.ground.heightAt(p.x, p.z) });
+        ctx.box(p.x, p.z, W / 2, L / 2, p.yaw, { prop: true, h: 1.5, y });
     }
+    if (o.lanes && ctx.roads) ctx.roads.snapLanes(o.lanes); // (cars drive in the lanes the street geometry paints, roads.js)
     for (const lane of o.lanes || []) {
         const L = polylineLength(lane.pts), n = lane.n ?? Math.max(1, Math.round(L / 60));
         for (const st of lane.stops || []) { const q = distPolyline(st.x, st.z, lane.pts); let s = Math.hypot(q.cx - lane.pts[q.i][0], q.cz - lane.pts[q.i][1]); for (let k = 1; k <= q.i; k++) s += Math.hypot(lane.pts[k][0] - lane.pts[k - 1][0], lane.pts[k][1] - lane.pts[k - 1][1]); st.s = s; }
         for (let i = 0; i < n; i++) {
             const k = lane.kinds ? r.pick(lane.kinds) : kindOf(null), v = makeVehicle(k, colOf(null, k), vo); ctx.add(v);
-            cars.push({ v, lane, L, s: (i / n) * L + r() * 10, speed: 0, vmax: (lane.speed || 9) * (0.85 + r() * 0.3), len: v.userData.length || 4.5, wid: v.userData.width || 1.8, x: 0, z: 0, yaw: 0 });
+            cars.push({ v, lane, L, s: (i / n) * L + r() * 10, speed: 0, vmax: (lane.speed || 9) * (0.85 + r() * 0.3), len: v.userData.length || 4.5, wid: v.userData.width || 1.8, x: 0, z: 0, yaw: 0, pose: {} });
         }
     }
+    ctx.extras.trafficLanes = o.lanes || [];
+    ctx.extras.carPoses = () => [...posed, ...cars.map((c) => ({ kind: 'moving', object: c.v, ...c.v.userData.wheelPts, clear: CLEAR }))];
     if (!cars.length) return { cars };
     // note 29: spot traffic never overlaps — spawn spacing on every lane (and across lanes that share road space),
     // then per frame a car yields to any car in its path on another lane (merges, roundabouts, crossings)
@@ -55,7 +69,7 @@ export function addTraffic(ctx, o = {}) {
         const p = alongPolyline(c.lane.pts, c.s); c.x = p.x; c.z = p.z; c.yaw = Math.atan2(-p.tx, -p.tz);
         // Correct physical pose before floor probes/crowd placement and the
         // first render, rather than waiting for the first animation update.
-        c.v.position.set(p.x, ctx.ground.heightAt(p.x, p.z) + .02, p.z); c.v.rotation.y = c.yaw;
+        c.pose = {}; standOn(ctx.ground, c.v, p.x, p.z, c.yaw, c.pose);
         c.v.userData.noFloor = true;
     };
     const hits = (a, b) => { const dx = b.x - a.x, dz = b.z - a.z, fx = -Math.sin(a.yaw), fz = -Math.cos(a.yaw), along = dx * fx + dz * fz, lat = Math.abs(dx * fz - dz * fx); return Math.abs(along) < (a.len + b.len) / 2 + 1.5 && lat < (a.wid + b.wid) / 2 + 0.6; };
@@ -84,7 +98,8 @@ export function addTraffic(ctx, o = {}) {
             c.s += c.speed * dt; if (c.s > c.L) c.s -= c.L;
             const p = alongPolyline(c.lane.pts, c.s);
             c.x = p.x; c.z = p.z; c.yaw = Math.atan2(-p.tx, -p.tz); // vehicles face −z
-            c.v.position.set(p.x, session.spot.ground.heightAt(p.x, p.z) + 0.02, p.z); c.v.rotation.y = c.yaw;
+            if (c.s < c.speed * dt + 1e-6) c.pose = {}; // (back at the start of its lane: no easing across the jump)
+            standOn(session.spot.ground, c.v, p.x, p.z, c.yaw, c.pose, dt); // leans with the street, eased over height-field steps
             // fade in/out at the lane ends (cars appear/disappear out of sight)
             c.v.visible = c.s > 2 && c.s < c.L - 2;
             c.v.userData.setLights?.(session.nightK > 0.3);

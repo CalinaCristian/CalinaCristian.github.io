@@ -319,7 +319,7 @@ export default {
         // ---- traffic: N 36th St both ways, Troll Ave occasional; parked cars along Troll Ave and in the west bay
         const n36E = N36.map(([x, z]) => [x, z + 1.8]), n36W = [...N36].reverse().map(([x, z]) => [x, z - 1.8]);
         addTraffic(ctx, {
-            lanes: [{ pts: n36E, n: 2, speed: 8 }, { pts: n36W, n: 2, speed: 8 }, { pts: [[-6.0, 175], [-6.0, 60], [-6.0, -20], [-6.0, -34], [-14, -39.5], [-60, -51.5], [-102, -63]], n: 1, speed: 7 }],
+            lanes: [{ pts: n36E, n: 2, speed: 8 }, { pts: n36W, n: 2, speed: 8 }, { pts: [[-6.0, 175], [-6.0, 60], [-6.0, -20], [-6.0, -34], [-6.0, -40.5], [-14, -39.5], [-60, -51.5], [-102, -63]], n: 1, speed: 7 }],
             parked: [[-9.9, 20, 0], [-9.9, 31, 0], [-9.9, 60, Math.PI], [-15.5, -12, 0], [-15.5, -1, 0.05], [-15.5, 10, 0], [-15.5, 48, Math.PI], [0.2 + 1.8, 75, Math.PI], [-35, -48.5, Math.PI / 2 + 0.25], [30, -36, -Math.PI / 2 + 0.22]].map(([x, z, yaw]) => ({ x, z, yaw })),
         });
         // ---- plaques (artists credited — R15.7)

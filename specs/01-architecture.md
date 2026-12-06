@@ -38,7 +38,8 @@ exports plus focused modules; importers never import the parts.
   `world-scenery.js`, `world-materials.js`, `world-paint-setup.js`, `world-final-meshes.js`, `world-finish.js`,
   `world-collide.js`, `world-map-ends.js`, and `world-api.js` (the returned `world` object). Shared helpers:
   `world-shared.js`, `road-surface.js` (the road, junction and marking materials, the grain tile and the marking
-  dimensions; shared with the visits' streets, `spots/roads.js`), `contraflow-bus.js` (bus lanes against a one-way). A step takes a context object and returns its
+  dimensions; shared with the visits' streets, `spots/roads.js`), `contraflow-bus.js` (bus lanes against a one-way), `car-pose.js` (a car's height, pitch and roll from the ground under
+  its wheels; visits and districts). A step takes a context object and returns its
   outputs; names the assembler still changes later are read through getter objects (`__live.x`).
 - **Buildings**: `buildings.js` (facade generator), `building-specs.js` over `building-specs/<city>-<district>.js`,
   `archetypes.js` + `archetype-atlas.js`.

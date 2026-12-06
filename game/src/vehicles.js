@@ -432,7 +432,7 @@ export function makeParkedCars(cars, { city, castShadow = true, receiveShadow = 
         g.setAttribute('aPaint', paint); g.setAttribute('aLB', lb);
         const mesh = new THREE.InstancedMesh(g, parkedMaterial(), list.length);
         list.forEach((c, i) => {
-            mesh.setMatrixAt(i, _m.compose(_p.set(c.x, c.y || 0, c.z), _q.setFromAxisAngle(_y, c.yaw || 0), _s));
+            mesh.setMatrixAt(i, _m.compose(_p.set(c.x, c.y || 0, c.z), c.q ? _q.set(c.q[0], c.q[1], c.q[2], c.q[3]) : _q.setFromAxisAngle(_y, c.yaw || 0), _s)); // (c.q: a car leaning with a sloping street, car-pose.js)
             col.set(m.transit || m.paint ? (m.paint || '#cccccc') : (c.color || fleetColor(m.kind, c0) || '#c9ccd1'));
             if (paintSpace === 'world') col.convertLinearToSRGB(); // world convention: hex bytes / 255 used as linear (as the old merged lots)
             paint.setXYZ(i, col.r, col.g, col.b);

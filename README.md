@@ -81,7 +81,8 @@ that chapter tells its part of the CV.
   cancels them. Visits and achievements from removed spots
   stay in old saves and do not count.
 - **A living city.** Country-specific traffic (taxis, vans, police; STB trams, trolleybuses and buses; King County
-  Metro; unbranded cars with rounded bodies, real wheels, lamps, grilles and plates, parked ones included) on real
+  Metro; unbranded cars with rounded bodies, real wheels, lamps, grilles and plates, parked ones included, leaning
+  with the street on a slope) on real
   lanes, one-ways, turn lanes, signals and speed limits; density by hour and rush-hour standstills at
   real hotspots (Piața Victoriei, Piața Unirii, Bd. Dimitrie Pompeiu, I-405); trams on their mapped rails and stops;
   honking and NPC dialogue (Romanian lines with an English gloss, gated by place, time and weather); pedestrians
@@ -142,7 +143,7 @@ The checks to run before pushing (unit tests, syntax check, harness, audits, fra
   every tourist spot.
 - Standalone checks in `game/dev/harness/` (`*-check.cjs` / `*-check.mjs`, e.g. `conditions-check.cjs`,
   `football-check.mjs`, `drone-flight-check.cjs`, `map-waypoints-check.cjs`, `tourist-guide-path-check.cjs`, `office-touch-check.cjs`,
-  `tram-sweep-audit.cjs`, `bridge-bents-check.cjs`) document their arguments in their header.
+  `tram-sweep-audit.cjs`, `bridge-bents-check.cjs`, `car-slope-check.cjs`) document their arguments in their header.
 - Reality checks: `node game/dev/harness/viewpoints.js --district=<id> --walk --streetview` puts game frames next to
   Street View along every street; `--topdown=250 --mosaic=<dir>` compares the district from above with aerial imagery.
   The district data pipeline is in [`tools/osm/README.md`](tools/osm/README.md) and

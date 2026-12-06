@@ -48,7 +48,7 @@ export function fbm3(x, y, z, oct = 3) { let s = 0, a = 0.5, f = 1; for (let i =
 /**
  * Mesh an SDF with naive surface nets.
  * @param {(x,y,z)=>number} sdf  negative inside
- * @param {{min:[x,y,z], max:[x,y,z], cell:number, color?:(x,y,z,nx,ny,nz,ao)=>THREE.Color, ao?:number, lipschitz?:number}} o
+ * @param {{min:[x,y,z], max:[x,y,z], cell:number, color?:(x,y,z,nx,ny,nz,ao)=>THREE.Color, ao?:number, aoSdf?:(x,y,z)=>number, lipschitz?:number}} o
  * @returns {THREE.BufferGeometry} indexed, with normal + color (+ position)
  */
 export function meshSDF(sdf, o) {
@@ -102,7 +102,7 @@ export function meshSDF(sdf, o) {
     }
     // normals from the SDF gradient, colour + AO
     const nV = pos.length / 3, nor = new Float32Array(nV * 3), col = new Float32Array(nV * 3), e = c * 0.5, aoR = o.ao ?? c * 3;
-    const tmp = new THREE.Color();
+    const tmp = new THREE.Color(), aoSdf = o.aoSdf || sdf; // (aoSdf: the whole sculpture, when `sdf` is one part of it)
     // gradient from the sampled grid: central differences at the 8 cell corners, trilinearly blended (no extra SDF calls)
     const V = (i, j, k) => vals[Math.min(nx - 1, Math.max(0, i)) + nx * (Math.min(ny - 1, Math.max(0, j)) + ny * Math.min(nz - 1, Math.max(0, k)))];
     const gridGrad = (x, y, z) => {
@@ -125,7 +125,7 @@ export function meshSDF(sdf, o) {
         nor[v * 3] = gx; nor[v * 3 + 1] = gy; nor[v * 3 + 2] = gz;
         let ao = 1;
         if (aoR > 0) { // 2-tap SDF AO: how open is the space along the normal
-            const d1 = sdf(x + gx * aoR * 0.5, y + gy * aoR * 0.5, z + gz * aoR * 0.5), d2 = sdf(x + gx * aoR, y + gy * aoR, z + gz * aoR);
+            const d1 = aoSdf(x + gx * aoR * 0.5, y + gy * aoR * 0.5, z + gz * aoR * 0.5), d2 = aoSdf(x + gx * aoR, y + gy * aoR, z + gz * aoR);
             ao = Math.max(0.25, Math.min(1, 0.35 + 0.65 * (d1 / (aoR * 0.5) * 0.5 + d2 / aoR * 0.5)));
         }
         const cc = o.color ? o.color(x, y, z, gx, gy, gz, ao, tmp) : tmp.setRGB(ao, ao, ao);

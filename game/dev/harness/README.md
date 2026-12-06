@@ -150,6 +150,16 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   bike stand (pictures in `<out>/crowd`). Starts its own server, exits nonzero on a finding, writes `results.json`.
   `node game/dev/harness/tourist-invisible-walls-check.cjs [--spots=<ids> | --spots=all] [--hours=12,23] [--ride] [--streets] [--crowd=10] --out=<dir>`
   (default: the menu visits).
+- `fremont-troll-check.cjs` — the Fremont Troll's two activities (spec 15 → Fremont Troll), played to their awards on
+  the dev page with the real inputs: keys at 1280 × 720, taps at 390 × 844 and 844 × 390. "Up the Troll": every hold,
+  one wrong hand on purpose (it must slide back one hold and carry on), the three pulls and their reactions, the ride
+  into the palm, the spin, the climb down. "The Troll's Beetle": the glovebox (its line must say legend), the horn,
+  one short answer on purpose (he must drum it again slower), three rounds, the walk to the open hand, the photo. The
+  check steps the game itself, so the rhythm is exact. Fails on a page error, a state that stops changing for 25
+  simulated seconds, a missing award, a walker not handed back, a key named in the phone's wording, a control off
+  screen or under 44 px, or a frame over 1.5 M triangles / 400 draw calls. Starts its own server, writes
+  `results.json`; `--shots` saves a picture of every stage.
+  `node game/dev/harness/fremont-troll-check.cjs [--modes=keys,phone,landscape] [--hour=13] [--shots] --out=<dir>`
 - `time-change-cost.cjs` — cost of changing the time of day (spec 18 R18.8). Opens the conditions panel with `K` in a
   visit or a free-roam district and uses the real control: slider clicks, the Night / Noon chips, a continuous 24 h
   drag, a drag across dusk both ways, and closing the panel at night. Per scenario it reports the JS time of every frame

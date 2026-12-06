@@ -16,7 +16,7 @@ open http://localhost:8123/game/dev/spots.html?id=fremont-troll
 Dev page parameters: `id`, `ov` (`day|sunset|dusk|night|dawn`), `hour` (local time at the spot), `date` (ISO), `weather`
 (`clear|cloudy|drizzle|rain|snow|fog|storm`), `season`, `q` (quality), `walker=local` (fallback walker),
 `at=x,z,bearing,pitch` (walker pose), `cam=x,y,z,bearing,pitch,fov` (free camera), `fov`, `ui=0` (hide all UI), `hud=0`
-(hide the spot card / help), `dev=0` (hide the dev panel), `manual=1` (no rAF loop; drive frames with
+(hide the spot card / help), `dev=0` (hide the dev panel), `touch=1` (the phone's wording and controls: `body.touch`), `manual=1` (no rAF loop; drive frames with
 `spotDev.step(n, dt)`), `audit=1|0` (run / skip `auditSpot`; on by default under automation), `legacy=1` /
 `ground=legacy` (the older core ground, footprint, clipping and crowd placement, for A/B comparison).
 `window.spotDev = { session, r3d, camera, THREE, setCam, walkTo, step, photo, loadMs, audit }`.
@@ -83,7 +83,7 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   crossing itself), `spotting-game.js` (binocular aim and a timed round), `spot-bikes.js` (a stand at every large
   spot), `race-course.js` and `runners-race.js` (a lap or an open straight against two runners, with the course overlay: lane, start line, checkpoint gate, finish tape), `guess-quiz.js`
   (two guesses and a band), `mulled-wine.js` (market dates, the mug), `coffee-queue.js` (the Starbucks line), `fish-toss.js` (the Pike Place Fish round and the crew's everyday show: tables and timing; `fish-model.js` the salmon, `fish-hands.js` the catcher's two hands and paper), `gum-mark.js` (Gum Wall guides), `water-route.js` (paddle courses, dry-bank landings), `photo-hunt.js`, `venue-activities.js`
-  (held-item sequences), `eat-drink.js` (what every eaten or drunk thing is made of: the trip to the mouth, a level liquid, foam rings, steam, bitten food, crumbs, the head nod, the halbă), `caru-order.js` / `carusel-errand.js` / `dance-circle.js` (rules of the Old Town activities), `coin-drop.js`, `dance-hud.js` (the Freddo rhythm game's canvas, pads and grade card), `first-person-limbs.js` (the visitor's own arms and legs, IK from hand / foot targets), `bike.js` (the rider's hands and the venue hands come from `../first-person-hands.js`),
+  (held-item sequences), `eat-drink.js` (what every eaten or drunk thing is made of: the trip to the mouth, a level liquid, foam rings, steam, bitten food, crumbs, the head nod, the halbă), `caru-order.js` / `carusel-errand.js` / `dance-circle.js` (rules of the Old Town activities), `coin-drop.js`, `troll-play.js` (Fremont Troll: the climb's state machine, the pull and spin of the hubcap, the rhythm window, the eye's aim, the palm, his birthday), `dance-hud.js` (the Freddo rhythm game's canvas, pads and grade card), `first-person-limbs.js` (the visitor's own arms and legs, IK from hand / foot targets), `bike.js` (the rider's hands and the venue hands come from `../first-person-hands.js`),
   `backgammon-*.js`, `chess-problem.js` (chess rules, mate-in-two problems) and `chess-puzzle.js` (the bet at the table),
   `skating.js` (ice physics, laps) and `skate-rink.js` (the winter rink), `spot-cast.js` (fixed people with colliders,
   spoken lines shown in the panel), `tour.js` (guided-walk routing), `walk-boundary.js`
@@ -113,7 +113,8 @@ separate modules instead (`furniture-extra.js`, `canopy-posts.js`, `willow.js`, 
   `<tmp>/dmcv-spots-osm/buc`, never in git; run by the builder when missing; `NODE_USE_ENV_PROXY=1` behind a proxy).
 - Terrain: `ground.js` (`Ground`, `Painter`, `buildTerrain`), `scenes/fine-dem*.js` (`applyFineDem`: USGS 1 m DEM where
   the 20 m grid is too coarse), `source-*.js` (literal source context shared with the street worlds).
-- Building kits: `osm.js` and `kit.js` (hash-locked, see above), `sdf.js` (sculptures), `props.js`, `space-needle.js`
+- Building kits: `osm.js` and `kit.js` (hash-locked, see above), `sdf.js` (sculptures; `meshSDF(..., { aoSdf })` shades one part of a sculpture by the whole of it),
+  `scenes/troll-rig.js` (the Fremont Troll in rigid parts on damped channels: `rig.to.{lid, shrug, lift, grip, curl, offer, eyeYaw, eyePitch, door}`, `rig.tap`, `rig.spin`, `rig.dust()`; the Beetle's cabin) and `scenes/troll-activities.js` (its two activities and what he does on his own), `props.js`, `space-needle.js`
   (`spaceNeedleModel`, `needlePavilion`, `NEEDLE` from `space-needle-frame.js`; estimates in its header),
   `fountain-show.js` (International Fountain loop and the dome dare) and `sonic-bloom.js` (the flower tune game), both
   pure and tested by `game/dev/seattle-center-activities.test.mjs`; their scene side is

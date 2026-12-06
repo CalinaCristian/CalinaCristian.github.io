@@ -68,8 +68,14 @@ backgammon)" there.
   Rachel_the_Pig; pikeplacemarket.org (Rachel the Piggy Bank).
 
 ### Fremont Troll (`fremont-troll`)
-- **Climb on the Troll** (`lm-troll-climb`): climbing the 18 ft concrete troll (1990) for photos is the classic visit.
-  Source: Wikipedia.
+- **Up the Troll** (`lm-troll-eye`): climbing the 18 ft concrete troll (1990) for photos is the classic visit; the
+  game's route is the open hand, the arm, the shoulder and the head. Source: Wikipedia (the sculpture, the artists;
+  it records the climb only through a game that shows it). The hubcap eye and visitors pulling at it: the visit's
+  dossier (`seattle-spots.md`).
+- **The Troll's Beetle** (`lm-troll-beetle`): he clutches a real Volkswagen Beetle with a California plate; the car
+  is said to have held a time capsule with a plaster bust of Elvis, stolen when the sculpture was vandalised. Source:
+  Wikipedia. The horn, the rhythm and the Troll answering are the game's fantasy.
+- `lm-troll-climb` (hold a pose on the hand, then on the Beetle) is retired.
 
 ## Bucharest
 

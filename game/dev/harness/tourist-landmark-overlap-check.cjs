@@ -4,11 +4,11 @@
 // (ctx.skipBuildings) is compared with the records the generic pass still draws: one that lies inside a replaced
 // outline (more than half of its footprint) is listed, and fails when its walls are also in a coplanar pair.
 // PORT=8191 OUT=/tmp/landmark-overlap node game/dev/harness/tourist-landmark-overlap-check.cjs   (static server at the repo root)
-// SPOTS=old-town-lipscani,cismigiu limits the visits (default: the six menu visits); LOAD_MS is the per-visit load limit
+// SPOTS=old-town-lipscani,cismigiu limits the visits (default: the menu visits); LOAD_MS is the per-visit load limit
 // (default 900000: software GL on a busy machine is slow).
 const fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
 const port=process.env.PORT||8191,out=process.env.OUT||'/tmp/landmark-overlap';fs.mkdirSync(out,{recursive:true});
-const loadMs=+process.env.LOAD_MS||900000,spots=(process.env.SPOTS||'old-town-lipscani,cismigiu,arcul-de-triumf,palace-parliament,pike-place,space-needle').split(',');
+const loadMs=+process.env.LOAD_MS||900000,spots=(process.env.SPOTS||'old-town-lipscani,cismigiu,arcul-de-triumf,palace-parliament,pike-place,space-needle,fremont-troll').split(',');
 (async()=>{const b=await chromium.launch({headless:true,args:['--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});let failed=0;const report=[];
  try{const context=await b.newContext({viewport:{width:640,height:360}});await context.route(/api\.open-meteo\.com/,r=>r.fulfill({json:{error:true}}));
   for(const id of spots){const p=await context.newPage();p.setDefaultTimeout(loadMs);const errors=[];p.on('pageerror',e=>errors.push(e.message));

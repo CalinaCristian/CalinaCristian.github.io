@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-971146897920d4f4",
-  "sourceCommit": "b57945b472a9c2ef51a78437e787ca0518028f08",
-  "fingerprint": "971146897920d4f4dd7dde257e0458fb809f7934a58c96846271971992bea733",
+  "releaseId": "game-948c64a4d0440087",
+  "sourceCommit": "28f8544357ad69723329554f244d1d34ea680f52",
+  "fingerprint": "948c64a4d0440087fafceeceddb0de9275db6666484be0c616aa685402e13c67",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -378,7 +378,7 @@
     },
     {
       "path": "game/src/data.js",
-      "sha256": "221c947dec3f0f11c7865ffe9771cfebb8bca6fb9ed391ea34ec49f42a54254a"
+      "sha256": "555bd7d8e152ae38da48a435074cf67ad93f479dc107bb9411442105316eb692"
     },
     {
       "path": "game/src/deck-lamps.js",
@@ -1078,7 +1078,7 @@
     },
     {
       "path": "game/src/spot-availability.js",
-      "sha256": "b75eac9cbc331303bf0ae5cff16804590015d28dd70cf68256c31082635b4f72"
+      "sha256": "3176d1f5ef62c7995699bea59faf8e175885c556e1078609e947acf9c794655f"
     },
     {
       "path": "game/src/spots/activity-offer.js",
@@ -1246,7 +1246,7 @@
     },
     {
       "path": "game/src/spots/index.js",
-      "sha256": "8553026ae3592fe23ec631e558e60a90da261d8f2fd53b42072da612b8bbc977"
+      "sha256": "344b50868b6bee80ab8e52e39d3330d912fc7fc759c5b9c62703a0af4f96e568"
     },
     {
       "path": "game/src/spots/kit.js",
@@ -1358,7 +1358,7 @@
     },
     {
       "path": "game/src/spots/scenes/fremont-troll.js",
-      "sha256": "f5f1e70dde7d3d00c499c14c19073cbfb7a9a3a1956b48b00594a538a352b834"
+      "sha256": "07c77d2aae6fc9a019f6878103ffd7ee8ac6ae1e5d039493fd02627a2dd623e5"
     },
     {
       "path": "game/src/spots/scenes/old-town-activities.js",
@@ -1485,12 +1485,20 @@
       "sha256": "fa085ee9dd2ce4e81c262b72f2eb0e8c46dd676e60d0c72c3364961bd9d7e7e8"
     },
     {
+      "path": "game/src/spots/scenes/troll-activities.js",
+      "sha256": "8ae207fb08595c26a8abaf9259fcb96da8e06452c30d892e3e67227a4a445bd1"
+    },
+    {
+      "path": "game/src/spots/scenes/troll-rig.js",
+      "sha256": "e0d6255914b8149c87ded11a244c232e621f6ef02c38eb548bea0f6d2c566db7"
+    },
+    {
       "path": "game/src/spots/scenes/wcp-secret-bar.js",
       "sha256": "def2824bd4cd5282d5096d5010862c5fe904c057f18b08e4552beafe9e0b3516"
     },
     {
       "path": "game/src/spots/sdf.js",
-      "sha256": "742037ac8d81781aa775dd43f74a6f1e0abc0d6493981538df355cdc6f64cb49"
+      "sha256": "70cf4b783ef0d8165ccefb3b75080d30ed984f3065104324ed58be35ad124978"
     },
     {
       "path": "game/src/spots/session.js",
@@ -1510,7 +1518,7 @@
     },
     {
       "path": "game/src/spots/sound.js",
-      "sha256": "7e24d4c27e80fb9c9e2190d001c4bc59b44a3e3c4402e06aee6b79b236858817"
+      "sha256": "8593ceb76cd6040fc4e66c0f73692812c7702b416943c6fb849b68c2a29cca16"
     },
     {
       "path": "game/src/spots/source-buildings.js",
@@ -1571,6 +1579,10 @@
     {
       "path": "game/src/spots/tour.js",
       "sha256": "fcc1349294448a6bf373190f4c5432eb8926fa6aadafd2b9fa201593a2d16a32"
+    },
+    {
+      "path": "game/src/spots/troll-play.js",
+      "sha256": "de32e2a67c05e8c8ef3424f3a40763f9896980886463b864ab2f45d0a4b683a7"
     },
     {
       "path": "game/src/spots/ui.js",

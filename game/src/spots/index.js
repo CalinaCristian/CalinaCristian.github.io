@@ -35,7 +35,7 @@ export { spotProgress, SpotSession, placeLabel, setNightWindows } from './sessio
 export const SPOTS_ALL = [
     { id: 'pike-place', city: 'seattle', name: 'Pike Place Market & the Gum Wall', lat: 47.60897, lon: -122.33987, kind: 'walk', scene: 'pike-place', blurb: 'Seattle\'s 1907 public market under the red PUBLIC MARKET CENTER neon sign: flying fish, Rachel the bronze pig, the original Starbucks and the Gum Wall in Post Alley.' },
     { id: 'space-needle', city: 'seattle', name: 'Seattle Center · Space Needle & Chihuly', lat: 47.61995, lon: -122.34935, kind: 'walk', scene: 'seattle-center', blurb: 'One Seattle Center visit: ride up the Space Needle, lean back over the city, dodge the International Fountain and play the singing flowers.' },
-    { id: 'fremont-troll', city: 'seattle', name: 'Fremont Troll', lat: 47.6506, lon: -122.34722, kind: 'walk', scene: 'fremont-troll', blurb: 'An 18-ft (5.5 m) concrete troll crouching under the north end of the Aurora Bridge, crushing a real Volkswagen Beetle in its left hand.' },
+    { id: 'fremont-troll', city: 'seattle', name: 'Fremont Troll', lat: 47.6506, lon: -122.34722, kind: 'walk', scene: 'fremont-troll', blurb: 'An 18-ft (5.5 m) concrete troll crouching under the north end of the Aurora Bridge, crushing a real Volkswagen Beetle in its left hand. Climb him to his hubcap eye, and try the Beetle’s horn.' },
     // ---- Bucharest (research: game/research/bucharest-spots.json; scenes share a module when adjacent)
     { id: 'palace-parliament', city: 'bucharest', name: 'Palace of the Parliament & Piața Constituției', lat: 44.42741, lon: 26.09205, kind: 'walk', scene: 'buc-parliament', blurb: 'The heaviest building on Earth, seen from the vast square at the head of Bulevardul Unirii: 270 m of cream stone façade, 84 m tall, built 1984–97.' },
     { id: 'old-town-lipscani', city: 'bucharest', name: 'Old Town · clubs, Carusel & a hidden bar', lat: 44.43218, lon: 26.10100, kind: 'walk', scene: 'buc-old-town', blurb: 'Lipscani, Smârdan and Strada Stavropoleos: order mici and a halbă from the waiter at Caru’ cu Bere, fetch a Romanian classic for the bookseller in Cărturești Carusel, and after 22:00 follow a regular into the circle on Freddo’s dance floor; and a secret sports room.' },
@@ -60,6 +60,7 @@ export const ACTIVITIES = [
     ['arcul-de-triumf', 'arcul-crossing', 'Cross to the Arc on green'], ['arcul-de-triumf', 'arc-terrace-view', 'Binoculars on the terrace'],
     ['palace-parliament', 'palace-sprint', 'Win the marathon\'s finishing straight'], ['palace-parliament', 'ghici-cat', 'Out-guess the tour group at “Ghici cât?”'],
     ['space-needle', 'up-the-needle', 'Up the Needle: elevator, Skyriser, glass floor'], ['space-needle', 'fountain', 'Beat the International Fountain'], ['space-needle', 'sonic-bloom', 'Play Sonic Bloom'],
+    ['fremont-troll', 'up-the-troll', 'Up the Troll: climb to his hubcap eye'], ['fremont-troll', 'troll-beetle', 'The Troll’s Beetle: honk his rhythm back'],
 ].map(([spot, id, title]) => ({ spot, id, title }));
 /**
  * READY retains historical side-by-side review records. MENU_AVAILABLE separately

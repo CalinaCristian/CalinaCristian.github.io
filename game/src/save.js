@@ -16,7 +16,7 @@
 //  - `clearAll()` = "Reset progress": both stores + every `dmcv*` localStorage key
 // ============================================================================
 const DB_NAME = 'dmcv', DB_VER = 1, SCHEMA = 1;
-const LS_SESSION = 'dmcv.save.session';   // sync copy of the session (pagehide / fallback)
+const LS_SESSION = 'dmcv.save.session';   // sync copy of the session (pagehide / fallback); game/index.html reads it to show Continue before first paint
 const AUTOSAVE_MS = 30000, MAX_PHOTOS = 60;
 const lsKeys = () => { const out = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('dmcv') && k !== LS_SESSION) out.push(k); } } catch { /* blocked */ } return out; };
 const lsGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };

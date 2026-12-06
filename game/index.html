@@ -37,6 +37,7 @@
                 <button id="menu-settings" class="btn">⚙️ Settings</button>
                 <a class="btn ghost" href="../">Skip the game → classic CV</a>
             </div>
+            <script>try { if (localStorage.getItem('dmcv.save.session')) document.getElementById('continue').hidden = false; } catch (e) { /* storage unavailable: save.js decides */ }</script>
             <div class="row small">
                 <label>Quality <select id="quality"><option value="auto">Auto (recommended)</option><option value="ultra">Ultra</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (mobile)</option></select></label>
                 <label>Time of day <select id="timeofday"><option value="real">Real time (default)</option><option value="dawn">Dawn</option><option value="rush">Rush 08:30</option><option value="noon">Noon</option><option value="day">Day</option><option value="sunset">Golden hour</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>

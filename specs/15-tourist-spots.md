@@ -39,7 +39,8 @@ R15.6 **Living crowds with chat bubbles**: tourists, locals, vendors, guides, bu
 when the player walks up, bumps into them, takes their photo or idles nearby, plus ambient chatter. Lines come from
 cultural research per city and spot (Romanian with an English line below in Bucharest; English plus tourist languages in
 Seattle), fit the local time, weather and season, and avoid stereotypes and slurs. Bubbles use the driving reaction
-system (spec 13).
+system (spec 13). Walkers give way to the player by stepping to the side the player is not on; within a metre they
+shuffle round, never stop dead, so nobody piles up in front of a standing player or a rider on a rented bike.
 
 R15.7 **Copyrighted public art and buildings**: artworks (Fremont Troll, Chihuly glass, Rachel the pig, sculptures) are
 modelled in 3D from researched descriptions and dimensions, never with photo textures, and the artist is credited on a
@@ -51,7 +52,10 @@ context with no activity, challenge, plaque or spawn.
 R15.8 **Short optional tours**: choose an available activity first, then a nearby fact and the spot's postcard view —
 at most three stops and 300 m of validated walking path. Free exploration stays available. A narration timer never
 completes an activity; a photo stop needs the real postcard capture. Skip (J or the button) and End are always available
-and a skipped tour grants no tour achievement. Tour advancement pauses during maps, photos, drone flight and rides.
+and a skipped tour grants no tour achievement. Tour advancement pauses during maps, photos, drone flight, modal
+activities and boat rides. A rented bike is a vehicle: a "Rent a bike" stop is done once the player is on a bike, and the
+guide leads the rider on to the next stop (the 30 m park ride stays the bike's own activity); skipping a later stop never
+takes the rider off the bike.
 Inaccessible destinations are rejected, never substituted. Switching entrance in a shared scene refreshes the title,
 objectives and photo metadata and cancels the previous tour without teleporting the guide.
 

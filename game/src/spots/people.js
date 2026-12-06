@@ -380,7 +380,9 @@ export class Crowd {
         dx /= d; dz /= d;
         // give way to the player: step aside / slow
         let v = p.vmax;
-        if (player && dP < 2.2) { const ax = player.x - p.x, az = player.z - p.z; if (ax * dx + az * dz > 0) { v *= dP < 1 ? 0 : 0.5; const side = (ax * dz - az * dx) > 0 ? -1 : 1; dx += -dz * side * 0.6; dz += dx * side * 0.6; } }
+        // (to the side the player is not on; within a metre still at a shuffle round them, never a dead stop: walkers that
+        // froze in front of a standing player or a rider on a rented bike piled up there and walled the bike in)
+        if (player && dP < 2.2) { const ax = player.x - p.x, az = player.z - p.z; if (ax * dx + az * dz > 0) { const near = dP < 1, side = (ax * dz - az * dx) > 0 ? 1 : -1, k = near ? 1.6 : 0.6, ox = dx; v *= near ? 0.4 : 0.5; dx += -dz * side * k; dz += ox * side * k; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; } }
         p.speed += (v - p.speed) * Math.min(1, dt * 3);
         let nx = p.x + dx * p.speed * dt, nz = p.z + dz * p.speed * dt, ny = this._floor(nx, nz, p.y + 0.45);
         if (this.colliders && p.speed > 0.05) { // walkers keep 0.4 m off walls: slide along a façade, turn back at a real obstacle

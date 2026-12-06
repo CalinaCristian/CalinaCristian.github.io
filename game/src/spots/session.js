@@ -293,7 +293,7 @@ export class SpotSession {
     }
     skipTourStop() {
         if (!this.tour || this.tour.state === 'done') return;
-        this.cancelActivities('tour-skip');
+        if (!this.riding) this.cancelActivities('tour-skip'); // (skipping a stop never takes the rider off a rented bike)
         this.tour.stops[this.tour.i].skipped = true; this.tour.skipped++; this._nextTourStop();
     }
     _nextTourStop() {
@@ -320,8 +320,20 @@ export class SpotSession {
         m.name = 'tour-route'; m.userData.noAudit = true; m.renderOrder = 2; this.spot.scene.add(m); this._route = m;
         this.map?.setRoute(route);
     }
+    /** a modal activity or a boat (the walker is parked) holds the tour; a rented bike is a vehicle: the guide leads the
+     *  rider on */
+    _tourHeldByActivity() { return this.ctl.active === false && !this.riding; }
     _updateTour(dt, p) {
         const T = this.tour, G = this.guide; if (!T || !G || T.state === 'done' || dt <= 0) return;
+        // The bike stop is the rental itself: a bike is a vehicle, so once the player is on one the stop is done and the
+        // tour carries on with the player riding along. (The 30 m park ride stays the bike's own activity.)
+        // (owner, 2026-12-06: "whenever I do the first step of renting the bike in a guided tour, the tour is blocked
+        // there waiting")
+        if (T.stops[T.i]?.kind === 'bike' && this.riding && !T.stops[T.i].participated) {
+            T.stops[T.i].participated = true; this._nextTourStop();
+            if (T.state === 'walk') { T.narr = 'Bike rented: ride or walk behind the flag to the next stop.'; this._tourUI(); }
+            return;
+        }
         if (T.stops[T.i]?.participated) { this._nextTourStop(); return; }
         if (T.state === 'blocked') return;
         const st = T.stops[T.i]; T.t += dt;
@@ -372,7 +384,7 @@ export class SpotSession {
                 this._guideBubble?.remove(); // at most one guide bubble at a time
                 this._guideBubble = this.ui.bubbles?.say(this.spot.crowd?._headRef?.(G) || G, st.kind === 'hero' ? 'Here it is!' : st.kind === 'postcard' ? 'Photo time!' : 'Look here…', '', 'friendly');
                 if (this._guideBubble) this._guideBubble.dataset.prio = '1';
-                T.narr = text.slice(0, 240) + (['activity', 'bike'].includes(st.kind) ? ' · Try it with E, or skip this stop.' : st.kind === 'postcard' ? ' · P opens the camera. Take the postcard, or skip this stop.' : ''); this._tourUI(); if (st.kind === 'hero') this._seen.add('hero:' + st.id); T.wait = 0;
+                T.narr = text.slice(0, 240) + (st.kind === 'bike' ? ' · Rent one with E, or skip this stop.' : st.kind === 'activity' ? (this.riding ? ' · Get off the bike (E), then try it with E, or skip this stop.' : ' · Try it with E, or skip this stop.') : st.kind === 'postcard' ? ' · P opens the camera. Take the postcard, or skip this stop.' : ''); this._tourUI(); if (st.kind === 'hero') this._seen.add('hero:' + st.id); T.wait = 0;
             }
             const left = T.said && T.wait > 1.5 && pS > 12; // the player already walked on: so does the tour
             const needsAction = ['activity', 'bike', 'postcard'].includes(st.kind);
@@ -500,7 +512,7 @@ export class SpotSession {
         for (const f of this.spot.updaters) f(dt, this, pl);
         try { // map + tour never break the frame loop
             const drone = this.host.explore?.drone;
-            if (this.tour && !panel && !photo && !drone?.active && this.ctl.active !== false) this._updateTour(dt, p);
+            if (this.tour && !panel && !photo && !drone?.active && !this._tourHeldByActivity()) this._updateTour(dt, p);
             else if (this.guide) this.guide.speed = 0;
             if (this.map && !photo) { /* (the drone's position while it flies — note 43) */ const dr = this.host.explore?.drone, flying = dr?.active && dr.phase === 'fly'; this.map.update(dt, flying ? { x: dr.pos.x, z: dr.pos.z, heading: dr.yaw } : { x: p.x, z: p.z, heading: this.ctl.heading }); if (this.guide && (this._mkT = (this._mkT ?? 0) - dt) <= 0) { this._mkT = 1; this._refreshMarkers(); } }
             if(this.waypoint&&!panel&&!photo&&(this._waypointTick=(this._waypointTick||0)-dt)<=0){this._waypointTick=.5;this._updateWaypoint();}

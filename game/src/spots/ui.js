@@ -182,8 +182,9 @@ export class SpotUI {
         if (!el) { el = document.createElement('div'); el.className = 'sp-waypoint'; this.$('.sp-card').append(el); }
         if (!t) { el.replaceChildren(); el.hidden = true; return; }
         el.hidden = false;
-        el.innerHTML = `<span>📍 ${esc(t.direction || '')} ${esc(t.label)} · ${Math.round(t.distance)} m${t.arrived ? ' · Arrived' : t.routed ? ' · Follow the blue route' : ' · No walking route on this level'}</span><button type="button" aria-label="Clear waypoint">Clear</button>`;
-        el.querySelector('button').onclick = t.clear;
+        if (!el.firstChild) { el.innerHTML = '<span></span><button type="button" aria-label="Clear waypoint">Clear</button>'; el.lastChild.onpointerdown = (e) => e.stopPropagation(); }
+        el.firstChild.textContent = `📍 ${t.label} · ${Math.round(t.distance)} m${t.status ? ' · ' + t.status : ''}`;
+        el.lastChild.onclick = (e) => { e.stopPropagation(); t.clear(); };
     }
     /**
      * full spot map (notes 32/33/67): the map with every objective + legend + checklist + tour button. Same panel
@@ -193,7 +194,7 @@ export class SpotUI {
         this.closePanel();
         const p = this.$('.sp-panel'), kinds = MAP_KINDS.filter(([k]) => k === 'you' || k === 'guide' && map.markers.some((m) => m.kind === 'guide') || map.markers.some((m) => m.kind === k));
         p.innerHTML = `<div class="sp-map"><canvas></canvas><div class="sp-tip"></div><div class="sp-side"><h3>${esc(title)}</h3>
-            ${navigate ? '<p>Tap a place or the map to set a waypoint. Blue is your route; gold follows the guide.</p><div class="sp-nav-status" role="status" aria-live="polite"></div>' : ''}
+            ${navigate ? '<p>Tap a place or the map to set a waypoint. A blue line on the ground leads you there; gold leads to the guide\'s next stop.</p><div class="sp-nav-status" role="status" aria-live="polite"></div>' : ''}
             <div class="sp-legend">${kinds.filter(([k]) => k !== 'you').map(([k, ic, nm]) => `<button data-kind="${k}" aria-pressed="${!map.hidden.has(k)}" title="Show / hide">${ic} ${nm}</button>`).join('')}</div>
             <ul>${items.map((it, i) => it.header ? `<li class="sp-h" role="presentation">${esc(it.header)}</li>` : `<li data-i="${i}" class="${it.done ? 'done' : ''}${it.later ? ' later' : ''}">${it.done ? '✓' : it.icon} ${esc(it.label)}</li>`).join('')}</ul>
             <div class="sp-btns">${navigate ? '<button type="button" data-clear-waypoint>Clear waypoint</button>' : ''}${tour ? `<button data-tour>${esc(tour.label)}</button>` : ''}<button data-close>Resume walk${document.body.classList.contains('touch') ? '' : ' (M)'}</button></div></div></div>`;
@@ -207,9 +208,11 @@ export class SpotUI {
             if (m) { tip.textContent = m.name || m.label; tip.style.left = (m._sx / k) + 'px'; tip.style.top = (m._sy / k) + 'px'; tip.style.display = 'block'; } else tip.style.display = 'none'; };
         const go = target => {
             if (!navigate || !target) return;
-            const result = navigate.set(target);
-            p.querySelector('.sp-nav-status').textContent = result.message;
+            const result = navigate.set(target), status = p.querySelector('.sp-nav-status');
+            status.textContent = result.message;
             map.draw(cv, { full: true });
+            // (a long route is searched in slices while the map stays open: the outcome replaces the message)
+            result.later?.then((message) => { if (!status.isConnected) return; status.textContent = message; map.draw(cv, { full: true }); });
         };
         cv.onpointermove = pick;
         cv.onpointerdown = e => { pick(e); const r = cv.getBoundingClientRect(), k = cv.width / r.width; go(map.sel || map.worldAt((e.clientX-r.left)*k,(e.clientY-r.top)*k)); };
@@ -244,15 +247,14 @@ const ICON = Object.fromEntries(MAP_KINDS.map(([k, i]) => [k, i]));
  */
 export class SpotMap {
     constructor(ui, { image, bounds }) {
-        this.ui = ui; this.img = image; this.b = bounds; this.markers = []; this.route = null; this.player = { x: 0, z: 0, heading: 0 }; this.t = 0;
+        this.ui = ui; this.img = image; this.b = bounds; this.markers = []; this.guide = null; this.player = { x: 0, z: 0, heading: 0 }; this.t = 0;
         this.mini = ui.$('.sp-mini canvas'); this.span = 160; this.sel = null; this.focus = null;
         this.hidden = new Set(['plaque', 'postcard']); // (owner, 2026-11-15: "clean this up") signs and postcards: off until shown with the legend
     }
     setMarkers(list) { this.markers = list; this._dirty = true; }
     /** the marker drawn nearest to canvas pixel (px, py) within r (full map), or null */
     hit(px, py, r) { let best = null, bd = r; for (const m of this.markers) { if (m._sx === undefined || this.hidden.has(m.kind)) continue; const d = Math.hypot(m._sx - px, m._sy - py); if (d < bd) { bd = d; best = m; } } return best; }
-    setRoute(pts) { this.route = pts; }
-    setWaypoint(marker, route = null) { this.waypoint = marker ? {...marker,kind:'waypoint',icon:'📍',cur:true} : null; this.waypointRoute = route; }
+    setWaypoint(marker) { this.waypoint = marker ? {...marker,kind:'waypoint',icon:'📍',cur:true} : null; }
     worldAt(px,py) {
         const t=this._full; if(!t || px<0 || py<0 || px>t.AW || py>t.AH)return null;
         const x=(px-t.W/2)/t.k+t.cx,z=(py-t.H/2)/t.k+t.cz,b=this.b;
@@ -268,8 +270,11 @@ export class SpotMap {
         const T = (x, z) => [(x - cx) * k + W / 2, (z - cz) * k + H / 2];
         c.fillStyle = '#20262b'; c.fillRect(0, 0, W, H);
         if (this.img?.width > 0 && this.img.height > 0) { const iw = this.img.width / (b.x1 - b.x0), [ox, oy] = T(b.x0, b.z0); c.globalAlpha = 0.95; c.drawImage(this.img, ox, oy, (b.x1 - b.x0) * k, (b.z1 - b.z0) * k); c.globalAlpha = 1; void iw; }
-        if (this.route?.length > 1) { c.save(); c.strokeStyle = '#fbbf24'; c.lineWidth = Math.max(2.5, W / 220); c.setLineDash([W / 60, W / 90]); c.beginPath(); this.route.forEach(([x, z], i) => { const [u, v] = T(x, z); if (i) c.lineTo(u, v); else c.moveTo(u, v); }); c.stroke(); c.restore(); }
-        if(this.waypointRoute?.length>1){c.save();c.strokeStyle='#38bdf8';c.lineWidth=Math.max(3,W/210);c.beginPath();this.waypointRoute.forEach(([x,z],i)=>{const[u,v]=T(x,z);if(i)c.lineTo(u,v);else c.moveTo(u,v);});c.stroke();c.restore();}
+        // the guiding path (guide-path.js): what is left of the route from where the player stands, and how far it is
+        const G = this.guide;
+        if (G?.shown) { const R = G.track, q = R.pointAt(R.s, this._q || (this._q = [0, 0])); c.save(); c.lineJoin = c.lineCap = 'round'; c.beginPath(); { const [u, v] = T(q[0], q[1]); c.moveTo(u, v); }
+            for (let i = R.seg + 1; i < R.n; i++) { const [u, v] = T(R.x[i], R.z[i]); c.lineTo(u, v); }
+            c.strokeStyle = 'rgba(8,12,18,.85)'; c.lineWidth = Math.max(5, W / 130); c.stroke(); c.strokeStyle = G.colour; c.lineWidth = Math.max(3, W / 210); c.stroke(); c.restore(); }
         // icons only; a label only for the selected / hovered marker, the next tour stop and the entrances, never overlapping
         const fs = full ? Math.max(15, Math.round(W / 60)) : 15, rects = []; c.textAlign = 'center'; c.textBaseline = 'middle';
         const icon = (m, u, v) => { c.globalAlpha = m.done ? 0.5 : 1; const hl = m.cur || m === this.sel || this.focus?.includes(m);
@@ -293,6 +298,9 @@ export class SpotMap {
         // the player: arrow pointing along the heading (heading 0 = north = −z)
         const [u, v] = T(p.x, p.z), a = -(p.heading || 0), r = full ? 16 : 9;
         c.save(); c.translate(u, v); c.rotate(a); c.fillStyle = '#38bdf8'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.7, r * 0.8); c.lineTo(0, r * 0.4); c.lineTo(-r * 0.7, r * 0.8); c.closePath(); c.fill(); c.stroke(); c.restore();
+        if (!full && G?.goal && G.state !== 'arrived' && G.state !== 'off') { // the minimap: metres left along the route (or "no route")
+            const t = G.state === 'routed' ? `${Math.round(G.remaining)} m` : G.state === 'planning' ? '…' : 'no route'; c.font = '700 14px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            const w = c.measureText(t).width + 14; c.fillStyle = 'rgba(8,12,18,.82)'; c.fillRect(W / 2 - w / 2, H - 24, w, 20); c.fillStyle = G.colour; c.fillText(t, W / 2, H - 13); }
         if (full) { c.fillStyle = 'rgba(0,0,0,.6)'; c.fillRect(W - 120, H - 34, 108, 24); const L = 50 * k; c.fillStyle = '#fff'; c.fillRect(W - 112, H - 18, L, 3); c.font = '12px system-ui'; c.textAlign = 'left'; c.fillText('50 m', W - 108 + L, H - 20); }
     }
 }

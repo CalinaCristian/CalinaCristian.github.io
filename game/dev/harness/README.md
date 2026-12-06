@@ -155,6 +155,15 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   frames: JS time, draw calls, triangles, meshes shown or hidden, shader compiles, GPU objects and uploads. Fails when
   the air costs more than the ground at the same place. `--profile` adds a CPU profile per run.
   `node game/dev/harness/jump-cost.cjs [--spot=old-town-lipscani] [--places=street,carusel-top] [--tod=h21] --out=<dir>`.
+- `tourist-guide-path-check.cjs` — the guiding path of the tourist visits (spec 15 R15.10): for every place a visit
+  can mark (the map's list, every map pin, each stop of the guided tour) it tests the planned route every 0.2 m against
+  the walker's own body (collision at 0.3 m, ground steps, water, the visit's edge) and then walks it with the real
+  walker, which has to arrive (6 s without progress fails); with a bike stand it also follows a route from the saddle
+  with W / A / D. A place without a route passes only when the card and the chip say so. Fails when the line and beacon
+  add more than two draw calls. Starts its own server, exits nonzero on a finding, writes `results.json` and
+  `<visit>-<hour>-routes.png` (every route over the visit's colliders, from above).
+  `node game/dev/harness/tourist-guide-path-check.cjs [--spots=<ids> | --spots=all] [--hours=12,23] [--kinds=activity,bike] --out=<dir>`
+  (default: the menu visits, every kind of place). The router itself: `guide-route.test.mjs`.
 - `viewpoints.js` — renders a district from real poses beside Google Street View (or an aerial mosaic for top-down
   poses). Street View is for visual comparison only: nothing from it enters the game data, and images are cached in the
   output folder, never committed. Key: `$GOOGLE_MAPS_KEY`. Images cost money: `--max` caps the poses (default 400) and

@@ -10,6 +10,8 @@ import { LocalWalker } from './walker.js';
 import { offered, availability, offerName } from './activity-offer.js';
 import { findWalkPath, pathLength, walkHeight, walkSegment, withMovingBodies, walkingLevelGround, TOUR_WALK_LIMIT_M } from './tour.js';
 import { inPoly, polyBox, DEG, distPolyline } from './kit.js';
+import { GuidePath } from './guide-path.js';
+import { GUIDE_MAX_M } from './guide-route.js';
 import { spotById, ACTIVITIES } from './index.js';
 
 /** how far beyond an activity's own reach it still takes E from the talk prompt of the person standing at it */
@@ -101,6 +103,9 @@ export class SpotSession {
         for (const a of acts) { const m = pre(a.full);
             if (m && count[m[1]] >= 3) { a.group = groupName(m[1]); a.name = m[2]; a.label = shortLabel(m[2]); }
             else { a.name = a.full; a.label = a.full.split(' — ')[0]; a.short = a.label; } out.push(a); }
+        // a visit's map marks what the guiding path can lead to: nothing further from the arrival than its longest walk
+        // (a shared scene holds the plaques and activities of its other visits too)
+        { const sp0 = S.spawns?.[S.id] || S.spawn; if (sp0) for (let i = out.length - 1; i >= 0; i--) if (out[i].kind !== 'entrance' && Math.hypot(out[i].x - sp0.x, out[i].z - sp0.z) > GUIDE_MAX_M) out.splice(i, 1); }
         for (const o of out) {
             if (!o.name) o.name = o.label; o.short = o.short || shortLabel(o.label);
             o.floorY = S.ground.groundAt(o.x, o.z, o.interaction?.y ?? S.ground.heightAt(o.x, o.z) + 1.2);
@@ -131,6 +136,7 @@ export class SpotSession {
                 label: () => (talk.ped ? `Talk to ${Crowd.whoLabel(talk.ped)}` : ''), use: (s) => s.talkTo(talk.ped) };
             S.interactables.push(talk);
         }
+        this.guidePath = new GuidePath(this); this.map.guide = this.guidePath;
         this._refreshMarkers();
     }
     _refreshMarkers() {
@@ -195,38 +201,36 @@ export class SpotSession {
         }
         return findWalkPath(ground, this._navColliders(ax,az,bx,bz,200,opts.clearOf), ax, az, bx, bz, opts);
     }
+    // ------------------------------------------------------------------ the guiding path (guide-path.js)
+    /** The one marked destination: the place the player picked on the map, else the guided tour's current stop. */
+    guideGoal() {
+        if (this.waypoint) return this.waypoint;
+        const T = this.tour; return T && T.state !== 'done' ? T.stops[T.i] || null : null;
+    }
     setWaypoint(target) {
         if(!Number.isFinite(target?.x)||!Number.isFinite(target?.z))return{message:'Choose a point on the map.'};
+        // (a plaque is read from in front of its board: the route ends there, not on its post)
+        const reader=target.plaque&&!target.interaction?this.spot.interactables.find(it=>it.plaque===target.plaque):null;
+        if(reader)target={...target,x:reader.x,z:reader.z,interaction:reader,floorY:undefined};
         const p=this.position,ground=this._navigationGround(p.x,p.z,this.ctl?.y ?? p.y);
         let floorY=target.floorY ?? ground.groundAt(target.x,target.z,this.ctl?.y ?? p.y);
         if(!Number.isFinite(floorY))floorY=this.spot.ground.groundAt(target.x,target.z,this.spot.ground.heightAt(target.x,target.z)+1.2);
         this.waypoint={x:target.x,z:target.z,floorY,label:target.name||target.label||'Custom waypoint',radius:target.interaction?Math.max(.4,(target.interaction.r||2)-.4):1.5};
-        this._waypointFrom=null;this._updateWaypoint(true);
-        return{message:`Waypoint: ${this.waypoint.label}. ${this._waypointPath?'Follow the trail.':'No walking route on this level. Use the stairs or choose another approach.'}`};
+        this.map?.setWaypoint(this.waypoint); this._waypointText=null; this._arrivedFor=0;
+        const G=this.guidePath; G?.sync(true); this._updateWaypoint();
+        // (a long search goes on in slices: `later` resolves with the outcome for whoever shows the message)
+        const said=()=>`Waypoint: ${this.waypoint?.label}. ${G?.statusText()||''}.`;
+        return{message:said(),later:G?.state==='planning'?new Promise(done=>{this._waypointPlanned=()=>done(this.waypoint?said():'Waypoint cleared.');}):null};
     }
-    clearWaypoint(){this.waypoint=null;this._waypointPath=null;this.map?.setWaypoint(null);this.ui.setWaypoint(null);this._waypointLine(null);}
-    // (owner, 2026-11-11, L31: "a custom waypoint should draw the same trail as the guided tour") the planned walking route to a
-    // waypoint is drawn on the ground as the tour's dashed amber trail, from where the walker stands
-    _waypointLine(path){
-        if(this._wpRoute){this.spot.scene.remove(this._wpRoute);this._wpRoute.geometry.dispose();this._wpRoute.material.dispose();this._wpRoute=null;}
-        if(!path||path.length<2)return;const p=this.position,g=this._navigationGround(p.x,p.z,this.ctl?.y ?? p.y),route=[[p.x,p.z],...path.slice(1)],pos=[];
-        for(let r=1;r<route.length;r++){const [px,pz]=route[r-1],[qx,qz]=route[r],L=Math.hypot(qx-px,qz-pz),n=Math.max(1,Math.floor(L/1.6)),nx=-(qz-pz)/(L||1),nz=(qx-px)/(L||1);
-            for(let i=0;i<n;i++){const u0=i/n,u1=Math.min(1,(i+.55)/n);for(const [u,sd] of [[u0,-.12],[u0,.12],[u1,.12],[u1,-.12]]){const x=px+(qx-px)*u,z=pz+(qz-pz)*u;pos.push(x+nx*sd,g.groundAt(x,z,this.ctl?.y ?? p.y)+.06,z+nz*sd);}}}
-        if(!pos.length)return;const idx=[];for(let q=0;q<pos.length/12;q++){const b=q*4;idx.push(b,b+1,b+2,b,b+2,b+3);}
-        const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);
-        const m=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:'#fbbf24',transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
-        m.name='waypoint-route';m.userData.noAudit=true;m.renderOrder=2;this.spot.scene.add(m);this._wpRoute=m;
-    }
-    _updateWaypoint(force=false){
-        const w=this.waypoint;if(!w)return;const p=this.position,y=this.ctl?.y ?? p.y,d=Math.hypot(w.x-p.x,w.z-p.z),arrived=d<=w.radius+1&&Number.isFinite(w.floorY)&&Math.abs(y-w.floorY)<=.75;
-        if(force||!this._waypointFrom||Math.hypot(p.x-this._waypointFrom.x,p.z-this._waypointFrom.z)>3||Math.abs(y-this._waypointFrom.y)>.55){
-            this._waypointFrom={x:p.x,z:p.z,y};
-            this._waypointPath=arrived?null:this._navPath(p.x,p.z,w.x,w.z,{radius:w.radius,maxLength:600,startY:y,targetY:w.floorY});
-            this.map?.setWaypoint(w,this._waypointPath);
-            this._waypointLine(this._waypointPath);
-        }
-        const turn=Math.atan2(-(w.x-p.x),-(w.z-p.z))-(this.ctl.heading||0),direction=['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(turn/(Math.PI/4))%8+8)%8];
-        this.ui.setWaypoint({...w,direction,distance:d,arrived,routed:!!this._waypointPath,clear:()=>this.clearWaypoint()});
+    clearWaypoint(){this.waypoint=null;this._waypointText=null;this.map?.setWaypoint(null);this.ui.setWaypoint(null);this.guidePath?.sync();this._waypointSettled();}
+    _waypointSettled(){const done=this._waypointPlanned;this._waypointPlanned=null;done?.();}
+    /** the waypoint's line in the card (rewritten only when it reads differently) and its end: it clears itself a moment after arrival */
+    _updateWaypoint(dt=0){
+        const w=this.waypoint,G=this.guidePath;if(!w||!G)return;
+        if(G.state!=='planning')this._waypointSettled();
+        if(G.state==='arrived'){this._arrivedFor=(this._arrivedFor||0)+dt;if(this._arrivedFor>2.5){this.clearWaypoint();return;}}else this._arrivedFor=0;
+        const metres=Math.round(G.remaining);if(metres===this._waypointMetres&&G.state===this._waypointText&&G.reason===this._waypointReason)return;this._waypointMetres=metres;this._waypointText=G.state;this._waypointReason=G.reason;
+        this.ui.setWaypoint({label:w.label,distance:G.remaining,status:G.statusText(),clear:()=>this.clearWaypoint()});
     }
     /** Optional quick visit: one activity first, a nearby fact, then this spot's postcard; all content remains on the map. */
     startTour() {
@@ -320,21 +324,8 @@ export class SpotSession {
         else { st.path = path; st.wi = 1; [st.tx, st.tz] = path.at(-1); T.state = 'walk'; T.narr = 'Follow the flag to the next stop.'; }
         this._tourUI(); this._routeLine(); this._refreshMarkers();
     }
-    /** a dashed ground line from the guide to the current stop (3-D) + the same route on the map */
-    _routeLine() {
-        if (this._route) { this.spot.scene.remove(this._route); this._route.geometry.dispose(); this._route.material.dispose(); this._route = null; }
-        const T = this.tour, st = T?.stops[T.i]; if (!st || T.state === 'done' || T.state === 'blocked') { this.map?.setRoute(null); return; }
-        const a = this.guide, g = this._navigationGround(a.x,a.z,a.y), pos = [];
-        // the remaining route of this leg (guide → waypoints → stop), dashed on the ground
-        const route = [[a.x, a.z], ...(st.path && st.path.length > 1 ? st.path.slice(st.wi ?? 1) : [[st.tx, st.tz]])];
-        for (let r = 1; r < route.length; r++) { const [px, pz] = route[r - 1], [qx, qz] = route[r], L = Math.hypot(qx - px, qz - pz), n = Math.max(1, Math.floor(L / 1.6)), nx = -(qz - pz) / (L || 1), nz = (qx - px) / (L || 1);
-            for (let i = 0; i < n; i += 1) { const u0 = i / n, u1 = Math.min(1, (i + 0.55) / n); for (const [u, sd] of [[u0, -0.12], [u0, 0.12], [u1, 0.12], [u1, -0.12]]) { const x = px + (qx - px) * u, z = pz + (qz - pz) * u; pos.push(x + nx * sd, g.groundAt(x, z, g.heightAt(x, z) + 1) + 0.06, z + nz * sd); } } }
-        const idx = []; for (let q = 0; q < pos.length / 12; q++) { const b = q * 4; idx.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-        const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
-        const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: '#fbbf24', transparent: true, opacity: 0.75, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-        m.name = 'tour-route'; m.userData.noAudit = true; m.renderOrder = 2; this.spot.scene.add(m); this._route = m;
-        this.map?.setRoute(route);
-    }
+    /** the tour's stop changed: the guiding path leads the player to the current stop (the guide still leads the way) */
+    _routeLine() { this.guidePath?.sync(); }
     /** a modal activity or a boat (the walker is parked) holds the tour; a rented bike is a vehicle: the guide leads the
      *  rider on */
     _tourHeldByActivity() { return this.ctl.active === false && !this.riding; }
@@ -543,7 +534,7 @@ export class SpotSession {
             if (this.tour && !panel && !photo && !drone?.active && !this._tourHeldByActivity()) this._updateTour(dt, p);
             else if (this.guide) this.guide.speed = 0;
             if (this.map && !photo) { /* (the drone's position while it flies — note 43) */ const dr = this.host.explore?.drone, flying = dr?.active && dr.phase === 'fly'; this.map.update(dt, flying ? { x: dr.pos.x, z: dr.pos.z, heading: dr.yaw } : { x: p.x, z: p.z, heading: this.ctl.heading }); if (this.guide && (this._mkT = (this._mkT ?? 0) - dt) <= 0) { this._mkT = 1; this._refreshMarkers(); } }
-            if(this.waypoint&&!panel&&!photo&&(this._waypointTick=(this._waypointTick||0)-dt)<=0){this._waypointTick=.5;this._updateWaypoint();}
+            if(this.guidePath){this.guidePath.update(dt,panel||!!photo||!!drone?.active,!!photo);this._updateWaypoint(dt);}
         } catch (e) { if (!this._mapErr) { this._mapErr = true; console.warn('[spots] map/tour', e); } }
         if (this.input?.take?.('KeyJ') && !photo && !panel && !this.host.explore?.drone?.active) this.skipTourStop();
         if (!photo && !panel && this.input?.take?.('KeyM')) this.openMap(); // (G is the drone everywhere — round 6 note 14)
@@ -594,7 +585,7 @@ export class SpotSession {
     }
     dispose() {
         this.cancelActivities('exit');
-        this.ctl?.exit(); this.ui?.dispose(); this.sound?.dispose(); this.spot?.dispose();
+        this.guidePath?.dispose(); this.ctl?.exit(); this.ui?.dispose(); this.sound?.dispose(); this.spot?.dispose();
         this.r3d.setLamps?.([]);
         window.cvTelemetry?.track?.('spot_exit', { id: this.spot.id, seconds: Math.round(this.t) });
     }

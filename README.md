@@ -47,7 +47,8 @@ that chapter tells its part of the CV.
   and, on foot, a basketball you can throw at Rosetti's court.
 - **Tourist spots.** Six visits: Old Town, Cișmigiu, Arcul de Triumf and the Palace of the Parliament (Bucharest); Pike
   Place and the Space Needle–Chihuly visit (Seattle). Each has chatting crowds (Romanian lines
-  with English underneath), info plaques, a spot map with waypoints, a short guided tour (up to three activities
+  with English underneath), info plaques, a spot map with waypoints, a guiding path on the ground to the place you picked or to the tour's
+  next stop (chevrons, a beacon, the metres left on screen and on the minimap), a short guided tour (up to three activities
   and a bike stand within 800 m of walking, `J` skips a step), a postcard challenge and activities, for example: in Old Town, ordering four mici and a
   halbă from a deadpan waiter at Caru' cu Bere, fetching the Romanian classic the Cărturești Carusel bookseller names
   from the galleries, and at night a rhythm game on Freddo's dance floor (moves scroll to a hit line on the club
@@ -99,7 +100,7 @@ that chapter tells its part of the CV.
 | Map | `M` map & navigation (click to drop a waypoint; in free roam: the world map) · `N` mini-map · 🌍 world map | 🧭 🌍 |
 | On foot | `Enter` get out / back in · `W`/`A`/`S`/`D` walk · `Shift` run · `Space` jump · `V` back in the car · `T` call the car | 🚶 + thumbstick |
 | Drone | `G` deploy / land · mouse look + `WASD` fly (W/S follow pitch, A/D strafe) · `1` `2` `3` speed · `T` go here · `H` home | 🚁 + stick |
-| Spots | `E` read / interact · `G` spot map · `J` skip a tour step | buttons |
+| Spots | `E` read / interact · `M` spot map (pick a place: a line on the ground leads there; Clear removes it) · `J` skip a tour step | buttons |
 | Camera | `P` photo mode | 📷 |
 | World | `K` time / weather / season panel · `Esc` pause → World map, Resume story (in free roam), Chapters, Tourist spots | ☀️ 📖 |
 
@@ -122,7 +123,7 @@ The checks to run before pushing (unit tests, syntax check, harness, audits, fra
   ([`game/dev/harness/visual/README.md`](game/dev/harness/visual/README.md)); `npm run harness:spots` does the same for
   every tourist spot.
 - Standalone checks in `game/dev/harness/` (`*-check.cjs` / `*-check.mjs`, e.g. `conditions-check.cjs`,
-  `football-check.mjs`, `drone-flight-check.cjs`, `map-waypoints-check.cjs`, `office-touch-check.cjs`,
+  `football-check.mjs`, `drone-flight-check.cjs`, `map-waypoints-check.cjs`, `tourist-guide-path-check.cjs`, `office-touch-check.cjs`,
   `tram-sweep-audit.cjs`, `bridge-bents-check.cjs`) document their arguments in their header.
 - Reality checks: `node game/dev/harness/viewpoints.js --district=<id> --walk --streetview` puts game frames next to
   Street View along every street; `--topdown=250 --mosaic=<dir>` compares the district from above with aerial imagery.

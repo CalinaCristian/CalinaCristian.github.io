@@ -35,7 +35,8 @@ export function withMovingBodies(staticColliders, bodies, ignorePed = null) {
 export function walkHeight(ground, colliders, x, z) {
     if(ground.walkInside&&!ground.walkInside(x,z))return NaN;
     const base = ground.heightAt(x, z), y = ground.groundAt(x, z, base + 1.2);
-    if (!Number.isFinite(y) || y > base + 40 || (ground.waterY != null && y < ground.waterY + 0.03) || collide(colliders || [], x, z, 0.34, y + 0.3)) return NaN;
+    // (`ground.walkRadius`: the body the route is for; a rented bike is wider than a walker)
+    if (!Number.isFinite(y) || y > base + 40 || (ground.waterY != null && y < ground.waterY + 0.03) || collide(colliders || [], x, z, ground.walkRadius ?? 0.34, y + 0.25)) return NaN; // (0.25: a prop is in the way from the height the walker cannot step onto, onfoot.js)
     return y;
 }
 export function walkSegment(ground, colliders, a, b) {
@@ -54,20 +55,38 @@ export function pathLength(path) { return path.slice(1).reduce((n, p, i) => n + 
 /** A* with a strict interaction radius. Never substitutes a distant point or an untested straight line.
  * The 1.5 m grid is tried first; a narrow public walkway (a 2 m lock-gate deck between railings leaves a 1.3 m band
  * for a 0.34 m walker) can fall between its cell centres, so a failed search is repeated once on a 0.75 m grid. */
-export function findWalkPath(ground, colliders, ax, az, bx, bz, { radius = 1.5, maxLength = 180, cell = null } = {}) {
-    if (Math.hypot(bx - ax, bz - az) > maxLength + radius || !Number.isFinite(walkHeight(ground, colliders, ax, az))) return null;
-    if (walkSegment(ground, colliders, [ax, az], [bx, bz])) return Math.hypot(bx - ax, bz - az) <= maxLength ? [[ax, az], [bx, bz]] : null;
-    for (const C of cell ? [cell] : [1.5, 0.75]) {
-        const path = gridWalkPath(ground, colliders, ax, az, bx, bz, radius, maxLength, C);
-        if (path) return path;
-    }
-    return null;
+export function findWalkPath(ground, colliders, ax, az, bx, bz, opts = {}) {
+    const job = walkPathJob(ground, colliders, ax, az, bx, bz, opts);
+    job.run(Infinity); return job.path;
 }
-function gridWalkPath(ground, colliders, ax, az, bx, bz, radius, maxLength, C) {
+/** The same search in slices, for a caller that must not hold a frame: `run(ms)` works for about that long and returns
+ *  true once the search is over; `path` is then the route or null. For a walk across a whole scene: `cells` (the grids
+ *  to try, coarsest first), `greed` (> 1 leans the search toward the goal: far fewer cells, a route that may be a
+ *  little longer than the shortest) and `effort` (a multiple of the search budget). `endY` / `endTolerance`: the route
+ *  has to end on that floor (a wide reach also covers the street above a sunken lane). */
+export function walkPathJob(ground, colliders, ax, az, bx, bz, { radius = 1.5, maxLength = 180, cell = null, cells = null, greed = 1, effort = 1, endY = null, endTolerance = 0.75 } = {}) {
+    const job = { done: true, path: null, run: () => true };
+    if (Math.hypot(bx - ax, bz - az) > maxLength + radius || !Number.isFinite(walkHeight(ground, colliders, ax, az))) return job;
+    if (walkSegment(ground, colliders, [ax, az], [bx, bz])) { if (Math.hypot(bx - ax, bz - az) <= maxLength) job.path = [[ax, az], [bx, bz]]; return job; }
+    const floor = Number.isFinite(endY) ? (y) => Math.abs(y - endY) <= endTolerance : null;
+    cells = cells || (cell ? [cell] : [1.5, 0.75]); let k = 0, search = gridWalkSteps(ground, colliders, ax, az, bx, bz, radius, maxLength, cells[0], greed, effort, floor);
+    job.done = false;
+    job.run = (ms = Infinity) => {
+        const until = ms === Infinity ? Infinity : performance.now() + ms;
+        while (!job.done) {
+            const r = search.next();
+            if (r.done) { if (r.value || ++k >= cells.length) { job.path = r.value || null; job.done = true; } else search = gridWalkSteps(ground, colliders, ax, az, bx, bz, radius, maxLength, cells[k], greed, effort, floor); }
+            else if (performance.now() >= until) break;
+        }
+        return job.done;
+    };
+    return job;
+}
+function* gridWalkSteps(ground, colliders, ax, az, bx, bz, radius, maxLength, C, greed = 1, effort = 1, floor = null) {
     const start = [ax, az], goal = [bx, bz], margin = Math.min(90, maxLength / 2);
     const x0 = Math.min(ax, bx) - margin, z0 = Math.min(az, bz) - margin;
     const nx = Math.ceil((Math.abs(ax - bx) + margin * 2) / C), nz = Math.ceil((Math.abs(az - bz) + margin * 2) / C);
-    if (nx * nz > 260000 * (1.5 / C) ** 2) return null;
+    if (nx * nz > 260000 * (1.5 / C) ** 2 * effort) return null;
     const point = (k) => [x0 + (Math.floor(k / nz) + 0.5) * C, z0 + (k % nz + 0.5) * C];
     const heights = new Map(), at = (k) => { if (!heights.has(k)) heights.set(k, walkHeight(ground, colliders, ...point(k))); return heights.get(k); };
     const prev = new Map(), costs = new Map(), done = new Set(), heap = [];
@@ -78,20 +97,21 @@ function gridWalkPath(ground, colliders, ax, az, bx, bz, radius, maxLength, C) {
     for (let i = si - 1; i <= si + 1; i++) for (let j = sj - 1; j <= sj + 1; j++) {
         if (i < 0 || j < 0 || i >= nx || j >= nz) continue;
         const k = i * nz + j, p = point(k), d = Math.hypot(p[0] - ax, p[1] - az);
-        if (Number.isFinite(at(k)) && walkSegment(ground, colliders, start, p)) { costs.set(k, d); push([d + Math.hypot(p[0] - bx, p[1] - bz), k]); }
+        if (Number.isFinite(at(k)) && walkSegment(ground, colliders, start, p)) { costs.set(k, d); push([d + greed * Math.hypot(p[0] - bx, p[1] - bz), k]); }
     }
     let end = null, count = 0;
-    const budget = Math.round(50000 * (1.5 / C) ** 2);
+    const budget = Math.round(50000 * (1.5 / C) ** 2 * effort);
     while (heap.length && count++ < budget) {
+        if (!(count & 15)) yield;
         const [, k] = pop(); if (done.has(k)) continue; done.add(k);
         const p = point(k), cost = costs.get(k), dist = Math.hypot(p[0] - bx, p[1] - bz);
-        if (dist <= radius) { end = k; break; }
+        if (dist <= radius && (!floor || floor(at(k)))) { end = k; break; }
         const i = Math.floor(k / nz), j = k % nz;
         for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
             const ii = i + di, jj = j + dj; if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue;
             const kk = ii * nz + jj, q = point(kk), next = cost + Math.hypot(di, dj) * C;
             if (next > maxLength || next >= (costs.get(kk) ?? Infinity) || !Number.isFinite(at(kk)) || !walkSegment(ground, colliders, p, q)) continue;
-            costs.set(kk, next); prev.set(kk, k); push([next + Math.hypot(q[0] - bx, q[1] - bz), kk]);
+            costs.set(kk, next); prev.set(kk, k); push([next + greed * Math.hypot(q[0] - bx, q[1] - bz), kk]);
         }
     }
     if (end == null) return null;

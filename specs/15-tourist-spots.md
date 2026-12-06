@@ -83,9 +83,24 @@ talk**: with an activity on offer now, E (or the tap prompt) in front of anyone 
 starts the activity from up to 3.2 m beyond that reach; "Talk to …" is offered for people further from it, and for
 its people once it is done, closed or running.
 
-R15.10 **Spot map**: named or custom waypoints by pointer, touch or keyboard list; a HUD shows direction and distance and
-a blue validated walking route (guide routes are gold); unreachable points are marked without a route line. Clear removes
-the pin; a shared-scene teleport clears it. Visit boundaries constrain the walker, the guide and route planning.
+R15.10 **Spot map and guiding path**: named or custom waypoints by pointer, touch or keyboard list. A visit marks one
+destination at a time: the place the player picked (blue), else the current stop of the guided tour (gold; the guide
+still leads). The marked place always comes with the way to it:
+- a walking route from the player, planned with the player's own walkability (walls, props, standing people and
+  cars, water, steps, the visit's edge; the wider body of a rented bike while riding). It never crosses a wall or a
+  closed passage. Without a route the card, the chip and the minimap say so ("No walking route …", "Too far to walk
+  from here") and no line is drawn;
+- on the ground, a ribbon of chevrons flowing toward the place: it follows the terrain, kerbs and steps, is unlit (day,
+  night, rain), is hidden by walls, fades out at the player's feet and ends at a beacon (a ring and a column of light)
+  on the place;
+- on screen, a chip with the metres left: above the beacon while it is in view, at the edge of the screen on its side
+  (with an arrow) otherwise; on the minimap and the map, the rest of the route as a line and the metres left;
+- it follows the player: planning runs in slices (no frame is held), the route is only planned again when the player
+  strays more than 4 m, changes level, mounts or leaves the bike, or the way ahead closes. It disappears on arrival
+  (a picked place clears itself), and Clear (card, map) or a shared-scene teleport removes a picked place at once.
+The line and the beacon are two draw calls. Visit boundaries constrain the walker, the guide and route planning. A
+visit's map and list mark nothing further from its arrival than the longest route (600 m), and nothing that belongs to
+another visit of the same scene and cannot be walked to (the cathedral's candle is not offered in the Palace visit).
 
 R15.11 **Visit content**:
 - **Cișmigiu — table at La Șahiști.** A real game of table (Romanian backgammon) on the board itself against Doru, a

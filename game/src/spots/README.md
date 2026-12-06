@@ -62,6 +62,12 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   activities, each next one the shortest walk away, plus a bike stand on the way, within `TOUR_WALK_LIMIT_M` (`tour.js`);
   a listed activity of the visit (`ACTIVITIES`) within 230 m of the arrival is always a candidate. Check:
   `game/dev/harness/tourist-tour-bike-check.cjs`.
+- **Guiding path** (spec 15 R15.10): `session.guideGoal()` is the one marked destination (the picked waypoint, else
+  the tour's current stop); `guide-path.js` (`GuidePath`) draws the way there (ribbon, beacon, chip, the line on the
+  map) and `guide-route.js` plans and follows it (`planGuideRoute`, `RouteTrack`; `tour.js` `walkPathJob` is the same
+  search as the guide's, run in slices). A new way of marking a place only has to be returned by `guideGoal()`
+  (`{ x, z, floorY, radius, label }`) and followed by `guidePath.sync()`. Checks: `game/dev/harness/guide-route.test.mjs`,
+  `game/dev/harness/tourist-guide-path-check.cjs`.
 - What is offered (map list, 🎯 markers, guided tour): `activity-offer.js`. Only interactive activities; plaques,
   inscriptions, viewpoints, photo walks / framing rings (`photo-hunt.js` registers none), walk-to goals
   (`kind: 'walk-goal'`), stairs and exit / return steps are never listed. A closed venue is listed under "Opens later".
@@ -94,6 +100,7 @@ separate modules instead (`furniture-extra.js`, `canopy-posts.js`, `willow.js`, 
   `hero-parts.js` (the source parts that go with a building a scene model replaces),
   `scenes/<scene>.js` (`export default { env?, async build(ctx) }`, plus helper modules per scene), `walker.js`
   (collider index, `LocalWalker`), `people.js` (`Crowd`), `ui.js` (`SpotUI`, `SpotMap`, `BubbleLayer`, `plaqueMesh`),
+  `guide-path.js` / `guide-route.js` (the guiding path to the marked destination),
   `sound.js` (`SpotSound`), `cars.js`.
 - Data: `tools/build-data.mjs` (research JSON + OSM extract + terrain grid → `game/data/spots/<scene>.json`),
   `tools/fetch-buc.mjs` (Bucharest Overpass OSM + EU-DEM, cached in `$SPOTS_OSM_CACHE`, default

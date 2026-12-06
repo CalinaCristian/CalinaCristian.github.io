@@ -79,7 +79,7 @@ const V = () => new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), ONE = new 
 const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
 const clampN = (v, a, b) => Math.max(a, Math.min(b, v));
 const isTouch = () => document.body.classList.contains('touch');
-const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _f = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _eu = new THREE.Euler();
+const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _f = V(), _g = V(), _h = V(), _k = V(), _s = V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _eu = new THREE.Euler();
 const SIDE_COLOUR = ['#58b7ff', '#ffb347'], SIDE_NAME = ['left', 'right'];
 const HOLD_NAMES = ['knuckles', 'knuckles', 'wrist', 'forearm', 'elbow', 'upper arm', 'upper arm', 'shoulder', 'neck', 'hair', 'head', 'crown'];
 
@@ -115,15 +115,22 @@ export function addTrollPlay(ctx, rig, at) {
         if (n) n.set(rn[o] + (rn[o + 3] - rn[o]) * k, rn[o + 1] + (rn[o + 4] - rn[o + 1]) * k, rn[o + 2] + (rn[o + 5] - rn[o + 2]) * k).normalize();
         return p; };
     const tangentAt = (u, out) => { routeAt(u + 0.25, _e); routeAt(u - 0.25, _f); return out.subVectors(_e, _f).normalize(); };
+    // metres along the route: the climber's body and the holds are placed by distance, so that every hold is a reach away
+    const arc = new Float32Array(NS); for (let i = 1; i < NS; i++) arc[i] = arc[i - 1] + Math.hypot(rp[i * 3] - rp[i * 3 - 3], rp[i * 3 + 1] - rp[i * 3 - 2], rp[i * 3 + 2] - rp[i * 3 - 1]);
+    const arcOfU = (u) => { const f = clampN((u + 2) * SEG, 0, NS - 1.001), i = Math.floor(f); return arc[i] + (arc[i + 1] - arc[i]) * (f - i); };
+    const uOfArc = (a) => { let lo = 0, hi = NS - 1; a = clampN(a, 0, arc[NS - 1]); while (hi - lo > 1) { const m = (lo + hi) >> 1; if (arc[m] <= a) lo = m; else hi = m; } return (lo + (a - arc[lo]) / Math.max(1e-6, arc[hi] - arc[lo])) / SEG - 2; };
+    /** the holds: evenly spaced from his knuckles to the crown; holdArc[HOLDS] is where the climber ends */
+    const holdArc = new Float32Array(HOLDS + 1), holdU = new Float32Array(HOLDS + 1), HOLD_GAP = (arcOfU(HOLDS - 1) - arcOfU(0)) / (HOLDS - 1);
+    for (let i = 0; i <= HOLDS; i++) { holdArc[i] = arcOfU(0) + i * HOLD_GAP; holdU[i] = uOfArc(holdArc[i]); }
     // holds: a worn nub for the hand on its side of the line, a scuffed pocket for the foot on the other
     const holdP = [], holdN = [], holdT = [];
     { const nubs = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 6), new THREE.MeshStandardMaterial({ roughness: 0.7 }), HOLDS * 2), col = new THREE.Color();
         nubs.name = 'troll-holds'; nubs.castShadow = false; nubs.receiveShadow = true; nubs.userData.noFloor = true;
-        for (let i = 0; i < HOLDS; i++) { const sx = CLIMB_SIDES[i] ? 1 : -1; routeAt(i, _a, _b); tangentAt(i, _c); _d.crossVectors(_c, _b).normalize();
+        for (let i = 0; i < HOLDS; i++) { const sx = CLIMB_SIDES[i] ? 1 : -1; routeAt(holdU[i], _a, _b); tangentAt(holdU[i], _c); _d.crossVectors(_c, _b).normalize();
             for (const foot of [0, 1]) { const p = new THREE.Vector3().copy(_a).addScaledVector(_d, foot ? -sx * 0.3 : sx * 0.27).addScaledVector(_c, foot ? -0.3 : 0).sub(_e.set(at.x, at.y, at.z)), n = new THREE.Vector3();
                 surf(p, n); p.add(_e);
                 _q.setFromUnitVectors(UP, n); _m.compose(_f.copy(p).addScaledVector(n, foot ? -0.02 : 0.012), _q, foot ? _e.set(0.11, 0.03, 0.08) : _e.set(0.075, 0.035, 0.055)); nubs.setMatrixAt(i * 2 + foot, _m); nubs.setColorAt(i * 2 + foot, col.set(foot ? '#6f6c66' : '#d9d6cc'));
-                if (!foot) { holdP.push(p); holdN.push(n); holdT.push(tangentAt(i, new THREE.Vector3())); } } }
+                if (!foot) { holdP.push(p); holdN.push(n); holdT.push(tangentAt(holdU[i], new THREE.Vector3())); } } }
         ctx.add(nubs); }
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.018, 8, 30), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.95, depthTest: false, depthWrite: false, fog: false, toneMapped: false }));
     ring.name = 'troll-hold-ring'; ring.visible = false; ring.renderOrder = 20; ring.frustumCulled = false; ring.userData.noFloor = true; ctx.add(ring);
@@ -142,11 +149,31 @@ export function addTrollPlay(ctx, rig, at) {
     const placeHand = (side, p, n, back, curl, tube = 0.03) => { const q = hands.pose[side], sx = side ? 1 : -1;
         q.y.copy(n).transformDirection(inv); q.z.copy(back).transformDirection(inv); q.z.addScaledVector(q.y, -q.z.dot(q.y)).normalize(); q.x.crossVectors(q.y, q.z);
         q.o.copy(p).applyMatrix4(inv).addScaledVector(q.y, tube + 0.001); q.curl = curl; q.tube = tube; q.thumb = -1;
-        q.elbow.copy(q.o).addScaledVector(q.z, 0.3); q.elbow.x += sx * 0.08; q.elbow.y -= 0.07; q.shoulder.set(sx * 0.3, -0.62, 0.3); };
-    const restHand = (side) => { const q = hands.pose[side], sx = side ? 1 : -1; q.o.set(sx * 0.35, -0.7, 0.5); q.x.set(1, 0, 0); q.y.set(0, 1, 0); q.z.set(0, 0, 1); q.curl = 0.5; q.tube = 0.03; q.thumb = -1; q.elbow.set(sx * 0.35, -0.7, 0.9); q.shoulder.set(sx * 0.3, -0.5, 1.2); };
+        void sx; solveArm(side); };
+    // The visitor's arms (camera space, as the hands mesh is the camera's child): each shoulder sits just under and
+    // beside the eye and behind the picture plane, the upper arm and forearm have a fixed length, and the elbow is
+    // solved from the two. A hand asked for beyond the arm's length is brought back to it (the body moves to a hold,
+    // an arm never stretches); armStat keeps how far, for the check.
+    const ARM = { upper: 0.33, fore: 0.25, cuffY: 0.016, cuffZ: 0.112, x: 0.19, y: -0.27, z: 0.07 }, ARM_MAX = ARM.upper + ARM.fore - 0.012, ARM_MIN = 0.14;
+    const armStat = [{ reach: 0, over: 0, shown: false }, { reach: 0, over: 0, shown: false }];
+    function solveArm(side) { const q = hands.pose[side], sx = side ? 1 : -1, st = armStat[side];
+        q.shoulder.set(sx * ARM.x, ARM.y, ARM.z);
+        _g.copy(q.o).addScaledVector(q.y, ARM.cuffY).addScaledVector(q.z, ARM.cuffZ); _h.subVectors(q.shoulder, _g); let d = _h.length() || 1e-3; // the cuff → the shoulder
+        st.over = Math.max(0, d - ARM_MAX); st.shown = true;
+        if (d > ARM_MAX || d < ARM_MIN) { const to = d > ARM_MAX ? ARM_MAX : ARM_MIN, k = (d - to) / d; q.o.addScaledVector(_h, k); _g.addScaledVector(_h, k); _h.multiplyScalar(to / d); d = to; }
+        _h.multiplyScalar(1 / d);
+        const a = (ARM.fore * ARM.fore - ARM.upper * ARM.upper + d * d) / (2 * d), h = Math.sqrt(Math.max(0, ARM.fore * ARM.fore - a * a));
+        _k.set(sx * 0.75, -0.6, 0.25); _k.addScaledVector(_h, -_k.dot(_h)).normalize();                                   // elbows out and down
+        q.elbow.copy(_g).addScaledVector(_h, a).addScaledVector(_k, h);
+        st.reach = q.o.distanceTo(q.shoulder); }
+    /** a shoulder in the scene (for a hand that has to know where its arm comes from) */
+    const shoulderW = (side, out) => out.set(side ? ARM.x : -ARM.x, ARM.y, ARM.z).applyQuaternion(view.quat).add(view.pos);
+    /** a point of the scene onto his surface at rest, with its normal */
+    const surfW = (p, n) => { p.x -= at.x; p.y -= at.y; p.z -= at.z; surf(p, n); p.x += at.x; p.y += at.y; p.z += at.z; return p; };
+    const restHand = (side) => { const q = hands.pose[side], sx = side ? 1 : -1; q.o.set(sx * 0.35, -0.7, 0.5); q.x.set(1, 0, 0); q.y.set(0, 1, 0); q.z.set(0, 0, 1); q.curl = 0.5; q.tube = 0.03; q.thumb = -1; q.elbow.set(sx * 0.35, -0.7, 0.9); q.shoulder.set(sx * 0.3, -0.5, 1.2); armStat[side].shown = false; armStat[side].over = 0; armStat[side].reach = 0; };
     const showHands = (s, on) => { if (on && hands.mesh.parent !== s.camera) s.camera.add(hands.mesh); else if (!on) hands.mesh.removeFromParent(); };
     let fov0 = null;
-    const frameFov = (s) => { const cam = s.camera; if (fov0 == null) fov0 = cam.fov; const a = cam.aspect, f = a < 0.8 ? 92 : a < 1.25 ? 82 : fov0; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } };
+    const frameFov = (s, close = false) => { const cam = s.camera; if (fov0 == null) fov0 = cam.fov; const a = cam.aspect, f = a < 0.8 ? 92 : a < 1.25 ? 82 : close ? Math.max(fov0, 76) : fov0; /* (close: face to the concrete, both hands in the picture) */ if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } };
     const restoreFov = (s) => { if (fov0 != null) { s.camera.fov = fov0; s.camera.updateProjectionMatrix(); fov0 = null; } };
     /** hand the camera back to the walker, standing at (x, z) and looking along `heading`: where the last ride ended */
     const handBack = (s, x, z, heading, yHint) => { const c = s.ctl; c.x = x; c.z = z; c.heading = heading; c.pitch = 0; c.vx = c.vz = 0; if ('vy' in c) c.vy = 0; if ('jumpY' in c) c.jumpY = 0;
@@ -245,7 +272,7 @@ export function addTrollPlay(ctx, rig, at) {
     function stepRide(dt, s) {
         const R = ride; R.t += dt; tickPop(dt);
         if (R.walking) { R.step(dt, s); return; } // (on foot between the car and his hand: the walker has the camera)
-        frameFov(s); R.step(dt, s);
+        frameFov(s, R.kind === 'climb'); R.step(dt, s);
         if (ride === R) putView(s);
         if (ride === R) { R.hands?.(dt, s); hands.write(); }
     }
@@ -256,12 +283,26 @@ export function addTrollPlay(ctx, rig, at) {
 
     // ---------------------------------------------------------------------------------------- 1 · Up the Troll
     const START = { x: at.x + RP[0][0], z: at.z + RP[0][2] };
-    const PRY_EYE = [1.0, 4.98, 2.18], PALM_HOLD = 2; // (a second and third climb start from his palm, two holds up)
-    /** the scrambler's view `u` holds up the route */
-    const stance = (u, pos, quat, seated = 0) => {
-        routeAt(u - 2.3 + seated * 1.9, _a, _b); pos.copy(_a).addScaledVector(_b, 0.72 + seated * 0.13).addScaledVector(UP, 0.2 - seated * 0.1);
-        if (seated) routeAt(u - 2.4, _c, _d); else routeAt(u + 0.5, _c, _d); _c.addScaledVector(_d, seated ? 0.5 : 0.1);
-        lookQuat(pos, _c, _d.copy(_b).multiplyScalar(0.5).add(UP).normalize(), quat); return pos; };
+    const PRY_EYE = [TROLL.eye[0] + 0.05, TROLL.eye[1] + 0.17, TROLL.eye[2] + 0.5], PALM_HOLD = 2; // (a second and third climb start from his palm, two holds up)
+    // The scrambler is ON him, face to the concrete: the eye 0.6 m off it, the shoulders just under the eye, the hold
+    // just taken a hand's width up the route from the eye (the gripping hand is in the picture, at arm's length), the
+    // lit hold one move further. A move is a lunge: the body goes up with the reaching hand, so the hand arrives on
+    // its hold as the hold comes within the arm's length.
+    const EYE_OFF = 0.52, GRIP_AHEAD = 0.2, EYE_LEAD = 0;
+    /** the eye (metres along the route) of a climber with `a` holds behind */
+    const sigAt = (a) => holdArc[0] + (clampN(a, 0, HOLDS) - 1) * HOLD_GAP - GRIP_AHEAD;
+    /** the eye of a climber at `sig` along the route, and the surface normal under it (averaged: he is lumpy) */
+    const climbEye = (sig, pos, n) => { const a = sig + EYE_LEAD; routeAt(uOfArc(a - 0.25), _e, n); routeAt(uOfArc(a + 0.25), _e, _f); n.add(_f); routeAt(uOfArc(a), pos, _f); n.add(_f).normalize(); return pos.addScaledVector(n, EYE_OFF); };
+    /** what the climber looks at: the concrete between the hold in hand and the lit one, turned toward the lit one */
+    const climbLook = (sig, lit, out) => { routeAt(uOfArc(sig + 0.55), out); if (lit >= 0 && lit < HOLDS) out.lerp(holdP[lit], 0.35); return out; };
+    const climbUp = (n, out) => out.copy(n).multiplyScalar(0.5).add(UP).normalize();
+    /** the climbing view with `a` holds behind (for a glide's end) */
+    const climbPose = (a, pos, quat) => { const sig = sigAt(a); climbEye(sig, pos, _b); climbLook(sig, Math.floor(a), _c); lookQuat(pos, _c, climbUp(_b, _d), quat); return pos; };
+    /** the view of someone sliding or shuffling down on the seat of the trousers, `u` up the route */
+    const stance = (u, pos, quat) => {
+        routeAt(u - 0.4, _a, _b); pos.copy(_a).addScaledVector(_b, 0.62).addScaledVector(UP, 0.05);
+        routeAt(u - 2.4, _c, _d); _c.addScaledVector(_d, 0.4);
+        lookQuat(pos, _c, climbUp(_b, _d), quat); return pos; };
     /** how far the lifted shoulder carries what rides on it, at `u` holds: added to a point of the route */
     const shrugLift = (u, p) => { const w = smooth((u - 4.2) / 1.6) * (1 - smooth((u - 8.2) / 1.6)) * rig.value('shrug'); if (w < 1e-3) return p;
         W(TROLL.elbowL, _e); _f.copy(p).sub(_e).applyAxisAngle(rig.parts.shoulder.userData.axis, REACH.shrug * w).add(_e); return p.copy(_f); };
@@ -270,7 +311,7 @@ export function addTrollPlay(ctx, rig, at) {
         const climb = createClimb(), pry = createPry(), spin = createSpin();
         const R = { kind: 'climb', t: 0, phase: 'approach', glide: null, climb, pry, spin, camU: 0, shake: 0, recoil: 0, awarded: false, tries: 0, detached: false,
             exit: { x: START.x, z: START.z, heading: headingTo(START.x, START.z, at.x + RP[2][0], at.z + RP[2][2]), y: at.y + 0.3 },
-            hand: [{ p: V(), n: V(), b: V(), hold: -1, curl: 0.4, from: V() }, { p: V(), n: V(), b: V(), hold: -1, curl: 0.4, from: V() }], reaching: -1, pull: 0, flick: 0 };
+            hand: [{ p: V(), n: V(), b: V(), hold: -1, curl: 0.4, from: V() }, { p: V(), n: V(), b: V(), hold: -1, curl: 0.4, from: V() }], reaching: -1, pull: 0, flick: 0, sig: sigAt(0), lookP: V(), lookSet: false };
         let panel = null;
         const ok = flow.begin(s, { title: TROLL_TEXT.climbTitle, action: 'Climbing…', cameraRide: true, help: '',
             started(_s, r) { panel = r; run = r; r.busy = true; openHud(s, r); },
@@ -284,16 +325,17 @@ export function addTrollPlay(ctx, rig, at) {
         if (!ok) return false;
         ride = R; R.s = s; s.ctl.active = false; intoView(s); showHands(s, true); restHand(0); restHand(1);
         for (const h of R.hand) { h.hold = -1; }
-        stance(0, to.pos, to.quat); startGlide(R, 1.2, () => { R.phase = 'climb'; R.camU = 0; });
-        const handRest = (side, u) => { const h = R.hand[side], sx = side ? 1 : -1; routeAt(u - 0.35, _a, h.n); tangentAt(u - 0.35, _c); _d.crossVectors(_c, h.n).normalize(); _a.addScaledVector(_d, sx * 0.24); h.b.copy(_c).negate().addScaledVector(h.n, 0.35); return _a; };
+        climbPose(0, to.pos, to.quat); startGlide(R, 1.4, () => { R.phase = 'climb'; R.sig = sigAt(0); R.lookSet = false; });
+        /** a palm flat on the concrete beside the chest: the hand that has no hold within reach pushes there */
+        const handPress = (side) => { const h = R.hand[side], sx = side ? 1 : -1, u = uOfArc(R.sig + 0.22); routeAt(u, _a, h.n); tangentAt(u, _c); _d.crossVectors(_c, h.n).normalize(); _a.addScaledVector(_d, sx * 0.25); return surfW(_a, h.n); };
         const lastHold = (side, below) => { for (let i = below - 1; i >= 0; i--) if (CLIMB_SIDES[i] === side) return i; return -1; };
-        R.descend = (dur) => { R.phase = 'down'; R.downFrom = R.camU; R.downT = 0; R.downDur = dur * (0.35 + 0.65 * Math.max(0, R.camU + 1) / HOLDS); stance(R.camU, to.pos, to.quat, 1); startGlide(R, 0.7, null);
+        R.descend = (dur) => { R.phase = 'down'; R.downFrom = R.camU; R.downT = 0; R.downDur = dur * (0.35 + 0.65 * Math.max(0, R.camU + 1) / HOLDS); stance(R.camU, to.pos, to.quat); startGlide(R, 0.7, null);
             Object.assign(rig.to, { lid: 0, shrug: 0 }); hold.curl = 0; ring.visible = false; };
         R.press = (what, on) => {
             if (R.phase === 'climb' && on && (what === 'pad0' || what === 'pad1')) reach(what === 'pad1' ? 1 : 0);
             else if (R.phase === 'pry' && what === 'main') { if (on) pry.press(); pry.hold(on); }
             else if (R.phase === 'spin' && what === 'main' && on) { spin.flick(1); R.flick = 1; play(s, 'whoosh', 0.35); }
-            else if (R.phase === 'palm' && what === 'main' && on) { climb.reset(PALM_HOLD); R.camU = PALM_HOLD; for (const h of R.hand) h.hold = -1; stance(PALM_HOLD, to.pos, to.quat); startGlide(R, 1.5, () => { R.phase = 'climb'; }); R.phase = 'approach'; }
+            else if (R.phase === 'palm' && what === 'main' && on) { climb.reset(PALM_HOLD); R.sig = sigAt(PALM_HOLD); R.lookSet = false; for (const h of R.hand) h.hold = -1; climbPose(PALM_HOLD, to.pos, to.quat); startGlide(R, 1.5, () => { R.phase = 'climb'; }); R.phase = 'approach'; }
             else if (R.phase === 'spin' && what === 'side' && on && R.awarded) { R.done = true; R.descend(3.4); }
         };
         R.key = (e) => {
@@ -320,9 +362,12 @@ export function addTrollPlay(ctx, rig, at) {
                     else if (e === 'slip') slipped('tired');
                     else if (e === 'top') { R.phase = 'to-pry'; W(PRY_EYE, to.pos); W(TROLL.eye, _a); lookQuat(to.pos, _a, UP, to.quat); startGlide(R, 1.3, () => { R.phase = 'pry'; }); ring.visible = false; play(s, 'chime', 0.2); }
                 }
-                R.camU += (climb.at - R.camU) * Math.min(1, dt * 10);
-                stance(R.camU, view.pos, view.quat);
                 const i = climb.state.index, lit = climb.state.phase === 'hang' || climb.state.phase === 'reach';
+                // the body goes up (or slides back) with the holds; the look follows the lit one without a jump
+                { const st = climb.state, move = CLIMB.reach + CLIMB.pull, k = st.phase === 'reach' ? st.t / move : st.phase === 'pull' ? (CLIMB.reach + st.t) / move : -1; // (a move: up with the reaching hand, fastest at first)
+                    const a = k < 0 ? climb.at : st.index + 1 - (1 - clampN(k, 0, 1)) ** 2; R.sig += (sigAt(a) - R.sig) * Math.min(1, dt * 16); R.camU = uOfArc(R.sig); }
+                climbEye(R.sig, view.pos, _b); climbLook(R.sig, Math.min(i, HOLDS - 1), _c); if (R.lookSet) R.lookP.lerp(_c, Math.min(1, dt * 7)); else { R.lookP.copy(_c); R.lookSet = true; }
+                lookQuat(view.pos, R.lookP, climbUp(_b, _d), view.quat);
                 ring.visible = lit && i < HOLDS; if (ring.visible) { ring.position.copy(holdP[i]).addScaledVector(holdN[i], 0.03); ring.quaternion.setFromUnitVectors(_a.set(0, 0, 1), holdN[i]); ring.scale.setScalar(1 + 0.16 * Math.sin(R.t * 7)); ring.material.color.set(SIDE_COLOUR[CLIMB_SIDES[i]]); }
             }
             else if (R.phase === 'to-pry') stepGlide(R, dt);
@@ -335,7 +380,7 @@ export function addTrollPlay(ctx, rig, at) {
                 R.rt += dt; W(PRY_EYE, view.pos); W(TROLL.eye, _a); lookQuat(view.pos, _a, UP, view.quat);
                 if (R.reaction === 'grumble') { // the lid closes, he shrugs: off you go
                     if (R.rt > 1.0 && rig.to.shrug === 0) { rig.to.shrug = 1; play(s, 'rumble', 0.7); R.shake = 0.8; W(TROLL.shoulderL, _a); rig.dust(_a.x, _a.y + 1.1, _a.z, 26, 1.1, 0.4, 0.06, 0.5, 1.6); }
-                    if (R.rt > 1.7) { R.phase = 'slide'; R.slideT = 0; R.camU = HOLDS - 1.5; stance(R.camU, to.pos, to.quat, 1); startGlide(R, 0.8, null); }
+                    if (R.rt > 1.7) { R.phase = 'slide'; R.slideT = 0; R.camU = HOLDS - 1.5; stance(R.camU, to.pos, to.quat); startGlide(R, 0.8, null); }
                 } else if (R.reaction === 'dust') { // a snort of dust in the face; he does not let go of his eye
                     if (R.rt > 2.0) rig.to.lid = 0;
                     if (R.rt > 2.8) { R.phase = 'pry'; }
@@ -344,7 +389,7 @@ export function addTrollPlay(ctx, rig, at) {
             else if (R.phase === 'slide') { // down his arm on the seat of the trousers, into the open hand
                 if (stepGlide(R, dt)) return;
                 R.slideT += dt; const k = clampN(R.slideT / 3.0, 0, 1), e = k * k * (3 - 2 * k), u0 = HOLDS - 1.5, u1 = 1.6; R.camU = u0 + (u1 - u0) * e;
-                stance(R.camU, view.pos, view.quat, 1); shrugLift(R.camU - 0.4, view.pos); view.quat.multiply(_q.setFromEuler(_eu.set(0, 0, Math.sin(k * Math.PI) * 0.07 * Math.sin(R.slideT * 5))));
+                stance(R.camU, view.pos, view.quat); shrugLift(R.camU - 0.4, view.pos); view.quat.multiply(_q.setFromEuler(_eu.set(0, 0, Math.sin(k * Math.PI) * 0.07 * Math.sin(R.slideT * 5))));
                 if (Math.floor(R.slideT * 9) !== Math.floor((R.slideT - dt) * 9)) { routeAt(R.camU - 0.6, _a); rig.dust(_a.x, _a.y + 0.1, _a.z, 3, 0.4, 0.3, 0.04, 0.4); }
                 if (k > 0.55) rig.to.shrug = 0;
                 if (k >= 1) { R.phase = 'stand'; walkerEye(palmX, palmZ, palmY, to.pos); lookQuat(to.pos, W(TROLL.eye, _a), UP, to.quat); startGlide(R, 1.0, () => { R.phase = 'palm'; rig.to.lid = 0; }); play(s, 'thump', 0.6); rig.dust(palmX, palmY + 0.05, palmZ, 14, 0.7, 0.3, 0.05, 0.5); }
@@ -358,7 +403,7 @@ export function addTrollPlay(ctx, rig, at) {
             else if (R.phase === 'down') { // back the way you came, sitting, at an unhurried pace
                 if (stepGlide(R, dt)) return;
                 R.downT += dt; const k = clampN(R.downT / R.downDur, 0, 1); R.camU = R.downFrom + (-0.6 - R.downFrom) * smooth(k);
-                stance(R.camU, view.pos, view.quat, 1);
+                stance(R.camU, view.pos, view.quat);
                 if (k >= 1) { R.phase = 'off'; const e = R.exit; walkerEye(e.x, e.z, e.y, to.pos); walkerQuat(e.heading, 0, to.quat); startGlide(R, 0.9, () => { const done = R.done, det = R.detached; endRide(s); handBack(s, e.x, e.z, e.heading, e.y); if (done && !det) flow.complete(); }); }
             }
             else if (R.phase === 'off') stepGlide(R, dt);
@@ -379,18 +424,20 @@ export function addTrollPlay(ctx, rig, at) {
                 for (let side = 0; side < 2; side++) { const an = side ? a : Math.PI - 0.35 + (R.phase === 'spin' ? R.flick * 0.5 : 0);
                     _b.set(Math.cos(an), Math.sin(an), 0); _c.set(0.2 * _b.x, 0.2 * _b.y, 0.03 + pull * 0.05 + Math.sin(R.t * 38 + side) * 0.005 * pull); _c.applyMatrix4(M); _b.transformDirection(M);
                     if (away > 0) _c.lerp(_d.copy(view.pos).add(_a.set(side ? 0.26 : -0.26, -0.34, -0.5).applyQuaternion(view.quat)), away); // let go: the lid is coming down
-                    placeHand(side, _c, _b, _d.subVectors(view.pos, _c).addScaledVector(UP, -0.5).normalize(), R.phase === 'to-pry' ? 0.4 : 1 - away * 0.6, 0.025); }
+                    placeHand(side, _c, _b, _d.subVectors(shoulderW(side, _s), _c).normalize(), R.phase === 'to-pry' ? 0.4 : 1 - away * 0.6, 0.025); }
                 return;
             }
-            const riding = R.phase === 'slide' || R.phase === 'down' || R.phase === 'stand' || R.phase === 'off' || R.phase === 'palm' || R.phase === 'approach';
+            const riding = R.phase === 'slide' || R.phase === 'down';
             for (let side = 0; side < 2; side++) { const h = R.hand[side], sx = side ? 1 : -1;
-                if (R.phase === 'palm' || R.phase === 'off' || (R.phase === 'approach' && R.glide && R.glide.t < R.glide.dur * 0.5)) { restHand(side); h.p.copy(view.pos); continue; }
+                if (R.phase === 'palm' || R.phase === 'off' || R.phase === 'stand' || (R.phase === 'approach' && R.glide && R.glide.t < R.glide.dur * 0.6)) { restHand(side); shoulderW(side, h.p); continue; }
                 let curl = 1;
                 if (riding) { // palms on the concrete beside the hips
-                    _a.set(sx * 0.3, -0.52, -0.28).applyQuaternion(view.quat).add(view.pos); h.p.copy(_a); h.n.set(0, 1, 0).applyQuaternion(view.quat); h.b.set(0, 0.1, 1).applyQuaternion(view.quat); curl = 0.25; }
-                else if (R.reaching === side) { const i = climb.state.index, e = smooth(climb.state.t / CLIMB.reach); _a.lerpVectors(h.from, holdP[i], e).addScaledVector(holdN[i], Math.sin(e * Math.PI) * 0.14); h.p.copy(_a); h.n.copy(holdN[i]); h.b.copy(holdT[i]).negate().addScaledVector(holdN[i], 0.35); curl = 0.25 + 0.4 * e; }
-                else if (h.hold >= 0) { h.p.lerp(holdP[h.hold], Math.min(1, dt * 18)); h.n.copy(holdN[h.hold]); h.b.copy(holdT[h.hold]).negate().addScaledVector(holdN[h.hold], 0.35); }
-                else { h.p.lerp(handRest(side, R.camU), Math.min(1, dt * 14)); curl = 0.3; }
+                    _a.set(sx * 0.27, -0.5, -0.16).applyQuaternion(view.quat).add(view.pos); surfW(_a, h.n);
+                    h.p.copy(_a); curl = 0.2; }
+                else if (R.reaching === side) { const i = climb.state.index, e = smooth(climb.state.t / CLIMB.reach); _a.lerpVectors(h.from, holdP[i], e).addScaledVector(holdN[i], Math.sin(e * Math.PI) * 0.1); h.p.copy(_a); h.n.copy(holdN[i]); curl = 0.25 + 0.4 * e; }
+                else if (h.hold >= 0 && holdArc[h.hold] > R.sig - 0.1) { h.p.lerp(holdP[h.hold], Math.min(1, dt * 18)); h.n.copy(holdN[h.hold]); }
+                else { h.p.lerp(handPress(side), Math.min(1, dt * 12)); curl = 0.15; } // (its hold is below the chest now: a flat palm beside the other hand, pushing)
+                h.b.subVectors(shoulderW(side, _s), h.p).normalize();                 // the wrist toward its own shoulder
                 h.curl += (curl - h.curl) * Math.min(1, dt * 20); placeHand(side, h.p, h.n, h.b, h.curl, 0.032);
             }
         };
@@ -564,16 +611,21 @@ export function addTrollPlay(ctx, rig, at) {
     // a ride that is still bringing a visitor down after Leave has no panel to cancel it: the map, a teleport or the exit end it at once
     (ctx.extras.activityCancellers ||= []).push(() => { if (ride && !run && !ride.walking) snapOut(ride.s); });
     (ctx.extras.sceneCleanups ||= []).push(() => { closeHud(); flashEl?.remove(); hands.mesh.removeFromParent(); hands.mesh.geometry.dispose(); hands.mesh.material.dispose(); });
+    /** for the check: each arm's shoulder → knuckle distance (m), how far its target was beyond the arm, and the points in the scene */
+    const armDebug = () => [0, 1].map((side) => { const q = hands.pose[side], st = armStat[side], w = (v) => v.clone().applyQuaternion(view.quat).add(view.pos).toArray().map((n) => +n.toFixed(3));
+        return { shown: st.shown && hands.mesh.parent != null, reach: +st.reach.toFixed(3), over: +st.over.toFixed(3), upper: +q.elbow.distanceTo(q.shoulder).toFixed(3), shoulder: w(q.shoulder), elbow: w(q.elbow), hand: w(q.o) }; });
+    /** for the check: where the lit hold's ring is in the picture (−1 … 1 each way), null when no hold is lit */
+    const ringNdc = (s) => { if (!ring.visible) return null; const v = ring.position.clone().project(s.camera); return [+v.x.toFixed(2), +v.y.toFixed(2), v.z < 1 ? 1 : -1]; };
     const api = {
-        start: START, door: DOOR, palm: { x: palmX, y: palmY, z: palmZ }, holds: holdP, sides: CLIMB_SIDES,
+        start: START, door: DOOR, palm: { x: palmX, y: palmY, z: palmZ }, holds: holdP, sides: CLIMB_SIDES, holdGap: HOLD_GAP, eye: view,
         /** what an activity asks of him over his own habits ({ curl, eye, eyeT }); a check may set it to pose him */
         hold,
         get ride() { return ride; }, get birthday() { return birthday; }, get hats() { return hats; },
         startClimb, startBeetle,
         /** what a check needs to play it with the real inputs */
         debug() { if (!ride) return null; const R = ride;
-            return R.kind === 'climb' ? { kind: 'climb', phase: R.phase, index: R.climb.state.index, step: R.climb.state.phase, want: R.climb.side, grip: R.climb.state.grip, slips: R.climb.state.slips, tries: R.pry.state.tries, effort: R.pry.state.effort, turns: R.spin.turns, awarded: R.awarded, camU: R.camU }
-                : { kind: 'beetle', phase: R.phase, round: R.drum.state.round, step: R.drum.state.phase, times: [...R.drum.times], taps: R.drum.state.taps.length, played: R.drum.state.played, right: R.drum.state.right, wrong: R.drum.state.wrong, slow: R.drum.state.slow, glove: R.glove }; },
+            return R.kind === 'climb' ? { kind: 'climb', phase: R.phase, index: R.climb.state.index, step: R.climb.state.phase, want: R.climb.side, grip: R.climb.state.grip, slips: R.climb.state.slips, tries: R.pry.state.tries, effort: R.pry.state.effort, turns: R.spin.turns, awarded: R.awarded, camU: R.camU, arms: armDebug(), ring: ringNdc(R.s) }
+                : { kind: 'beetle', phase: R.phase, round: R.drum.state.round, step: R.drum.state.phase, times: [...R.drum.times], taps: R.drum.state.taps.length, played: R.drum.state.played, right: R.drum.state.right, wrong: R.drum.state.wrong, slow: R.drum.state.slow, glove: R.glove, arms: armDebug() }; },
     };
     ctx.extras.trollPlay = api;
     return api;

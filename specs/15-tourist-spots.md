@@ -296,10 +296,15 @@ R15.11 **Visit content**:
     or the exit end a ride at once at its exit point.
   - `up-the-troll`: a first-person scramble along the route visitors take (knuckles, wrist, forearm, elbow, upper
     arm, shoulder, neck, hair, crown): twelve holds, each a worn nub for a hand with a scuffed foothold on the other
-    side. The next hold is ringed in its hand's colour and the visitor's own hands reach and grip. One input: the
+    side. The next hold is ringed in its hand's colour and the visitor's own hands reach and grip. The body is on
+    the troll: the eye is about half a metre off the concrete, facing it, and moves up with every hold; the holds are
+    evenly spaced along the route (about 0.8 m), the gripped one a little ahead of the face, and a move is a lunge of
+    the body, not a longer arm. Each arm is whole, from the shoulder beside the camera through a bent elbow to the
+    wrist, and no hand is ever further from its shoulder than an arm (0.72 m); a hand with no hold in reach presses
+    flat on the concrete. The lit ring stays in the picture. One input: the
     hand on the lit hold's side (A / ← or D / →; two pads on touch). The wrong hand, or a grip left for 6 s, slides
     back one hold with a shake and grit; there is no fail state. At the top the visitor hangs in front of the brow
-    with both hands on the hubcap and pulls (hold, or mash). First pull: a grumble ("Hrrrmm." in a bubble), the lid
+    with both hands on the hubcap, half a metre from it, and pulls (hold, or mash). First pull: a grumble ("Hrrrmm." in a bubble), the lid
     closes over the hubcap, the shoulder lifts and the visitor slides down the arm into the open hand, from where
     the next climb starts two holds up. Second: the lid shuts and he puffs dust from his nostrils. Third: he rolls
     the eye, lets go, and the hubcap spins like a wheel (flicks add speed, it runs on and slows, it glints); two
@@ -325,7 +330,7 @@ R15.11 **Visit content**:
     exception in the dossier.
   - Controls: the panel's help names the keys on a keyboard and only the on-screen controls on touch; the two hand
     pads, Horn, Pull, Spin and Glovebox are at least 44 px and stay on screen at 390 × 844 and 844 × 390. Check:
-    `game/dev/harness/fremont-troll-check.cjs`; rules: `game/dev/troll-play.test.mjs`.
+    `game/dev/harness/fremont-troll-check.cjs` (it also measures every arm and the lit ring); rules: `game/dev/troll-play.test.mjs`.
 - **Seattle Center.** One builder, `spots/space-needle.js`, serves the visit, every backdrop and the driving-world
   proportions (OSM parts of way 12903132, Street View, licensed reference photos). Both public levels are walkable and
   fitted out — 500 ft The Loupe (glass floor turning at its real rate, The Loupe Lounge) and 520 ft (Atmos Cafe, Atmos

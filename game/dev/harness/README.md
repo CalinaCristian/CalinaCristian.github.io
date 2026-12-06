@@ -157,7 +157,8 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   one short answer on purpose (he must drum it again slower), three rounds, the walk to the open hand, the photo. The
   check steps the game itself, so the rhythm is exact. Fails on a page error, a state that stops changing for 25
   simulated seconds, a missing award, a walker not handed back, a key named in the phone's wording, a control off
-  screen or under 44 px, or a frame over 1.5 M triangles / 400 draw calls. Starts its own server, writes
+  screen or under 44 px, a frame over 1.5 M triangles / 400 draw calls, a hand further than 0.72 m from its shoulder
+  or an upper arm off its length, or a lit hold's ring outside the picture. Starts its own server, writes
   `results.json`; `--shots` saves a picture of every stage.
   `node game/dev/harness/fremont-troll-check.cjs [--modes=keys,phone,landscape] [--hour=13] [--shots] --out=<dir>`
 - `time-change-cost.cjs` — cost of changing the time of day (spec 18 R18.8). Opens the conditions panel with `K` in a

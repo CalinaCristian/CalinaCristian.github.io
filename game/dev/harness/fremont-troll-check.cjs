@@ -11,7 +11,8 @@
 // The game is stepped by the check (the dev page's manual clock), so the rhythm is exact and a run is repeatable.
 // Fails (exit code 1) on a page error, a state that stops changing for 25 simulated seconds, a missing award, a walker
 // that is not handed back, key names in the phone's wording, a control outside the screen, or a frame over
-// 1.5 M triangles / 400 draw calls. Writes <out>/results.json; with --shots a picture of every stage per mode.
+// 1.5 M triangles / 400 draw calls, a hand further from its shoulder than an arm, or a lit hold's ring outside the
+// picture. Writes <out>/results.json; with --shots a picture of every stage per mode.
 // Serves the repo itself. Software-GL timings say nothing about hardware frame rates.
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { chromium } = require('playwright');
@@ -56,10 +57,17 @@ async function playMode(browser, port, mode) {
     const use = async () => { if (touch) { const b = page.locator('[data-spot-use]'); if (!await b.count()) { fails.push(`${mode}: no Use button at the activity`); return; } await b.tap(); } else await key('KeyE'); await step(0.1); };
     const wording = async (where) => { if (!touch) return; const t = await page.evaluate(() => [...document.querySelectorAll('.sp-participation [data-help], .sp-participation button, .troll-hud button, .troll-pop, .troll-beats b')].filter((n) => n.offsetParent !== null).map((n) => [...n.childNodes].filter((c) => !(c.nodeType === 1 && c.tagName === 'KBD')).map((c) => c.textContent).join('')).join(' | '));
         const m = /\b(Space|Esc|Enter)\b|\((E|B)\)|\b[AD] \/ [←→]|\bpress [A-Z]\b/.exec(t); if (m) fails.push(`${mode}: the phone's wording names a key at ${where}: "${m[0]}" in "${t.slice(0, 160)}"`); };
+    /** the visitor's own arms: a hand is never further from its shoulder than an arm (ARM m), the upper arm keeps its
+     *  length, and while a hold is lit its ring is in the picture */
+    const ARM = 0.72, armSeen = { max: 0, n: 0 }, armFails = new Set();
+    const armsOk = (d) => { for (const [i, a] of (d.arms || []).entries()) { if (!a.shown) continue; armSeen.n++; armSeen.max = Math.max(armSeen.max, a.reach);
+            if (a.reach > ARM || Math.abs(a.upper - 0.33) > 0.02) { const k = `${d.kind}/${d.phase}`; if (!armFails.has(k)) { armFails.add(k); fails.push(`${mode}: the ${i ? 'right' : 'left'} hand is ${a.reach} m from its shoulder (upper arm ${a.upper} m) at ${k}`); } } }
+        if (d.kind === 'climb' && d.phase === 'climb' && d.step === 'hang' && d.ring && (d.ring[2] < 0 || Math.abs(d.ring[0]) > 0.92 || Math.abs(d.ring[1]) > 0.92) && !armFails.has('ring' + d.index)) { armFails.add('ring' + d.index); fails.push(`${mode}: the ring of hold ${d.index + 1} is outside the picture (${d.ring})`); } };
     /** run `tick` until it returns true; fail when the activity's state stops changing */
     const until = async (what, tick, limit = 180) => { const t0 = clock; let last = '', lastT = clock;
         for (;;) { const d = await dbg(), sig = JSON.stringify([d.kind, d.phase, d.index, d.step, d.tries, d.round, d.taps, d.right, Math.round((d.turns || 0) * 4), Math.round(d.x * 2), Math.round(d.z * 2), Math.round((d.camU || 0) * 2), Math.round((d.effort || 0) * 10)]);
             if (sig !== last) { last = sig; lastT = clock; }
+            armsOk(d);
             if (await tick(d)) return true;
             if (clock - lastT > STALL) { fails.push(`${mode}: stalled at "${what}" (${sig}, status "${d.status}")`); return false; }
             if (clock - t0 > limit) { fails.push(`${mode}: "${what}" took more than ${limit} s (${sig})`); return false; } } };
@@ -75,7 +83,7 @@ async function playMode(browser, port, mode) {
     if (d.kind === 'climb') await until('Up the Troll', async (d) => {
         if (d.kind !== 'climb') return true;
         if (d.phase === 'climb' && d.step === 'hang' && d.want >= 0) {
-            if ([0, 2, 4, 6, 8, 10, 11].includes(d.index)) await snap(`climb-hold-${String(d.index + 1).padStart(2, '0')}`);
+            await snap(`climb-hold-${String(d.index + 1).padStart(2, '0')}`);
             if (d.index === 0) await wording('the climb');
             if (!slipTested && d.index === 5) { slipTested = true; await hand(1 - d.want); await step(0.2); await snap('climb-slip'); const e = await dbg(); if (e.step !== 'slip') fails.push(`${mode}: the wrong hand did not slip`); await step(1.2); const f = await dbg(); if (f.phase !== 'climb' || f.index !== 4) fails.push(`${mode}: a slip must slide back one hold and carry on (index ${f.index}, phase ${f.phase})`); return false; }
             await step(0.25); await hand(d.want); await step(0.2); if (d.index === 3) await snap('climb-reach'); await step(0.3); return false; }
@@ -99,7 +107,8 @@ async function playMode(browser, port, mode) {
     if (ONLY !== 'beetle') { if (!await award('up-the-troll')) fails.push(`${mode}: "Up the Troll" gave no award`);
     if (d.kind || !d.active || d.panel) fails.push(`${mode}: after "Up the Troll" the walker was not handed back (${JSON.stringify({ kind: d.kind, active: d.active, panel: d.panel })})`);
     if (reactions.length !== 3) fails.push(`${mode}: the eye reacted ${reactions.length} times, not 3`);
-    log.push({ activity: 'up-the-troll', seconds: +clock.toFixed(1), slipTested, reactions }); }
+    if (!armSeen.n) fails.push(`${mode}: no arm was checked during "Up the Troll"`);
+    log.push({ activity: 'up-the-troll', seconds: +clock.toFixed(1), slipTested, reactions, longestArm: armSeen.max }); }
     if (ONLY === 'climb') { await ctx.close(); return { mode, viewport: VIEW[mode], fails, log, peak }; }
 
     // ------------------------------------------------------------------------------------ The Troll's Beetle

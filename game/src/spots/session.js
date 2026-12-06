@@ -523,7 +523,8 @@ export class SpotSession {
         dt = Math.min(dt, 0.1); this.t += dt;
         const photo = this.host.photo?.active, panel = this.ui.panelOpen;
         const walkBefore = { x: this.ctl.x, z: this.ctl.z };
-        if (!panel) this.ctl.update(photo ? 0 : dt);
+        // (the walker integrates at most 50 ms per call: a slower frame is walked in two calls, so a jump keeps its real duration instead of running in slow motion)
+        if (!panel) { const wdt = photo ? 0 : dt; if (wdt > 0.05) { this.ctl.update(wdt / 2); this.ctl.update(wdt / 2); } else this.ctl.update(wdt); }
         if (this.ctl.active !== false && this.ctl.rig) this.ctl.rig.rotation.z = 0; // the walker camera stays level on slopes
         if (this.ctl.active !== false) this._pushOut();
         this.spot.ctx.extras.walkBoundary?.constrain(this.ctl, walkBefore, this);

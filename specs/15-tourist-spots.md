@@ -263,6 +263,10 @@ R15.12 **Technical contracts**:
   slides along a wall, a person or the visit edge; only a head-on meeting holds it. Check:
   `game/dev/harness/tourist-invisible-walls-check.cjs` (with `--crowd` also the people who walk in place, stand inside
   one another or in a wall).
+- Jumping: an airborne frame does no more work than a walking frame at the same place (no mesh shown or hidden by the
+  eye height, no shader compile, no upload, the same draw calls), and a jump keeps its real duration down to 10 fps:
+  the walker integrates at most 50 ms per call and a slower frame is walked in two calls. Check:
+  `game/dev/harness/jump-cost.cjs`.
 - `placeLandmark` translates the landmark's rotated colliders (polygons, holes, height bands), never full-height boxes
   for every volume.
 - A source building that a scene model replaces (`ctx.skipBuildings`) is drawn once: the generic building pass leaves

@@ -416,6 +416,8 @@ body.photo-mode #achv-toasts { top: auto; bottom: 120px; }
 #achv-menu, .achv-nav, .achv-pause { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 14px 0 4px; padding: 10px 12px; border-radius: 14px; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.25); text-align: left; }
 .achv-nav { margin: 0 0 10px; }
 #achv-menu { margin: 10px 0 0; padding: 6px 10px; gap: 10px; cursor: pointer; }
+#achv-menu:empty { min-height: 58px; box-sizing: border-box; } /* its filled height: no jump when achievements.js fills it */
+#spot-select { margin-top: 10px; text-align: left; } #spot-select summary { cursor: pointer; font-weight: 600; padding: 6px 0; } #spot-select summary small { font-weight: 400; opacity: .7; }
 #achv-menu .achv-btn { min-height: 40px; padding: 6px 12px; font-size: 13px; }
 .achv-chev { display: none; color: #fbbf24; font-size: 26px; line-height: 1; }
 @media (max-width: 480px) { #achv-menu .achv-btn { display: none; } #achv-menu .achv-chev { display: block; } #achv-menu .achv-sum { flex: 1 1 0; } }

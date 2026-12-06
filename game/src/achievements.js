@@ -441,9 +441,11 @@ class Progression {
         // main menu: ring + % + button (above the controls)
         const card = document.querySelector('#menu .menu-card');
         if (card) {
-            const m = this.menuEl = document.createElement('div'); m.id = 'achv-menu';
-            const lead = card.querySelector(':scope > .lead');
-            if (lead) lead.insertAdjacentElement('afterend', m); else (document.getElementById('start')?.parentElement || card.firstElementChild)?.insertAdjacentElement('beforebegin', m);
+            let m = document.getElementById('achv-menu'); // (in index.html, so the menu keeps its height while this module loads)
+            if (!m) { m = document.createElement('div'); m.id = 'achv-menu';
+                const lead = card.querySelector(':scope > .lead');
+                if (lead) lead.insertAdjacentElement('afterend', m); else (document.getElementById('start')?.parentElement || card.firstElementChild)?.insertAdjacentElement('beforebegin', m); }
+            this.menuEl = m;
             m.setAttribute('data-achv-open', ''); m.title = 'Achievements & completion';
             m.addEventListener('click', () => this.open()); // the whole bar is the target (the button is hidden on phones)
         }

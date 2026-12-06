@@ -573,7 +573,7 @@
     "drawCalls": 3,
     "note": "Isolated viewer frame includes ground and shadow rendering; neither a whole-world budget measurement nor hardware FPS."
   },
-  "roofMeasurementLedger": "../../../../../../handoffs/fidelity/d-otopeni/terminal-roof-measurements.json",
+  "roofMeasurementLedger": "../../../../../../game/research/evidence/otopeni/terminal-roof-measurements.json",
   "implementationNotesUpdatedAt": "2026-11-09",
   "implementationNotesScope": "Metadata-only correction of accepted implementation/recorded-proof status. Original study source SHAs/dates/capture objects remain authoritative; no new test execution, recapture or parity acceptance.",
   "recapturedAt": "2026-11-13T05:41:38.367Z",

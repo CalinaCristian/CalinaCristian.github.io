@@ -53,7 +53,8 @@ something the next agent needs, add it here (imperative) or in the relevant spec
   sources, measurements, estimates and documented exceptions to OSM. No review logs, dated passes, "round N" / "fixed
   in" notes or finished findings; state one fact in one place and link to it.
 - `handoffs/fidelity/` holds BACKLOG.md plus only the evidence that game code, tools, tests or the overview read (for
-  example `d-otopeni/terminal-roof-measurements.json`); delete an evidence folder once nothing reads it.
+  example the visit proof the overview verifies); delete an evidence folder once nothing reads it. Measurement,
+  calibration and source ledgers that the dossiers cite live in `game/research/evidence/<district>/`.
 - **Keep the published overview (`/game/overview/`) current.** The overview is the technical guide (architecture,
   pipeline, simulation, rendering, controls, districts, visits, workflow, sources) plus two viewers and no more: "Inspect
   a landmark" (the latest game pictures of every landmark and menu visit) and "Compare a district from above" (the

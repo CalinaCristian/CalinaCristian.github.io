@@ -6,7 +6,7 @@ estimates the game makes where no source exists, and the places where it knowing
 ## Overview and sources
 
 - **Data.** OSM API 0.6 tiles over 44.425–44.465, 26.029–26.093 (the `cities.js` band and circles plus their 600 m
-  scenery ring; source hashes and the imagery measurement ledger in `handoffs/fidelity/d-grozavesti/source-ledger.json`),
+  scenery ring; source hashes and the imagery measurement ledger in `game/research/evidence/grozavesti/source-ledger.json`),
   re-checked against live OSM; z18 aerial mosaic 44.428, 26.038 – 44.458, 26.079 at about 0.426 m/px, acquisition date
   unknown, only derived measurements committed. Every OSM fact is keyed by id (w = way, n = node, r = relation).
   Bracketed keys like [osm] point to **Sources**.

@@ -96,7 +96,7 @@
   "measurements": {
     "roofFootprints": 2501,
     "individualRoofCropsReviewed": 80,
-    "calibrationRecord": "handoffs/fidelity/d-otopeni/roof-calibration.json",
+    "calibrationRecord": "game/research/evidence/otopeni/roof-calibration.json",
     "treeCandidateCrowns": 31433,
     "treeSurveyCoverageWgs84": [
       44.5474202,

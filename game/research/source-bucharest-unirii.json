@@ -123,7 +123,7 @@
   "measurements": {
     "roofFootprints": 8930,
     "individualRoofCropsReviewed": 80,
-    "calibrationRecord": "handoffs/fidelity/d-unirii/roof-calibration.json",
+    "calibrationRecord": "game/research/evidence/unirii/roof-calibration.json",
     "treeCandidateCrowns": 40574,
     "treeSurveyCoverageWgs84": [
       44.4161262,

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { sourcePartHeightReview } from './source-height-review.mjs';
-const evidence=JSON.parse(fs.readFileSync(new URL('../../handoffs/fidelity/d-unirii/canopy-parent-source-overlap.json',import.meta.url)));
+const evidence=JSON.parse(fs.readFileSync(new URL('../../game/research/evidence/unirii/canopy-parent-source-overlap.json',import.meta.url)));
 const parent=evidence.rows.find(r=>r.sourceId==='w1053336774'),part=evidence.rows.find(r=>r.sourceId==='w1177642893');
 const input={parentTags:{building:'yes'},parentRing:parent.ring,partTags:{'building:part':'yes',height:'1'},partRing:part.ring,review:{sourceId:part.sourceId,heightM:1}};
 const proof=sourcePartHeightReview(input);assert(proof);assert.equal(proof.heightM,1);assert.equal(proof.coverage.uncovered,0);assert.equal(proof.kind,'source-part-derived estimate');

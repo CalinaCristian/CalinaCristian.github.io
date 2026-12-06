@@ -72,6 +72,18 @@ test('tags decide sides, surface and lanes', () => {
     assert.equal(one.length, 3); assert.ok(one.every((l) => l.dir === 1) && Math.abs(one[1].off) < 1e-9);
 });
 
+test('a side street paved in setts or brick is flush with its separate sidewalks; a paved through road keeps its kerb', () => {
+    const data = { city: 'seattle', ways: [
+        way('a', 'secondary', [[-100, 0], [100, 0]], { lanes: '4', surface: 'bricks', sidewalk_both: 'separate' }),
+        way('b', 'residential', [[-100, 60], [100, 60]], { surface: 'sett', sidewalk_both: 'separate' }),
+    ] };
+    const plan = planSpotRoads(data, { detail: box, far: box, US: true }), [a, b] = plan.roads;
+    assert.deepEqual(a.sides, ['kerb', 'kerb']);
+    assert.deepEqual(b.sides, [null, null]);
+    assert.equal(plan.lift(0, a.hw + 0.1), ROAD_Y + KERB_M, 'the kerb stone of the brick avenue');
+    assert.equal(plan.lift(0, 60 + b.hw + 0.1), 0, 'nothing raised beside the setts street');
+});
+
 test('traffic lanes snap onto the drawn lanes, one polyline per lane', () => {
     const plan = planSpotRoads(cross(), { detail: box, far: box, US: true }), L = plan.roads[0].lanes;
     const lanes = plan.snapLanes([{ pts: [[-90, 0.4], [-40, 0.4], [-20, 0.4]] }, { pts: [[-20, -0.2], [-40, -0.2], [-90, -0.2]] }]);

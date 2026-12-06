@@ -20,6 +20,7 @@ import { GROUND_DETAIL_GLSL } from './ground.js';
 /** drawn carriageway above the terrain mesh; markings above the carriageway; sidewalk top above the carriageway */
 export const ROAD_Y = 0.03, MARK_Y = 0.04, KERB_W = 0.15, SIDEWALK_W = 2.6;
 const RANK = { motorway: 9, trunk: 8, primary: 7, secondary: 6, tertiary: 5, motorway_link: 4, trunk_link: 4, primary_link: 4, secondary_link: 4, tertiary_link: 4, unclassified: 3, residential: 3, road: 2, living_street: 2, service: 1, construction: 0 };
+const THROUGH = new Set(['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'motorway_link', 'trunk_link', 'primary_link', 'secondary_link', 'tertiary_link']); // (kerbed whatever their paving)
 const NO_WALK = new Set(['service', 'trunk', 'motorway', 'trunk_link', 'motorway_link', 'construction']); // (as paintOSM: no inferred sidewalk)
 const _col = new THREE.Color(), hex = (c) => { _col.set(c); return [Math.round(_col.r * 255), Math.round(_col.g * 255), Math.round(_col.b * 255)]; }; // (linear, as vertex colours expect)
 const shade = (c, k) => c.map((v) => Math.max(0, Math.min(255, Math.round(v * k))));
@@ -125,7 +126,7 @@ export function planSpotRoads(data, o) {
         const pts = w.pts.filter((p, i) => !i || Math.hypot(p[0] - w.pts[i - 1][0], p[1] - w.pts[i - 1][1]) > 0.05); if (pts.length < 2) continue;
         if (!pts.some((p) => inBox(o.far, p[0], p[1]))) continue;
         const W = o.width?.(w) || roadWidth(w), surf = o.surface?.(w) || roadSurface(w, US);
-        const sides = o.sides?.(w) || roadSides(w).map((s) => (s === 'kerb' && surf.pat[0] > 0 ? null : s)); // (brick / setts with separately mapped sidewalks: paved flush, no lone kerb stone)
+        const sides = o.sides?.(w) || roadSides(w).map((s) => (s === 'kerb' && surf.pat[0] > 0 && !THROUGH.has(w.k) ? null : s)); // (a brick / setts side street with separately mapped sidewalks: paved flush, no lone kerb stone; a through road keeps its kerb)
         const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
         roads.push({ w, pts, cum, W, hw: W / 2, rank: RANK[w.k] ?? 2, surf, sides, lanes: roadLanes(w, W), M: mitres(pts), n: roads.length });
     }

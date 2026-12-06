@@ -452,7 +452,8 @@ painted terrain (`spots/roads.js`), with the district's road and marking materia
 dimensions (`road-surface.js`, spec 11 R11.2, R11.3, R11.9):
 - Carriageways have crisp edges and the surface of their OSM `surface` tag (asphalt, setts, brick, paving stones,
   concrete); a kerb stone stands 0.13 m high; a sidewalk slab is raised to kerb height on each side the `sidewalk` tags
-  give (no tag: both sides; `no` / `separate`: a kerb only; service roads, trunks and motorways: only when tagged).
+  give (no tag: both sides; `no` / `separate`: a kerb only, none on a side street paved in setts or brick, which is
+  flush; service roads, trunks and motorways: only when tagged).
   Carriageway, kerb and sidewalk pieces never overlap, so no two street surfaces share a plane.
 - Lane paint follows `lanes` and `oneway` (Bucharest: white, dashed 3 / 5 m; Seattle: double yellow centre, white dashes
   3 / 9 m); an untagged residential street, a service road and a street paved in setts or brick carry none. A mapped

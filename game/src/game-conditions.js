@@ -149,7 +149,10 @@ export class ConditionsMethods {
             else if (b.dataset.wx) this.setRoamWeather(b.dataset.wx);
             else if (b.dataset.season) this.setRoamSeason(b.dataset.season);
         });
-        el.querySelector('#cond-hour').addEventListener('input', (e) => this.setRoamHour(+e.target.value));
+        // A drag sends an event per step: the sun, sky and lights follow each one; the traffic is re-balanced for the new
+        // hour once, when the slider is released or rests (it was re-seeded on every event of the drag).
+        el.querySelector('#cond-hour').addEventListener('input', (e) => this.setRoamHour(+e.target.value, { dragging: true }));
+        el.querySelector('#cond-hour').addEventListener('change', () => { if (this._trafficSettle) this.settleRoamTraffic(); });
         el.addEventListener('keydown', (e) => {
             // Keep keyboard navigation inside the open dialog; native range arrows still work.
             if (e.key !== 'Tab') return;
@@ -175,15 +178,21 @@ export class ConditionsMethods {
         else this.returnFocus();
     }
     /** a local hour (0..24) in the district's city: the real sun at that hour, traffic for that hour */
-    setRoamHour(h) {
+    setRoamHour(h, { dragging = false } = {}) {
         const c = this.clock; c.override = null;
         const h0 = localHours(new Date(), c.timeZone); c.offsetMs = (((h - h0) % 24 + 24) % 24) * 3600e3;
         if (this.state === 'menu') this._menuTod = 'h' + h;
         if (this.freeRoam) this.freeRoam.tod = 'h' + h;
         this.updateClock(0);
         if (this.state === 'spot') this.spot?.setConditions?.({ date: this.nowDate(), override: c.override, timeZone: c.timeZone });
-        else this.traffic?.setHour(this.trafficHours(), true);
+        else if (dragging) { clearTimeout(this._trafficSettle); this._trafficSettle = setTimeout(() => this.settleRoamTraffic(), 250); }
+        else this.settleRoamTraffic();
         this.syncConditions();
+    }
+    /** the traffic of the chosen hour, placed at once (out of view) */
+    settleRoamTraffic() {
+        clearTimeout(this._trafficSettle); this._trafficSettle = 0;
+        if (this.state !== 'spot') this.traffic?.setHour(this.trafficHours(), true);
     }
     setRoamTime(tod) {
         if (/^h\d/.test(tod)) return this.setRoamHour(Number(tod.slice(1)));
@@ -215,24 +224,27 @@ export class ConditionsMethods {
         const selected = this.travelConditions(), tod = ({ 'h6.5': 'dawn', 'h8.5': 'rush', 'h12.5': 'noon' })[selected.tod] || selected.tod;
         const time = $('#timeofday'), value = ({ now: 'real', golden: 'sunset' })[tod] || tod;
         if (time) {
-            time.querySelector('[data-custom-hour]')?.remove();
-            if (/^h\d/.test(value)) {
+            // (written only when it changes: this runs on every slider event of a drag)
+            const custom = time.querySelector('[data-custom-hour]');
+            if (custom && custom.value !== value) custom.remove();
+            if (/^h\d/.test(value) && custom?.value !== value) {
                 const h = Number(value.slice(1)), option = new Option(`${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round(h % 1 * 60)).padStart(2, '0')} local time`, value);
                 option.dataset.customHour = ''; time.add(option);
             }
-            time.value = value;
+            if (time.value !== value) time.value = value;
         }
-        const weather = $('#weather'); if (weather) weather.value = selected.weather === 'live' ? 'real' : selected.weather;
+        const weather = $('#weather'), wxValue = selected.weather === 'live' ? 'real' : selected.weather; if (weather && weather.value !== wxValue) weather.value = wxValue;
         const el = document.getElementById('cond-panel'); if (!el) return;
         if (this.state === 'menu') this.clock.date = this.nowDate();
         const c = this.clock, h = c.override ? OVERRIDE_HOURS[c.override] : localHours(this.nowDate(), c.timeZone);
-        const sl = el.querySelector('#cond-hour'); if (sl && document.activeElement !== sl) sl.value = String(Math.round(h * 4) / 4 % 24);
-        const o = el.querySelector('#cond-time'); if (o) o.textContent = this.clockText();
+        const sl = el.querySelector('#cond-hour'), slValue = String(Math.round(h * 4) / 4 % 24); if (sl && document.activeElement !== sl && sl.value !== slValue) sl.value = slValue;
+        const o = el.querySelector('#cond-time'), text = this.clockText(); if (o && o.textContent !== text) o.textContent = text;
         for (const [key, value] of [['tod', tod], ['wx', selected.weather], ['season', selected.season]]) {
             for (const b of el.querySelectorAll(`[data-${key}]`)) {
-                const on = b.dataset[key] === value; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+                const on = b.dataset[key] === value; if (b.classList.contains('on') !== on || !b.hasAttribute('aria-pressed')) { b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
             }
         }
-        el.querySelector('[data-cond-note]').textContent = this.state === 'menu' ? 'Applies to New story and world-map starts · Continue restores saved conditions' : this.state === 'spot' ? 'Local scene conditions · activity paused' : 'Traffic follows the hour · game paused';
+        const note = el.querySelector('[data-cond-note]'), noteText = this.state === 'menu' ? 'Applies to New story and world-map starts · Continue restores saved conditions' : this.state === 'spot' ? 'Local scene conditions · activity paused' : 'Traffic follows the hour · game paused';
+        if (note.textContent !== noteText) note.textContent = noteText;
     }
 }

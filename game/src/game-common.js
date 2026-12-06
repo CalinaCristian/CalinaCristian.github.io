@@ -86,9 +86,11 @@ export function fineFor(cityId, overKmh) {
 export const OVERRIDE_HOURS = { dawn: 6.2, day: 13, sunset: 19.6, dusk: 20.3, night: 23.2 };
 export const PHASE_ICON = { night: '🌙', dawn: '🌅', dusk: '🌇', day: '☀️' };
 /** hours (0..24, fractional) of `date` in `timeZone` */
+const HOUR_FORMATS = {};
 export function localHours(date, timeZone) {
     try {
-        const parts = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date);
+        // (one formatter per time zone: building one costs far more than using it, and the clock asks every frame)
+        const parts = (HOUR_FORMATS[timeZone] ||= new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })).formatToParts(date);
         const h = +parts.find(x => x.type === 'hour').value, m = +parts.find(x => x.type === 'minute').value;
         return h + m / 60;
     } catch { return date.getHours() + date.getMinutes() / 60; }

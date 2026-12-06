@@ -318,20 +318,24 @@ export class BubbleLayer {
         this.list = this.list.filter((b) => {
             if (now > b.until) { b.el.remove(); return false; }
             const t = b.target; this.v.set(t.x, t.y ?? 2.4, t.z).project(camera);
-            const vis = this.v.z < 1 && Math.abs(this.v.x) < 1.1 && Math.abs(this.v.y) < 1.1;
+            const seen = this.v.z < 1 && Math.abs(this.v.x) < 1.1 && Math.abs(this.v.y) < 1.1;
+            // the speaker the player is dealing with (data-prio: the guide, an activity's partner) is still read when he is
+            // out of the picture: his bubble waits at the edge of the screen on his side (behind the camera: at the bottom)
+            const pin = !seen && !!b.el.dataset.prio, vis = seen || pin;
             b.el.style.display = vis ? 'block' : 'none';
             if (vis) {
-                const d = Math.hypot(t.x - this.cp.x, (t.y ?? 0) - this.cp.y, t.z - this.cp.z);
-                b.sx = (this.v.x + 1) / 2 * w; b.sy = (1 - this.v.y) / 2 * h; b.sc = Math.max(0.55, Math.min(1.05, 1.5 - d / 30)); b.d = d;
+                const d = Math.hypot(t.x - this.cp.x, (t.y ?? 0) - this.cp.y, t.z - this.cp.z), back = this.v.z >= 1;
+                const nx = pin ? clamp(back ? -this.v.x : this.v.x, -1, 1) : this.v.x, ny = pin ? (back ? -1 : clamp(this.v.y, -1, 1)) : this.v.y;
+                b.sx = (nx + 1) / 2 * w; b.sy = (1 - ny) / 2 * h; b.sc = pin ? 0.9 : Math.max(0.55, Math.min(1.05, 1.5 - d / 30)); b.d = d;
             }
-            b.vis = vis; return true;
+            b.vis = vis; b.pin = pin; return true;
         });
         // notes 48/67: bubbles never overlap — the guide's (data-prio) first, then nearest speakers; at most 3 crowd bubbles;
         // a bubble that still collides after moving up is hidden; every bubble is clamped inside the viewport (never squeezed)
         const vis = this.list.filter((b) => b.vis).sort((a, b) => ((b.el.dataset.prio ? 1 : 0) - (a.el.dataset.prio ? 1 : 0)) || a.d - b.d), placed = []; let crowdN = 0;
         for (const b of vis) {
             const prio = !!b.el.dataset.prio; if (!prio && crowdN >= 3) { b.el.style.display = 'none'; continue; }
-            const bw = (b.el.offsetWidth || 180) * b.sc, bh = (b.el.offsetHeight || 40) * b.sc, x = Math.min(w - bw / 2 - 8, Math.max(bw / 2 + 8, b.sx)); let y = Math.max(bh + 8, b.sy), ok = false;
+            const bw = (b.el.offsetWidth || 180) * b.sc, bh = (b.el.offsetHeight || 40) * b.sc, x = Math.min(w - bw / 2 - 8, Math.max(bw / 2 + 8, b.sx)); let y = Math.min(h - 8, Math.max(bh + 8, b.sy)), ok = false;
             for (let k = 0; k < 6; k++) { const hit = placed.find((q) => Math.abs(q.x - x) < (q.w + bw) / 2 + 8 && y > q.y - q.h - 8 && y - bh < q.y + 8); if (!hit) { ok = true; break; } y = hit.y - hit.h - 8; if (y - bh < 4) break; }
             if (!ok) { b.el.style.display = 'none'; continue; }
             placed.push({ x, y, w: bw, h: bh }); if (!prio) crowdN++;

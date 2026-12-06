@@ -36,7 +36,9 @@ R15.5 Each spot loads in < 3 s, has ≤ 1 M unique scene triangles and runs at 6
 prove the cold hardware target.
 
 R15.6 **Living crowds with chat bubbles**: tourists, locals, vendors, guides, buskers and staff react with chat bubbles
-when the player walks up, bumps into them, takes their photo or idles nearby, plus ambient chatter. Lines come from
+when the player walks up, bumps into them, takes their photo or idles nearby, plus ambient chatter. The bubble of the
+guide or of an activity's partner (Doru at the table board) stays readable when he is out of the picture: it waits at
+the edge of the screen on his side. Lines come from
 cultural research per city and spot (Romanian with an English line below in Bucharest; English plus tourist languages in
 Seattle), fit the local time, weather and season, and avoid stereotypes and slurs. Bubbles use the driving reaction
 system (spec 13). Walkers give way to the player by stepping to the side the player is not on; within a metre they

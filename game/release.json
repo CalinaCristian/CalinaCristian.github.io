@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-162759c757d02aff",
-  "sourceCommit": "b9c5b71aea108d7a33e596fc36fd73eb81fdf349",
-  "fingerprint": "162759c757d02aff79f15b749d741cd899e2baa442427724f813ea31a2378eca",
+  "releaseId": "game-971146897920d4f4",
+  "sourceCommit": "b57945b472a9c2ef51a78437e787ca0518028f08",
+  "fingerprint": "971146897920d4f4dd7dde257e0458fb809f7934a58c96846271971992bea733",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -449,12 +449,8 @@
       "sha256": "6dd47d7336285e2ca9d92e553f6f5e64080844aaf9f2883012abfcc7a327e60d"
     },
     {
-      "path": "game/src/first-person-body.js",
-      "sha256": "22a6d7092c37ed43d2a42f703e11e9f3b23f222188f4d79a457c871c9b7b7371"
-    },
-    {
       "path": "game/src/first-person-hands.js",
-      "sha256": "b390bb8df338074f18566588a6c02efc8ce882fd8f827ba48b48787d348c454b"
+      "sha256": "49e275feeee81c6eba5372a4c9ed3d09b5ac52441ad401beb9a1132b1fe7d508"
     },
     {
       "path": "game/src/flight.js",
@@ -922,7 +918,7 @@
     },
     {
       "path": "game/src/player.js",
-      "sha256": "37dfabbae6f5721bd1949c03d15a8ae724a462beed9d613dfbcf4dcc25dc6e78"
+      "sha256": "b260c06377b3a771fab66c1fefb4b1c6a1c797142afbd70cdc0f6753037a355d"
     },
     {
       "path": "game/src/playgrounds.js",
@@ -1190,11 +1186,11 @@
     },
     {
       "path": "game/src/spots/first-person-limbs.js",
-      "sha256": "28fd9b1d1f1145874a425c50a39416cb34efd71ebec2c5c7be1dd066131003da"
+      "sha256": "7a5a0c7171bc57ee01210db9737482286bced6534f12d9229a0b4f13aff8cd85"
     },
     {
       "path": "game/src/spots/fish-hands.js",
-      "sha256": "05033949892587ed914e3c1efdcda039ca993b632cc61df741401e8340d02fc8"
+      "sha256": "0bbbc6ef6f0111342ef0418baf8cdc26475f611c6ad5c50525ddc9efe187f5a3"
     },
     {
       "path": "game/src/spots/fish-model.js",
@@ -1726,7 +1722,7 @@
     },
     {
       "path": "game/src/vehicle-cockpit.js",
-      "sha256": "0dbe9c79ce5e258ff078c21cd97cd05cf5a7777c091f90274709515962327135"
+      "sha256": "50b24b3ee732ff4424158f365cfbe69032d6b216949f346a5d3689ebafe53fd9"
     },
     {
       "path": "game/src/vehicle-geom.js",

@@ -120,6 +120,10 @@ R15.12 **Technical contracts**:
   emitted triangles; `heightAt` keeps the analytic field. Drone altitude uses `flightHeightAt()`.
 - Walls and floors: planner and fallback wall queries interpolate a segment's height bands at the closest point, so
   elevated rails do not block lower floors; floor probes honour `noFloor` and ancestor visibility.
+- Raised floors: every raised walk surface (upper storey, deck, gallery, stair) has a floor drawn at the height the
+  walker stands on. A glass floor reads as a floor by day and by night: besides the sky it mirrors its own lit room,
+  most at a glancing angle (the Loupe: `FLOOR_GLASS` in `spots/space-needle.js`), so nobody seems to hang above the
+  structure under it. Check: `game/dev/harness/tourist-floor-seen-check.cjs`.
 - `placeLandmark` translates the landmark's rotated colliders (polygons, holes, height bands), never full-height boxes
   for every volume.
 - Tree LOD with an eye height uses the 3D distance to the emitted crown; all authored and source trees and colliders are

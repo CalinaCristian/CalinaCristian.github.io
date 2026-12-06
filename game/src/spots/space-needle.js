@@ -87,14 +87,18 @@ function litPatch(m) {
     m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= diffuseColor.rgb;'); };
     m.customProgramCacheKey = () => 'needleLit1'; return m;
 }
-/** glass: clear when looked through, mirror-like at a glancing angle */
-function glassPatch(m, edge) {
-    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float fr = pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 3.0); diffuseColor.a = mix(diffuseColor.a, ${edge.toFixed(2)}, fr); }`); };
-    m.customProgramCacheKey = () => 'needleGlass' + edge; return m;
+/** glass: clear when looked through, mirror-like at a glancing angle. room: the pane also mirrors the lit room it is in
+ *  (its emissive, set by night()), most at a glancing angle: without it a glass floor shows nothing once the sky is dark
+ *  and whoever stands on it seems to hang above the structure under it. */
+function glassPatch(m, edge, room = false) {
+    m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n{ float fc = 1.0 - abs(dot(normalize(vViewPosition), normal)); float fr = pow(fc, ${room ? '1.5' : '3.0'}); diffuseColor.a = mix(diffuseColor.a, ${edge.toFixed(2)}, fr);${room ? ' totalEmissiveRadiance *= 0.3 + 0.7 * fr;' : ''} }`); };
+    m.customProgramCacheKey = () => 'needleGlass' + edge + (room ? 'r' : ''); return m;
 }
+/** how brightly the glass floor mirrors its room (emissive level): by day the sky's reflection does most of the work */
+export const FLOOR_GLASS = { day: 0.12, night: 0.55 };
 function makeMaterials(interior) {
     const S = (o) => new THREE.MeshStandardMaterial({ vertexColors: true, ...o }), white = new THREE.Color('#ffffff');
-    const clear = (color, opacity, edge, o = {}) => glassPatch(S({ color, roughness: 0.03, metalness: 0, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.7, ...o }), edge);
+    const clear = (color, opacity, edge, o = {}, room = false) => glassPatch(S({ color, roughness: 0.03, metalness: 0, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.7, ...o }), edge, room);
     const M = {
         struct: floodPatch(S({ roughness: 0.52, metalness: 0.06, emissive: white.clone(), emissiveIntensity: 0 })),
         steel: S({ roughness: 0.34, metalness: 0.8 }),
@@ -106,7 +110,7 @@ function makeMaterials(interior) {
         sky: S({ color: '#ffffff', roughness: 0.07, metalness: 0.72, emissive: new THREE.Color('#ffd9a6'), emissiveIntensity: 0, envMapIntensity: 1.5 }),
         int: litPatch(S({ roughness: 0.72, metalness: 0.02, emissive: white.clone(), emissiveIntensity: 0.1 })),
         gloss: litPatch(S({ roughness: 0.22, metalness: 0.05, emissive: white.clone(), emissiveIntensity: 0.1 })),
-        gWall: clear('#cfe3e6', 0.1, 0.5), gFloor: clear('#b9d3da', 0.2, 0.5, { roughness: 0.06 }), gBar: clear('#d4e6e8', 0.1, 0.62), gBal: clear('#d8e8ea', 0.12, 0.45),
+        gWall: clear('#cfe3e6', 0.1, 0.5), gFloor: clear('#b9d3da', 0.2, 0.62, { roughness: 0.06, emissive: new THREE.Color('#ffeeda'), emissiveIntensity: FLOOR_GLASS.day }, true), gBar: clear('#d4e6e8', 0.1, 0.62), gBal: clear('#d8e8ea', 0.12, 0.45),
         cabGlass: clear('#e2d6b8', 0.14, 0.5),
     };
     const cw = coreWindowTexture();
@@ -241,6 +245,7 @@ function buildTopHouse(b, T, hi, interior) {
         const a = i / FINS * TAU, c = Math.cos(a), s = Math.sin(a), w = 0.085, P = (r, y, u) => [c * r - s * u, y, s * r + c * u];
         const r0 = 10.0, r1 = 16.7, yt = 152.08, yb = 147.3, ye = 151.8;
         for (const sg of [-1, 1]) T.quad(P(r0, yb, w * sg), P(r1, ye, w * sg), P(r1, yt, w * sg), P(r0, yt, w * sg), [-s * sg, 0, c * sg]);
+        T.quad(P(r0, yt, -w), P(r0, yt, w), P(r1, yt, w), P(r1, yt, -w), [0, 1, 0]); // closed on top: the glass floor looks down on them
         const sl = Math.hypot(r1 - r0, ye - yb); T.quad(P(r0, yb, -w), P(r0, yb, w), P(r1, ye, w), P(r1, ye, -w), [c * (ye - yb) / sl, -(r1 - r0) / sl, s * (ye - yb) / sl]);
     }
     T.into(b, 'struct', WHITE);
@@ -525,7 +530,7 @@ export function spaceNeedleModel({ detail = 1, cabs = true, interior = false } =
     grp.userData = {
         levels: { skyline: NEEDLE.skyline, loupe: NEEDLE.loupeY, deck: NEEDLE.deckY, top: NEEDLE.top },
         layout: NEEDLE, elevators, loupe: turn, materials: Mt,
-        night: (k) => { nightK = k; halo.visible = k > 0.3; Mt.int.emissiveIntensity = Mt.gloss.emissiveIntensity = 0.1 + 0.42 * k; },
+        night: (k) => { nightK = k; halo.visible = k > 0.3; Mt.int.emissiveIntensity = Mt.gloss.emissiveIntensity = 0.1 + 0.42 * k; Mt.gFloor.emissiveIntensity = FLOOR_GLASS.day + (FLOOR_GLASS.night - FLOOR_GLASS.day) * k; },
         /** the cars run base to observation level in about 41 s (3.7 m/s) and wait at each end; a pinned car is driven by the ride */
         update(dt) {
             t += dt; beacon.visible = nightK < 0.2 || Math.floor(t * 0.7) % 2 === 0;

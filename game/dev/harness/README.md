@@ -107,7 +107,7 @@ pedestrians exist only in the loaded district; the autopilot is not perfect, so 
 
 ## Other checks in this folder
 
-Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and flags in their header. Two are general:
+Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and flags in their header. These are general:
 
 - `conditions-check.cjs` — Settings panel (time / weather / season, Live, touch layouts at 390×844 and 844×390),
   conditions kept across district / city changes, Resume and Continue after a reload. Starts its own server, fixes the
@@ -117,6 +117,11 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   district and a free-roam jump each arrive in a new page with the run state and conditions, without the title menu;
   a stale travel record is ignored. `node game/dev/harness/fresh-page-travel-check.cjs <repo> <out.json>`.
   `district-transitions.cjs` covers the in-page replacement (resource release, failed travel, Continue).
+- `tourist-floor-seen-check.cjs` — raised walk surfaces of the tourist visits (spec 15 R15.12): each sample of an upper
+  floor, deck or stair has a floor drawn under the walker, and a glass floor changes the standing look-down picture by
+  day and by night (rendered with and without the glass). Starts its own server, exits nonzero on a finding, writes
+  `results.json` + the glass-floor views. `node game/dev/harness/tourist-floor-seen-check.cjs [--spots=<ids> | --spots=all] --out=<dir>` (default: the menu
+  visits).
 - `viewpoints.js` — renders a district from real poses beside Google Street View (or an aerial mosaic for top-down
   poses). Street View is for visual comparison only: nothing from it enters the game data, and images are cached in the
   output folder, never committed. Key: `$GOOGLE_MAPS_KEY`. Images cost money: `--max` caps the poses (default 400) and

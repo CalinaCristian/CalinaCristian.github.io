@@ -83,6 +83,7 @@ separate modules instead (`furniture-extra.js`, `canopy-posts.js`, `willow.js`, 
 
 - Core: `index.js` (registry, `loadSpot`, the `SceneContext`; re-exports the rest of the API), `session.js`
   (`SpotSession`, `spotProgress`), `audit.js` (`auditSpot`, `floorProbe`),
+  `hero-parts.js` (the source parts that go with a building a scene model replaces),
   `scenes/<scene>.js` (`export default { env?, async build(ctx) }`, plus helper modules per scene), `walker.js`
   (collider index, `LocalWalker`), `people.js` (`Crowd`), `ui.js` (`SpotUI`, `SpotMap`, `BubbleLayer`, `plaqueMesh`),
   `sound.js` (`SpotSound`), `cars.js`.

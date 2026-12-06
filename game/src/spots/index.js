@@ -25,6 +25,7 @@ import { colliderIndex, collide } from './walker.js';
 import { countTris, disposeTree, headingFromBearing, inPoly, polyBox, rng } from './kit.js';
 import { compactMaterialGroups } from './frame-budget.js';
 import { floorProbe } from './audit.js';
+import { replacedBuildingParts } from './hero-parts.js';
 export { floorProbe, auditSpot } from './audit.js';
 import { SpotSession } from './session.js';
 import { addSpotBikes } from './spot-bikes.js';
@@ -148,9 +149,11 @@ class SceneContext {
         const d = this.data, ex = [...this.exclude, ...(o.exclude || [])];
         this.ground.settle?.(o.settle);
         paintOSM(this.painter, d, { skipWays: this.skipWays, skipAreas: this.skipAreas, skipBuildings: this.skipBuildings, ...o.paint });
-        const B = buildBuildings(d, this.ground, { skip: this.skipBuildings, preserveSources:o.preserveSources, wallOpenings:o.wallOpenings, exclude: ex, urban: o.urban ?? true, style: o.style, filter: o.filter, shopStyle: o.shopStyle });
+        // a replaced building takes its parts with it, also the ones that overhang its outline by a rounding sliver (hero-parts.js)
+        const replaced = replacedBuildingParts(d.buildings, this.skipBuildings);
+        const B = buildBuildings(d, this.ground, { skip: replaced, preserveSources:o.preserveSources, wallOpenings:o.wallOpenings, exclude: ex, urban: o.urban ?? true, style: o.style, filter: o.filter, shopStyle: o.shopStyle });
         this.add(B.group); this.colliders.push(...B.colliders); this.extras.buildings = B;
-        { const P = canopyPosts(d, this.ground, B.sourceMembers, { skip: this.skipBuildings }); if (P.group) { this.add(P.group); this.colliders.push(...P.colliders); } this.extras.canopyPosts = P.posts; }
+        { const P = canopyPosts(d, this.ground, B.sourceMembers, { skip: replaced }); if (P.group) { this.add(P.group); this.colliders.push(...P.colliders); } this.extras.canopyPosts = P.posts; }
         if (o.trees !== false) {
             this.trees.push(...d.trees.filter(([x, z]) => !ex.some((p) => inPoly(x, z, p))).map(([x, z, lt]) => ({ x, z, kind: lt === 'needleleaved' ? 'con' : 'broad' })));
             if (o.streetTrees !== false) this.trees.push(...streetTrees(d, { exclude: ex, skip: this.skipWays, ...(o.streetTreeOpts || {}) }));

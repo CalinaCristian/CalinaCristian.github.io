@@ -128,6 +128,10 @@ R15.12 **Technical contracts**:
   structure under it. Check: `game/dev/harness/tourist-floor-seen-check.cjs`.
 - `placeLandmark` translates the landmark's rotated colliders (polygons, holes, height bands), never full-height boxes
   for every volume.
+- A source building that a scene model replaces (`ctx.skipBuildings`) is drawn once: the generic building pass leaves
+  out its record and its source parts, including a part that overhangs the outline only by the rounding of the 0.1 m
+  coordinate grid (`spots/hero-parts.js`); the records stay in the data. Check:
+  `game/dev/harness/tourist-landmark-overlap-check.cjs`.
 - Tree LOD with an eye height uses the 3D distance to the emitted crown; all authored and source trees and colliders are
   kept.
 - Source mountains keep all mesh bytes, compress about the current camera and set a finite far bound only while visible.

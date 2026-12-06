@@ -122,6 +122,13 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   day and by night (rendered with and without the glass). Starts its own server, exits nonzero on a finding, writes
   `results.json` + the glass-floor views. `node game/dev/harness/tourist-floor-seen-check.cjs [--spots=<ids> | --spots=all] --out=<dir>` (default: the menu
   visits).
+- `tourist-landmark-overlap-check.cjs` — a landmark model and the generic OSM building pass never draw the same wall
+  (spec 15 R15.12; two shells in one place flicker). For each visit it runs the spot audit (`auditSpot` in
+  `spots/audit.js`, whose `zfight` finding covers every visit scene: coplanar, same-facing triangles that overlap),
+  groups the coplanar pairs by mesh and fails on a pair between `osm-buildings` and a scene model; it also lists the
+  source records still drawn inside an outline the scene replaced. Needs a static server at the repo root, exits nonzero
+  on a finding, writes `report.json`.
+  `PORT=<port> OUT=<dir> [SPOTS=<ids>] node game/dev/harness/tourist-landmark-overlap-check.cjs` (default: the menu visits).
 - `viewpoints.js` — renders a district from real poses beside Google Street View (or an aerial mosaic for top-down
   poses). Street View is for visual comparison only: nothing from it enters the game data, and images are cached in the
   output folder, never committed. Key: `$GOOGLE_MAPS_KEY`. Images cost money: `--max` caps the poses (default 400) and

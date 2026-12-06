@@ -187,42 +187,61 @@ const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3
 
 /**
  * The driver's hands on the steering wheel (vehicle-cockpit.js). Coordinates = the cockpit's; `wheel` = { pos, tilt, r,
- * tube } of the cockpit's wheel, `at` = where the hands rest on the rim (rad above the wheel's horizontal).
+ * tube } of the cockpit's wheel, `rest` = where a hand lies on the centre console (the gear selector).
+ * setStyle(name): 'ten-two' = both hands on the rim at ten and two; 'one-hand' = the left hand over the top of the rim
+ * at twelve, the right one lying on the gear selector (DRIVER_HOLD picks one per city).
  * update(dt, wheelAngle, head): wheelAngle = the wheel group's rotation.z; head = the camera holder (position +
  * quaternion in cockpit space). The hands turn with the rim up to ±40° and then let it slide through, so they stay on
  * their own side of the wheel at full lock. honk(): the right palm goes to the hub pad and back.
  */
-export function makeDriverHands(material, wheel, { at = 0.66 } = {}) {
+export const DRIVER_HOLD = { bucharest: 'one-hand', seattle: 'ten-two' };
+const TEN_TWO = Math.PI / 6;                    // rad above the wheel's horizontal: ten and two on a clock face
+export function makeDriverHands(material, wheel, { rest = null } = {}) {
     const hands = new FirstPersonHands(material, { aMat: true, name: 'driver-hands' });
     const C = wheel.pos, R = wheel.r, tube = wheel.tube + 0.0012;
     const ax = new THREE.Vector3(0, -Math.sin(wheel.tilt), Math.cos(wheel.tilt)), up = new THREE.Vector3(0, Math.cos(wheel.tilt), Math.sin(wheel.tilt)), ex = new THREE.Vector3(1, 0, 0);
-    const rad = new THREE.Vector3(), restO = [new THREE.Vector3(), new THREE.Vector3()], elbow0 = [new THREE.Vector3(C.x - 0.27, C.y + 0.03, C.z + 0.36), new THREE.Vector3(C.x + 0.27, C.y + 0.03, C.z + 0.36)];
+    const rad = new THREE.Vector3(), restO = [new THREE.Vector3(), new THREE.Vector3()], elbow0 = [new THREE.Vector3(), new THREE.Vector3()];
     const hO = new THREE.Vector3(), hX = new THREE.Vector3(), hY = new THREE.Vector3(), hZ = new THREE.Vector3();
     const TURN = 0.7, SLIDE = 1.15, ROLL = 0.4; // rad: the hands follow the rim this far, the furthest they go, how far the back of the hand faces the driver
     const follow = (a) => { const m = Math.abs(a); return m <= TURN ? a : Math.sign(a) * (TURN + (SLIDE - TURN) * Math.tanh((m - TURN) / (SLIDE - TURN))); };
-    let horn = 0, hornT = 0, ready = false;
+    const restZ = new THREE.Vector3(0.3, 0.1, 0.95).normalize(); // the resting hand's wrist: back and a little outboard
+    let horn = 0, hornT = 0, ready = false, style = '', at = [Math.PI - TEN_TWO, TEN_TWO], lying = false;
     const grip = (side, angle, q) => {
-        const psi = (side ? at : Math.PI - at) + angle;
+        if (side === 1 && lying) { // flat on the gear selector, palm down, the fingers loose
+            q.z.copy(restZ); q.x.set(0, 1, 0).cross(q.z).normalize(); q.y.crossVectors(q.z, q.x);
+            q.o.copy(rest); q.curl = 0.22; q.tube = 0.035;
+            return;
+        }
+        const psi = at[side] + angle;
         rad.copy(ex).multiplyScalar(Math.cos(psi)).addScaledVector(up, Math.sin(psi));
         q.y.copy(rad).multiplyScalar(Math.cos(ROLL)).addScaledVector(ax, Math.sin(ROLL));
         q.z.copy(ax).multiplyScalar(Math.cos(ROLL)).addScaledVector(rad, -Math.sin(ROLL));
         q.x.crossVectors(q.y, q.z);
         q.o.copy(C).addScaledVector(rad, R).addScaledVector(q.y, tube);
+        q.curl = 1; q.tube = tube;
     };
-    for (const side of [0, 1]) { grip(side, 0, hands.pose[side]); restO[side].copy(hands.pose[side].o); }
+    const setStyle = (name) => {
+        const one = name === 'one-hand' && !!rest; if (style === (one ? 'one-hand' : 'ten-two')) return;
+        style = one ? 'one-hand' : 'ten-two'; lying = one;
+        at = one ? [Math.PI / 2, TEN_TWO] : [Math.PI - TEN_TWO, TEN_TWO];
+        elbow0[0].set(C.x - (one ? 0.2 : 0.27), C.y + (one ? 0.07 : 0.03), C.z + 0.36);
+        if (one) elbow0[1].copy(rest).addScaledVector(restZ, 0.36).setY(rest.y + 0.09); else elbow0[1].set(C.x + 0.27, C.y + 0.03, C.z + 0.36);
+        for (const side of [0, 1]) { grip(side, 0, hands.pose[side]); restO[side].copy(hands.pose[side].o); }
+    };
+    setStyle('ten-two');
     const update = (dt, wheelAngle, head) => {
         const turn = follow(wheelAngle);
         hornT = Math.max(0, hornT - dt); horn += ((hornT > 0 ? 1 : 0) - horn) * (1 - Math.exp(-14 * dt)); if (horn < 1e-3 && hornT <= 0) horn = 0;
         for (let side = 0; side < 2; side++) {
             const q = hands.pose[side];
-            grip(side, turn, q); q.curl = 1; q.tube = tube;
+            grip(side, turn, q);
             if (side === 1 && horn > 0) { // the palm on the hub pad: flat hand, the wrist toward the lower right
-                const h = smooth(horn), psi = -1.05;
+                const h = smooth(horn), psi = -1.05, c0 = q.curl;
                 hY.copy(ax); hZ.copy(ex).multiplyScalar(Math.cos(psi)).addScaledVector(up, Math.sin(psi)); hX.crossVectors(hY, hZ);
                 hO.copy(C).addScaledVector(ax, 0.049).addScaledVector(hZ, -0.03);
                 q.o.lerp(hO, h).addScaledVector(ax, 0.05 * Math.sin(Math.PI * h));
                 q.y.lerp(hY, h).normalize(); q.z.lerp(hZ, h).addScaledVector(q.y, -q.z.dot(q.y)).normalize(); q.x.crossVectors(q.y, q.z);
-                q.curl = 1 - 0.88 * h;
+                q.curl = c0 + (0.12 - c0) * h; q.tube = tube;
             }
             // the elbow goes half the way with the hand; the upper arm ends under the camera
             q.elbow.copy(elbow0[side]); q.elbow.x += (q.o.x - restO[side].x) * 0.5; q.elbow.y += (q.o.y - restO[side].y) * 0.7;
@@ -230,7 +249,7 @@ export function makeDriverHands(material, wheel, { at = 0.66 } = {}) {
         }
         hands.write(); ready = true;
     };
-    return { mesh: hands.mesh, hands, update, honk(seconds = 0.42) { hornT = seconds; }, get ready() { return ready; }, get triangles() { return hands.triangles; } };
+    return { mesh: hands.mesh, hands, update, setStyle, get style() { return style; }, honk(seconds = 0.42) { hornT = seconds; }, get ready() { return ready; }, get triangles() { return hands.triangles; } };
 }
 
 /**

@@ -390,7 +390,7 @@ export function makeCockpit() {
     // below). Not a child of the cockpit: the player's rig carries the mesh, so the collision body (the cockpit's own
     // triangles, player-body-interval.js) never includes arms that move every frame.
     const handsMat = handsDepthPatch(cockpitMaterial(), 'cockpitHands1');
-    g.userData.hands = makeDriverHands(handsMat, WHEEL);
+    g.userData.hands = makeDriverHands(handsMat, WHEEL, { rest: new THREE.Vector3(0.045, 0.612, -0.885) }); // rest: on the gear selector bezel
     g.userData.hands.mesh.layers.set(1);
 
     let last = { s: -1, r: -1, f: -1, u: null }, lastT = 0;

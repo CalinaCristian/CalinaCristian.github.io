@@ -5,6 +5,7 @@ import { STOPS, AIRPORTS, FACTS } from './data.js';
 import { buildWorld } from './world.js';
 import { Traffic } from './traffic.js';
 import { Player } from './player.js';
+import { DRIVER_HOLD } from './first-person-hands.js';
 import { Input } from './input.js';
 import { Audio } from './audio.js';
 import { HUD } from './hud.js';
@@ -351,6 +352,7 @@ class Game {
             this.setupScreen();
         } else { scene.add(this.player.rig); this.player.scene = scene; }
         this.player.world = world; this.player.traffic = this.traffic; this.player.bounds = world.bounds;
+        this.player.hands?.setStyle(DRIVER_HOLD[city.id]); // how people hold the wheel here (first-person-hands.js)
         this.nav.sourceVehicle = this.player;
         this.placeSpawn(city, world);
         // Admit the replacement crowd around the new pose before its first render.

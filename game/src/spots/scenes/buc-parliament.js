@@ -540,7 +540,7 @@ export default {
             ctx.onUpdate((dt, s) => { if (turned && s.t - turned > 5) { turned = 0; for (const p of fans(s)) if (p._homeYaw !== undefined) { p.home.yaw = p._homeYaw; p._homeYaw = undefined; } } });
             const runners = runnersRace(ctx, straight, { floor, spot: 'palace-parliament', activity: 'palace-sprint', name: 'palace-race-opponents', routeName: 'virtual-palace-race-course', seed: 1984, onState,
                 title: '🏁 Ultima linie dreaptă · the finishing straight', action: 'Start the run',
-                help: `The Bucharest Marathon finishes on this square. Run its last ${Math.round(straight.length)} m against two runners, straight at the palace: follow the blue lane to the tape. WASD to walk, hold Shift to run; touch movement works too.`,
+                help: () => `The Bucharest Marathon finishes on this square. Run its last ${Math.round(straight.length)} m against two runners, straight at the palace: follow the blue lane to the tape. ${document.body.classList.contains('touch') ? 'Move with the stick: pushed all the way, you run.' : 'WASD to walk, hold Shift to run.'}`,
                 wonTitle: '🏁 First across on Piața Constituției', wonBody: (len, sec) => `You beat both runners over the last ${len} m in ${sec} s. The 42.1 km before it are left as an exercise.`,
                 lostBody: 'Walk back to the start and try again: run, do not stroll.', returningBody: 'They are walking back up the straight to the start.' });
             ctx.interactables.push({ x: at.x, z: at.z, y: floor, r: 2.3, cond: s => s.spot.entry.id === 'palace-parliament', label: 'Run the marathon\'s finishing straight', tourActivityIds: ['palace-sprint'], use: runners.begin });

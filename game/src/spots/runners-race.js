@@ -72,7 +72,7 @@ export function runnersRace(ctx,course,{floor,owner=ctx,spot,activity,title,help
         if(returning){s.ui.toast('The runners are returning',returningBody);return;}
         const engine=createRace(course,raceOpts);let awarded=false;
         const began=flow.begin(s,{title,lockWalker:false,action,
-            help,
+            help: typeof help === 'function' ? help() : help,
             actioned(_s,r){if(engine.snapshot().state==='ready'&&engine.start(s.position)){r.button.hidden=true;s.input?.keys?.clear?.();}},
             update(dt,_s,r){
                 if(dt>0)engine.tick(dt,s.position,{canAdvanceRival:(_p,_r,i,next)=>clearRival(laneAt(next,i),i,s.position)});

@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-cd40b5da9e936d57",
-  "sourceCommit": "f078e70a49f6e4f0a885348a1906fa392ab259bb",
-  "fingerprint": "cd40b5da9e936d57b1f4714d376c1f3c6843af7d16dc3268de7b1b179db72166",
+  "releaseId": "game-ec959ec5b25b566f",
+  "sourceCommit": "5e95b0aca6f2e6878165162ca7408c94e2509bc5",
+  "fingerprint": "ec959ec5b25b566f0928695e55a517cbf2e15bf592b21f493c3d1d310b298ef5",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -626,7 +626,7 @@
     },
     {
       "path": "game/src/landmark-otp-roofs.js",
-      "sha256": "f071c4b256efe77dae8eaf64e0d4c2a04af9f01b4447686bd2cd91f77950b8a6"
+      "sha256": "2f68bc66a2af7c3de1398e54160314ad504450a57ec52e5a759efdefe4843530"
     },
     {
       "path": "game/src/landmark-otp-source.js",

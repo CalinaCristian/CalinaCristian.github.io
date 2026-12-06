@@ -61,7 +61,7 @@ export class WeatherMethods {
                 if (cm) c.material = cm;
             } else patchCrowns(c.material, this._treeU.broad);
         }
-        this._crowns = [...crowns];
+        this._crowns = [...crowns]; this._veg = v || null;
         this._seasonT = 0;
         // night-lit materials (lit windows, shop fronts, signs): material.userData.nightEmissive = emissiveIntensity at full
         // night; render scales it with the eased night factor (0 by day)
@@ -130,6 +130,7 @@ export class WeatherMethods {
         g.setRGB((1 + 0.9 * b) * (1 - 0.05 * f) * (1 + 0.25 * a), (1 - 0.15 * b) * (1 + 0.12 * f), (1 - 0.55 * b) * (1 - 0.2 * f) * (1 - 0.3 * a));
         const B = this._treeU.broad;
         B.uBare.value = st.bare; B.uAutumn.value = st.autumn; B.uBlossom.value = st.blossom; B.uFresh.value = st.fresh;
+        this._veg?.setLeafless?.(st.bare * 1.25 >= 0.5); // (patchCrowns: the first crowns are bare from there on; before it every far limb is inside an opaque crown)
         for (const c of this._crowns) if (!c.userData.conifer) {
             c.castShadow = c.userData.seasonCastShadow && st.bare < 0.6; // far LOD and leafless crowns: no blob shadows
             const tr = st.bare > 0.02, m = c.material; // bare crowns: blended twig haze (see patchCrowns)

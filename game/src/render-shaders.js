@@ -326,21 +326,23 @@ export function patchSurface(mat, U) {
             #endif`);
     });
 }
-export const makeTreeU = () => ({ uBare: { value: 0 }, uAutumn: { value: 0 }, uBlossom: { value: 0 }, uFresh: { value: 0 }, uSnow: { value: 0 }, uEver: { value: 0 }, uCrownC: { value: new THREE.Vector3(0, 5, 0) } });
+export const makeTreeU = () => ({ uBare: { value: 0 }, uAutumn: { value: 0 }, uBlossom: { value: 0 }, uFresh: { value: 0 }, uSnow: { value: 0 }, uEver: { value: 0 }, uLeaf: { value: 1 }, uCrownC: { value: new THREE.Vector3(0, 5, 0) } });
 export function patchCrowns(mat, U) {
     return chainPatch(mat, 'wxtree3', (sh) => {
         Object.assign(sh.uniforms, U);
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uBare, uEver; uniform vec3 uCrownC; varying vec3 vCrownL; varying float vTreeH;')
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uBare, uEver; uniform vec3 uCrownC; varying vec3 vCrownL; varying vec3 vLeafP; varying float vTreeH;')
             .replace('#include <begin_vertex>', `#include <begin_vertex>
                 vCrownL = position;
                 transformed = mix(transformed, uCrownC + (transformed - uCrownC) * vec3(0.8, 0.88, 0.8), uBare * (1.0 - uEver));
                 #ifdef USE_INSTANCING
                     vTreeH = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
+                    vLeafP = mat3(instanceMatrix) * position + vTreeH * 37.0; // metres on the crown, whatever the instance scale
                 #else
                     vTreeH = 0.5;
+                    vLeafP = position;
                 #endif`);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-            uniform float uBare, uAutumn, uBlossom, uFresh, uSnow, uEver; varying vec3 vCrownL; varying float vTreeH;
+            uniform float uBare, uAutumn, uBlossom, uFresh, uSnow, uEver, uLeaf; varying vec3 vCrownL; varying vec3 vLeafP; varying float vTreeH;
             float crGone = 0.0; // (willows) 1 where the leaves are gone: bare shoots carry no snow cap
             #ifdef WILLOW_CROWN
                 varying float vWillowU; // (spots/willow.js) 0 on the top of the crown, rising to 1 at the tip of a hanging shoot
@@ -350,6 +352,19 @@ export function patchCrowns(mat, U) {
                 return mix(mix(mix(crH(i), crH(i + vec3(1, 0, 0)), f.x), mix(crH(i + vec3(0, 1, 0)), crH(i + vec3(1, 1, 0)), f.x), f.y),
                            mix(mix(crH(i + vec3(0, 0, 1)), crH(i + vec3(1, 0, 1)), f.x), mix(crH(i + vec3(0, 1, 1)), crH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`)
             .replace('#include <color_fragment>', `#include <color_fragment>
+            #ifndef WILLOW_CROWN
+            if (uLeaf > 0.0) {
+                // foliage is not one smooth surface: leaf masses catch the light, the gaps between them are dark. Value
+                // noise in metres on the crown (about 1 m masses; 0.3 m sprays and, close up, 0.1 m leaf speckle, each
+                // fading out before it is smaller than a pixel; the cheap tiers draw the masses and sprays only) breaks
+                // the plain lobes without a triangle or a texture.
+                float lfW = length(fwidth(vLeafP)), lf = crN(vLeafP * 1.05);
+                lf = mix(lf, crN(vLeafP * 3.4 + 7.3), 0.5 * (1.0 - smoothstep(0.1, 0.45, lfW)));
+                lf = smoothstep(0.22, 0.78, lf);
+                if (uLeaf > 0.75 && lfW < 0.16) lf = mix(lf, smoothstep(0.3, 0.7, crN(vLeafP * 10.5 + 3.1)), 0.45 * (1.0 - smoothstep(0.05, 0.16, lfW)));
+                diffuseColor.rgb *= mix(vec3(0.6, 0.65, 0.7), vec3(1.24, 1.2, 1.02), mix(lf, 0.5, 0.3 * smoothstep(0.1, 0.5, lfW)));
+            }
+            #endif
             if (uBare + uAutumn + uBlossom + uFresh > 0.0) {
                 float h = vTreeH, dec = 1.0 - uEver;
                 vec3 g = diffuseColor.rgb; float l = dot(g, vec3(0.3, 0.59, 0.11));
@@ -410,6 +425,18 @@ export function patchCrowns(mat, U) {
                 diffuseColor.rgb = g;
             }`)
             .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+            #ifndef WILLOW_CROWN
+            if (uLeaf > 0.75) {
+                // a leafy outline: where the crown turns away from the viewer the surface breaks up into sprays (what
+                // shows behind is the next clump or the dark core), so a nearby crown has no polygon silhouette. Not on
+                // the cheap tiers, and not once the sprays are smaller than a few pixels.
+                float lfE = length(fwidth(vLeafP));
+                if (lfE < 0.2) { // (facing from the true surface: the crowns' smoothed normals leave thin slivers standing along the edge)
+                    vec3 lfN = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
+                    if (abs(dot(lfN, normalize(vViewPosition))) < 0.42 * (1.0 - smoothstep(0.08, 0.2, lfE)) * crN(vLeafP * 5.5 + 1.7)) discard;
+                }
+            }
+            #endif
             if (uSnow > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.9, 0.94), uSnow * (1.0 - crGone) * smoothstep(0.35, 0.85, dot(normal, ${UP_VIEW})) * (0.45 + 0.4 * uEver));`);
     });
 }

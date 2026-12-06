@@ -17,7 +17,10 @@ bollards, metro 'M' totems, bus shelters (STB / King County Metro), traffic-ligh
 Generic OSM classes (statues, busts, crosses, fountains, car parks, fuel pumps and canopies, places of worship) appear
 at their mapped place as plain objects of their class, never a likeness.
 R12.5 Trees: species look (chestnut/linden/plane in Bucharest; maples/conifers in Seattle), positions from OSM and
-aerial crowns, seasonal colours (spec 18).
+aerial crowns, seasonal colours (spec 18). A crown is an irregular mass of foliage clumps with its own light and shade
+(lit top, dark underside and interior, leaf texture), on a tapered stem whose main limbs enter the crown; all of it is
+procedural geometry and shader code. No tree LOD may carry more triangles than `game/dev/trees.test.mjs` allows, and a
+far trunk draws its limbs only when the crowns are bare.
 R12.6 Landmarks inside districts get a fidelity pass from research (landmarks role); facade photo textures
 (CC-licensed, attributed) only for key buildings when they clearly improve fidelity within budget.
 R12.6b **Lincoln Square (Bellevue)** is a hero landmark and the final CV stop: UiPath's Bellevue office moved there in

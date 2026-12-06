@@ -22,9 +22,11 @@ R17.0a Its cabin follows that car's layout: a hoodless digital instrument panel 
   skid plates, twin-blade wheels, two pressed lines along the doors, a bright strip over the windows that widens down
   the rear pillar, a roof spoiler, and a tail light bar with two fangs per side.
 R17.0b The driver's hands are on the wheel: two sleeved forearms with hands (mitten, thumb, closed fingers; colours
-  `PLAYER_ARM` in `game/src/first-person-hands.js`, the one first-person hand style of the game) grip the rim at about
-  ten and two, turn with it for small angles and let the rim slide through the grip beyond that, so the arms never
-  cross or twist; the horn puts the right palm on the hub pad. The arms run back to a point below and behind the camera,
+  `PLAYER_ARM` in `game/src/first-person-hands.js`, the one first-person hand style of the game) hold the wheel the way
+  drivers do in that city (`DRIVER_HOLD`): in Bucharest the left hand lies over the top of the rim at twelve and the
+  right one rests on the gear selector; in Seattle both hands grip the rim at ten and two. A hand on the rim turns with
+  it for small angles and lets the rim slide through the grip beyond that, so the arms never cross or twist; the horn
+  puts the right palm on the hub pad. The arms run back to a point below and behind the camera,
   so no arm end shows at any look angle (±150° / ±40°). They are lit like the cabin (not glowing at night), are hidden
   with the cockpit, cast no shadow, never enter the collision body or the mirror, and cost one draw call and under
   1,000 triangles without per-frame allocation.

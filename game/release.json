@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-e63ab3f0f059b123",
-  "sourceCommit": "7837a03bd1c6646b41d4d57e8466bf59aa6fb709",
-  "fingerprint": "e63ab3f0f059b123da298b1814db7ef404413cbcb7b2b7df0170fb63252e3f47",
+  "releaseId": "game-435621a47c1dfd22",
+  "sourceCommit": "4649bd91120232f4a13d24bc6aff9e5c0922204b",
+  "fingerprint": "435621a47c1dfd2277a66e4d154378cbbdec481494d9a5b53fbaf0319841b2b7",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -390,7 +390,7 @@
     },
     {
       "path": "game/src/crowd.js",
-      "sha256": "add55daa6187665abe129533e8ce9cd0cd9259aaac8e64aa3ca07228497c77dd"
+      "sha256": "c40ad1d88460667a86363a3339786f50deeee96793f0fb256c1a5f5a936fef53"
     },
     {
       "path": "game/src/data.js",

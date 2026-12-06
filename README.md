@@ -58,7 +58,8 @@ that chapter tells its part of the CV.
   ("Ghici cât?"), the marathon's finishing straight against two runners and, from 27 November to 27 December, a mulled
   wine at the Christmas market on the square; up the Space Needle (elevator, a Skyriser bench, the turning glass
   floor), dodging the International Fountain's jets and playing the Sonic Bloom flowers at Seattle Center; at Pike
-  Place catching a fish, the line at the first Starbucks and a heart or an initial in gum on the Gum Wall. Activities need participation; pausing or leaving
+  Place the fish crew throwing salmon to one another all day and five thrown at you (hands under the closing ring,
+  clamp, throw it back), the line at the first Starbucks and a heart or an initial in gum on the Gum Wall. Activities need participation; pausing or leaving
   cancels them. Visits and achievements from removed spots
   stay in old saves and do not count.
 - **A living city.** Country-specific traffic (taxis, vans, police; STB trams, trolleybuses and buses; King County

@@ -50,6 +50,11 @@ backgammon)" there.
   Pike_Place_Fish_Market, pikeplacefish.com.
 - **Catch with the crew** (`lm-pike-fish-crew`): the toss goes from the front display over the counter to the monger who
   wraps it, marking a sale; started by the former owner Johnny Yokoyama; visitors are sometimes invited to try a catch.
+  Wikipedia Pike_Place_Fish_Market: the staff "call out the order", which is "loudly shouted back by all the other
+  staff", the fish is thrown "behind the counter to be wrapped", and the crew "select a customer from the crowds to
+  participate in the fish toss". The game's calls ("One sockeye, flyin'!", "Low and fast, your left!") follow that
+  call-and-echo form in short English but are the game's own wording, not quotations; the five throw types, the
+  throw back and the fumbles are game design.
   Open daily 7 am – 5 pm. Stall OSM n2397497121 (86 Pike St). Sources: pikeplacemarket.org FAQ "Wondering when they throw
   the fish?", nationalgeographic.com "Meet the famous fish throwers of Seattle's Pike Place Market", tastingtable.com "Do
   they still throw real fish at Pike Place Market?", portseattle.org "Flying fish lure visitors and revenue".

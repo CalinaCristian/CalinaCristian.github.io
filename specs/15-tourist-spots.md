@@ -204,7 +204,17 @@ R15.11 **Visit content**:
     (listed under "Opens later" outside those hours). Huts are generic: no vendor names, signs or prices. The mug is
     served scalding: blow on it or wait, then sip; two burnt sips or a cold mug end the activity without an award.
     Its achievement counts only once earned.
-- **Pike Place.** Fish (`fish`, `fish-crew`); `starbucks-coffee`: join the end of the line the scene draws at 1912
+- **Pike Place.** Fish (`fish`, `fish-crew`): while Pike Place Fish is open (7:00–17:00) and the visitor is within
+  40 m, the crew throw to one another on a fixed, irregular rhythm (pick up, call, echo, wind-up, catch, wrap, now and
+  then a fumble); one fish in the air, calls as bubbles only within 14 m. The round, from the catcher's place behind
+  the ice with both hands and the wrapping paper in view: the crew play one catch first (5 s, once per visit), then
+  five fixed throws (lob, fast flat, fake wind-up, long from the far man, a double), each called and wound up, on a
+  dotted path to a ring that closes on the catch point. One input: slide the hands under the ring (mouse or A / D;
+  on touch the tap places them) and clamp (click, Space or tap) as it closes: ±0.09 s is a clean catch, 0.24 s early
+  to 0.16 s late a slippery one, anything else or the wrong lane a miss with its reason shown. A caught fish is
+  thrown back to the monger with his arms up. Three caught throws of five complete `fish-crew`; all six fish make a
+  perfect round; a lost round offers five more. The one-line control hint names only the inputs of the device in
+  use, and the panel stays clear of the catch rings. `starbucks-coffee`: join the end of the line the scene draws at 1912
   Pike Place, shuffle forward with it three times while the people ahead talk, give a name at the door and get the
   cup back with another name on it; at the door the view turns to the shop front and the barista who takes the name
   and calls the cup (a fictional person, like the line) (no opening hours are tagged or sourced, so the line is offered at any hour;

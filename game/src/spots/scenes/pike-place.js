@@ -120,7 +120,8 @@ function buildArcade(ctx, names = []) {
         const p = alongPolyline(front, s), nx = p.tz, nz = -p.tx; // pointing west into the arcade (−side)
         const x = p.x - p.tz * -1.8, z = p.z + p.tx * -1.8, yaw = Math.atan2(-nx, -nz);
         const kind = s < 13 ? 'fish' : (k % 4 === 2 ? 'flowers' : 'produce');
-        stall(b, x, yS(p.x, p.z), z, yaw, { w: 3.3, kind, seed: k + 3 });
+        stall(b, x, yS(p.x, p.z), z, yaw, { w: 3.3, kind, seed: k + 3, bare: kind === 'fish' });
+        if (kind === 'fish') (ctx.extras.fishStalls ||= []).push({ x, y: yS(p.x, p.z), z, yaw, w: 3.3 }); // Pike Place Fish lays its own salmon on this ice (pike-place-fish.js)
         // the vendor's board hangs from the canopy beam over the stall, facing the street (real OSM vendor names, note 51)
         if (kind !== 'fish') { const nm = names[k] || (kind === 'flowers' ? 'Fresh Flowers' : ['Fresh Produce', 'Local Fruit', 'Washington Apples', 'Farm Vegetables'][k % 4]);
             const pal = [['#1f3d2b', '#f2e9d0'], ['#f2e8cf', '#3a2a1a'], ['#5a1e1e', '#f6efe0'], ['#0b4f6c', '#f5f5f5'], ['#2b2b2b', '#f5e6b0']][k % 5];
@@ -347,7 +348,7 @@ export default {
             walkers: 46,
             paths: [PIKE_PLACE, offsetPolyline(PIKE_PLACE, 3.2), offsetPolyline(PIKE_PLACE, -2.6), PIKE_ST, lower.rampLine, [lower.rampLine[2], ...lower.alleyLine, ...POST_ALLEY_S], offsetPolyline(firstAve, 9.2), offsetPolyline(firstAve, -9.2), [[-140, -58], [-122, -69], [-93, -87]], [[-172, -75], [-144, -108], [-120, -136]]],
             groups: [
-                // Pike Place Fish: two mongers out front of the ice, one catching and wrapping behind the counter (pike-place-fish.js)
+                // Pike Place Fish: two mongers out front of the ice and a far man behind them, one catching and wrapping behind the counter (pike-place-fish.js)
                 ...fish.throwers.map((t) => ({ x: t.x, z: t.z, r: 0.05, n: 1, act: 'watch', yaw: t.yaw, fixedYaw: true, personas: ['fishmonger'] })),
                 { x: fish.crew.x, z: fish.crew.z, r: 0.05, n: 1, act: 'watch', yaw: fish.crew.yaw, fixedYaw: true, personas: ['fishmonger'] },
                 { x: fwx, z: fwz, r: 3.2, n: 14, act: 'watch', look: [fish.catcher.x, fish.catcher.z], personas: ['tourist_us', 'tourist_cn', 'tourist_jp', 'tourist_kr', 'tourist_de', 'tourist_es', 'tourist_in', 'kid', 'local'] },

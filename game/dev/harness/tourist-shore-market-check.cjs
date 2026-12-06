@@ -37,31 +37,41 @@ const out = process.env.OUT || '/tmp/tourist-shore-market'; fs.mkdirSync(out, { 
         };
         const test = async (name, fn) => { if (process.env.CASES && !process.env.CASES.split(',').includes(name)) return; const record = { name }; report.cases.push(record); save(); try { await fn(record); record.passed = true; } catch (e) { record.passed = false; record.failure = { message: e.message, stack: e.stack }; } save(); };
         if (!process.env.CASES?.startsWith('pier-')) await page.evaluate(() => game.enterSpot('pike-place'));
-        // Pike Place Fish (pike-place-fish.js): the crew throw five salmon over the ice to the player behind the counter; a
-        // catch needs the button at the end of the flight while facing the monger who threw it; three catches win
-        const fishState = () => page.evaluate(() => ({ game: game.spot.spot.ctx.extras.fishToss.game, active: game.spot.spot.ctx.extras.participation.active, fish: game.achievements.isUnlocked('lm-pike-fish'), crew: game.achievements.isUnlocked('lm-pike-fish-crew'), count: game.spot.progress.fish || 0 }));
-        const fishUntil = (cond) => page.evaluate(cond => { const f = () => game.spot.spot.ctx.extras.fishToss.game; for (let i = 0; i < 200 && f() && !(new Function('q', 'return ' + cond))(f()); i++) step(); return f(); }, cond);
-        const faceThrower = async () => { const t = await page.evaluate(() => { const F = game.spot.spot.ctx.extras.fishToss, T = F.throwers[F.game.thrower], y = game.camera.getWorldPosition(game.camera.position.clone()).y; return { x: T.x, y, z: T.z }; }); return aim(t); };
+        // Pike Place Fish (pike-place-fish.js, pike-fish-catch.js): the crew throw five at the player in the catcher's place; a
+        // catch is a tap under the closing ring as the fish arrives; three caught throws of five complete it. The stall is
+        // open 7 am – 5 pm, so the clock is set to noon.
+        if (!process.env.CASES?.startsWith('pier-')) await page.evaluate(() => { game.setRoamTime('noon'); step(30); });
+        const fishState = () => page.evaluate(() => { const q = game.spot.spot.ctx.extras.fishToss.game; return { game: q && JSON.parse(JSON.stringify(q)), active: game.spot.spot.ctx.extras.participation.active, fish: game.achievements.isUnlocked('lm-pike-fish'), crew: game.achievements.isUnlocked('lm-pike-fish-crew'), count: game.spot.progress.fish || 0, fov: game.camera.fov, hands: !!game.camera.getObjectByName('fish-catch-hands') }; });
+        const fishUntil = (cond) => page.evaluate(cond => { const F = game.spot.spot.ctx.extras.fishToss, ok = new Function('q', 'return ' + cond); for (let i = 0; i < 1500 && F.game && !ok(F.game); i++) { game.syncModalControls(); game.spot.update(.02); } return { game: F.game && JSON.parse(JSON.stringify(F.game)), screen: F.round.screen(game.camera), panel: document.querySelector('.sp-fish')?.getBoundingClientRect().toJSON() }; }, cond);
+        const tapAt = async (x, y) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y, id: 1 }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.evaluate(() => { game.syncModalControls(); game.spot.update(.02); }); };
+        const fishStart = async () => { const q = await tap('#spot-ui .sp-prompt [data-spot-use]'); assert.ok(q.width >= 44 && q.height >= 44); await page.evaluate(() => step()); return q; };
         await test('fish-immediate-pause-cancellation', async r => {
-            r.setup = await setup('fish'); r.controls = await act(); r.inFlight = await fishUntil("q.state === 'flight'");
-            r.inFlight = await fishState(); assert.equal(r.inFlight.game.state, 'flight'); assert.equal(r.inFlight.active, true); assert.equal(r.inFlight.crew, false);
-            await tap('#pause-btn'); r.paused = { ...(await fishState()), open: await page.evaluate(() => game.pauseOpen) };
-            await tap('#pause-menu .pm-x[data-pa=resume]'); assert.equal(r.paused.open, true); assert.equal(r.paused.crew, false);
+            r.setup = await setup('fish'); r.before = await fishState(); assert.equal(r.before.hands, false); r.controls = await fishStart(); r.start = await fishState(); assert.equal(r.start.game.state, 'demo', 'The crew show one catch first');
+            await tapAt(195, 500); assert.equal((await fishState()).game.fishThrown, 0, 'A tap during the demonstration does nothing'); await fishUntil("q.state === 'flight'");
+            r.inFlight = await fishState(); assert.equal(r.inFlight.game.state, 'flight'); assert.equal(r.inFlight.active, true); assert.equal(r.inFlight.crew, false); assert.equal(r.inFlight.hands, true, 'The player sees two hands');
+            // (the menu button is inert during an activity: the host pause is what Esc / an app switch does)
+            await page.evaluate(() => game.togglePause(true)); r.paused = { ...(await fishState()), open: await page.evaluate(() => game.pauseOpen) };
+            await tap('#pause-menu .pm-x[data-pa=resume]'); await page.evaluate(() => step(2)); assert.equal(r.paused.open, true); assert.equal(r.paused.crew, false);
             assert.equal(r.paused.active, false, 'Unfinished fish toss survived host pause before another update'); assert.equal(r.paused.game, null);
+            assert.equal(r.paused.hands, false); assert.equal(r.paused.fov, r.before.fov, 'The camera is given back as it was');
         });
-        await test('fish-native-timing-aim-and-completion', async r => {
-            await page.evaluate(() => step(50)); r.setup = await setup('fish'); await act(); r.start = await fishState(); assert.equal(r.start.active, true);
-            await fishUntil("q.state === 'flight' && q.time > 0.2 && !q.catchNow"); await tap('.sp-participation [data-action]'); // too early
-            r.early = await fishState(); assert.equal(r.early.game.last, 'early'); assert.equal(r.early.game.catches, 0);
+        await test('fish-native-ring-taps-throw-back-and-completion', async r => {
+            await page.evaluate(() => step(50)); r.setup = await setup('fish'); await fishStart(); r.start = await fishState(); assert.equal(r.start.active, true); assert.equal(r.start.game.state, 'call', 'Seen once, the demonstration is not repeated');
+            let q = await fishUntil("q.state === 'flight' && q.fish[0].left < 0.8"); const ring = q.screen.rings[0];
+            assert.ok(ring.x > 20 && ring.x < 370 && ring.y > 60 && ring.y < 800, 'The catch ring is on screen'); assert.ok(!(ring.x >= q.panel.left && ring.x <= q.panel.right && ring.y >= q.panel.top && ring.y <= q.panel.bottom), 'The panel does not cover the catch ring');
+            await tapAt(ring.x, ring.y); r.early = await fishState(); assert.equal(r.early.game.last, 'early'); assert.equal(r.early.game.catches, 0); // far too early: the hands close on air and open again
             r.catches = [];
             for (let i = 0; i < 3; i++) {
-                await fishUntil("q.state === 'call'"); r.catches.push({ drags: await faceThrower() });
-                await fishUntil("q.state === 'flight' && q.k > 0.5"); if (i === 0) await capture('fish-in-flight');
-                await fishUntil('q.catchNow'); await tap('.sp-participation [data-action]'); r.catches[i].after = await fishState(); assert.equal(r.catches[i].after.game.last, 'catch', 'Facing the thrower at the end of the flight is a catch');
+                q = await fishUntil(`q.index === ${i} && q.state === 'flight' && q.fish[0].k > 0.5`); if (i === 0) await capture('fish-in-flight');
+                q = await fishUntil(`q.index === ${i} && q.state === 'flight' && q.fish[0].left <= 0.02`); await tapAt(q.screen.rings[0].x, q.screen.rings[0].y);
+                const after = await fishState(); r.catches.push({ ring: q.screen.rings[0], last: after.game.last, catches: after.game.catches }); assert.equal(after.game.last, 'perfect', 'A tap under the ring as it closes is a clean catch'); assert.equal(after.game.catches, i + 1);
+                q = await fishUntil("q.state === 'return' && q.time > 0.3"); assert.ok(q.screen.back, 'A monger asks for it back'); await tapAt(q.screen.back.x, q.screen.back.y);
+                q = await fishUntil("q.state === 'backend'"); r.catches[i].back = q.game.backOk; assert.equal(q.game.backOk, true, 'Thrown back to the monger who asked');
             }
-            await page.evaluate(() => step(30)); r.complete = await fishState();
-            assert.equal(r.complete.active, false); assert.equal(r.complete.fish, true); assert.equal(r.complete.crew, true); assert.ok(r.complete.count >= 3);
-            r.events =await page.evaluate(() => activityEvents.filter(e => e.spot === 'pike-place')); assert.ok(r.events.some(e => e.id === 'fish-crew'));
+            q = await fishUntil("q.state === 'won'"); r.won = q.game; assert.equal(q.game.catches, 3); assert.equal(q.game.thrown, 5, 'All five are thrown'); assert.equal(q.game.perfectRound, false);
+            await page.evaluate(() => step(80)); r.complete = await fishState();
+            assert.equal(r.complete.active, false); assert.equal(r.complete.fish, true); assert.equal(r.complete.crew, true); assert.ok(r.complete.count >= 3); assert.equal(r.complete.hands, false);
+            r.events = await page.evaluate(() => activityEvents.filter(e => e.spot === 'pike-place')); assert.ok(r.events.some(e => e.id === 'fish-crew'));
         });
         if (process.env.ONLY !== 'fish') {
             await test('gum-native-aim-and-physical-wall-placement', async r => {

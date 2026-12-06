@@ -209,7 +209,10 @@ export function addTrollPlay(ctx, rig, at) {
     const tickPop = (dt) => { if (hud && ui.popT > 0) { ui.popT -= dt; if (ui.popT <= 0) { ui.pop.style.transition = ''; ui.pop.style.opacity = '0'; } } };
     const mouth = { get x() { return at.x + TROLL.mouth[0]; }, get y() { return at.y + TROLL.mouth[1] + 0.9; }, get z() { return at.z + TROLL.mouth[2]; } }, WHO = {};
     const say = (s, line) => { const layer = s.ui?.bubbles; if (!layer?.say) return; if (WHO.el) { const old = layer.list.find((b) => b.el === WHO.el); if (old) old.until = 0; } WHO.el = layer.say(mouth, line, '', 'friendly'); WHO.el.dataset.prio = '1'; };
-    const play = (s, kind, v = 1) => s.sound?.play?.(kind, v);
+    /** a sound of the visit (spots/sound.js); `o.at` (a scene point) places it left or right of where the visitor looks */
+    const play = (s, kind, v = 1, o = null) => { const snd = s.sound; if (!snd?.play) return; let opt = o;
+        if (o?.at && s.camera) { _s.copy(o.at).applyMatrix4(s.camera.matrixWorldInverse); opt = { ...o, at: undefined, pan: clampN(_s.x / (Math.hypot(_s.x, _s.z) + 0.6), -1, 1) * 0.8 }; }
+        snd.play(kind, v, opt); };
 
     // ------------------------------------------------------------------------------------- what he does anyway
     const aim = { yaw: 0, pitch: 0, seen: false }, palmCurl = createPalmCurl(), eyeW = V(), camW = V();
@@ -334,8 +337,8 @@ export function addTrollPlay(ctx, rig, at) {
             Object.assign(rig.to, { lid: 0, shrug: 0 }); hold.curl = 0; ring.visible = false; };
         R.press = (what, on) => {
             if (R.phase === 'climb' && on && (what === 'pad0' || what === 'pad1')) reach(what === 'pad1' ? 1 : 0);
-            else if (R.phase === 'pry' && what === 'main') { if (on) pry.press(); pry.hold(on); }
-            else if (R.phase === 'spin' && what === 'main' && on) { spin.flick(1); R.flick = 1; R.idle = 0; play(s, 'whoosh', 0.35); }
+            else if (R.phase === 'pry' && what === 'main') { if (on) { pry.press(); if (R.t - (R.strainT ?? -9) > 0.45) { R.strainT = R.t; play(s, 'metal-creak', 0.7, { dur: 0.35, pitch: 2.1 }); } /* (the hubcap's bolt strains: at most twice a second, however fast the mashing) */ } pry.hold(on); }
+            else if (R.phase === 'spin' && what === 'main' && on) { spin.flick(1); R.flick = 1; R.idle = 0; play(s, 'hubcap-spin', 0.7); }
             else if (R.phase === 'palm' && what === 'main' && on) { climb.reset(PALM_HOLD); R.sig = sigAt(PALM_HOLD); R.lookSet = false; for (const h of R.hand) h.hold = -1; climbPose(PALM_HOLD, to.pos, to.quat); startGlide(R, 1.5, () => { R.phase = 'climb'; }); R.phase = 'approach'; }
             else if (R.phase === 'spin' && what === 'side' && on && R.awarded) { R.done = true; R.descend(3.4); }
         };
@@ -352,14 +355,14 @@ export function addTrollPlay(ctx, rig, at) {
             if (res === 'reach') { R.reaching = side; R.hand[side].from.copy(R.hand[side].p); play(s, 'whoosh', 0.25); }
             else if (res === 'slip') slipped('wrong'); };
         const slipped = (why) => { R.shake = 1; R.reaching = -1; const i = climb.state.index; R.hand[0].hold = lastHold(0, i); R.hand[1].hold = lastHold(1, i);
-            pop('SLIP!', why === 'wrong' ? 'That hold was for the other hand' : 'Your grip gave out: reach sooner', 1.4); play(s, 'catch', 0.5);
+            pop('SLIP!', why === 'wrong' ? 'That hold was for the other hand' : 'Your grip gave out: reach sooner', 1.4); play(s, 'grit-slip', 0.8);
             routeAt(R.camU, _a); rig.dust(_a.x, _a.y + 0.05, _a.z, 14, 0.5, 0.5, 0.018, 0.6); };
         R.step = (dt) => {
             R.shake *= Math.exp(-dt * 6); R.recoil *= Math.exp(-dt * 3.5); R.flick *= Math.exp(-dt * 7);
             if (R.phase === 'approach') { stepGlide(R, dt); }
             else if (R.phase === 'climb') {
                 const evs = climb.tick(dt); for (let n = 0; n < evs.length; n++) { const e = evs[n];
-                    if (e === 'grip') { const side = R.reaching, i = climb.state.index; R.hand[side].hold = i; R.reaching = -1; play(s, 'catch', 0.3); rig.dust(holdP[i].x, holdP[i].y, holdP[i].z, 5, 0.25, 0.3, 0.025, 0.7); }
+                    if (e === 'grip') { const side = R.reaching, i = climb.state.index; R.hand[side].hold = i; R.reaching = -1; play(s, 'hand-pat', 0.6, { at: holdP[i] }); rig.dust(holdP[i].x, holdP[i].y, holdP[i].z, 5, 0.25, 0.3, 0.025, 0.7); }
                     else if (e === 'slip') slipped('tired');
                     else if (e === 'top') { R.phase = 'to-pry'; W(PRY_EYE, to.pos); W(TROLL.eye, _a); lookQuat(to.pos, _a, UP, to.quat); startGlide(R, 1.3, () => { R.phase = 'pry'; }); ring.visible = false; play(s, 'chime', 0.2); }
                 }
@@ -380,7 +383,7 @@ export function addTrollPlay(ctx, rig, at) {
             else if (R.phase === 'react') {
                 R.rt += dt; W(PRY_EYE, view.pos); W(TROLL.eye, _a); lookQuat(view.pos, _a, UP, view.quat);
                 if (R.reaction === 'grumble') { // the lid closes, he shrugs: off you go
-                    if (R.rt > 1.0 && rig.to.shrug === 0) { rig.to.shrug = 1; play(s, 'rumble', 0.7); R.shake = 0.8; W(TROLL.shoulderL, _a); rig.dust(_a.x, _a.y + 1.1, _a.z, 26, 1.1, 0.4, 0.06, 0.5, 1.6); }
+                    if (R.rt > 1.0 && rig.to.shrug === 0) { rig.to.shrug = 1; play(s, 'troll-rumble', 0.7); R.shake = 0.8; W(TROLL.shoulderL, _a); rig.dust(_a.x, _a.y + 1.1, _a.z, 26, 1.1, 0.4, 0.06, 0.5, 1.6); }
                     if (R.rt > 1.7) { R.phase = 'slide'; R.slideT = 0; R.camU = HOLDS - 1.5; stance(R.camU, to.pos, to.quat); startGlide(R, 0.8, null); }
                 } else if (R.reaction === 'dust') { // a snort of dust in the face; he does not let go of his eye
                     if (R.rt > 2.0) rig.to.lid = 0;
@@ -393,7 +396,7 @@ export function addTrollPlay(ctx, rig, at) {
                 stance(R.camU, view.pos, view.quat); shrugLift(R.camU - 0.4, view.pos); view.quat.multiply(_q.setFromEuler(_eu.set(0, 0, Math.sin(k * Math.PI) * 0.07 * Math.sin(R.slideT * 5))));
                 if (Math.floor(R.slideT * 9) !== Math.floor((R.slideT - dt) * 9)) { routeAt(R.camU - 0.6, _a); rig.dust(_a.x, _a.y + 0.1, _a.z, 3, 0.4, 0.3, 0.04, 0.4); }
                 if (k > 0.55) rig.to.shrug = 0;
-                if (k >= 1) { R.phase = 'stand'; walkerEye(palmX, palmZ, palmY, to.pos); lookQuat(to.pos, W(TROLL.eye, _a), UP, to.quat); startGlide(R, 1.0, () => { R.phase = 'palm'; rig.to.lid = 0; }); play(s, 'thump', 0.6); rig.dust(palmX, palmY + 0.05, palmZ, 14, 0.7, 0.3, 0.05, 0.5); }
+                if (k >= 1) { R.phase = 'stand'; walkerEye(palmX, palmZ, palmY, to.pos); lookQuat(to.pos, W(TROLL.eye, _a), UP, to.quat); startGlide(R, 1.0, () => { R.phase = 'palm'; rig.to.lid = 0; }); play(s, 'land', 0.8); rig.dust(palmX, palmY + 0.05, palmZ, 14, 0.7, 0.3, 0.05, 0.5); }
             }
             else if (R.phase === 'stand') stepGlide(R, dt);
             else if (R.phase === 'spin') {
@@ -413,10 +416,10 @@ export function addTrollPlay(ctx, rig, at) {
             if (R.shake > 0.01 || R.recoil > 0.01) { view.pos.x += Math.sin(R.t * 47) * 0.012 * R.shake; view.pos.y += Math.sin(R.t * 39) * 0.016 * R.shake; view.quat.multiply(_q.setFromEuler(_eu.set(-0.06 * R.recoil, 0, Math.sin(R.t * 31) * 0.012 * R.shake))); _a.set(0, 0, 1).applyQuaternion(view.quat); view.pos.addScaledVector(_a, 0.22 * R.recoil); }
         };
         const react = (what) => { R.phase = 'react'; R.reaction = what; R.rt = 0; R.tries++;
-            if (what === 'grumble') { rig.to.lid = 1; say(s, TROLL_SAYS.grumble); play(s, 'rumble', 1); pop('He shuts his eye…', '', 1.6); R.shake = 0.5; }
-            else if (what === 'dust') { rig.to.lid = 1; say(s, TROLL_SAYS.dust); play(s, 'whoosh', 0.9); play(s, 'rumble', 0.5); pop('Dust, right in your face', '', 1.6); R.recoil = 1; R.shake = 1;
+            if (what === 'grumble') { rig.to.lid = 1; say(s, TROLL_SAYS.grumble); play(s, 'stone-lid', 0.8); play(s, 'troll-rumble', 1); pop('He shuts his eye…', '', 1.6); R.shake = 0.5; }
+            else if (what === 'dust') { rig.to.lid = 1; say(s, TROLL_SAYS.dust); play(s, 'stone-lid', 0.8); play(s, 'dust-puff', 0.9); play(s, 'troll-rumble', 0.5); pop('Dust, right in your face', '', 1.6); R.recoil = 1; R.shake = 1;
                 W(TROLL.nostril, _a); for (const dx of [-0.2, 0.25]) rig.dust(_a.x + dx, _a.y, _a.z + 0.1, 40, 1.6, 2.6, 0.03, 0.25); W(TROLL.eye, _a); rig.dust(_a.x, _a.y + 0.35, _a.z + 0.1, 18, 0.9, 0.5, 0.025, 0.4); }
-            else { rig.to.lid = 0; say(s, TROLL_SAYS.give); play(s, 'rumble', 0.45); pop('He rolls his eye and lets go', '', 1.8); hold.eye = [-0.45, 0.3]; hold.eyeT = 1.5; }
+            else { rig.to.lid = 0; say(s, TROLL_SAYS.give); play(s, 'troll-rumble', 0.45, { dur: 1.2 }); pop('He rolls his eye and lets go', '', 1.8); hold.eye = [-0.45, 0.3]; hold.eyeT = 1.5; }
         };
         // ---- the hands: on their holds, reaching, on his brow and the hubcap's rim
         R.hands = (dt) => {
@@ -496,12 +499,12 @@ export function addTrollPlay(ctx, rig, at) {
             const e = DOOR; walkerEye(e.x, e.z, e.y, to.pos); walkerQuat(e.heading, 0, to.quat);
             startGlide(R, 1.5, () => { if (R.detached || !R.won) { const det = R.detached; endRide(s); handBack(s, e.x, e.z, e.heading, e.y); R.clean(); void det; } else { showHands(s, false); restoreFov(s); handBack(s, e.x, e.z, e.heading, e.y); showHands(s, false); R.phase = 'walk'; R.walking = true; palmRing.visible = true; } }); };
         const shut = () => { if (R.glove) { R.glove = false; rig.to.door = 0; ui.popT = Math.min(ui.popT, 0.01); } };
-        const honk = () => { shut(); R.honk = 0.32; play(s, 'toot', 0.8);
+        const honk = () => { shut(); R.honk = 0.32; play(s, 'beetle-horn', 0.8);
             if (R.phase === 'seat') { R.phase = 'wake'; R.pt = 0; pop('meep…', 'The horn is as dead as the car', 1.3); return; }
             if (R.phase === 'drum') { const res = drum.honk(); if (res === 'beat') { R.answered = drum.state.taps.length; pop('meep', '', 0.35); } } };
         R.press = (what, on) => {
             if (!on) return;
-            if (what === 'side' && (R.phase === 'seat' || R.phase === 'offer')) { R.glove = !R.glove; rig.to.door = R.glove ? 1 : 0; play(s, 'creak', 0.6); if (R.glove) { R.capsuleSeen = true; pop('A time capsule?', TROLL_TEXT.capsule, 5); } return; }
+            if (what === 'side' && (R.phase === 'seat' || R.phase === 'offer')) { R.glove = !R.glove; rig.to.door = R.glove ? 1 : 0; play(s, 'metal-creak', 0.6, { dur: 0.4, pitch: 1.7, pan: 0.45 }); if (R.glove) { R.capsuleSeen = true; pop('A time capsule?', TROLL_TEXT.capsule, 5); } return; }
             if (what !== 'main') return;
             if (R.phase === 'seat' || R.phase === 'drum') honk();
             else if (R.phase === 'offer') R.getOut();
@@ -526,14 +529,14 @@ export function addTrollPlay(ctx, rig, at) {
             if (R.phase === 'walk') { // on foot to the open hand
                 const p = s.ctl; palmRing.scale.setScalar(1 + 0.08 * Math.sin(R.t * 4)); palmRing.material.color.set('#ffd24a');
                 if (Math.hypot(p.x - palmX, p.z - palmZ) < 2.6) { R.phase = 'sit'; /* (at his fingers: the rest is a climb into the palm) */ R.walking = false; palmRing.visible = false; s.ctl.active = false; intoView(s);
-                    to.pos.set(palmX, palmY + 0.82, palmZ + 0.1); walkerQuat(Math.PI, -0.04, to.quat); startGlide(R, 1.6, () => { R.phase = 'pose'; R.pt = 0; }); hold.curl = 0.7; say(s, TROLL_SAYS.seat); play(s, 'rumble', 0.4); }
+                    to.pos.set(palmX, palmY + 0.82, palmZ + 0.1); walkerQuat(Math.PI, -0.04, to.quat); startGlide(R, 1.6, () => { R.phase = 'pose'; R.pt = 0; }); hold.curl = 0.7; say(s, TROLL_SAYS.seat); play(s, 'troll-rumble', 0.4, { dur: 1.2 }); }
                 return;
             }
             if (R.phase === 'sit' || R.phase === 'up') { stepGlide(R, dt); return; }
             if (R.phase === 'pose') {
                 view.pos.set(palmX, palmY + 0.82, palmZ + 0.1); walkerQuat(Math.PI + R.yaw, -0.04 + R.pitch, view.quat);
                 if (!R.won2 && R.pt > 0.7) { R.won2 = true; flashEl = document.createElement('div'); flashEl.className = 'troll-flash'; document.body.append(flashEl); requestAnimationFrame(() => { if (flashEl) flashEl.style.opacity = '0'; }); R.flashT = 0.5;
-                    play(s, 'chime', 0.6); pop('📷', 'The classic Troll photo', 1.8); seaActivity(s, 'troll-beetle', 'fremont-troll', ...TROLL_TEXT.beetleToast); }
+                    play(s, 'shutter', 0.8); play(s, 'chime', 0.45); pop('📷', 'The classic Troll photo', 1.8); seaActivity(s, 'troll-beetle', 'fremont-troll', ...TROLL_TEXT.beetleToast); }
                 if (R.flashT > 0) { R.flashT -= dt; if (R.flashT <= 0) { flashEl?.remove(); flashEl = null; } }
             }
             // look around from the seat (mouse or a drag), within what a neck allows
@@ -542,25 +545,25 @@ export function addTrollPlay(ctx, rig, at) {
             { const k = Math.min(1, dt * (R.glove ? 3 : 1.6)); R.aim += ((R.glove ? -0.62 : R.phase === 'wake' || R.phase === 'drum' ? AIM : 0) - R.aim) * k; R.aimP += ((R.glove ? -0.3 : 0) - R.aimP) * k; } // an eye on his finger, or on the open glovebox
             if (R.phase === 'wake') { // dust from the deck, the fingers tighten, the car comes up
                 const t = R.pt, was = t - dt;
-                if (was < 0.8 && t >= 0.8) { fingerWorld(_a); rig.dust(_a.x, at.deckUnder - 0.15, _a.z, 40, 0.35, 0, 0.06, 0.75, 3.2); _b.set(0.05, 1.5, 0.95).applyMatrix4(cabin.matrixWorld); rig.dust(_b.x, _b.y, _b.z, 60, 0.3, 0, 0.022, 1, 1.1); play(s, 'rumble', 0.9); say(s, TROLL_SAYS.wake); }
-                if (was < 1.5 && t >= 1.5) { rig.to.grip = 1; rig.tremor = 0.006; play(s, 'creak', 1); pop('CREEEAK', 'His fingers tighten on the roof', 1.5); fingerWorld(_a); rig.dust(_a.x, _a.y + 0.1, _a.z, 10, 0.5, 0.4, 0.035, 0.6); }
-                if (was < 2.4 && t >= 2.4) { rig.to.lift = 1; play(s, 'creak', 0.7); }
+                if (was < 0.8 && t >= 0.8) { fingerWorld(_a); rig.dust(_a.x, at.deckUnder - 0.15, _a.z, 40, 0.35, 0, 0.06, 0.75, 3.2); _b.set(0.05, 1.5, 0.95).applyMatrix4(cabin.matrixWorld); rig.dust(_b.x, _b.y, _b.z, 60, 0.3, 0, 0.022, 1, 1.1); play(s, 'troll-rumble', 0.9); say(s, TROLL_SAYS.wake); }
+                if (was < 1.5 && t >= 1.5) { rig.to.grip = 1; rig.tremor = 0.006; fingerWorld(_a); play(s, 'metal-creak', 1, { at: _a }); pop('CREEEAK', 'His fingers tighten on the roof', 1.5); rig.dust(_a.x, _a.y + 0.1, _a.z, 10, 0.5, 0.4, 0.035, 0.6); }
+                if (was < 2.4 && t >= 2.4) { rig.to.lift = 1; play(s, 'metal-creak', 0.7, { dur: 1.2, pitch: 0.85 }); }
                 if (t > 3.6) rig.tremor = 0.0015;
                 if (t > 5.2) { R.phase = 'drum'; drum.start(); R.answered = 0; R.verdict = ''; }
             }
             else if (R.phase === 'drum') {
                 const evs = drum.tick(dt); for (let n = 0; n < evs.length; n++) { const e = evs[n], type = e.type || e;
-                    if (type === 'tap') { rig.flash = 1; R.kick = 1; play(s, 'thump', 0.9); fingerWorld(_a); rig.dust(_a.x, _a.y + 0.12, _a.z, 12, 0.5, 1.5, 0.03, 0.35); R.verdict = ''; }
+                    if (type === 'tap') { rig.flash = 1; R.kick = 1; fingerWorld(_a); play(s, 'bonnet-tap', 0.9, { at: _a }); rig.dust(_a.x, _a.y + 0.12, _a.z, 12, 0.5, 1.5, 0.03, 0.35); R.verdict = ''; }
                     else if (type === 'answer') { R.answered = 0; R.verdict = ''; }
                     else if (type === 'right') { R.verdict = 'ok'; say(s, TROLL_SAYS.right); play(s, 'chime', 0.35); pop('✓', drum.state.round + 1 < DRUM_ROUNDS.length ? 'That was it. He tries a harder one.' : 'That was it!', 1.3); hold.eye = [rig.to.eyeYaw, -0.5]; hold.eyeT = 0.01; rig.to.lid = 0.45; R.blink = 0.28; }
-                    else if (type === 'wrong') { R.verdict = 'no'; say(s, TROLL_SAYS.wrong); play(s, 'rumble', 0.4); pop('Not quite', e.why === 'count' ? 'Count his taps: he drums it again, slower' : 'Mind the gaps: he drums it again, slower', 1.5); }
-                    else if (type === 'done') { R.phase = 'down'; R.pt = 0; R.won = true; Object.assign(rig.to, { lift: 0, grip: 0 }); rig.tremor = 0.004; say(s, TROLL_SAYS.down); play(s, 'rumble', 0.7); pop('He sets you down', '', 1.6); }
+                    else if (type === 'wrong') { R.verdict = 'no'; say(s, TROLL_SAYS.wrong); play(s, 'troll-rumble', 0.4, { dur: 1.1 }); pop('Not quite', e.why === 'count' ? 'Count his taps: he drums it again, slower' : 'Mind the gaps: he drums it again, slower', 1.5); }
+                    else if (type === 'done') { R.phase = 'down'; R.pt = 0; R.won = true; Object.assign(rig.to, { lift: 0, grip: 0 }); rig.tremor = 0.004; say(s, TROLL_SAYS.down); play(s, 'troll-rumble', 0.6); pop('He sets you down', '', 1.6); }
                 }
                 if (R.blink > 0) { R.blink -= dt; if (R.blink <= 0) rig.to.lid = 0; }
                 // the finger comes up ahead of each tap and drops on it
                 const n = drum.nextIn; let up = 0; if (n < 0.34) up = n > 0.07 ? smooth((0.34 - n) / 0.2) : n / 0.07; R.tapUp += (up - R.tapUp) * Math.min(1, dt * (up < R.tapUp ? 60 : 22)); rig.tap = R.tapUp;
             }
-            else if (R.phase === 'down') { if (R.pt > 1.2) rig.tremor = 0; if (R.pt > 3.0) { R.phase = 'offer'; rig.to.offer = 1; W(TROLL.palm, _a); rig.dust(_a.x, _a.y, _a.z + 1.4, 12, 0.8, 0.3, 0.04, 0.5, 1.5); } }
+            else if (R.phase === 'down') { if (!R.landed && rig.value('lift') < 0.06) { R.landed = true; R.kick = 1; play(s, 'car-thud', 0.9); } /* (the wheels meet the ground) */ if (R.pt > 1.2) rig.tremor = 0; if (R.pt > 3.0) { R.phase = 'offer'; rig.to.offer = 1; W(TROLL.palm, _a); rig.dust(_a.x, _a.y, _a.z + 1.4, 12, 0.8, 0.3, 0.04, 0.5, 1.5); } }
             view.quat.copy(seatPose()); view.pos.copy(seatW); view.pos.y -= 0.012 * R.kick;
         };
         // ---- the hands: both on what is left of the wheel; the right palm goes to the horn

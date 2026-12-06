@@ -158,7 +158,9 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   check steps the game itself, so the rhythm is exact. Fails on a page error, a state that stops changing for 25
   simulated seconds, a missing award, a walker not handed back, a key named in the phone's wording, a control off
   screen or under 44 px, a frame over 1.5 M triangles / 400 draw calls, a hand further than 0.72 m from its shoulder
-  or an upper arm off its length, or a lit hold's ring outside the picture. `tour` (in the default modes) starts the
+  or an upper arm off its length, a lit hold's ring outside the picture, or a sound that is missing or not asked for
+  on its beat's own update (the horn in the press itself, a tap with its flash, the thud as the wheels land, the lid
+  as it shuts; the browser is muted, so this checks the calls, not what is heard). `tour` (in the default modes) starts the
   guided tour at the arrival and plays both activities as its stops, once per way out (Climb down / Stand up, Leave,
   Esc, staying at the eye until the ride down starts by itself; the last run first leaves each activity half-way): it
   fails when a stop is not done at its award, when the guide has not left for the next stop 6 s after the player is

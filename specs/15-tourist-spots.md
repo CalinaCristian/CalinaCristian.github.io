@@ -294,6 +294,16 @@ R15.11 **Visit content**:
     forearm with its hand, the Beetle and the Beetle's cabin as one block. Each moves on a slow, critically damped
     ease with a small amplitude, with grit and dust and a low rumble; joints overlap, so no gap or torn surface shows
     in any pose. Every beat of both activities reads with the sound off.
+  - Sound (`spots/sound.js`, modelled one-shots through the game's master gain, so its mute and volume apply;
+    nothing plays before the first gesture): the Beetle's horn is one thin, buzzy electric tone near 370 Hz with its harmonics that
+    wavers, stutters and dies in under half a second, and it sounds in the press itself. Each tap of his finger on
+    the bonnet is a dull knock with a short ring of the sheet metal (about 0.11 s, never twice the same), placed left
+    or right of the view where the finger lands, so a round can be answered by ear alone. His voice is slow stone
+    grinding with a soft attack, never a tone; his eyelid is a short scrape that ends shut; the car's metal creaks as
+    a slow stick-slip under his fingers, and lands with a thud and its springs when he sets it down. The hubcap
+    strains on its bolt under a pull and whirrs when it spins; a slip is grit under the palm; the photo is a shutter.
+    Every one-shot starts and ends at silence (no click), none clips, and none lives only below 150 Hz; levels sit
+    at or under the game's own car horn.
   - Nobody is moved in a jump while in view: getting on, sliding off, getting in and out and sitting down are rides of
     the camera, and Leave or Esc mid-way brings the visitor back down the same way. The map, a teleport, a hidden tab
     or the exit end a ride at once at its exit point.
@@ -315,7 +325,7 @@ R15.11 **Visit content**:
     and in a line on screen and rides back to the start; Space still spins, and 9 s after the last spin the ride
     down starts by itself.
   - `troll-beetle`: the visitor gets into what is left of the driver's seat, both hands on the broken wheel (the
-    cabin is a guess at a wreck), and presses the horn: a feeble toot. He wakes: dust falls from the deck, his
+    cabin is a guess at a wreck), and presses the horn: a feeble, dying honk. He wakes: dust falls from the deck, his
     fingers tighten on the roof, the arm lifts the car a few centimetres with the visitor in it. Call and answer,
     three rounds of 3, 4 and 5 beats: he drums on the bonnet with one finger (each beat is a flash at the dent, a
     puff of grit, a nudge of the view and a dot in the row of beats), the visitor honks it back. Only the gaps
@@ -335,8 +345,9 @@ R15.11 **Visit content**:
     exception in the dossier.
   - Controls: the panel's help names the keys on a keyboard and only the on-screen controls on touch; the two hand
     pads, Horn, Pull, Spin and Glovebox are at least 44 px and stay on screen at 390 × 844 and 844 × 390. Check:
-    `game/dev/harness/fremont-troll-check.cjs` (it also measures every arm and the lit ring, and plays the guided
-    tour through both activities by every way out); rules: `game/dev/troll-play.test.mjs`.
+    `game/dev/harness/fremont-troll-check.cjs` (it also measures every arm and the lit ring, checks that every
+    sound is asked for on its beat's own update, and plays the guided tour through both activities by every way
+    out); rules: `game/dev/troll-play.test.mjs`.
 - **Seattle Center.** One builder, `spots/space-needle.js`, serves the visit, every backdrop and the driving-world
   proportions (OSM parts of way 12903132, Street View, licensed reference photos). Both public levels are walkable and
   fitted out — 500 ft The Loupe (glass floor turning at its real rate, The Loupe Lounge) and 520 ft (Atmos Cafe, Atmos

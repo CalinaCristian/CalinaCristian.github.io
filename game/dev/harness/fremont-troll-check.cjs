@@ -12,7 +12,8 @@
 // The game is stepped by the check (the dev page's manual clock), so the rhythm is exact and a run is repeatable.
 // Fails (exit code 1) on a page error, a state that stops changing for 25 simulated seconds, a missing award, a walker
 // that is not handed back, key names in the phone's wording, a control outside the screen, or a frame over
-// 1.5 M triangles / 400 draw calls, a hand further from its shoulder than an arm, or a lit hold's ring outside the
+// 1.5 M triangles / 400 draw calls, a sound that is missing or not on its beat's own update (the horn in the press,
+// a tap with its flash, the thud as the wheels land), a hand further from its shoulder than an arm, or a lit hold's ring outside the
 // picture. "tour": the guided tour from the arrival with both activities as its stops, once per way out of them
 // (Climb down / Stand up, Leave, Esc, staying until the ride down starts by itself; the last run first leaves each
 // activity half-way, which must keep the tour on its stop): a stop must be done at its award and the guide must have
@@ -44,7 +45,10 @@ async function playMode(browser, port, mode, TOUR = null) {
     await page.route(/api\.open-meteo\.com/, (r) => r.fulfill({ json: { error: true } }));
     await page.goto(`http://127.0.0.1:${port}/game/dev/spots.html?id=fremont-troll&manual=1&audit=0&dev=0&weather=clear&season=summer&hour=${HOUR}${touch ? '&touch=1' : ''}${EXTRA ? '&' + EXTRA : ''}`);
     await page.waitForFunction(() => window.spotDev?.ready);
-    await page.evaluate(() => { window.troll = spotDev.session.spot.ctx.extras.trollPlay; try { localStorage.removeItem('dmcv.spots.v1'); } catch { /* private */ } spotDev.session.progress.activities = {}; });
+    await page.evaluate(() => { window.troll = spotDev.session.spot.ctx.extras.trollPlay;
+        // every sound the visit asks for, with the rig's clock and what is on screen in that same update
+        const S = spotDev.session.sound, rig = spotDev.session.spot.ctx.extras.troll.rig, play = S.play.bind(S); window.trollSounds = [];
+        S.play = (kind, v, o) => { trollSounds.push({ kind, v, pan: o?.pan ?? 0, t: +rig.clock.toFixed(3), flash: rig.flash, lift: +rig.value('lift').toFixed(3), lidTo: rig.to.lid }); return play(kind, v, o); }; try { localStorage.removeItem('dmcv.spots.v1'); } catch { /* private */ } spotDev.session.progress.activities = {}; });
     let clock = 0, shotN = 0;
     const step = async (seconds) => { const n = Math.max(1, Math.round(seconds / DT)); clock += n * DT;
         // (only the last frame of a step is drawn: software GL draws about one frame a second)
@@ -170,7 +174,8 @@ async function playMode(browser, port, mode, TOUR = null) {
         if (quitNow && d.phase === 'seat') { quitNow = false; await step(0.4); await leave(); await step(0.5); return false; }
         if (d.phase === 'seat') { await step(0.4); await snap('seat'); await wording('the seat');
             if (!gloveTested) { gloveTested = true; await side(); await step(1.2); await snap('glovebox'); const t = await page.evaluate(() => document.querySelector('.troll-pop')?.textContent || ''); if (!/legend/i.test(t)) fails.push(`${mode}: the glovebox line does not say it is a legend ("${t}")`); await side(); await step(0.6); }
-            await main(); await step(0.15); await snap('horn'); return false; }
+            await main(); { const last = await page.evaluate(() => trollSounds.at(-1)?.kind); if (last !== 'beetle-horn') fails.push(`${NAME}: the horn does not sound in the press itself (last sound: ${last})`); }
+            await step(0.15); await snap('horn'); return false; }
         if (d.phase === 'wake') { await step(0.9); await snap('wake-dust'); await step(0.9); await snap('wake-grip'); await step(1.2); await snap('wake-lift'); await step(1.4); return false; }
         if (d.phase === 'drum') {
             if (d.slow > 1) slowSeen = true;
@@ -204,7 +209,15 @@ async function playMode(browser, port, mode, TOUR = null) {
     if (!await award('troll-beetle')) fails.push(`${mode}: "The Troll's Beetle" gave no award`);
     if (d.kind || !d.active || d.panel) fails.push(`${mode}: after "The Troll's Beetle" the walker was not handed back (${JSON.stringify({ kind: d.kind, active: d.active, panel: d.panel })})`);
     if (!slowSeen) fails.push(`${mode}: after a short answer he did not drum the round again slower`);
-    log.push({ activity: 'troll-beetle', seconds: +(clock - t1).toFixed(1), shortTested, slowSeen, gloveTested });
+    // the sounds: each on its beat's own update (the tap with its flash, the thud as the wheels land, the lid as it shuts)
+    const snd = await page.evaluate(() => trollSounds), of = (k) => snd.filter((q) => q.kind === k), need = (k, n, what) => { if (of(k).length < n) fails.push(`${NAME}: ${what} sounded ${of(k).length} times, not ${n}${n > 1 ? ' or more' : ''} ("${k}")`); };
+    need('beetle-horn', 12, 'the horn'); need('bonnet-tap', 12, 'his taps on the bonnet'); need('metal-creak', 3, 'the creak of the car'); need('car-thud', 1, 'the car set down'); need('shutter', 1, 'the photo'); need('troll-rumble', 3, 'his rumble');
+    if (ONLY !== 'beetle') { need('stone-lid', 2, 'his eyelid'); need('dust-puff', 1, 'the puff of dust'); need('hubcap-spin', 2, 'the spinning hubcap'); need('grit-slip', 1, 'the slip'); need('hand-pat', 12, 'a hand on a hold'); need('land', 1, 'the landing in his palm'); }
+    if (of('bonnet-tap').some((q) => q.flash !== 1)) fails.push(`${NAME}: a tap sounded on another update than its flash`);
+    if (of('car-thud').some((q) => q.lift > 0.06)) fails.push(`${NAME}: the set-down thud came before the wheels were down (lift ${of('car-thud')[0].lift})`);
+    if (of('stone-lid').some((q) => q.lidTo !== 1)) fails.push(`${NAME}: the eyelid sounded without the lid closing`);
+    const pans = of('bonnet-tap').map((q) => q.pan), kinds = {}; for (const q of snd) kinds[q.kind] = (kinds[q.kind] || 0) + 1;
+    log.push({ activity: 'troll-beetle', seconds: +(clock - t1).toFixed(1), shortTested, slowSeen, gloveTested, sounds: kinds, tapPan: pans.length ? [+Math.min(...pans).toFixed(2), +Math.max(...pans).toFixed(2)] : null });
     if (peak.triangles > BUDGET.triangles || peak.drawCalls > BUDGET.drawCalls) fails.push(`${mode}: frame over budget (${peak.triangles} triangles, ${peak.drawCalls} draw calls)`);
     await ctx.close();
     return { mode, viewport: VIEW[mode], fails, log, peak };

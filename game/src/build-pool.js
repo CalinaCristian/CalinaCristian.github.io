@@ -4,6 +4,16 @@
 let shared;
 /** one pool for the page, created on first use (world.js asks at import, so the workers are ready by the first build) */
 export const sharedBuildPool = () => (shared === undefined ? (shared = createBuildPool()) : shared);
+/** After a build (spec 10 R10.5b): each worker still holds its copy of the district (building records, roofs, ground
+ *  openings, the decoded pack text). `terminate` ends the workers, which returns their whole heaps (a page that builds one
+ *  district only: touch devices); otherwise they forget the build and stay loaded for the next one. */
+export function releaseBuildPool({ terminate = false, tries = 0 } = {}) {
+    const pool = shared; if (!pool) return;
+    // (a job still out, a deck shaped for a later join, is answered first: its promise must settle)
+    if (!pool.idle()) { if (tries < 40) setTimeout(() => { if (shared === pool) releaseBuildPool({ terminate, tries: tries + 1 }); }, 250); return; }
+    if (terminate) { try { pool.close(); } catch (e) { /* already gone */ } shared = undefined; }
+    else pool.reset();
+}
 function createBuildPool(size = Math.max(1, Math.min(6, ((typeof navigator !== 'undefined' && navigator.hardwareConcurrency) || 4) - 1))) {
     if (typeof Worker === 'undefined') return null;
     let workers;
@@ -26,6 +36,8 @@ function createBuildPool(size = Math.max(1, Math.min(6, ((typeof navigator !== '
     let batch = [], batchSpecs = new Map();
     return {
         size,
+        /** no job out and none waiting to be sent */
+        idle: () => pending.size === 0 && batch.length === 0,
         /** inferred-detail clip job: faces Float64Array (36 per face), owner {i, sourceId}, neighbours [{i, sourceId, minH,
          *  spec: {i, kind (1 roof profile, 2 flat), ring, holes, profile, h} | null}] (a neighbour's spec is sent to a worker
          *  once; the worker makes its complete roof) → Promise<{clippedAreaM2, issues, faces: Float64Array | null}> */

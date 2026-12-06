@@ -4,6 +4,8 @@ The browser observer uses PostHog EU project 338182. It sends fixed game IDs, tr
 
 The per-tab sessionStorage breadcrumb expires after 15 minutes. A later boot can report an unfinished load or first frame; this does not establish an operating-system crash. Normal pagehide is marked separately. Original attempt release metadata survives a reload; absent historical metadata stays unknown.
 
+A phone district change is followed with `travel_leave` → `travel_arrived` (spec 21). A page the browser ended shows on the next boot as `previous_page_ended` (`during`, `phase`) with `lean_profile`; a `travel_leave` with no `travel_arrived` and no later event of the tab is a crash page nothing could report. A `context_lost` with `expected: true` is the leaving page's own release, not a fault.
+
 ## Release identity
 
 After committing runtime changes, run:

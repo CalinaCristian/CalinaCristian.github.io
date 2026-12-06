@@ -19,7 +19,8 @@ Owner role: **orchestrator**. Dashboards, the health tables and their sync / val
   `scene_released`, `continue_result`, `render_stall`, UI/office action events; performance summaries keep a bounded
   4,096-value reservoir of frame intervals, frame-budget breach counts and texture/geometry/program counts (not total
   browser RAM/VRAM). A per-tab sessionStorage breadcrumb (15 minutes; fixed place/action IDs, attempt ID, load stage)
-  identifies an interrupted load or first frame on the next boot; it does not prove an OS crash.
+  identifies an interrupted load or first frame on the next boot; it does not prove an OS crash. `context_lost`
+  carries `expected` (the leaving page drops its own context before a fresh-page district change), `hidden` and `lean`.
 - Releases: `tools/telemetry/stamp-release.mjs` fingerprints the committed runtime and stamps release/source metadata
   into both HTML entry pages; diagnostics carry `telemetry_schema: 2`, `release_id` and the source commit.
 
@@ -41,6 +42,12 @@ Sent by `game/src/telemetry-game.js` (observes `window.game`, wraps a few method
 | `free_roam_start` | free roam started | `district`, `tod`, `weather` |
 | `worldmap_jump` | a place picked on the world-map hub | `to` (`district:<id>` \| `spot:<id>`), `from` |
 | `story_resume` | "📖 Resume story" (chip / pause) | `chapter`, `from` |
+| `travel_leave` | a touch device leaves for another district through a reload (beacon) | `kind`: `chapter` \| `roam`, `from`, `mobile` |
+| `travel_arrived` | that destination has been drawn for 90 frames and 6 s (spec 10 R10.5a) | `district`, `settle_ms`, `tries`, `lean`, `mobile` |
+| `travel_retry` | this page resumes a district change an earlier page did not finish | `tries` |
+| `previous_page_ended` | at boot: the last page of the tab was ended by the browser (spec 10 R10.5c) | `during`: `travel` \| `restore` \| `play`, `phase`: `boot` \| `build` \| `built` \| `frames` \| `play`, `tries`, `mobile` |
+| `lean_profile` | at boot: this page runs the light profile | `reason`: `travel` \| `restore` \| `play` \| `kept` \| `forced`, `mobile` |
+| `context_recover` | a lost GL context reloads the page into the same place (beacon) | `hidden`, `playing`, `district`, `mobile` |
 | `achievement` | an achievement unlocks | `id` |
 | `completion_milestone` | completion crosses 25 / 50 / 75 / 100 % | `pct` |
 

@@ -254,7 +254,7 @@ ${['menu', 'drive', 'foot', 'spot'].includes(this.state) ? '<button class="btn" 
     }
     pauseSetting(t) {
         const k = t?.dataset?.set; if (!k) return;
-        if (k === 'quality') { this.quality = t.value; this.r3d.setQuality(t.value); const q = $('#quality'); if (q) q.value = t.value; }
+        if (k === 'quality') { this.setQuality(t.value); const q = $('#quality'); if (q) q.value = t.value; }
         else if (k === 'sens') { this.input.sens = +t.value; this.saveStr('sens', t.value); }
         else if (k === 'invert') { this.input.invertY = t.checked; this.saveOpt('invertY', t.checked); }
         else if (k === 'look') { this.opts.look = t.value; this.saveStr('look', t.value); this.input.setLookMode(t.value); this.applyOpts(); }

@@ -43,7 +43,7 @@ export class GameHealth {
         this.modeObserver = new MutationObserver(() => this.syncContext());
         this.modeObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
         game.renderer?.domElement?.addEventListener('webglcontextlost', () => {
-            this.write({ contextLost: true }); this.send('context_lost', { ...this.resourceCounts(), attempt_id: this.pending?.id || null });
+            this.write({ contextLost: true }); this.send('context_lost', { ...this.resourceCounts(), attempt_id: this.pending?.id || null, expected: !!game.leaving, hidden: document.hidden, lean: !!game.lean });
         });
         game.renderer?.domElement?.addEventListener('webglcontextrestored', () => this.send('context_restored', this.resourceCounts()));
         addEventListener('pagehide', () => { this.flush(true); this.write({ ended: true }); }, { once: true });

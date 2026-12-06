@@ -32,7 +32,7 @@ export function buildFinalMeshes(ctx) {
         if (mb.empty) return null;
         const m = new THREE.Mesh(mb.build(), mat);
         m.castShadow = cast; m.receiveShadow = true; m.name = name; m.matrixAutoUpdate = false; m.updateMatrix();
-        tris += mb.ic / 3;
+        tris += mb.ic / 3; mb.release(); // (the geometry owns the arrays it took; a builder with spare capacity gave it copies)
         m.userData.cx = (cx + 0.5) * CELL; m.userData.cz = (cz + 0.5) * CELL;
         if (name.startsWith('signs')) m.userData.cull = 520; else if (name.startsWith('marks')) m.userData.cull = 820;
         cellsGroup.add(m); return m;
@@ -70,7 +70,7 @@ export function buildFinalMeshes(ctx) {
         if (c.spill && !c.spill.empty) superAdd(superOf(c, 'spill'), c.spill);
     }
     const addSuper = (o, mat, cast, name) => {
-        if (o.pending) { o.mb.appendAll(o.pending); o.pending = null; }
+        if (o.pending) { o.mb.appendAll(o.pending); for (const mb of o.pending) mb.release(); o.pending = null; }
         cx = o.I * o.K + o.K / 2 - 0.5; cz = o.J * o.K + o.K / 2 - 0.5; // (addMesh centres at (cx + 0.5) · CELL)
         const m = addMesh(o.mb, mat, cast, `${name} ${o.I},${o.J}`); if (!m) return null;
         if(['ground','road','pad'].includes(o.layer))fallbackApertures.addGeometry(m.geometry,'road-floor');

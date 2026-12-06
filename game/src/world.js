@@ -7,7 +7,8 @@ import * as THREE from '../vendor/three.module.min.js';
 import { clamp, distPointSeg, pointInPolygon } from './util.js';
 import { triangulate } from './triangulate.js';
 import { clipInferredBuildingDetail } from './building-detail-visibility.js';
-import { rgb } from './geobuild.js';
+import { rgb, openBuilderScope, closeBuilderScope, releaseBuilders } from './geobuild.js';
+import { releaseBuildPool } from './build-pool.js';
 import { sourceSidewalkSides, sidewalkWidth } from './sidewalk-source.js';
 import { roadMiter, needsRoadBevelPad } from './road-joins.js';
 import { buildSourceBoundarySupport } from './district-boundary.js';
@@ -59,6 +60,17 @@ import { layContraflowLanes } from './contraflow-bus.js';
 //  BUILD
 // ===========================================================================
 export async function buildWorld(city, renderer, opts = {}) {
+    // (spec 10 R10.5b) the mesh builders' working arrays and the build workers' copies of the district are let go when the
+    // world is ready: the build's closures would otherwise keep them for as long as the world lives
+    openBuilderScope();
+    let world, builders;
+    try { world = await buildDistrictWorld(city, renderer, opts); } finally { builders = closeBuilderScope(); }
+    const done = () => { world.stats.buildMemory = releaseBuilders(builders); builders = []; releaseBuildPool({ terminate: opts.keepWorkers === false }); };
+    world.ready = world.ready.then((v) => { done(); return v; }, (e) => { done(); throw e; });
+    if (!opts.deferGround) await world.ready;
+    return world;
+}
+async function buildDistrictWorld(city, renderer, opts = {}) {
     // (district graph: world-district-graph.js)
     const {
         EG, US, buildPool, country, data, distCfg, distId, earlyAtlas,

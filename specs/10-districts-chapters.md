@@ -33,10 +33,37 @@ R10.5a **A touch device builds every district in a fresh page.** A district chan
   never the title menu; fuel, stats, visited stops, headlights and the chosen time / weather / season cross the reload
   (`game/src/fresh-page-travel.js`). Phone browsers end a page whose memory peaks while a second district is built in
   it. A reload keeps the browser process, so the leaving page first stops drawing, detaches its geometry and world-data
-  buffers and drops its GL context. The travel record stays until the target is entered: a page the browser ends
-  mid-build and reloads tries the same target again (three tries, `travel_retry` in telemetry), then the title menu.
+  buffers and drops its GL context.
+  - **Progress moves first.** Before the page leaves, the saved session is rewritten to the destination at its start
+    (`save.commitTravel`, synchronous copy in localStorage): Continue opens the destination, never the end of the
+    district just finished.
+  - **The travel record stays until the destination has been drawn** for 90 frames and 6 s, not only until it is
+    built: a page the browser ends while building or on its first frames tries the same target again (three tries,
+    `travel_retry` in telemetry), then the title menu.
+
   Other devices, and a touch device whose session storage is unavailable, replace the district in the page.
   `?freshpage=1` / `?freshpage=0` force either path; automated browsers default to the in-page path.
+R10.5b **What a district keeps in memory.** Checked by `game/dev/harness/travel-memory-check.cjs`.
+  - Nothing of a district left stays reachable after an in-page change (world, scene group, traffic, road graph):
+    module-level registries drop their entries when the scene is released (`sceneResources.js`).
+  - A finished build keeps no working memory: every `MeshBuilder` of the build releases its arrays once its mesh
+    exists (`geobuild.js` builder scope, `world.stats.buildMemory`), and the build workers drop their copy of the
+    district (ended on a fresh-page device, reset elsewhere).
+  - On a touch device the static world holds no second copy of what the GPU has: normals, uvs, colours and atlas tiles
+    of built meshes drop their array after upload; positions and indices stay (ray tests, per-cell index culling).
+  - The same district visited again settles within the check's tolerance of its first visit.
+  - On a touch device the light-set warm-up starts 600 frames after a scene is set, outside the arrival peak.
+R10.5c **Light profile after a page the browser ended.** At boot the page reads what the last page of the tab left
+  (`bootProfile`): a travel record a page took and did not leave in the open (pagehide marks an open exit), or the
+  in-play heartbeat of a page that never said goodbye. Such a boot, and every boot of that device for three days, runs
+  the light profile: automatic quality starts at `low` (no post-processing, no lamp lights) and never climbs above
+  it, the cockpit displays are not drawn at full device resolution and the light-set warm-up does not run. A toast
+  says once why the picture is plainer and where to switch it back; choosing a quality in the settings ends the
+  profile. `?lean=1` / `?lean=0` force it.
+R10.5d **A lost GL context never leaves a dead picture.** The page saves the session and reloads into the same place
+  (deferred until the tab is visible; a context lost in view also marks the device for the light profile). After two
+  automatic recoveries in five minutes a notice with a Reload button is shown instead. A page restored from the
+  back/forward cache with a dead context reloads.
 R10.6 Chapter select (menu and map) for chapters reached.
 R10.7 Progress UI shows chapters (n/10) and the year; the finale follows uipath-bel.
 R10.8 Congestion hotspots per district in `CITIES[city].districts[id].congestion` (spec 13).

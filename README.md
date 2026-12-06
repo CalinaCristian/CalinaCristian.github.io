@@ -92,7 +92,9 @@ that chapter tells its part of the CV.
   secrets; only those for available destinations and current activities count toward the weighted completion %.
 - **Performance.** Adaptive quality tiers, instancing and culling keep every district and tourist frame within
   1.5 M triangles / 400 draw calls, including traffic and the mirror. The instrument cluster and nav screen stay sharp
-  at every tier.
+  at every tier. When a phone browser ends the page for memory, progress is already saved at the district being
+  entered and the next page runs a lighter picture (a toast says so; choosing a quality in the settings switches it
+  back). A lost graphics context reloads into the same place.
 - **Bug inspection.** `?inspect=1` shows live lat/lon and local coordinates, copies a report with `F8` and lifts the
   drone's range, altitude and battery limits.
 

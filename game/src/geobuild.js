@@ -18,23 +18,61 @@ export function rgb(c) {
 /** multiply an rgb colour by k (clamped) */
 export const shadeRgb = (c, k) => [Math.min(255, Math.round(c[0] * k)), Math.min(255, Math.round(c[1] * k)), Math.min(255, Math.round(c[2] * k))];
 
+// Builders of one world build (spec 10 R10.5b). A builder's arrays are working memory: once its mesh exists (or it
+// was appended to another builder) nothing reads them, but the build's closures keep every builder reachable for as long
+// as the world lives. buildWorld collects the builders it makes and releases them when the world is ready. They are held
+// weakly: a builder the build itself has let go of is collected during the build as before.
+let scope = null;
+/** hand an array's memory back now (ArrayBuffer.transfer detaches it) instead of at some later collection: a phone
+ *  browser counts the dead megabytes of a finished build against the page until then */
+const freeNow = (a) => { const b = a?.buffer; if (b && b.byteLength && typeof b.transfer === 'function' && b.byteLength === a.byteLength) { try { b.transfer(0); } catch { /* shared or already detached */ } } };
+const NONE_F = new Float32Array(0), NONE_C = new Uint8Array(0), NONE_I = new Uint32Array(0);
+/** start collecting the builders made from now on (one build at a time) */
+export function openBuilderScope() { scope = []; }
+/** stop collecting; returns the builders made since openBuilderScope */
+export function closeBuilderScope() { const list = scope || []; scope = null; return list; }
+/** drop the working arrays of `builders`; returns { builders, bytes } (bytes: the arrays let go, including those a
+ *  geometry now owns) */
+export function releaseBuilders(builders) {
+    let bytes = 0, n = 0; for (const ref of builders) { const mb = ref.deref(); if (mb) { n++; bytes += mb.release(); } }
+    return { builders: n, bytes };
+}
+
+// (spec 10 R10.5b) On a phone the static world keeps no second copy of what the GPU holds: once an attribute of a built
+// mesh is uploaded, its array is replaced by an empty one. Positions and indices stay (ray tests, the per-cell index
+// culling); normals, uvs, colours and atlas tiles are read by the shaders only. A lost GL context cannot be refilled
+// from these arrays: the page reloads into the same place instead (fresh-page-travel.js watchPage).
+let dropUploaded = false;
+export function releaseAfterUpload(on) { dropUploaded = !!on; }
+function uploaded() { const a = this.array; this.array = new a.constructor(0); this.released = true; freeNow(a); }
+const shaderOnly = (attribute) => (dropUploaded ? attribute.onUpload(uploaded) : attribute);
+
 export class MeshBuilder {
     constructor(withTile = false, cap = 64) { // (spec 10 load budget: most cell builders stay small; they grow by doubling)
-        this.withTile = withTile;
+        this.withTile = withTile; scope?.push(new WeakRef(this));
         this.p = new Float32Array(cap * 3); this.n = new Float32Array(cap * 3); this.u = new Float32Array(cap * 2);
         this.c = new Uint8Array(cap * 3); this.t = withTile ? new Float32Array(cap) : null;
         this.i = new Uint32Array(cap * 2); this.vc = 0; this.ic = 0;
     }
     get empty() { return this.ic === 0; }
+    /** let go of the working arrays: their memory is returned at once, except an array build() handed to a geometry as
+     *  it was. The builder is empty afterwards and may be filled again. Returns the bytes it held. */
+    release() {
+        const bytes = this.p.byteLength + this.n.byteLength + this.u.byteLength + this.c.byteLength + (this.t ? this.t.byteLength : 0) + this.i.byteLength;
+        for (const a of [this.p, this.n, this.u, this.c, this.t, this.i]) if (a && !this.given?.has(a)) freeNow(a);
+        this.given = null;
+        this.p = this.n = this.u = NONE_F; this.c = NONE_C; if (this.t) this.t = NONE_F; this.i = NONE_I; this.vc = this.ic = 0; this.released = true;
+        return bytes;
+    }
     _growV(need) {
-        let cap = this.p.length / 3; if (this.vc + need <= cap) return;
+        let cap = this.p.length / 3 || 16; if (this.vc + need <= cap && this.p.length) return;
         while (cap < this.vc + need) cap *= 4; // (×4: half the grows of doubling, each a copy of every attribute; build() keeps exact sizes)
         const g = (a, k, T) => { const b = new T(cap * k); b.set(a.subarray(0, this.vc * k)); return b; };
         this.p = g(this.p, 3, Float32Array); this.n = g(this.n, 3, Float32Array); this.u = g(this.u, 2, Float32Array); this.c = g(this.c, 3, Uint8Array);
         if (this.t) this.t = g(this.t, 1, Float32Array);
     }
     _growI(need) {
-        let cap = this.i.length; if (this.ic + need <= cap) return;
+        let cap = this.i.length || 32; if (this.ic + need <= cap && this.i.length) return;
         while (cap < this.ic + need) cap *= 4;
         const b = new Uint32Array(cap); b.set(this.i.subarray(0, this.ic)); this.i = b;
     }
@@ -144,12 +182,12 @@ export class MeshBuilder {
         const geo = new THREE.BufferGeometry();
         // (spec 10 load budget) an array already of the exact size (appendAll makes them so) is handed over as it is: the
         // same numbers as its copy. The builder must not be written after build() (none is: meshes are made last)
-        const exact = (a, n) => (a.length === n ? a : a.slice(0, n));
+        const exact = (a, n) => { if (a.length !== n) return a.slice(0, n); (this.given ||= new Set()).add(a); return a; };
         geo.setAttribute('position', new THREE.BufferAttribute(exact(this.p, this.vc * 3), 3));
-        geo.setAttribute('normal', new THREE.BufferAttribute(exact(this.n, this.vc * 3), 3));
-        geo.setAttribute('uv', new THREE.BufferAttribute(exact(this.u, this.vc * 2), 2));
-        geo.setAttribute('color', new THREE.BufferAttribute(exact(this.c, this.vc * 3), 3, true));
-        if (this.t) geo.setAttribute('tile', new THREE.BufferAttribute(exact(this.t, this.vc), 1));
+        geo.setAttribute('normal', shaderOnly(new THREE.BufferAttribute(exact(this.n, this.vc * 3), 3)));
+        geo.setAttribute('uv', shaderOnly(new THREE.BufferAttribute(exact(this.u, this.vc * 2), 2)));
+        geo.setAttribute('color', shaderOnly(new THREE.BufferAttribute(exact(this.c, this.vc * 3), 3, true)));
+        if (this.t) geo.setAttribute('tile', shaderOnly(new THREE.BufferAttribute(exact(this.t, this.vc), 1)));
         geo.setIndex(new THREE.BufferAttribute(this.vc > 65535 ? exact(this.i, this.ic) : new Uint16Array(this.i.subarray(0, this.ic)), 1));
         // (spec 10 load budget) the box once, as computeBoundingBox makes it (Box3.setFromBufferAttribute: Math.min / Math.max
         // from ±Infinity over every point) but read straight from the array; a NaN box goes through three's own pass, which

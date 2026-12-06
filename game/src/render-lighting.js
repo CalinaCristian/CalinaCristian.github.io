@@ -8,6 +8,7 @@ import { setWaterEnv } from './water.js';
 import { progressivePMREM, supportsProgressivePMREM } from './progressive-pmrem.js';
 import { EnvBlendShader } from './render-shaders.js';
 
+const COARSE = typeof window !== 'undefined' && (('ontouchstart' in window) || navigator.maxTouchPoints > 0); // a touch device
 const NIGHT_FADE_S = 1.5;        // dusk switch / setLampLightsEnabled fade
 const ENV_FADE_S = 1.5;          // … and cross-faded from the previous one over this time
 // fixed direction set (Fibonacci sphere) + SH basis for the ambient probe projection
@@ -209,10 +210,12 @@ export class LightingMethods {
      * Every set is compiled ahead instead, for every mesh of the scene, at most one new program per frame, starting a
      * moment after a scene, quality tier or lamp pool is set. A material keeps every program it has used, so a later
      * switch only selects one.
+     * A touch device starts it later (spec 10 R10.5b): the compiles stay out of the first seconds of a district, when the
+     * page is at its memory peak. The light profile (R10.5c) does not run it: a set compiles when it is first shown.
      */
-    _resetLightWarm() { this._lightWarm = null; this._lightWarmIn = 45; this._lightWarmMs = 2; }
+    _resetLightWarm() { this._lightWarm = null; this._lightWarmIn = COARSE ? 600 : 45; this._lightWarmMs = 2; }
     _stepLightWarm(budgetMs = this._lightWarmMs ?? 2) {
-        const scene = this.scene, camera = this.camera, r = this._renderer; if (!scene || !camera || this._envJob) return;
+        const scene = this.scene, camera = this.camera, r = this._renderer; if (!scene || !camera || this._envJob || this.lean) return;
         let W = this._lightWarm;
         if (!W) {
             if (--this._lightWarmIn > 0) return;

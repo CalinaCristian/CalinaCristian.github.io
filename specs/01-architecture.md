@@ -77,6 +77,8 @@ exports plus focused modules; importers never import the parts.
   clipping against neighbouring roofs (shared `triangulate.js`), the fallback ground (`fallback-partition.js`), overlap
   cuts, bridge deck shaping (`bridge-height-models.js`) and source roofs. Workers run the same functions on the same
   numbers, so the world is bit-identical with or without them; any worker failure falls back to the main thread.
+  When a build is done the workers drop their copy of the district (`releaseBuildPool`: ended on a fresh-page device,
+  reset elsewhere) and the build's `MeshBuilder` working arrays are released (spec 10 R10.5b).
 - `opts.deferGround`: `buildWorld` returns before the fallback ground is placed and `world.ready` resolves when it is
   (main.js awaits it before the first frame). `landmarks.js` / `archetypes.js` are prefetched when `world.js` loads;
   `Renderer3D.prewarmEnvBake()` compiles the environment bake while idle; `Game.prefetchDistrictPacks()` warms the HTTP

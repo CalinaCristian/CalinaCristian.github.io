@@ -167,7 +167,7 @@ export class CockpitDisplays {
     }
 
     begin(scene, camera, player, worldRatio, width, height) {
-        this.active = !!player?.driveRigShown && this.bindings.some(b => visibleInScene(b.source, scene, camera));
+        this.active = this.sharp !== false && !!player?.driveRigShown && this.bindings.some(b => visibleInScene(b.source, scene, camera)); // (sharp off: the light profile, render.js setLean)
         this.frameScene = this.active ? scene : null; this.frameCamera = this.active ? camera : null;
         const ratio = displayPixelRatio(worldRatio, globalThis.devicePixelRatio, width, height, this.active);
         if (this.renderer.getPixelRatio() !== ratio) this.renderer.setPixelRatio(ratio);

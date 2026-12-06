@@ -116,7 +116,17 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
 - `fresh-page-travel-check.cjs` — touch district changes through a reload (spec 10 R10.5a): a chapter in another
   district and a free-roam jump each arrive in a new page with the run state and conditions, without the title menu;
   a stale travel record is ignored. `node game/dev/harness/fresh-page-travel-check.cjs <repo> <out.json>`.
+  It also holds: the saved session names the destination before the new page builds, the travel record stays until
+  the destination has been drawn, a page the browser ended mid-travel resumes in the light profile (R10.5c) and a
+  lost GL context reloads into the same place (R10.5d).
   `district-transitions.cjs` covers the in-page replacement (resource release, failed travel, Continue).
+- `travel-memory-check.cjs` — memory across district changes on the phone profile (spec 10 R10.5b). In one page
+  (district 1 → 2 → 3 → 2): nothing of the district left stays reachable after a forced collection, the build's working
+  buffers are released, and the second visit of district 2 settles within the tolerance of the first (heap, scene
+  geometry bytes, GL geometry / texture counts). Through reloads (1 → 2 → 3): one GL context per page, the saved session
+  names the destination, the travel record goes once the destination has been drawn. Exits nonzero on a finding; writes
+  the numbers and a picture of district 2. Desktop Chromium holds the rules; it does not reproduce a phone browser's
+  memory limit. `node game/dev/harness/travel-memory-check.cjs <repo> <out.json>`.
 - `tourist-floor-seen-check.cjs` — raised walk surfaces of the tourist visits (spec 15 R15.12): each sample of an upper
   floor, deck or stair has a floor drawn under the walker, and a glass floor changes the standing look-down picture by
   day and by night (rendered with and without the glass). Starts its own server, exits nonzero on a finding, writes

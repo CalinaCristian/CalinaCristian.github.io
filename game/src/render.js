@@ -37,6 +37,7 @@ const QUALITY_LADDER = [
 ];
 const NAMED = { ultra: 0, high: 1, medium: 3, low: 5 };
 const AUTO_MAX = 1, AUTO_MIN = 6; // auto never enables 'ultra' (GTAO doubles the draw calls)
+const LEAN_MAX = 5; // the light profile (spec 10 R10.5c): auto starts at 'low' and never goes above it
 const SHADOW_SPAN = 160; // metres covered by the sun's shadow map (tier.span overrides: fewer casters, sharper texels on cheaper tiers)
 const ENV_REBUILD_DEG = 3;       // PMREM environment rebuilt when the sun moved more than this …
 const SHADOW_DIR_DEG = 0.15;     // sun direction used for shadows is quantised (no slow shadow crawl)
@@ -49,6 +50,7 @@ export class Renderer3D {
      */
     constructor(canvas, opts = {}) {
         this.opts = { autoGauges: false, envLighting: 0.3, ...opts };
+        this.lean = !!opts.lean;
         // AA belongs to the adaptive world target, not the full-DPR presentation buffer.
         const r = this._renderer = opts.renderer || new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false, reverseDepthBuffer: opts.reverseDepth === true });
         r.shadowMap.enabled = true;
@@ -120,6 +122,7 @@ export class Renderer3D {
         this.finalPass = new ShaderPass(FinalShader);
         this.bloomPass = null; this.smaaPass = null; this.fxaaPass = null; this.gtaoPass = null;
         this.cockpitDisplays = new CockpitDisplays(r, this.composer);
+        this.cockpitDisplays.sharp = !this.lean;
 
         // adaptive quality state
         this._ema = 16.7; this._slowT = 0; this._fastT = 0; this._settle = 2; this._dts = []; this._block = {}; this._backoff = {};
@@ -251,11 +254,18 @@ export class Renderer3D {
     setQuality(q) {
         this.auto = q === 'auto';
         let level;
-        if (this.auto) level = (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) ? 4 : AUTO_MAX;
+        if (this.auto) level = this.lean ? LEAN_MAX : (typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches) ? 4 : AUTO_MAX;
         else level = typeof q === 'number' ? q : (NAMED[q] ?? 1);
         this.qualityName = this.auto ? 'auto' : (typeof q === 'number' ? QUALITY_LADDER[q].name : q);
         this._block = {}; this._backoff = {};
         this._applyLevel(level);
+    }
+    /** The light profile (spec 10 R10.5c), for a device whose browser ended a page of the game: auto quality stays at
+     *  'low' or below, the cockpit displays are drawn with the world (no output-resolution buffer), and no light set is
+     *  compiled ahead. The player's own quality choice turns it off. */
+    setLean(on) {
+        this.lean = !!on; this.cockpitDisplays.sharp = !this.lean;
+        if (this.auto) this.setQuality('auto'); else this._applyLevel(this.level);
     }
     /** layer 3 = the buildings' fine detail (roof edges, chimneys, entrances: building-fine-detail.js): main view only, and
      *  only on the medium and higher tiers of non-touch devices, so the cheaper tiers keep their triangle and draw-call count */
@@ -300,6 +310,7 @@ export class Renderer3D {
         this.cockpitDisplays.prewarm(this.camera, this.scene, t.post === 'off');
         if (this._lampGroup) this._syncLampPool();
         this._settle = 2; this._slowT = 0; this._fastT = 0;
+        this.stats.lean = this.lean;
         Object.assign(this.stats, { pixelRatio: pr, shadows: t.shadow, post: t.post + (t.ao ? '+ao' : ''), quality: this.auto ? `auto (${t.name})` : t.name, auto: this.auto, level });
     }
     _buildPasses() {
@@ -590,7 +601,7 @@ export class Renderer3D {
             this._block[this.level] = now + bo; this._backoff[this.level] = Math.min(bo * 2, 600);
             this._applyLevel(this.level + 1);
             this._ema = Math.min(this._ema, 18);
-        } else if (this._fastT > 5 && this.level > AUTO_MAX && !((this._block[this.level - 1] || 0) > now)) {
+        } else if (this._fastT > 5 && this.level > (this.lean ? LEAN_MAX : AUTO_MAX) && !((this._block[this.level - 1] || 0) > now)) {
             this._applyLevel(this.level - 1);
             this._ema = 16;
         }

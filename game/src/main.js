@@ -19,7 +19,8 @@ import { PhotoMode } from './photo.js';
 import * as VEHICLES from './vehicles.js';
 import { initAchievements } from './achievements.js'; // spec 23 (progression): observes window.game
 import { save } from './save.js'; // progression, note 73
-import { resumeTravel } from './fresh-page-travel.js';
+import { resumeTravel, bootProfile, rememberLean, forgetLean, watchPage } from './fresh-page-travel.js';
+import { releaseAfterUpload } from './geobuild.js';
 import { districtFile } from './district-pack.js';
 import { createDinamoFootball } from './football.js';
 import { createRosettiBasketball } from './basketball.js';
@@ -40,8 +41,13 @@ import { DebugMethods } from './game-debug.js';
 class Game {
     constructor() {
         this.canvas = $('#gl');
+        // (spec 10 R10.5c) what the last page of this tab left behind: a page the browser ended makes this one light
+        { let boot = { lean: false, reason: null, ended: null };
+          try { boot = bootProfile(sessionStorage, localStorage); if (boot.ended) rememberLean(localStorage, boot.ended.during); } catch { /* storage unavailable */ }
+          { const q = new URLSearchParams(location.search).get('lean'); if (q === '1') boot = { ...boot, lean: true, reason: boot.reason || 'forced' }; else if (q === '0') boot = { ...boot, lean: false }; }
+          this.boot = boot; this.lean = boot.lean; }
         // Renderer3D owns the WebGLRenderer, lighting, sky, weather, post-processing and adaptive quality
-        this.r3d = this.renderer3d = new Renderer3D(this.canvas, { quality: 'auto' });
+        this.r3d = this.renderer3d = new Renderer3D(this.canvas, { quality: 'auto', lean: this.lean });
         this.renderer = this.r3d.renderer; // still used directly for the mirror pass and the office scene
         setTimeout(() => { try { this.r3d.prewarmEnvBake?.(); } catch (e) { /* only a warm-up */ } }, 0); // (spec 10: first place's env bake)
         this.camera = new THREE.PerspectiveCamera(72, 1, 0.2, 5000); // near 0.2: the door trim is 0.47 m from the eye (R17.4)
@@ -49,6 +55,7 @@ class Game {
         this.audio = new Audio();
         this.hud = new HUD();
         this.touch = isTouch();
+        releaseAfterUpload(this.touch); // (spec 10 R10.5b: a phone keeps no second copy of the static world's vertex data)
         // (spec 10) touch devices build each district in a fresh page (fresh-page-travel.js); automated browsers keep the
         // in-page replacement unless ?freshpage=1 asks for the reload
         { const q = new URLSearchParams(location.search).get('freshpage'); this.freshPageTravel = q === '1' || (q !== '0' && this.touch && !navigator.webdriver); }
@@ -138,7 +145,7 @@ class Game {
         $('#worldmap-start')?.addEventListener('click', () => { this.audio.init(); this.audio.resume(); this.explore?.roam?.(); });
         // Continue (progression / save.js, note 73): restores the last session (position, mode, conditions)
         try { save.ready?.then?.(() => { const b = $('#continue'); if (b) { b.hidden = !save.hasSession?.(); b.onclick = () => save.restore(this); } this.prefetchDistrictPacks(); }); } catch (e) { console.warn('[save]', e); }
-        $('#quality').addEventListener('change', (e) => { this.quality = e.target.value; this.r3d.setQuality(e.target.value); });
+        $('#quality').addEventListener('change', (e) => { this.setQuality(e.target.value); });
         $('#mute').addEventListener('click', (e) => { this.audio.setMuted(!this.audio.muted); e.target.textContent = this.audio.muted ? '🔇' : '🔊'; });
         { const ws = $('#weather'); if (ws) { if (this.weatherOverride) ws.value = this.weatherOverride; ws.addEventListener('change', (e) => this.setRoamWeather(e.target.value === 'real' ? 'live' : e.target.value)); } }
         $('#timeofday')?.addEventListener('change', (e) => this.setRoamTime(({ real: 'now', sunset: 'golden' })[e.target.value] || e.target.value));
@@ -315,7 +322,7 @@ class Game {
         try { VEHICLES.setFleetCity?.(id); } catch { /* older vehicles.js */ } // plates / police livery of parked props + the player's exterior car
         // (spec 10 load budget) deferGround: the build workers finish the fallback ground while traffic and the player are
         // set up below; world.ready is awaited before the renderer is attached (the first frame)
-        const world = this.world = await buildWorld(city, this.renderer, { district, start, deferGround: true });
+        const world = this.world = await buildWorld(city, this.renderer, { district, start, deferGround: true, keepWorkers: !this.freshPageTravel }); // (a fresh-page device builds once per page: its build workers end with the build)
         scene.add(world.group);
         this.football = createDinamoFootball(this);
         this.basketball = createRosettiBasketball(this);
@@ -351,6 +358,8 @@ class Game {
             this.setupScreen();
         } else { scene.add(this.player.rig); this.player.scene = scene; }
         this.player.world = world; this.player.traffic = this.traffic; this.player.bounds = world.bounds;
+        // (spec 10 R10.5b) the one-record scratch lists of the collision tests still name a building of the district left
+        for (const o of [this.player, this.foot]) if (o?._one) o._one[0] = null;
         this.player.hands?.setStyle(DRIVER_HOLD[city.id]); // how people hold the wheel here (first-person-hands.js)
         this.nav.sourceVehicle = this.player;
         this.placeSpawn(city, world);
@@ -361,6 +370,7 @@ class Game {
         // renderer: scene, lighting, real-time sun, street lamps, weather
         await world.ready;
         this.attachWorldRender();
+        this.leanNotice();
         this.r3d.onNightLights = (on) => { this.nightLights = on; this.traffic?.setNightLights(on || !!this._fogLights); };
         this.r3d.onNightLights(this.r3d.nightLights);
         this.syncHeadlights(true);
@@ -449,7 +459,18 @@ class Game {
         this.r3d.frame();
     }
     /** back to the title menu: progress is saved; a fresh page is the cleanest way to drop the world */
-    toMainMenu() { this.explore?.hooks?.abortDrone?.(); try { this.photo?.close(); } catch { /* ignore */ } location.reload(); }
+    toMainMenu() { this.explore?.hooks?.abortDrone?.(); try { this.photo?.close(); } catch { /* ignore */ } try { sessionStorage.removeItem('dmcv.travel.v1'); } catch { /* ignore */ } location.reload(); }
+    /** the player's own choice of quality (menu / settings); it also ends the light profile a page the browser ended set */
+    setQuality(q) {
+        this.quality = q;
+        if (this.lean) { this.lean = false; this.r3d.setLean(false); try { forgetLean(localStorage); } catch { /* ignore */ } }
+        this.r3d.setQuality(q);
+    }
+    /** (spec 10 R10.5c) say once why this page looks plainer */
+    leanNotice() {
+        if (!this.lean || this._leanTold) return; this._leanTold = true;
+        setTimeout(() => this.hud.toast('🪶 Light graphics', `The browser ran out of memory and closed the last page, so this one draws less. ${this.touch ? '⏸ → Settings' : 'Esc → Settings'} → Quality switches it back.`, 'intro'), 4000);
+    }
 }
 mixin(Game, DriveMethods, RoadMethods, FootMethods, ConditionsMethods, StoryMethods, MenuMethods, SpotMethods, DebugMethods);
 
@@ -458,5 +479,6 @@ initAchievements(window.game); // spec 23: achievements, completion %, panel
 try { initExplore(window.game); } catch (e) { console.error('[explore] init', e); } // explore lane: game.explore API
 
 window.game.inspection = mountInspection(window.game);
+watchPage(window.game, save); // page exits, a page ended in play, a lost GL context
 resumeTravel(window.game, { save, cities: CITIES, weathers: WEATHER_OVERRIDES }); // a district change that arrived through a reload
 

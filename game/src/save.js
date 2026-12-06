@@ -119,6 +119,34 @@ class SaveStore {
         await this.syncLocal();
         return true;
     }
+    /** The session a district change is heading for ({ chapter: index } | { roam: districtId, tod, weather, season }): the
+     *  destination at its start, with the run state of now. `arrive` = no pose yet: restore keeps the start pose. */
+    travelSession(target, g = this.game, now = Date.now()) {
+        if (!g || !target) return null;
+        let stats = null; try { stats = JSON.parse(JSON.stringify(g.stats || {})); } catch { stats = null; }
+        const base = { schema: SCHEMA, t: now, reason: 'travel', arrive: true, onFoot: false, car: { x: 0, z: 0, heading: 0, y: 0, edge: null }, foot: null,
+            fuel: Number.isFinite(g.fuel) ? g.fuel : 0, stats, honks: g.honks || 0, visited: [...(g.visited || [])],
+            clock: { offsetMs: g.clock?.offsetMs || 0, override: g.clock?.override || null }, weatherOverride: g.weatherOverride || null,
+            season: g.r3d?._seasonOverride || null, headlights: g.headlights ?? 'auto', place: null };
+        if (typeof target.roam === 'string') {
+            const d = g.roamDistricts?.().find(x => x.id === target.roam); if (!d) return null;
+            return { ...base, mode: 'explore', city: d.city, district: d.id, chapterIdx: -1, chapter: null, chapterDone: false, season: target.season ?? base.season,
+                freeRoam: { district: d.id, tod: target.tod || 'now', weather: target.weather || 'live', season: target.season ?? null }, label: `Free roam · ${d.name || d.id}` };
+        }
+        const ch = Number.isInteger(target.chapter) ? g.chapters?.[target.chapter] : null; if (!ch) return null;
+        const name = (g.city?.id === ch.city && g.city.districts?.[ch.district]?.name) || '';
+        return { ...base, mode: 'story', city: ch.city, district: ch.district, chapterIdx: target.chapter, chapter: ch.id, chapterDone: false, freeRoam: null, label: `Chapter ${target.chapter + 1} · ${ch.title}${name ? ' · ' + name : ''}` };
+    }
+    /** Before the page leaves for another district (fresh-page-travel.js): Continue opens the destination from now on.
+     *  The localStorage copy is written at once; the IndexedDB write may not finish before the reload (the newer of the
+     *  two wins at the next boot). Returns the session written, or null. */
+    commitTravel(target, g = this.game) {
+        if (this._cleared) return null;
+        const s = this.travelSession(target, g); if (!s) return null;
+        this.session = s; lsSet(LS_SESSION, JSON.stringify(s));
+        this.set('session', s).catch(() => { });
+        return s;
+    }
     async _loadSession() {
         let a = null, b = null;
         try { a = await this.get('session'); } catch { /* ignore */ }
@@ -157,13 +185,16 @@ class SaveStore {
             if ((s.weatherOverride || null) !== (g.weatherOverride || null)) { try { g.setWeatherOverride?.(s.weatherOverride); } catch { /* ignore */ } }
             if (s.season !== undefined) g.r3d?.setSeason?.(s.season);
             if (s.headlights !== undefined) g.headlights = s.headlights;
-            // the car exactly where it was (on the same road layer)
-            const P = g.player, c = s.car;
-            const edge = c.edge != null ? (g.world.allEdges || g.world.graph?.edges || []).find(e => e.id === c.edge) || null : null;
-            P.place(c.x, c.z, c.heading, edge); P.speed = 0; P.steer = 0; P.contactAge = 9; P.resetLook?.();
-            try { g.traffic?.clearAround?.(c.x, c.z, 14); g.nav?.reroute?.(P); } catch { /* ignore */ }
-            // on foot: out of the car, then the walker where it stood
-            if (s.onFoot && s.foot && typeof g.exitCar === 'function' && g.exitCar()) g.foot?.teleport?.(s.foot.x, s.foot.z, s.foot.heading);
+            // the car exactly where it was (on the same road layer); a session saved on the way to a district has no pose:
+            // the car stays at the district's start
+            if (!s.arrive) {
+                const P = g.player, c = s.car;
+                const edge = c.edge != null ? (g.world.allEdges || g.world.graph?.edges || []).find(e => e.id === c.edge) || null : null;
+                P.place(c.x, c.z, c.heading, edge); P.speed = 0; P.steer = 0; P.contactAge = 9; P.resetLook?.();
+                try { g.traffic?.clearAround?.(c.x, c.z, 14); g.nav?.reroute?.(P); } catch { /* ignore */ }
+                // on foot: out of the car, then the walker where it stood
+                if (s.onFoot && s.foot && typeof g.exitCar === 'function' && g.exitCar()) g.foot?.teleport?.(s.foot.x, s.foot.z, s.foot.heading);
+            }
             g.input?.flush?.();
             try { g.hud?.toast?.('💾 Welcome back', String(s.label || 'Your game was restored where you left it.').replace(/^Explore · /, 'Free roam · '), 'intro'); } catch { /* ignore */ }
             return true;

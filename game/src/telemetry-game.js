@@ -195,6 +195,15 @@ function start(game) {
     }, 1000);
 
     if (game.travelRetry) track('travel_retry', { tries: game.travelRetry }); // (touch travel: an earlier page ended while building this district)
+    // (spec 21) what the last page of this tab left behind, and the steps of a district change through a reload
+    { const b = game.boot; if (b?.ended) track('previous_page_ended', { during: b.ended.during, phase: b.ended.phase, tries: b.ended.tries, mobile: !!game.touch });
+      if (game.lean) track('lean_profile', { reason: b?.reason || null, mobile: !!game.touch }); }
+    addEventListener('dmcv:travel', (e) => {
+        const d = e.detail || {};
+        if (d.phase === 'leave') beacon('travel_leave', { kind: d.kind, from: game.district || null, mobile: !!game.touch });
+        else if (d.phase === 'arrived') track('travel_arrived', { district: game.district || null, settle_ms: d.ms, tries: d.tries, lean: !!game.lean, mobile: !!game.touch });
+        else if (d.phase === 'context') beacon('context_recover', { hidden: !!d.hidden, playing: !!d.playing, district: game.district || null, mobile: !!game.touch });
+    });
     setInterval(() => sendPerf(false), 60000);
     addEventListener('pagehide', () => {
         sendPerf(true);

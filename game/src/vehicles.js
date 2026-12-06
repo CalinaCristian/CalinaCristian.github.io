@@ -166,6 +166,10 @@ const TAXI_SIGN_POOLS = new WeakMap(); // Scene → shared-template signs, owned
 const FLEET_OPTS = { near: 70, nearBig: 140, far: 1200, margin: 8, hi: 0, parkedNear: 0, parkedHi: 0 };
 export const fleetStats = { instances: 0, near: 0, far: 0, hi: 0, parkedNear: 0, culled: 0, pools: 0, ms: 0 };
 const PARKED = new Set();          // parked-car meshes (makeParkedCars) whose cars near the camera are drawn in more detail
+/** A district scene is being released (sceneResources.js frees its GL buffers): its parked-car meshes leave the
+ *  near-detail registry, which otherwise kept every district ever visited (meshes, groups, the whole world) alive and
+ *  walked their cars each frame. */
+export function forgetParkedCars(scene) { for (const pk of PARKED) { let top = pk.mesh; while (top.parent) top = top.parent; if (top === scene || top === pk.mesh) PARKED.delete(pk); } }
 const idle = (fn) => (globalThis.requestIdleCallback ? globalThis.requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 0));
 /** the close-up model of m once it is built (built in idle time on the first request; null until then / when it has none) */
 function hiModel(m) {

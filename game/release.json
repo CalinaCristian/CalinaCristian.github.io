@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-af47be97b1f321fe",
-  "sourceCommit": "47933e9f3acd89d1460dcf56fb4d0f1629f610d3",
-  "fingerprint": "af47be97b1f321fe1c49c7a4cab8577068c78a53453954b1f450e16a1ddd38ac",
+  "releaseId": "game-8bc66dfd5194ceb6",
+  "sourceCommit": "3e7850c3731b9cc51d35f9a561cbcd94b54d55ae",
+  "fingerprint": "8bc66dfd5194ceb68db13a5e3980a9115a2ee4c1c7a8ae17cd04b885d353bc66",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -818,7 +818,7 @@
     },
     {
       "path": "game/src/onfoot.js",
-      "sha256": "cd74edf2e4844132777b000fd1c96d44969cb21e8e430339af6a07fc6351546f"
+      "sha256": "b22707132a59ac53a8264def8baecccb77f50f8399e5be61130df01ba967f38b"
     },
     {
       "path": "game/src/park-walls.js",
@@ -1118,7 +1118,7 @@
     },
     {
       "path": "game/src/spots/bike.js",
-      "sha256": "8eac8ccf0e907b10eb6245aa788e0922708379e46494da47392ffceacaecb68d"
+      "sha256": "1527baca9ac525db8443e0f2debf85d6a5e70831444e1042c404c3587404cc0a"
     },
     {
       "path": "game/src/spots/buc-barriers.js",
@@ -1134,7 +1134,7 @@
     },
     {
       "path": "game/src/spots/buc-terraces.js",
-      "sha256": "b7b7441c499c5d958759d427e0168d96024195412f59dd70ca629f0def8b5fbf"
+      "sha256": "b9a41ed50f72a7e755e91dbbee41fbcfd9aa2fb359910a87b3ed0e5232a477eb"
     },
     {
       "path": "game/src/spots/buc.js",
@@ -1226,7 +1226,7 @@
     },
     {
       "path": "game/src/spots/people.js",
-      "sha256": "e24f5f71c0ee24f35174141124cf9ef6e943008cb6aef806e0f630b6d2fdd467"
+      "sha256": "9fbf07aca703d4c7b11a579cbba926df17d94884ea09da45e29d404228f4e457"
     },
     {
       "path": "game/src/spots/petanque.js",
@@ -1522,7 +1522,7 @@
     },
     {
       "path": "game/src/spots/spot-bikes.js",
-      "sha256": "3354f89a53e1babcd5abbba3e14a1c3b91d662aa91de7655f5e366ea50090f53"
+      "sha256": "a4dfb027be0c68c2201c0ce4e3136a83fabeecc40080cec35055c85e0512ce6d"
     },
     {
       "path": "game/src/spots/tour.js",
@@ -1538,7 +1538,7 @@
     },
     {
       "path": "game/src/spots/walk-boundary.js",
-      "sha256": "366b002f0970c273dd128fa34472826e8b43a5fc93b194ad5c1e527d180707de"
+      "sha256": "71f02de6cafd7d862dd465c04b6eb085a3d6d6d6ed6a350b218fa8444dd05112"
     },
     {
       "path": "game/src/spots/walker.js",

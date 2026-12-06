@@ -310,17 +310,32 @@
    "landmark": null,
    "activities": [
     {
-     "name": "Climb Cărturești Carusel",
+     "name": "Find a classic in Cărturești Carusel",
      "real": "An 1860s bank building on Lipscani 55, restored and reopened in 2015 as a six-floor bookshop with white spiral balconies and a top-floor bistro.",
      "when": "Bookshop hours (carturesti.ro returned 403 on 2026-11-07).",
      "sources": [
       "https://ro.wikipedia.org/wiki/Cărturești_Carusel"
      ],
      "confidence": "high",
-     "interaction": "Climb the white balconies to the top; atrium postcard.",
+     "interaction": "The bookseller names one of three Romanian classics and a gallery; climb the modelled stairs, take the cover from the shelf and carry it down.",
      "achievement": {
-      "id": "lm-carusel-top",
-      "title": "Top of the Carusel"
+      "id": "lm-carusel-book",
+      "title": "Căutați ceva anume?"
+     }
+    },
+    {
+     "name": "Mici and a halbă at Caru' cu Bere",
+     "real": "Beer hall on Str. Stavropoleos 5: the brewery business dates from 1879, the Gothic Revival building from 1899; a historic monument with a terrace on the street (OSM outdoor_seating=yes).",
+     "when": "Hours and the current menu not confirmed (no OSM opening_hours; the menu was not read).",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Caru%27_cu_Bere",
+      "https://www.carucubere.ro/en/history/"
+     ],
+     "confidence": "medium",
+     "interaction": "Sit at a terrace table, answer the waiter three times, eat the plate and answer the toast.",
+     "achievement": {
+      "id": "lm-caru-mici",
+      "title": "Patru mici și o halbă"
      }
     },
     {
@@ -350,49 +365,6 @@
      "achievement": {
       "id": "lm-curtea-veche",
       "title": "At Vlad's court"
-     }
-    },
-    {
-     "name": "A coffee at Gregory's",
-     "real": "Gregory's, a Greek coffee chain, at Strada Lipscani 27: people take a coffee and sit outside watching the street.",
-     "when": "Mon–Fri 07:30–16:00, Sat–Sun 07:30–18:00 (Google Maps listing, 2026-11-11). In game 08:00–16:00.",
-     "sources": [
-      "https://www.romania-insider.com/press-release-gregorys-expands-bucharests-old-city-and-baneasa-shopping-city"
-     ],
-     "confidence": "medium",
-     "interaction": "A cup on its saucer in your hand: blow on it, sip, finish.",
-     "achievement": {
-      "id": "lm-lipscani-coffee",
-      "title": "O cafea, vă rog"
-     }
-    },
-    {
-     "name": "Papanași at Jack's Pub",
-     "real": "Jack's Pub, Strada Lipscani 45: terrace eating and people-watching by day; reviews mention ribs and papanași.",
-     "when": "Sun–Thu 10:00–02:00, Fri–Sat 10:00–05:00 (jackspub.ro, 2026-11-11). In game 10:00–02:00.",
-     "sources": [
-      "https://jackspub.ro"
-     ],
-     "confidence": "medium",
-     "interaction": "Two papanași on a plate in your hand: three forkfuls.",
-     "achievement": {
-      "id": "lm-jacks-papanasi",
-      "title": "Papanași, always in pairs"
-     }
-    },
-    {
-     "name": "A coin for the busker",
-     "real": "Street musicians play on Lipscani (a singer filmed by Coldplay in June 2024; a 2005 'free zone' weekend for street musicians).",
-     "when": "Not documented; in game 10:00–24:00 (estimate).",
-     "sources": [
-      "https://www.antena3.ro/timp-liber/muzica/coldplay-a-ajuns-romania-11-iunie-2024-trupa-rock-impresionata-barbat-canta-bucuresti-712337.html",
-      "https://adevarul.ro/stil-de-viata/cultura/ploua-cu-bani-pe-lipscani-zona-libera-a-1339908.html"
-     ],
-     "confidence": "medium",
-     "interaction": "Toss a coin into the busker's open guitar case.",
-     "achievement": {
-      "id": "lm-lipscani-busker",
-      "title": "Mulțumesc!"
      }
     },
     {

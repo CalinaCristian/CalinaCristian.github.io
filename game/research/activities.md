@@ -54,11 +54,12 @@ backgammon)" there.
 ## Bucharest
 
 ### Old Town (`old-town-lipscani`)
-- **Cărturești Carusel** (`lm-carusel-top`): 1860s bank on Lipscani 55, a six-floor bookshop since 2015, top-floor bistro.
-  Source: ro.wikipedia Cărturești_Carusel.
-- **Coffee at Gregory's** (`lm-lipscani-coffee`), **papanași at Jack's Pub** (`lm-jacks-papanasi`), **a coin for the
-  busker** (`lm-lipscani-busker`), **karaoke at Mojo** (`lm-mojo-karaoke`): places, hours and sources in
-  bucharest-spots.md, "Things to do by day and night".
+- **Cărturești Carusel** (`lm-carusel-book`): 1860s bank on Lipscani 55, a six-floor bookshop since 2015, top-floor
+  bistro; hours not confirmed. Source: ro.wikipedia Cărturești_Carusel.
+- **Mici and a halbă at Caru' cu Bere** (`lm-caru-mici`): beer hall on Str. Stavropoleos 5, business from 1879, building
+  1899; current menu and hours not confirmed. Sources: en.wikipedia Caru'_cu_Bere, carucubere.ro/en/history.
+- **Freddo dance floor** (`lm-freddo-dance`).
+  What is real and what is fictional in the three: bucharest-spots.md, "Things to do by day and night".
 
 ### Stavropoleos (`stavropoleos-cec`)
 - **Stavropoleos courtyard** (`lm-stavropoleos`): 1724 Brâncovenesc church of a convent of nuns; stone crosses and

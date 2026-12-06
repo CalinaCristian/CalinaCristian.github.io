@@ -18,6 +18,8 @@ import { buildSecretWcpBar } from './wcp-secret-bar.js';
 import { createVenueActivities } from '../venue-activities.js';
 import { collide } from '../walker.js';
 import { candleLight } from '../candle-light.js';
+import { terraceTables } from '../caru-order.js';
+import { buildCaruMici, buildCaruselErrand } from './old-town-activities.js';
 import { photoHunt } from '../photo-hunt.js';
 import { sourceRecord } from '../source-buildings.js';
 import { buildOldTownNightlife, OLD_TOWN_FOCUS, nightlifeHours } from './old-town-nightlife.js';
@@ -262,29 +264,10 @@ export default {
         ctx.add(TR.group); ctx.lampPoints.push(...TR.lamps.filter((_, i) => i % 2 === 0));
         // Real OSM POIs, on their existing street-facing footprint. Camera-held props only:
         // no invented kiosk/interior, source footprint, terrace or collision changes.
+        // Caru' cu Bere's mapped terrace (n916075216): the westmost table is kept free for the visitor, the one beside it is taken
+        const CARU_TABLES = (() => { const terrace = TR.terraces.find((t) => t.source === 'n916075216'), tables = terrace ? terraceTables(terrace, TR.seats) : []; if (tables.length < 2) return null; const west = tables.reduce((best, t, i) => (t.x < tables[best].x ? i : best), 0); return { terrace, tables, table: west, neighbour: west ? west - 1 : 1 }; })();
         const VA = createVenueActivities(ctx);
         const NIGHTLIFE = buildOldTownNightlife(ctx, VA);
-        for (const [source, kind, address, label] of [
-            ['n1731040881', 'shaorma', 'Strada Franceză 17', 'Eat a shaorma at Dristor Kebap'],
-            ['n10775253367', 'shot', 'Strada Șelari 17', 'Pour a shot at Shoteria'],
-        ]) {
-            const poi = d.pois.find(p => p.id === source); if (!poi) continue;
-            let street = null;
-            for (const w of d.ways) { if (!['pedestrian', 'living_street'].includes(w.k)) continue; const q = distPolyline(poi.x, poi.z, w.pts); if (!street || q.d < street.d) street = q; }
-            const f = street && facadeToward(d, poi.x, poi.z, street.cx, street.cz); if (!f) continue;
-            // Find the clear street approach beyond existing terrace collision, without
-            // changing any footprint or moving its furniture. Both sources face Șelari.
-            let approach = null;
-            for (let distance = 5.2; distance <= 8; distance += .4) {
-                const x = f.x + f.nx * distance, z = f.z + f.nz * distance;
-                if (!collide(ctx.colliders, x, z, .45, g.heightAt(x, z) + .3)) { approach = { x, z }; break; }
-            }
-            if (!approach) continue;
-            const { x, z } = approach;
-            ctx.interactables.push({ x, z, y: g.heightAt(x, z), r: 2.6, label, source,
-                cond: s => !VA.active && s.spot.id === 'old-town-lipscani',
-                use: s => VA.start(s, kind, { name: poi.name, address }) });
-        }
         const BUSKER = { x: 60, z: -66, crowd: [62, -62] };
         const signs = [...TR.signs];
         // (fidelity pass 2026-11-12) 37 of the 90 named venues mapped in the walk had no sign: the terrace pass only names
@@ -324,8 +307,13 @@ export default {
           ctx.extras.outerVenueSigns = { signs: O.signs.map((q) => ({ source: q.source, text: q.text, x: q.x, z: q.z, yaw: q.yaw })), skipped: O.skipped }; }
         // festoon string lights strung between façade brackets (note 25: replaces the loose overhead cables)
         const FEST = festoons(ctx, OT.ways);
-        // by day and beyond the club: a coffee, papanași, karaoke, the busker's case, a photo walk (old-town-daylife.js)
-        buildOldTownDaylife(ctx, { focused, carusel: CA, busker: BUSKER, festoons: FEST, photoStart: NIGHTLIFE ? { x: NIGHTLIFE.entry.x + 5.5, z: NIGHTLIFE.entry.z + 4.5 } : null });
+        void FEST;
+        // Mojo's karaoke door (unlisted) and the two activities played with a person at any hour (old-town-activities.js):
+        // mici and a halbă at the Caru' cu Bere terrace, and the bookseller's errand in Cărturești Carusel
+        buildOldTownDaylife(ctx, { focused });
+        let hourNow = 12, hourT = 0; ctx.onUpdate((dt, s) => { hourT -= dt; if (hourT <= 0) { hourNow = s._conditions().hour; hourT = 1; } });
+        const CARU = CARU_TABLES ? buildCaruMici(ctx, { ...CARU_TABLES, hour: () => hourNow }) : null; ctx.extras.caruMici = CARU;
+        ctx.extras.caruselErrand = CA?.interior ? buildCaruselErrand(ctx, CA) : null;
         cityFiller(ctx, { ring: 600 });
         // plaques
         const PL = spL.plaques, PS = spS.plaques, gy = (x, z) => g.heightAt(x, z);
@@ -354,7 +342,7 @@ export default {
         if (ST) {const candle=candleLight(ctx,new THREE.Vector3(),{title:'A virtual candle at Stavropoleos',portable:true,focus:new THREE.Vector3(ST.x,gy(ST.x,ST.z)+6,ST.z),
             onDone:s=>bucActivity(s,'stavropoleos-cec','stavropoleos','🕯 Candle practice completed','You lit and placed a temporary virtual candle in a handheld holder. This does not locate a real rack or imply current interior access.')});
             ctx.extras.stavropoleosCandle=candle;
-            ctx.interactables.push({kind:'candle',x:ST.west.x-6.6,z:-66.4,r:2.4,label:'Light and place a virtual candle',use:s=>candle.start(s)});}
+            ctx.interactables.push({kind:'candle',x:ST.west.x-6.6,z:-66.4,r:2.4,label:'Light and place a virtual candle',cond:s=>s.spot.id==='stavropoleos-cec',use:s=>candle.start(s)});}
         if (CA) ctx.challenge('old-town-lipscani', { x: CA.ecx + (CA.front.x - CA.ecx) * 0.75, z: CA.ecz + (CA.front.z - CA.ecz) * 0.75, heading: (Math.atan2(CA.ecx - CA.front.x, -(CA.ecz - CA.front.z)) * 180 / Math.PI + 360) % 360, r: 6, tol: 40, text: 'Cărturești Carusel: the white atrium and its stacked balconies (best from the level-2 balcony)' });
         if (MA) ctx.challenge('old-town-lipscani', { x: MA.gate.x + MA.gn.x * 14, z: MA.gate.z + MA.gn.z * 14, heading: (Math.atan2(-MA.gn.x, MA.gn.z) * 180 / Math.PI + 360) % 360, r: 7, tol: 30, text: "Hanul lui Manuc's gate on Str. Franceză" });
         ctx.challenge('stavropoleos-cec', { view: ST ? [ST.x, ST.z] : null, r: 7, tol: 30 });
@@ -362,13 +350,15 @@ export default {
         const groups = [...WB.groups];
         // waiters at the terraces nearest the arrival points, turned toward their tables (talking, not standing stiff)
         const SP0 = { x: 128, z: -56.5 }, dist0 = (q) => Math.min(Math.hypot(q.x - SP0.x, q.z - SP0.z), Math.hypot(q.x + 92, q.z + 67.5));
-        [...TR.terraces].sort((a, b) => dist0(a) - dist0(b)).slice(0, 16).forEach((t) => { groups.push({ x: t.x + Math.sin(t.yaw) * (t.depth / 2 + 0.5), z: t.z + Math.cos(t.yaw) * (t.depth / 2 + 0.5), r: 0.2, n: 1, act: 'talk', yaw: t.yaw + Math.PI, personas: ['waiter'] }); });
+        // (Caru' cu Bere's own waiter is the one who takes the visitor's order: old-town-activities.js)
+        [...TR.terraces].filter((t) => t !== CARU_TABLES?.terrace).sort((a, b) => dist0(a) - dist0(b)).slice(0, 16).forEach((t) => { groups.push({ x: t.x + Math.sin(t.yaw) * (t.depth / 2 + 0.5), z: t.z + Math.cos(t.yaw) * (t.depth / 2 + 0.5), r: 0.2, n: 1, act: 'talk', yaw: t.yaw + Math.PI, personas: ['waiter'] }); });
         // sitters: the terraces near the arrival points are busy (≈ 2 of 3 seats taken), one person per seat, facing the table
         // (the terrace in front of Freddo is the club's: its seats are taken only while the club is open, see the update below)
         const clubTerrace = (q) => FRONT && Math.hypot(q.x - FRONT.x, q.z - FRONT.z) < 10;
-        [...TR.seats].sort((a, b) => dist0(a) - dist0(b)).slice(0, 130).forEach((q, i) => { if (i % 3 !== 2) groups.push({ x: q.x, z: q.z, r: 0.01, n: 1, act: 'sit', yaw: q.yaw, y: q.y, fixedYaw: true, club: clubTerrace(q), personas: ['local_young', 'tourist_uk', 'tourist_it', 'tourist_us', 'local_parent', 'local_elder'] }); });
+        const freeSeats = new Set(CARU_TABLES ? CARU_TABLES.tables[CARU_TABLES.table].seats : []), takenSeats = new Set(CARU_TABLES ? CARU_TABLES.tables[CARU_TABLES.neighbour].seats : []);
+        [...TR.seats].sort((a, b) => dist0(a) - dist0(b)).slice(0, 130).forEach((q, i) => { if (!freeSeats.has(q) && (i % 3 !== 2 || takenSeats.has(q))) groups.push({ x: q.x, z: q.z, r: 0.01, n: 1, act: 'sit', yaw: q.yaw, y: q.y, fixedYaw: true, club: clubTerrace(q), personas: ['local_young', 'tourist_uk', 'tourist_it', 'tourist_us', 'local_parent', 'local_elder'] }); });
         if (ST) groups.push({ x: ST.x + 4, z: -67.5, r: 2.6, n: 8, act: 'photo', look: [ST.x, ST.z], personas: ['tourist_de', 'tourist_fr', 'tourist_us'] }, { x: ST.x + 8.5, z: -66.5, r: 0.3, n: 1, act: 'guide', look: [ST.x + 4, -67.5], personas: ['tour_guide'] });
-        if (caruB) groups.push({ line: [[-111, -70.2], [-105, -69.6], [-99, -69.2], [-93, -68.8]], n: 9, act: 'queue', personas: ['tourist_de', 'tourist_us', 'local_young', 'tourist_fr', 'tourist_uk'] });
+        if (caruB) groups.push({ line: [[-106.4, -69.8], [-102, -69.4], [-98, -69.1], [-93, -68.8]], n: 9, act: 'queue', personas: ['tourist_de', 'tourist_us', 'local_young', 'tourist_fr', 'tourist_uk'] });
         if (CA) groups.push({ x: CA.front.x + CA.front.nx * 4, z: CA.front.z + CA.front.nz * 4, r: 2.5, n: 5, act: 'photo', look: [CA.front.x, CA.front.z], personas: ['tourist_it', 'tourist_us', 'local_young'] }, { x: CA.ecx, z: CA.ecz, r: 3, n: 5, act: 'watch', personas: ['local_young', 'tourist_uk', 'tourist_fr'] });
         groups.push({ x: CV.bust.x - 3, z: CV.bust.z - 3.5, r: 0.3, n: 1, act: 'watch', personas: ['vendor'] }, { x: CV.bust.x + 2, z: CV.bust.z - 4, r: 2, n: 4, act: 'photo', look: [CV.bust.x, CV.bust.z], personas: ['tourist_uk', 'tourist_it', 'tourist_us'] });
         groups.push({ x: BUSKER.x, z: BUSKER.z, r: 0.3, n: 1, act: 'perform', personas: ['busker'], prop: 'guitar' }, { x: BUSKER.crowd[0], z: BUSKER.crowd[1], r: 2.5, n: 4, act: 'watch', look: [BUSKER.x, BUSKER.z], personas: ['local_young', 'tourist_uk'] });

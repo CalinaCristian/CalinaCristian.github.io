@@ -90,10 +90,25 @@ R15.11 **Visit content**:
   (dry-bank approach) around a course inside the lake clear of the bridges; the full return course completes it. The
   bike station by the arrival alley is an estimate (none is mapped); a bike stays where the rider got off and E beside it
   gets back on.
-- **Old Town.** Freddo dance and shot complete only after real play; entering the doorway alone does not. Day
-  activities (`scenes/old-town-daylife.js`, `game/research/bucharest-spots.md` "Things to do by day and night") stand in
-  front of real OSM places found open, with their hours; a closed place says when it opens and a closed-down place gets no activity. Props are
-  held in the hand; nothing is added to buildings or streets except the busker's guitar case. Terrace furniture needs
+- **Old Town.** Three offered activities (`scenes/old-town-activities.js`, `scenes/old-town-nightlife.js`; rules in
+  `caru-order.js`, `carusel-errand.js`, `dance-circle.js`; sources in `game/research/bucharest-spots.md` "Things to do by
+  day and night"), at least two available at any hour:
+  - `caru-mici` (Caru' cu Bere terrace, any hour): the visitor sits at a free OSM terrace table; a waiter walks over and
+    asks three questions, each answered with one of three replies (the local way, phrase-book Romanian, the wrong
+    register; keys 1–3 or a tap). Three wrong-register replies send the order back to the first question. The plate is
+    then eaten in five presses, with a toast the next table answers; only the empty plate completes it, and standing up
+    earlier cancels. The waiter's last line depends on the replies. No price, menu or opening-hour claim is shown.
+  - `carusel-book` (Cărturești Carusel, any hour): the bookseller by the door names one of three real Romanian classics
+    and a gallery and side; the three covers stand on that shelf. The visitor walks the modelled stairs, takes a cover
+    (shown in the hand) and carries it down. A wrong book is taken back and the errand goes on; handing over the named
+    one completes it. A reminder of the title and the shelf stays on screen. Asking alone completes nothing.
+  - `freddo-dance` (Freddo, 22:00–05:00): a regular shows each of eight moves, the visitor repeats it on a pulse of the
+    club music (A / D / Space, arrows, or the three buttons). A wrong move or a missed turn repeats the move; three
+    misses in a row restart from the first move. Guests nearby turn toward a growing streak and the floor claps at the
+    end. Entering the doorway alone completes nothing.
+  The waiter, the bookseller and the regular are fictional and marked so in the scene. The hidden-bar secrets, the
+  Freddo shot that leads to one of them and the Mojo karaoke door stay playable and are not offered or counted.
+  Nothing is added to buildings or streets; props are held in the hand or stand on the table. Terrace furniture needs
   OSM `outdoor_seating=yes`; a name alone gives a sign only. The visit boundary is enforced after walker movement and
   crowd push-out; the source streets beyond stay as scenery.
 - **Arcul de Triumf.** `arcul-race`: beat both visible opponents over the complete legal walking course (mapped

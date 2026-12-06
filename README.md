@@ -44,8 +44,9 @@ that chapter tells its part of the CV.
 - **Tourist spots.** Six visits: Old Town, Cișmigiu, Arcul de Triumf and the Palace of the Parliament (Bucharest); Pike
   Place and the Space Needle–Chihuly visit (Seattle). Each has chatting crowds (Romanian lines
   with English underneath), info plaques, a spot map with waypoints, a short guided tour (at most three stops /
-  300 m, `J` skips a step), a postcard challenge and activities, for example: the Freddo club dance, coffee,
-  papanași, a busker and karaoke in Old Town (each at a real place, only while it is open); table (Romanian
+  300 m, `J` skips a step), a postcard challenge and activities, for example: in Old Town, ordering four mici and a
+  halbă from a deadpan waiter at Caru' cu Bere, fetching the Romanian classic the Cărturești Carusel bookseller names
+  from the galleries, and following a regular's moves into the circle on Freddo's dance floor at night; table (Romanian
   backgammon) against a park regular, rowing and bike rental in Cișmigiu; an island race and pétanque at the Arc; a
   runners' lap on the square at the Palace of the Parliament; the Space Needle elevator and catching a fish at Pike
   Place. Activities need participation; pausing or leaving cancels them. Visits and achievements from removed spots

@@ -1,25 +1,22 @@
-// Old Town by day, and more to do at night (owner, 2026-11-11: "figure out activities for daytime too and more
-// activities in general for that area"). By day the visit had the Carusel stair and nothing else: Freddo is a club night.
-// Every activity here stands at a real OSM place inside the visit area and is what visitors do there; hours, sources and
-// what is estimated are in game/research/bucharest-spots.md, "Things to do by day and night". Nothing is added to a street or a building: the props are
-// held in the visitor's hand, the busker's case lies at the busker the scene already had.
+// Mojo Music Club's karaoke lane (OSM n1731040985, karaoke=yes). It is not one of the visit's listed activities: the
+// door still answers E after 21:00, but the map list, the markers and the guided tour do not offer it. Hours, sources and
+// what is estimated are in game/research/bucharest-spots.md, "Things to do by day and night". Nothing is added to a
+// street or a building: the microphone is held in the visitor's hand. propKit (the hand and small held meshes) is shared
+// with old-town-activities.js.
 import * as THREE from '../../../vendor/three.module.min.js';
-import { GeoBatch, distPolyline, inPoly, canvas, canvasTexture, disposeTree } from '../kit.js';
+import { distPolyline, canvas, disposeTree } from '../kit.js';
 import { facadeToward, bucActivity } from '../buc.js';
 import { activityFlow } from '../participation.js';
 import { collide } from '../walker.js';
-import { coinDrop } from '../coin-drop.js';
 
 const SPOT = 'old-town-lipscani';
 /** [opens, closes) in local hours; a range may run past midnight */
-export const DAYLIFE_HOURS = { coffee: [8, 16], papanasi: [10, 2], busker: [10, 24], karaoke: [21, 3] };
+export const DAYLIFE_HOURS = { karaoke: [21, 3] };
 export const openAt = (hour, [from, to]) => (from < to ? hour >= from && hour < to : hour >= from || hour < to % 24);
 const hh = (h) => `${String(h % 24).padStart(2, '0')}:00`;
-const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
-const bell = (u, rise = .35, fall = .3) => smooth(u / rise) * (1 - smooth((u - (1 - fall)) / fall));
 
 // ---------------------------------------------------------------------------- props held in the hand
-function propKit() {
+export function propKit() {
     const materials = new Map();
     const mat = (colour, extra = {}) => { const key = colour + JSON.stringify(extra); if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({ color: colour, roughness: .7, ...extra })); return materials.get(key); };
     const mesh = (parent, geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.frustumCulled = false; parent.add(m); return m; };
@@ -34,47 +31,6 @@ function propKit() {
     return { mat, mesh, cyl, hand };
 }
 
-function coffeeProp(k) {
-    // an espresso cup on its saucer, the saucer resting on the hand
-    const root = new THREE.Group(); root.name = 'held-coffee'; root.visible = false;
-    const cup = new THREE.Group(); root.add(cup); k.hand(cup, 0, -.012, .012);
-    const china = { roughness: .32 };
-    k.cyl(cup, .072, .05, .012, '#f3efe6', 0, .034, 0, 24, china); // saucer
-    k.mesh(cup, new THREE.CylinderGeometry(.04, .028, .054, 20, 1, true), k.mat('#f3efe6', { ...china, side: THREE.DoubleSide }), 0, .068, 0);
-    k.cyl(cup, .028, .028, .006, '#f3efe6', 0, .044, 0, 20, china);
-    const handle = k.mesh(cup, new THREE.TorusGeometry(.015, .005, 6, 12, Math.PI), k.mat('#f3efe6', china), .04, .068, 0); handle.rotation.z = -Math.PI / 2;
-    const coffee = k.mesh(cup, new THREE.CircleGeometry(.037, 20), k.mat('#3a2113', { roughness: .25 }), 0, .09, 0); coffee.rotation.x = -Math.PI / 2;
-    const crema = k.mesh(cup, new THREE.RingGeometry(.024, .0365, 20), k.mat('#b98a52', { roughness: .4 }), 0, .0905, 0); crema.rotation.x = -Math.PI / 2;
-    const spoon = new THREE.Group(); cup.add(spoon); spoon.position.set(-.045, .045, .03); spoon.rotation.set(0, .6, Math.PI / 2 - .12); // (lying on the saucer)
-    k.cyl(spoon, .0025, .0025, .07, '#c9ccd0', 0, 0, 0, 6, { metalness: .8, roughness: .25 });
-    k.mesh(spoon, new THREE.SphereGeometry(.009, 10, 6), k.mat('#c9ccd0', { metalness: .8, roughness: .25 }), 0, -.04, 0).scale.set(1, 1.5, .35);
-    const steam = [];
-    for (let i = 0; i < 3; i++) steam.push(k.mesh(cup, new THREE.SphereGeometry(.011, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }), 0, .11, 0));
-    return { root, cup, coffee, crema, steam };
-}
-
-function papanasiProp(k) {
-    // two papanași on a plate: a fried ring, a small ball on top, sour cream and sour-cherry jam over both
-    const root = new THREE.Group(); root.name = 'held-papanasi'; root.visible = false;
-    const plate = new THREE.Group(); root.add(plate); k.hand(plate, 0, -.012, .012);
-    k.cyl(plate, .105, .07, .014, '#f1ede4', 0, .034, 0, 28, { roughness: .32 });
-    k.cyl(plate, .082, .082, .003, '#e7e2d6', 0, .0425, 0, 28, { roughness: .4 });
-    const dough = k.mat('#c9853e', { roughness: .8 }), cream = k.mat('#f7f4ea', { roughness: .45 }), jam = k.mat('#7d1630', { roughness: .3 });
-    const pieces = [-1, 1].map((side) => {
-        const g = new THREE.Group(); g.position.set(side * .04, .044, side * .004); plate.add(g);
-        const ring = k.mesh(g, new THREE.TorusGeometry(.021, .015, 8, 16), dough, 0, .014, 0); ring.rotation.x = Math.PI / 2;
-        k.mesh(g, new THREE.SphereGeometry(.03, 12, 8), cream, 0, .028, 0).scale.set(1, .45, 1);
-        k.mesh(g, new THREE.SphereGeometry(.017, 12, 8), dough, 0, .052, 0);
-        k.mesh(g, new THREE.SphereGeometry(.019, 10, 8), jam, .004, .041, .012).scale.set(1.25, .4, 1);
-        k.mesh(g, new THREE.SphereGeometry(.012, 8, 6), jam, -.018, .036, .014).scale.set(1, .4, 1.3);
-        return g;
-    });
-    const fork = new THREE.Group(); plate.add(fork); fork.position.set(0, .05, .075); fork.rotation.set(0, .5, Math.PI / 2 - .08);
-    k.cyl(fork, .0028, .0028, .1, '#c9ccd0', 0, 0, 0, 6, { metalness: .8, roughness: .25 });
-    k.mesh(fork, new THREE.BoxGeometry(.016, .03, .002), k.mat('#c9ccd0', { metalness: .8, roughness: .25 }), 0, -.062, 0);
-    return { root, plate, pieces };
-}
-
 function micProp(k) {
     const root = new THREE.Group(); root.name = 'held-microphone'; root.visible = false;
     const mic = new THREE.Group(); root.add(mic); k.hand(mic, 0, -.03, .012);
@@ -82,31 +38,6 @@ function micProp(k) {
     k.mesh(mic, new THREE.SphereGeometry(.03, 14, 10), k.mat('#8d9197', { roughness: .35, metalness: .85 }), 0, .15, 0);
     k.cyl(mic, .019, .019, .012, '#c9a85a', 0, .125, 0, 12, { metalness: .7, roughness: .3 });
     return { root, mic };
-}
-
-// ---------------------------------------------------------------------------- a few steps with a held prop
-// Each step runs its animation to the end before the next one is offered (as the Freddo shot does).
-function heldSteps(ctx, flow, parking, s, o) {
-    const put = () => { o.prop.root.visible = false; parking.add(o.prop.root); };
-    return flow.begin(s, {
-        title: o.title, help: o.help, action: o.steps[0].label,
-        started(_s, r) { r.step = 0; r.t = 0; r.anim = false; r.intro = .4; r.progress.max = o.steps.length; r.status.textContent = o.intro; o.prop.root.visible = true; s.camera.add(o.prop.root); o.started?.(s, r); o.pose(r, 0); },
-        key: o.key,
-        actioned(_s, r) { if (r.anim || r.intro > 0 || (o.ready && !o.ready(r))) return; r.anim = true; r.t = 0; r.busy = true; r.status.textContent = o.steps[r.step].doing; },
-        update(dt, _s, r) {
-            r.intro = Math.max(0, r.intro - dt); r.clock = (r.clock || 0) + dt; let u = 0;
-            if (r.anim) {
-                r.t += dt; u = Math.min(1, r.t / o.steps[r.step].time);
-                if (u >= 1) {
-                    const done = o.steps[r.step].done; r.anim = false; r.busy = false; r.step++; u = 0;
-                    if (r.step === o.steps.length) { flow.complete(); return; }
-                    r.status.textContent = `${r.step}/${o.steps.length} · ${done}`; r.button.textContent = o.steps[r.step].label;
-                }
-            }
-            o.prop.root.position.y = -.3 * (1 - smooth(1 - r.intro / .4)); o.pose(r, u); r.progress.value = r.step + u;
-        },
-        cancel() { put(); }, complete(_s) { put(); o.complete(_s); },
-    });
 }
 
 // ---------------------------------------------------------------------------- karaoke
@@ -138,12 +69,12 @@ function karaokeVoice(sound) {
 // ---------------------------------------------------------------------------- the scene's part
 /**
  * @param ctx the Old Town scene context
- * @param {{ focused: (x: number, z: number) => boolean, carusel?: object, busker?: { x: number, z: number, crowd: [number, number] }, photoStart?: { x: number, z: number }, festoons?: { A: object, B: object, y: number }[] }} o
+ * @param {{ focused: (x: number, z: number) => boolean }} o
  */
-export function buildOldTownDaylife(ctx, { focused, carusel, busker, photoStart, festoons = [] }) {
+export function buildOldTownDaylife(ctx, { focused }) {
     const d = ctx.data, g = ctx.ground, flow = activityFlow(ctx), k = propKit();
     const parking = new THREE.Group(); parking.name = 'old-town-held-props'; ctx.add(parking);
-    const props = { coffee: coffeeProp(k), papanasi: papanasiProp(k), mic: micProp(k) };
+    const props = { mic: micProp(k) };
     for (const p of Object.values(props)) parking.add(p.root);
     let hour = 12, clockT = 0; const voices = new Set();
     ctx.onUpdate((dt, s) => { clockT -= dt; if (clockT <= 0) { hour = s._conditions().hour; clockT = 1; } });
@@ -164,45 +95,13 @@ export function buildOldTownDaylife(ctx, { focused, carusel, busker, photoStart,
     const venue = (id, key, o) => {
         const a = approach(id); if (!a) return null;
         const open = () => openAt(hour, DAYLIFE_HOURS[key]);
-        ctx.interactables.push({ x: a.x, z: a.z, y: a.y, r: 2.6, source: id, activity: o.activity,
+        ctx.interactables.push({ x: a.x, z: a.z, y: a.y, r: 2.6, source: id, activity: o.activity, offer: false,
             label: () => (open() ? o.label : `${o.name} · closed · opens at ${hh(DAYLIFE_HOURS[key][0])}`),
             cond: (s) => !flow.active && !ctx.extras.venueActivities?.active && s.spot.id === SPOT, tourAvailable: open,
             use(s) { if (!open()) { s.ui.toast(`${o.name} is closed`, `${o.closed} Open ${hh(DAYLIFE_HOURS[key][0])}–${hh(DAYLIFE_HOURS[key][1])}.`); return; } o.start(s, a); } });
         return a;
     };
     const places = {};
-
-    // -- a coffee on Lipscani (the two cafés OSM lists further east, Coffee & Travel and Ted's, have closed)
-    places.coffee = venue('n6324709232', 'coffee', { name: 'Gregory\'s', activity: 'lipscani-coffee', label: 'Have a coffee · Gregory\'s', closed: 'The café closes in the afternoon.',
-        start: (s) => heldSteps(ctx, flow, parking, s, {
-            prop: props.coffee, title: '☕ Gregory\'s · Strada Lipscani 27', help: 'A coffee on Lipscani, the way the street starts its day. Three small actions; you can look around.',
-            intro: 'Hot, with a ring of crema.',
-            steps: [{ label: 'Blow on it (E)', doing: 'Too hot yet…', done: 'Cool enough to drink.', time: 1.8 }, { label: 'Take a sip (E)', doing: 'Lift, sip… and lower.', done: 'Half left. Lipscani walks past.', time: 2.2 }, { label: 'Finish it (E)', doing: 'The last of it.', done: '', time: 2.2 }],
-            pose(r, u) {
-                const p = props.coffee, level = r.step < 1 ? 1 : r.step === 1 ? 1 - .5 * smooth((u - .35) / .3) : .5 - .46 * smooth((u - .35) / .3);
-                const lift = r.anim ? bell(u) : 0, sip = r.step > 0 ? lift : lift * .55, narrow = s.camera.aspect < .75 ? .05 : .15;
-                p.cup.position.set(narrow - narrow * .85 * sip, -.42 + .24 * sip, -.72 + .24 * sip); p.cup.rotation.set((r.step > 0 ? .55 : .12) * lift, 0, 0);
-                p.coffee.position.y = p.crema.position.y = .05 + .04 * level; p.coffee.scale.setScalar(.78 + .22 * level); p.crema.scale.setScalar(.78 + .22 * level); p.crema.visible = r.step < 2;
-                // steam: thick while it is too hot, blown away during the first step, a wisp afterwards
-                const hot = r.step === 0 ? 1 - .75 * smooth(u / .8) : .25, blown = r.step === 0 && r.anim ? Math.sin(u * Math.PI) : 0;
-                p.steam.forEach((m, i) => { const t = ((r.clock || 0) * .45 + i / 3) % 1; m.position.set(Math.sin(t * 5 + i * 2) * .012, .1 + t * .1, Math.cos(t * 4 + i) * .01 - blown * t * .12); m.scale.setScalar(.7 + t * 1.8); m.material.opacity = level > .2 ? .34 * hot * Math.sin(t * Math.PI) : 0; });
-            },
-            complete: (s2) => bucActivity(s2, SPOT, 'lipscani-coffee', '☕ O cafea, vă rog', 'A coffee finished at Gregory\'s, Strada Lipscani 27.'),
-        }) });
-
-    // -- papanași at Jack's Pub: the dessert every Old Town menu ends with
-    places.papanasi = venue('n1416626264', 'papanasi', { name: 'Jack\'s Pub', activity: 'jacks-papanasi', label: 'Eat papanași · Jack\'s Pub', closed: 'The kitchen is shut for the night.',
-        start: (s) => heldSteps(ctx, flow, parking, s, {
-            prop: props.papanasi, title: '🍩 Jack\'s Pub · Strada Lipscani 45', help: 'Papanași: fried cheese doughnuts under sour cream and sour-cherry jam, always served in pairs. Three forkfuls; you can look around.',
-            intro: 'Two, still warm. Smântână and sour-cherry jam.',
-            steps: [{ label: 'Take a forkful (E)', doing: 'Mmm…', done: 'One left, and a half.', time: 1.9 }, { label: 'Another (E)', doing: 'Cream, jam, warm dough.', done: 'One left.', time: 1.9 }, { label: 'Finish the plate (E)', doing: 'The last one.', done: '', time: 2.1 }],
-            pose(r, u) {
-                const p = props.papanasi, lift = r.anim ? bell(u) : 0, narrow = s.camera.aspect < .75 ? .04 : .14, eaten = r.step + (r.anim ? smooth((u - .35) / .3) : 0);
-                p.plate.position.set(narrow - narrow * .7 * lift, -.42 + .17 * lift, -.72 + .2 * lift); p.plate.rotation.set(.28 + .22 * lift, 0, 0);
-                p.pieces[1].scale.setScalar(Math.max(.001, 1 - Math.min(1, eaten / 1.5))); p.pieces[0].scale.setScalar(Math.max(.001, 1 - Math.max(0, eaten - 1.5) / 1.5));
-            },
-            complete: (s2) => bucActivity(s2, SPOT, 'jacks-papanasi', '🍩 Poftă bună!', 'Two papanași finished at Jack\'s Pub, Strada Lipscani 45.'),
-        }) });
 
     // -- karaoke at Mojo
     places.karaoke = venue('n1731040985', 'karaoke', { name: 'Mojo Music Club', activity: 'mojo-karaoke', label: 'Sing karaoke · Mojo Music Club', closed: 'Karaoke starts at 21:00, every night.',
@@ -253,25 +152,6 @@ export function buildOldTownDaylife(ctx, { focused, carusel, busker, photoStart,
             });
         } });
 
-    // -- a coin for the busker: the guitar case lies open in front of the busker the lane already had
-    if (busker && focused(busker.x, busker.z)) {
-        const [wx, wz] = busker.crowd, L = Math.hypot(wx - busker.x, wz - busker.z) || 1, ux = (wx - busker.x) / L, uz = (wz - busker.z) / L;
-        const cx = busker.x + ux * 1.15, cz = busker.z + uz * 1.15, y = g.heightAt(cx, cz), yaw = Math.atan2(ux, uz) + Math.PI / 2, b = new GeoBatch();
-        b.box(cx, y, cz, .36, .09, 1.02, '#1d1b1a', 'plastic', yaw); b.box(cx, y + .09, cz, .3, .012, .96, '#7a2230', 'fabric', yaw);
-        b.box(cx - ux * .3, y, cz - uz * .3, .04, .34, 1.02, '#1d1b1a', 'plastic', yaw); // (the lid, standing open behind)
-        for (let i = 0; i < 7; i++) { const along = (i - 3) * .11, across = ((i * 37) % 5 - 2) * .04; b.cyl(cx - uz * along + ux * across, y + .102, cz + ux * along + uz * across, .013, .004, i % 2 ? '#d7ad55' : '#c9ccd0', 'metal', 10); }
-        ctx.add(b.build('busker-guitar-case', { castShadow: false }));
-        const open = () => openAt(hour, DAYLIFE_HOURS.busker);
-        const toss = coinDrop(ctx, new THREE.Vector3(cx, y + .11, cz), { title: '🎸 A coin for the busker', action: 'Toss the coin (E)', arc: .5,
-            help: 'Street musicians are a familiar sight on Lipscani. Toss a coin into the open guitar case; Leave or Esc keeps it.',
-            onDone: (s) => bucActivity(s, SPOT, 'lipscani-busker', '🎸 Mulțumesc!', 'A coin in the guitar case on Strada Lipscani. The busker nods and keeps playing.') });
-        const ix = cx + ux * 1.3, iz = cz + uz * 1.3;
-        ctx.interactables.push({ x: ix, z: iz, y: g.heightAt(ix, iz), r: 2.4, activity: 'lipscani-busker', label: 'Toss a coin to the busker', tourAvailable: open,
-            cond: (s) => open() && !flow.active && !ctx.extras.venueActivities?.active && s.spot.id === SPOT, use: (s) => toss.start(s) });
-        places.busker = { x: ix, z: iz, case: { x: cx, z: cz, y }, toss };
-    }
-
-    // (owner, 2026-11-15) the photo walk (three details framed in a gold ring) is retired: not an activity any more
     ctx.extras.oldTownDaylife = { places, props, flow, get hour() { return hour; }, hours: DAYLIFE_HOURS };
     return ctx.extras.oldTownDaylife;
 }

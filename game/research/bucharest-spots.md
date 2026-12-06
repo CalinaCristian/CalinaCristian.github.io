@@ -197,16 +197,20 @@ Covaci, Smârdan, Franceză articles; Hanul cu Tei, Hanul lui Manuc, Curtea Vech
 
 ### Things to do by day and night
 
-Every activity stands at a real OSM place inside the visit area, on the street in front of it; no interior, kiosk, sign
-or terrace is added (`scenes/old-town-daylife.js`; achievements `lm-<key>`). A closed place says so and gives its opening
-hour. Hours as checked on 2026-11-11.
+Three activities are offered (`scenes/old-town-activities.js`, `scenes/old-town-nightlife.js`; achievements `lm-<key>`).
+Each stands at a real OSM place inside the visit area; no kiosk, sign or terrace is added.
 
 | Activity (key) | Place | Open in game | Source and what is estimated |
 | --- | --- | --- | --- |
-| `lipscani-coffee` | Gregory's, Lipscani 27 (n6324709232) | 08:00–16:00 | Google Maps only (medium): Mon–Fri 07:30–16:00, Sat–Sun 07:30–18:00; game uses the weekday hours, rounded, every day. The cup is a plain espresso |
-| `jacks-papanasi` | Jack's Pub, Lipscani 45 (n1416626264) | 10:00–02:00 | jackspub.ro + Google Maps (high): Sun–Thu 10:00–02:00, Fri–Sat 10:00–05:00; reviews mention papanași. Generic plate |
-| `lipscani-busker` | the scene's busker on Lipscani | 10:00–24:00 | buskers documented thinly (Coldplay filmed a Lipscani singer, June 2024, antena3.ro; a 2005 "free zone" for about 20 street musicians, adevarul.ro); busker, guitar case and hours are estimates |
-| `mojo-karaoke` | Mojo Music Club, Lipscani 69 (n1731040985, `karaoke=yes`) | 21:00–03:00 | venue hours Google Maps; karaoke nightly from 21:00 (In Your Pocket, bucharest.ro: undated, medium), end not found, game stops 03:00; upstairs, free entry, 18+ from 22:00 (mojomusic.ro/regulament). Room not modelled: you sing at the door. Tune "Lipscani refrain" (2026), original, CC0-1.0 |
+| `caru-mici` | Caru' cu Bere terrace, Str. Stavropoleos 5 (n916075216, `outdoor_seating=yes`; building w1456401783) | always | OSM has no `opening_hours` for the place, so the game shows none and the table is free at any hour. Brewery business from 1879, present building 1899 (en.wikipedia Caru'_cu_Bere, carucubere.ro/en/history). carucubere.ro lists its own grilled minced-meat rolls and its own beer; the current menu was not read, so the game states no menu item, portion or price as the restaurant's: the order (four mici, mustard, bread, a halbă) is the usual beer-hall order. The waiter, his lines, the neighbour who answers the toast and the plate and mug models are fictional / generic. The table is the westmost OSM terrace table, kept free of seated guests |
+| `carusel-book` | Cărturești Carusel, Lipscani 55 (n3355049764; building w658009149) | always | OSM has no `opening_hours`; none is shown. The bookseller is fictional. The three books are real and out of copyright: I. L. Caragiale, "Momente și schițe" (1901); Mihai Eminescu, "Poezii" (1883); Ion Creangă, "Amintiri din copilărie" (from 1881). The covers are plain typographic ones drawn for the game, no real edition. The shop's real sections are not known: the shelf is one of six gallery walls of the modelled atrium, named by storey and side only |
+| `freddo-dance` | Freddo, Smârdan 24 (below) | 22:00–05:00 | The regular who leads, the eight moves and the guests' reactions are fictional; the moves follow the club music's beat |
+
+Kept in the scene, not offered and not counted: the Mojo Music Club karaoke door (Lipscani 69, n1731040985,
+`karaoke=yes`; 21:00–03:00: karaoke nightly from 21:00 per In Your Pocket and bucharest.ro, undated; end not found, the
+game stops at 03:00; tune "Lipscani refrain", 2026, original, CC0-1.0), the hidden-bar secrets and the Freddo shot that
+leads to one of them. The busker on Lipscani is ambience only (thinly documented: a Lipscani singer filmed with
+Coldplay, June 2024, antena3.ro; guitar case and hours are estimates).
 
 - **Freddo** (Smârdan 24; OSM n1416523788 in w657568283; freddo.ro checked 2026-11-09): the source building and entrance;
   the interior is estimated. **Owner decision:** by day Freddo is visibly closed with "opens 22:00"; the game's

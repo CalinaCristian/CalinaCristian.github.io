@@ -119,17 +119,7 @@ function buildCarusel(ctx) {
         const interior=buildCaruselInterior(ctx,{poly:p,o:oc,front:result.front,datum:y0,height:H});
         const floorY=interior.floorY,LV=interior.levels,stairPath=interior.path;
         ctx.extras.caruselDoor.y=floorY;
-        const climb={previous:null,distance:0,ascent:0,done:false};
-        onActivityCancel(ctx,()=>{climb.previous=null;climb.distance=0;climb.ascent=0;});
-        ctx.onUpdate((dt,s,pl)=>{if(!pl||climb.done)return;const previous=climb.previous;climb.previous={x:pl.x,y:pl.y,z:pl.z};if(!previous)return;
-            const d=Math.hypot(pl.x-previous.x,pl.z-previous.z),dy=pl.y-previous.y;
-            if(!s.ctl.active||d>Math.max(.8,dt*6)||Math.abs(dy)>.75){climb.distance=0;climb.ascent=0;return;}
-            if(!inPoly(pl.x,pl.z,p)){climb.distance=0;climb.ascent=0;return;}
-            climb.distance+=d;climb.ascent+=Math.max(0,dy);
-            if(pl.y>=floorY+LV.at(-1)-.15&&climb.distance>=18&&climb.ascent>=LV.at(-1)*.86){climb.done=true;bucActivity(s,'old-town-lipscani','carusel','📚 Carusel stair climb','Top gallery reached. Enjoy the view down into the bookshop atrium.');}
-        });
-        ctx.interactables.push({kind:'stairs',x:stairPath[0].x,z:stairPath[0].z,y:floorY,r:2.2,tourAvailable:()=>false,label:'Walk the visible stairs to the top gallery',use:s=>s.ui.toast('📚 Walk up the stairs','Follow the visible treads and galleries to the top. Keep climbing to complete the stair walk.')});
-        ctx.extras.caruselStairs={path:stairPath,climb,landings:interior.landings,holes:interior.holes,gallerySurfaces:interior.gallerySurfaces,estimatedLayout:true};
+        ctx.extras.caruselStairs={path:stairPath,landings:interior.landings,holes:interior.holes,gallerySurfaces:interior.gallerySurfaces,estimatedLayout:true};
         Object.assign(result,{y0:floorY,LV,stair:stairPath[0],interior});return result;
     };
     return result;

@@ -12,7 +12,7 @@ assert.equal(touristTarget('postcards-all',24,visible),visible.length);
 assert.equal(touristTarget('spots-buc',10,visible)+touristTarget('spots-sea',14,visible),visible.length);
 assert.equal(touristTarget('tours-buc',10,visible),visible.filter(s=>s.city==='bucharest').length);
 assert.equal(touristTarget('unrelated',7,visible),7);assert.equal(touristTarget('spots-buc',10,null),10);
-assert(!activityAvailable({activity:'herastrau-park:boat'}));assert(activityAvailable({activity:'old-town-lipscani:carusel'}));assert(activityAvailable({activity:'*:bike'}));
+assert(!activityAvailable({activity:'herastrau-park:boat'}));assert(!activityAvailable({activity:'old-town-lipscani:carusel'}));assert(activityAvailable({activity:'old-town-lipscani:carusel-book'}));assert(activityAvailable({activity:'*:bike'}));
 const oldSavedVisits=new Set(all.map(s=>s.id)),oldSavedUnlocks=new Set([...ACHIEVEMENTS.map(a=>a.id),'lm-needle-360','lm-bbg-plants']);
 assert.equal(visible.filter(s=>oldSavedVisits.has(s.id)).length,visible.length);
 assert(!ACHIEVEMENTS.some(a=>['lm-needle-360','lm-bbg-plants'].includes(a.id)));

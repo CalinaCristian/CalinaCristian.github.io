@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-4eb56d67f0ef247d",
-  "sourceCommit": "ebcd222a154a7ca1c9f5490628d0b0febeea33b7",
-  "fingerprint": "4eb56d67f0ef247d274194fd353dbaa859472f25fb55958d778279c9f858ee58",
+  "releaseId": "game-af47be97b1f321fe",
+  "sourceCommit": "47933e9f3acd89d1460dcf56fb4d0f1629f610d3",
+  "fingerprint": "af47be97b1f321fe1c49c7a4cab8577068c78a53453954b1f450e16a1ddd38ac",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -465,6 +465,10 @@
       "sha256": "6dd47d7336285e2ca9d92e553f6f5e64080844aaf9f2883012abfcc7a327e60d"
     },
     {
+      "path": "game/src/first-person-hands.js",
+      "sha256": "3303048726760cc32f802a8ab749fa487a497171e459bccef3a914af07d28504"
+    },
+    {
       "path": "game/src/flight.js",
       "sha256": "20677eedd9a75735486fc30470aea6d65f30e3963d3d7c9e0ea25b072aee6ea6"
     },
@@ -510,7 +514,7 @@
     },
     {
       "path": "game/src/game-drive.js",
-      "sha256": "6fa0a608e0471000b9923e93e112636c056f54d681aa3b447fa4e0922280d39c"
+      "sha256": "200d25ecf866f9fd08a441dea6271a982e6c3682415e3d890557bde6e19a887a"
     },
     {
       "path": "game/src/game-foot.js",
@@ -930,7 +934,7 @@
     },
     {
       "path": "game/src/player.js",
-      "sha256": "f281694fbc60ca43696df0e5950a2b1632a81ff88b275ac63d9d96db051e8b71"
+      "sha256": "b260c06377b3a771fab66c1fefb4b1c6a1c797142afbd70cdc0f6753037a355d"
     },
     {
       "path": "game/src/playgrounds.js",
@@ -1114,7 +1118,7 @@
     },
     {
       "path": "game/src/spots/bike.js",
-      "sha256": "c177ee10eacb018a2ea8efaf31f713ee747868896f137ab6bf5ec6900e058550"
+      "sha256": "8eac8ccf0e907b10eb6245aa788e0922708379e46494da47392ffceacaecb68d"
     },
     {
       "path": "game/src/spots/buc-barriers.js",
@@ -1530,7 +1534,7 @@
     },
     {
       "path": "game/src/spots/venue-activities.js",
-      "sha256": "3145867d512481352ff39174294a5daa57ddea15f3f0b3a50b7935415362a346"
+      "sha256": "dff90854c11476a02b4d5abab2a91815d006c162130c79f6dfb9bf4412fd9191"
     },
     {
       "path": "game/src/spots/walk-boundary.js",
@@ -1674,7 +1678,7 @@
     },
     {
       "path": "game/src/vehicle-cockpit.js",
-      "sha256": "06703344ee0cc2132e9f7b254e3e49f2b95b13220d2c2b051422219dc7b22e73"
+      "sha256": "daeecea8522008e9c4e98c12ff4b49a8aa7005829d6daad4ab4b68ffa65364fe"
     },
     {
       "path": "game/src/vehicle-geom.js",

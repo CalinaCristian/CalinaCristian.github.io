@@ -182,7 +182,15 @@ export class Ground {
     /** terrain + modifiers (the visible ground) */
     heightAt(x, z) { let h = this.base(x, z); for (const m of this.mods) h = m(x, z, h); return h; }
     /** Physical floor: use the emitted terrain triangles once buildTerrain exists. */
-    terrainHeightAt(x, z) { if (this.floors.length) { const f = this.floorAt(x, z); if (f !== null) return f; } return this.renderedHeightAt?.(x, z) ?? this.sourceTerrain?.renderedHeightAt?.(x,z) ?? this.heightAt(x, z); }
+    terrainHeightAt(x, z) { if (this.floors.length) { const f = this.floorAt(x, z); if (f !== null) return f; } return (this.renderedHeightAt?.(x, z) ?? this.sourceTerrain?.renderedHeightAt?.(x,z) ?? this.heightAt(x, z)) + (this.roadLift ? this.roadLift(x, z) : 0); }
+    /** the terrain as it is drawn at (x, z): the emitted triangles once buildTerrain ran (no floors, no street lift) */
+    drawnHeightAt(x, z) { return this.renderedHeightAt?.(x, z) ?? this.sourceTerrain?.renderedHeightAt?.(x, z) ?? this.heightAt(x, z); }
+    /**
+     * The top of the street surface at (x, z): the ground plus what the street geometry adds there (`roadLift`, set by
+     * roads.js: the carriageway film, a kerb, a raised sidewalk). Anything that stands on a street uses this (or
+     * `ctx.streetGround`, the same ground with heightAt = walkTop); heightAt stays the terrain the street lies on.
+     */
+    walkTop(x, z) { return this.heightAt(x, z) + (this.roadLift ? this.roadLift(x, z) : 0); }
     waterHeightAt(x,z) { return this.sourceTerrain?.waterAt ? this.sourceTerrain.waterAt(x,z) : this.waterY; }
     /** add a modifier (x,z,h)=>h */
     mod(fn) { this.mods.push(fn); return this; }
@@ -354,6 +362,38 @@ export class Painter {
 }
 function rgba(m) { return `rgb(${m[0]},${m[1]},${m[2]})`; }
 
+/**
+ * Paving detail shared by the terrain splat and the street geometry (roads.js): `spotPaving(mk, w, dist, rot)` is the
+ * brightness of brick / pavers (mk.r = 1, running bond 0.20 x 0.10 m; setts at mk.r = 0.47) and of concrete slabs with
+ * joints (mk.g = 1; boards at 0.47) at world position w, fading with the distance to the camera.
+ */
+export const GROUND_DETAIL_GLSL = `
+            float sH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+            float sN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+                return mix(mix(sH(i), sH(i+vec2(1,0)), f.x), mix(sH(i+vec2(0,1)), sH(i+vec2(1,1)), f.x), f.y); }
+            float spotPaving(vec3 mk, vec2 w, float dist, vec2 uBrickRot){
+                float near = 1.0 - smoothstep(18.0, 45.0, dist), mid = 1.0 - smoothstep(35.0, 110.0, dist);
+                float k = 1.0;
+                if (mk.r > 0.02) {
+                    float cob = 1.0 - smoothstep(0.55, 0.75, mk.r); // half-weight red = cobbles / setts
+                    vec2 q = vec2(dot(w, uBrickRot), dot(w, vec2(-uBrickRot.y, uBrickRot.x)));
+                    vec2 b = q / mix(vec2(0.205, 0.102), vec2(0.16, 0.13), cob); b.x += 0.5 * mod(floor(b.y), 2.0);
+                    vec2 f = fract(b), id = floor(b);
+                    float mortar = smoothstep(0.0, 0.07, f.x) * smoothstep(1.0, 0.93, f.x) * smoothstep(0.0, 0.12, f.y) * smoothstep(1.0, 0.88, f.y);
+                    float tint = 0.82 + 0.3 * sH(id) - 0.08 * step(0.8, sH(id + 7.0));
+                    float br = mix(0.62, tint, mortar);
+                    k *= mix(1.0, br, clamp(mk.r * 1.6, 0.0, 1.0) * mix(0.35, 1.0, near));
+                }
+                if (mk.g > 0.02) {
+                    float wood = 1.0 - smoothstep(0.55, 0.75, mk.g);
+                    vec2 f = fract(w / mix(vec2(1.52), vec2(0.14, 6.0), wood)), id = floor(w / 1.52);
+                    float j = smoothstep(0.0, 0.012, f.x) * smoothstep(1.0, 0.988, f.x) * smoothstep(0.0, 0.012, f.y) * smoothstep(1.0, 0.988, f.y);
+                    float sl = (0.95 + 0.1 * sH(id)) * mix(0.78, 1.0, j);
+                    sl *= 0.97 + 0.06 * sN(w * 6.0);
+                    k *= mix(1.0, sl, mk.g * mix(0.3, 1.0, mid));
+                }
+                return k;
+            }`;
 // ============================================================================
 //  Ground material: splat colour × procedural detail by mask (brick, slabs, grass, asphalt)
 // ============================================================================
@@ -368,9 +408,7 @@ export function groundMaterial(colorTex, maskTex, { brickAngle = 0, name = 'grou
             .replace('#include <project_vertex>', '#include <project_vertex>\nvSpotW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
             varying vec3 vSpotW; uniform sampler2D uMask; uniform vec2 uBrickRot;
-            float sH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-            float sN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
-                return mix(mix(sH(i), sH(i+vec2(1,0)), f.x), mix(sH(i+vec2(0,1)), sH(i+vec2(1,1)), f.x), f.y); }`)
+            ${GROUND_DETAIL_GLSL}`)
             .replace('#include <map_fragment>', `#include <map_fragment>
             {
                 vec4 mk = texture2D(uMask, vMapUv);
@@ -380,26 +418,7 @@ export function groundMaterial(colorTex, maskTex, { brickAngle = 0, name = 'grou
                 float k = 1.0;
                 // everywhere: low-frequency mottling so big flat areas are never uniform
                 k *= 0.93 + 0.14 * sN(w * 0.35) + 0.05 * (sN(w * 2.3) - 0.5);
-                // brick / pavers (running bond 0.20 × 0.10 m)
-                if (mk.r > 0.02) {
-                    float cob = 1.0 - smoothstep(0.55, 0.75, mk.r); // half-weight red = cobbles / setts
-                    vec2 q = vec2(dot(w, uBrickRot), dot(w, vec2(-uBrickRot.y, uBrickRot.x)));
-                    vec2 b = q / mix(vec2(0.205, 0.102), vec2(0.16, 0.13), cob); b.x += 0.5 * mod(floor(b.y), 2.0);
-                    vec2 f = fract(b), id = floor(b);
-                    float mortar = smoothstep(0.0, 0.07, f.x) * smoothstep(1.0, 0.93, f.x) * smoothstep(0.0, 0.12, f.y) * smoothstep(1.0, 0.88, f.y);
-                    float tint = 0.82 + 0.3 * sH(id) - 0.08 * step(0.8, sH(id + 7.0));
-                    float br = mix(0.62, tint, mortar);
-                    k *= mix(1.0, br, clamp(mk.r * 1.6, 0.0, 1.0) * mix(0.35, 1.0, near));
-                }
-                // concrete slabs with joints (≈1.5 m)
-                if (mk.g > 0.02) {
-                    float wood = 1.0 - smoothstep(0.55, 0.75, mk.g);
-                    vec2 f = fract(w / mix(vec2(1.52), vec2(0.14, 6.0), wood)), id = floor(w / 1.52);
-                    float j = smoothstep(0.0, 0.012, f.x) * smoothstep(1.0, 0.988, f.x) * smoothstep(0.0, 0.012, f.y) * smoothstep(1.0, 0.988, f.y);
-                    float sl = (0.95 + 0.1 * sH(id)) * mix(0.78, 1.0, j);
-                    sl *= 0.97 + 0.06 * sN(w * 6.0);
-                    k *= mix(1.0, sl, mk.g * mix(0.3, 1.0, mid));
-                }
+                k *= spotPaving(mk.rgb, w, dist, uBrickRot);
                 // grass: clumps + blades shimmer
                 if (mk.b > 0.02) {
                     float gN = 0.78 + 0.3 * sN(w * 1.7) + 0.16 * (sN(w * 11.0) - 0.5) * near + 0.12 * (sH(floor(w * 24.0)) - 0.5) * near;

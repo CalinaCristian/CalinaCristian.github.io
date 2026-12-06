@@ -18,6 +18,7 @@ import { patchSpotFacade } from '../facade-detail.js';
 import { finishContextFacades } from './facade-finish.js';
 import { canopyPosts } from './canopy-posts.js';
 import { withoutExtraFurniture, buildPicnicTables, buildFlagpoles } from './furniture-extra.js';
+import { planSpotRoads, buildSpotRoads } from './roads.js';
 import { paintOSM, buildBuildings, buildTrees, buildLamps, buildFurniture, roadLampPoints, streetTrees, areaTrees, waterPlane, polyCollider, streetBands, carriagewayTest } from './osm.js';
 import { Crowd } from './people.js';
 import { plaqueMesh } from './ui.js';
@@ -100,6 +101,10 @@ class SceneContext {
         this.lampPoints = []; this.lampOpts = {}; this.trees = []; this.crownMeshes = []; this.grassMaterials = []; this.roofMaterials = [];
         this.sounds = []; this.spawns = {}; this.crowdCfg = null; this.exclude = []; this.skipBuildings = new Set(); this.skipWays = new Set(); this.skipAreas = new Set();
         this.terrainOpts = {}; this.env = {}; this.walkPoly = null; this.waterLevel = null; this.extras = {};
+        /** street geometry (roads.js planSpotRoads options: skip, width, surface, sides, markings, flat; `look`: { sidewalk, kerb }); set before osmBackdrop() */
+        this.roadOpts = {}; this.roads = null;
+        /** the ground as things on a street stand on it: heightAt = the top of the carriageway / kerb / sidewalk there */
+        this.streetGround = { heightAt: (x, z) => this.ground.walkTop(x, z) };
         const pr = data.projection, o = data.origin;
         this.ll = (lat, lon) => ({ x: (lon - o.lon) * pr.mLon, z: -(lat - o.lat) * pr.mLat });
         this.rng = rng(data.id.length * 131 + 17);
@@ -136,6 +141,13 @@ class SceneContext {
         const d = this.data, ex = [...this.exclude, ...(o.exclude || [])];
         this.ground.settle?.(o.settle);
         paintOSM(this.painter, d, { skipWays: this.skipWays, skipAreas: this.skipAreas, skipBuildings: this.skipBuildings, ...o.paint });
+        // the same streets as geometry over the painting (roads.js): kerbs and sidewalks inside the fine terrain patch,
+        // carriageways and markings a little beyond it; the walking surface follows through ground.roadLift
+        if (o.roads !== false && !globalThis.__spotsLegacy) {
+            const inner = this.innerBox(), pad = this.roadOpts.pad ?? Math.min(160, this.terrainOpts.outerPad ?? 420), t0 = performance.now();
+            this.roads = planSpotRoads(d, { skipWays: this.skipWays, US: d.city !== 'bucharest', detail: inner, far: { x0: inner.x0 - pad, z0: inner.z0 - pad, x1: inner.x1 + pad, z1: inner.z1 + pad }, ...this.roadOpts });
+            this.ground.roadLift = this.roads.lift; this.roads.planMs = Math.round(performance.now() - t0);
+        }
         // a replaced building takes its parts with it, also the ones that overhang its outline by a rounding sliver (hero-parts.js)
         const replaced = replacedBuildingParts(d.buildings, this.skipBuildings);
         const B = buildBuildings(d, this.ground, { skip: replaced, preserveSources:o.preserveSources, wallOpenings:o.wallOpenings, exclude: ex, urban: o.urban ?? true, style: o.style, filter: o.filter, shopStyle: o.shopStyle });
@@ -150,9 +162,15 @@ class SceneContext {
             const fromOsm = (d.furniture.street_lamp || []).map(([x, z]) => ({ x, z, rot: 0 }));
             this.lampPoints.push(...(fromOsm.length > 6 ? fromOsm : []), ...roadLampPoints(d, { skip: this.skipWays, inside: (x, z) => !ex.some((p) => inPoly(x, z, p)), ...(o.lampOpts || {}) }));
         }
-        if (o.furniture !== false) { const F = buildFurniture(withoutExtraFurniture(d), this.ground, { exclude: ex, onRoad: this.onRoad }); this.add(F.group); this.colliders.push(...F.colliders);
-            const T = buildPicnicTables(d, this.ground, { exclude: ex, onRoad: this.onRoad }); if (T.group) this.add(T.group); this.colliders.push(...T.colliders);
+        if (o.furniture !== false) { const F = buildFurniture(withoutExtraFurniture(d), this.streetGround, { exclude: ex, onRoad: this.onRoad }); this.add(F.group); this.colliders.push(...F.colliders);
+            const T = buildPicnicTables(d, this.streetGround, { exclude: ex, onRoad: this.onRoad }); if (T.group) this.add(T.group); this.colliders.push(...T.colliders);
             this.flagpoleExclude = ex; } // flagpoles go in after the scene build (furniture-extra.js: skip the poles a scene dressed)
+    }
+    /** the fine terrain patch: the walk extents of the scene's spots plus 60 m (terrainOpts.inner overrides) */
+    innerBox() {
+        if (this.terrainOpts.inner) return this.terrainOpts.inner;
+        const W = Object.values(this.data.spots).flatMap((s) => s.extent?.polygon || []), wb = W.length ? polyBox(W) : { x0: -150, z0: -150, x1: 150, z1: 150 }, m8 = (v) => Math.round(v / 8) * 8;
+        return { x0: m8(wb.x0 - 60), z0: m8(wb.z0 - 60), x1: m8(wb.x1 + 60), z1: m8(wb.z1 + 60) };
     }
     /** water plane at level y over a box (terrain inside `polys` is pushed below it) */
     water(y, box, polys = [], o = {}) {
@@ -210,17 +228,18 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     if (opts.legacyGround) { ctx.ground.pendingConform = null; ctx.ground._settled = true; } // dev A/B: the pre-round-5 raw DEM ground
     const def = mod.default || mod;
     await def.build(ctx);
-    if (ctx.flagpoleExclude) { const F = buildFlagpoles(data, ctx.ground, ctx.scene, { exclude: ctx.flagpoleExclude }); if (F.group) ctx.add(F.group); ctx.colliders.push(...F.colliders); }
+    if (ctx.flagpoleExclude) { const F = buildFlagpoles(data, ctx.streetGround, ctx.scene, { exclude: ctx.flagpoleExclude }); if (F.group) ctx.add(F.group); ctx.colliders.push(...F.colliders); }
     const tBuild = performance.now();
     // ---- standard finish: terrain, trees, lamps, crowd, spawn
-    const T = ctx.terrainOpts, W = Object.values(data.spots).flatMap((s) => s.extent?.polygon || []);
-    const wb = W.length ? polyBox(W) : { x0: -150, z0: -150, x1: 150, z1: 150 };
-    const m8 = (v) => Math.round(v / 8) * 8;
-    const inner = T.inner || { x0: m8(wb.x0 - 60), z0: m8(wb.z0 - 60), x1: m8(wb.x1 + 60), z1: m8(wb.z1 + 60) };
+    const T = ctx.terrainOpts, m8 = (v) => Math.round(v / 8) * 8;
+    const inner = ctx.innerBox();
     const outerPad = T.outerPad ?? 420;
     const outer = T.outer || { x0: inner.x0 - m8(outerPad), z0: inner.z0 - m8(outerPad), x1: inner.x1 + m8(outerPad), z1: inner.z1 + m8(outerPad) };
     const terr = buildTerrain(ctx.ground, ctx.painter, { inner, outer, innerPx: T.innerPx || 2048, outerPx: T.outerPx || 1024, innerStep: T.innerStep || 2, outerStep: T.outerStep || 8, bg: T.bg || '#617242', bgMask: T.bgMask || 'grass', brickAngle: T.brickAngle || 0, skirt: T.skirt ?? 6000, skirtY: T.skirtY ?? null, skirtColor: T.skirtColor ?? null, cutouts: T.cutouts || [] });
     ctx.add(terr.group); ctx.extras.terrain = terr; ctx.extras.terrainBox = inner;
+    // the streets, draped on the terrain as it is drawn (roads.js)
+    if (ctx.roads) { const t0 = performance.now(), R = buildSpotRoads(ctx.roads, { heightAt: (x, z) => ctx.ground.drawnHeightAt(x, z), brickAngle: T.brickAngle || 0, ...(ctx.roadOpts.look || {}) });
+        ctx.add(R.group); ctx.extras.roads = { ...ctx.roads.stats, triangles: R.tris, planMs: ctx.roads.planMs, buildMs: Math.round(performance.now() - t0) }; }
     // optional tree budget + dynamic LOD (ctx.treeLod = { cap, near, max }): beyond `cap` the trees farthest from every
     // member extent are dropped; the `max` trees within `near` m of the viewer get the full crown, the rest a low one
     ctx.finishTrees?.();
@@ -250,7 +269,7 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     { const n0 = ctx.lampPoints.length;
         if (!globalThis.__spotsLegacy) ctx.lampPoints = ctx.lampPoints.filter((p) => p.noPost || p.keepOnRoad || !ctx.onRoad(p.x, p.z, 0.25));
         ctx.extras.clippedOnRoad.lamps = n0 - ctx.lampPoints.length; }
-    const lamps = buildLamps(ctx.lampPoints, ctx.ground, ctx.lampOpts);
+    const lamps = buildLamps(ctx.lampPoints, ctx.streetGround, ctx.lampOpts);
     // meshless light entries (scene-built lamps) come back from the hash-locked osm.js without their flag and arm yaw: a
     // `rot` given on a noPost point puts the light pool under the head (render.js head offset), as for the generated posts
     { const np = ctx.lampPoints.filter((p) => p.noPost), ex = lamps.lamps.slice(lamps.lamps.length - np.length); ex.forEach((l, i) => { l.noPost = true; if (np[i].rot != null) l.rot = np[i].rot; }); }
@@ -258,7 +277,7 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     // a bike stand near the arrival of every large spot that has none of its own (spot-bikes.js)
     addSpotBikes(ctx, id, spotById(id)?.city);
     // props need their base height (walkers jump onto low props)
-    for (const c of ctx.colliders) if (c.prop && c.y === undefined) c.y = ctx.ground.heightAt(c.x, c.z);
+    for (const c of ctx.colliders) if (c.prop && c.y === undefined) c.y = ctx.ground.walkTop(c.x, c.z);
     const colliders = colliderIndex(ctx.colliders);
     for (const c of ctx.challenges) { const dry = ctx.ground.nearestDry(c.x, c.z); c.x = dry.x; c.z = dry.z; } // never a pose in the water
     // spawns (research spawn unless the scene placed one)

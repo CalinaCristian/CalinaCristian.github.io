@@ -107,7 +107,8 @@ separate modules instead (`furniture-extra.js`, `canopy-posts.js`, `willow.js`, 
   `scenes/<scene>.js` (`export default { env?, async build(ctx) }`, plus helper modules per scene), `walker.js`
   (collider index, `LocalWalker`), `people.js` (`Crowd`), `ui.js` (`SpotUI`, `SpotMap`, `BubbleLayer`, `plaqueMesh`),
   `guide-path.js` / `guide-route.js` (the guiding path to the marked destination),
-  `sound.js` (`SpotSound`), `cars.js`.
+  `sound.js` (`SpotSound`), `cars.js`, `roads.js` (`planSpotRoads`, `buildSpotRoads`: the streets as geometry over the
+  painted terrain, spec 15 R15.13; a scene adjusts them with `ctx.roadOpts` before `osmBackdrop()`).
 - Data: `tools/build-data.mjs` (research JSON + OSM extract + terrain grid → `game/data/spots/<scene>.json`),
   `tools/fetch-buc.mjs` (Bucharest Overpass OSM + EU-DEM, cached in `$SPOTS_OSM_CACHE`, default
   `<tmp>/dmcv-spots-osm/buc`, never in git; run by the builder when missing; `NODE_USE_ENV_PROXY=1` behind a proxy).

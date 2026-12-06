@@ -5,7 +5,8 @@
 import { UNDERPASS_COVER_POLICY } from './underpass-roof.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { makeCanvasTexture } from './util.js';
-import { makeAtlas, noiseTexture, solidMaterial } from './world-materials.js';
+import { makeAtlas, solidMaterial } from './world-materials.js';
+import { roadSurfaceMaterials } from './road-surface.js';
 import { CAR_COLORS, makeParkedCars, vehicleSize } from './vehicles.js';
 import { assignSignalPhases } from './signals.js';
 import { parkingBodyOverlap, parkingPolygonsOverlap, parkingRowPose, resolveParkingLayout } from './parking-layout.js';
@@ -180,8 +181,7 @@ export async function buildParkingLights(ctx) {
         m.onBeforeCompile = (sh) => { sh.uniforms.uClosed = solidMat.userData.uClosed; sh.fragmentShader = 'uniform float uClosed;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= 1.0 - 0.8 * uClosed;'); };
         return m;
     })();
-    const noise = noiseTexture();
-    const groundMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: noise });
+    const { noise, groundMat, roadMat, padMat, marksMat } = roadSurfaceMaterials(); // (road-surface.js: shared with the visits)
     if (!underpassCover.empty) {
         const material = new THREE.MeshBasicMaterial({ colorWrite: UNDERPASS_COVER_POLICY.colorWrite, depthWrite: UNDERPASS_COVER_POLICY.depthWrite, depthTest: UNDERPASS_COVER_POLICY.depthTest });
         material.name = 'underpass-earth-cover';
@@ -192,9 +192,6 @@ export async function buildParkingLights(ctx) {
     }
     // strict layering (spec R11.2): ground/sidewalks (0) < carriageways (-1) < junction pads (-2) < markings (-4); each also has
     // its own renderOrder, so coplanar pieces resolve the same way every frame (no z-fighting / flicker)
-    const roadMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: noise, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); roadMat.name = 'road';
-    const padMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: noise, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); padMat.name = 'junction';
-    const marksMat = new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); marksMat.name = 'markings';
     return {
         LAMP_COL, LAMP_Y, atlas, groundMat, lampMesh, lights, marksMat, nearDoor,
         nodeLight, noise, padMat, parked, parkedLots, parkingClearance, roadMat, solidMat,

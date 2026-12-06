@@ -447,6 +447,25 @@ R15.12 **Technical contracts**:
 - Returning to the menu disposes the visit and calls `Renderer3D.releaseScene()`, releasing scene, player, vegetation and
   backdrop references.
 
+R15.13 **Streets of a visit**: every motor road of the scene data that lies on the ground is drawn as geometry over the
+painted terrain (`spots/roads.js`), with the district's road and marking materials, grain, colours and marking
+dimensions (`road-surface.js`, spec 11 R11.2, R11.3, R11.9):
+- Carriageways have crisp edges and the surface of their OSM `surface` tag (asphalt, setts, brick, paving stones,
+  concrete); a kerb stone stands 0.13 m high; a sidewalk slab is raised to kerb height on each side the `sidewalk` tags
+  give (no tag: both sides; `no` / `separate`: a kerb only; service roads, trunks and motorways: only when tagged).
+  Carriageway, kerb and sidewalk pieces never overlap, so no two street surfaces share a plane.
+- Lane paint follows `lanes` and `oneway` (Bucharest: white, dashed 3 / 5 m; Seattle: double yellow centre, white dashes
+  3 / 9 m); an untagged residential street, a service road and a street paved in setts or brick carry none. A mapped
+  crossing (`footway=crossing`, not `unmarked`) gets zebra bars from kerb to kerb along the traffic, and a stop line
+  on each approach when it is signalled. Tram rails are steel in the carriageway and lie on ballast away from it.
+  Nothing is painted that the data does not carry.
+- The walker, the crowd, street furniture, lamps and prop colliders stand on the raised surface
+  (`Ground.walkTop`, `ctx.streetGround`); nobody floats above a sidewalk or sinks into it.
+- Kerbs and sidewalks are built inside the fine terrain patch, carriageways and markings up to 160 m beyond it
+  (`ctx.roadOpts.pad`); farther out the painted terrain stands alone. A scene states what its site differs in through
+  `ctx.roadOpts` (`width`, `sides`, `surface`, `markings`, `flat`, `skip`), each with its measured reason.
+- Moving cars drive on the lanes the markings draw (`plan.snapLanes`).
+
 ## Acceptance
 
 - Each menu visit is playable on foot, passes visual QA with no medium+ defects and is recognisable beside reference
@@ -456,4 +475,5 @@ R15.12 **Technical contracts**:
   fits 390×844 and 844×390 alongside the tour controls.
 - Arc: each interpretation plaque (the whole tilted .62 × .42 m plate) clears every island walk, source road and solid;
   the mapped flagpole (node 11056553808, 27–31 m) stands once on the roof.
+- Streets: `node --test game/dev/spot-roads.test.mjs` passes; every visit stays within R15.5 with its streets drawn.
 - R15.5 is met in a cold load on hardware, and the overview evidence for each spot is current.

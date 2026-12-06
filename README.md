@@ -46,7 +46,9 @@ that chapter tells its part of the CV.
   150 m. Hidden interactions include a football on the Dinamo pitch (score with the drone for a secret achievement)
   and, on foot, a basketball you can throw at Rosetti's court.
 - **Tourist spots.** Seven visits: Old Town, Cișmigiu, Arcul de Triumf and the Palace of the Parliament (Bucharest); Pike
-  Place, the Space Needle–Chihuly visit and the Fremont Troll (Seattle). Each has chatting crowds (Romanian lines
+  Place, the Space Needle–Chihuly visit and the Fremont Troll (Seattle). Their streets come from OSM as in the
+  districts: kerbs, raised sidewalks, lane lines, zebra crossings and stop lines where mapped, setts and brick where
+  tagged. Each has chatting crowds (Romanian lines
   with English underneath), info plaques, a spot map with waypoints, a guiding path on the ground to the place you picked or to the tour's
   next stop (chevrons, a beacon, the metres left on screen and on the minimap), a short guided tour (up to three activities
   and a bike stand within 800 m of walking, `J` skips a step; once you ride a rented bike the guide takes one too and

@@ -52,7 +52,7 @@ function handTemplate() {
  *  space), what it holds, and where the arm goes */
 function newPose() {
     return { o: new THREE.Vector3(), x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1),
-        curl: 1, tube: 0.02, elbow: new THREE.Vector3(), shoulder: new THREE.Vector3() };
+        curl: 1, thumb: -1, tube: 0.02, elbow: new THREE.Vector3(), shoulder: new THREE.Vector3() };
 }
 
 const _f = new THREE.Vector3(), _u = new THREE.Vector3(), _n = new THREE.Vector3(), _t = new THREE.Vector3(), _U = new THREE.Vector3(), _c = new THREE.Vector3(),
@@ -121,7 +121,8 @@ export class FirstPersonHands {
         }
         // ---- thumb: three points base → middle → tip, open beside the palm or closed over the near side of what the hand holds
         // (closed: up to 56 mm round the held tube from where the thumb leaves the palm, so it fits a rim and a glass alike)
-        const tr = q.tube + 0.012, g = curl, a0 = _p[0], a1 = _p[1], a2 = _p[2];
+        const tr = q.tube + 0.012, g = q.thumb >= 0 ? q.thumb : curl, // (q.thumb: how far the thumb closes when it does not go with the fingers)
+        a0 = _p[0], a1 = _p[1], a2 = _p[2];
         a0.set(-0.032, 0.012, 0.03);
         const phi = Math.atan2(a0.y + q.tube, a0.z), arc = Math.min(0.056 / tr, 1.25), p1 = phi - arc / 2, p2 = phi - arc;
         a1.set(-0.046, -q.tube + tr * Math.sin(p1), tr * Math.cos(p1)); a2.set(-0.05, -q.tube + tr * Math.sin(p2), tr * Math.cos(p2));
@@ -195,6 +196,7 @@ const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3
  * their own side of the wheel at full lock. honk(): the right palm goes to the hub pad and back.
  */
 export const DRIVER_HOLD = { bucharest: 'one-hand', seattle: 'ten-two' };
+const DRAPE = 0.03;                             // m the knuckles of a hand draped over the rim lie beyond it
 const TEN_TWO = Math.PI / 6;                    // rad above the wheel's horizontal: ten and two on a clock face
 export function makeDriverHands(material, wheel, { rest = null } = {}) {
     const hands = new FirstPersonHands(material, { aMat: true, name: 'driver-hands' });
@@ -209,7 +211,7 @@ export function makeDriverHands(material, wheel, { rest = null } = {}) {
     const grip = (side, angle, q) => {
         if (side === 1 && lying) { // flat on the gear selector, palm down, the fingers loose
             q.z.copy(restZ); q.x.set(0, 1, 0).cross(q.z).normalize(); q.y.crossVectors(q.z, q.x);
-            q.o.copy(rest); q.curl = 0.22; q.tube = 0.035;
+            q.o.copy(rest); q.curl = 0.22; q.tube = 0.035; q.thumb = -1;
             return;
         }
         const psi = at[side] + angle;
@@ -218,7 +220,10 @@ export function makeDriverHands(material, wheel, { rest = null } = {}) {
         q.z.copy(ax).multiplyScalar(Math.cos(ROLL)).addScaledVector(rad, -Math.sin(ROLL));
         q.x.crossVectors(q.y, q.z);
         q.o.copy(C).addScaledVector(rad, R).addScaledVector(q.y, tube);
-        q.curl = 1; q.tube = tube;
+        q.curl = 1; q.tube = tube; q.thumb = -1;
+        if (side === 0 && lying) { // draped over the top: the palm lies on the rim, the fingers hang loose down its far side, the thumb beside them
+            q.o.addScaledVector(q.z, -DRAPE); q.curl = 0.62; q.tube = tube + 0.006; q.thumb = 0.12;
+        }
     };
     const setStyle = (name) => {
         const one = name === 'one-hand' && !!rest; if (style === (one ? 'one-hand' : 'ten-two')) return;

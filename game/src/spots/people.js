@@ -645,7 +645,10 @@ export class Crowd {
                 { let want = 0; if (p.headTo != null) { want = p.headTo - p.yaw; want = Math.atan2(Math.sin(want), Math.cos(want)); want = clamp(want, -1.2, 1.2); } p.headYaw = (p.headYaw || 0) + (want - (p.headYaw || 0)) * 0.12; if (Math.abs(p.headYaw) < 0.005 && !want) p.headYaw = 0; }
                 // on a bike (guide-bike.js sets `ride`): the saddle pose, eased in by `k`, the feet on the pedals at the crank's angle
                 const rd = p.ride && p.ride.k > 0 ? p.ride : null; if (rd) { pose = 'ride'; prop = null; }
-                cr.set(i, { x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI, phase: rd ? rd.crank : p.phase, amp: rd ? rd.k + (rd.foot || 0) : walking ? clamp(p.speed / 1.4, 0.2, 1) : 0, scale: s, pose, prop, indoor, head: p.headYaw, pitch: rd ? rd.pitch : 0, roll: rd ? rd.roll : 0 });
+                // on skates (skate-rink.js sets `skate`: { phase, k, style, roll }): the skating pose, never a walking step on the ice
+                const sk = p.skate || null; if (sk) { pose = 'skate'; prop = null; }
+                p.shown = pose;
+                cr.set(i, { x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI, phase: rd ? rd.crank : sk ? sk.phase : p.phase, amp: rd ? rd.k + (rd.foot || 0) : sk ? (sk.style || 0) + clamp(sk.k, 0, 0.99) : walking ? clamp(p.speed / 1.4, 0.2, 1) : 0, scale: s, pose, prop, indoor: sk ? true : indoor, head: p.headYaw, pitch: rd ? rd.pitch : 0, roll: rd ? rd.roll : sk ? sk.roll || 0 : 0 });
                 if (this._legacyHidden) continue;
             }
             const sw = walking ? Math.sin(p.phase) * clamp(p.speed / 1.4, 0, 1.2) : 0;

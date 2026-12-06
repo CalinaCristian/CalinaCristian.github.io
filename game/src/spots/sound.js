@@ -49,7 +49,7 @@ export class SpotSound {
             else if (v > 0.02) { s.next -= dt; if (s.next <= 0) { s.next = ({ thump: 1.2 + Math.random() * 3, crows: 6 + Math.random() * 12, gulls: 5 + Math.random() * 10, birds: 2 + Math.random() * 5, bell: 15 + Math.random() * 20, calls: 7 + Math.random() * 9 }[s.kind] || 5); this.play(s.kind, v); } }
         }
     }
-    /** one-shot procedural sounds: 'thump' 'crows' 'gulls' 'birds' 'bell' 'calls' 'coin' 'splat' 'whoosh' 'catch' 'chime',
+    /** one-shot procedural sounds: 'thump' 'crows' 'gulls' 'birds' 'bell' 'calls' 'coin' 'splat' 'whoosh' 'catch' 'chime' 'blade' 'scrape',
      *  and the modelled ones of `_shot` (the Fremont Troll's), which take `o.pan` (−1 left … 1 right) from their source */
     play(kind, v = 1, o = null) {
         if (!this.started || !this.ctx || this.muted) return;
@@ -69,6 +69,9 @@ export class SpotSound {
         else if (kind === 'splat') { env(0, 0.25, 0.12); osc('square', 140, 60, 0.1); }
         else if (kind === 'whoosh') { const f = this._noise('bandpass', 700, 1.2); f.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25 * v, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); setTimeout(() => f.disconnect(), 900); }
         else if (kind === 'catch') { env(0, 0.3, 0.2); osc('square', 180, 90, 0.15); }
+        // skates (skate-rink.js): a blade biting into a push, the long rasp of a snow-plough stop
+        else if (kind === 'blade') { const f = this._noise('bandpass', 2600 + Math.random() * 900, 1.1); f.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.11 * v, t + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42); setTimeout(() => f.disconnect(), 600); }
+        else if (kind === 'scrape') { const f = this._noise('highpass', 3200, 0.7); f.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16 * v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3); setTimeout(() => f.disconnect(), 500); }
         else if (kind === 'chime') { env(0, 0.12, 0.9); osc('sine', 1046, null, 0.9); env(0.12, 0.1, 0.9); osc('sine', 1568, null, 0.9, 0.12); }
         setTimeout(() => g.disconnect(), 2500);
     }

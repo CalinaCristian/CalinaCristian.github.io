@@ -13,7 +13,7 @@ import { addPreRenderHook, getVehicleEnvMap } from './vehicles.js';
 // ============================================================================
 
 // part ids (aPart): colour + visibility rule in the shader
-const P = { SKIN: 0, TOP: 1, BOTTOM: 2, SHOES: 3, HAIR: 4, COAT: 5, HAT: 6, UMBRELLA: 7, BAG: 8, HELMET: 10, POLE: 11, SLEEVE: 12, SKIRT: 13, PHONE: 14, CAMERA: 15, FLAGPOLE: 16, FLAGCLOTH: 17, GUITAR: 18, GUITARNECK: 19, SCREEN: 20, SCARF: 23, PAINT: 24, ARM: 27, LEG: 28, THIGH: 29, PELVIS: 30, SCARFEND: 31, LONGHAIR: 32, TIEDHAIR: 33, THUMB: 34 };
+const P = { SKIN: 0, TOP: 1, BOTTOM: 2, SHOES: 3, HAIR: 4, COAT: 5, HAT: 6, UMBRELLA: 7, BAG: 8, HELMET: 10, POLE: 11, SLEEVE: 12, SKIRT: 13, PHONE: 14, CAMERA: 15, FLAGPOLE: 16, FLAGCLOTH: 17, GUITAR: 18, GUITARNECK: 19, SCREEN: 20, SCARF: 23, PAINT: 24, ARM: 27, LEG: 28, THIGH: 29, PELVIS: 30, SCARFEND: 31, LONGHAIR: 32, TIEDHAIR: 33, THUMB: 34, BLADE: 35 };
 // limbs (aLimb): 0 none, 1/2 left/right leg, 3/4 left/right arm, 5/6 left/right hand (+ hand-held props), 7/8 left/right
 // shoe. A limb bends smoothly over the ±6-7 cm around its knee / elbow (crowdPose), so each is one skin without a seam. Joints (rest pose, arms hanging): hip (±0.09, 0.90), knee (±0.09, 0.50),
 // shoulder (±0.185, 1.43), elbow (±0.19, 1.13), wrist (±0.19, 0.872), knuckles 0.79. The hand hangs with the palm toward
@@ -25,7 +25,7 @@ const HIP_X = 0.09, HIP_Y = 0.9, KNEE_Y = 0.5, SHOULDER_X = 0.185, SHOULDER_Y = 
 export const CROWD_FLAGS = { coat: 1, umbrella: 2, hat: 4, bag: 8, worker: 16, shortSleeves: 32, phone: 64, camera: 128, flag: 256, guitar: 512, fan: 1024,
     longCoat: 2048, skirt: 4096, shorts: 8192, longHair: 16384, tiedHair: 32768, buzzCut: 65536, scarf: 131072, tights: 262144 };
 /** idle poses (crowd.set(i, { pose })): shader-driven, 'walk' = the walk cycle (amp), others hold / loop on their own */
-const CROWD_POSES = { walk: 0, stand: 0, sit: 1, phone: 2, photo: 3, wave: 4, point: 5, flag: 6, talk: 7, guitar: 8, umbrella: 9, cheer: 10, play: 11, sitground: 12, toast: 13, ride: 14 }; // play: seated, the right hand out over a table (a board game); sitground: on the ground / a blanket, knees up, leaning on the hands; toast: seated, the right fist raised with a mug in it
+const CROWD_POSES = { walk: 0, stand: 0, sit: 1, phone: 2, photo: 3, wave: 4, point: 5, flag: 6, talk: 7, guitar: 8, umbrella: 9, cheer: 10, play: 11, sitground: 12, toast: 13, ride: 14, skate: 15 }; // play: seated, the right hand out over a table (a board game); sitground: on the ground / a blanket, knees up, leaning on the hands; toast: seated, the right fist raised with a mug in it
 /** hand-held props (crowd.set(i, { prop })) → flag bits */
 /** the 'ride' pose against the rental bike of spots/bike.js (its frame: forward −z, ground y = 0; all in metres at
  *  scale 1): where the hips sit over the saddle, the crank (the pedal mesh turns about CRANK_Y / CRANK_Z, `phase` is its
@@ -33,6 +33,12 @@ const CROWD_POSES = { walk: 0, stand: 0, sit: 1, phone: 2, photo: 3, wave: 4, po
  *  the ankle at ANKLE), the lean to the bar and the arm that puts the fist round the grip at (±0.225, 1.08, −0.40). */
 export const RIDE = { HIP_Y: 0.96, HIP_Z: 0.2, CRANK_Y: 0.32, CRANK_Z: 0.02, CRANK_R: 0.14, SHIN: 0.42, ANKLE: 0.08, FOOT_Y: 0.1, FOOT_Z: 0.1, LEAN: 0.42, HEAD: 0.34, SPLAY: 0.2, KNEES: 0.09,
     ARM_PITCH: 0.924, ARM_ROLL: 0.018, ARM_ELBOW: 0.703, ARM_YAW: -0.054, ARM_WRIST: [-0.047, -1.602, -0.329] };
+/** the 'skate' pose (15): `phase` is the stroke (one turn = a push of the right leg, then of the left), `amp` is
+ *  style + stride: its whole part is what the arms do (SKATE_STYLE), its fraction (0 … 0.99) how hard the skater strides
+ *  (0 = a two-foot glide, knees a little bent; 1 = full strokes, deep in the knees, the trunk well forward). The feet
+ *  stand on blades BLADE high (the figure is lifted by it), in boots instead of shoes. */
+export const SKATE_STYLE = { swing: 0, behind: 1, rail: 2, handLeft: 3, handRight: 4, stumble: 5, plough: 6 };
+export const SKATE_POSE = { BLADE: 0.05, RAIL_REACH: 0.62 };
 const PROP_BITS = { phone: 64, camera: 128, flag: 256, guitar: 512 };
 const PROP_MASK = 64 | 128 | 256 | 512;
 
@@ -106,6 +112,9 @@ function personGeometry() {
         // shoe: one skin along the foot (heel → toe), rounded toe
         b.add(loft([[0, 0.027, 0.026, hx, 0.03], [0.03, 0.04, 0.043, hx, 0.045], [0.085, 0.044, 0.046, hx, 0.047], [0.135, 0.047, 0.037, hx, 0.038], [0.195, 0.049, 0.026, hx, 0.027], [0.245, 0.044, 0.02, hx, 0.021], [0.27, 0.029, 0.014, hx, 0.016]], 8, { capA: -0.008, capB: 0.282, e: 0.8 }),
             TM(0, 0, 0.072, 1, 1, 1, -Math.PI / 2), P.SHOES, R ? 8 : 7);
+        // a skate's blade under the shoe (pose 'skate' only): the runner and its two stanchions
+        b.add(BOX, TM(hx, -0.036, -0.062, 0.007, 0.028, 0.3), P.BLADE, R ? 8 : 7);
+        for (const bz of [0.03, -0.13]) b.add(BOX, TM(hx, -0.012, bz, 0.016, 0.03, 0.05), P.BLADE, R ? 8 : 7);
         // leg in one skin, ankle → calf → knee → thigh → hip (the shader bends it over the rings around the knee); the hem of
         // a pair of shorts is at 0.60
         b.add(loft([[0.068, 0.035, 0.037, hx, 0.004], [0.12, 0.035, 0.038, hx, 0.004], [0.26, 0.043, 0.047, hx, 0.008], [0.39, 0.051, 0.056, hx, 0.011], [0.45, 0.05, 0.054, hx, 0.006], [0.5, 0.053, 0.056, hx, 0.001], [0.55, 0.056, 0.059, hx, 0], [0.595, 0.058, 0.062, hx, 0], [0.605, 0.0585, 0.0625, hx, 0], [0.73, 0.073, 0.078, hx, 0.002], [0.85, 0.08, 0.09, hx, 0.004], [0.93, 0.078, 0.086, s * 0.086, 0.006]], 8, { capB: 0.945 }),
@@ -201,16 +210,36 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
     // the phase is the crank angle (the bike's pedal mesh: rotation.x), so the feet turn with the pedals
     float crRide() { return cIs(aAnim.w, 14.0) * clamp(aAnim.y, 0.0, 1.0); }
     float crFootDown() { return cIs(aAnim.w, 14.0) * clamp(aAnim.y - 1.0, 0.0, 1.0); }
-    float crAmp() { return aAnim.y * (1.0 - cIs(aAnim.w, 14.0)); }
+    // skate (pose 15): amp = style + stride (see SKATE_STYLE); the phase is the stroke
+    float crSkate() { return cIs(aAnim.w, 15.0); }
+    float skStyle() { return floor(aAnim.y + 0.0005); }
+    float skK() { return crSkate() * clamp((aAnim.y - skStyle()) * 1.0101, 0.0, 1.0); }
+    float skLean() { float st = skStyle(); return crSkate() * (0.1 + 0.3 * skK() + 0.14 * cIs(st, 1.0) - 0.12 * cIs(st, 5.0)) * (1.0 - 0.55 * cIs(st, 2.0)); }
+    // one leg of the stroke: it pushes out to the side and back while sin(phase) > 0 for it and carries the skater, deeper in the knee, while the other pushes
+    void skLeg(float side, out float hip, out float knee, out float splay, out float toe, out float ankle) {
+        float k = skK(), st = skStyle(), ph = aAnim.x + (side < 0.0 ? 3.14159265 : 0.0), sn = sin(ph);
+        float e = max(0.0, sn); e = e * e * (3.0 - 2.0 * e); float eo = max(0.0, -sn); eo = eo * eo * (3.0 - 2.0 * eo);
+        float rec = max(0.0, sn) * max(0.0, -cos(ph)) * 2.0;
+        hip = 0.3 + 0.25 * k + 0.2 * k * eo; knee = -(0.5 + 0.35 * k + 0.35 * k * eo);
+        hip = mix(hip, -0.25, k * e) + 0.1 * k * rec; knee = mix(knee, -0.15, k * e) - 0.5 * k * rec;
+        splay = 0.02 + 0.48 * k * e; toe = 0.5 * k * e;
+        if (cIs(st, 6.0) > 0.5) { hip = 0.5; knee = -0.75; splay = 0.3; toe = -0.42; }                           // the snow-plough: feet wide, toes in, on the inside edges
+        if (cIs(st, 5.0) > 0.5) { hip = 0.1 + 0.3 * step(0.0, side); knee = -0.3 - 0.4 * step(side, 0.0); splay = 0.2; toe = 0.0; } // a stumble: the feet apart, one ahead
+        ankle = -(hip + knee) * (1.0 - 0.6 * k * e);
+    }
+    float skReach(float hip, float knee, float splay) { return (0.4 * cos(hip) + 0.5 * cos(hip + knee)) * cos(splay); }
+    // how far the hips come down so that the lower foot stays on the ice
+    float skDrop() { float h, kn, sp, t, a; skLeg(-1.0, h, kn, sp, t, a); float l = skReach(h, kn, sp); skLeg(1.0, h, kn, sp, t, a); return 0.9 - max(l, skReach(h, kn, sp)); }
+    float crAmp() { return aAnim.y * (1.0 - cIs(aAnim.w, 14.0)) * (1.0 - cIs(aAnim.w, 15.0)); }
     // what the right hand is busy with: a camera, a flag, a guitar or a phone being used (poses 'phone' / 'photo') keep the
     // umbrella closed, and so do both hands on a bike's bar; under an open umbrella a phone stays in the pocket; otherwise a phone in the hand is read
     // (standing, walking or sitting)
-    float crUmb() { float fl = aAnim.z, pose = aAnim.w; return (1.0 - cIs(pose, 14.0)) * max(flagOn(fl, 2.0), cIs(pose, 9.0)) * (1.0 - max(max(flagOn(fl, 128.0), flagOn(fl, 256.0)), max(flagOn(fl, 512.0), flagOn(fl, 64.0) * max(cIs(pose, 2.0), cIs(pose, 3.0))))); }
+    float crUmb() { float fl = aAnim.z, pose = aAnim.w; return (1.0 - cIs(pose, 14.0)) * (1.0 - cIs(pose, 15.0)) * max(flagOn(fl, 2.0), cIs(pose, 9.0)) * (1.0 - max(max(flagOn(fl, 128.0), flagOn(fl, 256.0)), max(flagOn(fl, 512.0), flagOn(fl, 64.0) * max(cIs(pose, 2.0), cIs(pose, 3.0))))); }
     float crPhone() { float pose = aAnim.w; return flagOn(aAnim.z, 64.0) * (1.0 - flagOn(aAnim.z, 128.0)) * (1.0 - crUmb()) * max(max(cIs(pose, 0.0), cIs(pose, 1.0)), max(cIs(pose, 2.0), cIs(pose, 3.0))); }
     float crRead() { float pose = aAnim.w; return max(cIs(pose, 2.0), crPhone() * max(cIs(pose, 0.0), cIs(pose, 1.0))); }
     float crFlag() { return max(cIs(aAnim.w, 6.0), flagOn(aAnim.z, 256.0) * cIs(aAnim.w, 0.0)); }
     // the head bows to what the hands are doing (rad): a phone being read, a board game, the strings
-    float crHeadPitch() { float pose = aAnim.w; return -RIDE_HEAD * crRide() + crRead() * (0.3 + 0.12 * cIs(pose, 2.0)) + 0.2 * cIs(pose, 3.0) * crPhone() + 0.3 * cIs(pose, 11.0) + 0.14 * cIs(pose, 8.0); }
+    float crHeadPitch() { float pose = aAnim.w; return -RIDE_HEAD * crRide() - 0.8 * skLean() + crRead() * (0.3 + 0.12 * cIs(pose, 2.0)) + 0.2 * cIs(pose, 3.0) * crPhone() + 0.3 * cIs(pose, 11.0) + 0.14 * cIs(pose, 8.0); }
     // arm = shoulder (pitch [+ forward], roll [+ outward], yaw [+ inward, about the hanging arm]), elbow [+ forearm forward],
     // wrist wr = (tilt toward the thumb side [same sense as the elbow], supination [+ palm up / forward], flexion [+ toward the palm]),
     // grip = how far the fingers are curled (0 flat … 2.8 a fist)
@@ -240,6 +269,14 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
             pitch = mix(0.03 + sin(t * 1.1 + side) * 0.02, 0.2 + sin(t * 1.7) * 0.05, g); roll = 0.05; elbow = mix(0.28, 1.3 + sin(t * 2.3) * 0.12, g); yaw = 0.28 * g; wr = vec3(0.0, 0.9 * g, 0.0); grip = 0.45; }
         if (cIs(pose, 14.0) > 0.5) {                                                                           // ride: both fists round the handlebar grips, palms down
             float k = crRide(); pitch = mix(pitch, RIDE_ARM_PITCH, k); roll = mix(roll, RIDE_ARM_ROLL, k); elbow = mix(elbow, RIDE_ARM_ELBOW, k); yaw = mix(yaw, RIDE_ARM_YAW, k); wr = mix(wr, RIDE_ARM_WRIST, k); grip = mix(grip, 2.6, k); }
+        if (cIs(pose, 15.0) > 0.5) {                                                                           // skate: the arms swing across against the pushing leg, or do what the style says
+            float k = skK(), st = skStyle(), sk = sin(aAnim.x), fw = -side * sk;
+            pitch = 0.12 + 0.6 * k * fw; roll = 0.16 + 0.1 * k * max(0.0, -fw); elbow = 0.3 + 0.35 * k * max(0.0, fw); yaw = 0.45 * k * max(0.0, fw); wr = vec3(0.0); grip = 0.6;
+            if (cIs(st, 1.0) > 0.5) { pitch = -0.22; roll = 0.0; elbow = 1.42; yaw = 2.3; grip = 1.2; }                              // the hands on the small of the back
+            if (cIs(st, 2.0) > 0.5) { if (R > 0.5) { pitch = 0.1; roll = 0.92; elbow = 0.18; yaw = 0.0; wr = vec3(0.0, -1.2, 0.5); grip = 1.9; } else { pitch = 0.25; roll = 0.6 + 0.08 * sin(t * 2.3); elbow = 0.35; } }   // the right hand on the rail, the left out for balance
+            if ((cIs(st, 3.0) > 0.5 && R < 0.5) || (cIs(st, 4.0) > 0.5 && R > 0.5)) { pitch = 0.08; roll = 0.52; elbow = 0.3; yaw = 0.0; wr = vec3(0.0); grip = 1.7; }   // a hand held out to a partner
+            if (cIs(st, 5.0) > 0.5) { pitch = 0.5 + 0.3 * sin(t * 11.0 + side); roll = 1.15 + 0.25 * sin(t * 9.0); elbow = 0.5; yaw = 0.0; grip = 0.1; } // a stumble: the arms out and wheeling
+            if (cIs(st, 6.0) > 0.5) { pitch = 0.3; roll = 0.5; elbow = 0.45; yaw = 0.0; } }
         if (cIs(pose, 8.0) > 0.5) {                                                                            // guitar: the left fist around the neck, the right hand strumming over the strings
             if (R > 0.5) { pitch = 0.75; roll = 1.05; elbow = 1.37 + sin(t * 9.0) * 0.09; yaw = 0.97; wr = vec3(-0.63, 0.14, 0.4); grip = 0.7; }
             else { pitch = -0.22; roll = 0.42; elbow = 1.43; yaw = 0.0; wr = vec3(0.45, 1.55, 0.91); grip = 2.6; } }
@@ -261,9 +298,10 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
             float h2 = a - acos(clamp((RIDE_SHIN * RIDE_SHIN + L * L - 0.16) / (2.0 * RIDE_SHIN * L), -1.0, 1.0));   // the shin's own angle
             h1 = mix(h1, 0.16, fd); h2 = mix(h2, 0.02, fd);
             hip = mix(0.0, h1, k); knee = mix(0.0, h2 - h1, k); ankle = -0.75 * h2 * k * (1.0 - fd); }                // (the foot stays nearly level as the shin swings)
+        if (cIs(pose, 15.0) > 0.5) { float sp, toe; skLeg(side, hip, knee, sp, toe, ankle); }
     }
     // ride: how far a leg swings out from the hip (rad): to its pedal, and with a foot down to the ground beside the bike
-    float legSplay(float side) { return crRide() * RIDE_KNEES + crFootDown() * step(side, 0.0) * RIDE_SPLAY; }   // (riding: the feet a little wider than the hips, out on the pedals)
+    float legSplay(float side) { if (crSkate() > 0.5) { float h, kn, sp, toe, a; skLeg(side, h, kn, sp, toe, a); return sp; } return crRide() * RIDE_KNEES + crFootDown() * step(side, 0.0) * RIDE_SPLAY; }   // (riding: the feet a little wider than the hips, out on the pedals)
     // 1 on the parts of the trunk that turn with the shoulders (0 at the hips and above the collar)
     float crowdTwist() {
         float tr = max(max(cIs(aPart, 1.0), cIs(aPart, 30.0)), max(max(cIs(aPart, 5.0), cIs(aPart, 8.0)), max(cIs(aPart, 23.0), cIs(aPart, 31.0))));
@@ -276,6 +314,7 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
             float side = (mod(lb, 2.0) > 0.5) ? -1.0 : 1.0;   // odd ids = left
             if (lb < 2.5 || lb > 6.5) {                         // legs
                 float hip, knee, ankle; legJoints(side, hip, knee, ankle);
+                if (lb > 6.5 && p.y < 0.15 && crSkate() > 0.5) { float h0, k0, s0, toe, a0; skLeg(side, h0, k0, s0, toe, a0); vec3 A0 = vec3(side * ${HIP_X.toFixed(3)}, 0.0, 0.0); mat3 Rt0 = rotY(-side * toe); p = Rt0 * (p - A0) + A0; n = Rt0 * n; }   // a skate turns out for the push (in for the plough)
                 if (lb > 6.5 && p.y < 0.15 && abs(ankle) > 0.001) { vec3 A = vec3(side * ${HIP_X.toFixed(3)}, RIDE_ANKLE, 0.0); mat3 Ra = rotX(ankle); p = Ra * (p - A) + A; n = Ra * n; }   // a shoe turns about its ankle
                 vec3 H = vec3(side * ${HIP_X.toFixed(3)}, ${HIP_Y.toFixed(2)}, 0.0), K = vec3(side * ${HIP_X.toFixed(3)}, ${KNEE_Y.toFixed(2)}, 0.0);
                 mat3 Rh = rotX(hip);
@@ -304,6 +343,7 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
         } else tw = crowdTwist();
         // walking: the shoulders turn against the hips (not under an umbrella: its shaft stays in the fist)
         if (tw * crAmp() > 0.001) { mat3 Rt = rotY(-0.1 * sin(aAnim.x) * crAmp() * tw * (1.0 - crUmb())); p = Rt * p; n = Rt * n; }
+        if (tw * skK() > 0.001) { mat3 Rt = rotY(-0.16 * sin(aAnim.x) * skK() * tw * (1.0 - cIs(skStyle(), 2.0))); p = Rt * p; n = Rt * n; }
         // the head bows over the neck (crHeadPitch), then turns
         float hp = crHeadPitch();
         if (aLimb < 0.5 && abs(hp) > 0.001) { vec3 Nk = vec3(0.0, 1.5, 0.01); mat3 Rhp = rotX(-hp * smoothstep(1.47, 1.57, p.y)); p = Rhp * (p - Nk) + Nk; n = Rhp * n; }
@@ -313,6 +353,8 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
         // ride: the trunk, the head and the arms lean forward over the hips to the handlebar
         float rk = crRide();
         if (rk > 0.001 && !(lb > 0.5 && (lb < 2.5 || lb > 6.5))) { vec3 Hp = vec3(0.0, ${HIP_Y.toFixed(2)}, 0.0); mat3 Rl = rotX(-RIDE_LEAN * rk); p = Rl * (p - Hp) + Hp; n = Rl * n; }
+        float sl = skLean();
+        if (sl > 0.001 && !(lb > 0.5 && (lb < 2.5 || lb > 6.5))) { vec3 Hp = vec3(0.0, ${HIP_Y.toFixed(2)}, 0.0); mat3 Rl = rotX(-sl); p = Rl * (p - Hp) + Hp; n = Rl * n; }
         return p;
     }
     // clothes stand off the body: sleeves and trouser legs a little, a jacket or coat more (bare arms and legs not at all)
@@ -350,6 +392,7 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
         if (aPart < 31.5) return flagOn(fl, 1024.0);
         if (aPart < 32.5) return flagOn(fl, 16384.0);
         if (aPart < 33.5) return flagOn(fl, 32768.0);
+        if (aPart > 34.5) return cIs(pose, 15.0);   // skate blades
         return 1.0;
     }`;
 const GLSL_POSE = `
@@ -358,6 +401,7 @@ const GLSL_POSE = `
     { float crTh = 0.36 * sin(aAnim.x) * crAmp(); transformed.y -= 0.42 * crTh * crTh; }   // walking: the hips drop as the legs spread, rise over the standing leg
     transformed.y -= 0.45 * cSit(aAnim.w) + 0.78 * cGround(aAnim.w);
     transformed.yz += vec2(RIDE_HIP_Y - ${HIP_Y.toFixed(2)}, RIDE_HIP_Z) * crRide();   // ride: the hips over the saddle   // sit: hips at ~0.45 m; on the ground: at ~0.12 m
+    if (crSkate() > 0.5) { transformed.y += ${SKATE_POSE.BLADE.toFixed(3)} - skDrop(); transformed.x -= 0.07 * skK() * sin(aAnim.x); }   // skate: on the blades, the hips down over the bent knee and over the carrying leg
     transformed.y += cIs(aAnim.w, 10.0) * abs(sin((uCrowdTime + aAnim.x * 0.37) * 6.0)) * 0.07; // cheer: short bounce
     transformed *= crowdShow();`;
 function crowdMaterial() {
@@ -375,7 +419,7 @@ function crowdMaterial() {
             if (aPart < 0.5) { cc = aSkin; vRough = 0.6; vDet = 1.0; }
             else if (aPart < 1.5) { cc = aTop; vDet = (flagOn(fl, 16.0) > 0.5 ? 3.0 : crCoat > 0.5 ? 2.0 : 0.0) + 4.0 * flagOn(fl, 8.0) * (1.0 - max(cSit(aAnim.w), cGround(aAnim.w))); }   // (+ 4: backpack straps)
             else if (aPart < 2.5) cc = aBottom;
-            else if (aPart < 3.5) { cc = aBottom * 0.25 + vec3(0.012); vRough = 0.5; }
+            else if (aPart < 3.5) { cc = aBottom * 0.25 + vec3(0.012); vRough = 0.5; if (crSkate() > 0.5) cc = dot(aAcc, vec3(0.333)) > 0.2 ? vec3(0.82, 0.82, 0.8) : vec3(0.03, 0.03, 0.035); }   // (skates: white or black boots)
             else if (aPart < 4.5) cc = mix(aHair, mix(aSkin, aHair, 0.45) * 0.8, flagOn(fl, 65536.0));   // hair (a buzz cut lets the scalp through)
             else if (aPart < 5.5) cc = aTop * 0.86;                                 // coat collar
             else if (aPart < 6.5) { cc = mix(aAcc, vec3(0.16, 0.15, 0.15), 0.45); vRough = 0.95; }     // knit hat: muted
@@ -400,7 +444,8 @@ function crowdMaterial() {
             else if (aPart < 29.5) cc = aBottom;                                    // thigh
             else if (aPart < 30.5) cc = mix(aBottom, aTop, crCoat);                 // hips: trousers, or the lower part of a jacket
             else if (aPart < 33.5) cc = aHair;                                      // long hair, ponytail
-            else { cc = aSkin; vRough = 0.6; }                                      // thumb
+            else if (aPart < 34.5) { cc = aSkin; vRough = 0.6; }                    // thumb
+            else { cc = vec3(0.72, 0.74, 0.78); vRough = 0.25; }                    // skate blade
             // soft contact shading from the rest pose: faces turned toward the body (inner legs, inner arms, flanks under
             // the arms) and faces turned down (under the chin, hems, soles) sit in the figure's own shade; a little darker toward the feet
             float crArmSkin = step(2.5, aLimb) * step(aLimb, 6.5) * max(max(step(aPart, 0.5), cIs(aPart, 12.0)), max(cIs(aPart, 27.0), step(33.5, aPart)));   // (not what a hand holds)
@@ -441,7 +486,7 @@ function crowdMaterial() {
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRough;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vEmis;');
     };
-    m.customProgramCacheKey = () => 'crowd16';
+    m.customProgramCacheKey = () => 'crowd17';
     const env = getVehicleEnvMap?.(); if (env) { m.envMap = env; m.envMapIntensity = 0.35; }
     return (MAT = m);
 }
@@ -450,7 +495,7 @@ function crowdDepthMaterial() {
     if (DEPTH) return DEPTH;
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE); };
-    m.customProgramCacheKey = () => 'crowdDepth12';
+    m.customProgramCacheKey = () => 'crowdDepth13';
     return (DEPTH = m);
 }
 
@@ -465,7 +510,7 @@ export function crowdNormalMaterial() {
     m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD)
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 pDummy = crowdPose(position, objectNormal); }')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE); };
-    m.customProgramCacheKey = () => 'crowdNormal12';
+    m.customProgramCacheKey = () => 'crowdNormal13';
     return (NORMAL = m);
 }
 

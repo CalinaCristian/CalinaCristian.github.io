@@ -109,6 +109,11 @@ pedestrians exist only in the loaded district; the autopilot is not perfect, so 
 
 Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and flags in their header. These are general:
 
+- `rink-skaters-check.cjs` — the skaters of the Cișmigiu winter rink, ten minutes at noon and at 21:00 in the visit:
+  nobody closer to anybody (or to a visitor standing on the ice) than their radii, everybody in the crowd's skating
+  pose, no stall, nobody off the ice, no position jump, enough laps; by night the ice under the masts far lighter
+  than the lake beside it. Pictures from above every two minutes.
+  `node game/dev/harness/rink-skaters-check.cjs [--out=<dir>] [--minutes=10] [--hours=12,21]`.
 - `conditions-check.cjs` — Settings panel (time / weather / season, Live, touch layouts at 390×844 and 844×390),
   conditions kept across district / city changes, Resume and Continue after a reload. Starts its own server, fixes the
   clock, fails Open-Meteo on purpose, exits nonzero on a failed assertion, writes `report.json` + screenshots.

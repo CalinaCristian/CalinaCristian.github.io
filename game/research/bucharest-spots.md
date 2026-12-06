@@ -394,10 +394,25 @@ of a beer or a coffee; where the boards are made.
   nearest that bridge that a boat can reach from the landing. Written for the game, not sourced: the boatman himself
   and his lines. No price or hours are shown (not confirmed).
 - **Patinoarul Cișmigiu** (winter). Real: OSM w1508293151 `leisure=ice_rink`, `seasonal=winter`, on the lake by the
-  lakeside alley; skating on the lake since 1883 (Wikipedia ro, "Parcul Cișmigiu"). Estimates: boards 1.05 m high on
-  the mapped outline with a blue kick strip, the ice 7 cm above the water sheet, seven skaters on two lanes circling
-  anticlockwise, three laps as the goal. Written for the game: the attendant and her "only size 42" gag, the child's
-  line. No rental hut is mapped, so none is drawn; no price or hours are shown.
+  lakeside alley; skating on the lake since 1883 (Wikipedia ro, "Parcul Cișmigiu"). The lake used to freeze by
+  itself; in recent years part of it is drained each winter and an artificial rink is installed
+  (inyourpocket.com, "Patinoarul Cișmigiu"; romania-insider.com, "Time for fun: ice skating rinks in Bucharest").
+  Surface 3,000 m² (ALPAB, quoted by adevarul.ro and capital.ro) or 3,600 m² (euronews.ro, "Patinoarul Cișmigiu se
+  deschide luni"); the game keeps the mapped outline. The same reports: the largest rink in the city (evz.ro), run by
+  a private operator, with "un centru de închiriere patine" (a skate-rental point) and sessions from 10:00 to 21:30,
+  so it is open after dark.
+  - Estimates (no source gives the layout; `RINK_BUILD` in `skate-rink.js`): boards 1.05 m high on the mapped outline
+    with a blue kick strip and a snow bank, one gate 2 m wide at the point nearest the alley; the ice 7 cm above the
+    water sheet; eight floodlight masts 6.2 m high round the boards with strings of warm bulbs between them at 4.3 m
+    (lighting is implied by the evening sessions, its form is not sourced); a timber rental hut 3.4 × 2.3 m on the
+    shore by the alley, signed only "ÎNCHIRIERI PATINE" (the reported function, not a shop name), and a gangway 1.9 m
+    wide from a gap in the lake railing to the gate (how visitors really reach the ice is not sourced); the inferred
+    park trees standing where the hut is are left out.
+  - Estimates, the people (`RINK_CAST` in `rink-skaters.js`): eleven skaters circling anticlockwise (the usual
+    direction of public sessions; not sourced for this rink): two beginners along the boards, one who rests often,
+    two children, a couple hand in hand, three regulars and one fast lapper; three laps as the goal.
+  - Not shown because not sourced: prices, hours, the operator's name, music, sponsors' boards.
+  - Written for the game: the attendant and her "only size 42" gag, the child's line.
 - **Mat în două.** Real: the mapped chess tables of the board-game corner and the regulars around them (sources under
   "The place" above). Written for the game: the regular, the onlooker, the bet (no stake is named) and all lines.
   Problems: 360 puzzles from the Lichess puzzle database (https://database.lichess.org/#puzzles, CC0; positions from

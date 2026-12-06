@@ -130,11 +130,29 @@ R15.11 **Visit content**:
   seasons: the boatman at the mapped Debarcader (a fictional person) sends the player by rowing boat to Podul Mare and
   back; the boat is steered freely (keys or touch stick) on the lake clear of the bridges, the panel shows the next
   goal with distance and direction, the boatman shouts when the boat rams the bank or another boat, and only the
-  return to the landing completes it. Winter: Patinoarul Cișmigiu on its mapped outline (OSM w1508293151) with boards,
-  other skaters circling anticlockwise and an attendant (fictional) who has only size 42; skating has momentum (push,
-  lean, snow-plough stop), hitting the boards at speed or a skater is a fall that restarts the lap, and three laps the
-  way the others skate complete it. Rink, skaters and attendant exist only in winter; boats and boatman only outside
-  it. No prices, hours or rental hut are shown (none is sourced or mapped).
+  return to the landing completes it. Winter: Patinoarul Cișmigiu on its mapped outline (OSM w1508293151) and an attendant
+  (fictional) who has only size 42; three laps the way the others skate complete it. Rink, skaters, hut, gangway and
+  attendant exist only in winter (the lake railing is closed where the gangway leaves the shore); boats and boatman
+  only outside it. No prices, hours, shop names or music are shown (none is sourced).
+  - *The rink.* Ice that reads as ice at every hour: pale and glossy, scored with blade arcs, snow-dusted along the
+    boards, no flicker against the water under it. Boards with a kick strip and a snow bank on the outline, one gate,
+    reached from the lakeside alley past the skate-rental hut and down a gangway; every piece a walker can touch
+    collides. After dark the rink is lit: floodlight masts round the boards, strings of warm bulbs between them, the
+    lit hut; the ice under the masts is far lighter than the lake beside it, with glints of the lights on it, and the
+    boards stay readable.
+  - *Skating.* Momentum: push strokes build speed (the camera sways and dips with each stroke and rolls into a turn),
+    lean turns, a snow-plough stop; blade and scrape sounds; the visitor's and the others' blades leave marks that
+    fade, a hard stop or turn throws ice spray. Hitting the boards at speed or a skater is a fall that restarts the
+    lap. `skating.js` publishes the visitor's stroke phase, stride, lean, speed, slip and plough (`body`) for a
+    first-person body.
+  - *The other skaters* (`rink-skaters.js`, the crowd's `skate` pose) skate, never walk: knees bent, trunk forward,
+    the pushing leg out to the side and back, a glide between strokes, arms swinging or behind the back, a lean into
+    the bend, a snow-plough to slow down, boots with blades; speed comes only from strokes. A cast with variety:
+    beginners along the boards with a hand on the rail, a couple hand in hand, children, regulars, one fast lapper,
+    people resting at the boards, an occasional stumble. All circle anticlockwise. Nobody is ever inside anybody
+    (the couple is one unit) or inside the visitor, moving or standing: they look ahead, slow down behind and pass
+    on the side that has room; no position jumps. `game/dev/rink-skaters.test.mjs` and
+    `game/dev/harness/rink-skaters-check.cjs` (ten minutes at noon and at 21:00, in the visit) hold this.
 - **Cișmigiu — a whole game at La Șahiști.** At the table of the bet the card offers "Play a game": a full game of
   chess against the regular. The player chooses a colour (the board is turned to it) and one of three strengths: he
   goes easy (shallow search, picks among several good moves, sometimes a weaker one, and lets moves be taken back),

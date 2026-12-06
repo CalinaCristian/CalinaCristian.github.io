@@ -75,7 +75,13 @@ export default {
         const T0 = g.heightAt(0, 0); g.mod((x, z, h) => T0 + (h - T0) * 0.5);
         const lake = osmPoly(d, 'w16292044');
         const landing = d.pois.find(p => p.id === 'n473428602');
-        let level = T0 - 1.3, lakeD = null, shoreY = T0;
+        let level = T0 - 1.3, lakeD = null, shoreY = T0, rinkSite = null;
+        // where the rink's plaque and its hut's attendant stand: on the mapped lakeside alley nearest the rink (OSM
+        // w1508293151, laid on the lake itself), off the kerb; the attendant 2.4 m along the alley from the plaque
+        function rinkPlace() { const ring = osmPoly(d, 'w1508293151'); if (!ring || !lakeD) return null; const [rx, rz] = centroid(ring); let best = null;
+            for (const w of shorePaths) { if (!['footway', 'path', 'pedestrian'].includes(w.k) || w.layer) continue; for (let i = 1; i < w.pts.length; i++) { const [ax, az] = w.pts[i - 1], [bx, bz] = w.pts[i], L = Math.hypot(bx - ax, bz - az); for (let t = 0; t <= L; t += 1) { const x = ax + (bx - ax) * t / L, z = az + (bz - az) * t / L; if (lakeD(x, z) < 3.5) continue; const dd = Math.hypot(x - rx, z - rz); if (!best || dd < best.d) best = { d: dd, x, z }; } } }
+            if (!best) return null; const dl = Math.hypot(rx - best.x, rz - best.z) || 1, sx = -(rz - best.z) / dl, sz = (rx - best.x) / dl;
+            return { ring, best, stand: [[best.x + sx * 2.4, best.z + sz * 2.4], [best.x - sx * 2.4, best.z - sz * 2.4]].sort((m, n) => lakeD(n[0], n[1]) - lakeD(m[0], m[1]))[0] }; }
         const winterSeason = s => s.r3d?.weather?.season ? s.r3d.weather.season === 'winter' : [12,1,2].includes(+new Intl.DateTimeFormat('en', {timeZone:'Europe/Bucharest',month:'numeric'}).format(s.r3d?.simDate || s.host.date || new Date()));
         // (owner, 2026-11-11: "cismigiu gardens still look terrible ... a FULL visual refresh") The lake was a flat sheet over a
         // terrain pushed down inside the outline, drawn by 3 m grid cells as a jagged stepped bank, water spilling past the
@@ -200,7 +206,12 @@ export default {
                     ctx.onUpdate((dt, s2) => { m.visible = !winterSeason(s2); m.position.y = level + .02 + Math.sin(s2.t * 1.1 + k) * .02; }); }
             }
             const lw = ringOffset(lake, 0.24); lw.push(lw[0]);
-            const open = (x, z) => (landing && Math.hypot(x - landing.x, z - landing.z) < 8) || bridges.some((w) => distPolyline(x, z, w.pts).d < 2.6) || shorePaths.some((w) => { const e0 = w.pts[0], e1 = w.pts[w.pts.length - 1]; return [e0, e1].some(([ex, ez]) => Math.hypot(ex - x, ez - z) < 2.2) && distPolyline(x, z, w.pts).d < 1.8; });
+            // the rink's gangway (winter) lands on the kerb at the point of the lake's edge nearest the rink's gate: the railing
+            // has a 2.5 m gate there (skate-rink.js closes it with a railing of its own the rest of the year)
+            rinkSite = rinkPlace();
+            if (rinkSite) { const st = rinkSite.stand, gq = distPolyline(st[0], st[1], [...rinkSite.ring, rinkSite.ring[0]]), k = distPolyline(gq.cx, gq.cz, lw), A = lw[k.i], C = lw[k.i + 1], L = Math.hypot(C[0] - A[0], C[1] - A[1]) || 1, ux = (C[0] - A[0]) / L, uz = (C[1] - A[1]) / L, half = Math.min(1.25, L * k.t - .05, L * (1 - k.t) - .05);
+                if (half > .9) { lw.splice(k.i + 1, 0, [k.cx - ux * half, k.cz - uz * half], [k.cx + ux * half, k.cz + uz * half]); rinkSite.shore = { x: k.cx, z: k.cz, ux, uz, y: yTop, level, w: half * 2 }; } }
+            const open = (x, z) => (rinkSite?.shore && Math.hypot(x - rinkSite.shore.x, z - rinkSite.shore.z) < rinkSite.shore.w / 2 - .04) || (landing && Math.hypot(x - landing.x, z - landing.z) < 8) || bridges.some((w) => distPolyline(x, z, w.pts).d < 2.6) || shorePaths.some((w) => { const e0 = w.pts[0], e1 = w.pts[w.pts.length - 1]; return [e0, e1].some(([ex, ez]) => Math.hypot(ex - x, ez - z) < 2.2) && distPolyline(x, z, w.pts).d < 1.8; });
             let run = []; const flush = () => { if (run.length >= 2) { railing(b, run, () => yTop, { h: 0.75, post: 2.4, color: '#22292a', r: 0.022 }); for (let i = 1; i < run.length; i++) { const [ax, az] = run[i - 1], [bx, bz] = run[i]; ctx.collider({ wall: true, ax, az, bx, bz, y0a: level - 3, y1a: level + 4, y0b: level - 3, y1b: level + 4, x: (ax + bx) / 2, z: (az + bz) / 2, r: Math.hypot(bx - ax, bz - az) / 2 + 0.5 }); } } run = []; };
             for (let i = 0; i < lw.length; i++) { const [x, z] = lw[i]; if (open(x, z)) { flush(); continue; } if (i > 0 && open((x + lw[i - 1][0]) / 2, (z + lw[i - 1][1]) / 2)) flush(); run.push([x, z]); }
             flush();
@@ -314,6 +325,8 @@ export default {
         const paths = d.ways.filter((w) => ['footway', 'path', 'pedestrian', 'cycleway', 'service'].includes(w.k));
         ctx.trees = ctx.trees.filter((t) => !paths.some((w) => distPolyline(t.x, t.z, w.pts).d < 2.6));
         if (bikeDock) ctx.trees = ctx.trees.filter((t) => Math.hypot(t.x - bikeDock.x, t.z - bikeDock.z) > 4.5);
+        // (and none of these inferred trees where the rink's rental hut stands: 2.55 m from the stand towards the ice, skate-rink.js)
+        if (rinkSite) { const st = rinkSite.stand, gq = distPolyline(st[0], st[1], [...rinkSite.ring, rinkSite.ring[0]]), gl = Math.hypot(gq.cx - st[0], gq.cz - st[1]) || 1, hx = st[0] + (gq.cx - st[0]) / gl * 2.55, hz = st[1] + (gq.cz - st[1]) / gl * 2.55; ctx.trees = ctx.trees.filter((t) => Math.hypot(t.x - hx, t.z - hz) > 3.4); }
         const ic = sp.photo.iconic; let shore = { x: ic.x, z: ic.z };
         if (lake) { const q = distPolyline(ic.x, ic.z, [...lake, lake[0]]), [lx, lz] = centroid(lake), inside = inPoly(ic.x, ic.z, lake); const ox = q.cx - lx, oz = q.cz - lz, L = Math.hypot(ox, oz) || 1; shore = { x: q.cx + ox / L * 3.2, z: q.cz + oz / L * 3.2 }; void inside; }
         const view = (t) => { const a = (320 * Math.PI) / 180, fx = Math.sin(a), fz = -Math.cos(a), u = (t.x - shore.x) * fx + (t.z - shore.z) * fz; if (u < -3 || u > 120) return true; const v = Math.abs((t.x - shore.x) * fz - (t.z - shore.z) * fx); return v > 3 + u * 0.18; };
@@ -329,16 +342,17 @@ export default {
         // (round 3, 2026-11-13) the rink (OSM w1508293151) is laid on the lake itself: 18 m west of its centre the plaque
         // stood in the water (terrain −1.97 m, no walk surface). It now stands on the nearest mapped lakeside alley,
         // off the kerb, facing the rink.
-        if (rink) { const [rx, rz] = centroid(rink); let best = null;
-            for (const w of shorePaths) { if (!['footway', 'path', 'pedestrian'].includes(w.k) || w.layer) continue; for (let i = 1; i < w.pts.length; i++) { const [ax, az] = w.pts[i - 1], [bx, bz] = w.pts[i], L = Math.hypot(bx - ax, bz - az); for (let t = 0; t <= L; t += 1) { const x = ax + (bx - ax) * t / L, z = az + (bz - az) * t / L; if (lakeD && lakeD(x, z) < 3.5) continue; const dd = Math.hypot(x - rx, z - rz); if (!best || dd < best.d) best = { d: dd, x, z }; } } }
+        if (rink) { const [rx, rz] = centroid(rink), best = rinkSite?.best || rinkPlace()?.best || null;
             const px = best ? best.x : rx - 18, pz = best ? best.z : rz; ctx.plaque(PL[2], px, pz, Math.atan2(rx - px, rz - pz) + Math.PI, { style: 'park' }); ctx.extras.rinkPlaque = { x: +px.toFixed(1), z: +pz.toFixed(1), onAlley: !!best };
             // winter: skating on the mapped rink (laid on the frozen lake, a little above the water sheet). The attendant
             // stands on the same alley, 2.4 m along it from the plaque.
-            if (best && lakeD) { const dl = Math.hypot(rx - px, rz - pz) || 1, sx = -(rz - pz) / dl, sz = (rx - px) / dl, cand = [[px + sx * 2.4, pz + sz * 2.4], [px - sx * 2.4, pz - sz * 2.4]].sort((m, n) => lakeD(n[0], n[1]) - lakeD(m[0], m[1]))[0];
-                const rinkApi = skateRink(ctx, { ring: rink, y: level + .07, stand: { x: cand[0], z: cand[1] }, winter: winterSeason, source: 'w1508293151',
+            if (best && lakeD) { const cand = (rinkSite || rinkPlace()).stand;
+                const rinkApi = skateRink(ctx, { ring: rink, y: level + .07, stand: { x: cand[0], z: cand[1] }, shore: rinkSite?.shore || null, winter: winterSeason, source: 'w1508293151',
                     onDone: s => bucActivity(s, 'cismigiu', 'skating', '⛸ Three laps on Patinoarul Cișmigiu', 'Three clean laps with the other skaters, in a pair of 42s.') });
                 ctx.extras.skating = rinkApi;
-                ctx.interactables.push({ kind: 'skating', x: cand[0], z: cand[1], source: 'w1508293151', r: 2.4, label: 'Skate on Patinoarul Cișmigiu (winter)', tourActivityIds: ['skating'], tourAvailable: winterSeason, cond: () => !rinkApi.active(), use: s => rinkApi.start(s) }); } }
+                ctx.interactables.push({ kind: 'skating', x: cand[0], z: cand[1], source: 'w1508293151', r: 2.4, label: 'Skate on Patinoarul Cișmigiu (winter)', tourActivityIds: ['skating'], tourAvailable: winterSeason, cond: () => !rinkApi.active(), use: s => rinkApi.start(s) });
+                // (the same at the gate, for whoever walked down the gangway first)
+                if (rinkApi.gangway) ctx.interactables.push({ kind: 'skating', x: rinkApi.gangway.landing.x, z: rinkApi.gangway.landing.z, source: 'w1508293151', r: 1.8, label: 'Step onto the ice (winter)', cond: s => winterSeason(s) && !rinkApi.active(), use: s => rinkApi.start(s) }); } }
         ctx.plaque(PL[3], rot.x + rotR + 4.5, rot.z + 2, Math.PI / 2, { style: 'bronze', credit: 'Writers\' Rotunda (1943); busts by several sculptors.' });
         ctx.plaque(PL[4], -40, 40, Math.PI / 2, { style: 'park' });
         { const [x,z]=chessTables[4];chessPuzzle(ctx,{x,z,y:g.heightAt(ch.x,ch.z)+.8,source:ch.id,onDone:s=>bucActivity(s,'cismigiu','chess-problem','♟️ Mat în două','You solved the regular\'s problem before his clock ran out and won the bet at La Șahiști.'),onGame:s=>bucActivity(s,'cismigiu','chess-game','♟️ O partidă la La Șahiști','You played the regular a whole game of chess and did not lose.')}); }

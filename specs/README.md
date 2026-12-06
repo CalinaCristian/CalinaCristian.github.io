@@ -12,7 +12,7 @@ place: [`handoffs/fidelity/BACKLOG.md`](../handoffs/fidelity/BACKLOG.md).
 | [12-buildings-streetscape.md](12-buildings-streetscape.md) | Buildings, shopfronts/brands, rooftop signs, street furniture, trees, landmarks in districts |
 | [13-traffic.md](13-traffic.md) | Traffic AI, congestion hotspots (standstill), pedestrians, transit |
 | [14-on-foot.md](14-on-foot.md) | Get out of the car, walk/run/jump (GTA-style), enter offices on foot |
-| [15-tourist-spots.md](15-tourist-spots.md) | Top-10 tourist spots per city as walk-only high-fidelity bonus scenes |
+| [15-tourist-spots.md](15-tourist-spots.md) | The must-see tourist places of each city as walk-only high-fidelity bonus scenes |
 | [16-photo-mode.md](16-photo-mode.md) | Pull out a camera, viewfinder, take pictures, save to the device |
 | [17-cockpit-ui.md](17-cockpit-ui.md) | Cockpit, in-car nav screen, mirror, HUD, text fitting, menus |
 | [18-weather-lighting.md](18-weather-lighting.md) | Real-time sun, day/night, weather + seasons from real data, lighting |

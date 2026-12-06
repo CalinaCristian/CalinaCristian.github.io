@@ -140,7 +140,6 @@ class SceneContext {
     osmBackdrop(o = {}) {
         const d = this.data, ex = [...this.exclude, ...(o.exclude || [])];
         this.ground.settle?.(o.settle);
-        paintOSM(this.painter, d, { skipWays: this.skipWays, skipAreas: this.skipAreas, skipBuildings: this.skipBuildings, ...o.paint });
         // the same streets as geometry over the painting (roads.js): kerbs and sidewalks inside the fine terrain patch,
         // carriageways and markings a little beyond it; the walking surface follows through ground.roadLift
         if (o.roads !== false && !globalThis.__spotsLegacy) {
@@ -148,6 +147,11 @@ class SceneContext {
             this.roads = planSpotRoads(d, { skipWays: this.skipWays, US: d.city !== 'bucharest', detail: inner, far: { x0: inner.x0 - pad, z0: inner.z0 - pad, x1: inner.x1 + pad, z1: inner.z1 + pad }, ...this.roadOpts });
             this.ground.roadLift = this.roads.lift; this.roads.planMs = Math.round(performance.now() - t0);
         }
+        // a crossing over a street drawn as geometry is the street's own (zebra bars or none): not painted again, where
+        // the painted bars would only show beside the carriageway, on the verge
+        const R = this.roads, F = R?.far, drawn = R ? (w) => w.pts.some((p, i) => { const q = w.pts[i + 1] || p, n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]))); for (let k = 0; k <= n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, z = p[1] + (q[1] - p[1]) * k / n; if (x >= F.x0 && x <= F.x1 && z >= F.z0 && z <= F.z1 && R.inCarriage(x, z)) return true; } return false; }) : null;
+        const paintSkip = drawn ? new Set([...this.skipWays, ...d.ways.filter((w) => (w.footway === 'crossing' || (w.k === 'footway' && w.crossing)) && w.pts?.length > 1 && drawn(w)).map((w) => w.id)]) : this.skipWays;
+        paintOSM(this.painter, d, { skipWays: paintSkip, skipAreas: this.skipAreas, skipBuildings: this.skipBuildings, ...o.paint }); // (osm.js is hashed into the Seattle context cache: left as it is)
         // a replaced building takes its parts with it, also the ones that overhang its outline by a rounding sliver (hero-parts.js)
         const replaced = replacedBuildingParts(d.buildings, this.skipBuildings);
         const B = buildBuildings(d, this.ground, { skip: replaced, preserveSources:o.preserveSources, wallOpenings:o.wallOpenings, exclude: ex, urban: o.urban ?? true, style: o.style, filter: o.filter, shopStyle: o.shopStyle });

@@ -459,7 +459,8 @@ dimensions (`road-surface.js`, spec 11 R11.2, R11.3, R11.9):
   3 / 9 m); an untagged residential street, a service road and a street paved in setts or brick carry none. A mapped
   crossing (`footway=crossing`, not `unmarked`) gets zebra bars from kerb to kerb along the traffic, and a stop line
   on each approach when it is signalled. Tram rails are steel in the carriageway and lie on ballast away from it.
-  Nothing is painted that the data does not carry.
+  Nothing is painted that the data does not carry, and a crossing of a street drawn as geometry is not painted into
+  the terrain as well (its bars would show on the verge beside the carriageway).
 - The walker, the crowd, street furniture, lamps and prop colliders stand on the raised surface
   (`Ground.walkTop`, `ctx.streetGround`); nobody floats above a sidewalk or sinks into it.
 - Kerbs and sidewalks are built inside the fine terrain patch, carriageways and markings up to 160 m beyond it

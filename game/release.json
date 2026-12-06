@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-8bc66dfd5194ceb6",
-  "sourceCommit": "3e7850c3731b9cc51d35f9a561cbcd94b54d55ae",
-  "fingerprint": "8bc66dfd5194ceb68db13a5e3980a9115a2ee4c1c7a8ae17cd04b885d353bc66",
+  "releaseId": "game-02055475bb0ac014",
+  "sourceCommit": "676c48c260bafe81e06697d6cd15c4d499ba9cbb",
+  "fingerprint": "02055475bb0ac014afba0afafdc471ea6ac20acc936547e4be52c4bba152dd95",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -466,7 +466,7 @@
     },
     {
       "path": "game/src/first-person-hands.js",
-      "sha256": "3303048726760cc32f802a8ab749fa487a497171e459bccef3a914af07d28504"
+      "sha256": "7b95cbf00eb4b6a25dc9169d4deeb150f4882450e57549a2330d9cd83a0d01b8"
     },
     {
       "path": "game/src/flight.js",
@@ -734,7 +734,7 @@
     },
     {
       "path": "game/src/main.js",
-      "sha256": "ae4ea1e7301f39eb2f8414ec17961e2ac9dad2c26791f44a1183d050d5123fc1"
+      "sha256": "774bc5d6b3c6fd76b000e6abef0f02e708a213a8c02aa4ee6b12799c2e4e6474"
     },
     {
       "path": "game/src/map-place-actions.js",
@@ -1678,7 +1678,7 @@
     },
     {
       "path": "game/src/vehicle-cockpit.js",
-      "sha256": "daeecea8522008e9c4e98c12ff4b49a8aa7005829d6daad4ab4b68ffa65364fe"
+      "sha256": "50b24b3ee732ff4424158f365cfbe69032d6b216949f346a5d3689ebafe53fd9"
     },
     {
       "path": "game/src/vehicle-geom.js",

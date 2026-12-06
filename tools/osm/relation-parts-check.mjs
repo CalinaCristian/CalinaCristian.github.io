@@ -21,6 +21,7 @@ try {
     const fixture = path.join(tmp, 'tiles/sea_fixture.xml'); fs.writeFileSync(fixture, xml);
     execFileSync(process.execPath, [path.join(tmp, 'tools/osm/build-data.mjs'), '--tiles', path.join(tmp, 'tiles'), '--city', 'seattle', '--district', 'bellevue'], { stdio: 'pipe' });
     const dataPath = path.join(tmp, 'game/data/seattle-bellevue.json'), d = readDistrictData(dataPath);
+    execFileSync(process.execPath, [path.join(root, 'tools/osm/pack-district.mjs'), '--unpack', dataPath.replace(/\.json$/, '.bin.gz'), dataPath], { stdio: 'pipe' }); // the auditor reads unpacked JSON
     execFileSync('python3', ['-I', path.join(root, 'tools/osm/building-audit.py'), '--data', dataPath, '--osm', fixture, '--out', path.join(tmp, 'audit')], { stdio: 'pipe' });
     const rows = JSON.parse(fs.readFileSync(path.join(tmp, 'audit.json')));
     const actualParts = [...original.rels].filter(([, r]) => r.tags['building:part'] && !r.tags.building);

@@ -56,13 +56,17 @@ export function oldTownTerraces(ctx, o = {}) {
         const depth = Math.min(o.maxDepth ?? 3.4, half * 0.62), W = 5.5 + r() * 3, seededColour=r.pick(awn),canopy=o.canopies?.[p.id],col=canopy?.colour||seededColour,canopyKey=canopy?.glass?'terrace-glass':'fabric',cx = f.x + f.nx * depth / 2, cz = f.z + f.nz * depth / 2;
         // pergola: 4 posts, beams, canvas roof sloping to the street, side valance
         const P = (u, v) => [f.x + tx * u + f.nx * v, f.z + tz * u + f.nz * v];
-        for (const [u, v] of [[-W / 2, depth - 0.15], [W / 2, depth - 0.15], [-W / 2, 0.3], [W / 2, 0.3]]) { const [x, z] = P(u, v); b.box(x, y, z, 0.1, 2.75, 0.1, '#2b2724', 'metal'); }
+        // What stops the walker is what stands there: each post, table set, sofa, planter, heater and menu board has its own
+        // collider. (One box over the whole terrace also closed the open paving between the tables and the street: an
+        // invisible wall along every terrace front.) Local x follows the façade tangent, local z its outward normal.
+        const solid = { box: (x, z, hw, hd, h) => ctx.box(x, z, hw, hd, yaw, { prop: true, h, y }), circle: (x, z, rad, h) => ctx.box(x, z, rad, rad, yaw, { prop: true, h, y }) };
+        for (const [u, v] of [[-W / 2, depth - 0.15], [W / 2, depth - 0.15], [-W / 2, 0.3], [W / 2, 0.3]]) { const [x, z] = P(u, v); b.box(x, y, z, 0.1, 2.75, 0.1, '#2b2724', 'metal'); solid.circle(x, z, 0.09, 2.75); }
         const [ax, az] = P(-W / 2, 0.15), [bx, bz] = P(W / 2, 0.15), [cx2, cz2] = P(W / 2, depth), [dx2, dz2] = P(-W / 2, depth);
         b.quad([dx2, y + 2.6, dz2], [cx2, y + 2.6, cz2], [bx, y + 3.05, bz], [ax, y + 3.05, az], col, canopyKey);
         b.quad([ax, y + 3.03, az], [bx, y + 3.03, bz], [cx2, y + 2.58, cz2], [dx2, y + 2.58, dz2], col, canopyKey); // underside, 2 cm below (no coplanar faces)
         { const [vx, vz] = P(0, depth); b.box(vx, y + 2.3, vz, 0.03, 0.3, W, col, 'fabric', yaw + Math.PI / 2); }
         // furniture at real size (note 22): round bistro tables with two slatted chairs facing each other, a cushioned rattan
-        // sofa along the façade on some terraces, bamboo planters at the ends, a patio heater, a menu A-board at the street end
+        // sofa along the façade on some terraces, bamboo planters at the ends, a patio heater, a menu A-board at the street end (1.5 m clear of the lane's centre line, where people walk)
         const nT = Math.max(1, Math.floor(W / 2.1)), chairCol = r.pick(['#3a2c22', '#6b4a32', '#22262a', '#8a6a48']), sofa = depth >= 2.8 && r() < 0.5;
         const chair = (qx, qz, fyaw) => { // fyaw: direction the sitter faces
             const fx = Math.sin(fyaw), fz = Math.cos(fyaw), sx = Math.cos(fyaw), sz = -Math.sin(fyaw);
@@ -73,18 +77,18 @@ export function oldTownTerraces(ctx, o = {}) {
             for (const hh of [0.62, 0.78]) b.box(bx, y + hh, bz, 0.42, 0.08, 0.025, chairCol, 'wood', fyaw);
         };
         for (let i = 0; i < nT; i++) { const u = -W / 2 + (i + 0.5) * W / nT, [x, z] = P(u, depth * (sofa ? 0.62 : 0.55)); b.cyl(x, y, z, 0.22, 0.03, '#1e1f21', 'metal', 8); b.cyl(x, y, z, 0.03, 0.73, '#1e1f21', 'metal', 6); b.cyl(x, y + 0.73, z, 0.33, 0.035, r.pick(['#d8d2c4', '#6b4a32', '#2a2a2a', '#efe9dc']), 'wood', 12);
+            solid.box(x, z, 0.82, 0.3, 0.9); // the table with its two chairs
             for (const s of [-1, 1]) { const [qx, qz] = P(u + s * 0.55, depth * (sofa ? 0.62 : 0.55)); const fyaw = Math.atan2(-s * tx, -s * tz); chair(qx, qz, fyaw); out.seats.push({ x: qx - s * tx * 0.04, z: qz - s * tz * 0.04, y, yaw: fyaw }); } }
         if (sofa) { // rattan sofa with grey cushions against the pergola's façade side, facing the street
             const [sx0, sz0] = P(0, 0.62), cush = r.pick(['#8c8f93', '#d8d0c0', '#5a6a5a', '#7a2230']);
-            b.box(sx0, y, sz0, W - 0.8, 0.42, 0.75, '#7a5a3a', 'wood', yaw + Math.PI / 2); b.box(sx0, y + 0.425, sz0, W - 0.9, 0.12, 0.7, cush, 'fabric', yaw + Math.PI / 2);
-            const [bk, bkz] = P(0, 0.2); b.box(bk, y + 0.42, bkz, W - 0.8, 0.5, 0.14, '#7a5a3a', 'wood', yaw + Math.PI / 2); b.box(bk + f.nx * 0.18, y + 0.5, bkz + f.nz * 0.18, W - 1.0, 0.34, 0.12, cush, 'fabric', yaw + Math.PI / 2); // offsets keep every face ≥ 3 cm from its neighbours (audit z-fight)
+            b.box(sx0, y, sz0, W - 0.8, 0.42, 0.75, '#7a5a3a', 'wood', yaw); b.box(sx0, y + 0.425, sz0, W - 0.9, 0.12, 0.7, cush, 'fabric', yaw);
+            const [bk, bkz] = P(0, 0.2); b.box(bk, y + 0.42, bkz, W - 0.8, 0.5, 0.14, '#7a5a3a', 'wood', yaw); b.box(bk + f.nx * 0.18, y + 0.5, bkz + f.nz * 0.18, W - 1.0, 0.34, 0.12, cush, 'fabric', yaw); // offsets keep every face ≥ 3 cm from its neighbours (audit z-fight)
             for (let u = -W / 2 + 0.9; u < W / 2 - 0.5; u += 1.2) { const [qx, qz] = P(u, 0.72); out.seats.push({ x: qx, z: qz, y, yaw }); }
+            { const [qx, qz] = P(0, 0.56); solid.box(qx, qz, W / 2 - 0.4, 0.44, 0.92); }
         }
-        for (const s of [-1, 1]) { const [x, z] = P(s * (W / 2 + 0.35), depth * 0.5); b.box(x, y, z, 0.5, 0.55, 0.5, '#3b3a36', 'concrete', yaw); for (let q = 0; q < 5; q++) { const ox = (r() - 0.5) * 0.3, oz = (r() - 0.5) * 0.3; b.cyl(x + ox, y + 0.55, z + oz, 0.015, 1.2 + r() * 0.6, '#7d8a4a', 'plant', 4); b.sphere(x + ox, y + 1.5 + r() * 0.4, z + oz, 0.18, 0.32, 0.18, '#4f7a3a', 'plant', 6, 4); } }
-        if (r() < 0.6) { const [x, z] = P(W / 2 - 0.5, depth - 0.45); b.cyl(x, y, z, 0.22, 0.06, '#2b2d30', 'metal', 10); b.cyl(x, y, z, 0.05, 2.1, '#5c5f63', 'steel', 8); b.cyl(x, y + 2.05, z, 0.34, 0.1, '#5c5f63', 'steel', 12, 0.4); }
-        { const [x, z] = P(-W / 2 - 0.2, depth + 0.35), a = yaw + Math.PI / 2; b.box(x, y, z, 0.55, 1.05, 0.06, '#1b1c1d', 'wood', a, 0.12); b.box(x, y, z, 0.55, 1.05, 0.06, '#1b1c1d', 'wood', a, -0.12); b.box(x + f.nx * 0.07, y + 0.25, z + f.nz * 0.07, 0.45, 0.6, 0.02, '#e9e4d6', 'paint', a + Math.PI / 2 * 0, 0.12); }
-        // Local x follows the facade tangent; local z follows its outward normal.
-        ctx.box(cx, cz, W / 2 + 0.6, depth / 2, yaw, { prop: true, h: 0.8 });
+        for (const s of [-1, 1]) { const [x, z] = P(s * (W / 2 + 0.35), depth * 0.5); b.box(x, y, z, 0.5, 0.55, 0.5, '#3b3a36', 'concrete', yaw); solid.box(x, z, 0.25, 0.25, 1.6); for (let q = 0; q < 5; q++) { const ox = (r() - 0.5) * 0.3, oz = (r() - 0.5) * 0.3; b.cyl(x + ox, y + 0.55, z + oz, 0.015, 1.2 + r() * 0.6, '#7d8a4a', 'plant', 4); b.sphere(x + ox, y + 1.5 + r() * 0.4, z + oz, 0.18, 0.32, 0.18, '#4f7a3a', 'plant', 6, 4); } }
+        if (r() < 0.6) { const [x, z] = P(W / 2 - 0.5, depth - 0.45); b.cyl(x, y, z, 0.22, 0.06, '#2b2d30', 'metal', 10); b.cyl(x, y, z, 0.05, 2.1, '#5c5f63', 'steel', 8); solid.circle(x, z, 0.2, 2.1); b.cyl(x, y + 2.05, z, 0.34, 0.1, '#5c5f63', 'steel', 12, 0.4); }
+        { const [x, z] = P(-W / 2 - 0.2, Math.min(depth + 0.35, Math.max(depth - 0.3, half - 1.5))), a = yaw + Math.PI / 2; b.box(x, y, z, 0.55, 1.05, 0.06, '#1b1c1d', 'wood', a, 0.12); b.box(x, y, z, 0.55, 1.05, 0.06, '#1b1c1d', 'wood', a, -0.12); solid.box(x, z, 0.1, 0.28, 1.05); b.box(x + f.nx * 0.07, y + 0.25, z + f.nz * 0.07, 0.45, 0.6, 0.02, '#e9e4d6', 'paint', a + Math.PI / 2 * 0, 0.12); }
         out.lamps.push({ x: cx, z: cz, h: 2.6, noPost: true });
         out.terraces.push({ source: p.id, x: cx, z: cz, yaw, W, depth, name: p.name, f });
     }

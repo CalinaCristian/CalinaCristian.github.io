@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-131344139d67b8d2",
-  "sourceCommit": "28783d7d16d5e81eccc3cde83d293fb3317117e9",
-  "fingerprint": "131344139d67b8d2036be350ebb4748e061aa801524a7dce4b91c6530bc67485",
+  "releaseId": "game-5887a5e99d011ac9",
+  "sourceCommit": "f9654a43469c6e5d0eb5d5f52a93cc785d08f514",
+  "fingerprint": "5887a5e99d011ac95239b9b39e05494c3f93633fc199e511c0d5e334281f72ff",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -154,7 +154,7 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "f2f191d18ed9c9009104da99b4753a0d65180deb16420c199bc3048a46c2c157"
+      "sha256": "5b264c7516509aaf68e78a01ac866702a54eeb82c9c99ba524c2bf06af51c207"
     },
     {
       "path": "game/src/achievements.js",
@@ -990,7 +990,7 @@
     },
     {
       "path": "game/src/save.js",
-      "sha256": "ee2ab7198742a6bade6ebc18e720dfd75431d73373c760e62d8b0c4fb2bd3407"
+      "sha256": "9e075547f71bc156dfe46f0ff4ef6e1af40a28f4a58c5e1044b029ebbf1340d2"
     },
     {
       "path": "game/src/sceneResources.js",

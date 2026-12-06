@@ -2,6 +2,7 @@
 // The signal timing of the crossing and the people of both activities are authored game play (arcul-activities.js).
 import { GeoBatch, offsetPolyline, inPoly, distPolyline, polylineLength, alongPolyline } from '../kit.js';
 import { bucBackdrop, placeLandmark } from '../buc.js';
+import { buildFarContext } from '../far-context.js';
 import { roadWidth } from '../osm.js';
 import { addTraffic } from '../cars.js';
 import { ARC_SOURCE_PARTS } from '../../landmark-arcul-source.js';
@@ -27,7 +28,8 @@ const INSCRIPTIONS = [
 ];
 
 export default {
-    env: { fogFar: 3000, ambientCity: .25, groundAlbedo: .12 },
+    // (edgeM: the haze that hides the edge of the content; the far context reaches 3 km from the Arc)
+    env: { fogFar: 3000, edgeM: 8000, ambientCity: .25, groundAlbedo: .12 },
     async build(ctx) {
         const g=ctx.ground,d=ctx.data,sp=ctx.spot('arcul-de-triumf'),course=arcRaceCourse(d),roundabout=arcRoundabout(d);
         const arch=d.buildings.find(b=>b.id==='w217851530');
@@ -43,7 +45,16 @@ export default {
         // These walks already have exact paved area polygons; a second default
         // 2.2m-wide line would widen them and paint across the gravel petals.
         for(const id of ['w1479986588','w1479986589','w1479986590'])ctx.skipWays.add(id);
-        ctx.terrainOpts={bg:'#707c54',bgMask:'grass',innerPx:2048,innerStep:3,outerStep:16,outerPad:700};
+        // The terrace sees past the visit's own extract: the mapped city out to 3 km as a low-detail layer
+        // (far-context.js), Casa Presei Libere as its landmark model on its mapped place. The far ground lies a
+        // little under the visit's terrain, which ends 900 m out.
+        const FAR_Y=floor-3,TB=880;
+        ctx.terrainOpts={bg:'#707c54',bgMask:'grass',innerPx:2048,innerStep:3,outerStep:16,outerPad:700,skirtY:FAR_Y,skirtColor:'#84877b'};
+        {const CP=placeLandmark(ctx,'casapresei',{y:FAR_Y,collide:false}),DT=d.terrain;
+            ctx.extras.farContext=await buildFarContext(ctx,{scene:'arcul-de-triumf',y:FAR_Y,groundAt:(x,z)=>Math.abs(x-AR.x)<TB&&Math.abs(z-AR.z)<TB?g.heightAt(x,z):null,
+                skip:(b)=>!!CP&&(b.id==='r15922160'||Math.hypot(b.p[0][0]-CP.x,b.p[0][1]-CP.z)<60),
+                treeBox:{x0:DT.x0,z0:DT.z0,x1:DT.x0+(DT.nx-1)*DT.d,z1:DT.z0+(DT.nz-1)*DT.d}});
+            ctx.extras.farContext.casaPresei=CP&&{x:CP.x,z:CP.z,y:FAR_Y};}
         // No generated ground-floor shopfronts here: the square is villas, embassies,
         // sports grounds and the park (Street View 2026-11-12); mapped businesses get name boards below.
         // (r3) Kiseleff lamps in the official panoramas (44.46606, 26.07864 and 44.46766, 26.07788): light grey poles with one

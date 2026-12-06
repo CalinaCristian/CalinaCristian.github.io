@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { signalPlan, footwayStages, onStage, createCrossing, enoughGreen, signalAdvice, crossingRoute, WALK_PACE } from '../src/spots/crossing-signals.js';
-import { aimAt, aimError, compassPoint, inGlass, createSpotting } from '../src/spots/spotting-game.js';
+import { aimAt, aimError, compassPoint, inGlass, createSpotting, aimGuide, turnWords, createHint, tapeAt } from '../src/spots/spotting-game.js';
 
 test('the signal plan: one stage walks at a time, cars of that carriageway are held for its whole slot', () => {
     const plan = signalPlan({ walk: 16, blink: 4, gap: 4, n: 2 }); assert.equal(plan.period, 48);
@@ -107,4 +107,27 @@ test('a round: each named place held in the glass in turn, against the clock', (
     assert(hold(targets[2], 1).includes('found')); const last = hold(targets[0], 1); assert(last.includes('done')); assert.equal(g.state.phase, 'done'); assert.equal(g.state.found.length, 3);
     const slow = createSpotting(eye, targets, { time: 3 }); let ev = []; for (let s = 0; s < 4; s += .1) ev.push(...slow.step(.1, { yaw: 2, pitch: 0 })); assert(ev.includes('timeout')); assert.equal(slow.state.phase, 'timeout');
     assert.deepEqual(slow.step(.1, aimAt(eye, targets[0])), [], 'nothing counts after the time is up');
+});
+
+test('the way to a place in words: left / right by how far round, then higher / lower, then there', () => {
+    assert.equal(turnWords(3), 'behind you'); assert.equal(turnWords(1.4), 'far round to your left'); assert.equal(turnWords(-1.4), 'far round to your right');
+    assert.equal(turnWords(.5), 'to your left'); assert.equal(turnWords(-.1), 'a little right'); assert.equal(turnWords(.01, .05), 'a little higher'); assert.equal(turnWords(0, -.05), 'a little lower'); assert.equal(turnWords(0, 0), 'right there');
+    const from = { x: 0, y: 27, z: 0 }, north = { x: 0, y: 27, z: -1000, r: 40 };
+    // (yaw 0 looks north; a positive yaw turns left, to the west)
+    let g = aimGuide({ yaw: -Math.PI / 2, pitch: 0 }, from, north); assert.ok(Math.abs(g.turn - Math.PI / 2) < 1e-9); assert.equal(g.words, 'far round to your left'); assert.equal(g.heat, 'far'); assert.equal(g.inside, false);
+    g = aimGuide({ yaw: .2, pitch: 0 }, from, north); assert.equal(g.words, 'a little right'); assert.equal(g.heat, 'close');
+    g = aimGuide({ yaw: .06, pitch: 0 }, from, north); assert.equal(g.heat, 'very close');
+    g = aimGuide({ yaw: .01, pitch: 0 }, from, north); assert.equal(g.inside, true); assert.equal(g.heat, 'on it');
+    // the tape: a bearing ahead sits in the middle, one to the right (east of north) on the right half, one behind is off it
+    assert.ok(Math.abs(tapeAt(0, 0)) < 1e-9); assert.ok(tapeAt(0, -Math.PI / 8) > 0 && tapeAt(0, -Math.PI / 8) < 1); assert.ok(Math.abs(tapeAt(0, Math.PI)) > 1);
+});
+
+test('the hint: 8 s without getting closer grows the arrow, 14 s outlines the place, and it stays until the next place', () => {
+    const h = createHint(); let level = 0, e = 1.5;
+    for (let t = 0; t < 6; t += .1) { e -= .02; level = h.step(.1, e); } assert.equal(level, 0, 'getting closer: no hint'); assert.equal(h.trend, 'warmer');
+    for (let t = 0; t < 2; t += .1) { e += .02; h.step(.1, e); } assert.equal(h.trend, 'colder');
+    for (let t = 0; t < 6.5; t += .1) level = h.step(.1, e); assert.equal(level, 1);
+    for (let t = 0; t < 6; t += .1) level = h.step(.1, e); assert.equal(level, 2);
+    for (let t = 0; t < 3; t += .1) { e -= .04; level = h.step(.1, e); } assert.equal(level, 2, 'the outline stays while the player closes in');
+    h.reset(); assert.equal(h.step(.1, 1), 0); assert.equal(h.lost, 0);
 });

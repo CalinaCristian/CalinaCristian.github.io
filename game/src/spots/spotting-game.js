@@ -47,3 +47,43 @@ export function createSpotting(from, targets, { order = null, ask = 3, time = 60
         },
     };
 }
+
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+/** the way to a target in plain words: `turn` rad to the left (+) / right (-), `tilt` rad up (+) / down (-) */
+export function turnWords(turn, tilt = 0) {
+    const a = Math.abs(turn), side = turn > 0 ? 'left' : 'right';
+    if (a > 2.5) return 'behind you';
+    if (a > 1.1) return `far round to your ${side}`;
+    if (a > .3) return `to your ${side}`;
+    if (a > .045) return `a little ${side}`;
+    return Math.abs(tilt) > .03 ? (tilt > 0 ? 'a little higher' : 'a little lower') : 'right there';
+}
+/**
+ * Guidance to `target` for the aim: { turn, tilt (rad, + = left / up), error, allow, k (error / allow), inside,
+ * words (turnWords), heat ('on it' | 'very close' | 'close' | 'far') }
+ */
+export function aimGuide(aim, from, target) {
+    const e = aimError(aim, from, target), turn = wrap(e.yaw - aim.yaw), tilt = e.pitch - aim.pitch, k = e.error / e.allow, off = Math.max(0, e.error - e.allow);
+    return { turn, tilt, error: e.error, allow: e.allow, k, inside: k < 1, words: turnWords(turn, tilt), heat: k < 1 ? 'on it' : off < .06 ? 'very close' : off < .3 ? 'close' : 'far' };
+}
+/**
+ * The hint for a player who is not getting there: step(dt, error) → 0 (none) | 1 (after `after` s without getting
+ * closer: a bigger arrow) | 2 (after `then` s: the target outlined). Getting `gain` rad closer than ever starts the
+ * count again; a step once given stays until reset() (the next target).
+ * `trend` says whether the last half second went 'warmer' or 'colder'.
+ */
+export function createHint({ after = 8, then = 14, gain = .03 } = {}) {
+    let best = Infinity, lost = 0, mark = null, since = 0, trend = '', level = 0;
+    return {
+        get lost() { return lost; }, get trend() { return trend; },
+        reset() { best = Infinity; lost = 0; mark = null; since = 0; trend = ''; level = 0; },
+        step(dt, error) {
+            if (error < best - gain) { best = error; lost = 0; } else lost += dt;
+            since += dt; if (mark == null) mark = error;
+            if (since >= .5) { trend = error < mark - .01 ? 'warmer' : error > mark + .01 ? 'colder' : trend; mark = error; since = 0; }
+            return level = Math.max(level, lost >= then ? 2 : lost >= after ? 1 : 0);
+        },
+    };
+}
+/** a compass tape `span` rad wide centred on the aim: where a bearing sits on it (-1 … 1, outside when |v| > 1) */
+export const tapeAt = (aimYaw, yaw, span = Math.PI / 2) => -wrap(yaw - aimYaw) / (span / 2);

@@ -206,6 +206,11 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   frame budget. Starts its own server, writes a frame per step and `results.json`, exits nonzero on a failed run.
   `node game/dev/harness/arc-crossing-check.cjs [--modes=solo,tour,skip] [--times=day,night] [--vps=desk,phone,land] --out=<dir>`
   (`skip`: the tour's stop skipped at the kerb, the next leg crossed with the guide by the lights).
+- `arc-binoculars-check.cjs` — the binocular round on the terrace (spec 15) played by what the glass shows: the
+  climb held up to the terrace, the orientation table, the first place by the arrow and the tape, the second looked
+  for the wrong way and then not at all (bigger arrow at 8 s, dotted ring at 14 s), the third by the arrow, the award.
+  Asserts the wording, the tape, both hint steps, the far targets and the frame budget of every frame.
+  `node game/dev/harness/arc-binoculars-check.cjs [--times=day,dusk,night] [--vps=desk,phone,land] --out=<dir>`
 - `viewpoints.js` — renders a district from real poses beside Google Street View (or an aerial mosaic for top-down
   poses). Street View is for visual comparison only: nothing from it enters the game data, and images are cached in the
   output folder, never committed. Key: `$GOOGLE_MAPS_KEY`. Images cost money: `--max` caps the poses (default 400) and

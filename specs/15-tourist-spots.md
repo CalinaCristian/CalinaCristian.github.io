@@ -287,11 +287,33 @@ R15.11 **Visit content**:
   - Check: `node game/dev/harness/arc-crossing-check.cjs` (alone, on the tour and with the tour's stop skipped, keys
     and touch, day and night, one step off on red and one missed green per played run).
 - **Arcul de Triumf — sus pe Arc.** `arc-terrace-view`: an attendant (fictional) in the passage sends the player up
-  the stair, a dark climb that advances only while forward is held (no interior is modelled). On the terrace the
-  player looks around freely, raises binoculars and has a minute to find three places the attendant names; a place is
-  found by holding it in the glass. The places are named objects of the scene's own OSM data, aimed at by their
-  coordinates, with a compass point and a turn hint in the panel; running out of time offers another round. Finding
-  all three completes it. Offered at every hour and season; no opening hours, price or museum interior are shown.
+  the stair, a dark climb that advances only while forward is held (no interior is modelled). The attendant comes up
+  too and speaks from beside the player.
+  - **The terrace.** The player looks around freely from one point on the roof (no walking there); an orientation
+    table (a prop of the game) stands a step from that point towards the middle of the roof and shows every place
+    the round can ask for on its bearing. Raising the binoculars (the panel's button) zooms; there are 75 s to find three places the attendant
+    names, each found by holding it in the glass. The places are named objects of OSM (the visit's own data and its
+    far context), aimed at by their coordinates; running out of time offers another round. Finding all three
+    completes it. Offered at every hour and season; no opening hours, price or museum interior are shown.
+  - **The way to a place is always shown**, by shape and words, never by colour alone: the attendant names it with
+    its compass point and the way from where the glass looks ("to the north, far round to your left"); a compass
+    tape along the top of the glass (under it on a screen held upright, where the panel covers the top) carries a
+    mark at the place's bearing, or an arrow with the degrees left when the bearing is off the tape; an arrow from the middle of the glass points at the place and closes in on it as
+    the aim does; the panel says the same in words with "warmer" / "colder" and "close" / "very close"; the name of
+    whatever is in the middle of the glass is written under it. A player who gets no closer for 8 s gets a bigger,
+    pulsing arrow and a line from the attendant, after 14 s a dotted ring round the place once it is in the glass;
+    both stay until that place is found. The glass turns fast far from the place and slowly near it (keys, stick
+    and drag).
+  - Check: `node game/dev/harness/arc-binoculars-check.cjs` (one round by keys and by the thumbstick, the second
+    place looked for the wrong way and then not at all, so that both steps of the hint come).
+- **Far context.** A visit with a high viewpoint has `game/data/spots/<scene>-far.json.gz`
+  (`spots/tools/fetch-far-context.mjs`): the OSM buildings (outline, tagged height or levels), main roads, railways,
+  water and green areas between the visit's own extract and 3 km from its origin. `far-context.js` draws them as one
+  low-detail layer that is always in the scene (no pop-in): building prisms in one mesh per 1.2 km cell, flat
+  ground layers, a canopy of low crowns in the mapped parks and woods, points of light at night. A landmark model
+  the game has (Casa Presei Libere) stands on its mapped place instead of its prism. The haze (`env.edgeM`) fades
+  the layer out before its edge. The frame budget (1.5 M triangles, 400 draw calls) holds on the terrace and on the
+  ground with the layer in.
 - The four carved inscriptions are read where they are carved and are not listed as activities.
 - **Palace of the Parliament.** Two activities at any hour and season, a third in season:
   - `ghici-cat`: join the tour group on the square. The guide asks five of the palace's figures; two tourists guess

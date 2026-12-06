@@ -216,4 +216,7 @@ street are listed. Regenerate with `node tools/osm/places.mjs` after a build, PO
 `spots/<spot>.json` holds tourist-spot data (see `game/src/spots/`). Seattle context: `spots/seattle-context.json.gz`
 (indexed source records and original elevations), `spots/seattle-context-render.bin.gz` (lossless geometry: 16-byte
 header, UTF-8 JSON metadata block, aligned little-endian typed arrays) and `spots/seattle-context-manifest.json`; data
-and consumer hashes reject stale caches.
+and consumer hashes reject stale caches. Far context of a visit with a high viewpoint: `spots/<scene>-far.json.gz`
+(`{ schema, scene, radius, near, buildings[{ id, p, h | l, n }], roads[{ id, p, k, ln, o, n }], rails, water, green,
+named, source }`, metres in the visit's frame, x east / z south; rebuild with
+`node game/src/spots/tools/fetch-far-context.mjs --scene=<scene> [--radius=3000]`).

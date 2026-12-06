@@ -299,10 +299,23 @@ Coldplay, June 2024, antena3.ro; guitar case and hours are estimates).
   1 December, the OSM node carries regular opening hours; the game offers the climb at every hour and shows no
   hours, price or interior. Estimates: where the attendant stands (in the passage), the eye point (1.65 m above the
   27 m roof, north-west of the mapped flagpole), a 13 s climb. No telescope is modelled on the terrace: the visitor
-  is handed binoculars. Places to find, each a named object of the scene data aimed at by its coordinates: Stadionul
-  Arcul de Triumf (w860306171), Parcul Regele Mihai I (Herăstrău) (w88337000), Muzeul Național al Satului Dimitrie
-  Gusti (w29701978), Biserica Cașin (w88120970). Written for the game: the attendant and the lines
-  (`TERRACE_LINES`).
+  is handed binoculars. Places to find, each a named object of OSM aimed at by its coordinates: Stadionul Arcul de
+  Triumf (w860306171), Parcul Regele Mihai I (Herăstrău) (w88337000), Muzeul Național al Satului Dimitrie Gusti
+  (w29701978), Biserica Cașin (w88120970) from the visit's data; Casa Presei Libere (r15922160, 1.7 km north, the
+  game's landmark model on its anchor), Lacul Herăstrău (r1130828, the part of its shore within 1.5 km) and the
+  tallest named building of the far context (Sky Tower, w219622660, 137 m, 2.4 km north-east) from the far context.
+  Written for the game: the attendant and the lines (`TERRACE_LINES`), and the orientation table a step from
+  the eye point towards the middle of the roof (no such table is documented on the real terrace; its rays are the
+  real bearings).
+- **Far context (`game/data/spots/arcul-de-triumf-far.json.gz`):** OSM via Overpass, 3 km around the visit's origin
+  (44.46632, 26.0785): 15,340 buildings (332 with a height tag, 2,981 with levels), 1,556 primary to tertiary road
+  ways, 378 railway ways, 7 water areas (Lacul Herăstrău, Floreasca, Tei, Băneasa, Dâmbovița), 486 green areas.
+  Left out: buildings the visit already has, buildings under 25 m² (under 90 m² beyond 1.4 km), inner rings
+  (courtyards, islands: Insula Trandafirilor is drawn by its own park polygon), building parts, minor streets.
+  Estimates in `far-context.js`: the height of a building with neither tag (2 to 5 storeys by footprint area: an
+  untagged tower block reads too low), wall and roof colours, road widths without a lane tag, the crowns in the
+  mapped parks and woods (one per 420 m², none where the visit plants its own), the lights at night, the haze
+  (`env.edgeM` 8 km: about half the contrast left at 2 km, a fifth at 3 km).
 - **Not built:** the 1 December parade (no parade route, stands or timetable in OSM and no sourced programme in this
   dossier).
 - **Approaches:** splitter islands and the strips between carriageways are open (signals, paving, low grass): generated

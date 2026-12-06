@@ -64,7 +64,8 @@ that chapter tells its part of the CV.
   after dark, skaters who stroke, glide and keep clear of each other and of you, blade marks and ice spray) and bike
   rental in Cișmigiu; crossing to the Arc on its signalised footway with
   the locals (a red / green man with a countdown on the card, a standing mark at each kerb, and the tour guide
-  crossing with you on green), and binoculars on its terrace; at the Palace of the Parliament a guessing game with a tour group
+  crossing with you on green), and binoculars on its terrace, the city mapped out to 3 km around it (Casa Presei
+  Libere, Lacul Herăstrău, the towers of the north), a round guided by a compass tape and an arrow in the glass; at the Palace of the Parliament a guessing game with a tour group
   ("Ghici cât?"), the marathon's finishing straight against two runners and, from 27 November to 27 December, a mulled
   wine at the Christmas market on the square; up the Space Needle (elevator, a Skyriser bench, the turning glass
   floor), dodging the International Fountain's jets, playing the Sonic Bloom flowers and walking into the Chihuly
@@ -143,7 +144,7 @@ The checks to run before pushing (unit tests, syntax check, harness, audits, fra
   ([`game/dev/harness/visual/README.md`](game/dev/harness/visual/README.md)); `npm run harness:spots` does the same for
   every tourist spot.
 - Standalone checks in `game/dev/harness/` (`*-check.cjs` / `*-check.mjs`, e.g. `conditions-check.cjs`,
-  `football-check.mjs`, `drone-flight-check.cjs`, `map-waypoints-check.cjs`, `tourist-guide-path-check.cjs`, `arc-crossing-check.cjs`, `office-touch-check.cjs`,
+  `football-check.mjs`, `drone-flight-check.cjs`, `map-waypoints-check.cjs`, `tourist-guide-path-check.cjs`, `arc-crossing-check.cjs`, `arc-binoculars-check.cjs`, `office-touch-check.cjs`,
   `tram-sweep-audit.cjs`, `bridge-bents-check.cjs`, `car-slope-check.cjs`) document their arguments in their header.
 - Reality checks: `node game/dev/harness/viewpoints.js --district=<id> --walk --streetview` puts game frames next to
   Street View along every street; `--topdown=250 --mosaic=<dir>` compares the district from above with aerial imagery.

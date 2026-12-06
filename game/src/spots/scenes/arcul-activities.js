@@ -5,18 +5,19 @@
 //     The card mirrors the head that counts (standing man / walking man, a word and the seconds), the guiding path
 //     runs to the mark at the kerb and over the stages on green, and the guide of a tour crosses by the same lights.
 //  2. "Sus pe Arc": the attendant sends you up the stair (a dark climb, not a modelled interior) to the terrace, hands
-//     you binoculars and names places to find against the clock. Every place is a named object of this scene's own
-//     OSM data, aimed at by its coordinates.
+//     you binoculars and names places to find against the clock. Every place is a named object of OSM (this scene's
+//     data and its far context), aimed at by its coordinates; the glass shows the way (compass tape, arrow, name, a
+//     hint for a lost player) and an orientation table stands beside the visitor on the roof.
 // Estimates (no source): the signal timing, the pedestrian heads (their form and positions), where the attendant stands, the
-// eye height on the terrace. The locals, the driver and the attendant are fictional.
+// eye height on the terrace, the orientation table (a prop of the game). The locals, the driver and the attendant are fictional.
 import * as THREE from '../../../vendor/three.module.min.js';
-import { GeoBatch, alongPolyline, polylineLength, distPolyline } from '../kit.js';
+import { GeoBatch, alongPolyline, polylineLength, distPolyline, canvas, canvasTexture } from '../kit.js';
 import { activityFlow } from '../participation.js';
 import { bucActivity } from '../buc.js';
 import { Crowd } from '../people.js';
 import { castPeople, createVoice, panelLine, yawToward, fill } from '../spot-cast.js';
 import { signalPlan, footwayStages, createCrossing, onStage, enoughGreen, signalAdvice, crossingRoute, WALK_PACE } from '../crossing-signals.js';
-import { aimAt, aimError, compassPoint, createSpotting } from '../spotting-game.js';
+import { aimAt, aimGuide, compassPoint, createHint, createSpotting, tapeAt } from '../spotting-game.js';
 
 // [Romanian, English]; reviewed list: game/research/bucharest-spots.md
 export const CROSSING_LINES = {
@@ -37,7 +38,9 @@ export const TERRACE_LINES = {
     up: ['Urcăm pe scară. Nu vă grăbiți, Arcul nu pleacă nicăieri.', "We take the stairs. No rush, the Arc isn't going anywhere."],
     pause: ['Respirați. Mai e.', "Breathe. There's more."],
     top: ['Gata, sus. Luați binoclul: eu spun ce, dumneavoastră găsiți.', 'There, the top. Take the binoculars: I say what, you find it.'],
-    find: ['Găsiți-mi {name}.', 'Find me {name}.'],
+    find: ['Găsiți-mi {name}: {ro}.', 'Find me {name}: {en}.'],
+    lost: ['Nu acolo. Urmați săgeata de pe marginea lentilei.', 'Not there. Follow the arrow on the rim of the glass.'],
+    ring: ['Vă arăt eu: e în cercul punctat.', "I'll show you: it is inside the dotted ring."],
     found: [['Acolo e. Bravo.', "That's it. Well done."], ['Ăsta e. Mai departe.', "That's the one. Next."]],
     timeout: ['A trecut timpul. Nu-i nimic, orașul stă pe loc.', "Time's up. Never mind, the city stays where it is."],
     done: ['Pe toate. De-aici, de sus, tot orașul pare că are răbdare.', 'All of them. From up here the whole city looks patient.'],
@@ -45,6 +48,11 @@ export const TERRACE_LINES = {
 };
 
 const TOUCH = () => document.body.classList.contains('touch');
+// the attendant's directions, Romanian for the English of compassPoint / turnWords
+const RO_WAY = { north: 'nord', 'north-east': 'nord-est', east: 'est', 'south-east': 'sud-est', south: 'sud', 'south-west': 'sud-vest', west: 'vest', 'north-west': 'nord-vest',
+    'behind you': 'în spatele dumneavoastră', 'far round to your left': 'mult spre stânga', 'far round to your right': 'mult spre dreapta', 'to your left': 'spre stânga', 'to your right': 'spre dreapta',
+    'a little left': 'puțin la stânga', 'a little right': 'puțin la dreapta', 'a little higher': 'puțin mai sus', 'a little lower': 'puțin mai jos', 'right there': 'chiar acolo' };
+const SHORT = { north: 'N', 'north-east': 'NE', east: 'E', 'south-east': 'SE', south: 'S', 'south-west': 'SW', west: 'W', 'north-west': 'NW' };
 
 // ---------------------------------------------------------------------------------------------------- the crossing
 /** what the guide of a tour says at the lights (written for the game) */
@@ -303,6 +311,16 @@ export function terraceTargets(data, from, heightAt) {
     return out;
 }
 
+/** near targets interleaved with the far ones (far context: Casa Presei Libere, Lacul Herăstrău, the tallest named tower) */
+export function withFarTargets(near, far, from) {
+    if (!far) return near; const out = [], add = (name, source, x, y, z, r) => out.push({ name, source, x, y, z, r, far: true, compass: compassPoint(from, { x, z }) });
+    const cp = far.casaPresei; if (cp) add('Casa Presei Libere', 'r15922160', cp.x, cp.y + 55, cp.z, 75);
+    const lake = far.area(/^Lacul Herăstrău$/); if (lake) { const q = lake.p.filter(([x, z]) => Math.hypot(x - from.x, z - from.z) < 1500), n = q.length; if (n > 2) add(lake.n, lake.id, q.reduce((a, c) => a + c[0] / n, 0), far.y ?? 0, q.reduce((a, c) => a + c[1] / n, 0), 110); }
+    const tower = [...far.named].filter((t) => t.h > 80).sort((a, b) => b.h - a.h)[0]; if (tower) add(tower.name, tower.id, tower.x, (tower.y ?? (far.y ?? 0) + tower.h) - tower.h * .3, tower.z, 30);
+    const mix = []; for (let i = 0; i < Math.max(near.length, out.length); i++) { if (near[i]) mix.push(near[i]); if (out[i]) mix.push(out[i]); }
+    return mix;
+}
+
 function arcTerrace(ctx, { floor, arch, local, blocked }) {
     const flow = activityFlow(ctx), g = ctx.ground;
     // the attendant by the eastern pier, inside the passage if it is free, else at the south face (position estimated)
@@ -311,25 +329,77 @@ function arcTerrace(ctx, { floor, arch, local, blocked }) {
     const cast = castPeople(ctx, [{ x: stand.x, y: floor, z: stand.z, yaw: yawToward(stand, visitor), pose: 'stand', dress: { top: '#27364a', bottom: '#20242b', skin: '#d6ab8a', hair: '#5a5a5a', acc: '#c9a227' } }], { name: 'arc-terrace-attendant-fictional' });
     const voice = createVoice(), ATT = {}, mouth = cast.mouth(0);
     const eye = { x: arch.x - 2.5, y: floor + 27 + 1.65, z: arch.z - 3.5 }; // (north-west of the mapped flagpole, which stands mid-roof)
-    const targets = terraceTargets(ctx.data, eye, (x, z) => g.heightAt(x, z));
-    // the binocular mask: a round glass with a cross and the name of what is in it
-    let mask = null;
+    // what the round asks for: the named places of the visit's own data, then what the far context maps beyond it
+    const targets = withFarTargets(terraceTargets(ctx.data, eye, (x, z) => g.heightAt(x, z)), ctx.extras.farContext, eye);
+    // The orientation table on the roof, a step from where the visitor stands towards the middle of the roof (a prop
+    // of the game: no such table is documented on the real terrace): a disc with north up as the city lies, a ray to
+    // each place the round can ask for and its name.
+    const table = (() => { const dx = arch.x - eye.x, dz = arch.z - eye.z, l = Math.hypot(dx, dz) || 1; return { x: eye.x + dx / l * 1.3, y: floor + 27, z: eye.z + dz / l * 1.3 }; })();
+    { const c = canvas(1024, 1024), k = c.getContext('2d'), short = (n) => n.replace(/ \(.*\)$/, '').replace('Parcul Regele Mihai I Al României', 'Parcul Herăstrău').replace('Muzeul Național al Satului Dimitrie Gusti', 'Muzeul Satului');
+        k.fillStyle = '#8a6f43'; k.beginPath(); k.arc(512, 512, 512, 0, 7); k.fill(); k.fillStyle = '#c9b182'; k.beginPath(); k.arc(512, 512, 486, 0, 7); k.fill();
+        k.strokeStyle = '#3b2d18'; k.fillStyle = '#2a2012'; k.lineWidth = 5; k.beginPath(); k.arc(512, 512, 470, 0, 7); k.stroke(); k.textAlign = 'center'; k.textBaseline = 'middle';
+        ['N', 'E', 'S', 'V'].forEach((n, i) => { const a = i * Math.PI / 2; k.font = '700 58px Georgia,serif'; k.fillText(n, 512 + Math.sin(a) * 425, 512 - Math.cos(a) * 425); });
+        // (places on almost one bearing: their names sit at different distances along their rays)
+        const rays = targets.map((t) => ({ t, a: Math.atan2(t.x - table.x, -(t.z - table.z)) })).sort((p, q) => p.a - q.a);
+        for (const [i, { t, a }] of rays.entries()) { const flip = Math.sin(a) < 0, at = [150, 290, 220][i % 3];
+            k.lineWidth = 6; k.beginPath(); k.moveTo(512 + Math.sin(a) * 60, 512 - Math.cos(a) * 60); k.lineTo(512 + Math.sin(a) * 385, 512 - Math.cos(a) * 385); k.stroke();
+            k.beginPath(); k.arc(512 + Math.sin(a) * 385, 512 - Math.cos(a) * 385, 11, 0, 7); k.fill();
+            k.save(); k.translate(512 + Math.sin(a) * at, 512 - Math.cos(a) * at); k.rotate(a - Math.PI / 2 + (flip ? Math.PI : 0)); k.font = '600 26px Georgia,serif'; k.fillText(short(t.name), 0, -20); k.restore(); }
+        k.beginPath(); k.arc(512, 512, 26, 0, 7); k.fill();
+        const top = new THREE.Mesh(new THREE.CircleGeometry(.62, 40), new THREE.MeshLambertMaterial({ map: canvasTexture(c) })); top.rotation.x = -Math.PI / 2; top.position.set(table.x, table.y + .93, table.z); top.name = 'arc-orientation-table';
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(.62, .3, .93, 20, 1, true), new THREE.MeshLambertMaterial({ color: '#b9ad94' })); foot.position.set(table.x, table.y + .465, table.z); foot.name = 'arc-orientation-table-foot';
+        ctx.add(top); ctx.add(foot); }
+    // The glass: a round view with a cross, the name of what is in it, a compass tape along the top (the target's
+    // bearing marked on it, or an arrow with the degrees when it is off the tape), an arrow from the middle towards
+    // the target that closes in as the aim does, and a dotted ring on the target for a player who stays lost.
+    // Everything is white on dark with a shape of its own: nothing is told by colour alone.
+    let mask = null; const R = 'min(34vw,34vh)', SPAN = Math.PI / 2, POINT = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     const showMask = (on) => { if (on && !mask) { mask = document.createElement('div'); mask.className = 'arc-binoculars';
-            mask.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 50% 50%,transparent 0,transparent min(34vw,34vh),rgba(0,0,0,.93) calc(min(34vw,34vh) + 6px))';
-            mask.innerHTML = '<i style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff9;border-radius:50%;box-sizing:border-box"></i><b style="position:absolute;left:0;right:0;top:calc(50% + min(34vw,34vh) - 46px);text-align:center;color:#fff;font:600 15px system-ui;text-shadow:0 1px 3px #000"></b>';
+            mask.style.cssText = `position:fixed;inset:0;pointer-events:none;z-index:3;background:radial-gradient(circle at 50% 50%,transparent 0,transparent ${R},rgba(0,0,0,.93) calc(${R} + 6px))`;
+            // (held upright the panel of the activity covers the top of the glass: the tape goes under the glass)
+            mask.innerHTML = `<style>@keyframes arc-bino-pulse{50%{opacity:.45}}.arc-binoculars [data-arrow].big svg{animation:arc-bino-pulse .9s infinite}@media (orientation:portrait){.arc-binoculars [data-tape]{top:calc(50% + ${R} + 12px)!important}}</style>`
+                + `<div data-tape style="position:absolute;left:50%;top:calc(50% - ${R} * .78);width:calc(${R} * 1.2);height:26px;transform:translateX(-50%);overflow:hidden;border-bottom:2px solid #fffd;color:#fff;font:700 12px system-ui;text-shadow:0 0 3px #000,0 1px 2px #000">`
+                + POINT.map((n) => `<span data-p style="position:absolute;top:2px;transform:translateX(-50%)">${n}</span>`).join('') + '<span data-mark style="position:absolute;top:9px;transform:translateX(-50%);font-size:15px">▼</span><span data-off style="position:absolute;top:8px;font-size:12px;white-space:nowrap;background:#000a;border-radius:6px;padding:0 5px"></span></div>'
+                + '<div data-ring style="position:absolute;left:50%;top:50%;box-sizing:border-box;border:3px dashed #fff;border-radius:50%;box-shadow:0 0 0 2px #000a,inset 0 0 0 2px #000a;display:none"></div>'
+                + '<div data-arrow style="position:absolute;left:50%;top:50%;width:0;height:0;display:none"><svg viewBox="-20 -20 40 40" style="position:absolute;left:-20px;top:-20px;width:40px;height:40px;overflow:visible"><path d="M0 -17 L13 6 L4 3 L4 16 L-4 16 L-4 3 L-13 6 Z" fill="#fff" stroke="#000" stroke-width="2.5" stroke-linejoin="round"/></svg></div>'
+                + '<i style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:2px solid #fff9;border-radius:50%;box-sizing:border-box"></i>'
+                + `<b style="position:absolute;left:0;right:0;top:calc(50% + ${R} - 46px);text-align:center;color:#fff;font:600 15px system-ui;text-shadow:0 1px 3px #000"></b>`;
             document.body.append(mask); } else if (!on && mask) { mask.remove(); mask = null; } };
+    /** draws the guidance for the aim: G = aimGuide(...) of the target (null: none asked), level = the hint's step */
+    const drawGlass = (yaw, G, level, fov) => { if (!mask) return null;
+        const rpx = Math.min(innerWidth, innerHeight) * .34, ppr = innerHeight / 2 / Math.tan(fov * Math.PI / 360), tape = mask.querySelector('[data-tape]');
+        // (a point name is hidden near the ends of the tape, where it would be cut in half)
+        tape.querySelectorAll('[data-p]').forEach((el, i) => { const v = tapeAt(yaw, -i * Math.PI / 4, SPAN); el.style.display = Math.abs(v) > .9 ? 'none' : ''; el.style.left = (50 + v * 50) + '%'; });
+        const mark = tape.querySelector('[data-mark]'), off = tape.querySelector('[data-off]'), arrow = mask.querySelector('[data-arrow]'), ring = mask.querySelector('[data-ring]');
+        if (!G) { mark.style.display = off.style.display = arrow.style.display = ring.style.display = 'none'; return { arrow: false, ring: false, mark: false }; }
+        const v = -G.turn / (SPAN / 2), on = Math.abs(v) <= 1, deg = Math.round(Math.abs(G.turn) * 180 / Math.PI);
+        mark.style.display = on ? '' : 'none'; mark.style.left = (50 + v * 50) + '%';
+        off.style.display = on ? 'none' : ''; off.textContent = G.turn > 0 ? `◀ ${deg}°` : `${deg}° ▶`; off.style.left = G.turn > 0 ? '0' : 'auto'; off.style.right = G.turn > 0 ? 'auto' : '0';
+        // the arrow: on the rim while the target is out of the glass, then just short of it; none once it is in the middle
+        const sx = -G.turn * ppr, sy = -G.tilt * ppr, d = Math.hypot(sx, sy) || 1, show = !G.inside && d > 46, big = level >= 1, rad = Math.min(rpx - (big ? 40 : 30), Math.max(40, d - 34));
+        arrow.style.display = show ? '' : 'none'; arrow.classList.toggle('big', big);
+        arrow.style.transform = `translate(${sx / d * rad}px,${sy / d * rad}px) rotate(${Math.atan2(sx, -sy)}rad) scale(${big ? 1.7 : 1})`;
+        const ringOn = level >= 2 && d < rpx - 10, rr = Math.max(30, Math.min(rpx * .6, G.allow * ppr));
+        ring.style.display = ringOn ? '' : 'none'; ring.style.width = ring.style.height = rr * 2 + 'px'; ring.style.margin = `${sy - rr}px 0 0 ${sx - rr}px`;
+        return { arrow: show, big, ring: ringOn, mark: on, off: on ? '' : off.textContent, rad };
+    };
     let dark = null;
     const showDark = (k) => { if (k > 0 && !dark) { dark = document.createElement('div'); dark.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:3;background:#0b0a09'; document.body.append(dark); } if (dark) { dark.style.opacity = String(k); if (k <= 0) { dark.remove(); dark = null; } } };
     let ride = null, round = 0;
     const fov0 = { v: null };
     const setFov = (s, v) => { if (fov0.v == null) fov0.v = s.camera.fov; if (s.camera.fov !== v) { s.camera.fov = v; s.camera.updateProjectionMatrix(); } };
     const end = (s) => { if (!ride) return; const back = ride.back; ride = null; showMask(false); showDark(0); if (fov0.v != null) { setFov(s, fov0.v); fov0.v = null; } s.ctl.active = true; s.ctl.teleport(back.x, back.z, back.heading); s.ctl.place?.(); };
-    const newRound = () => { const n = targets.length, order = targets.map((_, i) => (i + round) % n); round++; return createSpotting(eye, targets, { order, ask: Math.min(3, n), time: 60 }); };
-    const ask = (s) => { const t = ride.game.current; if (t) voice.say(s, ATT, ride.mouth, fill(TERRACE_LINES.find, { name: t.name }), { now: true }); };
+    const newRound = () => { const n = targets.length, order = targets.map((_, i) => (i + round * 3) % n); round++; return createSpotting(eye, targets, { order, ask: Math.min(3, n), time: 75 }); };
+    const hint = createHint();
+    // the attendant names the place and the way to it from where the glass looks now, in plain words
+    const way = (t) => { const G = aimGuide({ yaw: ride.yaw, pitch: ride.pitch }, eye, t), en = `to the ${t.compass}, ${G.words}`; return { name: t.name, en, ro: `spre ${RO_WAY[t.compass]}, ${RO_WAY[G.words]}` }; };
+    const ask = (s, now = true) => { const t = ride.game.current; hint.reset(); ride.hinted = 0; if (t) voice.say(s, ATT, ride.mouth, fill(TERRACE_LINES.find, way(t)), now ? { now: true } : undefined); };
     const api = {
-        targets, eye, attendant: { fictional: true, ...stand }, visitor,
+        targets, eye, table: { estimate: true, ...table }, attendant: { fictional: true, ...stand }, visitor,
         active: () => !!ride,
-        debug: () => ride && { phase: ride.phase, climb: ride.climb, yaw: ride.yaw, pitch: ride.pitch, game: ride.game && { ...ride.game.state, seen: ride.game.state.seen?.name || null, found: ride.game.state.found.map((t) => t.name), current: ride.game.current?.name || null, want: ride.game.current && aimAt(eye, ride.game.current) } },
+        debug: () => ride && { glass: ride.glass || null, hint: { level: ride.level || 0, lost: +hint.lost.toFixed(1), trend: hint.trend }, phase: ride.phase, climb: ride.climb, yaw: ride.yaw, pitch: ride.pitch, game: ride.game && { ...ride.game.state, seen: ride.game.state.seen?.name || null, found: ride.game.state.found.map((t) => t.name), current: ride.game.current?.name || null, want: ride.game.current && aimAt(eye, ride.game.current), guide: ride.game.current && aimGuide({ yaw: ride.yaw, pitch: ride.pitch }, eye, ride.game.current) } },
+        /** dev / checks: turn the view on the terrace (not while climbing) */
+        look(yaw, pitch) { if (ride && ride.phase !== 'climb') { ride.yaw = yaw; ride.pitch = pitch; } },
         start(s) {
             if (ride || targets.length < 3) return false;
             const E = TOUCH() ? '' : ' (E)';
@@ -355,20 +425,25 @@ function arcTerrace(ctx, { floor, arch, local, blocked }) {
                     if (ride.phase === 'arrive') { showDark(Math.max(0, .97 - ride.t * 1.6)); if (ride.t > .7) { showDark(0); ride.phase = 'top'; ride.pitch = -.06; r.busy = false; r.button.textContent = 'Raise the binoculars' + E; r.progress.value = 0;
                         ride.mouth = { x: eye.x + Math.sin(ride.yaw) * 1.2, y: eye.y, z: eye.z + Math.cos(ride.yaw) * 1.2 }; voice.say(s, ATT, ride.mouth, TERRACE_LINES.top, { now: true }); } }
                     if (ride.phase === 'down') { showMask(false); showDark(Math.min(.97, ride.t * 2.5)); if (ride.t > 1.6) flow.complete(); return; }
-                    // look: mouse / touch drag, or the keys; slower through the binoculars
-                    const zoom = ride.phase === 'spot', lk = inp.takeLook?.() || { dx: 0, dy: 0 }, sens = zoom ? .22 : 1;
-                    ride.yaw += (-lk.dx * .0024 + steer * -1.1 * dt) * sens; ride.pitch = Math.max(-1.1, Math.min(.6, ride.pitch + (-lk.dy * .0024 + thr * .8 * dt) * sens));
+                    // look: mouse / touch drag, or the keys. Through the binoculars the glass turns fast far from the
+                    // place asked for and slowly near it (half a turn takes about 3 s by keys or stick)
+                    const zoom = ride.phase === 'spot', lk = inp.takeLook?.() || { dx: 0, dy: 0 };
+                    if (zoom) { const cur0 = ride.game.current, G0 = cur0 && aimGuide({ yaw: ride.yaw, pitch: ride.pitch }, eye, cur0), pace = G0 ? Math.max(.16, Math.min(1, (G0.error - G0.allow * .5) * 1.5)) : 1, drag = .0005 + .0017 * pace;
+                        ride.yaw += -lk.dx * drag + steer * -1.3 * pace * dt; ride.pitch = Math.max(-1.1, Math.min(.6, ride.pitch + -lk.dy * drag + thr * .6 * Math.max(.25, pace) * dt)); }
+                    else { ride.yaw += -lk.dx * .0024 + steer * -1.1 * dt; ride.pitch = Math.max(-1.1, Math.min(.6, ride.pitch + -lk.dy * .0024 + thr * .8 * dt)); }
                     setFov(s, zoom ? 13 : fov0.v ?? s.camera.fov);
                     s.ctl.rig.position.set(eye.x, eye.y, eye.z); s.ctl.rig.rotation.set(ride.pitch, ride.yaw, 0, 'YXZ'); s.ctl.x = eye.x; s.ctl.z = eye.z;
-                    if (ride.phase === 'top') r.status.textContent = 'On the terrace of the Arc. Look around, then raise the binoculars.';
+                    if (ride.phase === 'top') r.status.textContent = 'On the terrace of the Arc, 27 m up. The table at your feet shows what lies where; look around, then raise the binoculars.';
                     if (ride.phase !== 'spot') return;
                     const gm = ride.game, st = gm.state, events = gm.step(dt, { yaw: ride.yaw, pitch: ride.pitch }), cur = gm.current;
                     if (mask) mask.lastChild.textContent = st.seen ? st.seen.name : '';
-                    r.progress.value = st.left / 60;
-                    if (cur) { const e = aimError({ yaw: ride.yaw, pitch: ride.pitch }, eye, cur), turn = Math.atan2(Math.sin(e.yaw - ride.yaw), Math.cos(e.yaw - ride.yaw));
-                        r.status.textContent = `${st.index + 1} of ${gm.list.length} · ${Math.ceil(st.left)} s · ${cur.name}: to the ${cur.compass}${Math.abs(turn) < .05 ? (ride.pitch - e.pitch > .03 ? ' · a little higher' : ride.pitch - e.pitch < -.03 ? ' · a little lower' : '') : turn > 0 ? ' · turn left' : ' · turn right'}`; }
+                    r.progress.value = st.left / 75;
+                    if (cur) { const G = aimGuide({ yaw: ride.yaw, pitch: ride.pitch }, eye, cur), level = hint.step(dt, G.error); ride.level = level; ride.glass = drawGlass(ride.yaw, G, level, 13);
+                        if (level > (ride.hinted || 0)) { ride.hinted = level; s.sound?.play?.('chime', .05); voice.say(s, ATT, ride.mouth, level === 1 ? TERRACE_LINES.lost : TERRACE_LINES.ring, { now: true }); }
+                        r.status.textContent = `${st.index + 1} of ${gm.list.length} · ${Math.ceil(st.left)} s · ${cur.name}: ${SHORT[cur.compass]}, ${G.inside ? 'hold it there' : G.words}${G.inside || !hint.trend ? '' : ' · ' + hint.trend}${G.inside || G.heat === 'far' ? '' : ' · ' + G.heat}`; }
+                    else ride.glass = drawGlass(ride.yaw, null, 0, 13);
                     for (const ev of events) {
-                        if (ev === 'found' && gm.current) { s.sound?.play?.('chime', .12); voice.say(s, ATT, ride.mouth, TERRACE_LINES.found[st.index % 2], { now: true }); voice.say(s, ATT, ride.mouth, fill(TERRACE_LINES.find, { name: gm.current.name })); }
+                        if (ev === 'found' && gm.current) { s.sound?.play?.('chime', .12); voice.say(s, ATT, ride.mouth, TERRACE_LINES.found[st.index % 2], { now: true }); ask(s, false); }
                         else if (ev === 'timeout') { ride.phase = 'timeout'; showMask(false); voice.say(s, ATT, ride.mouth, TERRACE_LINES.timeout, { now: true }); r.button.textContent = 'Try again' + E; r.status.textContent = `Time ran out with ${st.found.length} of ${gm.list.length} found. Try again, or go back down.`; }
                         else if (ev === 'done') { ride.phase = 'done'; showMask(false); s.sound?.play?.('chime', .2); voice.say(s, ATT, ride.mouth, TERRACE_LINES.done, { now: true });
                             bucActivity(s, 'arcul-de-triumf', 'arc-terrace-view', '🔭 Sus pe Arc', `Climbed to the terrace and found ${gm.list.map((t) => t.name).join(', ')} through the binoculars with ${Math.ceil(st.left)} s to spare.`);

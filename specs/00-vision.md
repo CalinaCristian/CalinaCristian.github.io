@@ -14,7 +14,7 @@ An opt-in, interactive résumé on cristiancalina.com: you drive (and walk) thro
 **Map & structure**
 - Short trips between story points, while keeping a good amount of driving: chapters in compact districts of about 1 km², sized by drive time.
 - Real standstill traffic in places known for congestion.
-- Bonus content: the top 10 must-see tourist spots in each city (e.g. Seattle's Fremont Troll and Gum Wall) as small, high-fidelity, walk-only areas.
+- Bonus content: the must-see tourist spots of each city (e.g. Seattle's Fremont Troll and Gum Wall) as small, high-fidelity, walk-only areas.
 
 **Gameplay**
 - First-person, behind the wheel; honking; drivers react with chat bubbles; traffic facts on the radio ticker (both are favourites, keep them).

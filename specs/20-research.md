@@ -23,8 +23,8 @@ Research the kept areas in depth so the visuals match reality as closely as poss
 |---|---|
 | research-buc-districts | floreasca, grozavesti, unirii, pipera, romana, otopeni (spec 10 table) |
 | research-sea-districts | seatac, bellevue (incl. I-90 floating bridge approach) |
-| research-buc-spots | Bucharest top 10 tourist spots (spec 15), list justified with evidence |
-| research-sea-spots | Seattle top 10 tourist spots (spec 15), list justified with evidence |
+| research-buc-spots | Bucharest tourist spots (spec 15), list justified with evidence |
+| research-sea-spots | Seattle tourist spots (spec 15), list justified with evidence |
 
 ## Sources & etiquette
 OSM tags (building:levels, building:colour, roof:*, building:material, shop/amenity/brand, lanes, turn:lanes, lanes:bus, cycleway, sidewalk, surface, lit, natural=tree, railway=tram, trolley_wire) from api.openstreetmap.org (tiles: `tools/osm/README.md`); Wikipedia (en/ro), Wikivoyage, Wikimedia Commons categories, KartaView open imagery (Mapillary needs a token — skip), brand store locators, transit agencies (STB, King County Metro, Sound Transit), city open data (Seattle SDOT, Bellevue GIS), TomTom Traffic Index. Rate-limit (≥ 1.5 s between Wikimedia requests, descriptive User-Agent).
@@ -32,4 +32,4 @@ OSM tags (building:levels, building:colour, roof:*, building:material, shop/amen
 ## Acceptance
 - Every chapter-route street and every fronting building covered (log coverage %).
 - Every claim sourced; images licensed.
-- Tourist top-10 lists justified with sources.
+- Tourist spot lists justified with sources.

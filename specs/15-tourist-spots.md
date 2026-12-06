@@ -7,7 +7,7 @@ driving). Owner role: **spots**. Inputs: research dossiers (spec 20), `OnFootCon
 
 ## Requirements
 
-R15.1 Top 10 spots per city chosen by evidence (tourism rankings, Wikipedia / Wikivoyage "see" lists, visitor numbers) in research.
+R15.1 The spots of each city are chosen by evidence (tourism rankings, Wikipedia / Wikivoyage "see" lists, visitor numbers) in research.
 Candidates:
 - **Seattle + Bellevue**: Pike Place Market (Gum Wall, original Starbucks, fish throwing, the neon sign), Space Needle +
   Seattle Center, Chihuly Garden and Glass, MoPOP, Fremont Troll, Waterfront + Great Wheel, Ballard Locks, Gas Works

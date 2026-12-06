@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-5d24d37c5cd42aa7",
-  "sourceCommit": "667c6f7e30fa392d52a1d9ad0252f5dbb052104d",
-  "fingerprint": "5d24d37c5cd42aa720774723839dc37ea5a3c997bb981880d716670ae71fdc6e",
+  "releaseId": "game-7ae7d8916b2dd1d9",
+  "sourceCommit": "ce084e189824ac281eb39256a6995414a34eaabc",
+  "fingerprint": "7ae7d8916b2dd1d9c4a1c1e10ef742879f4060e6144e8772243f1294692677ad",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -62,7 +62,7 @@
     },
     {
       "path": "game/data/dialogue.json",
-      "sha256": "746fd63f2ace2d855eb21fa1228304484f6c03d245935b22ad0128bd359d21db"
+      "sha256": "7bd330b712d6774244deaf4694bf0254610a7ebdf44583e2a2d2fd9af17ca691"
     },
     {
       "path": "game/data/geo/lights.jpg",
@@ -390,7 +390,7 @@
     },
     {
       "path": "game/src/data.js",
-      "sha256": "abffe3d58c292d12b801c7caf2a0d58dacb02c2c2cc10a5c9f5cbeef05fdbc64"
+      "sha256": "bbdfef523e3d5b03a1eb3cf003220731d0325e9c9c7d05369d12ece27abe84d7"
     },
     {
       "path": "game/src/deck-lamps.js",
@@ -566,7 +566,7 @@
     },
     {
       "path": "game/src/hud.js",
-      "sha256": "64f3a6c6a73b8fc7afa1a512a82820cd977b384322a9cf149007064c1ee8bc83"
+      "sha256": "9d2a7cd1e9c9357147a73ed9ea21951a0f41afce6852918e47fe0e3ffad09f0c"
     },
     {
       "path": "game/src/inferred-road-sign.js",
@@ -726,7 +726,7 @@
     },
     {
       "path": "game/src/main.js",
-      "sha256": "4dfadc91fbde3ff7ed36345e460021f73e2ed475e77fbb4f2166ba2a036d9eac"
+      "sha256": "0eb9f27802cf82ee5af14db7e3a1b649267d049a796e54e0c9af454fa27003d7"
     },
     {
       "path": "game/src/map-place-actions.js",
@@ -1038,7 +1038,7 @@
     },
     {
       "path": "game/src/situational-dialogue-library.js",
-      "sha256": "583bec6c97246d40eeb64d67678a5f45e0a7532de5cdf8069dd5755335b8d5f6"
+      "sha256": "0ee9dc5e5f98fbf02ee9ab027a8bc0b235e0237ec7aa4a53d3b90fe3fc180168"
     },
     {
       "path": "game/src/situational-dialogue-traffic.js",
@@ -1566,7 +1566,7 @@
     },
     {
       "path": "game/src/traffic-parking.js",
-      "sha256": "884341f515090fb4961b60d8e89c10f53eaf428f9b8d00424de6aae20f277e11"
+      "sha256": "9e9b2763a4a3c1377dee9bd29b3f3b181350e63efbd60e094d7a176ddaf5155d"
     },
     {
       "path": "game/src/traffic-shared.js",
@@ -1578,7 +1578,7 @@
     },
     {
       "path": "game/src/traffic.js",
-      "sha256": "21714c7186811662672af3b658f4d134eca3c7845408deb2db91e90119051a2c"
+      "sha256": "0f3c5a98168db0309ca0961f25633fdf729a6347495ac01aa4f5b36681d262af"
     },
     {
       "path": "game/src/tram-body-support.js",

@@ -54,13 +54,20 @@ something the next agent needs, add it here (imperative) or in the relevant spec
   in" notes or finished findings; state one fact in one place and link to it.
 - `handoffs/fidelity/` holds BACKLOG.md plus only the evidence that game code, tools, tests or the overview read (for
   example `d-otopeni/terminal-roof-measurements.json`); delete an evidence folder once nothing reads it.
-- **Keep the published overview (`/game/overview/`) current.** A change that affects it updates the affected prose,
-  inventory, district / landmark / tourist records, comparisons, links, captions and **every affected picture**
-  (screenshots, thumbnails, street / aerial views, activity frames, phone captures) in the same change. Recapture from
-  the exact changed source and record the real commit, date, camera, conditions and scope; never relabel an old image
-  as current, and keep old captures as labelled history. Inspect full-size pictures and desktop / mobile layouts
-  (reject wrong-level cameras, obstructed framing, misleading comparisons), verify selectors, image decoding, links and
-  caching, and check the live page after publishing.
+- **Keep the published overview (`/game/overview/`) current.** The overview is the technical guide (architecture,
+  pipeline, simulation, rendering, controls, districts, visits, workflow, sources) plus **one** inspector, "Inspect a
+  landmark", which shows the latest game pictures of every landmark and menu visit. It is not a change log and not a
+  comparison archive:
+  - A change that affects it updates the affected prose, tables and inventory, and replaces the affected pictures **in
+    place** in the landmark / visit record (`game/overview/evidence/`, images under `game/overview/assets/`). Recapture
+    from the exact changed source and record the real commit, date, camera and conditions in the record; never relabel
+    an old picture as current. Delete the pictures you replaced (git keeps them).
+  - Never add a second viewer or gallery, a per-fix section, a dated "checked on" / "round N" entry, before / after
+    pairs, historical collections or district comparison sets. Game-vs-reality review sheets are working material
+    (see "District reality pass") and stay out of the repo.
+  - After a change: commit, run `node game/overview/generate.mjs` (pins `inventory.json` to that commit), then
+    `node game/dev/harness/overview-current-check.cjs`; look at its desktop and phone screenshots, and check the live
+    page after publishing.
 
 ## Reality rules
 - **Street View is for visual side-by-side comparison only** (Google's terms): never extract data from it, never

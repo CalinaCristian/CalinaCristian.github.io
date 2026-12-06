@@ -128,7 +128,7 @@
       "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 (0x00002F04) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "pose": {
         "position": [
-          0.000011444091796875,
+          1.1444091796875e-05,
           54.800000000000004,
           240.74235867289204
         ],
@@ -146,7 +146,7 @@
         "projection": "perspective",
         "fov": 45,
         "target": [
-          0.000011444091796875,
+          1.1444091796875e-05,
           54.800000000000004,
           0
         ],
@@ -173,7 +173,7 @@
       "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5070 (0x00002F04) Direct3D11 vs_5_0 ps_5_0, D3D11)",
       "pose": {
         "position": [
-          0.000011444091796875,
+          1.1444091796875e-05,
           253.75202301025388,
           0
         ],
@@ -192,7 +192,7 @@
         "groundSquareM": 116.7520230102539,
         "orientation": "north-up",
         "target": [
-          0.000011444091796875,
+          1.1444091796875e-05,
           0,
           0
         ],
@@ -237,7 +237,7 @@
         "projection": "perspective",
         "fov": 45,
         "target": [
-          0.000011444091796875,
+          1.1444091796875e-05,
           54.800000000000004,
           0
         ],
@@ -257,130 +257,6 @@
   },
   "implementationNotesUpdatedAt": "2026-11-09",
   "implementationNotesScope": "Metadata-only correction of accepted implementation/recorded-proof status. Original study source SHAs/dates/capture objects remain authoritative; no new test execution, recapture or parity acceptance.",
-  "historicalCollections": [
-    {
-      "id": "captures-72732045",
-      "label": "Pictures before fidelity pass round 2",
-      "status": "historical",
-      "sourceCommit": "727320456f352da453cb2be15c92dad575012cb1",
-      "supersededBy": "9824fd56de3f0e420821e871436906186a80e493",
-      "supersededAt": "2026-11-13T05:41:38.367Z",
-      "reason": "The model changed in 94a177d5..9824fd56; these pictures show the earlier model and keep their original source, dates and files.",
-      "perf": {
-        "triangles": 3521,
-        "drawCalls": 3,
-        "note": "Isolated viewer frame includes ground and shadow rendering; this is neither a whole-world budget measurement nor hardware FPS."
-      },
-      "captures": [
-        {
-          "id": "front",
-          "label": "Isolated model study · front elevation",
-          "image": "assets/landmarks/bellevuetowers/front.webp",
-          "kind": "front",
-          "sourceCommit": "727320456f352da453cb2be15c92dad575012cb1",
-          "sha256": "703eeb4a16b84b4e59fd5d3df83e0e7b3f25d54d29ebe74e399a397d99346aeb",
-          "capturedAt": "2026-11-08T17:08:48.222Z",
-          "pose": {
-            "position": [
-              0.0000019073486328125,
-              54.800000000000004,
-              240.74235867289204
-            ],
-            "up": [
-              0,
-              1,
-              0
-            ],
-            "quaternion": [
-              0,
-              0,
-              0,
-              1
-            ],
-            "projection": "perspective",
-            "fov": 45,
-            "target": [
-              0.0000019073486328125,
-              54.800000000000004,
-              0
-            ],
-            "frame": "isolated landmark model, +x east / +z south, metres"
-          }
-        },
-        {
-          "id": "top",
-          "label": "Isolated model study · orthographic north-up plan",
-          "image": "assets/landmarks/bellevuetowers/top.webp",
-          "kind": "top",
-          "sourceCommit": "727320456f352da453cb2be15c92dad575012cb1",
-          "sha256": "7a48e0614f363da76683abd2dd55e5ea92c4f035be83fbecbaa728afd2f966d8",
-          "capturedAt": "2026-11-08T17:08:49.552Z",
-          "pose": {
-            "position": [
-              0.0000019073486328125,
-              252.08160690307616,
-              0
-            ],
-            "up": [
-              0,
-              0,
-              -1
-            ],
-            "quaternion": [
-              -0.7071067811865474,
-              0,
-              0,
-              0.7071067811865476
-            ],
-            "projection": "orthographic",
-            "groundSquareM": 115.08160690307616,
-            "orientation": "north-up",
-            "target": [
-              0.0000019073486328125,
-              0,
-              0
-            ],
-            "frame": "isolated landmark model, +x east / +z south, metres"
-          }
-        },
-        {
-          "id": "oblique",
-          "label": "Isolated model study · oblique overview",
-          "image": "assets/landmarks/bellevuetowers/oblique.webp",
-          "kind": "oblique",
-          "sourceCommit": "727320456f352da453cb2be15c92dad575012cb1",
-          "sha256": "cb6a2311ab15b959fe02c69e4ad2bcd23d41b73ef704a755ddd4939aa3e15fd5",
-          "capturedAt": "2026-11-08T17:08:51.022Z",
-          "pose": {
-            "position": [
-              124.10920857237338,
-              160.3345038521431,
-              177.24631611700022
-            ],
-            "up": [
-              0,
-              1,
-              0
-            ],
-            "quaternion": [
-              -0.21453963361642958,
-              0.29299872934427457,
-              0.06764408664580113,
-              0.929273247087327
-            ],
-            "projection": "perspective",
-            "fov": 45,
-            "target": [
-              0.0000019073486328125,
-              54.800000000000004,
-              0
-            ],
-            "frame": "isolated landmark model, +x east / +z south, metres"
-          }
-        }
-      ]
-    }
-  ],
   "recapturedAt": "2026-11-13T05:41:38.367Z",
   "sourceVerification": {
     "method": "Captured from a snapshot of 9824fd56de3f0e420821e871436906186a80e493: `git archive 9824fd56de3f0e420821e871436906186a80e493 game` extracted to a scratch directory and served by a no-store static server; key runtime files were re-hashed against `git show` at assembly",

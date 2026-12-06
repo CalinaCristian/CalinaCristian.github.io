@@ -138,7 +138,7 @@
           "position": [
             -60.655996322631836,
             1.3,
-            -9.536743127925628e-7
+            -9.536743127925628e-07
           ],
           "quaternion": [
             0.07040315131200063,
@@ -200,7 +200,7 @@
           "position": [
             -1.640005111694336,
             100,
-            -9.5367431640625e-7
+            -9.5367431640625e-07
           ],
           "quaternion": [
             -0.7071067811865475,
@@ -316,177 +316,6 @@
   },
   "implementationNotesUpdatedAt": "2026-11-09",
   "implementationNotesScope": "Metadata-only correction of accepted implementation/recorded-proof status. Original study source SHAs/dates/capture objects remain authoritative; no new test execution, recapture or parity acceptance.",
-  "historicalCollections": [
-    {
-      "id": "captures-5b925476",
-      "label": "Pictures before fidelity pass round 2",
-      "status": "historical",
-      "sourceCommit": "5b92547699c6053b28050955d619232e18422958",
-      "supersededBy": "9824fd56de3f0e420821e871436906186a80e493",
-      "supersededAt": "2026-11-13T05:41:38.367Z",
-      "reason": "The model changed in 94a177d5..9824fd56; these pictures show the earlier model and keep their original source, dates and files.",
-      "perf": {
-        "triangles": 2376,
-        "drawCalls": 3,
-        "note": "Isolated development viewer render, including its ground/shadow work; excludes district world, traffic and mirrors."
-      },
-      "captures": [
-        {
-          "id": "front",
-          "label": "Street-height model study",
-          "kind": "front",
-          "image": "assets/landmarks/thelandmark/front.webp",
-          "sourceCommit": "5b92547699c6053b28050955d619232e18422958",
-          "sha256": "5cac882ff1362b895150647bf4c7d9997aa6b7e79e614651cae8cd51ec8537cf",
-          "capturedAt": "2026-11-08T16:50:16.266011Z",
-          "pose": {
-            "viewerRoute": "/game/dev/landmarks.html?id=thelandmark&clean=1&fountains=on&view=street&az=-90",
-            "anchor": {
-              "lat": 44.450012,
-              "lon": 26.0946079,
-              "rotation": 0
-            },
-            "camera": {
-              "position": [
-                -60.80769863128662,
-                1.3,
-                0.00011920928955441971
-              ],
-              "quaternion": [
-                0.06993786215138252,
-                -0.7036396062173407,
-                0.06993786215138252,
-                0.7036396062173407
-              ],
-              "fov": 62,
-              "near": 0.3,
-              "far": 1188.4106140136719,
-              "viewport": [
-                960,
-                720
-              ]
-            },
-            "bounds": {
-              "min": [
-                -22.899999618530273,
-                0,
-                -20.335819244384766
-              ],
-              "max": [
-                20.12566375732422,
-                29.399999618530273,
-                20.336057662963867
-              ]
-            },
-            "isolatedModel": true,
-            "note": "Static daylight game-only development viewer; no adjacent district buildings. Perspective top study is not an aerial-matched comparison."
-          }
-        },
-        {
-          "id": "top",
-          "label": "Top model study (perspective)",
-          "kind": "top",
-          "image": "assets/landmarks/thelandmark/top.webp",
-          "sourceCommit": "5b92547699c6053b28050955d619232e18422958",
-          "sha256": "dfb4e81607ea655b6d0bf37f264bb7f90a510d53088abe4f78546508539af21a",
-          "capturedAt": "2026-11-08T16:50:20.499334Z",
-          "pose": {
-            "viewerRoute": "/game/dev/landmarks.html?id=thelandmark&clean=1&fountains=on&view=top&az=0",
-            "anchor": {
-              "lat": 44.450012,
-              "lon": 26.0946079,
-              "rotation": 0
-            },
-            "camera": {
-              "position": [
-                -1.3871679306030273,
-                90.27283210112216,
-                0.09039207148162459
-              ],
-              "quaternion": [
-                -0.7067531394223399,
-                0,
-                0,
-                0.7074602461740636
-              ],
-              "fov": 45,
-              "near": 0.5,
-              "far": 1805.4575447511406,
-              "viewport": [
-                960,
-                720
-              ]
-            },
-            "bounds": {
-              "min": [
-                -22.899999618530273,
-                0,
-                -20.335819244384766
-              ],
-              "max": [
-                20.12566375732422,
-                29.399999618530273,
-                20.336057662963867
-              ]
-            },
-            "isolatedModel": true,
-            "note": "Static daylight game-only development viewer; no adjacent district buildings. Perspective top study is not an aerial-matched comparison."
-          }
-        },
-        {
-          "id": "oblique",
-          "label": "Oblique model study",
-          "kind": "oblique",
-          "image": "assets/landmarks/thelandmark/oblique.webp",
-          "sourceCommit": "5b92547699c6053b28050955d619232e18422958",
-          "sha256": "3a17188fb5b380eddb45c37c62b81ede9be4027491ccc094d55edefc281c3696",
-          "capturedAt": "2026-11-08T16:50:25.215277Z",
-          "pose": {
-            "viewerRoute": "/game/dev/landmarks.html?id=thelandmark&clean=1&fountains=on&view=oblique&az=-55&el=28",
-            "anchor": {
-              "lat": 44.450012,
-              "lon": 26.0946079,
-              "rotation": 0
-            },
-            "camera": {
-              "position": [
-                -50.52491823804968,
-                43.655183984776805,
-                34.40674238523018
-              ],
-              "quaternion": [
-                -0.21458734217991604,
-                -0.4480327060358214,
-                -0.11170709980433723,
-                0.8606628205933394
-              ],
-              "fov": 45,
-              "near": 0.5,
-              "far": 1358.7695897104186,
-              "viewport": [
-                960,
-                720
-              ]
-            },
-            "bounds": {
-              "min": [
-                -22.899999618530273,
-                0,
-                -20.335819244384766
-              ],
-              "max": [
-                20.12566375732422,
-                29.399999618530273,
-                20.336057662963867
-              ]
-            },
-            "isolatedModel": true,
-            "note": "Static daylight game-only development viewer; no adjacent district buildings. Perspective top study is not an aerial-matched comparison."
-          }
-        }
-      ]
-    }
-  ],
   "recapturedAt": "2026-11-13T05:41:38.367Z",
   "sourceVerification": {
     "method": "Captured from a snapshot of 9824fd56de3f0e420821e871436906186a80e493: `git archive 9824fd56de3f0e420821e871436906186a80e493 game` extracted to a scratch directory and served by a no-store static server; key runtime files were re-hashed against `git show` at assembly",

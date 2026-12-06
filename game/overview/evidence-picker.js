@@ -12,25 +12,26 @@ export function evidenceCities(entry){
 const collator=new Intl.Collator('ro',{sensitivity:'base',numeric:true});
 export function filterEvidenceEntries(entries,{query='',city='all'}={}){
     const terms=normalize(query).trim().split(/\s+/).filter(Boolean);
-    return entries.filter(entry=>(city==='all'||evidenceCities(entry).includes(city))&&terms.every(term=>normalize([entry.name,entry.id,...evidenceCities(entry).map(c=>cityNames[c])].join(' ')).includes(term))).sort((a,b)=>collator.compare(a.name,b.name)||a.id.localeCompare(b.id));
+    return entries.filter(entry=>(city==='all'||evidenceCities(entry).includes(city))&&terms.every(term=>normalize([entry.name,entry.id,...evidenceCities(entry).map(c=>cityNames[c])].join(' ')).includes(term))).sort((a,b)=>collator.compare(a.name,b.name)||(a.key||a.id).localeCompare(b.key||b.id));
 }
 
+const locationLabel=entry=>evidenceCities(entry).map(id=>cityNames[id]).join(' / ');
 /** Search stays inside the picker; filtering never changes the inspected record. */
-export function mountEvidencePicker(host,{entries,kind,onSelect}){
-    const noun=kind==='landmark'?'landmark':'visit',uid=`${kind}-picker`,abort=new AbortController(),options={signal:abort.signal};
+export function mountEvidencePicker(host,{entries,onSelect}){
+    const noun='place',uid='evidence-picker',abort=new AbortController(),options={signal:abort.signal};
+    const metaLabel=entry=>locationLabel(entry)+' · '+(entry.kind==='spot'?'Tourist visit':landmarkRangeSummary(entry));
     host.classList.add('evidence-picker');
-    host.innerHTML=`<span class="ep-label" id="${uid}-label">${kind==='landmark'?'Landmark':'Tourist destination'}</span>
+    host.innerHTML=`<span class="ep-label" id="${uid}-label">Landmark or visit</span>
       <button class="ep-trigger" type="button" aria-labelledby="${uid}-label ${uid}-value" aria-expanded="false" aria-controls="${uid}-panel"><span id="${uid}-value" class="ep-value"></span><svg class="ep-caret" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-      <div class="ep-panel" id="${uid}-panel" hidden><div class="ep-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" autocomplete="off" placeholder="Search ${noun}s…" aria-label="Search ${noun}s" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="${uid}-results"></div>
+      <div class="ep-panel" id="${uid}-panel" hidden><div class="ep-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" autocomplete="off" placeholder="Search landmarks and visits…" aria-label="Search landmarks and visits" role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="${uid}-results"></div>
       <div class="ep-cities" role="group" aria-label="Filter by city">${[['all','All cities'],...Object.entries(cityNames)].map(([id,label])=>`<button type="button" data-city="${id}" aria-pressed="${id==='all'}">${label}</button>`).join('')}</div>
-      <p class="ep-count" role="status"></p><div class="ep-results" id="${uid}-results" role="listbox" aria-label="${kind==='landmark'?'Landmarks':'Visits'}"></div></div>`;
+      <p class="ep-count" role="status"></p><div class="ep-results" id="${uid}-results" role="listbox" aria-label="Landmarks and visits"></div></div>`;
     const trigger=host.querySelector('.ep-trigger'),value=host.querySelector('.ep-value'),panel=host.querySelector('.ep-panel'),input=host.querySelector('input'),list=host.querySelector('.ep-results'),count=host.querySelector('.ep-count');
     let selected=null,city='all',shown=[],active=0;
-    const locationLabel=entry=>evidenceCities(entry).map(id=>cityNames[id]).join(' / ');
     function render(){
         shown=filterEvidenceEntries(entries,{query:input.value,city});active=Math.min(active,Math.max(0,shown.length-1));list.replaceChildren();
         count.textContent=`${shown.length} ${shown.length===1?noun:noun+'s'} · A–Z`;
-        shown.forEach((entry,i)=>{const row=document.createElement('button'),name=document.createElement('span'),meta=document.createElement('small');row.type='button';row.className='ep-option';row.id=`${uid}-option-${i}`;row.dataset.value=entry.id;row.setAttribute('role','option');row.setAttribute('aria-selected',String(entry.id===selected?.id));row.tabIndex=-1;name.textContent=entry.name;meta.textContent=locationLabel(entry)+(kind==='landmark'?' · '+landmarkRangeSummary(entry):'');row.append(name,meta);list.append(row);});
+        shown.forEach((entry,i)=>{const row=document.createElement('button'),name=document.createElement('span'),meta=document.createElement('small');row.type='button';row.className='ep-option';row.id=`${uid}-option-${i}`;row.dataset.value=entry.key;row.setAttribute('role','option');row.setAttribute('aria-selected',String(entry.key===selected?.key));row.tabIndex=-1;name.textContent=entry.name;meta.textContent=metaLabel(entry);row.append(name,meta);list.append(row);});
         if(!shown.length){const empty=document.createElement('p');empty.className='ep-empty';empty.textContent='No matches. Try another name or city.';list.append(empty);}
         highlight(false);
     }
@@ -47,5 +48,5 @@ export function mountEvidencePicker(host,{entries,kind,onSelect}){
     list.addEventListener('click',e=>{const button=e.target.closest('[data-value]');if(button)choose(button.dataset.value);},options);
     document.addEventListener('pointerdown',e=>{if(!host.contains(e.target))close();},options);
     host.addEventListener('focusout',e=>{if(e.relatedTarget&&!host.contains(e.relatedTarget))close();},options);
-    return{setValue(id){selected=entries.find(entry=>entry.id===id);if(!selected)return;value.replaceChildren();const name=document.createElement('strong'),meta=document.createElement('small');name.textContent=selected.name;meta.textContent=locationLabel(selected)+(kind==='landmark'?' · '+landmarkRangeSummary(selected):'');value.append(name,meta);if(!panel.hidden)render();},dispose(){abort.abort();host.replaceChildren();}};
+    return{setValue(key){selected=entries.find(entry=>entry.key===key);if(!selected)return;value.replaceChildren();const name=document.createElement('strong'),meta=document.createElement('small');name.textContent=selected.name;meta.textContent=metaLabel(selected);value.append(name,meta);if(!panel.hidden)render();},dispose(){abort.abort();host.replaceChildren();}};
 }

@@ -87,7 +87,7 @@
     {
       "label": "Physical basin/rim tree conflicts",
       "passed": true,
-      "details": "Native High/Ultra original report29 view clear.16physical exclusions;18,590retained tree/collider records exactly match. Source data and fountain geometry hashes unchanged. See fix-fountain-trees/summary.json."
+      "details": "Native High/Ultra original report29 view clear.16physical exclusions;18,590retained tree/collider records exactly match. Source data and fountain geometry hashes unchanged."
     }
   ],
   "captures": [
@@ -248,7 +248,7 @@
       "id": "tree-after",
       "label": "Current district after",
       "kind": "district",
-      "image": "fix-fountain-trees/after.png",
+      "image": "assets/landmarks/fountains/native-b2c4ea4a/tree-after.png",
       "sourceCommit": "b2c4ea4a1ff792c53e4c052f258bd61942cf5195",
       "sha256": "ad10739bd5fc820e8b84fcd478e322db0e50dd9d2282e44d350e255179f8868c",
       "capturedAt": "2026-11-11T00:29:23.107Z",
@@ -274,7 +274,7 @@
       "id": "tree-ultra",
       "label": "Current district ultra",
       "kind": "district",
-      "image": "fix-fountain-trees/ultra.png",
+      "image": "assets/landmarks/fountains/native-b2c4ea4a/tree-ultra.png",
       "sourceCommit": "b2c4ea4a1ff792c53e4c052f258bd61942cf5195",
       "sha256": "7bee889f56a010576fcaca4df0e3a478e454c362934146248cfa083c31b98d3b",
       "capturedAt": "2026-11-11T00:29:45.919Z",
@@ -300,7 +300,7 @@
       "id": "tree-plaza",
       "label": "Current district plaza",
       "kind": "district",
-      "image": "fix-fountain-trees/plaza.png",
+      "image": "assets/landmarks/fountains/native-b2c4ea4a/tree-plaza.png",
       "sourceCommit": "b2c4ea4a1ff792c53e4c052f258bd61942cf5195",
       "sha256": "812ca6e757b6a4118cdc9ec46d1dbb9dc85f556cfb39947a201475c03d7777cf",
       "capturedAt": "2026-11-11T00:29:58.409Z",

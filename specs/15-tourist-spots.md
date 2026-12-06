@@ -91,11 +91,15 @@ R15.11 **Visit content**:
 - **Cișmigiu — boat and bike.** Rowing needs repeated strokes that visibly move both oars, from the mapped Debarcader
   (dry-bank approach) around a course inside the lake clear of the bridges; the full return course completes it. The
   bike station by the arrival alley is an estimate (none is mapped); a bike stays where the rider got off and E beside it
-  gets back on.
+  gets back on. On the bike the rider sees their own forearms and hands on the grips; the bar, stem, fork and front
+  wheel turn about the head tube with the steering and the hands stay on the grips, the bar sways slightly with each
+  pedal stroke and the fingers open towards the levers while braking (`makeRiderHands`, one draw call). The rowing boat
+  and the kayak show no hands (their oar handles and paddle are out of arm's reach of the eye).
 - **Old Town.** Freddo dance and shot complete only after real play; entering the doorway alone does not. Day
   activities (`scenes/old-town-daylife.js`, `game/research/bucharest-spots.md` "Things to do by day and night") stand in
   front of real OSM places found open, with their hours; a closed place says when it opens and a closed-down place gets no activity. Props are
-  held in the hand; nothing is added to buildings or streets except the busker's guitar case. Terrace furniture needs
+  held in the player's own hands (`makeHeldHands`: fingers and thumb close round the item, the forearm runs back out of
+  view; the hand style of `game/src/first-person-hands.js`); nothing is added to buildings or streets except the busker's guitar case. Terrace furniture needs
   OSM `outdoor_seating=yes`; a name alone gives a sign only. The visit boundary is enforced after walker movement and
   crowd push-out; the source streets beyond stay as scenery.
 - **Arcul de Triumf.** `arcul-race`: beat both visible opponents over the complete legal walking course (mapped

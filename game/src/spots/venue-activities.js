@@ -3,9 +3,12 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { canvas, canvasTexture, disposeTree } from './kit.js';
 import { bucActivity } from './buc.js';
+import { makeHeldHands } from '../first-person-hands.js';
 
 const CSS = `.sp-venue{position:absolute;left:20px;bottom:24px;width:min(400px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;background:rgba(19,24,27,.97);border:1px solid #d6b76b;border-radius:14px;color:#fff;pointer-events:auto;box-shadow:0 8px 30px #0007;font:14px/1.4 system-ui}.sp-venue h2{font-size:17px;margin:0 0 2px}.sp-venue small{display:block;color:#d6d3c9}.sp-venue p{margin:9px 0}.sp-venue progress{width:100%;height:8px;accent-color:#fbbf24}.sp-venue nav{display:flex;gap:8px;margin-top:10px}.sp-venue button{min-height:44px;padding:9px 14px;border:0;border-radius:8px;background:#fbbf24;color:#201a0c;font:700 14px system-ui;cursor:pointer}.sp-venue button:disabled{background:#494c4c;color:#ddd;cursor:default}.sp-venue button[data-cancel]{background:#3d454b;color:#fff}.sp-venue button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(max-width:600px),(max-height:500px){.sp-venue{left:12px;top:106px;bottom:auto;padding:10px 12px}.sp-venue p{margin:5px 0}.sp-venue nav{margin-top:6px}}`;
 const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
+// where a hand closes on each held thing (its own space): the axis point, the radius there, how far round toward the camera
+const HELD = { food: { y: .03, r: .05, turn: .8 }, shot: { y: .078, r: .046, turn: .8 }, bottle: { y: .07, r: .061, turn: .8 }, mug: { x: .135, y: .1, r: .012, turn: .45 } };
 
 function props() {
     const root = new THREE.Group(); root.name = 'venue-held-props'; root.visible = false;
@@ -13,14 +16,10 @@ function props() {
     const mat = (colour, extra = {}) => { const key = colour + JSON.stringify(extra); if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({ color: colour, roughness: .72, ...extra })); return materials.get(key); };
     const mesh = (parent, geo, material, x, y, z) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.frustumCulled = false; parent.add(m); return m; };
     const cyl = (p, a, b, h, colour, x, y, z, n = 12) => mesh(p, new THREE.CylinderGeometry(a, b, h, n), mat(colour), x, y, z);
-    const hand = (parent) => {
-        const g = new THREE.Group(); parent.add(g);
-        const arm = cyl(g, .048, .065, .28, '#a87555', 0, -.18, .09); arm.rotation.x = -.6;
-        mesh(g, new THREE.SphereGeometry(.066, 10, 6), mat('#c38d68'), 0, -.025, 0).scale.set(.78, 1.2, .65);
-        for (let i = 0; i < 4; i++) { const f = cyl(g, .012, .014, .074, '#c38d68', -.033 + i * .021, .012, -.04, 6); f.rotation.x = .55; }
-        return g;
-    };
-    const food = new THREE.Group(); food.name = 'shaorma-and-hand'; root.add(food); hand(food);
+    // the player's own hands (first-person-hands.js: the same arms as on the steering wheel and the bike) close round
+    // whatever is held; the arms run back to the camera
+    const hands = makeHeldHands(); root.add(hands.mesh);
+    const food = new THREE.Group(); food.name = 'shaorma-and-hand'; root.add(food);
     cyl(food, .072, .042, .21, '#e8e4d9', 0, .065, 0); // paper sleeve
     const tortilla = canvas(128, 128), ink = tortilla.getContext('2d');
     ink.fillStyle = '#dbb376'; ink.fillRect(0, 0, 128, 128);
@@ -33,25 +32,25 @@ function props() {
         // Open top: flat toasted meat, lettuce, tomato and sauce pieces, all procedural.
         for (let j = 0; j < 8; j++) { const a = j * 2.4, r = j ? .037 : 0; const f = mesh(chunk, new THREE.BoxGeometry(.027, .014, .025), mat(['#75462b', '#82a447', '#d66543', '#f0dbb0'][j % 4]), Math.cos(a) * r, .036, Math.sin(a) * r); f.rotation.y = a; }
     }
-    const shot = new THREE.Group(); shot.name = 'shot-and-hand'; root.add(shot); hand(shot);
+    const shot = new THREE.Group(); shot.name = 'shot-and-hand'; root.add(shot);
     const glass = mesh(shot, new THREE.CylinderGeometry(.054, .035, .115, 16, 1, true), mat('#c7e6ed', { transparent: true, opacity: .35, roughness: .12, side: THREE.DoubleSide, depthWrite: false }), 0, .078, 0);
     cyl(shot, .036, .036, .012, '#b4d0d7', 0, .025, 0);
     const rim = mesh(shot, new THREE.TorusGeometry(.054, .004, 4, 16), mat('#e0f3f5', { roughness: .15 }), 0, .136, 0); rim.rotation.x = Math.PI / 2;
     const liquid = cyl(shot, .043, .032, .075, '#dba448', 0, .07, 0, 16);
-    const bottle = new THREE.Group(); bottle.name = 'pouring-bottle-and-hand'; root.add(bottle); hand(bottle);
+    const bottle = new THREE.Group(); bottle.name = 'pouring-bottle-and-hand'; root.add(bottle);
     cyl(bottle, .06, .06, .23, '#304d47', 0, .09, 0);
     cyl(bottle, .023, .056, .045, '#304d47', 0, .228, 0);
     cyl(bottle, .021, .021, .08, '#78988b', 0, .285, 0);
     cyl(bottle, .061, .061, .07, '#e9dfbd', 0, .08, 0);
     const stream = cyl(root, .008, .008, .17, '#e8bd64', -.18, -.08, -.65, 6); stream.visible = false;
     // a halbă: the half-litre dimpled mug of a Romanian beer hall, with its handle and a head of foam
-    const mug = new THREE.Group(); mug.name = 'halba-and-hand'; root.add(mug); hand(mug);
+    const mug = new THREE.Group(); mug.name = 'halba-and-hand'; root.add(mug);
     mesh(mug, new THREE.CylinderGeometry(.068, .062, .17, 18, 1, true), mat('#d9ecef', { transparent: true, opacity: .32, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), 0, .1, 0);
     cyl(mug, .062, .062, .016, '#c4dbe0', 0, .022, 0);
     for (const k of [-1, 1]) { const h = cyl(mug, .011, .011, .085, '#d3e7ea', .092, .1 + k * .045, 0, 8); h.rotation.z = Math.PI / 2; }
     cyl(mug, .012, .012, .1, '#d3e7ea', .135, .1, 0, 8);
     const beer = cyl(mug, .06, .055, .15, '#d8962a', 0, .095, 0, 18), foam = cyl(mug, .061, .061, .03, '#fbf6e8', 0, .18, 0, 18);
-    return { root, food, bites, shot, glass, liquid, bottle, stream, mug, beer, foam };
+    return { root, food, bites, shot, glass, liquid, bottle, stream, mug, beer, foam, hands };
 }
 
 export function createVenueActivities(ctx) {
@@ -102,6 +101,7 @@ export function createVenueActivities(ctx) {
             p.beer.visible = fill > .01; p.beer.scale.y = Math.max(.001, fill); p.beer.position.y = .02 + .075 * fill;
             p.foam.visible = fill > .2; p.foam.position.y = .025 + .15 * fill;
             const intro = smooth(1 - r.intro / .4); p.root.position.y = -.3 * (1 - intro);
+            p.hands.hold(1, p.mug, HELD.mug); p.hands.rest(0); p.hands.write(); // the right hand through the mug's handle
             r.progress.value = r.step + (r.animating ? u : 0); return;
         }
         const foodSide = r.s.camera.aspect < .75 ? .04 : .15;
@@ -132,6 +132,9 @@ export function createVenueActivities(ctx) {
         p.liquid.visible = fill > .01; p.liquid.scale.y = Math.max(.001, fill); p.liquid.position.y = .033 + .0375 * fill;
         // Lower the unused pouring hand once the glass is full.
         if (r.kind === 'shot' && r.step > 0) p.bottle.visible = false;
+        if (r.kind === 'shaorma') { p.hands.hold(1, p.food, HELD.food); p.hands.rest(0); }
+        else { p.hands.hold(0, p.shot, HELD.shot); if (p.bottle.visible) p.hands.hold(1, p.bottle, HELD.bottle); else p.hands.rest(1); }
+        p.hands.write();
         const intro = smooth(1 - r.intro / .4); p.root.position.y = -.3 * (1 - intro);
         r.progress.value = r.step + (r.animating ? u : 0);
     }

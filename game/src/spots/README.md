@@ -65,7 +65,7 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   progress.
 - Helpers: `free-boat.js` (WASD boat / kayak, buoys, E ashore), `petanque.js`, `spot-bikes.js` (a stand at every large
   spot), `race-course.js` and `runners-race.js` (a lap against two runners), `water-route.js` (paddle courses, dry-bank landings), `photo-hunt.js`, `venue-activities.js`
-  (held-item sequences), `candle-light.js`, `coin-drop.js`, `dance-camera.js`, `bike.js`,
+  (held-item sequences), `candle-light.js`, `coin-drop.js`, `dance-camera.js`, `bike.js` (the rider's hands and the venue hands come from `../first-person-hands.js`),
   `backgammon-*.js`, `chess-opening.js`, `tour.js` (guided-walk routing), `walk-boundary.js`
   (visit boundary applied after walker and crowd collision).
 

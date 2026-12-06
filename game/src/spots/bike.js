@@ -14,20 +14,27 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { GeoBatch } from './kit.js';
 import { collide } from './walker.js';
 import { activityFlow } from './participation.js';
+import { makeRiderHands } from '../first-person-hands.js';
 
-/** a city bike (frame, wheels, saddle, basket) in local coordinates: forward = −z, on the ground at y = 0 */
-function bikeBatch(b, x, y, z, ry, colour, moving = false) {
+// the head tube: the steered front (fork, front wheel, stem, handlebar, basket) turns about HEAD_AXIS through HEAD
+const HEAD = [0, 0.95, -0.4], HEAD_AXIS = new THREE.Vector3(0, 0.61, 0.12).normalize();
+/** a city bike (frame, wheels, saddle, basket) in local coordinates: forward = −z, on the ground at y = 0.
+ *  part: 0 the whole bike, 1 without the steered front, 2 only the steered front (one material, for the ridden bike) */
+function bikeBatch(b, x, y, z, ry, colour, moving = false, part = 0) {
+    const K = (key) => (part === 2 ? 'rubber' : key);
     const c = Math.cos(ry), s = Math.sin(ry), P = (lx, ly, lz) => [x + lx * c + lz * s, y + ly, z - lx * s + lz * c];
     for (const wz of [-0.52, 0.52]) { // wheels: a thin torus-like ring of rods + hub
+        if (part && (part === 2) !== (wz < 0)) continue;
         const n = 14; for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; b.rod(P(0, 0.34 + Math.cos(a0) * 0.33, wz + Math.sin(a0) * 0.33), P(0, 0.34 + Math.cos(a1) * 0.33, wz + Math.sin(a1) * 0.33), 0.022, '#1b1b1b', 'rubber', 5); }
         if (!moving) { b.rod(P(0, 0.34, wz - 0.3), P(0, 0.34, wz + 0.3), 0.006, '#9a9a9a', 'steel', 4); b.rod(P(0, 0.04, wz), P(0, 0.64, wz), 0.006, '#9a9a9a', 'steel', 4); }
     }
     const seat = P(0, 0.88, 0.2), head = P(0, 0.95, -0.4), bb = P(0, 0.32, 0.02);
-    b.rod(P(0, 0.34, 0.52), seat, 0.022, colour, 'paint', 6); b.rod(seat, bb, 0.026, colour, 'paint', 6); b.rod(bb, head, 0.028, colour, 'paint', 6);
-    b.rod(head, P(0, 0.34, -0.52), 0.022, colour, 'paint', 6); b.rod(P(0, 0.34, 0.52), bb, 0.02, colour, 'paint', 6);
-    b.rod(head, P(0, 1.08, -0.42), 0.02, '#2a2a2a', 'metal', 6); b.rod(P(-0.27, 1.08, -0.4), P(0.27, 1.08, -0.4), 0.016, '#2a2a2a', 'metal', 6);
-    b.boxC(...P(0, 0.93, 0.22), 0.14, 0.05, 0.26, '#1d1d1d', 'rubber', ry); b.boxC(...P(0, 0.88, -0.66), 0.32, 0.2, 0.24, '#2b2b2b', 'metal', ry); // saddle, basket
-    b.boxC(...P(0, 0.62, 0.62), 0.12, 0.03, 0.34, colour, 'paint', ry); // rear mudguard plate (the rental colour)
+    if (part !== 2) { b.rod(P(0, 0.34, 0.52), seat, 0.022, colour, 'paint', 6); b.rod(seat, bb, 0.026, colour, 'paint', 6); b.rod(bb, head, 0.028, colour, 'paint', 6); b.rod(P(0, 0.34, 0.52), bb, 0.02, colour, 'paint', 6);
+        b.boxC(...P(0, 0.93, 0.22), 0.14, 0.05, 0.26, '#1d1d1d', 'rubber', ry); // saddle
+        b.boxC(...P(0, 0.62, 0.62), 0.12, 0.03, 0.34, colour, 'paint', ry); } // rear mudguard plate (the rental colour)
+    if (part !== 1) { b.rod(head, P(0, 0.34, -0.52), 0.022, colour, K('paint'), 6);
+        b.rod(head, P(0, 1.08, -0.42), 0.02, '#2a2a2a', K('metal'), 6); b.rod(P(-0.27, 1.08, -0.4), P(0.27, 1.08, -0.4), 0.016, '#2a2a2a', K('metal'), 6);
+        b.boxC(...P(0, 0.88, -0.66), 0.32, 0.2, 0.24, '#2b2b2b', K('metal'), ry); } // basket
 }
 
 export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rental', colour = '#d7262e', speed = 5.5, fast = 11 } = {}) {
@@ -42,8 +49,12 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
     ctx.box(x, z, (n * 0.8) / 2 + 0.2, 0.9, heading, { prop: true, h: 1.1, y: y0 }); ctx.circle(tx, tz, 0.3, 1.7);
     ctx.lampPoints?.push?.({ x: tx, z: tz, noPost: true, h: 2 });
     // ---- the ridden bike (one mesh, shown while riding)
-    const rb = new GeoBatch(); bikeBatch(rb, 0, 0, 0, 0, colour, true); const ride = rb.build('bike-ridden'); ride.visible = false; ride.userData.noFloor = true; ctx.add(ride);
+    const rb = new GeoBatch(); bikeBatch(rb, 0, 0, 0, 0, colour, true, 1); const ride = rb.build('bike-ridden'); ride.visible = false; ride.userData.noFloor = true; ctx.add(ride);
+    // the steered front turns under the rider's hands (first-person-hands.js): one mesh about the head tube, and the two arms
+    const fb = new GeoBatch(); bikeBatch(fb, 0, -HEAD[1], -HEAD[2], 0, colour, true, 2); const front = fb.build('bike-front'); front.position.set(...HEAD); ride.add(front);
+    const hands = makeRiderHands({ grip: { x: 0.225, y: 1.08 - HEAD[1], z: 0 }, elbow: { x: 0.31, y: 1.2, z: -0.06 }, tube: 0.017 }); hands.mesh.visible = false; ride.add(hands.mesh);
     const wheels = [-.52,.52].map(z => { const b = new GeoBatch(); b.rod([0,-.3,0],[0,.3,0],.006,'#aaa','steel',4); b.rod([0,0,-.3],[0,0,.3],.006,'#aaa','steel',4); const m=b.build('bike-wheel-spokes');m.position.set(0,.34,z);ride.add(m);return m; });
+    front.add(wheels[0]); wheels[0].position.set(0, 0.34 - HEAD[1], -0.52 - HEAD[2]);
     const pb=new GeoBatch();pb.rod([-.16,0,0],[.16,0,0],.018,'#777','steel',5);for(const side of [-1,1]){pb.rod([side*.13,0,0],[side*.13,side*.14,0],.016,'#777','steel',5);pb.boxC(side*.18,side*.14,0,.12,.025,.08,'#222','rubber');}const pedals=pb.build('bike-pedals');pedals.position.set(0,.32,.02);ride.add(pedals);
     const flow = activityFlow(ctx);
     let st = null, rides = 0, parked = null; // parked: where the bike was left ({ x, z, y, yaw }), until it is ridden again
@@ -58,7 +69,7 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
         started(s,r) {
         const p = fromParked && parked ? { x: parked.x, z: parked.z, y: parked.y } : s.ctl.position, yaw0 = fromParked && parked ? parked.yaw : s.ctl.heading;
         parked = null; parkedIt.x = parkedIt.z = 1e9;
-        st = { x: p.x, z: p.z, y: p.y, yaw: yaw0, v: 0, look: 0, pitch: -0.12, lean: 0, distance: 0, pedalSeconds: 0, push: 0, brake: 0 };
+        st = { x: p.x, z: p.z, y: p.y, yaw: yaw0, v: 0, look: 0, pitch: -0.2, lean: 0, distance: 0, pedalSeconds: 0, push: 0, brake: 0 };
         s.riding = true; ride.visible = true; ride.position.set(p.x,p.y,p.z); ride.rotation.y=st.yaw; rides++;
         for(const[label,pressed]of[['Pedal',()=>{st.push=1.8;st.brake=0;}],['Brake',()=>{st.brake=1.2;st.push=0;}]]){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.bike=label.toLowerCase();button.onclick=pressed;r.ui.querySelector('nav').append(button);}
         },
@@ -68,7 +79,7 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
         update(dt,s,r){update(dt,s,r);},
     });
     const stop = (s) => {
-        if (!st) return; s.riding = false;
+        if (!st) return; s.riding = false; hands.mesh.visible = false; front.quaternion.identity();
         // the bike stands where the rider got off, half a metre to their right (or left; on the spot when both sides are
         // blocked or the ground falls away, as at the lake kerb)
         { const rx = Math.cos(st.yaw), rz = -Math.sin(st.yaw); let bx = st.x, bz = st.z, by = st.y;
@@ -108,7 +119,10 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
         const lk = inp.takeLook?.() || { dx: 0, dy: 0 }; st.look = Math.max(-2.2, Math.min(2.2, st.look - lk.dx * 0.0024)); st.pitch = Math.max(-0.9, Math.min(0.7, st.pitch - lk.dy * 0.0024));
         if (Math.abs(lk.dx) < 0.01) st.look *= Math.max(0, 1 - dt * 0.6); // the view drifts back to the road
         const bob = Math.sin(s.t * 7) * 0.012 * Math.min(1, st.v / 3);
-        if (c.rig) { c.rig.position.set(st.x - dfx * 0.12, st.y + 1.62 + bob, st.z - dfz * 0.12); c.rig.rotation.set(st.pitch, st.yaw + st.look, st.lean * 0.5, 'YXZ'); }
+        if (c.rig) { c.rig.position.set(st.x - dfx * 0.12, st.y + 1.62 + bob, st.z - dfz * 0.12); c.rig.rotation.set(st.pitch, st.yaw + st.look, st.lean * 0.5, 'YXZ');
+            // the handlebar turns with the steering (less at speed) and rocks a little with each pedal stroke; the hands hold it
+            const stroke = thr > 0 && !brk ? Math.sin(pedals.rotation.x) : 0; st.bar = (st.bar || 0) + (-steer * 0.5 / (1 + av * 0.2) - (st.bar || 0)) * Math.min(1, dt * 8);
+            front.quaternion.setFromAxisAngle(HEAD_AXIS, st.bar + stroke * 0.02); hands.update(dt, ride, c.rig, front, !!brk, stroke * 0.012); hands.mesh.visible = true; }
     };
     return { station: dock, rides: () => rides, riding: () => !!st, parked: () => parked && { ...parked }, slots, debug: () => st && ({x:st.x,y:st.y,z:st.z,distance:st.distance,pedalSeconds:st.pedalSeconds,speed:st.v,wheelAngle:wheels[0].rotation.x,pedalAngle:pedals.rotation.x}) };
 }

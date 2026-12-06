@@ -9,21 +9,25 @@ import { GeoBatch } from '../kit.js';
 import { activityFlow } from '../participation.js';
 import { bucActivity } from '../buc.js';
 import { makeHeldHands } from '../../first-person-hands.js';
+import { LevelLiquid, makeSteam, makeCrumbs, bake, at, heldMesh, bakedMaterial, toMouth, sipPose, pulse, headNod, steadyHeld, smooth } from '../eat-drink.js';
 import { marketSeason, marketOpen, createMug, MARKET, SIPS } from '../mulled-wine.js';
 
 /** where the left hand closes round the mug's body, its handle on the other side (makeHeldHands.hold) */
 const MUG_GRIP = { y: .03, r: .042, turn: .8 };
 const HUT = { w: 3.2, d: 2.4, h: 2.25 }, OFF = -1e6, PARK = { x: -160, z: -10 };
 
+/** the inside of the mug (its own space), how full it is poured, its rim */
+const MUG_IN = { r0: .0345, r1: .04, y0: -.012, y1: .0765 }, POURED = .9, RIM = { y: .078, r: .043 };
 function mugProp() {
     const root = new THREE.Group(); root.name = 'held-mulled-wine'; root.visible = false;
-    const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o }), add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.frustumCulled = false; cup.add(o); return o; };
     const cup = new THREE.Group(), hands = makeHeldHands(); root.add(cup, hands.mesh); // (the player's own hand round the mug: first-person-hands.js)
-    add(new THREE.CylinderGeometry(.043, .038, .095, 20), M('#f1ece2', { roughness: .35 }), 0, .03, 0);                    // the mug
-    add(new THREE.TorusGeometry(.026, .008, 6, 14), M('#f1ece2', { roughness: .35 }), .05, .03, 0);
-    add(new THREE.CylinderGeometry(.038, .038, .004, 20), M('#5a1420', { roughness: .25 }), 0, .074, 0);                   // the wine
-    const steam = [0, 1, 2, 3].map(() => add(new THREE.SphereGeometry(.014, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }), 0, .1, 0));
-    return { root, cup, hands, steam };
+    // an open stoneware mug: wall, inside, floor, rim and handle in one piece
+    heldMesh(cup, bake([[new THREE.CylinderGeometry(.043, .038, .095, 20, 1, true), '#f1ece2', at(0, .03, 0)], [new THREE.CylinderGeometry(.0405, .035, .089, 20, 1, true), '#e3dccd', at(0, .033, 0)],
+        [new THREE.CylinderGeometry(.038, .038, .006, 20), '#e9e3d6', at(0, -.0155, 0)], [new THREE.TorusGeometry(.0418, .0022, 5, 20), '#f6f2ea', at(0, .0775, 0, Math.PI / 2)],
+        [new THREE.TorusGeometry(.026, .008, 6, 14), '#f1ece2', at(.05, .03, 0)]]), bakedMaterial({ roughness: .35, side: THREE.DoubleSide }), 'mug');
+    const wine = new LevelLiquid({ ...MUG_IN, color: '#5a1420', roughness: .2, emissive: '#3a0a12' }); cup.add(wine.mesh);
+    const steam = makeSteam(root, { count: 6 }), bits = makeCrumbs(root, { max: 6 });
+    return { root, cup, hands, wine, steam, bits };
 }
 
 /** (x, z): the west end of the market lane, which runs east; the tree closes it */
@@ -103,13 +107,30 @@ export function addChristmasMarket(ctx, { x, z, huts = 8, pitch = 4.5, lane = 6.
         const glide = (dt) => { const c = s.ctl, dx = standAt.x - c.x, dz = standAt.z - c.z, d = Math.hypot(dx, dz), st = Math.min(d, 1.3 * dt);
             if (d > .02) { c.x += dx / d * st; c.z += dz / d * st; c.y = s.spot.ground.groundAt(c.x, c.z, c.y + .5); }
             const to = Math.atan2(c.x - vendorAt.x, c.z - vendorAt.z), a = Math.atan2(Math.sin(to - c.heading), Math.cos(to - c.heading)); c.heading += a * Math.min(1, dt * 4); c.place?.(); };
-        const pose = (r, u) => {
-            const lift = Math.sin(Math.min(1, u) * Math.PI), act = r.anim, show = r.phase === 'hand' ? Math.min(1, r.t / .6) : 1;
-            prop.cup.position.set(.17 - (act ? .13 * lift : 0), -.36 - (1 - show) * .3 + (act ? (act === 'sip' ? .22 : .16) * lift : 0), -.6 + (act ? .2 * lift : 0));
-            prop.cup.rotation.set(act === 'sip' ? .85 * lift : 0, 0, 0); prop.hands.hold(0, prop.cup, MUG_GRIP); prop.hands.rest(1); prop.hands.write(); prop.root.visible = r.phase === 'hand' || r.phase === 'drink';
-            const k = Math.max(0, Math.min(1, (mug.temp - 36) / 40));
-            prop.steam.forEach((p, i) => { const t = ((r.clock || 0) * (.5 + k * .5) + i / 4) % 1; p.position.set(Math.sin(t * 9 + i) * .014 + (act === 'blow' ? .05 * lift * t : 0), .09 + t * (.07 + .09 * k), -(act === 'blow' ? .08 * lift * t : 0)); p.material.opacity = .42 * k * (1 - t); });
+        const levelAt = (sips) => POURED * (1 - sips / SIPS), SIP_TIME = 1.45, BLOW_TIME = .95;
+        const pose = (r, u, dt = 0) => {
+            const act = r.anim, show = r.phase === 'hand' ? Math.min(1, r.t / .6) : 1, narrow = s.camera.aspect < .75, X = narrow ? .08 : .17, Y = -.36, Z = -.6;
+            const heat = Math.max(0, Math.min(1, (mug.temp - 36) / 40)), burn = act === 'sip' && r.kind === 'burn';
+            let level = levelAt(mug.sips), nod = 0, blowing = 0;
+            steadyHeld(prop.root, s.camera, (1 - smooth(show)) * .3); prop.wine.update(dt); prop.bits.update(dt);
+            prop.cup.position.set(X, Y, Z); prop.cup.rotation.set(0, 0, 0);
+            if (act === 'sip') { // to the mouth; a good sip takes a quarter of the mug, a scalding one is snatched away
+                const was = levelAt(mug.sips - (burn ? 0 : 1)); level = burn ? was : was + (level - was) * smooth((u - .44) / .24);
+                sipPose(prop.cup, burn ? Math.min(1, u * 1.25) : u, X, Y, Z, RIM.y, RIM.r, Math.min(1.3, prop.wine.pourTilt(level) + .1), burn ? .5 : .42, burn ? .58 : .7, .03);
+                if (burn) { const jolt = pulse(u, .44, .8, .25); prop.cup.position.x += Math.sin(u * 60) * .008 * jolt; prop.cup.position.y -= .03 * jolt; nod = .9 * pulse(u, .42, .7, .3);
+                    if (!r.spilt && u > .47) { r.spilt = true; prop.wine.kick(1.6, -1.2); prop.bits.burst(prop.cup.position.x, prop.cup.position.y + .08, prop.cup.position.z + .03, 3, '#5a1420', .2, .004); s.sound?.play?.('splat', .1); } }
+                else nod = -pulse(u, .4, .74) * (mug.sips >= SIPS ? 1 : .6);
+            } else if (act === 'blow') { // up under the chin, tipped a little away, and a breath across it: the steam goes over the far rim
+                const L = toMouth(u, .34, .78), c = Math.max(0, Math.min(1, L)); blowing = pulse(u, .34, .8, .25);
+                prop.cup.position.set(X - (X - .02) * c, Y + .13 * L, Z + .2 * c); prop.cup.rotation.set(-.16 * c, 0, 0); nod = .5 * blowing;
+                prop.wine.sz = -.12 * blowing * (1 + .3 * Math.sin(u * 50)); // (the breath pushes the surface back and ruffles it)
+                if (!r.puffed && u > .36) { r.puffed = true; s.sound?.play?.('whoosh', .12); }
+            }
+            prop.wine.set(prop.cup, 0, level); prop.hands.hold(0, prop.cup, MUG_GRIP); prop.hands.rest(1); prop.hands.write(); prop.root.visible = r.phase === 'hand' || r.phase === 'drink';
+            prop.steam.update(dt, prop.cup.position.x, prop.cup.position.y + RIM.y, prop.cup.position.z, level > .02 ? heat : 0, blowing);
+            headNod(s.camera, nod);
         };
+        const put = () => { headNod(s.camera, 0); prop.steam.hide(); prop.bits.clear(); prop.root.visible = false; parking.add(prop.root); };
         const status = (r, lead = '') => { r.status.textContent = `${lead}${lead ? ' ' : ''}${FEEL[mug.feel()]}`; };
         const choose = (r, more) => {
             if (r.phase !== 'ask') return; for (const q of picks) q.remove(); picks.length = 0;
@@ -118,7 +139,7 @@ export function addChristmasMarket(ctx, { x, z, huts = 8, pitch = 4.5, lane = 6.
             if (vendor) { vendor.pose = 'point'; vendor.poseT = 1.2; }
             r.status.textContent = more ? 'More cinnamon it is. A mug comes over the counter.' : 'A mug comes over the counter.';
         };
-        const blow = (r) => { if (r.phase !== 'drink' || r.busy) return; r.anim = 'blow'; r.t = 0; r.busy = true; mug.blow(); r.status.textContent = 'You blow across the mug…'; };
+        const blow = (r) => { if (r.phase !== 'drink' || r.busy) return; r.anim = 'blow'; r.t = 0; r.busy = true; r.puffed = false; mug.blow(); r.status.textContent = 'You blow across the mug…'; };
         flow.begin(s, {
             title: '🍷 Un vin fiert, vă rog · a mulled wine, please', action: 'Order (E)', focus: { x: vendorAt.x, y: it.y + 1.5, z: vendorAt.z },
             help: 'Order at the hut, then drink it the way everybody does: it is served scalding, so blow on it or let the cold air do the work, and sip when the steam calms down. Two burnt sips and you taste nothing for the rest of the evening.',
@@ -135,7 +156,7 @@ export function addChristmasMarket(ctx, { x, z, huts = 8, pitch = 4.5, lane = 6.
                     r.status.textContent = 'You: “Un vin fiert, vă rog.” (A mulled wine, please.)';
                     say('Cu scorțișoară sau cu mai multă scorțișoară?', 'With cinnamon, or with more cinnamon?');
                     [['Cu scorțișoară', 'with cinnamon'], ['Cu mai multă', 'with more']].forEach(([ro, en], i) => { const q = document.createElement('button'); q.type = 'button'; q.dataset.cinnamon = String(i); q.textContent = `${i + 1} · ${ro} (${en})`; q.onclick = () => choose(r, i === 1); r.button.before(q); picks.push(q); }); }
-                else if (r.phase === 'drink') { r.anim = 'sip'; r.t = 0; r.busy = true; r.kind = mug.sip();
+                else if (r.phase === 'drink') { r.anim = 'sip'; r.t = 0; r.busy = true; r.spilt = false; r.kind = mug.sip();
                     r.status.textContent = r.kind === 'burn' ? 'Too soon. Your tongue files a complaint.' : r.kind === 'cool' ? 'Lukewarm, but it still counts.' : 'Warm all the way down. Cloves, orange, cinnamon.'; }
             },
             update(dt, _s, r) {
@@ -143,7 +164,7 @@ export function addChristmasMarket(ctx, { x, z, huts = 8, pitch = 4.5, lane = 6.
                 if (r.phase === 'hand' && r.t > 2.4) { r.phase = 'drink'; r.busy = false; r.button.hidden = false; r.button.textContent = 'Sip (E)'; r.blow.hidden = false; status(r); }
                 else if (r.phase === 'drink') {
                     mug.tick(dt);
-                    if (r.anim) { u = Math.min(1, r.t / (r.anim === 'sip' ? 1.7 : .9));
+                    if (r.anim) { u = Math.min(1, r.t / (r.anim === 'sip' ? SIP_TIME : BLOW_TIME));
                         if (u >= 1) { const was = r.anim; r.anim = null; r.busy = false; u = 0;
                             if (mug.state === 'done') { say('Sărbători fericite!', 'Happy holidays!'); r.phase = 'bye'; r.t = 0; r.busy = true; r.status.textContent = 'The mug is empty and your hands are warm.'; }
                             else if (mug.state === 'burnt') { say('V-am zis.', 'I did tell you.'); r.phase = 'burnt'; r.t = 0; r.busy = true; r.status.textContent = 'Two burnt sips. You cannot taste a thing.'; }
@@ -154,10 +175,10 @@ export function addChristmasMarket(ctx, { x, z, huts = 8, pitch = 4.5, lane = 6.
                 else if (r.phase === 'bye' && r.t > 2.2) { flow.complete(); return; }
                 else if (r.phase === 'burnt' && r.t > 2.4) { s.ui.toast('🍷 Burnt tongue', 'Served scalding, drunk scalding. Order another and give it a moment this time.'); flow.cancel('lost'); return; }
                 else if (r.phase === 'cold' && r.t > 2.4) { s.ui.toast('🍷 Cold wine', 'Mulled wine waits for nobody. Order another and drink it while it steams.'); flow.cancel('lost'); return; }
-                pose(r, u); r.progress.value = mug.sips;
+                pose(r, u, dt); r.progress.value = mug.sips;
             },
-            cancel() { for (const q of picks) q.remove(); last?.remove(); prop.root.visible = false; parking.add(prop.root); },
-            complete(s2) { last?.remove(); prop.root.visible = false; parking.add(prop.root);
+            cancel() { for (const q of picks) q.remove(); last?.remove(); put(); },
+            complete(s2) { last?.remove(); put();
                 bucActivity(s2, 'palace-parliament', 'vin-fiert', '🍷 Un vin fiert, vă rog', 'A mug of mulled wine at the Bucharest Christmas Market on Piața Constituției, drunk at the right temperature. The market stands from 27 November to 27 December.'); },
         });
     }

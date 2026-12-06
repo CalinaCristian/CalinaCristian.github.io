@@ -27,6 +27,8 @@ import { seattleCenterHeroes, ARENA, arenaParts } from './seattle-center-heroes.
 import { mopopSkin, MOPOP_LOBES } from './seattle-center-mopop.js';
 import { seattleCenterPlanting } from './seattle-center-trees.js';
 import { buildChihuly } from './seattle-center-chihuly.js';
+import { makeHeldHands } from '../../first-person-hands.js';
+import { LevelLiquid, makeCrumbs, bake, at as placed, heldMesh, bakedMaterial, sipPose, pulse, headNod, steadyHeld, smooth } from '../eat-drink.js';
 
 const NEEDLE = { x: 0.3, z: 0.7, y: 1.5 };
 const MONO = [[-46, -86], [-23, -87], [-8, -87], [10, -88], [37, -89], [49, -88], [56, -87], [64, -86], [71, -83], [78, -80], [96, -62], [102, -54], [105, -50], [109, -43], [115, -39], [124, -30], [129, -10], [129, 60], [126, 160], [126, 300]];
@@ -184,34 +186,42 @@ function buildNeedle(ctx) {
         const M0 = { level: LOUPE_Y, c: L.bar, out: 1.2, title: 'The Loupe Lounge', label: 'Order a cocktail at The Loupe Lounge',
             steps: ['Order a cocktail', 'Take a sip', 'Another sip', 'Finish the glass'], say: ['The bartender stirs it over one large ice cube…', 'Smoky. The city turns slowly under your feet.', 'The view is the garnish.', 'Gone. The floor has moved on without you.'],
             toast: ['🍸 One for the view', 'A cocktail at The Loupe Lounge, 500 ft up. The game has no sourced menu, so it names no price.'] };
-        // what you hold: a glass with its drink
+        // what you hold, in the player's own right hand: a tumbler, the drink level in it, one large ice cube afloat
         const hold = new THREE.Group(); hold.name = 'needle-held-order'; hold.visible = false;
-        const HM = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, emissive: new THREE.Color(color), emissiveIntensity: 0.22, ...o });
-        const part = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.frustumCulled = false; m.castShadow = false; return m; };
-        const clear = HM('#dcecf0', { transparent: true, opacity: 0.32, roughness: 0.08, side: THREE.DoubleSide, depthWrite: false });
-        const vessel = new THREE.Group(), drink = new THREE.Group(); hold.add(vessel); vessel.add(drink);
-        vessel.add(part(new THREE.CylinderGeometry(0.038, 0.034, 0.085, 16, 1, true), clear, 0, 0.043, 0), part(new THREE.CylinderGeometry(0.034, 0.034, 0.008, 16), clear, 0, 0.004, 0));
-        drink.add(part(new THREE.CylinderGeometry(0.034, 0.031, 0.05, 16), HM('#b9651f'), 0, 0.03, 0), part(new THREE.BoxGeometry(0.03, 0.03, 0.03), HM('#eaf4f6', { transparent: true, opacity: 0.7 }), 0.004, 0.05, 0));
-        let step = 0, anim = 0;
-        const pose = (s) => {
-            const u = anim, lift = Math.sin(Math.min(1, u) * Math.PI), side = s.camera.aspect < 0.75 ? 0.07 : 0.17, sip = step > 0;
-            // (the walker's camera clips nearer than 0.25 m: the hand stays beyond 0.45 m and the glass is drawn a third larger)
-            vessel.scale.setScalar(1.35);
-            vessel.position.set(side * 1.35 - (sip ? 0.14 * lift : 0), -0.3 + (sip ? 0.2 * lift : 0), -0.64 + (sip ? 0.17 * lift : 0)); vessel.rotation.set(sip ? 0.8 * lift : 0, 0, 0);
-            const n = M0.steps.length, left = step === 0 ? 1 : Math.max(0, 1 - (step - 1 + u) / (n - 1));
-            drink.visible = left > 0.02; drink.scale.set(1, Math.max(0.05, left), 1); vessel.visible = step > 0;
+        const GLASS = { r0: .031, r1: .0355, y0: .009, y1: .084 }, FULL = .72, GRIP = { y: .03, r: .05, turn: .15 }, SCALE = 1.35, SIP = 1.4; // (drawn a third larger: it is seen past the hand)
+        const clear = new THREE.MeshStandardMaterial({ color: '#dcecf0', emissive: '#dcecf0', emissiveIntensity: .22, transparent: true, opacity: .26, roughness: .08, side: THREE.DoubleSide, depthWrite: false });
+        const vessel = new THREE.Group(), heldHands = makeHeldHands(); hold.add(vessel, heldHands.mesh); vessel.scale.setScalar(SCALE);
+        const wall = heldMesh(vessel, new THREE.CylinderGeometry(.038, .034, .085, 18, 1, true), clear, 'tumbler'); wall.position.y = .043; wall.renderOrder = 3;
+        heldMesh(vessel, bake([[new THREE.CylinderGeometry(.034, .034, .008, 18), '#c9dde2', placed(0, .004, 0)]]), bakedMaterial({ roughness: .2 }), 'tumbler-foot');
+        const drink = new LevelLiquid({ ...GLASS, color: '#b9651f', emissive: '#b9651f', roughness: .15 }); vessel.add(drink.mesh);
+        const ice = heldMesh(vessel, new THREE.BoxGeometry(.03, .03, .03), new THREE.MeshStandardMaterial({ color: '#eaf4f6', emissive: '#eaf4f6', emissiveIntensity: .2, transparent: true, opacity: .75, roughness: .1 }), 'ice'); ice.renderOrder = 2;
+        const drops = makeCrumbs(hold, { max: 4 });
+        let step = 0, anim = 0, clinked = false;
+        const pose = (s, dt = 0) => {
+            const u = anim, n = M0.steps.length, sips = n - 1, X = s.camera.aspect < 0.75 ? 0.09 : 0.23, Y = -0.33, Z = -0.62, was = FULL * Math.max(0, 1 - (step - 1) / sips), to = FULL * Math.max(0, 1 - step / sips);
+            let level = step === 0 ? FULL : was, nod = 0;
+            steadyHeld(hold, s.camera, step === 0 ? .3 * (1 - smooth((u - .7) / .3)) : 0); drink.update(dt); drops.update(dt); // (the order: it arrives as the bartender finishes)
+            vessel.position.set(X, Y, Z); vessel.rotation.set(0, 0, 0);
+            if (step > 0 && u > 0) { level = was + (to - was) * smooth((u - .44) / .26);
+                sipPose(vessel, u, X, Y, Z, .0855 * SCALE, .038 * SCALE, Math.min(1.3, drink.pourTilt(level) + .1), .42, .7, .03); nod = -pulse(u, .4, .74) * (step === sips ? 1 : .6);
+                if (!clinked && u > .46) { clinked = true; drink.kick(.4, 1.2); s.sound?.play?.('coin', .05); }     // the cube knocks the glass
+                if (step === sips && u > .82 && clinked !== 2) { clinked = 2; drops.burst(vessel.position.x, vessel.position.y + .1, vessel.position.z + .04, 1, '#b9651f', .03, .004); } }
+            drink.set(vessel, 0, level);
+            // the cube rides the surface and slides to the low side of a tipped glass
+            const tilt = vessel.rotation.x, down = Math.min(.012, Math.sin(tilt) * .02); ice.position.set(.003 + drink.sx * .02, Math.max(GLASS.y0 + .015, drink.top - .006 + Math.abs(down) * .4), down + drink.sz * .02); ice.rotation.set(-tilt + drink.sz * .5, .5, drink.sx * .5);
+            heldHands.hold(1, vessel, GRIP); heldHands.rest(0); heldHands.write(); headNod(s.camera, nod);
         };
-        const put = () => { hold.visible = false; hold.parent?.remove(hold); };
+        const put = (s) => { headNod(s?.camera, 0); drops.clear(); hold.visible = false; hold.parent?.remove(hold); };
         const order = (s) => {
             flow.begin(s, { title: M0.title, action: M0.steps[0], focus: M0.focus, help: 'One drink with the view. It does not count as an activity.',
                 started(s) { step = 0; anim = 0; s.camera.add(hold); hold.visible = true; pose(s); },
-                actioned(s, r) { if (anim > 0) return; anim = 1e-4; r.busy = true; r.status.textContent = M0.say[step]; if (step === 0) s.sound?.play?.('coin'); },
+                actioned(s, r) { if (anim > 0) return; anim = 1e-4; clinked = false; r.busy = true; r.status.textContent = M0.say[step]; if (step === 0) s.sound?.play?.('coin'); },
                 update(dt, s, r) {
-                    if (anim > 0) { anim += dt / (step === 0 ? 2.2 : 1.7); if (anim >= 1) { anim = 0; step++; r.busy = false; if (step >= M0.steps.length) { flow.complete(); return; } r.button.textContent = M0.steps[step]; } }
-                    pose(s); r.progress.value = (step + Math.min(1, anim)) / M0.steps.length;
+                    if (anim > 0) { anim += dt / (step === 0 ? 1.6 : SIP); if (anim >= 1) { anim = 0; step++; r.busy = false; if (step >= M0.steps.length) { flow.complete(); return; } r.button.textContent = M0.steps[step]; } }
+                    pose(s, dt); r.progress.value = (step + Math.min(1, anim)) / M0.steps.length;
                 },
-                cancel() { put(); },
-                complete(s) { put(); s.ui.toast(M0.toast[0], M0.toast[1]); },
+                cancel(s) { put(s); },
+                complete(s) { put(s); s.ui.toast(M0.toast[0], M0.toast[1]); },
             });
         };
         ctx.extras.needleMenu = { order, debug: () => ({ step, anim, held: hold.visible && !!hold.parent }) };

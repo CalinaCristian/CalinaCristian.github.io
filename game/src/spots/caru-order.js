@@ -49,13 +49,16 @@ export const WAITER = {
     endMixed: ['Să vă fie de bine!', 'Enjoy, may it do you good!'],
 };
 
-/** the plate, one press at a time: [button, while it plays, afterwards, seconds, mici eaten after it, beer left after it] */
+/**
+ * The plate, one press at a time: [button, while it plays, afterwards, seconds, mici eaten after it, beer left after it].
+ * `bread`: a piece is torn off a slice between the mici. No bite or drink takes longer than about a second and a half.
+ */
 export const MEAL = [
-    { label: 'Dip the first mic in mustard', doing: 'Mustard, then a bite. Hot.', done: 'Three left.', time: 2.0, eaten: 1, beer: 1 },
-    { label: 'A long drink of the halbă', doing: 'Cold, with a proper head.', done: 'Half a litre is a lot of beer.', time: 2.2, eaten: 1, beer: .6 },
-    { label: 'Two more mici', doing: 'Bread, mustard, mic. Again.', done: 'One left.', time: 2.4, eaten: 3, beer: .6 },
+    { label: 'Dip the first mic in mustard', doing: 'Mustard, then a bite. Hot.', done: 'Three left.', time: 1.9, eaten: 1, beer: 1 },
+    { label: 'A long drink of the halbă', doing: 'Cold, with a proper head.', done: 'Half a litre is a lot of beer.', time: 1.5, eaten: 1, beer: .6 },
+    { label: 'Two more mici', doing: 'Mustard, mic, bread. Again.', done: 'One left.', time: 3.0, eaten: 3, beer: .6, bread: true },
     { label: 'Raise the halbă: Noroc!', doing: 'Noroc!', done: 'The next table raises theirs.', time: 2.0, eaten: 3, beer: .25, toast: true },
-    { label: 'Finish the plate', doing: 'The last mic and the last of the beer.', done: '', time: 2.4, eaten: 4, beer: 0 },
+    { label: 'Finish the plate', doing: 'The last mic and the last of the beer.', done: '', time: 2.7, eaten: 4, beer: 0 },
 ];
 
 export const greeting = (hour) => (hour >= 18 || hour < 4 ? WAITER.greetEvening : hour < 10 ? WAITER.greetMorning : WAITER.greetDay);

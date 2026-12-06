@@ -14,19 +14,18 @@ import { EXCHANGES, WAITER, MEAL, greeting, newOrder, pick, verdict } from '../c
 import { CLASSICS, SELLER, bookById, newErrand, take, handOver } from '../carusel-errand.js';
 import { propKit } from './old-town-daylife.js';
 import { makeHeldHands } from '../../first-person-hands.js';
+import { bake, at, heldMesh, bakedMaterial, rollGeometry, sliceGeometry, forkGeometry, halbaProp, HALBA, makeCrumbs, toMouth, sipPose, pulse, headNod, steadyHeld, MOUTH, smooth } from '../eat-drink.js';
 
 const SPOT = 'old-town-lipscani';
 const CSS = `.sp-participation.ot-talk{width:min(430px,calc(100vw - 32px));max-height:calc(100vh - 124px);overflow:auto}
 .ot-line{margin:6px 0;padding:7px 10px;border-radius:9px;background:#0f151b;border-left:3px solid #cdb16b}.ot-line.you{border-left-color:#7fb4d8}.ot-line b{display:block;font:600 11px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#cdb16b}.ot-line.you b{color:#9cc7e4}.ot-line span{display:block;font:600 15px/1.35 Georgia,serif}.ot-line small{display:block;color:#c9c5ba;font:italic 13px/1.3 system-ui}
 .ot-choices{display:grid;gap:6px;margin:8px 0 2px}.sp-participation .ot-choices button{display:grid;grid-template-columns:auto 1fr;column-gap:9px;text-align:left;background:#26323c;color:#fff;font:600 14px/1.3 Georgia,serif;padding:8px 11px;min-height:48px}.sp-participation .ot-choices button kbd{grid-row:span 2;align-self:center;background:#fbbf24;color:#211b0b;border-radius:6px;padding:1px 7px;font:700 13px system-ui}.sp-participation .ot-choices button small{color:#c9c5ba;font:italic 12.5px/1.25 system-ui}.sp-participation .ot-choices button:disabled{opacity:.45}
 .ot-chip{position:absolute;left:50%;bottom:calc(16% + 46px);transform:translateX(-50%);max-width:calc(100vw - 24px);box-sizing:border-box;padding:7px 13px;border-radius:12px;background:rgba(15,18,22,.78);border:1px solid #cdb16b;color:#fff;font:600 13px/1.35 system-ui;text-align:center;pointer-events:none}.ot-chip small{display:block;font:italic 12px system-ui;color:#d6d3c9}
-@media(max-height:500px){.sp-participation.ot-talk{width:min(620px,calc(100vw - 24px))}.sp-participation.ot-talk [data-help]{display:none}.ot-choices{grid-template-columns:repeat(3,1fr)}.sp-participation .ot-choices button{grid-template-columns:1fr}.sp-participation .ot-choices button kbd{display:none}.ot-line{margin:4px 0;padding:5px 9px}}`;
-const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
-const bell = (u, rise = .35, fall = .3) => smooth(u / rise) * (1 - smooth((u - (1 - fall)) / fall));
+@media(max-height:500px){.sp-participation.ot-talk{width:min(620px,calc(100vw - 24px))}.sp-participation.ot-talk [data-help]{display:none}.ot-choices{grid-template-columns:repeat(3,1fr)}.sp-participation .ot-choices button{grid-template-columns:1fr}.sp-participation .ot-choices button kbd{display:none}.ot-line{margin:4px 0;padding:5px 9px}.sp-participation.ot-eating .ot-said{display:none}}`;
 const readTime = (line) => Math.min(4.2, 1.3 + (line[0].length + line[1].length) * .018);
 const touch = () => document.body.classList.contains('touch');
 /** where the right hand holds the halbă (the outer bar of its handle) and the book (its right edge): makeHeldHands.hold */
-const MUG_GRIP = { x: .135, y: .1, r: .012, turn: .45 }, BOOK_GRIP = { x: .068, y: -.05, r: .016, turn: .8 };
+const MUG_GRIP = HALBA.grip, BOOK_GRIP = { x: .068, y: -.05, r: .016, turn: .8 };
 /** where the fist of a seated guest in the crowd's 'toast' pose is: metres forward, to their right and above their seat's ground */
 const TOAST_HAND = { f: .28, r: .2, up: 1.47 };
 function css() { if (document.getElementById('ot-activities-css')) return; const st = document.createElement('style'); st.id = 'ot-activities-css'; st.textContent = CSS; document.head.append(st); }
@@ -70,28 +69,155 @@ function speaker(mouth) {
 }
 
 // ---------------------------------------------------------------------------- held props
-function mealProps(k) {
+const SERVED = { eaten: 0, beer: 1 };
+const MIC = { len: .085, left: .05, r: .0135 }, SLICE = { w: .084, d: .07 };
+/** the fork in the left hand, a slice of bread by its near edge in the right (makeHeldHands.hold) */
+const FORK_GRIP = { y: -.06, r: .007, turn: 0 }, BREAD_GRIP = { z: SLICE.d / 2 - .004, r: .011, turn: 0 };
+/** where a mic's near end is on the fork: the tines go through its middle, the mic lies across them */
+const ON_FORK = new THREE.Vector3(-MIC.len / 2, .07, .003);
+function mealProps() {
     const root = new THREE.Group(); root.name = 'held-mici-and-halba'; root.visible = false;
-    // the plate: four mici, a spoon of mustard, two slices of bread
-    const plate = new THREE.Group(); root.add(plate); // (on the table in front of the visitor: no hand under it)
-    k.cyl(plate, .12, .08, .014, '#f1ede4', 0, .034, 0, 28, { roughness: .32 }); k.cyl(plate, .095, .095, .003, '#e7e2d6', 0, .0425, 0, 28, { roughness: .4 });
-    const grilled = k.mat('#6b3f24', { roughness: .85 }), char = k.mat('#3a2114', { roughness: .9 });
-    const mici = [0, 1, 2, 3].map((i) => {
-        const g = new THREE.Group(); g.position.set(-.048 + i * .03, .058, -.012 + (i % 2) * .008); g.rotation.y = .12 * (i - 1.5); plate.add(g);
-        const body = k.mesh(g, new THREE.CapsuleGeometry(.0135, .058, 4, 10), grilled); body.rotation.x = Math.PI / 2;
-        for (const z of [-.018, 0, .018]) { const m = k.mesh(g, new THREE.TorusGeometry(.0138, .0016, 4, 10), char, 0, 0, z); m.scale.set(1, 1, .6); }
-        g.userData.home = g.position.clone(); return g;
+    const food = bakedMaterial({ roughness: .85 }), ware = bakedMaterial({ roughness: .32 }), hands = makeHeldHands(); root.add(hands.mesh);
+    // the plate (on the table in front of the visitor): four mici, a spoon of mustard, two slices of bread
+    const plate = new THREE.Group(); root.add(plate);
+    heldMesh(plate, bake([[new THREE.CylinderGeometry(.12, .08, .014, 28), '#f1ede4', at(0, .034, 0)], [new THREE.CylinderGeometry(.095, .095, .003, 28), '#e7e2d6', at(0, .0425, 0)]]), ware, 'plate');
+    const whole = rollGeometry(MIC), bitten = rollGeometry({ ...MIC, bitten: MIC.left }).rotateX(Math.PI).translate(0, MIC.len, 0); // (bitten at the end nearer the mouth)
+    const X = new THREE.Vector3(), Y = new THREE.Vector3(), Z = new THREE.Vector3(), B = new THREE.Matrix4();
+    const mici = [0, 1, 2, 3].map((i) => { // each lies with its near end at `home`, pointing away, a little fanned
+        const m = heldMesh(plate, whole, food, 'mic'), yaw = .1 * (i - 1.5); m.position.set(-.066 + i * .031, .0575, .036 - (i % 2) * .008);
+        Y.set(Math.sin(yaw), 0, -Math.cos(yaw)); X.set(-.4, 1, 0); X.addScaledVector(Y, -X.dot(Y)).normalize(); Z.crossVectors(X, Y); m.quaternion.setFromRotationMatrix(B.makeBasis(X, Y, Z));
+        m.userData.home = m.position.clone(); m.userData.spear = X.clone().negate(); m.userData.axis = Y.clone(); return m;
     });
-    k.mesh(plate, new THREE.SphereGeometry(.024, 12, 8), k.mat('#d9a520', { roughness: .35 }), .06, .05, .045).scale.set(1.2, .4, 1);
-    for (const [x, r] of [[-.06, .3], [-.035, -.2]]) { const b = k.mesh(plate, new THREE.BoxGeometry(.05, .012, .04), k.mat('#e9d7ae', { roughness: .9 }), x, .052, .055); b.rotation.y = r; k.mesh(b, new THREE.BoxGeometry(.054, .008, .044), k.mat('#b98548', { roughness: .9 }), 0, -.008, 0); }
-    // the halbă: a half-litre dimpled mug with its handle and a head of foam
-    const mug = new THREE.Group(); root.add(mug); const hands = makeHeldHands(); root.add(hands.mesh); // (the player's own hand through the handle)
-    k.mesh(mug, new THREE.CylinderGeometry(.068, .062, .17, 18, 1, true), k.mat('#d9ecef', { transparent: true, opacity: .32, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), 0, .1, 0);
-    k.cyl(mug, .062, .062, .016, '#c4dbe0', 0, .022, 0, 18);
-    for (const side of [-1, 1]) { const h = k.cyl(mug, .011, .011, .085, '#d3e7ea', .092, .1 + side * .045, 0, 8); h.rotation.z = Math.PI / 2; }
-    k.cyl(mug, .012, .012, .1, '#d3e7ea', .135, .1, 0, 8);
-    const beer = k.cyl(mug, .06, .055, .15, '#d8962a', 0, .095, 0, 18), foam = k.cyl(mug, .061, .061, .03, '#fbf6e8', 0, .18, 0, 18);
-    return { root, plate, mici, mug, beer, foam, hands };
+    const dome = (c, x, y, z, sx, sy, sz) => [new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), c, at(x, y, z, 0, 0, 0, sx, sy, sz)];
+    const mustardAt = new THREE.Vector3(.052, .044, .064);
+    const mustard = heldMesh(plate, bake([dome('#d9a520', mustardAt.x, mustardAt.y, mustardAt.z, .027, .011, .023)]), bakedMaterial({ roughness: .35 }), 'mustard');
+    // (after the first dip: a furrow drawn through it and a peak pulled up where the mic left)
+    const dipped = heldMesh(plate, bake([dome('#d9a520', mustardAt.x, mustardAt.y, mustardAt.z, .027, .009, .023), dome('#b98510', mustardAt.x - .002, mustardAt.y + .006, mustardAt.z - .001, .012, .004, .008),
+        [new THREE.ConeGeometry(.006, .014, 6), '#e2b02a', at(mustardAt.x + .013, mustardAt.y + .012, mustardAt.z - .004, 0, 0, -.5)]]), mustard.material, 'mustard-dipped'); dipped.visible = false;
+    const sliceWhole = sliceGeometry(SLICE), sliceTorn = sliceGeometry({ ...SLICE, bites: [{ at: -Math.PI / 2, width: 1.9, depth: .46 }, { at: -.55, width: .7, depth: .18 }] });
+    const lay = (g, x, y, z, yaw, tilt, name) => { const m = heldMesh(plate, g, food, name); m.position.set(x, y, z); m.rotation.set(tilt, yaw, 0, 'YXZ'); return m; };
+    lay(sliceWhole, .05, .05, -.06, .2, -.1, 'bread-under');
+    const slice = lay(sliceWhole, .078, .061, -.022, .62, -.16, 'bread'), torn = lay(sliceTorn, .078, .061, -.022, .62, -.16, 'bread-torn'); torn.visible = false;
+    // the fork (left hand) with the mic it has speared; the slice the right hand has picked up
+    const fork = new THREE.Group(); fork.name = 'fork'; root.add(fork); heldMesh(fork, forkGeometry(), bakedMaterial({ roughness: .3, metalness: .35 }), 'fork');
+    const onFork = new THREE.Group(); onFork.position.copy(ON_FORK); onFork.rotation.z = -Math.PI / 2; fork.add(onFork);
+    const forkWhole = heldMesh(onFork, whole, food, 'mic-on-fork'), forkBitten = heldMesh(onFork, bitten, food, 'mic-bitten');
+    const tip = heldMesh(onFork, bake([[new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), '#d9a520', at(0, .012, 0, 0, 0, 0, MIC.r * 1.12, .017, MIC.r * 1.12)]]), mustard.material, 'mustard-on-the-mic');
+    const bread = new THREE.Group(); bread.name = 'bread-in-hand'; root.add(bread);
+    const inHand = (g, name) => { const m = heldMesh(bread, g, food, name); m.rotation.z = -Math.PI / 2; return m; }, breadWhole = inHand(sliceWhole, 'bread-held'), breadTorn = inHand(sliceTorn, 'bread-held-torn');
+    const halba = halbaProp(), mug = halba.group; root.add(mug); // (the player's own right hand through the handle)
+    const bits = makeCrumbs(root, { max: 14 });
+    return { root, plate, mici, mustard, dipped, mustardAt, slice, torn, fork, forkWhole, forkBitten, tip, bread, breadWhole, breadTorn, mug, halba, bits, hands };
+}
+/**
+ * How the plate is eaten (spec 15 "Eating and drinking"). The left hand has the fork: it spears a mic, draws its end
+ * through the mustard, brings it to the mouth for two bites (the mic comes back shorter, with the bite in it) and goes
+ * back to the plate's rim. The right hand has the halbă by its handle and lets go of it to tear a piece off a slice of
+ * bread. pose(s, dt, step, before, t, done) places everything for one frame of MEAL step `step` (null between steps).
+ */
+function mealMotion(p) {
+    const V = () => new THREE.Vector3(), key = () => ({ p: V(), q: new THREE.Quaternion(), lift: 0 });
+    const up = V(), right = V(), away = V(), a = V(), t = V(), e = V(), x = V(), y = V(), z = V(), basis = new THREE.Matrix4(), q0 = new THREE.Quaternion();
+    const K = Array.from({ length: 11 }, key), REST = key(), BK = Array.from({ length: 5 }, key), saved = { o: V(), x: V(), y: V(), z: V(), elbow: V(), shoulder: V(), curl: 1, tube: .02 };
+    const MIC_AT = [0, .12, .19, .28, .4, .46, .62, .69, .79, .87, 1], BREAD_AT = [.2, .46, .56, .68, .82];
+    let ev = 0, eaten = 0, dips = 0, tornBread = false, stab = 0;
+    const once = (bit, on) => { if (!on || (ev & bit)) return false; ev |= bit; return true; };
+    /** the fork's pose from the mic on it: the mic along `a`, the tines along `t`, the mic's near end at `e` */
+    const forkBy = (k, lift = 0) => { x.copy(a).normalize(); y.copy(t).addScaledVector(x, -t.dot(x)).normalize(); z.crossVectors(x, y); k.q.setFromRotationMatrix(basis.makeBasis(x, y, z)); k.p.copy(ON_FORK).applyQuaternion(k.q).negate().add(e); k.lift = lift; return k; };
+    /** along a row of poses: eased from one to the next, each move a low arc */
+    const along = (obj, keys, times, u) => { let i = 0; while (i < times.length - 2 && u > times[i + 1]) i++; const k0 = keys[i], k1 = keys[i + 1], w = smooth((u - times[i]) / (times[i + 1] - times[i]));
+        obj.position.lerpVectors(k0.p, k1.p, w); obj.position.y += Math.sin(w * Math.PI) * k1.lift; obj.quaternion.slerpQuaternions(k0.q, k1.q, w); };
+    const inPlate = (out, v) => out.copy(v).applyMatrix4(p.plate.matrix);
+    /** one mic, start to finish over q = 0…1 */
+    function mic(s, i, q) {
+        const m = p.mici[i], h = m.userData;
+        a.copy(h.axis).transformDirection(p.plate.matrix); t.copy(h.spear).transformDirection(p.plate.matrix); inPlate(e, h.home);
+        K[0].p.copy(REST.p); K[0].q.copy(REST.q); K[10].p.copy(REST.p); K[10].q.copy(REST.q); K[10].lift = .05;
+        e.addScaledVector(up, .05); forkBy(K[1], .03); e.addScaledVector(up, -.05); forkBy(K[2]); e.addScaledVector(up, .06); forkBy(K[3]);
+        // through the mustard: the near end goes down into it and is drawn a finger's width across
+        a.copy(away).multiplyScalar(.82).addScaledVector(up, .5).addScaledVector(right, -.25); t.copy(up).multiplyScalar(-.75).addScaledVector(right, .45).addScaledVector(away, .3);
+        inPlate(e, p.mustardAt).addScaledVector(up, .004).addScaledVector(right, -.012); forkBy(K[4], .035); e.addScaledVector(right, .02); forkBy(K[5]);
+        // to the mouth, the mic end on: a bite (the end goes under the edge of the view), a look at what is left, the rest
+        a.set(-.16, -.2, -1); t.set(.9, -.32, .1);
+        e.copy(MOUTH).z -= .014; forkBy(K[6], .05); e.set(MOUTH.x, MOUTH.y - .05, MOUTH.z + .03); forkBy(K[7]);
+        e.set(MOUTH.x + .01, MOUTH.y + .012, MOUTH.z - .075); forkBy(K[8], .01); e.set(MOUTH.x, MOUTH.y - .14, MOUTH.z + .05); forkBy(K[9]);
+        along(p.fork, K, MIC_AT, q);
+        const taken = q >= MIC_AT[2], bit = q >= .705, gone = q >= .885;
+        m.visible = !taken; p.forkWhole.visible = taken && !bit; p.forkBitten.visible = bit && !gone; p.tip.visible = q >= .43 && !bit;
+        if (q >= .43 && dips < i + 1) dips = i + 1;
+        const B = 1 << (i * 4);
+        if (once(B, taken)) s.sound?.play?.('coin', .035);                                           // the tines meet the plate
+        if (once(B << 1, bit)) p.bits.burst(MOUTH.x, MOUTH.y - .03, MOUTH.z, 3, '#5a3320', .16, .004);
+        if (once(B << 2, gone)) { p.bits.burst(MOUTH.x, MOUTH.y - .04, MOUTH.z, 2, '#5a3320', .14, .0035); eaten = Math.max(eaten, i + 1); }
+        if (once(B << 3, q >= .97)) s.sound?.play?.('coin', .05);                                    // the fork back on the rim
+        stab = pulse(q, .19, .27);                                                                   // the jolt on the plate
+        return pulse(q, .64, .76, .45) + pulse(q, .83, .95, .45) * .8;                               // the head goes to the two bites
+    }
+    return {
+        reset() { ev = 0; eaten = 0; dips = 0; tornBread = false; p.bits.clear(); p.halba.lacing.hide(); },
+        begin() { ev = 0; },
+        pose(s, dt, step, before, time, done) {
+            const narrow = s.camera.aspect < .75, plateX = narrow ? -.05 : .05, mugX = narrow ? .13 : .37, mugY = -.36, mugZ = -.64; // (clear of the panel: beside it on a wide screen, under it on a phone)
+            const T = step ? step.time : 1, u = step ? Math.min(1, time / T) : 0, bites = step ? step.eaten - before.eaten : 0;
+            p.plate.position.set(plateX, -.36, -.64); p.plate.rotation.set(.4, .08, 0); p.plate.updateMatrix(); p.bits.update(dt); p.halba.update(dt);
+            up.set(0, 1, 0).transformDirection(p.plate.matrix); right.set(1, 0, 0).transformDirection(p.plate.matrix); away.set(0, 0, -1).transformDirection(p.plate.matrix);
+            // the fork at rest: its tines on the plate's left rim, the handle out toward the left hand
+            t.set(.8, -.42, -.4).normalize(); e.set(-.098, .05, .03).applyMatrix4(p.plate.matrix); z.set(-.35, -.5, .8); x.crossVectors(t, z).normalize(); y.copy(t); z.crossVectors(x, y);
+            REST.q.setFromRotationMatrix(basis.makeBasis(x, y, z)); REST.p.copy(e).addScaledVector(t, -.085);
+            p.fork.position.copy(REST.p); p.fork.quaternion.copy(REST.q); p.forkWhole.visible = p.forkBitten.visible = p.tip.visible = false;
+            for (let i = 0; i < 4; i++) { const m = p.mici[i]; m.visible = i >= eaten && i >= before.eaten; m.position.copy(m.userData.home); }
+            // ---- the mici: one takes about 1.2 s (the first is savoured); two in a step leave room for the bread between them
+            let bite = 0, breadU = -1, sipU = -1; stab = 0;
+            if (step && bites === 1 && step.beer === before.beer) bite = mic(s, before.eaten, u);
+            else if (step && bites === 1) { bite = mic(s, before.eaten, time / 1.25); sipU = (time - 1.1) / (T - 1.15); }   // the last mic, then the last of the beer
+            else if (step && bites > 1) { const second = time >= 1.72; bite = mic(s, before.eaten + (second ? 1 : 0), (second ? time - 1.72 : time) / 1.22); if (step.bread) breadU = (time - .95) / 1.0; }
+            else if (step) sipU = u;
+            if (stab) { p.plate.position.y -= .004 * stab; for (let i = 0; i < 4; i++) p.mici[i].position.z += (i % 2 ? .003 : -.003) * stab; }
+            p.mustard.visible = !dips; p.dipped.visible = !!dips;
+            p.hands.hold(0, p.fork, FORK_GRIP);
+            // ---- the halbă in the right hand
+            const beerWas = HALBA.full * before.beer, beerTo = step ? HALBA.full * step.beer : beerWas, headOf = (b) => b > 0 ? .04 + (HALBA.head - .04) * b : .03;
+            let level = beerWas, head = headOf(before.beer), nod = 0;
+            p.mug.position.set(mugX, mugY, mugZ); p.mug.rotation.set(0, 0, 0);
+            if (step?.toast && sipU >= 0) { // up and across toward the next table, a nod of the mug, then the drink that follows a toast
+                const v = sipU, L = toMouth(Math.min(1, v / .5), .4, .7), c = Math.max(0, Math.min(1, L));
+                if (v < .5) { p.mug.position.set(mugX - mugX * .45 * c + Math.sin(c * Math.PI) * .04, mugY + .24 * L, mugZ - .1 * c); p.mug.rotation.set(-.08 * c, 0, -.15 * c + .1 * pulse(v, .2, .34, .5)); }
+                else { const w = (v - .5) / .5, gone = smooth((w - .44) / .26); level = beerWas + (beerTo - beerWas) * gone; sipPose(p.mug, w, mugX, mugY, mugZ, HALBA.rim, HALBA.r, Math.min(1.3, p.halba.beer.pourTilt(level + head) + .1), .42, .7); nod = -pulse(w, .4, .74) * .7; }
+                if (once(1 << 20, v > .23)) { p.halba.beer.kick(-1.3, .5); s.sound?.play?.('coin', .1); p.bits.burst(p.mug.position.x - .04, p.mug.position.y + .19, p.mug.position.z, 2, '#fbf6e8', .2, .006); }
+                if (once(1 << 21, v > .96)) p.halba.beer.kick(.3, .8);
+            } else if (sipU >= 0 && sipU < 1 && beerTo < beerWas) {
+                const gone = smooth((sipU - .44) / .26); level = beerWas + (beerTo - beerWas) * gone; head = headOf(before.beer + (step.beer - before.beer) * gone);
+                sipPose(p.mug, sipU, mugX, mugY, mugZ, HALBA.rim, HALBA.r, Math.min(1.32, p.halba.beer.pourTilt(level + head) + .1), .42, .7);
+                nod = -pulse(sipU, .4, .74) * (step.beer ? .6 : 1);
+                if (once(1 << 21, sipU > .95)) { p.halba.beer.kick(.3, .8); if (!step.beer) s.sound?.play?.('thump', .1); }
+            } else if (sipU >= 1) { level = beerTo; head = headOf(step.beer); }
+            p.halba.fill(level, head); p.halba.lacing.show(before.beer >= 1 && !(step && level < beerWas - .02) ? 1 : level + .02);
+            p.hands.hold(1, p.mug, MUG_GRIP);
+            // ---- the bread: the right hand leaves the handle, takes the slice by its near edge, a piece is torn off at the mouth
+            p.bread.visible = false; p.slice.visible = !tornBread; p.torn.visible = tornBread;
+            if (breadU > 0 && breadU < 1) {
+                const g = p.slice; BK[0].p.copy(g.position).applyMatrix4(p.plate.matrix);
+                q0.setFromRotationMatrix(p.plate.matrix).multiply(g.quaternion); x.set(0, 1, 0).applyQuaternion(q0); z.set(0, 0, 1).applyQuaternion(q0); y.crossVectors(z, x); BK[0].q.setFromRotationMatrix(basis.makeBasis(x, y, z));
+                BK[4].p.copy(BK[0].p); BK[4].q.copy(BK[0].q); BK[4].lift = .04;
+                // at the mouth the slice is held from the right, its face to the eye and its free edge at the lips
+                x.set(0, .8, .6); z.set(.92, .08, -.12).normalize(); y.crossVectors(z, x).normalize(); x.crossVectors(y, z); BK[1].q.setFromRotationMatrix(basis.makeBasis(x, y, z)); BK[2].q.copy(BK[1].q); BK[3].q.copy(BK[1].q);
+                const reach = SLICE.d / 2; e.set(MOUTH.x, MOUTH.y - .06, MOUTH.z - .1); // (a hand's width further out than a glass: the hand stays low in the view)
+                BK[1].p.copy(e).addScaledVector(z, reach + .012); BK[1].lift = .05; BK[2].p.copy(e).addScaledVector(z, reach - .03); BK[2].p.y -= .05; BK[3].p.copy(e).addScaledVector(z, reach + .05); BK[3].p.y += .03;
+                const held = breadU >= BREAD_AT[0] && breadU < BREAD_AT[4]; along(p.bread, BK, BREAD_AT, Math.max(BREAD_AT[0], Math.min(BREAD_AT[4], breadU)));
+                if (once(1 << 22, breadU >= .58)) { tornBread = true; p.bits.burst(MOUTH.x + .01, MOUTH.y - .07, MOUTH.z - .1, 5, '#e3cf9f', .2, .0035); }
+                p.bread.visible = held; p.breadWhole.visible = !tornBread; p.breadTorn.visible = tornBread; p.slice.visible = !held && !tornBread; p.torn.visible = !held && tornBread;
+                // the hand lets go of the mug, closes on the slice, and goes back to the handle
+                const grip = smooth(breadU / BREAD_AT[0]) * (1 - smooth((breadU - BREAD_AT[4]) / (1 - BREAD_AT[4]))), Q = p.hands.hands.pose[1];
+                saved.o.copy(Q.o); saved.x.copy(Q.x); saved.y.copy(Q.y); saved.z.copy(Q.z); saved.curl = Q.curl; saved.tube = Q.tube;
+                p.hands.hold(1, p.bread, BREAD_GRIP);
+                Q.o.lerpVectors(saved.o, Q.o, grip); Q.o.y += Math.sin(grip * Math.PI) * .03; Q.y.lerpVectors(saved.y, Q.y, grip).normalize(); Q.z.lerpVectors(saved.z, Q.z, grip); Q.z.addScaledVector(Q.y, -Q.z.dot(Q.y)).normalize(); Q.x.crossVectors(Q.y, Q.z);
+                Q.tube = saved.tube + (Q.tube - saved.tube) * grip; Q.curl = 1 - .45 * Math.sin(grip * Math.PI);
+                bite = Math.max(bite, pulse(breadU, .5, .66, .45) * .8);
+            }
+            p.hands.write();
+            headNod(s.camera, done ? 0 : nod + bite);
+        },
+    };
 }
 function coverTexture(book) {
     // a plain typographic cover made for the game: author, a rule, the title (no real edition is reproduced)
@@ -126,7 +252,7 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
     const REST = P(T.u - out * 1.7, edgeV), SIDE = P(T.u - out * .35, Math.min(terrace.depth - .15, T.v + 1.2)), CORNER = P(end, edgeV), DOOR = P(end, 1.0);
     const waiter = figure(ctx, 'caru-cu-bere-waiter-fictional', { top: '#f3f1ea', bottom: '#17181b', skin: '#c9a184', hair: '#2b2622', acc: '#17181b', flags: 0 }, { x: REST[0], z: REST[1], y: g.heightAt(...REST), face: Math.atan2(f.nx, f.nz) });
     const waiterSays = speaker(waiter.mouth), tableSays = speaker({ x: N.x, y: y + 1.5, z: N.z });
-    const props = mealProps(k), parking = new THREE.Group(); parking.name = 'caru-held-props'; parking.add(props.root); ctx.add(parking);
+    const props = mealProps(), meal = mealMotion(props), parking = new THREE.Group(); parking.name = 'caru-held-props'; parking.add(props.root); ctx.add(parking);
     (ctx.extras.sceneCleanups ||= []).push(() => { if (props.root.parent !== parking) { props.root.removeFromParent(); disposeTree(props.root); } });
     let home = false, served = null;
     const sendHome = () => { if (home) return; home = true; waiter.go([REST], () => { waiter.face = Math.atan2(f.nx, f.nz); }); };
@@ -149,7 +275,7 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
     });
     const view = { t: 0, from: null, aim: new THREE.Vector3(), goal: new THREE.Vector3() };
     const across = new THREE.Vector3(N.x, y + .95, N.z);
-    const stand = (s) => { props.root.visible = false; parking.add(props.root); view.from = null; s?.ctl.place?.(); sendHome(); };
+    const stand = (s) => { headNod(s?.camera, 0); props.bits.clear(); props.root.visible = false; parking.add(props.root); view.from = null; s?.ctl.place?.(); sendHome(); };
 
     const start = (s) => flow.begin(s, {
         title: '🍺 Patru mici și o halbă · Caru’ cu Bere', cameraRide: true, action: 'Wait for the waiter',
@@ -171,7 +297,7 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
                 r.phase = 'reply'; r.wait = .9; r.next = res; r.reply = res.option.reply; r.status.textContent = x.id === 'mustard' && res.option.register === 'wrong' ? 'He looks at you for a long second.' : '…'; };
         },
         key(e, r) { const m = /^(?:Digit|Numpad)([123])$/.exec(e.code); if (!m) return false; if (e.type === 'keydown' && !e.repeat) r.choose(+m[1] - 1); return true; },
-        actioned(_s, r) { if (r.phase !== 'eat' || r.anim) return; r.anim = true; r.t = 0; r.busy = true; r.status.textContent = MEAL[r.meal].doing; if (MEAL[r.meal].toast) { r.talk.replaceChildren(lineEl('You', WAITER.toast, true)); } },
+        actioned(_s, r) { if (r.phase !== 'eat' || r.anim) return; r.anim = true; r.t = 0; meal.begin(); r.busy = true; r.status.textContent = MEAL[r.meal].doing; if (MEAL[r.meal].toast) { r.talk.replaceChildren(lineEl('You', WAITER.toast, true)); } },
         update(dt, _s, r) {
             // the seat: the camera sits down at the free chair, looks at the waiter while he talks and across the table otherwise
             const rig = s.ctl.rig; view.t = Math.min(1, view.t + dt / .9);
@@ -191,26 +317,17 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
                 else r.ask();
             }
             else if (r.phase === 'away' && r.wait <= 0 && there) { if (Math.hypot(waiter.x - REST[0], waiter.z - REST[1]) > .2) { waiter.go([REST], () => { waiter.face = Math.atan2(f.nx, f.nz); }); r.wait = 4.5; } else { r.phase = 'arrive'; r.again = true; r.status.textContent = 'He is coming back. Second try.'; waiter.go([SIDE], () => waiter.lookAt(seat.x, seat.z)); } }
-            else if (r.phase === 'kitchen' && r.wait <= 0) { r.phase = 'bring'; waiter.go([CORNER, REST, SIDE], () => { waiter.lookAt(seat.x, seat.z); r.say(WAITER.serve); r.phase = 'eat'; r.intro = .5; r.busy = false; r.button.style.display = ''; r.button.textContent = MEAL[0].label + (touch() ? '' : ' (E)'); r.status.textContent = 'Hot from the grill. Mustard on the side.'; props.root.visible = true; s.camera.add(props.root); }); }
+            else if (r.phase === 'kitchen' && r.wait <= 0) { r.phase = 'bring'; waiter.go([CORNER, REST, SIDE], () => { waiter.lookAt(seat.x, seat.z); r.say(WAITER.serve); r.phase = 'eat'; r.intro = .5; r.busy = false; r.button.style.display = ''; r.button.textContent = MEAL[0].label + (touch() ? '' : ' (E)'); r.status.textContent = 'Hot from the grill. Mustard on the side.'; meal.reset(); r.ui.classList.add('ot-eating'); props.root.visible = true; s.camera.add(props.root); }); }
             // the plate and the mug
             if (['eat', 'bye'].includes(r.phase)) {
-                r.intro = Math.max(0, (r.intro ?? 0) - dt); let u = 0; const step = MEAL[Math.min(r.meal, MEAL.length - 1)], before = r.meal ? MEAL[r.meal - 1] : { eaten: 0, beer: 1 };
+                r.intro = Math.max(0, (r.intro ?? 0) - dt); let u = 0; const step = MEAL[Math.min(r.meal, MEAL.length - 1)];
                 if (r.anim) { r.t += dt; u = Math.min(1, r.t / step.time);
-                    if (step.toast && !r.toasted && u > .45) { r.toasted = true; answerToast(s); tableSays(s, WAITER.toast, ''); r.talk.replaceChildren(lineEl('You', WAITER.toast, true), lineEl('The next table', WAITER.toast)); }
+                    if (step.toast && !r.toasted && u > .2) { r.toasted = true; answerToast(s); tableSays(s, WAITER.toast, ''); r.talk.replaceChildren(lineEl('You', WAITER.toast, true), lineEl('The next table', WAITER.toast)); }
                     if (u >= 1) { r.anim = false; r.busy = false; r.meal++; u = 0;
-                        if (r.meal === MEAL.length) { r.phase = 'bye'; r.busy = true; r.button.style.display = 'none'; r.say(r.verdict.line); r.wait = readTime(r.verdict.line) + .4; r.status.textContent = 'An empty plate and an empty halbă.'; }
+                        if (r.meal === MEAL.length) { r.phase = 'bye'; r.busy = true; r.button.style.display = 'none'; r.say(r.verdict.line); r.wait = readTime(r.verdict.line) + .4; r.status.textContent = 'The mici are gone and so is the halbă. A little bread is left.'; }
                         else { r.status.textContent = `${step.done}`; r.button.textContent = MEAL[r.meal].label + (touch() ? '' : ' (E)'); } } }
-                const eatenFrom = before.eaten, eatenTo = r.anim ? step.eaten : before.eaten;
-                const narrow = s.camera.aspect < .75, drinks = r.anim && (step.beer < before.beer || step.toast), bites = eatenTo - eatenFrom, biteSpan = drinks && !step.toast ? .55 : 1;
-                props.root.position.y = -.3 * (1 - smooth(1 - r.intro / .5));
-                const plateX = narrow ? -.1 : .06, mugX = narrow ? .13 : .38; // (clear of the panel: beside it on a wide screen, under it on a phone)
-                props.plate.position.set(plateX, -.4, -.66); props.plate.rotation.set(.34, .1, 0);
-                props.mici.forEach((m, i) => { const h = m.userData.home; m.position.copy(h); m.visible = i >= eatenFrom; if (i < eatenFrom) return;
-                    if (r.anim && i < eatenTo) { const a = (i - eatenFrom) / bites * biteSpan, w = biteSpan / bites, q = Math.max(0, Math.min(1, (u - a) / w)); if (q >= 1) { m.visible = false; return; } const lift = smooth(q / .7); m.position.set(h.x + (.02 - plateX - h.x) * lift, h.y + .2 * lift + Math.sin(Math.min(1, q / .3) * Math.PI) * .03, h.z + .2 * lift); m.scale.setScalar(q > .7 ? 1 - smooth((q - .7) / .3) * .9 : 1); } else m.scale.setScalar(1); });
-                const sip = drinks ? bell(Math.max(0, (u - (bites ? .5 : 0)) / (bites ? .5 : 1))) : 0, level = r.anim ? before.beer + (step.beer - before.beer) * smooth((u - (bites ? .6 : .3)) / .35) : before.beer;
-                props.mug.position.set(mugX - (step.toast ? mugX * .5 : mugX - .06) * sip, -.36 + (step.toast && r.anim ? .3 : .25) * sip, -.64 + (step.toast && r.anim ? .06 : .26) * sip); props.mug.rotation.set(step.toast && r.anim ? .1 * sip : 1.1 * sip, 0, step.toast && r.anim ? -.14 * sip : 0);
-                props.hands.hold(1, props.mug, MUG_GRIP); props.hands.rest(0); props.hands.write();
-                props.beer.visible = level > .02; props.beer.scale.y = Math.max(.001, level); props.beer.position.y = .02 + .075 * level; props.foam.visible = level > .2; props.foam.position.y = .025 + .15 * level;
+                steadyHeld(props.root, s.camera, .3 * (1 - smooth(1 - r.intro / .5)));
+                meal.pose(s, dt, r.anim ? step : null, r.meal ? MEAL[r.meal - 1] : SERVED, r.anim ? r.t : 0, r.meal >= MEAL.length);
                 r.progress.value = EXCHANGES.length + Math.min(MEAL.length, r.meal + u);
                 if (r.phase === 'bye' && r.wait <= 0) { served = r.verdict; flow.complete(); return; }
             }

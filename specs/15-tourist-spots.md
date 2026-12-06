@@ -144,8 +144,8 @@ R15.11 **Visit content**:
   - `caru-mici` (Caru' cu Bere terrace, any hour): the visitor sits at a free OSM terrace table; a waiter walks over and
     asks three questions, each answered with one of three replies (the local way, phrase-book Romanian, the wrong
     register; keys 1–3 or a tap). Three wrong-register replies send the order back to the first question. The plate is
-    then eaten in five presses, with a toast the next table answers (its guests turn their heads to the visitor and
-    raise their mugs); only the empty plate completes it, and standing up
+    then eaten in five presses (the four mici, a piece of bread, the halbă), with a toast the next table answers (its guests turn their heads to the visitor and
+    raise their mugs); only the last mic and the empty halbă complete it, and standing up
     earlier cancels. The waiter's last line depends on the replies. No price, menu or opening-hour claim is shown.
   - `carusel-book` (Cărturești Carusel, any hour): the bookseller by the door names one of three real Romanian classics
     and a gallery and side; the three covers stand on that shelf. The visitor walks the modelled stairs, takes a cover
@@ -257,6 +257,24 @@ R15.11 **Visit content**:
     without sound); walking under the flowers in that order repeats it, a wrong flower restarts the phrase, and "Hear
     it again" replays it (`spots/sonic-bloom.js`).
   One cocktail at The Loupe Lounge stays as an unlisted held-item moment with no price and no achievement.
+- **Eating and drinking** (every visit; shared pieces in `spots/eat-drink.js`, the hands of
+  `game/src/first-person-hands.js`). Food and drink are consumed by the player's own hands and are never scaled away:
+  - Food changes shape: a bite leaves a piece gone and a bitten face (a mic comes back from the mouth shorter, with the
+    bite in it; a slice of bread has a piece torn out), and what goes into the mouth leaves the view at its lower edge.
+  - A drink is tipped to the mouth only as far as its level needs, more with every sip; its surface stays level in the
+    world while the glass tilts and rocks briefly after a toast or a set-down; the level drops while the rim is at the
+    mouth. Beer keeps a head and leaves foam rings on the glass; a hot drink steams, and a breath pushes the steam
+    over the far rim.
+  - Each trip to the mouth has a small dip first, an arc, a stay and a settle (no linear moves), and the head goes with
+    it by a few degrees: toward a bite, back with a glass. `prefers-reduced-motion` removes the head move and the
+    rocking surface. Held things stay where they are while the head moves.
+  - Hands close round what they hold without passing through it; cutlery is put down, crumbs and drops fall, a toast
+    clinks (existing `SpotSound` one-shots only).
+  - One press is one action; no bite or sip holds the input longer than about 1.5 s, and nothing is allocated per frame.
+  - Where: the Caru' cu Bere plate (fork in the left hand: spear, mustard on the end, two bites; bread torn by the
+    right hand; the halbă), the halbă at the hidden bar (the tap, a toast, three long drinks), the Freddo shot (pour,
+    toast, knocked back), the mulled wine (blow, sip, a scalded sip is snatched away), the Starbucks cup (lid on: a
+    test of the heat, a careful sip, the last of it) and the Loupe Lounge cocktail (ice afloat).
 - **Other scenes.** View activities need an aimed capture from the public approach. Walking courses need continuous
   walking on the existing paths; their waypoints add no physical markers. No activity implies an indoor visit that is
   not modelled.

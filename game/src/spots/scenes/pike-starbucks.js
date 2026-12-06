@@ -12,6 +12,7 @@ import { seaActivity } from './sea-common.js';
 import { offerNames, wrongName, overhear, queueBatches } from '../coffee-queue.js';
 import { castPeople, yawToward } from '../spot-cast.js';
 import { makeHeldHands } from '../../first-person-hands.js';
+import { makeSteam, makeCrumbs, sipPose, pulse, headNod, steadyHeld, smooth } from '../eat-drink.js';
 
 /** where the right hand closes round the cup's sleeve (makeHeldHands.hold) */
 const CUP_GRIP = { y: .03, r: .046, turn: .8 };
@@ -30,8 +31,9 @@ function cupProp() {
     const write = (name) => { const c = cv.getContext('2d'); c.clearRect(0, 0, 256, 110); c.fillStyle = '#1d1a17'; c.textAlign = 'center'; c.textBaseline = 'middle';
         let px = 84; do { c.font = `italic 700 ${px}px "Comic Sans MS", "Segoe Print", cursive`; px -= 4; } while (c.measureText(name).width > 240 && px > 20);
         c.save(); c.translate(128, 58); c.rotate(-.05); c.fillText(name, 0, 0); c.restore(); tex.needsUpdate = true; };
-    const steam = [0, 1, 2].map(() => add(new THREE.SphereGeometry(.012, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }), 0, .13, 0));
-    return { root, cup, hands, steam, write };
+    add(new THREE.CylinderGeometry(.006, .006, .003, 8), M('#3b2a1c'), 0, .1155, .03);                    // the sip hole, on the drinker's side
+    const steam = makeSteam(root, { count: 4, size: .011 }), bits = makeCrumbs(root, { max: 4 });
+    return { root, cup, hands, steam, bits, write };
 }
 
 /** (x, z): the storefront (buildStarbucks); (fx, fz): unit vector from the shop out to Pike Place; line: the queue, front first */
@@ -84,13 +86,28 @@ export function addStarbucksCoffee(ctx, { x, z, fx, fz, line }) {
             if (heading !== undefined) { const a = Math.atan2(Math.sin(heading - c.heading), Math.cos(heading - c.heading)); c.heading += a * Math.min(1, dt * 4); }
             c.place?.(); return d <= .02;
         };
-        const pose = (r, u) => {
-            const lift = Math.sin(Math.min(1, u) * Math.PI), sip = r.phase === 'sip' && r.anim, show = r.phase === 'call' ? Math.min(1, r.t / .5) : 1;
-            prop.cup.position.set(.16 - (sip ? .12 * lift : 0) - (r.phase === 'call' ? .16 * show : 0), -.34 + (sip ? .22 * lift : 0) + (r.phase === 'call' ? .2 * show : 0), -.62 + (sip ? .2 * lift : 0) + (r.phase === 'call' ? .2 * show : 0));
-            prop.cup.rotation.set(sip ? .9 * lift : 0, 0, sip ? -.15 * lift : 0); prop.hands.hold(1, prop.cup, CUP_GRIP); prop.hands.rest(0); prop.hands.write();
+        const SIP_TIME = 1.5, LID = { y: .115, r: .049 };
+        const pose = (r, u, dt = 0) => {
+            const sip = r.phase === 'sip' && r.anim, show = r.phase === 'call' ? smooth(r.t / .5) : 1, narrow = s.camera.aspect < .75, X = narrow ? .09 : .16, Y = -.34, Z = -.62;
+            steadyHeld(prop.root, s.camera); prop.bits.update(dt); let nod = 0, hot = r.sips < 2 ? 1 - .45 * r.sips : 0, blowing = 0;
+            // handed over: it comes up for a look at the name, and stays in the hand
+            prop.cup.position.set(X - (r.phase === 'call' ? .16 * show : 0), Y + (r.phase === 'call' ? .2 * show : 0), Z + (r.phase === 'call' ? .2 * show : 0)); prop.cup.rotation.set(0, 0, 0);
+            if (sip && !r.sips) { // the first: up to the lips, too hot, away again and a breath over the lid, then a careful sip
+                const test = u < .34, v = test ? u / .34 : (u - .34) / .66;
+                if (test) { sipPose(prop.cup, v, X, Y, Z, LID.y, LID.r, .5, .5, .62, .02); prop.cup.position.x += Math.sin(v * 50) * .004 * pulse(v, .5, .8); nod = .6 * pulse(v, .5, .8, .3); }
+                else { sipPose(prop.cup, v, X, Y, Z, LID.y, LID.r, .72, .4, .72, .02); nod = -.5 * pulse(v, .4, .76); }
+                blowing = pulse(u, .26, .46, .3);
+            } else if (sip) { // the last of it: tipped right back, the cup comes down light
+                sipPose(prop.cup, u, X, Y, Z, LID.y, LID.r, 1.34 + .05 * Math.sin(u * 45) * pulse(u, .5, .7), .42, .72, .02); nod = -pulse(u, .4, .76); if (u > .6) hot = 0;
+                if (!r.dripped && u > .8) { r.dripped = true; prop.bits.burst(prop.cup.position.x, prop.cup.position.y + .1, prop.cup.position.z + .04, 1, '#3b2a1c', .03, .004); }
+            }
+            prop.hands.hold(1, prop.cup, CUP_GRIP); prop.hands.rest(0); prop.hands.write();
             prop.root.visible = r.phase === 'call' || r.phase === 'sip';
-            prop.steam.forEach((p, i) => { const t = ((r.clock || 0) * .6 + i / 3) % 1; p.position.set(Math.sin(t * 9 + i) * .012, .13 + t * .1, 0); p.material.opacity = r.sips < 2 ? .3 * (1 - t) : 0; });
+            const up = prop.cup.rotation.x, cy = Math.cos(up), sy = Math.sin(up); // (the steam leaves by the sip hole)
+            prop.steam.update(dt, prop.cup.position.x, prop.cup.position.y + LID.y * cy - .03 * sy, prop.cup.position.z + LID.y * sy + .03 * cy, prop.root.visible ? hot : 0, blowing);
+            headNod(s.camera, nod);
         };
+        const put = () => { headNod(s.camera, 0); prop.steam.hide(); prop.bits.clear(); prop.root.visible = false; parking.add(prop.root); };
         const toName = (r) => {
             r.phase = 'name'; r.busy = false; r.button.hidden = true;
             r.status.textContent = 'You are at the door. “Name for the cup?”'; say(s, doorHead, 'Name for the cup?'); barista.set(0, { pose: 'talk', yaw: yawToward(baristaAt, viewAt) });
@@ -116,7 +133,7 @@ export function addStarbucksCoffee(ctx, { x, z, fx, fz, line }) {
             actioned(_s, r) {
                 if (r.busy) return;
                 if (r.phase === 'wait' || r.phase === 'listen') { r.phase = 'shuffle'; r.busy = true; toEnter = batches[r.step]; enterCd = 0; r.t = 0; r.status.textContent = 'The door takes a few more in. Everybody shuffles.'; }
-                else if (r.phase === 'sip') { r.anim = true; r.t = 0; r.busy = true; r.status.textContent = r.sips ? 'The last of it, looking down Pike Place…' : 'Careful, it is hot…'; }
+                else if (r.phase === 'sip') { r.anim = true; r.t = 0; r.busy = true; r.dripped = false; r.status.textContent = r.sips ? 'The last of it, looking down Pike Place…' : 'Careful, it is hot…'; }
             },
             update(dt, _s, r) {
                 r.clock = (r.clock || 0) + dt; r.t += dt; let u = 0;
@@ -134,14 +151,14 @@ export function addStarbucksCoffee(ctx, { x, z, fx, fz, line }) {
                 else if (r.phase === 'turn') { const there = glide(dt, viewAt, viewHeading); if (there && r.t > 1.1) toName(r); } // a step back from the door, facing the shop front and the barista
                 if (r.phase === 'name' || r.phase === 'call' || r.phase === 'sip') glide(dt, viewAt, viewHeading);
                 if (r.phase === 'call') { if (r.t > 2.6) { r.phase = 'sip'; r.busy = false; barista.set(0, { pose: 'stand' }); } }
-                else if (r.phase === 'sip' && r.anim) { u = Math.min(1, r.t / 2);
+                else if (r.phase === 'sip' && r.anim) { u = Math.min(1, r.t / SIP_TIME);
                     if (u >= 1) { r.anim = false; r.busy = false; r.sips++; u = 0;
                         if (r.sips === 2) { flow.complete(); return; }
                         r.status.textContent = `Roasty. “${r.wrong}” suits you.`; r.button.textContent = 'Finish the coffee (E)'; } }
-                pose(r, u); r.progress.value = Math.min(3, r.step) + (r.phase === 'call' || r.phase === 'sip' ? 1 : 0) + r.sips + u * (r.phase === 'sip' ? 1 : 0);
+                pose(r, u, dt); r.progress.value = Math.min(3, r.step) + (r.phase === 'call' || r.phase === 'sip' ? 1 : 0) + r.sips + u * (r.phase === 'sip' ? 1 : 0);
             },
-            cancel(s2, reason) { barista.set(0, { pose: 'stand' }); for (const b of picks) b.remove(); toEnter = 0; prop.root.visible = false; parking.add(prop.root); if (reason === 'leave' || reason === 'escape') s2.ui.toast('☕ You left the line', 'Your place is gone. The end of the line is where it always is.'); },
-            complete(s2) { barista.set(0, { pose: 'stand' }); prop.root.visible = false; parking.add(prop.root); seaActivity(s2, 'starbucks-coffee', 'pike-place', '☕ Where it all started', `You stood in the line at 1912 Pike Place, the first Starbucks' address since 1976, and drank a coffee made out to “${cupName}”.`); },
+            cancel(s2, reason) { barista.set(0, { pose: 'stand' }); for (const b of picks) b.remove(); toEnter = 0; put(); if (reason === 'leave' || reason === 'escape') s2.ui.toast('☕ You left the line', 'Your place is gone. The end of the line is where it always is.'); },
+            complete(s2) { barista.set(0, { pose: 'stand' }); put(); seaActivity(s2, 'starbucks-coffee', 'pike-place', '☕ Where it all started', `You stood in the line at 1912 Pike Place, the first Starbucks' address since 1976, and drank a coffee made out to “${cupName}”.`); },
         });
     }
     // The line keeps shuffling to its places after the visitor leaves it, and forms again once nobody is looking:

@@ -61,7 +61,10 @@ that chapter tells its part of the CV.
   wine at the Christmas market on the square; up the Space Needle (elevator, a Skyriser bench, the turning glass
   floor), dodging the International Fountain's jets and playing the Sonic Bloom flowers at Seattle Center; at Pike
   Place the fish crew throwing salmon to one another all day and five thrown at you (hands under the closing ring,
-  clamp, throw it back), the line at the first Starbucks and a heart or an initial in gum on the Gum Wall. Activities need participation; pausing or leaving
+  clamp, throw it back), the line at the first Starbucks and a heart or an initial in gum on the Gum Wall. Food and drink are
+  eaten and drunk by your own hands: a fork spears a mic, draws it through the mustard and brings it back from the
+  mouth bitten; bread is torn; beer stays level in a tilted halbă, keeps its head and leaves foam rings; hot drinks
+  steam and the steam goes where you blow. Activities need participation; pausing or leaving
   cancels them. Visits and achievements from removed spots
   stay in old saves and do not count.
 - **A living city.** Country-specific traffic (taxis, vans, police; STB trams, trolleybuses and buses; King County

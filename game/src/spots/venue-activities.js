@@ -4,40 +4,34 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { disposeTree } from './kit.js';
 import { bucActivity } from './buc.js';
 import { makeHeldHands } from '../first-person-hands.js';
+import { LevelLiquid, halbaProp, HALBA, makeCrumbs, bake, at, heldMesh, bakedMaterial, toMouth, sipPose, pulse, headNod, steadyHeld, smooth } from './eat-drink.js';
 
 const CSS = `.sp-venue{position:absolute;left:20px;bottom:24px;width:min(400px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;background:rgba(19,24,27,.97);border:1px solid #d6b76b;border-radius:14px;color:#fff;pointer-events:auto;box-shadow:0 8px 30px #0007;font:14px/1.4 system-ui}.sp-venue h2{font-size:17px;margin:0 0 2px}.sp-venue small{display:block;color:#d6d3c9}.sp-venue p{margin:9px 0}.sp-venue progress{width:100%;height:8px;accent-color:#fbbf24}.sp-venue nav{display:flex;gap:8px;margin-top:10px}.sp-venue button{min-height:44px;padding:9px 14px;border:0;border-radius:8px;background:#fbbf24;color:#201a0c;font:700 14px system-ui;cursor:pointer}.sp-venue button:disabled{background:#494c4c;color:#ddd;cursor:default}.sp-venue button[data-cancel]{background:#3d454b;color:#fff}.sp-venue button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(max-width:600px),(max-height:500px){.sp-venue{left:12px;top:106px;bottom:auto;padding:10px 12px}.sp-venue p{margin:5px 0}.sp-venue nav{margin-top:6px}}`;
-const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3 - 2 * t); };
 // where a hand closes on each held thing (its own space): the axis point, the radius there, how far round toward the camera
-const HELD = { shot: { y: .078, r: .046, turn: .8 }, bottle: { y: .07, r: .061, turn: .8 }, mug: { x: .135, y: .1, r: .012, turn: .45 } };
+const HELD = { shot: { y: .058, r: .042, turn: .15 }, bottle: { y: .07, r: .061, turn: .8 }, mug: HALBA.grip };
+/** the insides of the two glasses (their own space) and how full a served one is */
+const SHOT_IN = { r0: .033, r1: .05, y0: .031, y1: .133 }, SHOT_FULL = .78, BEER_FULL = HALBA.full;
+/** the halbă goes down in three long drinks: what is left after each, and the head that is left on it */
+const BEER_LEFT = [.52, .24, 0], HEAD = [.17, .1, .06, .03];
+const SHOT_TIME = [1.5, 1.2, 1.3], BEER_TIME = [1.6, 1.2, 1.3, 1.3, 1.5];
 
 function props() {
     const root = new THREE.Group(); root.name = 'venue-held-props'; root.visible = false;
-    const materials = new Map();
-    const mat = (colour, extra = {}) => { const key = colour + JSON.stringify(extra); if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({ color: colour, roughness: .72, ...extra })); return materials.get(key); };
-    const mesh = (parent, geo, material, x, y, z) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.frustumCulled = false; parent.add(m); return m; };
-    const cyl = (p, a, b, h, colour, x, y, z, n = 12) => mesh(p, new THREE.CylinderGeometry(a, b, h, n), mat(colour), x, y, z);
+    const glassy = (o = {}) => new THREE.MeshStandardMaterial({ color: '#d3e8ec', transparent: true, opacity: .2, roughness: .1, side: THREE.DoubleSide, depthWrite: false, ...o }), solid = bakedMaterial({ roughness: .3 });
     // the player's own hands (first-person-hands.js: the same arms as on the steering wheel and the bike) close round
     // whatever is held; the arms run back to the camera
     const hands = makeHeldHands(); root.add(hands.mesh);
     const shot = new THREE.Group(); shot.name = 'shot-and-hand'; root.add(shot);
-    const glass = mesh(shot, new THREE.CylinderGeometry(.054, .035, .115, 16, 1, true), mat('#c7e6ed', { transparent: true, opacity: .35, roughness: .12, side: THREE.DoubleSide, depthWrite: false }), 0, .078, 0);
-    cyl(shot, .036, .036, .012, '#b4d0d7', 0, .025, 0);
-    const rim = mesh(shot, new THREE.TorusGeometry(.054, .004, 4, 16), mat('#e0f3f5', { roughness: .15 }), 0, .136, 0); rim.rotation.x = Math.PI / 2;
-    const liquid = cyl(shot, .043, .032, .075, '#dba448', 0, .07, 0, 16);
+    const glass = heldMesh(shot, new THREE.CylinderGeometry(.054, .035, .115, 18, 1, true), glassy(), 'shot-glass'); glass.position.y = .078; glass.renderOrder = 3;
+    heldMesh(shot, bake([[new THREE.CylinderGeometry(.036, .036, .012, 18), '#b4d0d7', at(0, .025, 0)], [new THREE.TorusGeometry(.054, .003, 4, 18), '#e0f3f5', at(0, .136, 0, Math.PI / 2)]]), solid, 'shot-foot-and-rim');
+    const liquid = new LevelLiquid({ ...SHOT_IN, color: '#dba448', roughness: .2 }); shot.add(liquid.mesh);
     const bottle = new THREE.Group(); bottle.name = 'pouring-bottle-and-hand'; root.add(bottle);
-    cyl(bottle, .06, .06, .23, '#304d47', 0, .09, 0);
-    cyl(bottle, .023, .056, .045, '#304d47', 0, .228, 0);
-    cyl(bottle, .021, .021, .08, '#78988b', 0, .285, 0);
-    cyl(bottle, .061, .061, .07, '#e9dfbd', 0, .08, 0);
-    const stream = cyl(root, .008, .008, .17, '#e8bd64', -.18, -.08, -.65, 6); stream.visible = false;
-    // a halbă: the half-litre dimpled mug of a Romanian beer hall, with its handle and a head of foam
-    const mug = new THREE.Group(); mug.name = 'halba-and-hand'; root.add(mug);
-    mesh(mug, new THREE.CylinderGeometry(.068, .062, .17, 18, 1, true), mat('#d9ecef', { transparent: true, opacity: .32, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), 0, .1, 0);
-    cyl(mug, .062, .062, .016, '#c4dbe0', 0, .022, 0);
-    for (const k of [-1, 1]) { const h = cyl(mug, .011, .011, .085, '#d3e7ea', .092, .1 + k * .045, 0, 8); h.rotation.z = Math.PI / 2; }
-    cyl(mug, .012, .012, .1, '#d3e7ea', .135, .1, 0, 8);
-    const beer = cyl(mug, .06, .055, .15, '#d8962a', 0, .095, 0, 18), foam = cyl(mug, .061, .061, .03, '#fbf6e8', 0, .18, 0, 18);
-    return { root, shot, glass, liquid, bottle, stream, mug, beer, foam, hands };
+    heldMesh(bottle, bake([[new THREE.CylinderGeometry(.06, .06, .23, 14), '#304d47', at(0, .09, 0)], [new THREE.CylinderGeometry(.023, .056, .045, 14), '#304d47', at(0, .228, 0)],
+        [new THREE.CylinderGeometry(.021, .021, .08, 12), '#78988b', at(0, .285, 0)], [new THREE.CylinderGeometry(.061, .061, .07, 14), '#e9dfbd', at(0, .08, 0)]]), bakedMaterial({ roughness: .45 }), 'bottle');
+    const stream = heldMesh(root, new THREE.CylinderGeometry(.006, .0045, 1, 6), new THREE.MeshStandardMaterial({ color: '#e8bd64', roughness: .2 }), 'pour'); stream.visible = false;
+    const halba = halbaProp(), mug = halba.group; mug.name = 'halba-and-hand'; root.add(mug);
+    const bits = makeCrumbs(root, { max: 10 });
+    return { root, shot, glass, liquid, bottle, stream, mug, halba, beer: halba.beer, lacing: halba.lacing, bits, hands };
 }
 
 export function createVenueActivities(ctx) {
@@ -45,16 +39,16 @@ export function createVenueActivities(ctx) {
     const p = props(); owner.add(p.root);
     let run = null, disposed = false, lastCancel = null;
     const shotSteps = ['Pour the shot', 'Raise it: Noroc!', 'Drink the shot'];
-    const beerSteps = ['Pull the tap', 'Raise it: Noroc!', 'Drink the halbă'];
+    const beerSteps = ['Pull the tap', 'Raise it: Noroc!', 'A long drink', 'Another one', 'Finish the halbă'];
     const steps = () => run.kind === 'beer' ? beerSteps : shotSteps;
-    const duration = () => run.kind === 'beer' ? [2.4, 1.6, 2.8][run.step] : [2.2, 1.6, 2.2][run.step];
+    const duration = () => (run.kind === 'beer' ? BEER_TIME : SHOT_TIME)[run.step];
     function restore() {
         if (!run) return;
         const { s, ctlActive, ui } = run;
         s.ctl.active = ctlActive; s.input?.take?.('KeyE'); s.input?.keys?.delete?.('KeyE');
         s.input?.takeLook?.(); s.input?.take?.('Space');
-        s.ui.setActivityActive?.(false);
-        ui.remove(); p.root.visible = false; owner.add(p.root);
+        s.ui.setActivityActive?.(false); headNod(s.camera, 0);
+        ui.remove(); p.root.visible = false; p.bits.clear(); owner.add(p.root);
         if (ui.contains(document.activeElement)) document.activeElement.blur?.();
         run = null;
     }
@@ -70,53 +64,68 @@ export function createVenueActivities(ctx) {
     }
     function act() {
         if (!run || run.animating || run.intro > 0 || blocked(run.s)) return;
-        run.animating = true; run.t = 0; run.button.disabled = true;
-        run.status.textContent = run.kind === 'beer' ? ['The tap runs, the foam climbs…', 'Noroc! Mugs up!', 'A long, cold drink…'][run.step] : ['A steady pour…', 'Noroc! Cheers!', 'Lift, tilt… and lower.'][run.step];
+        run.animating = true; run.t = 0; run.ev = 0; run.button.disabled = true;
+        run.status.textContent = run.kind === 'beer' ? ['The tap runs, the foam climbs…', 'Noroc! Mugs up!', 'A long, cold drink…', 'And another…', 'Down to the last of the foam…'][run.step] : ['A steady pour…', 'Noroc! Cheers!', 'Lift, tilt… and lower.'][run.step];
     }
-    function render() {
+    /** true the first time `bit` is asked for in this step, once u has passed `at`: one-off moments (a clink, a drip) */
+    const once = (r, bit, u, when) => { if (u < when || (r.ev & bit)) return false; r.ev |= bit; return true; };
+    const A = new THREE.Vector3(), B = new THREE.Vector3();
+    function render(dt = 0) {
         if (!run) return;
-        const r = run, u = r.animating ? Math.min(1, r.t / duration()) : 0;
-        const lift = smooth(u / .35) * (1 - smooth((u - .68) / .32));
+        const r = run, s = r.s, u = r.animating ? Math.min(1, r.t / duration()) : 0, narrow = s.camera.aspect < .75;
         p.shot.visible = p.bottle.visible = r.kind === 'shot'; p.mug.visible = r.kind === 'beer'; p.stream.visible = false;
-        if (r.kind === 'beer') { // pull the tap (the mug fills, the head climbs) · raise it · drink it down
-            p.mug.position.set(-.1, -.3, -.62); p.mug.rotation.set(0, 0, 0);
-            let fill = r.step > 0 ? 1 : 0;
-            if (r.animating && r.step === 0) fill = smooth(u / .85);
-            if (r.animating && r.step === 1) { p.mug.position.y += lift * .3; p.mug.position.x += Math.sin(u * Math.PI) * .07; p.mug.rotation.z = -.12 * lift; }
-            if (r.animating && r.step === 2) { p.mug.position.set(-.1 + .1 * lift, -.3 + .27 * lift, -.62 + .3 * lift); p.mug.rotation.x = 1.25 * lift; fill = 1 - smooth((u - .3) / .4); }
-            p.beer.visible = fill > .01; p.beer.scale.y = Math.max(.001, fill); p.beer.position.y = .02 + .075 * fill;
-            p.foam.visible = fill > .2; p.foam.position.y = .025 + .15 * fill;
-            const intro = smooth(1 - r.intro / .4); p.root.position.y = -.3 * (1 - intro);
-            p.hands.hold(1, p.mug, HELD.mug); p.hands.rest(0); p.hands.write(); // the right hand through the mug's handle
-            r.progress.value = r.step + (r.animating ? u : 0); return;
-        }
-        p.shot.position.set(-.15, -.27, -.63); p.shot.rotation.set(0, 0, 0);
-        p.bottle.position.set(.2, -.22, -.66); p.bottle.rotation.set(0, 0, 0);
-        let fill = r.step > 0 ? 1 : 0;
-        if (r.kind === 'shot' && r.animating) {
-            if (r.step === 0) {
-                const tilt = smooth(u / .25) * (1 - smooth((u - .78) / .22));
-                p.bottle.position.set(.2 + .01 * tilt, -.22 + .24 * tilt, -.63);
-                p.bottle.rotation.z = 1.75 * tilt;
-                fill = smooth((u - .25) / .48);
-                p.stream.visible = u > .25 && u < .73;
-                const a = new THREE.Vector3(0, .325, 0).applyEuler(p.bottle.rotation).add(p.bottle.position), b = new THREE.Vector3(-.15, -.134, -.63);
-                p.stream.position.copy(a).add(b).multiplyScalar(.5); p.stream.scale.y = a.distanceTo(b) / .17;
-                p.stream.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), a.sub(b).normalize());
-            } else if (r.step === 1) {
-                p.shot.position.y += lift * .32; p.shot.position.x += Math.sin(u * Math.PI) * .06;
-                p.shot.rotation.z = -.13 * lift;
-            } else {
-                p.shot.position.set(-.15 + .12 * lift, -.27 + .28 * lift, -.63 + .34 * lift);
-                p.shot.rotation.x = 1.6 * lift; fill = 1 - smooth((u - .35) / .27);
+        steadyHeld(p.root, s.camera, .3 * (1 - smooth(1 - r.intro / .4))); p.bits.update(dt); let nod = 0;
+        if (r.kind === 'beer') { // pull the tap (the mug fills, the head climbs) · raise it · three long drinks
+            const X = narrow ? -.02 : .14, Y = -.33, Z = -.62, drink = r.step - 2, was = drink <= 0 ? BEER_FULL : BEER_LEFT[drink - 1];
+            let level = r.step === 0 ? 0 : was, head = r.step === 0 ? 0 : HEAD[Math.max(0, drink)];
+            p.mug.position.set(X, Y, Z); p.mug.rotation.set(0, 0, 0); p.halba.update(dt);
+            if (r.animating && r.step === 0) { // the tap: beer rises under a head that overshoots and settles; the mug sinks a little with the weight
+                level = BEER_FULL * smooth(u / .78); head = .05 + .2 * smooth(u / .6) - (.25 - HEAD[0]) * smooth((u - .7) / .3);
+                p.mug.position.y = Y + .03 * (1 - smooth(u / .2)) + .03 * pulse(u, 0, .25) - .018 * smooth(u / .8) + .018 * smooth((u - .85) / .15); p.mug.rotation.z = .1 * (1 - smooth(u / .3));
+                if (once(r, 1, u, .8)) { p.beer.kick(.5, 0); p.bits.burst(X - .05, Y + .19, Z, 2, '#fbf6e8', .08, .006); }
+            } else if (r.animating && r.step === 1) { // the toast: up and out on an arc, a clink, the head rocks and a drop of foam goes over
+                const L = toMouth(u, .4, .62), c = Math.max(0, Math.min(1, L));
+                p.mug.position.set(X - .06 * c + Math.sin(c * Math.PI) * .05, Y + .2 * L, Z - .12 * c); p.mug.rotation.set(-.1 * c, 0, -.16 * c + .09 * pulse(u, .4, .62, .5));
+                if (once(r, 1, u, .46)) { p.beer.kick(-1.4, .6); s.sound?.play?.('coin', .12); p.bits.burst(p.mug.position.x - .04, p.mug.position.y + .19, p.mug.position.z, 3, '#fbf6e8', .22, .006); }
+                if (once(r, 2, u, .92)) p.beer.kick(.5, .2);
+            } else if (r.animating) { // a long drink: the mug tips only as far as the beer needs, more with every drink
+                const to = BEER_LEFT[drink], gone = smooth((u - .44) / .26); level = was + (to - was) * gone; head = HEAD[drink] + (HEAD[drink + 1] - HEAD[drink]) * gone;
+                sipPose(p.mug, u, X, Y, Z, HALBA.rim, HALBA.r, Math.min(1.32, p.beer.pourTilt(level + head) + .1 + .04 * Math.sin(u * 40) * pulse(u, .44, .7)), .42, .7);
+                nod = -pulse(u, .4, .74) * (.55 + .45 * (drink === 2 ? 1 : drink * .5));
+                if (once(r, 1, u, .9)) { p.beer.kick(.2, .9); if (drink === 2) s.sound?.play?.('coin', .06); }
+                if (once(r, 2, u, .78)) p.bits.burst(p.mug.position.x, p.mug.position.y + .15, p.mug.position.z + .06, 1, '#fbf6e8', .04, .005);
             }
+            p.halba.fill(level, r.step === 0 && !r.animating ? 0 : head); p.lacing.show(r.step < 2 ? 1 : level + (r.animating ? .12 : 0));
+            p.hands.hold(1, p.mug, HELD.mug); p.hands.rest(0); p.hands.write(); // the right hand through the mug's handle
+            headNod(s.camera, nod); r.progress.value = r.step + (r.animating ? u : 0); return;
         }
-        p.liquid.visible = fill > .01; p.liquid.scale.y = Math.max(.001, fill); p.liquid.position.y = .033 + .0375 * fill;
+        const SX = narrow ? -.1 : .02, BX = narrow ? .11 : .36, SY = -.29, SZ = -.63;
+        p.shot.position.set(SX, SY, SZ); p.shot.rotation.set(0, 0, 0); p.bottle.position.set(BX, -.24, -.66); p.bottle.rotation.set(0, 0, 0); p.liquid.update(dt);
+        let fill = r.step > 0 ? SHOT_FULL : 0;
+        if (r.animating && r.step === 0) { // the bottle comes over on an arc, tips, and the glass fills under a thin stream
+            const over = toMouth(u, .3, .76), c = Math.max(0, Math.min(1, over)), tilt = smooth((c - .35) / .65);
+            p.bottle.position.set(BX + (SX + .19 - BX) * c, -.24 + .27 * c + .05 * Math.sin(c * Math.PI) + .04 * Math.min(0, over), -.66 + .03 * c); p.bottle.rotation.z = 1.72 * tilt;
+            fill = SHOT_FULL * smooth((u - .3) / .44); p.shot.position.y = SY + .02 * pulse(u, .1, .9, .2); p.shot.rotation.z = -.08 * pulse(u, .1, .9, .2);
+            p.bottle.updateMatrix(); A.set(0, .325, 0).applyMatrix4(p.bottle.matrix); B.set(p.shot.position.x, p.shot.position.y + SHOT_IN.y0 + (SHOT_IN.y1 - SHOT_IN.y0) * fill, p.shot.position.z);
+            p.stream.visible = u > .3 && u < .75 && A.y > B.y;
+            if (p.stream.visible) { p.stream.position.copy(A).add(B).multiplyScalar(.5); p.stream.scale.set(1 + .25 * Math.sin(u * 90), A.distanceTo(B), 1 + .25 * Math.sin(u * 90)); p.stream.quaternion.setFromUnitVectors(B.set(0, 1, 0), A.sub(p.stream.position).normalize()); p.liquid.sx = .05 * Math.sin(u * 70); }
+            if (once(r, 1, u, .76)) { p.liquid.kick(.8, .3); p.bits.burst(p.shot.position.x + .03, p.shot.position.y + .2, p.shot.position.z, 1, '#e8bd64', .03, .004); }
+        } else if (r.animating && r.step === 1) {
+            const L = toMouth(u, .4, .62), c = Math.max(0, Math.min(1, L));
+            p.shot.position.set(SX + .05 * c + Math.sin(c * Math.PI) * .04, SY + .22 * L, SZ - .1 * c); p.shot.rotation.set(-.08 * c, 0, -.14 * c + .1 * pulse(u, .4, .62, .5));
+            if (once(r, 1, u, .46)) { p.liquid.kick(1.2, -.5); s.sound?.play?.('coin', .1); }
+        } else if (r.animating) { // knocked back in one: a quick tip, the head goes back with it, a last drop on the way down
+            fill = SHOT_FULL * (1 - smooth((u - .4) / .2));
+            sipPose(p.shot, u, SX, SY, SZ, .136, .054, Math.min(1.3, p.liquid.pourTilt(fill) + .12), .38, .64, narrow ? -.03 : -.05);
+            nod = -pulse(u, .36, .7);
+            if (once(r, 1, u, .8)) p.bits.burst(p.shot.position.x, p.shot.position.y + .1, p.shot.position.z + .04, 1, '#dba448', .03, .004);
+            if (once(r, 2, u, .93)) s.sound?.play?.('thump', .12);
+        }
+        p.liquid.set(p.shot, 0, fill);
         // Lower the unused pouring hand once the glass is full.
-        if (r.kind === 'shot' && r.step > 0) p.bottle.visible = false;
+        if (r.step > 0) p.bottle.visible = false;
         p.hands.hold(0, p.shot, HELD.shot); if (p.bottle.visible) p.hands.hold(1, p.bottle, HELD.bottle); else p.hands.rest(1);
-        p.hands.write();
-        const intro = smooth(1 - r.intro / .4); p.root.position.y = -.3 * (1 - intro);
+        p.hands.write(); headNod(s.camera, nod);
         r.progress.value = r.step + (r.animating ? u : 0);
     }
     // (owner, 2026-11-11) Shots add up: the view sways and blurs more with each one, and the effect wears off over a few
@@ -126,7 +135,7 @@ export function createVenueActivities(ctx) {
     function tipsyUpdate(dt, s) {
         tipsy.level = Math.max(0, tipsy.level - dt / 150); tipsy.t += dt;
         const k = Math.min(1, tipsy.level / 5), canvas = window.game?.r3d?.renderer?.domElement || s.renderer?.domElement || document.querySelector('canvas');
-        if (s.camera) { s.camera.rotation.z = k ? Math.sin(tipsy.t * 1.3) * .07 * k + Math.sin(tipsy.t * .47) * .04 * k : 0; s.camera.rotation.x = k ? Math.sin(tipsy.t * .9) * .025 * k : 0; }
+        if (s.camera) { s.camera.rotation.z = k ? Math.sin(tipsy.t * 1.3) * .07 * k + Math.sin(tipsy.t * .47) * .04 * k : 0; s.camera.rotation.x = (k ? Math.sin(tipsy.t * .9) * .025 * k : 0) + (s.camera.userData.nodPitch || 0); }
         if (canvas) canvas.style.filter = k > .25 && !tipsy.blackout ? `blur(${(k * 2.2).toFixed(2)}px) saturate(${(1 + k * .4).toFixed(2)})` : '';
         if (tipsy.blackout > 0) {
             tipsy.blackout -= dt; const o = tipsy.overlay;
@@ -159,7 +168,7 @@ export function createVenueActivities(ctx) {
             if (run.t >= duration()) {
                 run.step++; run.animating = false;
                 note('step');
-                if (run.step === 3) {
+                if (run.step === steps().length) {
                     const { kind, venue, tourStop } = run; restore();
                     if (kind === 'shot' && drank(s)) { s.completeTourActivity?.(tourStop); return; } // (the fifth: lights out)
                     if (kind === 'beer') bucActivity(s, 'old-town-lipscani', venue.activity || 'wcp-halba', '🍺 Noroc!', 'A halbă poured, raised and finished at the hidden bar. Hai România!');
@@ -167,11 +176,11 @@ export function createVenueActivities(ctx) {
                     s.completeTourActivity?.(tourStop);
                     return;
                 }
-                run.status.textContent = `${run.step}/3 · ${run.kind === 'beer' ? (run.step === 1 ? 'Half a litre, a proper head. Time for a toast.' : 'Noroc! To the Tricolorii.') : run.step === 1 ? 'Glass filled. Time for a toast.' : 'A toast to the Old Town.'}`;
+                run.status.textContent = `${run.step}/${steps().length} · ${run.kind === 'beer' ? ['', 'Half a litre, a proper head. Time for a toast.', 'Noroc! To the Tricolorii.', 'Cold. The foam leaves its rings on the glass.', 'One more and it is done.'][run.step] : run.step === 1 ? 'Glass filled. Time for a toast.' : 'A toast to the Old Town.'}`;
                 run.button.textContent = steps()[run.step] + ' (E)';
             }
         }
-        if (run) { run.button.disabled = run.animating || run.intro > 0; render(); }
+        if (run) { run.button.disabled = run.animating || run.intro > 0; render(Math.max(0, Math.min(.1, dt))); }
     }
     const key = (e) => {
         // Native button activation keeps Space/Enter out of the walker's action queue.
@@ -187,23 +196,23 @@ export function createVenueActivities(ctx) {
     ctx.onUpdate(update);
     const api = {
         get active() { return !!run; }, get disposed() { return disposed; }, get lastCancel() { return lastCancel; },
-        debug: () => run ? { kind: run.kind, step: run.step, animating: run.animating, t: run.t, fill: p.liquid.scale.y } : null,
+        debug: () => run ? { kind: run.kind, step: run.step, steps: steps().length, animating: run.animating, t: run.t } : null,
         cancel,
         start(s, kind, venue) {
             if (disposed || run || s.ctl.active === false || blocked(s) || s.spot.id !== 'old-town-lipscani') return false;
             if (!document.getElementById('sp-venue-css')) { const st = document.createElement('style'); st.id = 'sp-venue-css'; st.textContent = CSS; document.head.append(st); }
             const ui = document.createElement('section'); ui.className = 'sp-venue'; ui.setAttribute('aria-label', `${venue.name} activity`);
-            ui.innerHTML = '<h2></h2><small></small><p aria-live="polite"></p><progress max="3" value="0" aria-label="Activity progress"></progress><nav><button data-act></button><button data-cancel>Leave</button></nav>';
+            ui.innerHTML = `<h2></h2><small></small><p aria-live="polite"></p><progress max="${kind === 'beer' ? 5 : 3}" value="0" aria-label="Activity progress"></progress><nav><button data-act></button><button data-cancel>Leave</button></nav>`;
             ui.querySelector('h2').textContent = (kind === 'beer' ? '🍺 ' : '🥂 ') + venue.name;
             ui.querySelector('small').textContent = venue.address;
             const button = ui.querySelector('[data-act]'), status = ui.querySelector('p'), progress = ui.querySelector('progress');
-            run = { s, kind, venue, spot: s.spot.id, x: s.position.x, z: s.position.z, step: 0, t: 0, intro: .4, animating: false, ctlActive: s.ctl.active, ui, button, status, progress, began: performance.now(), token: globalThis.crypto?.randomUUID?.() || String(performance.now()) };
+            run = { s, kind, venue, spot: s.spot.id, x: s.position.x, z: s.position.z, step: 0, t: 0, ev: 0, intro: .4, animating: false, ctlActive: s.ctl.active, ui, button, status, progress, began: performance.now(), token: globalThis.crypto?.randomUUID?.() || String(performance.now()) };
             note('start');
             run.tourStop = s.captureTourActivity?.();
             s.ctl.active = false; s.input.releaseLock?.(); s.input.take?.('KeyE'); s.ui.prompt(null);
-            s.ui.el.append(ui); s.ui.setActivityActive?.(true, ui); button.textContent = steps()[0] + ' (E)'; status.textContent = kind === 'beer' ? 'A halbă: half a litre in a dimpled mug. Pull, raise, then drink.' : 'Pour, raise, then drink. Three small actions.';
+            s.ui.el.append(ui); s.ui.setActivityActive?.(true, ui); button.textContent = steps()[0] + ' (E)'; status.textContent = kind === 'beer' ? 'A halbă: half a litre in a dimpled mug. Pull, raise, then three long drinks.' : 'Pour, raise, then drink. Three small actions.';
             button.onclick = act; ui.querySelector('[data-cancel]').onclick = () => cancel('leave');
-            p.root.visible = true; s.camera.add(p.root); render(); return true;
+            p.lacing.hide(); p.root.visible = true; s.camera.add(p.root); render(); return true;
         },
         dispose() {
             if (disposed) return; cancel('exit'); disposed = true;

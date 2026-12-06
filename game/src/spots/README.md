@@ -53,7 +53,8 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
 ### Activities
 
 - `activityFlow(ctx)` (`participation.js`): the shared participatory flow — 44 px buttons, E / Escape, explicit busy
-  phases, completion callbacks only on a real finish, cleanup on map, travel, visibility change and disposal. Camera
+  phases, completion callbacks only on a real finish, cleanup on map, travel, visibility change and disposal. On a
+  touch device it strips key hints ("(E)", "1 · ", "or Esc") from the panel's buttons and help (`keyless`). Camera
   rides set `cameraRide: true`; other locked activities keep mouse / touch look. A vehicle (`ride: true`: the bike, the
   free boat) is only paused by the map, pause, photo, conditions and the drone, and keeps the minimap and touch stick.
   The guided tour runs on while `session.riding` (the bike): its "Rent a bike" stop is done once the player is on a
@@ -68,7 +69,7 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   progress.
 - Helpers: `free-boat.js` (WASD boat / kayak, buoys or an errand of named goals, E ashore), `crossing-signals.js` (signal phases, carriageway stages of a footway, the
   crossing itself), `spotting-game.js` (binocular aim and a timed round), `spot-bikes.js` (a stand at every large
-  spot), `race-course.js` and `runners-race.js` (a lap or an open straight against two runners), `guess-quiz.js`
+  spot), `race-course.js` and `runners-race.js` (a lap or an open straight against two runners, with the course overlay: lane, start line, checkpoint gate, finish tape), `guess-quiz.js`
   (two guesses and a band), `mulled-wine.js` (market dates, the mug), `coffee-queue.js` (the Starbucks line), `gum-mark.js` (Gum Wall guides), `water-route.js` (paddle courses, dry-bank landings), `photo-hunt.js`, `venue-activities.js`
   (held-item sequences), `caru-order.js` / `carusel-errand.js` / `dance-circle.js` (rules of the Old Town activities), `candle-light.js`, `coin-drop.js`, `dance-camera.js`, `bike.js`,
   `backgammon-*.js`, `chess-problem.js` (chess rules, mate-in-two problems) and `chess-puzzle.js` (the bet at the table),

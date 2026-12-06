@@ -63,7 +63,7 @@ export function addPalaceQuiz(ctx, { x, z }) {
             const res = quiz.answer(band); if (!res) return;
             r.phase = 'reveal'; r.t = 0; r.result = res; for (const b of picks) b.disabled = true;
             for (const p of rivals) said.get(p)?.remove();
-            guideSays(res.question.aRo, res.question.aEn); pose(guide, 'point', 1.4);
+            guideSays(res.question.aRo, res.question.aEn); // (she keeps her flag upright in the fist: no pointing arm)
             if (res.correct) s.sound.play('coin', .5); else pose(rivals[res.right % 2], 'cheer', 1.2);
             r.progress.value = quiz.snapshot().index;
             r.status.textContent = `${res.correct ? '✓ Right' : '✗ Not this time'}: ${million(res.question.truth)} ${res.question.unit} (Wikipedia). You have ${res.right} of ${quiz.snapshot().index}.`;
@@ -82,7 +82,7 @@ export function addPalaceQuiz(ctx, { x, z }) {
             update(dt, _s, r) {
                 r.t += dt; const cur = quiz.round(); makeRoom(dt);
                 if (r.phase === 'intro' && r.t > 3.4) { r.phase = 'ask'; r.t = 0; }
-                else if (r.phase === 'ask' && !r.asked) { r.asked = true; guideSays(cur.question.ro, cur.question.en); pose(guide, 'point', 1.2); r.status.textContent = `${cur.index + 1}/5 · ${cur.question.en}`; }
+                else if (r.phase === 'ask' && !r.asked) { r.asked = true; guideSays(cur.question.ro, cur.question.en); r.status.textContent = `${cur.index + 1}/5 · ${cur.question.en}`; }
                 else if (r.phase === 'ask' && r.t > 2.4) { r.phase = 'a'; r.t = 0; bubble(rivals[0], fill(FIRST[(cur.index + cur.guesses[0]) % FIRST.length], cur.guesses[0], cur.question.unit)); pose(rivals[0], 'wave', 1); }
                 else if (r.phase === 'a' && r.t > 1.5) { r.phase = 'b'; r.t = 0; bubble(rivals[1], fill(SECOND[(cur.index + cur.guesses[1]) % SECOND.length], cur.guesses[1], cur.question.unit)); pose(rivals[1], 'wave', 1); }
                 else if (r.phase === 'b' && r.t > 1.3) { r.phase = 'pick'; for (const b of picks) b.disabled = false;

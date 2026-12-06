@@ -19,6 +19,9 @@ export function onActivityCancel(ctx, cancel) {
 
 const PAUSE_ONLY = new Set(['map', 'pause', 'mode', 'conditions', 'drone', 'hidden', 'photo']);
 
+/** a panel text without its keyboard hints: "Sip (E)" → "Sip", "1 · Blow on it (B)" → "Blow on it", "Leave or Esc gives up" → "Leave gives up" */
+export const keyless = (text) => String(text).replace(/\s*\((?:E|B|Space|Enter|Esc)\)/g, '').replace(/^\d · /, '').replace(/ or Esc\b/g, '').replace(/ \/ E\b/g, '').replace(/\s*Buttons, or keys [^.]*\./, '').replace(/: 1 \/ 2 \/ 3, or tap a reply\./, ': tap a reply.');
+
 export function activityFlow(ctx) {
     if (ctx.extras.participation) return ctx.extras.participation;
     let run = null;
@@ -53,6 +56,11 @@ export function activityFlow(ctx) {
             run.tourStop = s.captureTourActivity?.();
             s.input?.releaseLock?.(); s.input?.take?.('KeyE'); s.ui.prompt(null);
             if (opts.lockWalker !== false) s.ctl.active = false;
+            // key hints are for keyboards: on a touch device the panel's buttons and help lose them, whenever a scene writes them
+            if (document.body.classList.contains('touch') && typeof MutationObserver === 'function') {
+                const clean = () => { for (const node of ui.querySelectorAll('button, [data-help]')) { const t = keyless(node.textContent); if (t !== node.textContent) node.textContent = t; } };
+                clean(); new MutationObserver(clean).observe(ui, { childList: true, subtree: true, characterData: true });
+            }
             s.ui.el.append(ui);
             s.ui.setActivityActive?.(true);
             if(opts.focus){const dx=opts.focus.x-p.x,dz=opts.focus.z-p.z;s.ctl.heading=Math.atan2(-dx,-dz);s.ctl.pitch=Math.atan2(opts.focus.y-p.y-1.65,Math.hypot(dx,dz));s.ctl.place?.();}

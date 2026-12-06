@@ -59,7 +59,7 @@ export const DEV_SPOTS = [
  */
 export const ACTIVITIES = [
     // (owner, 2026-11-15) only interactive activities: the photo walks / framing rings, look-outs and walk-to goals are
-    // retired (spot-availability.js RETIRED_ACTIVITIES); the Arc's baguette catch became pétanque
+    // retired (spot-availability.js RETIRED_ACTIVITIES)
     ['cismigiu', 'rowboat', 'Row the boatman\'s errand'], ['cismigiu', 'skating', 'Skate three laps (winter)'], ['cismigiu', 'chess-problem', 'Mate in two at La Șahiști'], ['cismigiu', 'backgammon', 'Beat Doru at backgammon'],
     ['herastrau-park', 'boat', 'Boat on Lake Herăstrău'], ['village-museum', 'farmhouse', 'Collect a virtual household passport'],
     ['old-town-lipscani', 'wcp-bar', 'Hidden project'], ['old-town-lipscani', 'romanian-style', 'Romanian style'], ['old-town-lipscani', 'wcp-halba', 'A halbă at the hidden bar'],

@@ -40,7 +40,10 @@ when the player walks up, bumps into them, takes their photo or idles nearby, pl
 cultural research per city and spot (Romanian with an English line below in Bucharest; English plus tourist languages in
 Seattle), fit the local time, weather and season, and avoid stereotypes and slurs. Bubbles use the driving reaction
 system (spec 13). Walkers give way to the player by stepping to the side the player is not on; within a metre they
-shuffle round, never stop dead, so nobody piles up in front of a standing player or a rider on a rented bike.
+shuffle round, never stop dead, so nobody piles up in front of a standing player or a rider on a rented bike. Nobody
+stands inside somebody else: people a scene places in a circle keep 0.55 m apart, walkers start spread along the streets
+in proportion to their length, and a walker a wall holds from its waypoint moves on to the next one or turns back
+instead of pushing at the wall (walkers passing each other may still overlap for a moment).
 
 R15.7 **Copyrighted public art and buildings**: artworks (Fremont Troll, Chihuly glass, Rachel the pig, sculptures) are
 modelled in 3D from researched descriptions and dimensions, never with photo textures, and the artist is credited on a
@@ -71,7 +74,10 @@ completion advances the current stop once. Hosts cancel activities before pause,
 activity is open at phone widths or short landscape heights, the title card compacts to the current step with 44 px
 Skip / End, the activity panel sits below it and scrolls within the remaining viewport, notifications never cover
 Skip / End, and map / drone / pause / movement launchers are hidden; everything is restored on close. Keyboard alone can
-complete every activity.
+complete every activity; on a touch device no button or help line names a key. **E answers the activity, not small
+talk**: with an activity on offer now, E (or the tap prompt) in front of anyone standing within 1.6 m of its reach
+starts the activity from up to 3.2 m beyond that reach; "Talk to …" is offered for people further from it, and for
+its people once it is done, closed or running.
 
 R15.10 **Spot map**: named or custom waypoints by pointer, touch or keyboard list; a HUD shows direction and distance and
 a blue validated walking route (guide routes are gold); unreachable points are marked without a route line. Clear removes
@@ -116,7 +122,8 @@ R15.11 **Visit content**:
   - `caru-mici` (Caru' cu Bere terrace, any hour): the visitor sits at a free OSM terrace table; a waiter walks over and
     asks three questions, each answered with one of three replies (the local way, phrase-book Romanian, the wrong
     register; keys 1–3 or a tap). Three wrong-register replies send the order back to the first question. The plate is
-    then eaten in five presses, with a toast the next table answers; only the empty plate completes it, and standing up
+    then eaten in five presses, with a toast the next table answers (its guests turn their heads to the visitor and
+    raise their mugs); only the empty plate completes it, and standing up
     earlier cancels. The waiter's last line depends on the replies. No price, menu or opening-hour claim is shown.
   - `carusel-book` (Cărturești Carusel, any hour): the bookseller by the door names one of three real Romanian classics
     and a gallery and side; the three covers stand on that shelf. The visitor walks the modelled stairs, takes a cover
@@ -152,8 +159,13 @@ R15.11 **Visit content**:
     Every figure has a source in `game/research/activities.md`; a figure without one is not asked.
   - `palace-sprint`: the same race (`spots/runners-race.js`) as an open straight along the strip of Piața
     Constituției that the parked rows leave clear on the palace axis, towards the palace; the people along its last
-    metres turn and cheer. It stops short of Bd. Libertății, adds no arch or marking, and is called the finishing
-    straight, not a measured distance. Strolling, losing or cancelling never awards it.
+    metres turn and cheer. It stops short of Bd. Libertății, builds no arch and paints nothing on the square, and is
+    called the finishing straight, not a measured distance. The course is a game overlay that reads from eye height
+    by day and at night, on a desktop and on a phone: a lit lane with chevrons along the whole straight, a start line
+    with the two runners on it either side of the lane and in view of the visitor walking up, a gate that pulses at
+    the next checkpoint, a tape between two posts over a chequered band at the finish, and an arrow with the
+    distance in the status line whenever the next checkpoint is not ahead. It shows during the race and to whoever
+    stands within 45 m of the start. Strolling, losing or cancelling never awards it.
   - `vin-fiert`: the Christmas market is a documented exception to OSM (`game/research/bucharest-spots.md`). Its
     huts, tree and people are drawn, solid and offered only from 27 November to 27 December; the stall serves 12-22
     (listed under "Opens later" outside those hours). Huts are generic: no vendor names, signs or prices. The mug is
@@ -161,7 +173,8 @@ R15.11 **Visit content**:
     Its achievement counts only once earned.
 - **Pike Place.** Fish (`fish`, `fish-crew`); `starbucks-coffee`: join the end of the line the scene draws at 1912
   Pike Place, shuffle forward with it three times while the people ahead talk, give a name at the door and get the
-  cup back with another name on it (no opening hours are tagged or sourced, so the line is offered at any hour;
+  cup back with another name on it; at the door the view turns to the shop front and the barista who takes the name
+  and calls the cup (a fictional person, like the line) (no opening hours are tagged or sourced, so the line is offered at any hour;
   leaving gives up the place, and the line re-forms out of sight); `gum-wall`: a chalk guide for a heart or a capital
   letter appears where the player aims on the wall, and eight pieces on its rings complete the mark (pieces that miss
   still stick and do not count). Rachel the pig is an incidental: rub the snout, then drop the coin; it is not listed

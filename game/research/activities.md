@@ -36,7 +36,7 @@ backgammon)" there.
   (historylink.org/file/20292), Wikipedia Original_Starbucks ("five years" after 1971) and the Pacific Coast
   Architecture Database give 1976; Wikipedia Pike_Place_Market and City-Data give 1977. The game says 1976, the date of
   the two sources about the store itself. Opening hours: none in OSM and none confirmed, so none are shown. The wrong
-  names on the cup and the overheard talk are the game's own jokes, not quotations.
+  names on the cup, the overheard talk and the barista at the door are the game's own, not quotations or real staff.
 - **Rachel the pig** (incidental, no achievement): 550 lb bronze piggy bank, Georgia Gerber 1986; donations fund the
   Market's social services. Market legend: rub her snout and make a donation for good luck. Sources: Wikipedia
   Rachel_the_Pig; pikeplacemarket.org (Rachel the Piggy Bank).
@@ -105,7 +105,8 @@ backgammon)" there.
   source. Not asked, for want of one agreed figure: floor area, cost, number of workers, marble volume.
 - **The finishing straight** (`lm-palace-sprint`): the Bucharest Marathon starts and finishes on Piața Constituției
   (en.wikipedia.org/wiki/Bucharest_Marathon). The position of its finish arch on the square is not sourced: the game
-  runs 80 m of the axis strip towards the palace and draws no arch. A marathon is 42.195 km.
+  runs 80 m of the axis strip towards the palace and builds no arch: its lane, checkpoint gate and finish tape are a
+  game overlay, not something on the square. A marathon is 42.195 km.
 - **Un vin fiert, vă rog** (`lm-palace-xmas`): the Bucharest Christmas Market, organised by the City Hall through ARCUB
   on Piața Constituției. 2026 edition, from the official programme as reported by Agerpres on 27 November 2026: 27
   November to 27 December; opening day 17-22, then weekdays 12-22 and weekends 10-22; 133 wooden stalls on more than

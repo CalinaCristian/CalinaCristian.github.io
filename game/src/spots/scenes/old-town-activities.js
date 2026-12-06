@@ -24,6 +24,8 @@ const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3
 const bell = (u, rise = .35, fall = .3) => smooth(u / rise) * (1 - smooth((u - (1 - fall)) / fall));
 const readTime = (line) => Math.min(4.2, 1.3 + (line[0].length + line[1].length) * .018);
 const touch = () => document.body.classList.contains('touch');
+/** where the fist of a seated guest in the crowd's 'toast' pose is: metres forward, to their right and above their seat's ground */
+const TOAST_HAND = { f: .28, r: .2, up: 1.47 };
 function css() { if (document.getElementById('ot-activities-css')) return; const st = document.createElement('style'); st.id = 'ot-activities-css'; st.textContent = CSS; document.head.append(st); }
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 /** a spoken line in a panel: who, the Romanian, the English under it */
@@ -127,6 +129,21 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
     const sendHome = () => { if (home) return; home = true; waiter.go([REST], () => { waiter.face = Math.atan2(f.nx, f.nz); }); };
     ctx.onUpdate((dt, s) => { waiter.update(dt);
         if (!flow.active && !waiter.route.length) { const p = s.position, d = Math.hypot(p.x - waiter.x, p.z - waiter.z); waiter.head = d < 5 ? Math.max(-1, Math.min(1, Math.atan2(Math.sin(Math.atan2(waiter.x - p.x, waiter.z - p.z) - waiter.yaw), Math.cos(Math.atan2(waiter.x - p.x, waiter.z - p.z) - waiter.yaw)))) : 0; } else waiter.head = 0; });
+    // The next table answers the toast: its guests turn their heads (seated people turn the head, not the chair: people.js
+    // `headTo`) and raise their halbă, which stands on their table until then.
+    const halba = () => { const m = new THREE.Group(); m.name = 'caru-next-table-halba'; const lit = (o) => { o.frustumCulled = true; return o; };
+        lit(k.mesh(m, new THREE.CylinderGeometry(.068, .062, .17, 14, 1, true), k.mat('#d9ecef', { transparent: true, opacity: .32, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), 0, .085, 0));
+        lit(k.cyl(m, .06, .055, .13, '#d8962a', 0, .075, 0, 14)); lit(k.cyl(m, .061, .061, .025, '#fbf6e8', 0, .152, 0, 14)); lit(k.cyl(m, .012, .012, .1, '#d3e7ea', .09, .085, 0, 6)); m.visible = false; ctx.add(m); return m; };
+    const mugs = [halba(), halba()], cheers = { t: 0, guests: null };
+    const guestsAt = (s) => (s.spot.crowd?.peds || []).filter((p) => p.act === 'sit' && !p.hidden && !p.groundSit && Math.hypot(p.x - N.x, p.z - N.z) < 1.5).slice(0, 2);
+    const mugAt = (m, p, raised) => { const sc = p.look?.scale || 1, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), rx = -fz, rz = fx; // (facing; their right)
+        if (raised) m.position.set(p.x + (fx * TOAST_HAND.f + rx * TOAST_HAND.r) * sc, p.y + TOAST_HAND.up * sc, p.z + (fz * TOAST_HAND.f + rz * TOAST_HAND.r) * sc);
+        else m.position.set(p.x + (fx * .42 + rx * .2) * sc, y + .76, p.z + (fz * .42 + rz * .2) * sc); };
+    const answerToast = (s) => { const guests = guestsAt(s); if (!guests.length) return; cheers.guests = guests; cheers.t = 2.8; for (const p of guests) { p.pose = 'toast'; p.poseT = 2.8; } };
+    ctx.onUpdate((dt, s) => {
+        const guests = cheers.t > 0 ? cheers.guests : guestsAt(s), up = cheers.t > 0; cheers.t -= dt;
+        mugs.forEach((m, i) => { const p = guests[i]; m.visible = !!p; if (p) { mugAt(m, p, up && cheers.t > 0); if (up) p.headTo = cheers.t > 0 ? Math.atan2(seat.x - p.x, seat.z - p.z) : null; } });
+    });
     const view = { t: 0, from: null, aim: new THREE.Vector3(), goal: new THREE.Vector3() };
     const across = new THREE.Vector3(N.x, y + .95, N.z);
     const stand = (s) => { props.root.visible = false; parking.add(props.root); view.from = null; s?.ctl.place?.(); sendHome(); };
@@ -176,7 +193,7 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
             if (['eat', 'bye'].includes(r.phase)) {
                 r.intro = Math.max(0, (r.intro ?? 0) - dt); let u = 0; const step = MEAL[Math.min(r.meal, MEAL.length - 1)], before = r.meal ? MEAL[r.meal - 1] : { eaten: 0, beer: 1 };
                 if (r.anim) { r.t += dt; u = Math.min(1, r.t / step.time);
-                    if (step.toast && !r.toasted && u > .45) { r.toasted = true; tableSays(s, WAITER.toast, ''); r.talk.replaceChildren(lineEl('You', WAITER.toast, true), lineEl('The next table', WAITER.toast)); }
+                    if (step.toast && !r.toasted && u > .45) { r.toasted = true; answerToast(s); tableSays(s, WAITER.toast, ''); r.talk.replaceChildren(lineEl('You', WAITER.toast, true), lineEl('The next table', WAITER.toast)); }
                     if (u >= 1) { r.anim = false; r.busy = false; r.meal++; u = 0;
                         if (r.meal === MEAL.length) { r.phase = 'bye'; r.busy = true; r.button.style.display = 'none'; r.say(r.verdict.line); r.wait = readTime(r.verdict.line) + .4; r.status.textContent = 'An empty plate and an empty halbă.'; }
                         else { r.status.textContent = `${step.done}`; r.button.textContent = MEAL[r.meal].label + (touch() ? '' : ' (E)'); } } }
@@ -201,7 +218,7 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
     ctx.interactables.push({ x: ix, z: iz, y: g.heightAt(ix, iz), r: 2.3, source: terrace.source, activity: 'caru-mici', label: 'Patru mici și o halbă · sit down at Caru’ cu Bere',
         cond: () => !flow.active && !ctx.extras.venueActivities?.active, use: (s) => start(s) });
     onActivityCancel(ctx, () => { if (!flow.active) sendHome(); });
-    return { waiter, seat, table: T, neighbour: N, spots: { REST, SIDE, CORNER, DOOR }, point: { x: ix, z: iz }, props, flow, get served() { return served; } };
+    return { waiter, seat, answerToast, table: T, neighbour: N, spots: { REST, SIDE, CORNER, DOOR }, point: { x: ix, z: iz }, props, flow, get served() { return served; } };
 }
 
 // ---------------------------------------------------------------------------- B · Cărturești Carusel

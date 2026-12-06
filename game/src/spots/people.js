@@ -14,6 +14,9 @@ import { collide } from './walker.js';
 import { makeCrowd, dressFor, seasonOf } from '../crowd.js';
 import { insideInterior } from './precip-shelter.js';
 
+/** the least distance between two people a scene places standing in the same circle */
+const PERSON_SPACE_M = 0.55;
+
 // ---------------------------------------------------------------------------- looks per persona
 const SKIN = ['#f1c9a5', '#e0ac85', '#c68863', '#9a6544', '#7a4b31', '#f5d6bc', '#d8a47f', '#5f3a26'];
 const HAIR = ['#1d1a17', '#3b2a1e', '#5a3d27', '#8c6a43', '#c9a46a', '#2b2b2b', '#6b6b6b', '#b8b2a6', '#7a3b1e'];
@@ -133,12 +136,13 @@ export class Crowd {
         this.seats = this._findSeats();
         for (const g of o.groups || []) this._spawnGroup(g);
         for (let i = 0; i < (o.walkers || 0) && this.net.length; i++) this._spawnWalker();
-        // final pass (note 27): nobody stands inside a collider at the height they were placed (explicit y, lifted onto steps…)
+        // final pass (note 27): nobody stands inside a collider at the height they were placed (explicit y, lifted onto
+        // steps…), and whoever is moved out of one does not land inside somebody else
         if (this.colliders && !globalThis.__spotsLegacy) for (const p of this.peds) {
             if (p.act === 'sit' || !this._blocked(p.x, p.z, p.y, 0.22)) continue;
             let done = false;
             for (let rr = 0.4; rr <= 6 && !done; rr += 0.4) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + rr, x = p.x + Math.cos(a) * rr, z = p.z + Math.sin(a) * rr, y = p.group?.y !== undefined ? p.y : this._floor(x, z, p.y + 0.45);
-                if (!this._blocked(x, z, y, 0.22)) { p.x = x; p.z = z; p.y = y; if (p.home) { p.home.x = x; p.home.z = z; } done = true; break; } }
+                if (!this._blocked(x, z, y, 0.22) && !this.peds.some((q) => q !== p && q.act !== 'walk' && !q.hidden && Math.abs((q.y ?? y) - y) < 1.6 && Math.hypot(q.x - x, q.z - z) < PERSON_SPACE_M)) { p.x = x; p.z = z; p.y = y; if (p.home) { p.home.x = x; p.home.z = z; } done = true; break; } }
             if (!done) p.hidden = true; // no free spot nearby: leave this one out rather than inside a wall
         }
         this._buildMeshes();
@@ -178,7 +182,7 @@ export class Crowd {
         if (!this._blocked(p.x, p.z, this._floor(p.x, p.z, null))) return true;
         for (let rr = 0.5; rr <= 14; rr += 0.5) for (let i = 0; i < 12; i++) {
             const a = i / 12 * Math.PI * 2 + rr, x = p.x + Math.cos(a) * rr, z = p.z + Math.sin(a) * rr;
-            if (!this._blocked(x, z, this._floor(x, z, null))) { p.x = x; p.z = z; if (p.home) { p.home.x = x; p.home.z = z; } return true; }
+            if (!this._blocked(x, z, this._floor(x, z, null)) && !this.peds.some((q) => q !== p && q.act !== 'walk' && !q.hidden && Math.hypot(q.x - x, q.z - z) < PERSON_SPACE_M)) { p.x = x; p.z = z; if (p.home) { p.home.x = x; p.home.z = z; } return true; }
         }
         p.stuck = true; return false;
     }
@@ -221,10 +225,16 @@ export class Crowd {
                 x = a[0] + (b[0] - a[0]) * t + r.range(-0.12, 0.12); z = a[1] + (b[1] - a[1]) * t + r.range(-0.12, 0.12); yaw = Math.atan2(a[0] - b[0], a[1] - b[1]);
             } else {
                 const wy = this.ground.waterY;
-                for (let t = 0; t < 24; t++) { // (a dry spot when the group's circle reaches into a lake)
-                    const ang = r() * 6.28, rad = (g.r ?? 2) * Math.sqrt(r());
-                    x = g.x + Math.cos(ang) * rad; z = g.z + Math.sin(ang) * rad;
-                    if (wy == null || g.y !== undefined || this._floor(x, z, null) >= wy + 0.05) break;
+                // a dry spot when the group's circle reaches into a lake, and one of its own: nobody stands inside
+                // somebody else (the roomiest spot found, when the circle is too small for everyone)
+                const exact = (g.r ?? 2) <= 0.1, gy = typeof g.y === 'number' ? g.y : null; let room = -1;
+                for (let t = 0; t < 24; t++) {
+                    const ang = r() * 6.28, rad = (g.r ?? 2) * Math.sqrt(r()), cx = g.x + Math.cos(ang) * rad, cz = g.z + Math.sin(ang) * rad;
+                    if (!(wy == null || g.y !== undefined || this._floor(cx, cz, null) >= wy + 0.05)) { if (room < 0) { x = cx; z = cz; } continue; }
+                    let free = Infinity;
+                    if (!exact) for (const q of this.peds) { if (q.act === 'walk' || (gy != null && Math.abs((q.y ?? gy) - gy) > 1.6)) continue; const d = Math.hypot(q.x - cx, q.z - cz); if (d < free) free = d; }
+                    if (free > room) { room = free; x = cx; z = cz; }
+                    if (free >= PERSON_SPACE_M) break;
                 }
                 yaw = g.yaw ?? (g.look ? Math.atan2(g.look[0] - x, g.look[1] - z) : r() * 6.28);
                 if (g.act === 'talk' && n > 1) { yaw = Math.atan2(g.x - x, g.z - z); }
@@ -270,13 +280,23 @@ export class Crowd {
             p.blanket = Math.abs(p.y - this.ground.heightAt(p.x, p.z)) < 0.12 && !(this.ground.floorAt?.(p.x, p.z) != null); // on open ground (not a deck, a sculpture, a floor)
         }
     }
+    /** a walking line, a long street more often than a stub (by length: equal chances put a crowd on every 4 m stub) */
+    _pickLine() {
+        if (!this._netLen) { let sum = 0; this._netLen = this.net.map((l) => { for (let i = 1; i < l.pts.length; i++) sum += Math.hypot(l.pts[i][0] - l.pts[i - 1][0], l.pts[i][1] - l.pts[i - 1][1]); return sum; }); }
+        const at = this.r() * this._netLen[this._netLen.length - 1]; let lo = 0, hi = this._netLen.length - 1;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (this._netLen[mid] < at) lo = mid + 1; else hi = mid; }
+        return this.net[lo];
+    }
     _spawnWalker(avoid = null) {
         const r = this.r;
         for (let tries = 0; tries < 12; tries++) {
-            const line = r.pick(this.net), i = r.int(0, line.pts.length - 1), [x, z] = line.pts[i];
+            const line = this._pickLine(), i = r.int(0, line.pts.length - 1), [x, z] = line.pts[i];
             if (avoid && Math.hypot(x - avoid.x, z - avoid.z) < 25) continue;
             const dir = i === 0 ? 1 : i === line.pts.length - 1 ? -1 : r() < 0.5 ? 1 : -1;
-            const p = this._ped(this.pickPersona(), x, z, 0, 'walk', { line, i: i + dir, dir, off: r.range(-0.7, 0.7), vmax: r.range(1.1, 1.55) });
+            // (somewhere along the first stretch, not on its first point: a street is a line of a few points, and walkers
+            // that all start on them stand inside each other when the visit opens)
+            const to = line.pts[i + dir] || line.pts[i], k = r();
+            const p = this._ped(this.pickPersona(), x + (to[0] - x) * k, z + (to[1] - z) * k, 0, 'walk', { line, i: i + dir, dir, off: r.range(-0.7, 0.7), vmax: r.range(1.1, 1.55) });
             return p;
         }
         return null;
@@ -376,7 +396,23 @@ export class Crowd {
         const prev = line.pts[p.i - p.dir] || tgt, sx = tgt[0] - prev[0], sz = tgt[1] - prev[1], sl = Math.hypot(sx, sz) || 1;
         const tx = tgt[0] - sz / sl * p.off, tz = tgt[1] + sx / sl * p.off;
         let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz);
-        if (d < 0.6) { p.i += p.dir; if (p.i < 0 || p.i >= line.pts.length) this._nextLine(p); return; }
+        // a waypoint is reached within 0.6 m of it or level with it along the way there: its keep-right point can lie
+        // inside a façade, and walkers that pushed at one for ever collected there, one inside the other
+        if (d < 0.6 || (prev !== tgt && (dx * sx + dz * sz) / sl < 0.3)) { p.i += p.dir; if (p.i < 0 || p.i >= line.pts.length) this._nextLine(p); return; }
+        // ... and a walker that a wall has held within half a metre for two seconds (not one waiting for the player to
+        // pass) tries the next waypoint, then the way back; one still held far out of sight starts again on its line
+        p.stallT = (p.stallT || 0) + dt;
+        if (p.stallT > 2) {
+            const moved = Math.hypot(p.x - (p.stallX ?? 1e9), p.z - (p.stallZ ?? 1e9)); p.stallT = 0; p.stallX = p.x; p.stallZ = p.z;
+            if (moved >= 0.5 || dP < 3) p.stalls = 0;
+            else {
+                p.stalls = (p.stalls || 0) + 1;
+                if (p.stalls >= 3 && dP > 80) { const q = line.pts[clamp(p.i, 0, line.pts.length - 1)]; p.x = q[0]; p.z = q[1]; p.y = this._floor(q[0], q[1], null); p.stalls = 0; }
+                else if (p.stalls % 2) { p.i += p.dir; if (p.i < 0 || p.i >= line.pts.length) this._nextLine(p); }
+                else { p.dir = -p.dir; p.i = clamp(p.i + p.dir, 0, line.pts.length - 1); }
+                return;
+            }
+        }
         dx /= d; dz /= d;
         // give way to the player: step aside / slow
         let v = p.vmax;
@@ -584,6 +620,7 @@ export class Crowd {
                 else if (q === 'perform' || L.prop === 'guitar') { pose = 'guitar'; prop = 'guitar'; }
                 else if (q === 'talk') pose = 'talk';
                 else if (q === 'point' || q === 'cheer') pose = q; // a scene's short gesture (the fishmongers' call and throw)
+                else if (q === 'toast' && p.act === 'sit' && !p.groundSit) pose = 'toast'; // a seated guest raises a mug (the scene draws the mug)
                 else if (L.prop === 'phone' && i % 3 === 0) { pose = 'phone'; prop = 'phone'; }
                 if (walking && L.prop === 'phone' && i % 5 === 0) prop = 'phone';
                 // (2026-11-12 render review) nobody holds an open umbrella under a roof: people inside a declared interior

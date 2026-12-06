@@ -12,6 +12,9 @@ import { findWalkPath, pathLength, walkHeight, walkSegment, withMovingBodies, wa
 import { inPoly, polyBox, DEG, distPolyline } from './kit.js';
 import { spotById, ACTIVITIES } from './index.js';
 
+/** how far beyond an activity's own reach it still takes E from the talk prompt of the person standing at it */
+export const TALK_YIELD_M = 1.6;
+
 const STORE = 'dmcv.spots.v1';
 export function spotProgress() { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } }
 function saveProgress(p) { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch { /* private mode */ } }
@@ -488,10 +491,12 @@ export class SpotSession {
     /** Keep a nearby guide's conversation from swallowing the arrived task's E prompt. */
     _interactionAt(p) {
         const T=this.tour, target=T?.state==='arrive'?T.stops[T.i]?.interaction:null;
-        let best=null,bd=Infinity,task=null,act=null,ad=Infinity;
+        let best=null,bd=Infinity,task=null,act=null,ad=Infinity;const around=[];
         for(const it of this.spot.interactables){
             if(it.cond&&!it.cond(this))continue;
             const d=Math.hypot(p.x-it.x,p.z-it.z);
+            // an activity on offer now, a few steps beyond its own reach: it still wins over small talk with its people
+            if(d>=(it.r||2)&&d<(it.r||2)+2*TALK_YIELD_M&&Math.abs((it.y??p.y)-p.y)<3&&offered(it,this)&&availability(it,this)==='now')around.push(it);
             if(!(d<(it.r||2)&&Math.abs((it.y??p.y)-p.y)<3))continue;
             if(it===target)task=it;
             if(d<bd){bd=d;best=it;}
@@ -499,7 +504,17 @@ export class SpotSession {
         }
         // (owner, 2026-11-15: "toss a coin is broken") a person standing by an activity (the busker by the guitar case)
         // must not swallow its prompt: talking yields to any activity in reach
-        if(['guide','talk'].includes(best?.kind))return task||act||best;
+        // (owner, 2026-12-06: "toss a coin doesn't even trigger", standing in front of the busker with only "Talk to
+        // them" on screen) the same holds from the person's other side: whoever stands within an activity's reach is
+        // its person, and so is whoever stands within TALK_YIELD_M of that reach (the group around the quiz guide, the
+        // watchers at the chess table, the queue): E in front of them starts the activity, not small talk. Talk is back
+        // once the activity is not on offer (done, closed, already running) and with anyone further from it.
+        if(['guide','talk'].includes(best?.kind)){
+            if(task||act)return task||act;
+            const q=best.kind==='talk'&&best.ped;let own=null,od=Infinity;
+            if(q)for(const it of around){const d=Math.hypot(q.x-it.x,q.z-it.z);if(d<(it.r||2)+TALK_YIELD_M&&d<od){od=d;own=it;}}
+            if(own)return own;
+        }
         return best;
     }
     /** per-frame: walker, crowd, interactions, scene animations, night, UI, sound */

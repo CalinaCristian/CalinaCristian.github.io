@@ -10,6 +10,7 @@ import { canvas, canvasTexture } from '../kit.js';
 import { activityFlow } from '../participation.js';
 import { seaActivity } from './sea-common.js';
 import { offerNames, wrongName, overhear, queueBatches } from '../coffee-queue.js';
+import { castPeople, yawToward } from '../spot-cast.js';
 
 const SPACING = 0.85, SHUFFLE = 0.9; // metres between people in the line; how fast it shuffles, m/s
 
@@ -36,7 +37,15 @@ export function addStarbucksCoffee(ctx, { x, z, fx, fz, line }) {
     const flow = activityFlow(ctx), prop = cupProp(), parking = new THREE.Group(); parking.name = 'starbucks-cup-parking'; parking.visible = false; ctx.add(parking); parking.add(prop.root);
     const L = Math.hypot(line[1][0] - line[0][0], line[1][1] - line[0][1]) || 1, qx = (line[1][0] - line[0][0]) / L, qz = (line[1][1] - line[0][1]) / L;
     const slot = (k) => ({ x: line[0][0] + qx * k * SPACING, z: line[0][1] + qz * k * SPACING });
-    const door = { x: x - fx * .9, z: z - fz * .9 }, doorHead = { x: x + fx * .2, z: z + fz * .2, y: ctx.ground.heightAt(x + fx, z + fz) + 2.0 };
+    const door = { x: x - fx * .9, z: z - fz * .9 };
+    // The barista who takes the names stands by the door, on the side away from the line (a fictional person). At the
+    // door the visitor steps back from the storefront, so the door, a window and the barista are in view, not the wall.
+    const away = Math.sign((fz * qx - fx * qz) || 1), sx = -fz * away, sz = fx * away; // along the front, away from the line
+    const baristaAt = { x: x + fx * .6 + sx * 1.25, z: z + fz * .6 + sz * 1.25 }, viewAt = { x: x + fx * 2.9 - sx * .5, z: z + fz * 2.9 - sz * .5 };
+    const viewTo = { x: x + sx * .7, z: z + sz * .7 }, viewHeading = Math.atan2(-(viewTo.x - viewAt.x), -(viewTo.z - viewAt.z));
+    const barista = castPeople(ctx, [{ x: baristaAt.x, y: ctx.ground.heightAt(baristaAt.x, baristaAt.z), z: baristaAt.z, yaw: yawToward(baristaAt, { x: x + fx * 3 + qx * 3, z: z + fz * 3 + qz * 3 }), pose: 'stand',
+        dress: { top: '#1f3d33', bottom: '#1c1d20', skin: '#c9a182', hair: '#2a211c', acc: '#1f3d33' } }], { name: 'starbucks-barista-fictional' });
+    const doorHead = barista.mouth(0);
     const inside = (p) => (p.x - x) * fx + (p.z - z) * fz < -.45; // past the storefront: out of sight
     // ---- the people in the line: the crowd's own queue, walked by this module once somebody joins it
     let peds = null, order = [], entering = [], toEnter = 0, enterCd = 0, dirty = false, checkT = 0;
@@ -82,14 +91,14 @@ export function addStarbucksCoffee(ctx, { x, z, fx, fz, line }) {
         };
         const toName = (r) => {
             r.phase = 'name'; r.busy = false; r.button.hidden = true;
-            r.status.textContent = 'You are at the door. “Name for the cup?”';
+            r.status.textContent = 'You are at the door. “Name for the cup?”'; say(s, doorHead, 'Name for the cup?'); barista.set(0, { pose: 'talk', yaw: yawToward(baristaAt, viewAt) });
             names.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.name = n; b.textContent = `${i + 1} · ${n}`; b.onclick = () => choose(r, n); r.button.before(b); picks.push(b); });
         };
         const choose = (r, n) => {
             if (r.phase !== 'name') return;
             for (const b of picks) b.remove(); picks.length = 0;
             r.given = n; r.wrong = cupName = wrongName(n); prop.write(r.wrong); r.phase = 'call'; r.t = 0; r.busy = true; r.button.hidden = false; r.button.textContent = 'First sip (E)';
-            say(s, doorHead, `Pike Place Roast for… ${r.wrong}?`); s.sound.play('calls', .6);
+            say(s, doorHead, `Pike Place Roast for… ${r.wrong}?`); s.sound.play('calls', .6); barista.set(0, { pose: 'wave' });
             r.status.textContent = `You said “${n}”. The cup says “${r.wrong}”. Close enough: it is yours.`;
         };
         flow.begin(s, {
@@ -120,16 +129,17 @@ export function addStarbucksCoffee(ctx, { x, z, fx, fz, line }) {
                     if (r.t > 5.2) { r.phase = 'wait'; if (pair) r.status.textContent = `${order.length} ahead. Overheard: “${pair[0]}” — “${pair[1]}”`; }
                 }
                 if (r.phase === 'door') { r.phase = 'turn'; r.t = 0; r.busy = true; r.status.textContent = 'The door. Your turn.'; }
-                else if (r.phase === 'turn') { glide(dt, mine, Math.atan2(fx, fz)); if (r.t > 1.1) toName(r); } // face the shop, not the street
-                else if (r.phase === 'call') { if (r.t > 2.6) { r.phase = 'sip'; r.busy = false; } }
+                else if (r.phase === 'turn') { const there = glide(dt, viewAt, viewHeading); if (there && r.t > 1.1) toName(r); } // a step back from the door, facing the shop front and the barista
+                if (r.phase === 'name' || r.phase === 'call' || r.phase === 'sip') glide(dt, viewAt, viewHeading);
+                if (r.phase === 'call') { if (r.t > 2.6) { r.phase = 'sip'; r.busy = false; barista.set(0, { pose: 'stand' }); } }
                 else if (r.phase === 'sip' && r.anim) { u = Math.min(1, r.t / 2);
                     if (u >= 1) { r.anim = false; r.busy = false; r.sips++; u = 0;
                         if (r.sips === 2) { flow.complete(); return; }
                         r.status.textContent = `Roasty. “${r.wrong}” suits you.`; r.button.textContent = 'Finish the coffee (E)'; } }
                 pose(r, u); r.progress.value = Math.min(3, r.step) + (r.phase === 'call' || r.phase === 'sip' ? 1 : 0) + r.sips + u * (r.phase === 'sip' ? 1 : 0);
             },
-            cancel(s2, reason) { for (const b of picks) b.remove(); toEnter = 0; prop.root.visible = false; parking.add(prop.root); if (reason === 'leave' || reason === 'escape') s2.ui.toast('☕ You left the line', 'Your place is gone. The end of the line is where it always is.'); },
-            complete(s2) { prop.root.visible = false; parking.add(prop.root); seaActivity(s2, 'starbucks-coffee', 'pike-place', '☕ Where it all started', `You stood in the line at 1912 Pike Place, the first Starbucks' address since 1976, and drank a coffee made out to “${cupName}”.`); },
+            cancel(s2, reason) { barista.set(0, { pose: 'stand' }); for (const b of picks) b.remove(); toEnter = 0; prop.root.visible = false; parking.add(prop.root); if (reason === 'leave' || reason === 'escape') s2.ui.toast('☕ You left the line', 'Your place is gone. The end of the line is where it always is.'); },
+            complete(s2) { barista.set(0, { pose: 'stand' }); prop.root.visible = false; parking.add(prop.root); seaActivity(s2, 'starbucks-coffee', 'pike-place', '☕ Where it all started', `You stood in the line at 1912 Pike Place, the first Starbucks' address since 1976, and drank a coffee made out to “${cupName}”.`); },
         });
     }
     // The line keeps shuffling to its places after the visitor leaves it, and forms again once nobody is looking:

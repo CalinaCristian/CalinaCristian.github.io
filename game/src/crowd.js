@@ -25,7 +25,7 @@ const HIP_X = 0.09, HIP_Y = 0.9, KNEE_Y = 0.5, SHOULDER_X = 0.185, SHOULDER_Y = 
 export const CROWD_FLAGS = { coat: 1, umbrella: 2, hat: 4, bag: 8, worker: 16, shortSleeves: 32, phone: 64, camera: 128, flag: 256, guitar: 512, fan: 1024,
     longCoat: 2048, skirt: 4096, shorts: 8192, longHair: 16384, tiedHair: 32768, buzzCut: 65536, scarf: 131072, tights: 262144 };
 /** idle poses (crowd.set(i, { pose })): shader-driven, 'walk' = the walk cycle (amp), others hold / loop on their own */
-const CROWD_POSES = { walk: 0, stand: 0, sit: 1, phone: 2, photo: 3, wave: 4, point: 5, flag: 6, talk: 7, guitar: 8, umbrella: 9, cheer: 10, play: 11, sitground: 12 }; // play: seated, the right hand out over a table (a board game); sitground: on the ground / a blanket, knees up, leaning on the hands
+const CROWD_POSES = { walk: 0, stand: 0, sit: 1, phone: 2, photo: 3, wave: 4, point: 5, flag: 6, talk: 7, guitar: 8, umbrella: 9, cheer: 10, play: 11, sitground: 12, toast: 13 }; // play: seated, the right hand out over a table (a board game); sitground: on the ground / a blanket, knees up, leaning on the hands; toast: seated, the right fist raised with a mug in it
 /** hand-held props (crowd.set(i, { prop })) → flag bits */
 const PROP_BITS = { phone: 64, camera: 128, flag: 256, guitar: 512 };
 const PROP_MASK = 64 | 128 | 256 | 512;
@@ -186,7 +186,7 @@ const GLSL_HEAD = `
     mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }
     // joints: arm = (shoulder pitch [+ forward], shoulder roll [+ outward], elbow [+ forearm forward]); leg = (hip pitch, knee)
     float cIs(float p, float id) { return 1.0 - step(0.5, abs(p - id)); }
-    float cSit(float p) { return max(cIs(p, 1.0), cIs(p, 11.0)); }
+    float cSit(float p) { return max(max(cIs(p, 1.0), cIs(p, 11.0)), cIs(p, 13.0)); }
     float cGround(float p) { return cIs(p, 12.0); }
     // what the right hand is busy with: a camera, a flag, a guitar or a phone being used (poses 'phone' / 'photo') keep the
     // umbrella closed; under an open umbrella a phone stays in the pocket; otherwise a phone in the hand is read
@@ -211,6 +211,7 @@ const GLSL_HEAD = `
         if (cIs(pose, 1.0) > 0.5) { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } // sit: the palms on the thighs
         if (cGround(pose) > 0.5) { pitch = -0.62; roll = 0.12; elbow = 0.05; yaw = 0.0; }                       // sit on the ground: leaning back on the hands
         if (cIs(pose, 11.0) > 0.5) { if (R > 0.5) { pitch = 1.02 + sin(t * 5.0) * 0.05; roll = 0.0; elbow = 0.32; yaw = -0.22; wr = vec3(0.0, -1.3, 0.1); grip = 0.7; } else { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } } // play: the right hand, palm down, over the board
+        if (cIs(pose, 13.0) > 0.5) { if (R > 0.5) { pitch = 2.4 + sin(t * 2.2) * 0.03; roll = 0.1; elbow = 0.5; yaw = 0.0; wr = vec3(0.0); grip = 2.6; } else { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } } // toast: the right fist raised above the head, a mug in it
         if (crRead() > 0.5 && R > 0.5) {                                                                        // reading a phone: the forearm up across the chest, the palm and the screen turned to the eyes
             if (cIs(pose, 2.0) > 0.5) { pitch = 0.18; elbow = 1.86; yaw = 0.44; wr = vec3(0.44, 1.37, -0.14); } else { pitch = 0.15 + sw * 0.03; elbow = 1.69; yaw = 0.4; wr = vec3(0.5, 1.41, -0.06); }
             roll = 0.0; grip = 0.5; }

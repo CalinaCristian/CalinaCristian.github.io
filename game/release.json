@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-435621a47c1dfd22",
-  "sourceCommit": "4649bd91120232f4a13d24bc6aff9e5c0922204b",
-  "fingerprint": "435621a47c1dfd2277a66e4d154378cbbdec481494d9a5b53fbaf0319841b2b7",
+  "releaseId": "game-fe56a3b1fb6620a9",
+  "sourceCommit": "426ca9999795c716457422e99fb2c7fbe87eac41",
+  "fingerprint": "fe56a3b1fb6620a92b1ac16ded91a38336fa1ab28d6e769b4f7b3fe567bf9ca9",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -1522,7 +1522,7 @@
     },
     {
       "path": "game/src/spots/ui.js",
-      "sha256": "92a0bea1fea60c774eb6ec354f6578bf0dae91c5e980aefd2a100d7d3fe08e0b"
+      "sha256": "378c79610cf5c24af0e20625053854df59c8b68587412cc95032a4217ebc17cd"
     },
     {
       "path": "game/src/spots/venue-activities.js",

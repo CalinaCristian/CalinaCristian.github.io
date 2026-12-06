@@ -86,7 +86,7 @@ export class Renderer3D {
         this.onNightLights = null;  // optional callback(on)
         this._headManual = null;    // null = automatic (on with nightLights)
         this.headlightsOn = false;
-        this._envEl = null; this._envT = 0;
+        this._envEl = null; this._envT = 0; this._lightWarm = null; this._lightWarmIn = 45;
         this._envA = null; this._envB = null; this._envOut = null; this._envFade = 1; this._envQuad = null;
         this._nightK = 0;           // 0..1, eased night factor (lamps, heads, cabin glow); 0 by day = all night systems idle
         this._lampEnabled = true; this._lampEnK = 1; this._cabinK = -1;
@@ -159,7 +159,7 @@ export class Renderer3D {
      */
     setScene(scene, camera, env, o = {}) {
         this.scene = scene; this.camera = camera; this.env = env; this.mph = o.units === 'mph';
-        this._sourceBackdrops = [];
+        this._sourceBackdrops = []; this._resetLightWarm();
         scene.traverse(object => { if (Number.isFinite(object.userData?.sourceProjection?.cameraFarM)) this._sourceBackdrops.push(object); });
         this._syncFineLayer();
         camera.layers.enable(1); // layer 1 = seen by the main camera only (rear cabin; the mirror camera stays on layer 0)
@@ -212,22 +212,27 @@ export class Renderer3D {
      */
     setClock(c) {
         if (c === null) { this.clock = null; this._applyLighting(true); return; }
+        // `changed`: the look is applied at once (the night switch and the ambient probe jump to the new state) only when
+        // the call really changes something. Hosts pass the running date every frame: that must stay a plain update.
+        let changed = !this.clock;
         const k = this.clock || (this.clock = { lat: 44.43, lon: 26.1, timeScale: 1, override: null, baseMs: Date.now(), baseReal: performance.now(), lastDate: null });
-        if (c.lat !== undefined) k.lat = c.lat;
-        if (c.lon !== undefined) k.lon = c.lon;
+        if (c.lat !== undefined && c.lat !== k.lat) { k.lat = c.lat; changed = true; }
+        if (c.lon !== undefined && c.lon !== k.lon) { k.lon = c.lon; changed = true; }
         if (c.timeZone !== undefined) k.timeZone = c.timeZone;
-        if (c.override !== undefined) k.override = c.override && OVERRIDES[c.override] ? c.override : null;
+        if (c.override !== undefined) { const o = c.override && OVERRIDES[c.override] ? c.override : null; if (o !== k.override) { k.override = o; changed = true; } }
         const now = performance.now();
-        if (c.timeScale !== undefined && c.timeScale !== k.timeScale) { k.baseMs = this._simMs(); k.baseReal = now; k.timeScale = c.timeScale; }
+        if (c.timeScale !== undefined && c.timeScale !== k.timeScale) { k.baseMs = this._simMs(); k.baseReal = now; k.timeScale = c.timeScale; changed = true; }
         if (c.date) {
             const ms = +c.date;
             const expected = k.lastDate === null ? null : k.lastDate.ms + (now - k.lastDate.real);
-            if (k.timeScale === 1 || expected === null || Math.abs(ms - expected) > 60000) { k.baseMs = ms; k.baseReal = now; }
+            const jump = expected === null || Math.abs(ms - expected) > 60000;
+            if (k.timeScale === 1 || jump) { k.baseMs = ms; k.baseReal = now; }
+            if (jump) changed = true;
             k.lastDate = { ms, real: now };
         }
         const loc = k.lat.toFixed(2) + ',' + k.lon.toFixed(2);
         if (loc !== this._wxLoc) { this._wxLoc = loc; this._wxInstant = true; this._seasonT = 0; if (this.scene) this._refreshWeather(); }
-        this._applyLighting(true);
+        this._applyLighting(changed);
     }
     _simMs() { const k = this.clock; return k.baseMs + (performance.now() - k.baseReal) * k.timeScale; }
     /** current simulated time as a Date (or null without a clock) */
@@ -403,6 +408,7 @@ export class Renderer3D {
         }
         this._stepEnvJob();
         this._stepEnvFade(dt);
+        this._stepLightWarm();
         this._updateNight(dt);
         this._updateSun(T.cam);
         this._updateLamps(T.cam, dt, camera);
@@ -590,7 +596,7 @@ export class Renderer3D {
         }
     }
     dispose() {
-        this._cancelEnvJob();
+        this._cancelEnvJob(); this._disposeEnvScene();
         this.cockpitDisplays.dispose();
         this._wxGen++; this.snow?.dispose();
         this.composer.dispose?.(); this._envOut?.dispose(); this._envA?.dispose(); this._envB?.dispose(); this._envQuad?.dispose(); this._pmrem.dispose(); this.rain?.dispose();

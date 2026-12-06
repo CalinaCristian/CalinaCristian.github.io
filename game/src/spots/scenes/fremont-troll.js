@@ -436,7 +436,8 @@ function buildFloodlights(ctx) {
         lights.push(L); ctx.circle(x, z, 0.2, 0.5);
     }
     ctx.add(grp);
-    ctx.onNight((k) => { for (const L of lights) { L.intensity = 220 * k; L.visible = k > 0.01; } });
+    // (the two lights stay in the scene by day at intensity 0: hiding them changed the light count, and with it every lit program, at dusk)
+    ctx.onNight((k) => { for (const L of lights) L.intensity = 220 * k; });
 }
 
 // ============================================================================

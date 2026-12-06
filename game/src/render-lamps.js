@@ -103,6 +103,7 @@ export class LampMethods {
         }
         this._lampPool = slots.map(sl => sl.light);
         this._lampGroup.visible = (this._lampK || 0) > 0 && slots.length > 0;
+        this._resetLightWarm();
     }
     /**
      * Street lamps at night.

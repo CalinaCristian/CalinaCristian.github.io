@@ -201,6 +201,44 @@ export class LightingMethods {
             ck?.setNightGlow?.(k);
         }
     }
+    /**
+     * Light-state programs. Three compiles one program per lit material AND per light set (number of lights, number of
+     * shadow casters). The frame has up to four sets: the sun's shadow on / off (moonlight and a dim sun cast none) times
+     * the street-lamp light pool shown / hidden. The first frame of a set compiled every lit material of the scene at once
+     * (the stall at dusk, or on the first change of the hour), and a material compiled when it first came into view.
+     * Every set is compiled ahead instead, for every mesh of the scene, at most one new program per frame, starting a
+     * moment after a scene, quality tier or lamp pool is set. A material keeps every program it has used, so a later
+     * switch only selects one.
+     */
+    _resetLightWarm() { this._lightWarm = null; this._lightWarmIn = 45; this._lightWarmMs = 2; }
+    _stepLightWarm(budgetMs = this._lightWarmMs ?? 2) {
+        const scene = this.scene, camera = this.camera, r = this._renderer; if (!scene || !camera || this._envJob) return;
+        let W = this._lightWarm;
+        if (!W) {
+            if (--this._lightWarmIn > 0) return;
+            const shadow = this.tier?.shadow ? [true, false] : [false], pool = this._lampPool.length ? [false, true] : [false];
+            // (the set on screen first: it still lacks the programs of everything that has not been in view yet)
+            const sets = []; for (const s of shadow) for (const l of pool) sets.push({ s, l });
+            sets.sort((a, b) => (b.s === this.sun.castShadow && b.l === this._lampGroup.visible) - (a.s === this.sun.castShadow && a.l === this._lampGroup.visible));
+            const meshes = []; scene.traverse(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) meshes.push(o); });
+            // (a stand-in for the scene keeps this work in its own render state: the frame's own light state is untouched)
+            W = this._lightWarm = { sets, meshes, i: 0, proxy: Object.create(scene), done: false };
+            W.batch = { traverseVisible() { }, traverse: (visit) => { const t0 = performance.now(), n0 = r.info.programs.length; while (W.i < meshes.length && r.info.programs.length === n0 && performance.now() - t0 < W.budget) { const o = meshes[W.i++]; let top = o; while (top.parent) top = top.parent; if (top === scene) visit(o); } /* (a mesh removed since may be disposed) */ } };
+        }
+        if (W.done) { // meshes added since (people, vehicles, a room built on entry): one more cheap round when the scene grew
+            if ((W.again = (W.again ?? 600) - 1) > 0 || W.sets.length) return;
+            let n = 0; scene.traverse(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) n++; });
+            if (n === W.meshes.length) W.again = 600; else { this._resetLightWarm(); this._lightWarmIn = 1; this._lightWarmMs = 0.5; }
+            return;
+        }
+        const set = W.sets[0], sun = this.sun, lamps = this._lampGroup;
+        const keep = { s: sun.castShadow, l: lamps.visible, target: r.getRenderTarget(), face: r.getActiveCubeFace(), mip: r.getActiveMipmapLevel() };
+        sun.castShadow = set.s; lamps.visible = set.l; W.budget = budgetMs;
+        try { r.setRenderTarget(this.composer.readBuffer); r.compile(W.batch, camera, W.proxy); } // (the main pass draws into a target: same output encoding)
+        catch (e) { W.done = true; console.warn('[render] light-state warm-up', e); }
+        finally { sun.castShadow = keep.s; lamps.visible = keep.l; r.setRenderTarget(keep.target, keep.face, keep.mip); }
+        if (W.i >= W.meshes.length) { W.i = 0; W.sets.shift(); W.done = !W.sets.length; }
+    }
     /** street-lamp PointLight pool on/off (fades). Discs and lamp heads stay; off = zero per-pixel lamp cost. */
     setLampLightsEnabled(on) { this._lampEnabled = !!on; }
     get lampLightsEnabled() { return this._lampEnabled; }
@@ -212,30 +250,38 @@ export class LightingMethods {
      */
     _buildEnvMap(immediate = false) {
         this._cancelEnvJob();
-        const envScene = new THREE.Scene();
+        // The bake scene (sky copy, ground disc, block ring) is built once and kept: a bake that made and disposed its own
+        // materials and geometries compiled their programs and uploaded their buffers again on every rebuild.
+        const E = this._envScene || (this._envScene = this._makeEnvScene());
         // Freeze all sky uniforms while the six faces are captured on different frames.
-        const dome = new THREE.Mesh(this.sky.geometry, this.sky.material.clone());
-        envScene.add(dome);
-        const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 24), new THREE.MeshBasicMaterial({ color: new THREE.Color(this.env.asphalt || '#444').lerp(new THREE.Color(this.env.fog), 0.25) }));
-        ground.rotation.x = -Math.PI / 2; ground.position.y = -2; envScene.add(ground);
-        const blocks = new THREE.MeshBasicMaterial({ color: new THREE.Color(this.env.hemiGround).multiplyScalar(0.7) });
-        for (let i = 0; i < 14; i++) {
-            const a = i / 14 * Math.PI * 2, b = new THREE.Mesh(new THREE.BoxGeometry(14, 6 + (i * 7) % 11, 14), blocks);
-            b.position.set(Math.cos(a) * 60, 0, Math.sin(a) * 60); envScene.add(b);
-        }
-        const job = { scene: envScene, dome, ground, blocks, waterColor: (this.scene?.fog?.color || new THREE.Color(this.env.fog)).clone().multiplyScalar(0.45) };
+        const from = this.sky.material.uniforms, to = E.dome.material.uniforms;
+        for (const k in from) { const v = from[k].value; if (v && typeof v === 'object' && typeof v.copy === 'function' && to[k].value !== v && !v.isTexture) to[k].value.copy(v); else to[k].value = v; }
+        E.ground.material.color.set(this.env.asphalt || '#444').lerp(E.c.set(this.env.fog), 0.25); E.ground.position.y = -2;
+        E.blockMat.color.set(this.env.hemiGround).multiplyScalar(0.7); E.blocks.visible = true;
+        const job = { scene: E.scene, env: E, waterColor: (this.scene?.fog?.color || new THREE.Color(this.env.fog)).clone().multiplyScalar(0.45) };
         this._envCloud = this._wx ? this._wx.cloud : null;
         if (!immediate && supportsProgressivePMREM(this._pmrem)) {
-            job.task = progressivePMREM(this._renderer, this._pmrem, envScene);
+            job.task = progressivePMREM(this._renderer, this._pmrem, E.scene);
             this._envJob = job;
             return;
         }
         // New scenes are baked before their first draw. An incompatible future Three revision keeps the native path.
-        const rt = this._pmrem.fromScene(envScene, 0, 0.5, 300);
+        const rt = this._pmrem.fromScene(E.scene, 0, 0.5, 300);
         this._prepareWaterEnv(job);
-        const water = this._pmrem.fromScene(envScene, 0.004, 0.5, 300);
-        this._disposeEnvScene(job);
+        const water = this._pmrem.fromScene(E.scene, 0.004, 0.5, 300);
         this._finishEnvMap(rt, water, immediate);
+    }
+    _makeEnvScene() {
+        const scene = new THREE.Scene(), dome = new THREE.Mesh(this.sky.geometry, this.sky.material.clone());
+        const ground = new THREE.Mesh(new THREE.CircleGeometry(90, 24), new THREE.MeshBasicMaterial());
+        ground.rotation.x = -Math.PI / 2;
+        const blockMat = new THREE.MeshBasicMaterial(), blocks = new THREE.Group();
+        for (let i = 0; i < 14; i++) {
+            const a = i / 14 * Math.PI * 2, b = new THREE.Mesh(new THREE.BoxGeometry(14, 6 + (i * 7) % 11, 14), blockMat);
+            b.position.set(Math.cos(a) * 60, 0, Math.sin(a) * 60); blocks.add(b);
+        }
+        scene.add(dome, ground, blocks);
+        return { scene, dome, ground, blocks, blockMat, c: new THREE.Color() };
     }
     /** (spec 10 load budget) compile the environment bake's programs (sky dome, flat colour, PMREM passes) while the page
      *  is idle, so the first place's bake does not stop for them; nothing of this bake is kept */
@@ -250,17 +296,16 @@ export class LightingMethods {
         } catch (e) { /* only a warm-up */ }
         finally { dome.material.dispose(); flat.dispose(); disc.dispose(); box.dispose(); }
     }
-    _prepareWaterEnv(job) {
-        for (const o of [...job.scene.children]) if (o !== job.dome && o !== job.ground) { job.scene.remove(o); o.geometry.dispose(); }
-        job.ground.material.color.copy(job.waterColor); job.ground.position.y = -6;
-    }
-    _disposeEnvScene(job) {
-        job.scene.traverse(o => { if (o !== job.dome) o.geometry?.dispose(); });
-        job.dome.material.dispose(); job.blocks.dispose(); job.ground.material.dispose();
+    /** second bake of a job, for the water: sky and a ground disc in the water's own colour, no blocks */
+    _prepareWaterEnv(job) { const E = job.env; E.blocks.visible = false; E.ground.material.color.copy(job.waterColor); E.ground.position.y = -6; }
+    _disposeEnvScene() {
+        const E = this._envScene; if (!E) return; this._envScene = null;
+        E.scene.traverse(o => { if (o !== E.dome) o.geometry?.dispose(); });
+        E.dome.material.dispose(); E.blockMat.dispose(); E.ground.material.dispose();
     }
     _cancelEnvJob() {
         const job = this._envJob; if (!job) return;
-        this._envJob = null; job.task.dispose(); job.rt?.dispose(); this._disposeEnvScene(job);
+        this._envJob = null; job.task.dispose(); job.rt?.dispose();
     }
     _stepEnvJob() {
         const job = this._envJob; if (!job || !job.task.step()) return;
@@ -269,7 +314,7 @@ export class LightingMethods {
             this._prepareWaterEnv(job);
             job.task = progressivePMREM(this._renderer, this._pmrem, job.scene, 0.004);
         } else {
-            this._envJob = null; this._disposeEnvScene(job);
+            this._envJob = null;
             this._finishEnvMap(job.rt, job.task.target, false);
         }
     }

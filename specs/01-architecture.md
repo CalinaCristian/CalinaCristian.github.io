@@ -230,6 +230,13 @@ exports plus focused modules; importers never import the parts.
 - Depth: conventional 24-bit by default (`reverseDepth: true` opts in). Keep camera near ≥ 0.2 m.
 - Environment reflections build in bounded progressive PMREM slices (`progressive-pmrem.js`), keeping the old atlas until
   done.
+  The bake scene, its materials and the generator's background box are built once and reused.
+- Light sets: Three keys each lit program on the light counts, so `Renderer3D` compiles every mesh's program for each
+  set the frame can be in (sun shadow on / off × lamp pool shown / hidden) ahead of use (`_stepLightWarm`, one new
+  program per frame at most, restarted by `setScene`, a tier change and `setLamps`). A light that a scene shows and
+  hides itself changes the set too: keep it in the scene with intensity 0 instead.
+- `setClock` applies the look at once (night switch, ambient probe) only when the call changes the clock (a jump of
+  more than a minute, another override, place or time scale); the running date passed every frame is a plain update.
 - `CockpitDisplays` (`cockpit-displays.js`) redraws the cluster and nav screen after post-processing at a bounded output
   DPR with scene-depth occlusion, sharing the display geometry/materials; `Renderer3D.displayStats` reports the added
   work, which counts in the frame budget.

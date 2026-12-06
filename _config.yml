@@ -7,8 +7,7 @@ exclude:
   - tools
   - package.json
   - README.md
-  # Large internal diagnostics remain in Git, outside the published site.
-  # Public native activity proofs under tourist-context-activities stay available.
-  - handoffs/fidelity/integration-final-acceptance
+  # Check fixtures stay in Git, outside the published site.
+  # The native activity proofs the overview links (tourist-context-activities) stay published.
   - handoffs/fidelity/us-districts
   - handoffs/fidelity/source-controlled-crossing

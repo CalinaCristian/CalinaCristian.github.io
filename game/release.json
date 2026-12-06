@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-c389ae499b1cecaa",
-  "sourceCommit": "3afa80ee1964b54768f60ef76954b5b1f9541cec",
-  "fingerprint": "c389ae499b1cecaaf255a8755c4fb51f6e78a895118cb370c56c4e82f1ef7738",
+  "releaseId": "game-971146897920d4f4",
+  "sourceCommit": "9ab1125edace9a614af21dc28f43eb8734809848",
+  "fingerprint": "971146897920d4f4dd7dde257e0458fb809f7934a58c96846271971992bea733",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -374,7 +374,7 @@
     },
     {
       "path": "game/src/crowd.js",
-      "sha256": "393ea5f010c74d785bc3d049c9bd04659eb526955fb1f3756c7d6dcb4add0769"
+      "sha256": "be4f521c2f643392386dbf6106a39fbd26b5b6b38957e297399ad84a6196c789"
     },
     {
       "path": "game/src/data.js",
@@ -1102,7 +1102,7 @@
     },
     {
       "path": "game/src/spots/bike.js",
-      "sha256": "09a750586abea20719160ad03f75d7d65fb4daeb9f4b6ca62f4c482c4665935e"
+      "sha256": "4179928713ceba19b394a872839087524f0aa834ffddb00040b7f8d3e2ea6893"
     },
     {
       "path": "game/src/spots/buc-barriers.js",
@@ -1225,6 +1225,10 @@
       "sha256": "d62d35c2194cfb403903a35e07a011debab6b069c71d9dde8384ed398c1e74c0"
     },
     {
+      "path": "game/src/spots/guide-bike.js",
+      "sha256": "f14ac631bf26fc447680a8758f19adcc47d9696d5ba55ddb9ff2c5b5151ca4f9"
+    },
+    {
       "path": "game/src/spots/guide-path.js",
       "sha256": "09c756694c3b04ef817189a7a373d2218f17a03327699d359a85eae57e6089cc"
     },
@@ -1266,7 +1270,7 @@
     },
     {
       "path": "game/src/spots/people.js",
-      "sha256": "82a15419ac3909f7a5cad4d5b33eb4927bbfa82dfcbf239414afa499d90d53dd"
+      "sha256": "1623d031bf39c297647c1f24f902cb28a1d14f8469745433b854f7a383b277ff"
     },
     {
       "path": "game/src/spots/photo-hunt.js",
@@ -1490,7 +1494,7 @@
     },
     {
       "path": "game/src/spots/session.js",
-      "sha256": "978b21cea0407d821317b1f6589cdd15048404103c88cebec2cb4eef34883c89"
+      "sha256": "1ed52976d89891ea95e427a786a5cd7420a9ccd5216e2d00debc6eb0116e7e56"
     },
     {
       "path": "game/src/spots/skate-rink.js",
@@ -1566,7 +1570,7 @@
     },
     {
       "path": "game/src/spots/tour.js",
-      "sha256": "a04f8839d8d92b6bf17393ae85f14e16c8a4130f22f762435f3a37814e4c7566"
+      "sha256": "fcc1349294448a6bf373190f4c5432eb8926fa6aadafd2b9fa201593a2d16a32"
     },
     {
       "path": "game/src/spots/ui.js",
@@ -1582,7 +1586,7 @@
     },
     {
       "path": "game/src/spots/walker.js",
-      "sha256": "cc4e1bdd1f0cae6eb7a4ba63eefb62832992bfd3844ab26b5c18c91ebab0522b"
+      "sha256": "57e5536e3429fa662f4e4c2fabf426663e827868a497ddd30664c55456064c1f"
     },
     {
       "path": "game/src/spots/water-route.js",

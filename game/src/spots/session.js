@@ -253,7 +253,8 @@ export class SpotSession {
             let best = null;
             for (const m of pool) {
                 const radius = m.interaction ? Math.min(1.5, Math.max(0.4, (m.interaction.r || 2) - 0.4)) : m.kind === 'postcard' ? Math.min(2, (m.challenge.r || 8) - 0.4) : 1.5;
-                const path = this._navPath(x, z, m.x, m.z, { radius, maxLength: TOUR_WALK_LIMIT_M - walked, startY: y, targetY: m.floorY });
+                // (clearOf: somebody walking past the guide's shoulder at this moment does not cancel the tour)
+                const path = this._navPath(x, z, m.x, m.z, { radius, maxLength: TOUR_WALK_LIMIT_M - walked, startY: y, targetY: m.floorY, clearOf: [x, z] });
                 if (!path) continue;
                 const length = pathLength(path); if (!best || length < best.length) best = { m, path, radius, length };
             }
@@ -314,7 +315,7 @@ export class SpotSession {
         const T = this.tour; if (!T) return;
         T.stops[T.i].done = !T.stops[T.i].skipped; T.i++; T.said = false; T.t = 0; T.wait = 0;
         if (T.i >= T.stops.length) return this._finishTour();
-        const st = T.stops[T.i], path = this._navPath(this.guide.x, this.guide.z, st.x, st.z, { radius: st.radius, maxLength: Math.max(0, TOUR_WALK_LIMIT_M - (T.travelled || 0)), startY: this.guide.y, targetY: st.floorY });
+        const st = T.stops[T.i], path = this._navPath(this.guide.x, this.guide.z, st.x, st.z, { radius: st.radius, maxLength: Math.max(0, TOUR_WALK_LIMIT_M - (T.travelled || 0)), startY: this.guide.y, targetY: st.floorY, clearOf: [this.guide.x, this.guide.z] });
         if (!path) { T.narr = 'The next stop is blocked. You can skip it or end the tour.'; T.state = 'blocked'; this.guide.speed = 0; }
         else { st.path = path; st.wi = 1; [st.tx, st.tz] = path.at(-1); T.state = 'walk'; T.narr = 'Follow the flag to the next stop.'; }
         this._tourUI(); this._routeLine(); this._refreshMarkers();

@@ -336,7 +336,7 @@ export class FootMethods {
         hud.prompt(prompt);
         const lookTxt = input.lookMode === 'lock' ? (input.locked ? 'mouse look (Esc frees)' : 'click to look') : input.lookMode === 'hold' ? 'right-drag look' : 'A/D turn';
         hud.setHint(this.touch ? '' : `On foot · WASD walk · Shift run · Space jump · ${lookTxt} · Enter at the car: get in · V back to car · T call car · E office · R sidewalk · M map · K time, weather & season · G drone`);
-        if (this.opts.minimap && this.frame % 2 === 0) this.drawMiniAt(F.x, F.z, F.heading, 0.3);
+        { const now = performance.now(); if (this.opts.minimap && now - (this._mapDrawn || 0) >= (this.touch ? 100 : 33)) { this._mapDrawn = now; this.drawMiniAt(F.x, F.z, F.heading, 0.3); } }
         this.drawFrame();
     }
 }

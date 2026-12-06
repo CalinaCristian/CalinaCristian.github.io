@@ -23,17 +23,17 @@ export class HUD {
         this.tickerQueue = []; this.tickerTimer = 0;
         this._tmp = new THREE.Vector3();
     }
-    setUnits(u) { this.units = u; this.el.unit.textContent = u === 'mph' ? 'mph' : 'km/h'; }
-    setSpeed(ms) { this.el.speed.textContent = this.units === 'mph' ? Math.round(Math.abs(ms) * 2.237) : Math.round(Math.abs(ms) * 3.6); }
-    setStreet(name, district) { if (this.el.street.textContent !== name) this.el.street.textContent = name || ''; this.el.district.textContent = district || ''; }
-    setObjective(text) { this.el.objective.innerHTML = text; }
+    setUnits(u) { this.units = u; this._speed = null; this.el.unit.textContent = u === 'mph' ? 'mph' : 'km/h'; }
+    setSpeed(ms) { const v = this.units === 'mph' ? Math.round(Math.abs(ms) * 2.237) : Math.round(Math.abs(ms) * 3.6); if (v !== this._speed) { this._speed = v; this.el.speed.textContent = v; } }
+    setStreet(name, district) { if (this._street !== name) { this._street = name; this.el.street.textContent = name || ''; } if (this._district !== district) { this._district = district; this.el.district.textContent = district || ''; } }
+    setObjective(text) { if (this._objective !== text) { this._objective = text; this.el.objective.innerHTML = text; } }
     setProgress(done, total, label = null) {
         this.el.progress.textContent = total == null ? String(done) : `${done}/${total}`;
         if (label) { const l = document.getElementById('progress-label'); if (l && l.textContent !== label) l.textContent = label; }
     }
     setYear(y) { this.el.year.textContent = y; }
     setChapter(t) { this.el.chapter.textContent = t; }
-    setHint(t) { this.el.hint.textContent = t + (inspectionEnabled() ? ' · F8 copy location · Places: jump between districts / visits' : ''); }
+    setHint(t) { if (inspectionEnabled()) t += ' · F8 copy location · Places: jump between districts / visits'; if (this._hint !== t) { this._hint = t; this.el.hint.textContent = t; } }
     /** road sign with the current limit. value=null hides it. */
     setLimit(value, us, over) {
         const el = this.el.limit; if (!el) return;
@@ -47,10 +47,13 @@ export class HUD {
     setFuel(frac, text) {
         if (!this.el.fuel) return;
         const f = clamp(frac, 0, 1);
-        this.el.fuelFill.style.width = (f * 100).toFixed(1) + '%';
-        this.el.fuel.classList.toggle('low', f < 0.15);
-        this.el.fuel.classList.toggle('mid', f >= 0.15 && f < 0.3);
-        if (this.el.fuelText.textContent !== text) this.el.fuelText.textContent = text;
+        const width = (f * 100).toFixed(1) + '%';
+        if (width !== this._fuelWidth) {
+            this._fuelWidth = width; this.el.fuelFill.style.width = width;
+            this.el.fuel.classList.toggle('low', f < 0.15);
+            this.el.fuel.classList.toggle('mid', f >= 0.15 && f < 0.3);
+        }
+        if (this._fuelText !== text) { this._fuelText = text; this.el.fuelText.textContent = text; }
     }
     setTrip(text) { if (this.el.trip && this._trip !== text) { this._trip = text; this.el.trip.innerText = text; } } // '\n' = line break
     setNavLine(html) { if (!this.el.navline) return; if (this._nav !== html) { this._nav = html; this.el.navline.innerHTML = html || ''; this.el.navline.classList.toggle('show', !!html); } }
@@ -58,8 +61,8 @@ export class HUD {
     addRage(v, max = 100) { this.rage = clamp(this.rage + v, 0, max); return this.rage; }
     update(dt, camera, cityId, { bubbleFilter = null } = {}) {
         this.rage = Math.max(0, this.rage - dt * 1.5);
-        this.el.rage.style.width = this.rage + '%';
-        this.el.rageWrap.classList.toggle('hot', this.rage > 70);
+        const rage = Math.round(this.rage * 2) / 2; // DOM writes only when the bar actually changes
+        if (rage !== this._rageShown) { this._rageShown = rage; this.el.rage.style.width = rage + '%'; this.el.rageWrap.classList.toggle('hot', rage > 70); }
         // bubbles follow their vehicle
         const now = performance.now();
         const w = window.innerWidth, h = window.innerHeight;
@@ -123,6 +126,8 @@ export class HUD {
         return true;
     }
     prompt(text) {
+        if (text === this._promptIn) return;
+        this._promptIn = text;
         const useAction = !!text && /<kbd>(?:E|Enter)<\/kbd>/.test(text);
         document.body.classList.toggle('has-use-prompt', useAction);
         if (text && document.body.classList.contains('touch')) text = text.replace(/<kbd>E<\/kbd>/g, '<b>Use</b>').replace(/<kbd>Enter<\/kbd>/g, '🚶');

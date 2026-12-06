@@ -331,6 +331,7 @@ class Game {
             maxVehicles: hi ? (id === 'bucharest' ? 480 : 125) : (id === 'bucharest' ? 170 : 50),
             // (instanced crowd: 2 draw calls whatever the count; a district is ~1 km², so these fill its sidewalks — QA round 2)
             maxPeds: district ? (hi ? (id === 'bucharest' ? 560 : 180) : (id === 'bucharest' ? 260 : 90)) : hi ? (id === 'bucharest' ? 250 : 60) : (id === 'bucharest' ? 110 : 30),
+            lodScale: hi ? 1 : 0.6, // phones and the low tiers step actors beyond ~95 m at the reduced rate
             index: this.nav.index,
             onSay: (target, text, sub, cls) => this.hud.say(target, text, sub, cls), // (parking reactions, driver lines with the English gloss)
             onHonk: (v, reason) => this.vehicleHonk(v, reason),

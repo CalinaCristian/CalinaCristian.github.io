@@ -26,7 +26,7 @@ function bodyVerticalInterval(triangles, matrix, x, z, radius) {
     return Number.isFinite(min)&&Number.isFinite(max)?{known:true,min,max,basis:'Actual emitted cockpit triangles under physical rig; probe-square superset of native disc'}:{known:false,reason:'no-emitted-body-over-probe'};
 }
 
-const caches=new WeakMap();
+const caches=new WeakMap(),SCRATCH_LOCAL=new THREE.Matrix4();
 export function playerBodySampler(player) {
     const root=player.rig,body=player.cockpit;
     if(!root||!body||!Number.isFinite(player.y))return ()=>({known:false,reason:'missing-native-cockpit-rig'});
@@ -35,24 +35,25 @@ export function playerBodySampler(player) {
         if(!o.isMesh)return;
         if(o.isSkinnedMesh||o.morphTargetInfluences?.some(v=>v!==0)){unsupported=true;return;}
         const g=o.geometry,p=g?.attributes?.position,I=g?.index;if(!p||p.itemSize!==3||p.normalized){unsupported=true;return;}
-        const frames=[];for(let n=o;n&&n!==root;n=n.parent){n.updateMatrix();frames.unshift(n.matrix);}
-        const local=new THREE.Matrix4();for(const m of frames)local.multiply(m);
-        const signature=[p.version,I?.version,p.count,I?.count,...local.elements].join(','),old=previous.parts.get(o);let rows,boxes;
-        if(old?.position===p&&old.index===I&&old.signature===signature){rows=old.rows;boxes=old.boxes;}
-        else {rows=[];const count=I?I.count:p.count,v=new THREE.Vector3();for(let i=0;i+2<count;i+=3){const tri=[];for(let k=0;k<3;k++){v.fromBufferAttribute(p,I?I.getX(i+k):i+k).applyMatrix4(local);tri.push(v.toArray());}rows.push(tri);}boxes=rows.map(tri=>({tri,x0:Math.min(...tri.map(p=>p[0])),x1:Math.max(...tri.map(p=>p[0])),y0:Math.min(...tri.map(p=>p[1])),y1:Math.max(...tri.map(p=>p[1])),z0:Math.min(...tri.map(p=>p[2])),z1:Math.max(...tri.map(p=>p[2]))}));previous.parts.set(o,{position:p,index:I,signature,rows,boxes,id:++previous.partSerial});previous.revision=(previous.revision||0)+1;}
-        entries.push(...boxes);partIds.push(previous.parts.get(o).id);
+        // Runs every frame on a graded bridge: compose into a scratch matrix and compare numbers, no strings or arrays.
+        const local=SCRATCH_LOCAL.identity();for(let n=o;n&&n!==root;n=n.parent){n.updateMatrix();local.premultiply(n.matrix);}
+        const old=previous.parts.get(o),E=local.elements;let rows,boxes,same=!!old&&old.position===p&&old.index===I&&old.pv===p.version&&old.iv===I?.version&&old.pc===p.count&&old.ic===I?.count;
+        if(same)for(let i=0;i<16;i++)if(old.local[i]!==E[i]){same=false;break;}
+        if(same){rows=old.rows;boxes=old.boxes;}
+        else {rows=[];const count=I?I.count:p.count,v=new THREE.Vector3();for(let i=0;i+2<count;i+=3){const tri=[];for(let k=0;k<3;k++){v.fromBufferAttribute(p,I?I.getX(i+k):i+k).applyMatrix4(local);tri.push(v.toArray());}rows.push(tri);}boxes=rows.map(tri=>({tri,x0:Math.min(...tri.map(p=>p[0])),x1:Math.max(...tri.map(p=>p[0])),y0:Math.min(...tri.map(p=>p[1])),y1:Math.max(...tri.map(p=>p[1])),z0:Math.min(...tri.map(p=>p[2])),z1:Math.max(...tri.map(p=>p[2]))}));previous.parts.set(o,{position:p,index:I,pv:p.version,iv:I?.version,pc:p.count,ic:I?.count,local:E.slice(),rows,boxes,id:++previous.partSerial});previous.revision=(previous.revision||0)+1;}
+        for(const b of boxes)entries.push(b);partIds.push(previous.parts.get(o).id);
     });
     const partSet=partIds.join(',');if(previous.partSet!==partSet){previous.revision=(previous.revision||0)+1;previous.partSet=partSet;}
     if(unsupported||!entries.length)return ()=>({known:false,reason:'unsupported-or-empty-native-cockpit-body'});
     if(previous.orderedRevision!==previous.revision){previous.ordered=entries.slice().sort((a,b)=>(b.y1-b.y0)-(a.y1-a.y0));previous.orderedRevision=previous.revision;}
     const ordered=previous.ordered;
-    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(player.pitch??root.rotation.x,player.heading,root.rotation.z,'YXZ')),m=new THREE.Matrix4().compose(new THREE.Vector3(player.x,player.y,player.z),q,root.scale),key=m.elements.join(',');
-    if(previous.key===key&&previous.cachedRevision===previous.revision)return previous.sampler;
+    const q=new THREE.Quaternion().setFromEuler(new THREE.Euler(player.pitch??root.rotation.x,player.heading,root.rotation.z,'YXZ')),m=new THREE.Matrix4().compose(new THREE.Vector3(player.x,player.y,player.z),q,root.scale),key=m.elements;
+    if(previous.cachedRevision===previous.revision&&previous.key&&key.every((v,i)=>v===previous.key[i]))return previous.sampler;
     // Reject candidates in rig coordinates before allocating/transformation of
     // full world triangles. The inverse image of a world probe prism encloses
     // every possible actual body/box intersection, including triangle interiors.
-    const v=new THREE.Vector3(),inverse=m.clone().invert(),B={x0:Infinity,y0:Infinity,z0:Infinity,x1:-Infinity,y1:-Infinity,z1:-Infinity};
-    for(const r of entries)for(const axis of ['x','y','z']){B[axis+'0']=Math.min(B[axis+'0'],r[axis+'0']);B[axis+'1']=Math.max(B[axis+'1'],r[axis+'1']);}
+    const v=new THREE.Vector3(),inverse=m.clone().invert(),B=previous.boundsRevision===previous.revision?previous.bounds:{x0:Infinity,y0:Infinity,z0:Infinity,x1:-Infinity,y1:-Infinity,z1:-Infinity};
+    if(previous.boundsRevision!==previous.revision){for(const r of entries){if(r.x0<B.x0)B.x0=r.x0;if(r.x1>B.x1)B.x1=r.x1;if(r.y0<B.y0)B.y0=r.y0;if(r.y1>B.y1)B.y1=r.y1;if(r.z0<B.z0)B.z0=r.z0;if(r.z1>B.z1)B.z1=r.z1;}previous.bounds=B;previous.boundsRevision=previous.revision;}
     let y0=Infinity,y1=-Infinity;for(const x of [B.x0,B.x1])for(const y of [B.y0,B.y1])for(const z of [B.z0,B.z1]){v.set(x,y,z).applyMatrix4(m);y0=Math.min(y0,v.y);y1=Math.max(y1,v.y);}
     const queries=new Map(),sampler=(x,z,radius)=>{
         const k=[x,z,radius].join(',');if(queries.has(k))return queries.get(k);

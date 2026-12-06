@@ -31,9 +31,11 @@ const QUALITY_LADDER = [
     { name: 'medium', pr: 1.0, shadow: 2048, span: 120, post: 'lite', aa: 'fxaa', ao: false, lamps: 8 },
     { name: 'low+', pr: 1.0, shadow: 0, post: 'lite', aa: 'fxaa', ao: false, lamps: 4 },
     { name: 'low', pr: 1.0, shadow: 0, post: 'off', aa: 'none', ao: false, lamps: 0 },
+    // last resort of auto mode (a phone that is still slow at 'low'): the far plane comes in, so whole distant cells are culled
+    { name: 'low-', pr: 1.0, shadow: 0, post: 'off', aa: 'none', ao: false, lamps: 0, far: 1000 },
 ];
 const NAMED = { ultra: 0, high: 1, medium: 3, low: 5 };
-const AUTO_MAX = 1, AUTO_MIN = 5; // auto never enables 'ultra' (GTAO doubles the draw calls)
+const AUTO_MAX = 1, AUTO_MIN = 6; // auto never enables 'ultra' (GTAO doubles the draw calls)
 const SHADOW_SPAN = 160; // metres covered by the sun's shadow map (tier.span overrides: fewer casters, sharper texels on cheaper tiers)
 const ENV_REBUILD_DEG = 3;       // PMREM environment rebuilt when the sun moved more than this …
 const SHADOW_DIR_DEG = 0.15;     // sun direction used for shadows is quantised (no slow shadow crawl)
@@ -462,8 +464,8 @@ export class Renderer3D {
     /** Read the current scene/weather limit without rewriting a camera projection. */
     visibilityFar(baseFar) {
         const fog = this.scene?.fog;
-        let want = baseFar;
-        if (fog?.isFogExp2 && fog.density > 0) want = Math.min(baseFar, Math.max(220, 5.3 / fog.density)); // 0.5 % left
+        let want = Math.min(baseFar, this.tier?.far || Infinity);
+        if (fog?.isFogExp2 && fog.density > 0) want = Math.min(want, Math.max(220, 5.3 / fog.density)); // 0.5 % left
         for (const object of this._sourceBackdrops || []) {
             let visible = true;
             for (let p = object; p; p = p.parent) if (!p.visible) { visible = false; break; }
@@ -554,8 +556,11 @@ export class Renderer3D {
         this._ema += (ms - this._ema) * a;
         // display refresh estimate (10th percentile of recent intervals, clamped to 59..144 Hz)
         const d = this._dts; d.push(ms); if (d.length > 120) d.shift();
-        const sorted = [...d].sort((x, y) => x - y);
-        const refresh = THREE.MathUtils.clamp(sorted[Math.floor(sorted.length * 0.1)] || 16.7, 6.9, 16.9);
+        if (!this._refresh || d.length < 120 || ++this._refreshAge >= 30) { // (sorted twice a second, not every frame)
+            const sorted = [...d].sort((x, y) => x - y); this._refreshAge = 0;
+            this._refresh = THREE.MathUtils.clamp(sorted[Math.floor(sorted.length * 0.1)] || 16.7, 6.9, 16.9);
+        }
+        const refresh = this._refresh;
         const up = Math.max(11, refresh * 1.1), down = 20;
         this._slowT = this._ema > down ? this._slowT + dt : 0;
         this._fastT = this._ema < up ? this._fastT + dt : 0;

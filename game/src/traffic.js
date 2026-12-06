@@ -55,6 +55,7 @@ export class Traffic {
         this._situational=opts.dialogueHost?new TrafficDialogue(this,opts.dialogueHost):null;this._replyTimers=new Set();
         this.player = null;
         this.maxVehicles = opts.maxVehicles || (this.buc ? 210 : 70);
+        this.lodScale = opts.lodScale || 1; // < 1 pulls the reduced-rate simulation rings in (phones: see DISTRICT_LOD_VEHICLE_M)
         this.group = new THREE.Group();
         scene.add(this.group);
         this.index = opts.index || new EdgeIndex(world.graph.edges);
@@ -382,6 +383,7 @@ export class Traffic {
     viewerTier(x, z, near, far) {
         const F = this._viewers; if (!F || !F.length) return 0;
         let best = Infinity; for (let i = 0; i < F.length; i += 2) { const dx = x - F[i], dz = z - F[i + 1], d = dx * dx + dz * dz; if (d < best) best = d; }
+        const k = this.lodScale; near *= k; far *= k;
         return best < near * near ? 0 : best < far * far ? 1 : 2;
     }
     inView(v) {

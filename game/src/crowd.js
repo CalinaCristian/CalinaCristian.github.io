@@ -167,7 +167,8 @@ function personGeometry() {
     f.add(loft([[0.52, 0.205 * S2, 0.17 * S2], [0.955, 0.165 * S2, 0.118 * S2]], 4, Q), I4, P.SKIRT);
     f.add(new THREE.ConeGeometry(0.5, 0.26, 6, 1, true), TM(GRIP_X, GRIP_Y, -0.78, 1, 1, 1, -Math.PI / 2), P.UMBRELLA, 6);   // (held like the near one)
     f.add(loft([[-0.22, 0.012], [1.25, 0.012]], 3), TM(GRIP_X, GRIP_Y, -0.01, 1, 1, 1, -Math.PI / 2), P.FLAGPOLE, 6);
-    f.add(BOX, TM(GRIP_X + 0.182, GRIP_Y, -1.1, 0.34, 0.01, 0.3), P.FLAGCLOTH, 6);
+    for (const d of [-1, 1]) f.add(new THREE.PlaneGeometry(0.34, 0.3), TM(GRIP_X + 0.182, GRIP_Y, -1.1, 1, 1, 1, d * Math.PI / 2), P.FLAGCLOTH, 6);   // (two quads back to back; the triangles saved are the phone's)
+    for (const d of [-1, 1]) f.add(new THREE.PlaneGeometry(0.07, 0.145), TM(PALM_X - 0.0065, 0.8, -0.012, 1, 1, 1, 0, d * Math.PI / 2), P.PHONE, 6);
     GEO = { near, far: f.build() };
     return GEO;
 }
@@ -196,7 +197,7 @@ const GLSL_HEAD = `
     float crRead() { float pose = aAnim.w; return max(cIs(pose, 2.0), crPhone() * max(cIs(pose, 0.0), cIs(pose, 1.0))); }
     float crFlag() { return max(cIs(aAnim.w, 6.0), flagOn(aAnim.z, 256.0) * cIs(aAnim.w, 0.0)); }
     // the head bows to what the hands are doing (rad): a phone being read, a board game, the strings
-    float crHeadPitch() { float pose = aAnim.w; return crRead() * (0.3 + 0.12 * cIs(pose, 2.0)) + 0.3 * cIs(pose, 11.0) + 0.14 * cIs(pose, 8.0); }
+    float crHeadPitch() { float pose = aAnim.w; return crRead() * (0.3 + 0.12 * cIs(pose, 2.0)) + 0.2 * cIs(pose, 3.0) * crPhone() + 0.3 * cIs(pose, 11.0) + 0.14 * cIs(pose, 8.0); }
     // arm = shoulder (pitch [+ forward], roll [+ outward], yaw [+ inward, about the hanging arm]), elbow [+ forearm forward],
     // wrist wr = (tilt toward the thumb side [same sense as the elbow], supination [+ palm up / forward], flexion [+ toward the palm]),
     // grip = how far the fingers are curled (0 flat … 2.8 a fist)
@@ -215,7 +216,7 @@ const GLSL_HEAD = `
             if (cIs(pose, 2.0) > 0.5) { pitch = 0.18; elbow = 1.86; yaw = 0.44; wr = vec3(0.44, 1.37, -0.14); } else { pitch = 0.15 + sw * 0.03; elbow = 1.69; yaw = 0.4; wr = vec3(0.5, 1.41, -0.06); }
             roll = 0.0; grip = 0.5; }
         if (cIs(pose, 3.0) > 0.5) {
-            if (crPhone() > 0.5) { if (R > 0.5) { pitch = 1.15; roll = 0.0; elbow = 1.33; yaw = 0.3; wr = vec3(0.66, 1.27, 0.0); grip = 0.5; } } // phone photo: the phone upright in the palm in front of the face, screen toward it
+            if (crPhone() > 0.5) { if (R > 0.5) { pitch = 0.46; roll = 0.12; elbow = 1.8; yaw = 0.36; wr = vec3(0.0, -0.14, -0.35); grip = 1.0; } } // phone photo: the phone upright below the chin, 0.35 m ahead, held by its right edge (the hand edge-on to whoever is photographed, the fingers behind its lower part, the thumb in front)
             else { pitch = 1.39; roll = 0.27; elbow = 2.23; yaw = 0.36; wr = vec3(-0.48, -0.36, -0.27); grip = 1.5; } } // camera photo: both palms on the sides of the camera at the eye, the fingers over its top
         if (cIs(pose, 4.0) > 0.5 && R > 0.5) { pitch = 0.1; roll = 1.35; yaw = -1.4; elbow = 1.55 + sin(t * 7.0) * 0.3; grip = 0.15; } // wave: the upper arm out, the forearm up and swinging, the palm forward
         if (cIs(pose, 5.0) > 0.5 && R > 0.5) { pitch = 1.4; roll = 0.1; elbow = 0.15; yaw = -0.15; wr = vec3(0.0, -1.2, 0.0); grip = 0.2; } // point
@@ -258,6 +259,9 @@ const GLSL_HEAD = `
                     float hx = side * ${ELBOW_X.toFixed(3)}, fd = ${KNUCKLE_Y.toFixed(3)} - p.y;
                     if (aPart < 0.5 && fd > 0.0) { float fk = max(grip, 0.01) / ${FINGERS.toFixed(3)}, fa = fk * fd, ft = -side * (p.x - hx);   // an arc of the finger length about the knuckles
                         p.x = hx - side * ((1.0 - cos(fa)) / fk + ft * cos(fa)); p.y = ${KNUCKLE_Y.toFixed(3)} - (sin(fa) / fk - ft * sin(fa)); n = rotZ(-side * fa) * n; }
+                    if (cIs(aAnim.w, 3.0) > 0.5 && (cIs(aPart, 14.0) > 0.5 || cIs(aPart, 20.0) > 0.5)) {   // phone photo: the phone stands across the palm instead of lying in it (upright in the pose, the screen to the face)
+                        p = mat3(0.0, -0.765, 0.644, 0.0, -0.644, -0.765, 1.0, 0.0, 0.0) * (p - vec3(${(PALM_X - 0.0065).toFixed(4)}, 0.8, -0.012)) + vec3(${(PALM_X - 0.039).toFixed(4)}, 0.781, -0.035);
+                        n = mat3(0.0, -0.765, 0.644, 0.0, -0.644, -0.765, 1.0, 0.0, 0.0) * n; }
                     if (aPart > 33.5) { vec3 T = vec3(hx - side * 0.006, 0.83, -0.05); mat3 Rt = rotZ(-side * grip * 0.45); p = Rt * (p - T) + T; n = Rt * n; }
                     vec3 W = vec3(hx, ${WRIST_Y.toFixed(3)}, 0.0); mat3 Rw = rotX(wr.x) * rotY(-side * wr.y) * rotZ(-side * wr.z); p = Rw * (p - W) + W; n = Rw * n;
                 }
@@ -347,7 +351,7 @@ function crowdMaterial() {
             else if (aPart < 11.5) cc = vec3(0.05);
             else if (aPart < 12.5) cc = aTop;                                       // sleeve down to a T-shirt's hem
             else if (aPart < 13.5) cc = crCoat * flagOn(fl, 2048.0) > 0.5 ? aTop : aBottom; // a long coat's skirt, or a skirt
-            else if (aPart < 14.5) { cc = vec3(0.02); vRough = 0.3; }              // phone
+            else if (aPart < 14.5) { cc = vec3(0.02); vRough = 0.3; vDet = 9.0; }  // phone (detail 5 + 4: a lens on its back)
             else if (aPart < 15.5) { cc = vec3(0.015); vRough = 0.35; }            // camera
             else if (aPart < 16.5) { cc = vec3(0.55); vRough = 0.4; }              // flag pole
             else if (aPart < 17.5) cc = aAcc;                                       // flag cloth (accessory colour)
@@ -395,14 +399,15 @@ function crowdMaterial() {
                   float band = max(1.0 - smoothstep(0.022, 0.026, abs(vCrP.y - 1.12)), 1.0 - smoothstep(0.022, 0.026, abs(vCrP.y - 1.3)));
                   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.85, 0.87, 0.82), band);
               }
-              if (crBag > 0.5 && vCrP.y > 1.17 && (vCrP.z < 0.0 || vCrP.y > 1.37)) {                         // backpack: two straps over the shoulders and down the chest
+              if (crDet > 4.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.3, 0.32, 0.36), step(${(PALM_X - 0.0065).toFixed(4)}, vCrP.x) * (1.0 - smoothstep(0.009, 0.009 + max(crPx, 0.001), length(vCrP.yz - vec2(0.848, -0.03)))) * (1.0 - smoothstep(0.004, 0.012, crPx)));   // phone: the camera lens
+              else if (crBag > 0.5 && vCrP.y > 1.17 && (vCrP.z < 0.0 || vCrP.y > 1.37)) {                         // backpack: two straps over the shoulders and down the chest
                   float crSx = mix(0.116, 0.094, clamp((vCrP.y - 1.17) / 0.28, 0.0, 1.0)), crSa = max(crPx, 0.0015);
                   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.045, 0.05), (1.0 - smoothstep(0.015 - crSa, 0.015 + crSa, abs(abs(vCrP.x) - crSx))) * smoothstep(1.17, 1.19, vCrP.y) * (1.0 - smoothstep(0.012, 0.03, crPx)));
               } }`)
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRough;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vEmis;');
     };
-    m.customProgramCacheKey = () => 'crowd11';
+    m.customProgramCacheKey = () => 'crowd12';
     const env = getVehicleEnvMap?.(); if (env) { m.envMap = env; m.envMapIntensity = 0.35; }
     return (MAT = m);
 }
@@ -411,7 +416,7 @@ function crowdDepthMaterial() {
     if (DEPTH) return DEPTH;
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE); };
-    m.customProgramCacheKey = () => 'crowdDepth9';
+    m.customProgramCacheKey = () => 'crowdDepth10';
     return (DEPTH = m);
 }
 
@@ -426,7 +431,7 @@ export function crowdNormalMaterial() {
     m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD)
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 pDummy = crowdPose(position, objectNormal); }')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE); };
-    m.customProgramCacheKey = () => 'crowdNormal9';
+    m.customProgramCacheKey = () => 'crowdNormal10';
     return (NORMAL = m);
 }
 

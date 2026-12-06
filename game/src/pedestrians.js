@@ -518,7 +518,7 @@ export class Pedestrians {
             const talking = p.talkT > 0, speed = Math.hypot(p.animVX, p.animVZ), amp = talking || speed < 0.12 ? 0 : Math.min(1, speed / p.speed), moving = amp > 0;
             p.phase += Math.min(speed, p.speed * 1.25) * dt * 5.5;
             const bob = moving ? Math.abs(Math.sin(p.phase)) * 0.03 * amp : 0;
-            C.set(p.i, { x: p.drawX, y: footY(p) + bob, z: p.drawZ, yaw: p.heading, phase: p.phase, amp, scale: s, pose: talking ? (p.talkWave > 0 ? 4 : 7) : moving ? 0 : (p.pose || 0), prop: moving || talking ? null : (p.prop || null) });
+            C.set(p.i, { x: p.drawX, y: footY(p) + bob, z: p.drawZ, yaw: p.heading, phase: p.phase, amp, scale: s, pose: talking ? (p.talkWave > 0 ? 4 : 7) : moving ? 0 : (p.pose || 0), prop: talking ? null : (!moving && p.prop) || (p.i % 9 === 4 && !p.react && !p.agent ? 'phone' : null) });   // (one walker in nine reads a phone as they go)
         }
     }
     dispose() { this.crowd.dispose(); }

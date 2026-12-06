@@ -13,11 +13,15 @@ import { addPreRenderHook, getVehicleEnvMap } from './vehicles.js';
 // ============================================================================
 
 // part ids (aPart): colour + visibility rule in the shader
-const P = { SKIN: 0, TOP: 1, BOTTOM: 2, SHOES: 3, HAIR: 4, COAT: 5, HAT: 6, UMBRELLA: 7, BAG: 8, HELMET: 10, POLE: 11, SLEEVE: 12, SKIRT: 13, PHONE: 14, CAMERA: 15, FLAGPOLE: 16, FLAGCLOTH: 17, GUITAR: 18, GUITARNECK: 19, SCREEN: 20, SCARF: 23, PAINT: 24, SELFIE: 25, SELFIESCR: 26, ARM: 27, LEG: 28, THIGH: 29, PELVIS: 30, SCARFEND: 31, LONGHAIR: 32, TIEDHAIR: 33 };
+const P = { SKIN: 0, TOP: 1, BOTTOM: 2, SHOES: 3, HAIR: 4, COAT: 5, HAT: 6, UMBRELLA: 7, BAG: 8, HELMET: 10, POLE: 11, SLEEVE: 12, SKIRT: 13, PHONE: 14, CAMERA: 15, FLAGPOLE: 16, FLAGCLOTH: 17, GUITAR: 18, GUITARNECK: 19, SCREEN: 20, SCARF: 23, PAINT: 24, ARM: 27, LEG: 28, THIGH: 29, PELVIS: 30, SCARFEND: 31, LONGHAIR: 32, TIEDHAIR: 33, THUMB: 34 };
 // limbs (aLimb): 0 none, 1/2 left/right leg, 3/4 left/right arm, 5/6 left/right hand (+ hand-held props), 7/8 left/right
 // shoe. A limb bends smoothly over the ±6-7 cm around its knee / elbow (crowdPose), so each is one skin without a seam. Joints (rest pose, arms hanging): hip (±0.09, 0.90), knee (±0.09, 0.50),
-// shoulder (±0.185, 1.43), elbow (±0.19, 1.13); the hand grips at (±0.19, 0.775).
-const HIP_X = 0.09, HIP_Y = 0.9, KNEE_Y = 0.5, SHOULDER_X = 0.185, SHOULDER_Y = 1.43, ELBOW_X = 0.19, ELBOW_Y = 1.13, GRIP_Y = 0.775;
+// shoulder (±0.185, 1.43), elbow (±0.19, 1.13), wrist (±0.19, 0.872), knuckles 0.79. The hand hangs with the palm toward
+// the thigh (−x for the right hand), the fingers down (−y) and the thumb to the front (−z); its fingers curl toward the
+// palm about the knuckles (grip, rad) and a closed fist (grip 2.8) leaves a 3 cm tunnel along z at (±GRIP_X, GRIP_Y):
+// a shaft held in the fist runs through it. Everything a hand holds is modelled in this rest frame of the right hand
+// with limb id 6, so it follows the wrist, the elbow and the shoulder (and the shadow and normal passes) with the hand.
+const HIP_X = 0.09, HIP_Y = 0.9, KNEE_Y = 0.5, SHOULDER_X = 0.185, SHOULDER_Y = 1.43, ELBOW_X = 0.19, ELBOW_Y = 1.13, WRIST_Y = 0.872, KNUCKLE_Y = 0.79, FINGERS = 0.094, GRIP_X = 0.156, GRIP_Y = 0.79, PALM_X = 0.171;
 export const CROWD_FLAGS = { coat: 1, umbrella: 2, hat: 4, bag: 8, worker: 16, shortSleeves: 32, phone: 64, camera: 128, flag: 256, guitar: 512, fan: 1024,
     longCoat: 2048, skirt: 4096, shorts: 8192, longHair: 16384, tiedHair: 32768, buzzCut: 65536, scarf: 131072, tights: 262144 };
 /** idle poses (crowd.set(i, { pose })): shader-driven, 'walk' = the walk cycle (amp), others hold / loop on their own */
@@ -84,14 +88,7 @@ function loft(rings, seg, { capA, capB, a0 = 0, a1 = Math.PI * 2, e = 1, warp } 
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     return g;
 }
-/** where a point of the right forearm / hand ends up in an arm pose (the same joint chain as the vertex shader: props held in a posed hand are placed with it) */
-function armPoint(x, y, z, pitch, roll, elbow, yaw) {
-    const S = new THREE.Vector3(SHOULDER_X, SHOULDER_Y, 0), E = new THREE.Vector3(ELBOW_X, ELBOW_Y, 0);
-    const Rs = new THREE.Matrix4().makeRotationZ(roll).multiply(new THREE.Matrix4().makeRotationY(yaw)).multiply(new THREE.Matrix4().makeRotationX(pitch));
-    return new THREE.Vector3(x, y, z).sub(E).applyMatrix4(new THREE.Matrix4().makeRotationX(elbow)).add(E).sub(S).applyMatrix4(Rs).add(S);
-}
-const ARM_UMBRELLA = [0.4, 0, 2.1, 0.6], ARM_SELFIE = [1.62, 0, 0.3, 0.12]; // (pitch, roll, elbow, yaw) of the right arm, shared with the shader
-
+const GUITAR = [0.07, 1.0, -0.185], GUITAR_TILT = 0.437;   // guitar body centre; the neck rises to the player's left at this angle
 let GEO = null;
 function personGeometry() {
     if (GEO) return GEO;
@@ -111,8 +108,8 @@ function personGeometry() {
         b.add(loft([[0.865, 0.024, 0.029, ax, -0.002], [0.95, 0.031, 0.034, ax], [1.04, 0.039, 0.041, ax], [1.09, 0.039, 0.041, ax], [1.13, 0.038, 0.04, ax], [1.17, 0.039, 0.041, ax], [1.22, 0.041, 0.044, ax], [1.27, 0.044, 0.047, s * 0.189], [1.28, 0.0445, 0.0475, s * 0.189], [1.385, 0.046, 0.052, s * 0.187], [1.43, 0.041, 0.049, s * 0.181], [1.447, 0.027, 0.034, s * 0.175]], 8, { capB: 1.455 }),
             I4, (x, y) => y > 1.275 ? P.SLEEVE : P.ARM, R ? 4 : 3);
         // hand: palm toward the thigh, fingers slightly curled forward, thumb along its front edge
-        b.add(loft([[0.88, 0.02, 0.025, ax, -0.002], [0.84, 0.019, 0.038, ax, -0.006], [0.785, 0.019, 0.041, ax, -0.01], [0.74, 0.017, 0.036, ax - s * 0.004, -0.016], [0.708, 0.012, 0.024, ax - s * 0.008, -0.022]], 6, { capB: 0.696 }), I4, P.SKIN, R ? 6 : 5);
-        b.add(taper(0.007, 0.01, -0.03, 0.03, 4), TM(ax - s * 0.006, 0.8, -0.05, 1, 1, 1, 0.22, 0, 0), P.SKIN, R ? 6 : 5);
+        b.add(loft([[0.88, 0.02, 0.025, ax, -0.002], [0.84, 0.019, 0.038, ax, -0.006], [0.785, 0.019, 0.041, ax, -0.01], [0.762, 0.0185, 0.039, ax - s * 0.002, -0.013], [0.74, 0.017, 0.036, ax - s * 0.004, -0.016], [0.708, 0.012, 0.024, ax - s * 0.008, -0.022]], 6, { capB: 0.696 }), I4, P.SKIN, R ? 6 : 5);
+        b.add(taper(0.007, 0.01, -0.03, 0.03, 4), TM(ax - s * 0.006, 0.8, -0.05, 1, 1, 1, 0.22, 0, 0), P.THUMB, R ? 6 : 5);
     }
     // trunk in one skin: hips, waist, ribcage, shoulders sloping into the neck. Below the belt it is the trousers (or the
     // lower part of a jacket: P.PELVIS), above it the shirt; the crotch stays trousers.
@@ -132,7 +129,7 @@ function personGeometry() {
     b.add(loft([[1.71, 0.02, 0.02, 0, 0.1], [1.65, 0.03, 0.032, 0, 0.122], [1.55, 0.024, 0.026, 0, 0.128], [1.47, 0.009, 0.011, 0, 0.122]], 5, { capA: 1.72, capB: 1.46 }), I4, P.TIEDHAIR);
     // fan scarf / winter scarf around the neck, ends hanging down the front (fans); face-paint stripe (tricolour)
     b.add(loft([[1.465, 0.082, 0.08, 0, 0.01], [1.5, 0.088, 0.088, 0, 0.008], [1.537, 0.072, 0.074, 0, 0.006]], 8), I4, P.SCARF);
-    for (const sx of [-1, 1]) b.add(BOX, TM(sx * 0.045, 1.33, -0.128, 0.065, 0.3, 0.012, 0.1, 0, 0), P.SCARFEND);
+    for (const sx of [-1, 1]) b.add(BOX, TM(sx * 0.045, sx > 0 ? 1.33 : 1.355, -0.128, 0.065, sx > 0 ? 0.3 : 0.25, 0.012, 0.1, 0, 0), P.SCARFEND);   // (one end a little longer)
     b.add(BOX, TM(-0.047, 1.612, -0.079, 0.04, 0.013, 0.008, 0, 0.62, 0), P.PAINT);
     // outfit pieces (hidden unless their flag is set)
     b.add(loft([[0.52, 0.205, 0.17, 0, 0.006], [0.8, 0.186, 0.142, 0, 0.006], [0.955, 0.184, 0.134, 0, 0.006]], 12, { e: 0.9 }), I4, P.SKIRT); // knee-length hem: a long coat's skirt, or a skirt (not when sitting)
@@ -140,25 +137,22 @@ function personGeometry() {
     const brim = (lift) => (p, r, a) => { if (r === 0) p[1] += lift * sstep(0.1, 0.8, -Math.sin(a)) - 0.02 * sstep(0.2, 0.9, Math.sin(a)); };
     b.add(loft([[1.662, 0.089, 0.109, 0, 0.009], [1.712, 0.091, 0.111, 0, 0.009], [1.752, 0.078, 0.095, 0, 0.008], [1.781, 0.045, 0.055, 0, 0.008]], 10, { capB: 1.792, warp: brim(0.036) }), I4, P.HAT); // knit beanie, pulled down over the ears and the nape
     b.add(loft([[1.03, 0.105, 0.05, 0, 0.165], [1.09, 0.13, 0.066, 0, 0.172], [1.3, 0.125, 0.064, 0, 0.168], [1.39, 0.09, 0.045, 0, 0.155]], 8, { capA: 1.02, capB: 1.4, e: 0.75 }), I4, P.BAG); // backpack
-    // umbrella held in the right hand in front of the chest (pose 'umbrella'): the shaft runs through the fist
-    { const f = armPoint(ELBOW_X, GRIP_Y, -0.012, ...ARM_UMBRELLA);
-      b.add(loft([[1.9, 0.52, 0.52, f.x, f.z], [2.03, 0.37, 0.37, f.x, f.z], [2.11, 0.17, 0.17, f.x, f.z]], 10, { capB: 2.145 }), I4, P.UMBRELLA);
-      b.add(taper(0.011, 0.011, f.y - 0.07, 2.13, 4), TM(f.x, 0, f.z), P.POLE); }
+    // umbrella: the shaft through the right fist, the canopy 0.68 m above it (toward the thumb, which is up in the pose)
+    b.add(loft([[0.68, 0.52], [0.81, 0.37], [0.89, 0.17]], 10, { capB: 0.925 }), TM(GRIP_X, GRIP_Y, -0.01, 1, 1, 1, -Math.PI / 2), P.UMBRELLA, 6);
+    b.add(taper(0.012, 0.012, -0.1, 0.91, 4), TM(GRIP_X, GRIP_Y, -0.01, 1, 1, 1, -Math.PI / 2), P.POLE, 6);
     b.add(loft([[1.7, 0.114, 0.137, 0, -0.006], [1.708, 0.094, 0.114, 0, 0.006], [1.76, 0.086, 0.104, 0, 0.006], [1.798, 0.05, 0.06, 0, 0.006]], 10, { capB: 1.81 }), I4, P.HELMET); // hard hat with a brim
-    // hand-held props (right forearm; in the rest pose the hand hangs at (0.19, 0.775))
-    b.add(BOX, TM(0.18, 0.74, -0.04, 0.012, 0.14, 0.07), P.PHONE, 6);                          // phone (screen faces the head when raised)
-    b.add(BOX, TM(0.173, 0.74, -0.04, 0.002, 0.12, 0.058), P.SCREEN, 6);
-    // phone photo: an upright phone at arm's length in front of the face, screen toward the person
-    { const f = armPoint(ELBOW_X, GRIP_Y - 0.04, -0.012, ...ARM_SELFIE);
-      b.add(BOX, TM(f.x, f.y + 0.05, f.z - 0.012, 0.075, 0.15, 0.012, 0.12, 0, 0), P.SELFIE);
-      b.add(BOX, TM(f.x, f.y + 0.05, f.z - 0.005, 0.066, 0.135, 0.002, 0.12, 0, 0), P.SELFIESCR); }
-    b.add(BOX, TM(0.115, 0.73, -0.064, 0.13, 0.085, 0.075), P.CAMERA, 6);                       // camera body
-    b.add(taper(0.028, 0.028, -0.025, 0.025, 8), TM(0.115, 0.73, -0.114, 1, 1, 1, Math.PI / 2, 0, 0), P.CAMERA, 6); // lens
-    b.add(taper(0.012, 0.012, -0.55, 0.9, 4), TM(ELBOW_X, 0, -0.012), P.FLAGPOLE, 6);            // guide flag pole (points along the forearm)
-    b.add(BOX, TM(ELBOW_X, -0.38, 0.158, 0.008, 0.3, 0.34), P.FLAGCLOTH, 6);                     // flag cloth near the tip
-    // guitar (on the body, strap over the shoulder): body + neck to the left hand
-    b.add(taper(0.17, 0.15, -0.045, 0.045, 10), TM(0.04, 1.02, -0.165, 1, 1, 1.25, Math.PI / 2, 0, 0.45), P.GUITAR);
-    b.add(BOX, TM(-0.2, 1.2, -0.175, 0.5, 0.045, 0.03, 0, 0, 0.45), P.GUITARNECK);
+    // phone: lying in the right palm, its lower end at the heel of the hand, the fingers behind it and the screen out of the palm
+    b.add(BOX, TM(PALM_X - 0.0065, 0.8, -0.012, 0.009, 0.145, 0.07), P.PHONE, 6);
+    b.add(BOX, TM(PALM_X - 0.012, 0.8, -0.012, 0.002, 0.128, 0.06), P.SCREEN, 6);
+    // camera between the palms (pose 'photo': the hands upright at the face, so its top is −y here and its lens +z)
+    b.add(BOX, TM(PALM_X - 0.065, 0.812, 0, 0.13, 0.085, 0.075), P.CAMERA, 6);
+    b.add(taper(0.028, 0.028, -0.025, 0.025, 8), TM(PALM_X - 0.065, 0.812, 0.0625, 1, 1, 1, Math.PI / 2, 0, 0), P.CAMERA, 6);
+    // guide flag: the pole through the right fist, the cloth at its top
+    b.add(taper(0.012, 0.012, -0.22, 1.25, 4), TM(GRIP_X, GRIP_Y, -0.01, 1, 1, 1, -Math.PI / 2), P.FLAGPOLE, 6);
+    b.add(BOX, TM(GRIP_X + 0.182, GRIP_Y, -1.1, 0.34, 0.008, 0.3), P.FLAGCLOTH, 6);
+    // guitar on a strap: the body on the right hip, the neck up to the left hand (GUITAR_NECK = its direction)
+    b.add(taper(0.165, 0.165, -0.045, 0.045, 10), TM(GUITAR[0], GUITAR[1], GUITAR[2], 1, 1, 1.25, Math.PI / 2, Math.PI / 2 - GUITAR_TILT, 0), P.GUITAR);
+    b.add(BOX, TM(GUITAR[0] - Math.cos(GUITAR_TILT) * 0.4, GUITAR[1] + Math.sin(GUITAR_TILT) * 0.4, GUITAR[2] - 0.02, 0.5, 0.045, 0.03, 0, 0, -GUITAR_TILT), P.GUITARNECK);
     const near = b.build();
     // far LOD (beyond OPTS.near): the same figure in four- and three-sided skins (smooth normals keep it round)
     const f = new PBatch(), Q = { a0: Math.PI / 4, a1: Math.PI * 2.25 }, S2 = Math.SQRT2;
@@ -171,9 +165,9 @@ function personGeometry() {
     f.add(loft([[0.84, 0.15 * S2, 0.105 * S2], [1.0, 0.145 * S2, 0.1 * S2], [1.36, 0.165 * S2, 0.108 * S2], [1.47, 0.07 * S2, 0.06 * S2]], 4, Q), I4, (x, y) => y < 0.9 ? P.PELVIS : P.TOP);
     f.add(loft([[1.52, 0.052 * S2, 0.06 * S2, 0, -0.012], [1.6, 0.074 * S2, 0.09 * S2], [1.71, 0.074 * S2, 0.094 * S2, 0, 0.006]], 4, { ...Q, capB: 1.762 }), I4, (x, y) => y > 1.69 ? P.HAIR : P.SKIN);
     f.add(loft([[0.52, 0.205 * S2, 0.17 * S2], [0.955, 0.165 * S2, 0.118 * S2]], 4, Q), I4, P.SKIRT);
-    { const u = armPoint(ELBOW_X, GRIP_Y, -0.012, ...ARM_UMBRELLA); f.add(new THREE.ConeGeometry(0.5, 0.26, 6, 1, true), TM(u.x, 2.02, u.z), P.UMBRELLA); }
-    f.add(loft([[-0.55, 0.012, 0.012, ELBOW_X, -0.012], [0.9, 0.012, 0.012, ELBOW_X, -0.012]], 3), I4, P.FLAGPOLE, 6);
-    f.add(BOX, TM(ELBOW_X, -0.38, 0.158, 0.01, 0.3, 0.34), P.FLAGCLOTH, 6);
+    f.add(new THREE.ConeGeometry(0.5, 0.26, 6, 1, true), TM(GRIP_X, GRIP_Y, -0.78, 1, 1, 1, -Math.PI / 2), P.UMBRELLA, 6);   // (held like the near one)
+    f.add(loft([[-0.22, 0.012], [1.25, 0.012]], 3), TM(GRIP_X, GRIP_Y, -0.01, 1, 1, 1, -Math.PI / 2), P.FLAGPOLE, 6);
+    f.add(BOX, TM(GRIP_X + 0.182, GRIP_Y, -1.1, 0.34, 0.01, 0.3), P.FLAGCLOTH, 6);
     GEO = { near, far: f.build() };
     return GEO;
 }
@@ -194,27 +188,44 @@ const GLSL_HEAD = `
     float cIs(float p, float id) { return 1.0 - step(0.5, abs(p - id)); }
     float cSit(float p) { return max(cIs(p, 1.0), cIs(p, 11.0)); }
     float cGround(float p) { return cIs(p, 12.0); }
-    void armJoints(float side, out float pitch, out float roll, out float elbow, out float yaw) {
+    // what the right hand is busy with: a camera, a flag, a guitar or a phone being used (poses 'phone' / 'photo') keep the
+    // umbrella closed; under an open umbrella a phone stays in the pocket; otherwise a phone in the hand is read
+    // (standing, walking or sitting)
+    float crUmb() { float fl = aAnim.z, pose = aAnim.w; return max(flagOn(fl, 2.0), cIs(pose, 9.0)) * (1.0 - max(max(flagOn(fl, 128.0), flagOn(fl, 256.0)), max(flagOn(fl, 512.0), flagOn(fl, 64.0) * max(cIs(pose, 2.0), cIs(pose, 3.0))))); }
+    float crPhone() { float pose = aAnim.w; return flagOn(aAnim.z, 64.0) * (1.0 - flagOn(aAnim.z, 128.0)) * (1.0 - crUmb()) * max(max(cIs(pose, 0.0), cIs(pose, 1.0)), max(cIs(pose, 2.0), cIs(pose, 3.0))); }
+    float crRead() { float pose = aAnim.w; return max(cIs(pose, 2.0), crPhone() * max(cIs(pose, 0.0), cIs(pose, 1.0))); }
+    float crFlag() { return max(cIs(aAnim.w, 6.0), flagOn(aAnim.z, 256.0) * cIs(aAnim.w, 0.0)); }
+    // the head bows to what the hands are doing (rad): a phone being read, a board game, the strings
+    float crHeadPitch() { float pose = aAnim.w; return crRead() * (0.3 + 0.12 * cIs(pose, 2.0)) + 0.3 * cIs(pose, 11.0) + 0.14 * cIs(pose, 8.0); }
+    // arm = shoulder (pitch [+ forward], roll [+ outward], yaw [+ inward, about the hanging arm]), elbow [+ forearm forward],
+    // wrist wr = (tilt toward the thumb side [same sense as the elbow], supination [+ palm up / forward], flexion [+ toward the palm]),
+    // grip = how far the fingers are curled (0 flat … 2.8 a fist)
+    void armJoints(float side, out float pitch, out float roll, out float elbow, out float yaw, out vec3 wr, out float grip) {
         float pose = aAnim.w, fl = aAnim.z, t = uCrowdTime + aAnim.x * 0.37, sw = sin(aAnim.x) * aAnim.y, R = step(0.0, side);
-        float umb = max(flagOn(fl, 2.0), cIs(pose, 9.0));
         float idle = 1.0 - min(1.0, aAnim.y * 4.0);
         // relaxed: arms along the body, slight sway; walking: each arm swings against its own leg and its elbow bends as it comes forward
         pitch = 0.03 - side * sw * 0.34 + idle * sin(t * 1.3 + side) * 0.035; roll = 0.05 - 0.02 * idle; elbow = 0.2 + aAnim.y * (0.1 + 0.3 * max(0.0, -side * sin(aAnim.x + 0.5))) + idle * 0.05; yaw = 0.0;
-        if (cIs(pose, 10.0) > 0.5) { pitch = 2.75 + sin(t * 6.0 + side) * 0.12; roll = 0.35; elbow = 0.25 + max(0.0, sin(t * 6.0)) * 0.3; }       // cheer: both arms up
-        if (umb > 0.5 && R > 0.5) { pitch = 0.4; roll = 0.0; elbow = 2.1; yaw = 0.6; }                          // umbrella: fist on the shaft (ARM_UMBRELLA)
-        if (cIs(pose, 1.0) > 0.5) { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; }                       // sit: hands on the thighs
+        wr = vec3(0.0); grip = 0.45;
+        if (cIs(pose, 10.0) > 0.5) { pitch = 2.7 + sin(t * 6.0 + side) * 0.12; roll = -0.32; elbow = 0.3 + max(0.0, sin(t * 6.0)) * 0.3; grip = 2.6; } // cheer: both fists up, the arms in a V
+        if (crUmb() > 0.5 && R > 0.5) { pitch = -0.15; roll = 0.0; elbow = 2.0; yaw = 0.3; wr = vec3(-0.17, 0.0, 0.0); grip = 2.8; } // umbrella: the fist at the chest, the shaft upright in it, leaning a little to the shoulder (pitch + elbow + tilt = 90° upright)
+        if (cIs(pose, 1.0) > 0.5) { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } // sit: the palms on the thighs
         if (cGround(pose) > 0.5) { pitch = -0.62; roll = 0.12; elbow = 0.05; yaw = 0.0; }                       // sit on the ground: leaning back on the hands
-        if (cIs(pose, 11.0) > 0.5) { if (R > 0.5) { pitch = 1.02 + sin(t * 5.0) * 0.05; roll = 0.0; elbow = 0.32; yaw = -0.22; } else { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; } } // play: the right hand reaches over the board
-        if (cIs(pose, 2.0) > 0.5) { if (R > 0.5) { pitch = 0.3; roll = 0.0; elbow = 1.85; yaw = 0.55; } else { pitch = 0.2; roll = 0.0; elbow = 1.55; yaw = 0.5; } } // phone
-        if (cIs(pose, 3.0) > 0.5) { if (flagOn(fl, 64.0) > 0.5 && flagOn(fl, 128.0) < 0.5) { if (R > 0.5) { pitch = 1.62; roll = 0.0; elbow = 0.3; yaw = 0.12; } } // phone photo: right arm out to the phone held in front of the face (ARM_SELFIE)
-            else { pitch = 1.0; roll = 0.0; elbow = 2.0; yaw = 0.62; } }                                         // camera photo: both hands at the face
-        if (cIs(pose, 4.0) > 0.5 && R > 0.5) { pitch = 0.2; roll = 2.45 + sin(t * 7.0) * 0.28; elbow = 0.5; yaw = 0.0; } // wave
-        if (cIs(pose, 5.0) > 0.5 && R > 0.5) { pitch = 1.45; roll = 0.1; elbow = 0.08; yaw = -0.15; }           // point
-        if (cIs(pose, 6.0) > 0.5 && R > 0.5) { pitch = 2.75 + sin(t * 0.9) * 0.08; roll = 0.12; elbow = 0.1; yaw = 0.0; } // guide flag held up
+        if (cIs(pose, 11.0) > 0.5) { if (R > 0.5) { pitch = 1.02 + sin(t * 5.0) * 0.05; roll = 0.0; elbow = 0.32; yaw = -0.22; wr = vec3(0.0, -1.3, 0.1); grip = 0.7; } else { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } } // play: the right hand, palm down, over the board
+        if (crRead() > 0.5 && R > 0.5) {                                                                        // reading a phone: the forearm up across the chest, the palm and the screen turned to the eyes
+            if (cIs(pose, 2.0) > 0.5) { pitch = 0.18; elbow = 1.86; yaw = 0.44; wr = vec3(0.44, 1.37, -0.14); } else { pitch = 0.15 + sw * 0.03; elbow = 1.69; yaw = 0.4; wr = vec3(0.5, 1.41, -0.06); }
+            roll = 0.0; grip = 0.5; }
+        if (cIs(pose, 3.0) > 0.5) {
+            if (crPhone() > 0.5) { if (R > 0.5) { pitch = 1.15; roll = 0.0; elbow = 1.33; yaw = 0.3; wr = vec3(0.66, 1.27, 0.0); grip = 0.5; } } // phone photo: the phone upright in the palm in front of the face, screen toward it
+            else { pitch = 1.39; roll = 0.27; elbow = 2.23; yaw = 0.36; wr = vec3(-0.48, -0.36, -0.27); grip = 1.5; } } // camera photo: both palms on the sides of the camera at the eye, the fingers over its top
+        if (cIs(pose, 4.0) > 0.5 && R > 0.5) { pitch = 0.1; roll = 1.35; yaw = -1.4; elbow = 1.55 + sin(t * 7.0) * 0.3; grip = 0.15; } // wave: the upper arm out, the forearm up and swinging, the palm forward
+        if (cIs(pose, 5.0) > 0.5 && R > 0.5) { pitch = 1.4; roll = 0.1; elbow = 0.15; yaw = -0.15; wr = vec3(0.0, -1.2, 0.0); grip = 0.2; } // point
+        if (crFlag() > 0.5 && R > 0.5) { pitch = 0.1; roll = 0.0; elbow = 1.85; yaw = 0.2; wr = vec3(-0.38 + sin(t * 0.9) * 0.04, 0.0, 0.0); grip = 2.8; } // guide flag: the fist at the chest, the pole upright in it (swaying a little), the cloth above the head
         if (cIs(pose, 7.0) > 0.5) {                                                                            // talk: the left arm hangs, the right hand comes up for a phrase, moves a little and settles again
             float g = smoothstep(0.15, 0.75, sin(t * 0.8) * 0.5 + 0.5) * R;
-            pitch = mix(0.03 + sin(t * 1.1 + side) * 0.02, 0.2 + sin(t * 1.7) * 0.05, g); roll = 0.05; elbow = mix(0.28, 1.3 + sin(t * 2.3) * 0.12, g); yaw = 0.28 * g; }
-        if (cIs(pose, 8.0) > 0.5) { if (R > 0.5) { pitch = -0.25; roll = 0.0; elbow = 1.5 + sin(t * 9.0) * 0.1; yaw = 0.5; } else { pitch = -0.45; roll = 0.0; elbow = 2.1; yaw = -0.4; } } // guitar
+            pitch = mix(0.03 + sin(t * 1.1 + side) * 0.02, 0.2 + sin(t * 1.7) * 0.05, g); roll = 0.05; elbow = mix(0.28, 1.3 + sin(t * 2.3) * 0.12, g); yaw = 0.28 * g; wr = vec3(0.0, 0.9 * g, 0.0); grip = 0.45; }
+        if (cIs(pose, 8.0) > 0.5) {                                                                            // guitar: the left fist around the neck, the right hand strumming over the strings
+            if (R > 0.5) { pitch = 0.75; roll = 1.05; elbow = 1.37 + sin(t * 9.0) * 0.09; yaw = 0.97; wr = vec3(-0.63, 0.14, 0.4); grip = 0.7; }
+            else { pitch = -0.22; roll = 0.42; elbow = 1.43; yaw = 0.0; wr = vec3(0.45, 1.55, 0.91); grip = 2.6; } }
     }
     void legJoints(float side, out float hip, out float knee) {
         float pose = aAnim.w, fl = aAnim.z, hem = max(flagOn(fl, 1.0) * flagOn(fl, 2048.0), flagOn(fl, 4096.0));
@@ -242,16 +253,26 @@ const GLSL_HEAD = `
                 mat3 Rk = rotX(knee * (1.0 - smoothstep(${(KNEE_Y - 0.07).toFixed(2)}, ${(KNEE_Y + 0.07).toFixed(2)}, p.y))); p = Rk * (p - K) + K; n = Rk * n;
                 p = Rh * (p - H) + H; n = Rh * n;
             } else {                                             // arms
-                float pitch, roll, elbow, yaw; armJoints(side, pitch, roll, elbow, yaw);
+                float pitch, roll, elbow, yaw, grip; vec3 wr; armJoints(side, pitch, roll, elbow, yaw, wr, grip);
+                if (lb > 4.5) {                                  // hand and what it holds: fingers and thumb close, then the wrist
+                    float hx = side * ${ELBOW_X.toFixed(3)}, fd = ${KNUCKLE_Y.toFixed(3)} - p.y;
+                    if (aPart < 0.5 && fd > 0.0) { float fk = max(grip, 0.01) / ${FINGERS.toFixed(3)}, fa = fk * fd, ft = -side * (p.x - hx);   // an arc of the finger length about the knuckles
+                        p.x = hx - side * ((1.0 - cos(fa)) / fk + ft * cos(fa)); p.y = ${KNUCKLE_Y.toFixed(3)} - (sin(fa) / fk - ft * sin(fa)); n = rotZ(-side * fa) * n; }
+                    if (aPart > 33.5) { vec3 T = vec3(hx - side * 0.006, 0.83, -0.05); mat3 Rt = rotZ(-side * grip * 0.45); p = Rt * (p - T) + T; n = Rt * n; }
+                    vec3 W = vec3(hx, ${WRIST_Y.toFixed(3)}, 0.0); mat3 Rw = rotX(wr.x) * rotY(-side * wr.y) * rotZ(-side * wr.z); p = Rw * (p - W) + W; n = Rw * n;
+                }
                 vec3 S = vec3(side * ${SHOULDER_X.toFixed(3)}, ${SHOULDER_Y.toFixed(2)}, 0.0), E = vec3(side * ${ELBOW_X.toFixed(3)}, ${ELBOW_Y.toFixed(2)}, 0.0);
                 mat3 Rs = rotZ(side * roll) * rotY(side * yaw) * rotX(pitch);
-                mat3 Re = rotX(elbow * (1.0 - smoothstep(${(ELBOW_Y - 0.06).toFixed(2)}, ${(ELBOW_Y + 0.06).toFixed(2)}, p.y))); p = Re * (p - E) + E; n = Re * n;
+                mat3 Re = rotX(elbow * (lb > 4.5 ? 1.0 : 1.0 - smoothstep(${(ELBOW_Y - 0.06).toFixed(2)}, ${(ELBOW_Y + 0.06).toFixed(2)}, p.y))); p = Re * (p - E) + E; n = Re * n;   // (a hand and what it holds are all below the elbow, however far the thing reaches)
                 p = Rs * (p - S) + S; n = Rs * n;
                 tw = 1.0;
             }
         } else tw = crowdTwist();
         // walking: the shoulders turn against the hips (not under an umbrella: its shaft stays in the fist)
-        if (tw * aAnim.y > 0.001) { mat3 Rt = rotY(-0.1 * sin(aAnim.x) * aAnim.y * tw * (1.0 - max(flagOn(aAnim.z, 2.0), cIs(aAnim.w, 9.0)))); p = Rt * p; n = Rt * n; }
+        if (tw * aAnim.y > 0.001) { mat3 Rt = rotY(-0.1 * sin(aAnim.x) * aAnim.y * tw * (1.0 - crUmb())); p = Rt * p; n = Rt * n; }
+        // the head bows over the neck (crHeadPitch), then turns
+        float hp = crHeadPitch();
+        if (aLimb < 0.5 && hp > 0.001) { vec3 Nk = vec3(0.0, 1.5, 0.01); mat3 Rhp = rotX(-hp * smoothstep(1.47, 1.57, p.y)); p = Rhp * (p - Nk) + Nk; n = Rhp * n; }
         // head turn (crowd.set head): the fraction of the pose value, ±0.4 = ±1.2 rad; the neck takes it up over a few centimetres
         float hy = (aAnim.w - floor(aAnim.w + 0.5)) * 3.0;
         if (aLimb < 0.5 && abs(hy) > 0.01) { mat3 Rhd = rotY(hy * smoothstep(1.46, 1.54, p.y)); p = Rhd * p; n = Rhd * n; }
@@ -272,6 +293,7 @@ const GLSL_HEAD = `
     }
     float crowdShow() {
         float fl = aAnim.z, pose = aAnim.w, sit = max(cSit(pose), cGround(pose)), coat = flagOn(fl, 1.0), umb = max(flagOn(fl, 2.0), cIs(pose, 9.0)), hat = flagOn(fl, 4.0), bag = flagOn(fl, 8.0), wk = flagOn(fl, 16.0);
+        umb = crUmb();
         if (aPart < 4.5) return 1.0;
         if (aPart < 5.5) return coat;
         if (aPart < 6.5) return hat * (1.0 - wk);
@@ -281,18 +303,17 @@ const GLSL_HEAD = `
         if (aPart < 11.5) return umb;
         if (aPart < 12.5) return 1.0;
         if (aPart < 13.5) return max(coat * flagOn(fl, 2048.0), flagOn(fl, 4096.0)) * (1.0 - sit);
-        float selfie = cIs(pose, 3.0) * flagOn(fl, 64.0) * (1.0 - flagOn(fl, 128.0));
-        if (aPart < 14.5 || (aPart > 19.5 && aPart < 20.5)) return flagOn(fl, 64.0) * (1.0 - flagOn(fl, 128.0)) * (1.0 - selfie); // (the arm phone hides while the selfie phone shows)
-        if (aPart < 15.5) return flagOn(fl, 128.0);
+        if (aPart < 14.5 || (aPart > 19.5 && aPart < 20.5)) return crPhone();
+        if (aPart < 15.5) return flagOn(fl, 128.0) * cIs(pose, 3.0);   // (the camera is out for the photo only)
         if (aPart < 17.5) return flagOn(fl, 256.0);
         if (aPart < 19.5) return flagOn(fl, 512.0);
         if (aPart < 23.5) return max(flagOn(fl, 1024.0), flagOn(fl, 131072.0) * coat);   // scarf: supporters, or with a winter coat
         if (aPart < 24.5) return flagOn(fl, 1024.0);
-        if (aPart < 26.5) return selfie;
         if (aPart < 30.5) return 1.0;
         if (aPart < 31.5) return flagOn(fl, 1024.0);
         if (aPart < 32.5) return flagOn(fl, 16384.0);
-        return flagOn(fl, 32768.0);
+        if (aPart < 33.5) return flagOn(fl, 32768.0);
+        return 1.0;
     }`;
 const GLSL_POSE = `
     transformed += normal * crowdPuff();
@@ -314,7 +335,7 @@ function crowdMaterial() {
             .replace('#include <color_vertex>', `#include <color_vertex>
             float fl = aAnim.z, crCoat = flagOn(fl, 1.0), crBare = max(flagOn(fl, 4096.0), flagOn(fl, 8192.0)); vec3 cc = aTop; vRough = 0.85; vEmis = 0.0; vDet = 0.0;
             if (aPart < 0.5) { cc = aSkin; vRough = 0.6; vDet = 1.0; }
-            else if (aPart < 1.5) { cc = aTop; vDet = flagOn(fl, 16.0) > 0.5 ? 3.0 : crCoat > 0.5 ? 2.0 : 0.0; }
+            else if (aPart < 1.5) { cc = aTop; vDet = (flagOn(fl, 16.0) > 0.5 ? 3.0 : crCoat > 0.5 ? 2.0 : 0.0) + 4.0 * flagOn(fl, 8.0) * (1.0 - max(cSit(aAnim.w), cGround(aAnim.w))); }   // (+ 4: backpack straps)
             else if (aPart < 2.5) cc = aBottom;
             else if (aPart < 3.5) { cc = aBottom * 0.25 + vec3(0.012); vRough = 0.5; }
             else if (aPart < 4.5) cc = mix(aHair, mix(aSkin, aHair, 0.45) * 0.8, flagOn(fl, 65536.0));   // hair (a buzz cut lets the scalp through)
@@ -336,16 +357,16 @@ function crowdMaterial() {
             else if (aPart < 24.5 || (aPart > 30.5 && aPart < 31.5)) {              // scarf, its ends, face paint: tricolour on a supporter (blue / yellow / red), else the accessory colour
                 float tx = aPart > 23.5 && aPart < 24.5 ? (position.x + 0.047) / 0.02 : position.x / 0.08;
                 cc = flagOn(fl, 1024.0) < 0.5 ? aAcc : tx < -0.33 ? vec3(0.0, 0.12, 0.5) : tx < 0.33 ? vec3(0.95, 0.75, 0.0) : vec3(0.7, 0.03, 0.06); }
-            else if (aPart < 25.5) { cc = vec3(0.02); vRough = 0.3; }             // selfie phone body
-            else if (aPart < 26.5) { cc = vec3(0.3, 0.5, 0.85); vEmis = 0.9; }   // selfie phone screen
             else if (aPart < 27.5) cc = mix(aTop, aSkin, flagOn(fl, 32.0));        // arm below a T-shirt's hem (bit 32 = short sleeves)
             else if (aPart < 28.5) { cc = mix(aBottom, mix(aSkin, vec3(0.05, 0.05, 0.06), 0.9 * flagOn(fl, 262144.0)), crBare); vRough = mix(0.85, 0.6, crBare); } // leg below the hem of shorts / a skirt: skin or tights
             else if (aPart < 29.5) cc = aBottom;                                    // thigh
             else if (aPart < 30.5) cc = mix(aBottom, aTop, crCoat);                 // hips: trousers, or the lower part of a jacket
-            else cc = aHair;                                                        // long hair, ponytail
+            else if (aPart < 33.5) cc = aHair;                                      // long hair, ponytail
+            else { cc = aSkin; vRough = 0.6; }                                      // thumb
             // soft contact shading from the rest pose: faces turned toward the body (inner legs, inner arms, flanks under
             // the arms) and faces turned down (under the chin, hems, soles) sit in the figure's own shade; a little darker toward the feet
-            if (vEmis < 0.5) cc *= (1.0 - (aLimb > 2.5 && aLimb < 6.5 ? 0.3 : 0.08) * clamp(-normal.x * sign(position.x), 0.0, 1.0) * step(0.03, abs(position.x)) - 0.3 * clamp(-normal.y, 0.0, 1.0) * step(aLimb, 0.5) * (1.0 - max(cIs(aPart, 2.0), cIs(aPart, 30.0)))) * mix(0.86, 1.04, smoothstep(0.0, 1.6, position.y));
+            float crArmSkin = step(2.5, aLimb) * step(aLimb, 6.5) * max(max(step(aPart, 0.5), cIs(aPart, 12.0)), max(cIs(aPart, 27.0), step(33.5, aPart)));   // (not what a hand holds)
+            if (vEmis < 0.5) cc *= (1.0 - (crArmSkin > 0.5 ? 0.3 : aLimb > 4.5 && aLimb < 6.5 ? 0.0 : 0.08) * clamp(-normal.x * sign(position.x), 0.0, 1.0) * step(0.03, abs(position.x)) - 0.3 * clamp(-normal.y, 0.0, 1.0) * step(aLimb, 0.5) * (1.0 - max(cIs(aPart, 2.0), cIs(aPart, 30.0)))) * mix(0.86, 1.04, smoothstep(0.0, 1.6, position.y));
             vCrP = position;
             vColor.rgb = cc;`);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRough; varying float vEmis; varying float vDet; varying vec3 vCrP;')
@@ -355,8 +376,8 @@ function crowdMaterial() {
               float crN = fract(sin(dot(floor(crQ), vec3(12.9898, 78.233, 37.719))) * 43758.5453);
               diffuseColor.rgb *= 1.0 + (crN - 0.5) * 0.16 * step(0.8, vRough) * (1.0 - smoothstep(0.5, 1.5, crFw));
               // details drawn on the rest-pose surface (vCrP, metres), softened by the pixel size and gone when far too small
-              float crPx = crFw / 90.0;
-              if (vDet > 0.5 && vDet < 1.5 && vCrP.z < -0.06 && vCrP.y > 1.55 && vCrP.y < 1.7) {         // face: brows, eyes, mouth
+              float crPx = crFw / 90.0, crBag = step(3.5, vDet), crDet = vDet - 4.0 * crBag;
+              if (crDet > 0.5 && crDet < 1.5 && vCrP.z < -0.06 && vCrP.y > 1.55 && vCrP.y < 1.7) {         // face: brows, eyes, mouth
                   vec2 q = vec2(abs(vCrP.x), vCrP.y); float crA = max(crPx, 0.0006), crFade = 1.0 - smoothstep(0.006, 0.02, crPx);
                   float brow = 1.0 - smoothstep(1.0 - crA / 0.0029, 1.0 + crA / 0.0029, length((q - vec2(0.033, 1.6625)) / vec2(0.0155, 0.0029)));
                   float eye = 1.0 - smoothstep(1.0 - crA / 0.0058, 1.0 + crA / 0.0058, length((q - vec2(0.0315, 1.643)) / vec2(0.0125, 0.0058)));
@@ -368,16 +389,20 @@ function crowdMaterial() {
                   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.82, 0.8, 0.77), eye * crFade);
                   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.07, 0.045, 0.035), max(iris * eye, lid) * crFade);
                   diffuseColor.rgb = mix(diffuseColor.rgb, crSkin * 0.32, brow * crFade * 0.9);
-              } else if (vDet > 1.5 && vDet < 2.5) {                                                       // jacket / coat: front closure
+              } else if (crDet > 1.5 && crDet < 2.5) {                                                       // jacket / coat: front closure
                   diffuseColor.rgb *= 1.0 - 0.5 * step(vCrP.z, 0.0) * (1.0 - smoothstep(0.003, 0.003 + max(crPx, 0.001), abs(vCrP.x))) * (1.0 - smoothstep(0.004, 0.012, crPx));
-              } else if (vDet > 2.5) {                                                                     // hi-vis vest: two reflective bands
+              } else if (crDet > 2.5) {                                                                    // hi-vis vest: two reflective bands
                   float band = max(1.0 - smoothstep(0.022, 0.026, abs(vCrP.y - 1.12)), 1.0 - smoothstep(0.022, 0.026, abs(vCrP.y - 1.3)));
                   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.85, 0.87, 0.82), band);
+              }
+              if (crBag > 0.5 && vCrP.y > 1.17 && (vCrP.z < 0.0 || vCrP.y > 1.37)) {                         // backpack: two straps over the shoulders and down the chest
+                  float crSx = mix(0.116, 0.094, clamp((vCrP.y - 1.17) / 0.28, 0.0, 1.0)), crSa = max(crPx, 0.0015);
+                  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.045, 0.05), (1.0 - smoothstep(0.015 - crSa, 0.015 + crSa, abs(abs(vCrP.x) - crSx))) * smoothstep(1.17, 1.19, vCrP.y) * (1.0 - smoothstep(0.012, 0.03, crPx)));
               } }`)
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vRough;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vEmis;');
     };
-    m.customProgramCacheKey = () => 'crowd10';
+    m.customProgramCacheKey = () => 'crowd11';
     const env = getVehicleEnvMap?.(); if (env) { m.envMap = env; m.envMapIntensity = 0.35; }
     return (MAT = m);
 }
@@ -386,7 +411,7 @@ function crowdDepthMaterial() {
     if (DEPTH) return DEPTH;
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
     m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE); };
-    m.customProgramCacheKey = () => 'crowdDepth8';
+    m.customProgramCacheKey = () => 'crowdDepth9';
     return (DEPTH = m);
 }
 
@@ -401,7 +426,7 @@ export function crowdNormalMaterial() {
     m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD)
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 pDummy = crowdPose(position, objectNormal); }')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE); };
-    m.customProgramCacheKey = () => 'crowdNormal8';
+    m.customProgramCacheKey = () => 'crowdNormal9';
     return (NORMAL = m);
 }
 
@@ -486,6 +511,7 @@ export function makeCrowd({ max = 256, city = 'bucharest', season = seasonOf(), 
             _s.set(scale * build[i * 2], scale, scale * build[i * 2 + 1]);   // (height from the caller, build from the outfit)
             if (down) _m4.compose(_p.set(x, y + 0.12 * scale, z), _q.setFromEuler(_e.set(-Math.PI / 2, fallDir, 0, 'YXZ')), _s);
             else _m4.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, yaw, 0)), _s);
+            if (down) flags[i] &= ~PROP_MASK;   // (nothing in the hands of someone knocked down)
             _m4.toArray(mats, i * 16); anim[i * 2] = phase; anim[i * 2 + 1] = down ? 0 : amp; live[i] = 1; rad[i] = 1.2 * scale;
             poses[i] = down ? 0 : (typeof pose === 'number' ? pose : (CROWD_POSES[pose] ?? 0)) + Math.max(-1.2, Math.min(1.2, head || 0)) / 3; // (head: radians the head is turned from the body, + = to their left)
             if (prop !== undefined) flags[i] = (flags[i] & ~PROP_MASK) | (prop ? (PROP_BITS[prop] || 0) : 0);

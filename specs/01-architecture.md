@@ -260,7 +260,11 @@ exports plus focused modules; importers never import the parts.
   `crowd.dress(i, outfit|null)`, `crowd.setWeather(kind)`, `crowd.stats`, `crowd.dispose()`. `dressFor(cityId, season,
   weather, rng, kind)`, `CROWD_FLAGS`, `CROWD_POSES` (incl. `sit`, `phone`, `photo`, `wave`, `point`, `flag`, `talk`,
   `guitar`, `umbrella`, `cheer`, activity-owned `throw` / `catch`), `seasonOf(date)`, `setCrowdOptions`,
-  `crowdTriangles()`. `pose` and `prop` persist until the next `set` with that key. An outfit is `{ top, bottom, skin,
+  `crowdTriangles()`. `pose` and `prop` persist until the next `set` with that key. A hand-held prop (`phone`,
+  `camera`, `flag`, `guitar`) and the umbrella are modelled in the rest frame of the right hand and follow its wrist and
+  closed fingers in every pass; a `phone` prop with pose `walk` / `stand` / `sit` is read (arm up, head bowed), a
+  `flag` prop is carried upright while walking, the camera shows in pose `photo` only, and a prop in use keeps the
+  umbrella closed. An outfit is `{ top, bottom, skin,
   hair, acc, flags, build? }`: `flags` (`CROWD_FLAGS`) choose the garments (jacket / long coat, short sleeves, skirt,
   shorts, tights, scarf, hat), the hair (long, tied, buzz cut) and the accessories; `build` is `[width, depth]` of the
   body, height is the caller's `scale`. The person is procedural geometry and shader code only (no model or texture

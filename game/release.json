@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-4862fa89dd8a99c4",
-  "sourceCommit": "dfa04f3f9914fa6583cdf47ec5f68598377576af",
-  "fingerprint": "4862fa89dd8a99c444dd95b2f6f9dc30d79f8f038f2cb32352e75abe159a71eb",
+  "releaseId": "game-c389ae499b1cecaa",
+  "sourceCommit": "3afa80ee1964b54768f60ef76954b5b1f9541cec",
+  "fingerprint": "c389ae499b1cecaaf255a8755c4fb51f6e78a895118cb370c56c4e82f1ef7738",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -1454,11 +1454,15 @@
     },
     {
       "path": "game/src/spots/scenes/seattle-center-chihuly.js",
-      "sha256": "34169c3c182f13ef9c694825836187ad7622144fd038262de65eb2c1017ada3d"
+      "sha256": "3cfe42b0f959f63477c0f0c5a39775cb5168cafe27db8c077ded0b007bdbc24d"
     },
     {
       "path": "game/src/spots/scenes/seattle-center-fountain.js",
       "sha256": "9e44486ddfe381c167b9cb14e810cca6c04e7173dbd8d97db3b5293e8c8a8820"
+    },
+    {
+      "path": "game/src/spots/scenes/seattle-center-glasshouse.js",
+      "sha256": "046a31d201c749f1d94a73f3262d2d251bc69afdcfe965435ddbaa52e18facc7"
     },
     {
       "path": "game/src/spots/scenes/seattle-center-heroes.js",
@@ -1474,7 +1478,7 @@
     },
     {
       "path": "game/src/spots/scenes/seattle-center.js",
-      "sha256": "1fc51c88257f393293bbedddfdf4059291ad9d37e4fc8cc55168e84d253bff3c"
+      "sha256": "fa085ee9dd2ce4e81c262b72f2eb0e8c46dd676e60d0c72c3364961bd9d7e7e8"
     },
     {
       "path": "game/src/spots/scenes/wcp-secret-bar.js",

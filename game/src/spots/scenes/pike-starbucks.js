@@ -1,16 +1,17 @@
-// A coffee at the Original Starbucks, 1912 Pike Place (owner, 2026-11-15: "in pike place we should have an activity for
-// drinking a coffee at first starbucks"). The store has been at this address since 1976 (Wikipedia, "Original
-// Starbucks"). Hours: a daily 6:00–20:00 is listed by travel guides; Starbucks' own 2026 story on the reimagined store
-// ("1912 Pike Place Experience", about.starbucks.com) adds timed reservations and gives no hours, so 6–20 local is the
-// game's reading, not a verified schedule. Position: OSM node n2397461017 (Starbucks) at the storefront buildStarbucks draws.
-// Same shape as "Have a coffee on Lipscani": a prompt at the door, order → first sip → finish, each step's animation runs to
-// its end before the next is offered; a paper cup with the 1971 brown-ring look is held in the hand.
+// The line at the Original Starbucks, 1912 Pike Place (owner, 2026-11-15: "in pike place we should have an activity for
+// drinking a coffee at first starbucks"). People come for the store itself, so the activity is the line the scene already
+// draws: join its end, shuffle forward three times while the people ahead talk, give a name at the door, and get the cup
+// back with another name on it. Dates and sources: game/research/activities.md → Pike Place (the store opened in 1971 at
+// 2000 Western Avenue and moved here in 1976). No opening hours are tagged in OSM (n2397461017) and none could be read
+// from the store, so the line is offered at any hour. Position: the storefront buildStarbucks draws; the line is the
+// scene's own queue (`sb.line`, front at the door). Line logic and the lines spoken: ../coffee-queue.js.
 import * as THREE from '../../../vendor/three.module.min.js';
+import { canvas, canvasTexture } from '../kit.js';
 import { activityFlow } from '../participation.js';
 import { seaActivity } from './sea-common.js';
+import { offerNames, wrongName, overhear, queueBatches } from '../coffee-queue.js';
 
-export const STARBUCKS_HOURS = [6, 20];
-export const starbucksOpen = (hour) => hour >= STARBUCKS_HOURS[0] && hour < STARBUCKS_HOURS[1];
+const SPACING = 0.85, SHUFFLE = 0.9; // metres between people in the line; how fast it shuffles, m/s
 
 function cupProp() {
     const root = new THREE.Group(); root.name = 'held-starbucks-cup'; root.visible = false;
@@ -18,51 +19,130 @@ function cupProp() {
     const arm = add(new THREE.CylinderGeometry(.048, .065, .28, 12), M('#a87555'), .02, -.2, .1); arm.rotation.x = -.6;
     add(new THREE.SphereGeometry(.066, 10, 6), M('#c38d68'), .0, -.04, 0).scale.set(.9, 1.1, .7);
     add(new THREE.CylinderGeometry(.045, .034, .14, 20), M('#f2eee6'), 0, .03, 0);                      // the paper cup
-    add(new THREE.CylinderGeometry(.0465, .044, .045, 20), M('#7a5230', { roughness: .85 }), 0, .03, 0); // the brown sleeve with the ring logo
+    add(new THREE.CylinderGeometry(.0465, .044, .045, 20), M('#7a5230', { roughness: .85 }), 0, .03, 0); // the brown sleeve
     add(new THREE.CylinderGeometry(.049, .047, .016, 20), M('#ece9e2', { roughness: .4 }), 0, .107, 0);  // lid
+    // the name in marker pen on the paper above the sleeve, on the side turned to the drinker
+    const cv = canvas(256, 110), tex = canvasTexture(cv, { mips: false });
+    const label = add(new THREE.PlaneGeometry(.07, .03), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }), 0, .078, .0465); label.renderOrder = 3;
+    const write = (name) => { const c = cv.getContext('2d'); c.clearRect(0, 0, 256, 110); c.fillStyle = '#1d1a17'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        let px = 84; do { c.font = `italic 700 ${px}px "Comic Sans MS", "Segoe Print", cursive`; px -= 4; } while (c.measureText(name).width > 240 && px > 20);
+        c.save(); c.translate(128, 58); c.rotate(-.05); c.fillText(name, 0, 0); c.restore(); tex.needsUpdate = true; };
     const steam = [0, 1, 2].map(() => add(new THREE.SphereGeometry(.012, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }), 0, .13, 0));
-    return { root, steam };
+    return { root, steam, write };
 }
 
-/** (x, z): the storefront (buildStarbucks); (fx, fz): unit vector from the shop out to Pike Place */
-export function addStarbucksCoffee(ctx, { x, z, fx, fz }) {
+/** (x, z): the storefront (buildStarbucks); (fx, fz): unit vector from the shop out to Pike Place; line: the queue, front first */
+export function addStarbucksCoffee(ctx, { x, z, fx, fz, line }) {
     const flow = activityFlow(ctx), prop = cupProp(), parking = new THREE.Group(); parking.name = 'starbucks-cup-parking'; parking.visible = false; ctx.add(parking); parking.add(prop.root);
-    const ix = x + fx * 1.7, iz = z + fz * 1.7, iy = ctx.ground.heightAt(ix, iz);
-    const STEPS = [
-        { label: 'Order a Pike Place Roast (E)', doing: 'The barista calls your name: grande, black.', done: 'Hot, and in the original brown cup.', time: 2.2 },
-        { label: 'First sip (E)', doing: 'Careful, it is hot…', done: 'Roasty. The market starts its day.', time: 1.8 },
-        { label: 'Finish the coffee (E)', doing: 'The last of it, looking down Pike Place…', done: '', time: 2.2 },
-    ];
-    const pose = (r, u) => {
-        const lift = Math.sin(Math.min(1, u) * Math.PI), sip = r.anim && r.step > 0, side = .16;
-        prop.root.position.set(side - (sip ? .12 * lift : 0), -.34 + (sip ? .22 * lift : r.step > 0 ? .02 : 0), -.62 + (sip ? .2 * lift : 0));
-        prop.root.rotation.set(sip ? .9 * lift : 0, 0, sip ? -.15 * lift : 0);
-        prop.root.visible = r.step > 0 || (r.anim && u > .6);
-        prop.steam.forEach((p, i) => { const t = ((r.clock || 0) * .6 + i / 3) % 1; p.position.set(Math.sin(t * 9 + i) * .012, .13 + t * .1, 0); p.material.opacity = r.step < 3 ? .3 * (1 - t) : 0; });
+    const L = Math.hypot(line[1][0] - line[0][0], line[1][1] - line[0][1]) || 1, qx = (line[1][0] - line[0][0]) / L, qz = (line[1][1] - line[0][1]) / L;
+    const slot = (k) => ({ x: line[0][0] + qx * k * SPACING, z: line[0][1] + qz * k * SPACING });
+    const door = { x: x - fx * .9, z: z - fz * .9 }, doorHead = { x: x + fx * .2, z: z + fz * .2, y: ctx.ground.heightAt(x + fx, z + fz) + 2.0 };
+    const inside = (p) => (p.x - x) * fx + (p.z - z) * fz < -.45; // past the storefront: out of sight
+    // ---- the people in the line: the crowd's own queue, walked by this module once somebody joins it
+    let peds = null, order = [], entering = [], toEnter = 0, enterCd = 0, dirty = false, checkT = 0;
+    const find = (s) => { if (!peds && s.spot.crowd) { peds = s.spot.crowd.peds.filter((p) => p.act === 'queue' && p.group?.line === line && !p.hidden); order = [...peds]; } return peds; };
+    const walk = (p, to, dt) => { // one step of a person towards a point at shuffling pace; true once there
+        const dx = to.x - p.x, dz = to.z - p.z, d = Math.hypot(dx, dz);
+        if (d < .03) { p.speed = 0; return true; }
+        const st = Math.min(d, SHUFFLE * dt); p.x += dx / d * st; p.z += dz / d * st; p.speed = SHUFFLE; p.phase += dt * SHUFFLE * 4.6; p.yaw = p.tyaw = Math.atan2(dx, dz);
+        return false;
     };
-    const hourNow = (s) => s._conditions?.().hour ?? 12;
-    ctx.interactables.push({ x: ix, z: iz, y: iy, r: 2.6, source: 'n2397461017', activity: 'starbucks-coffee',
-        label: (s) => (starbucksOpen(hourNow(s)) ? 'Have a coffee at the first Starbucks' : `Original Starbucks · closed · opens at 0${STARBUCKS_HOURS[0]}:00`),
-        tourAvailable: (s) => starbucksOpen(hourNow(s)),
-        cond: () => !flow.active,
-        use(s) {
-            if (!starbucksOpen(hourNow(s))) { s.ui.toast('☕ The Original Starbucks is closed', 'Open about 6:00 to 20:00 (guide listing; check the store before you go).'); return; }
-            flow.begin(s, {
-                title: '☕ Original Starbucks · 1912 Pike Place', action: STEPS[0].label,
-                help: 'The first Starbucks has been at this address since 1976. Order, sip, finish: three small actions; look around while you drink.',
-                started(_s, r) { r.step = 0; r.t = 0; r.anim = false; r.progress.max = 3; r.status.textContent = 'The queue moves fast. What will it be?'; s.camera.add(prop.root); pose(r, 0); },
-                actioned(_s, r) { if (r.anim) return; r.anim = true; r.t = 0; r.busy = true; r.status.textContent = STEPS[r.step].doing; },
-                update(dt, _s, r) {
-                    r.clock = (r.clock || 0) + dt; let u = 0;
-                    if (r.anim) { r.t += dt; u = Math.min(1, r.t / STEPS[r.step].time);
-                        if (u >= 1) { const done = STEPS[r.step].done; r.anim = false; r.busy = false; r.step++; u = 0;
-                            if (r.step === STEPS.length) { flow.complete(); return; }
-                            r.status.textContent = `${r.step}/3 · ${done}`; r.button.textContent = STEPS[r.step].label; } }
-                    pose(r, u); r.progress.value = r.step + u;
-                },
-                cancel() { prop.root.visible = false; parking.add(prop.root); },
-                complete(s2) { prop.root.visible = false; parking.add(prop.root); seaActivity(s2, 'starbucks-coffee', 'pike-place', '☕ Where it all started', 'A Pike Place Roast at the Original Starbucks, 1912 Pike Place, at this address since 1976.'); },
-            });
-        } });
-    return { x: ix, z: iz };
+    const faceDoor = Math.atan2(-qx, -qz);
+    /** move the line one frame; → true while anybody is still walking */
+    const moveLine = (dt) => {
+        let moving = false; enterCd -= dt;
+        if (toEnter > 0 && enterCd <= 0 && order.length && Math.hypot(order[0].x - slot(0).x, order[0].z - slot(0).z) < .1) { entering.push(order.shift()); toEnter--; enterCd = .7; }
+        for (let i = entering.length - 1; i >= 0; i--) { const p = entering[i]; walk(p, door, dt); moving = true; if (inside(p)) { p.hidden = true; p.speed = 0; entering.splice(i, 1); } }
+        order.forEach((p, k) => { if (!walk(p, slot(k), dt)) moving = true; else p.yaw = p.tyaw = faceDoor; });
+        return moving || toEnter > 0;
+    };
+    const tail = slot(11), it = { x: tail.x, z: tail.z, y: ctx.ground.heightAt(tail.x, tail.z), r: 2.4, source: 'n2397461017', activity: 'starbucks-coffee', tourActivityIds: ['starbucks-coffee'],
+        label: 'Join the line at the first Starbucks', cond: () => !flow.active, use: (s) => begin(s) };
+    ctx.interactables.push(it);
+    const placeTail = () => { const t = slot(order.length + (peds ? 0 : 11)); it.x = t.x + qx * .5; it.z = t.z + qz * .5; };
+    placeTail();
+    const say = (s, at, text) => { const b = s.ui.bubbles?.say(at, text, '', 'friendly'); if (b) b.dataset.prio = '1'; }; // (ahead of the street's chatter)
+    const head = (s, p) => s.spot.crowd._headRef(p);
+
+    function begin(s) {
+        find(s);
+        const names = offerNames(), talk = overhear(), batches = queueBatches(order.length), picks = []; let cupName = '';
+        const glide = (dt, to, heading) => { // the visitor's own shuffle: same pace as the line, no jump
+            const c = s.ctl, dx = to.x - c.x, dz = to.z - c.z, d = Math.hypot(dx, dz), st = Math.min(d, 1.3 * dt);
+            if (d > .02) { c.x += dx / d * st; c.z += dz / d * st; c.y = s.spot.ground.groundAt(c.x, c.z, c.y + .5); }
+            if (heading !== undefined) { const a = Math.atan2(Math.sin(heading - c.heading), Math.cos(heading - c.heading)); c.heading += a * Math.min(1, dt * 4); }
+            c.place?.(); return d <= .02;
+        };
+        const pose = (r, u) => {
+            const lift = Math.sin(Math.min(1, u) * Math.PI), sip = r.phase === 'sip' && r.anim, show = r.phase === 'call' ? Math.min(1, r.t / .5) : 1;
+            prop.root.position.set(.16 - (sip ? .12 * lift : 0) - (r.phase === 'call' ? .16 * show : 0), -.34 + (sip ? .22 * lift : 0) + (r.phase === 'call' ? .2 * show : 0), -.62 + (sip ? .2 * lift : 0) + (r.phase === 'call' ? .2 * show : 0));
+            prop.root.rotation.set(sip ? .9 * lift : 0, 0, sip ? -.15 * lift : 0);
+            prop.root.visible = r.phase === 'call' || r.phase === 'sip';
+            prop.steam.forEach((p, i) => { const t = ((r.clock || 0) * .6 + i / 3) % 1; p.position.set(Math.sin(t * 9 + i) * .012, .13 + t * .1, 0); p.material.opacity = r.sips < 2 ? .3 * (1 - t) : 0; });
+        };
+        const toName = (r) => {
+            r.phase = 'name'; r.busy = false; r.button.hidden = true;
+            r.status.textContent = 'You are at the door. “Name for the cup?”';
+            names.forEach((n, i) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.name = n; b.textContent = `${i + 1} · ${n}`; b.onclick = () => choose(r, n); r.button.before(b); picks.push(b); });
+        };
+        const choose = (r, n) => {
+            if (r.phase !== 'name') return;
+            for (const b of picks) b.remove(); picks.length = 0;
+            r.given = n; r.wrong = cupName = wrongName(n); prop.write(r.wrong); r.phase = 'call'; r.t = 0; r.busy = true; r.button.hidden = false; r.button.textContent = 'First sip (E)';
+            say(s, doorHead, `Pike Place Roast for… ${r.wrong}?`); s.sound.play('calls', .6);
+            r.status.textContent = `You said “${n}”. The cup says “${r.wrong}”. Close enough: it is yours.`;
+        };
+        flow.begin(s, {
+            title: '☕ Original Starbucks · the line', action: 'Shuffle forward (E)',
+            help: 'The first Starbucks has been at 1912 Pike Place since 1976, and the line is part of the visit. Shuffle forward with it, listen to the people ahead, give a name at the door, then drink what you are handed. Look around while you wait; Leave or Esc gives up your place.',
+            key(e, r) { if (r.phase !== 'name' || e.type !== 'keydown') return false; const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (!m || !names[m[1] - 1]) return false; choose(r, names[m[1] - 1]); return true; },
+            started(_s, r) {
+                for (const p of peds || []) p.driven = true;
+                dirty = true; r.phase = 'join'; r.step = 0; r.t = 0; r.sips = 0; r.anim = false; r.busy = true; r.progress.max = 6;
+                r.status.textContent = order.length ? `${order.length} ${order.length === 1 ? 'person' : 'people'} ahead of you. The line moves in small bursts.` : 'Nobody in line. Enjoy it: this does not happen twice.';
+                s.camera.add(prop.root); pose(r, 0);
+            },
+            actioned(_s, r) {
+                if (r.busy) return;
+                if (r.phase === 'wait' || r.phase === 'listen') { r.phase = 'shuffle'; r.busy = true; toEnter = batches[r.step]; enterCd = 0; r.t = 0; r.status.textContent = 'The door takes a few more in. Everybody shuffles.'; }
+                else if (r.phase === 'sip') { r.anim = true; r.t = 0; r.busy = true; r.status.textContent = r.sips ? 'The last of it, looking down Pike Place…' : 'Careful, it is hot…'; }
+            },
+            update(dt, _s, r) {
+                r.clock = (r.clock || 0) + dt; r.t += dt; let u = 0;
+                const moving = moveLine(dt), mine = slot(order.length + entering.length + (order.length + entering.length ? .4 : 0)); // (a step back from the person ahead)
+                // standing still, the two people right ahead talk (bubbles over their heads, then quoted in the panel)
+                const listen = () => { r.busy = false; if (!order.length || r.step >= 3) { r.phase = 'door'; return; } r.phase = 'listen'; r.t = 0; r.said = 0; r.status.textContent = `${order.length} ${order.length === 1 ? 'person' : 'people'} ahead of you. The line moves in small bursts.`; };
+                if (r.phase === 'join') { if (glide(dt, mine, Math.atan2(qx, qz)) && !moving) listen(); }
+                else if (r.phase === 'shuffle') { if (glide(dt, mine) && !moving && r.t > 1) { r.step++; listen(); } }
+                else if (r.phase === 'listen') {
+                    const pair = talk[r.step];
+                    if (pair && r.said < 2 && r.t > .6 + r.said * 2.4) { const who = order.length > 1 ? order[order.length - 2 + r.said] : order[0]; say(s, head(s, who), pair[r.said]); r.said++; }
+                    if (r.t > 5.2) { r.phase = 'wait'; if (pair) r.status.textContent = `${order.length} ahead. Overheard: “${pair[0]}” — “${pair[1]}”`; }
+                }
+                if (r.phase === 'door') { r.phase = 'turn'; r.t = 0; r.busy = true; r.status.textContent = 'The door. Your turn.'; }
+                else if (r.phase === 'turn') { glide(dt, mine, Math.atan2(fx, fz)); if (r.t > 1.1) toName(r); } // face the shop, not the street
+                else if (r.phase === 'call') { if (r.t > 2.6) { r.phase = 'sip'; r.busy = false; } }
+                else if (r.phase === 'sip' && r.anim) { u = Math.min(1, r.t / 2);
+                    if (u >= 1) { r.anim = false; r.busy = false; r.sips++; u = 0;
+                        if (r.sips === 2) { flow.complete(); return; }
+                        r.status.textContent = `Roasty. “${r.wrong}” suits you.`; r.button.textContent = 'Finish the coffee (E)'; } }
+                pose(r, u); r.progress.value = Math.min(3, r.step) + (r.phase === 'call' || r.phase === 'sip' ? 1 : 0) + r.sips + u * (r.phase === 'sip' ? 1 : 0);
+            },
+            cancel(s2, reason) { for (const b of picks) b.remove(); toEnter = 0; prop.root.visible = false; parking.add(prop.root); if (reason === 'leave' || reason === 'escape') s2.ui.toast('☕ You left the line', 'Your place is gone. The end of the line is where it always is.'); },
+            complete(s2) { prop.root.visible = false; parking.add(prop.root); seaActivity(s2, 'starbucks-coffee', 'pike-place', '☕ Where it all started', `You stood in the line at 1912 Pike Place, the first Starbucks' address since 1976, and drank a coffee made out to “${cupName}”.`); },
+        });
+    }
+    // The line keeps shuffling to its places after the visitor leaves it, and forms again once nobody is looking:
+    // more than 30 m away with the door behind the camera.
+    ctx.onUpdate((dt, s) => {
+        if (!find(s)) return;
+        if (!flow.active && dirty) {
+            moveLine(dt);
+            if ((checkT -= dt) <= 0) { checkT = 1; const c = s.camera, e = c.getWorldPosition(new THREE.Vector3()), f = c.getWorldDirection(new THREE.Vector3()), dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz);
+                if (d > 30 && (dx * f.x + dz * f.z) / d < .2) { for (const p of peds) { p.x = p.home.x; p.z = p.home.z; p.yaw = p.tyaw = p.home.yaw; p.hidden = false; p.driven = false; p.speed = 0; } order = [...peds]; entering = []; toEnter = 0; dirty = false; } }
+        }
+        placeTail();
+    });
+    ctx.extras.starbucksLine = { get ahead() { return order.length; }, get inside() { return peds ? peds.filter((p) => p.hidden).length : 0; }, get dirty() { return dirty; }, door, slot };
+    return it;
 }

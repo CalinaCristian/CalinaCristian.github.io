@@ -65,9 +65,18 @@ const out = process.env.OUT || '/tmp/tourist-shore-market'; fs.mkdirSync(out, { 
         });
         if (process.env.ONLY !== 'fish') {
             await test('gum-native-aim-and-physical-wall-placement', async r => {
-                r.setup = await page.evaluate(() => { const s = game.spot, walls = []; s.spot.scene.traverse(o => { if (o.name === 'gum-wall-face') walls.push(o); }); const m = walls[0], fx = Math.sin(m.rotation.y), fz = Math.cos(m.rotation.y); s.ctl.enter(m.position.x + fx * 2, m.position.z + fz * 2, 0); s.input.flush(); step(); const p = { ...s.position }, eye = s.camera.getWorldPosition(s.camera.position.clone()); return { position: p, wall: { x: m.position.x, y: eye.y, z: m.position.z }, sky: { x: p.x + 4, y: eye.y + 10, z: p.z } }; });
-                r.skyDrags = await aim(r.setup.sky); await act(); assert.equal(await page.evaluate(() => game.achievements.isUnlocked('lm-gum-wall')), false, 'Looking away from the wall awarded gum');
-                r.wallDrags = await aim(r.setup.wall); await act(); r.complete = await page.evaluate(() => ({ award: game.achievements.isUnlocked('lm-gum-wall'), count: game.spot.progress.gum, position: { ...game.spot.position } })); assert.equal(r.complete.award, true); assert.equal(r.complete.count, 1); await capture('gum-placed-on-wall');
+                // setup pose only: stand in Post Alley at the activity's point, find a gum face by trying the action at sixteen headings, then stand 1.5 m off it looking away
+                r.setup = await page.evaluate(() => { const s = game.spot, X = s.spot.ctx.extras, it = X.gumMark.interactable; s.ctl.enter(it.x, it.z, 0, s.spot.ground.groundAt(it.x, it.z, -3)); step(2); let g = null;
+                    for (let k = 0; k < 16 && !g; k++) { s.ctl.heading = k * Math.PI / 8; s.ctl.pitch = 0; s.ctl.place(); step(); game.drawFrame(); it.use(s); step(); if (X.participation.active) { g = X.gumMark.guide.position; X.participation.cancel('leave'); step(); } }
+                    if (!g) throw Error('No gum face in reach of the activity point');
+                    const dx = g[0] - s.ctl.x, dz = g[2] - s.ctl.z, d = Math.hypot(dx, dz); s.ctl.enter(g[0] - dx / d * 1.5, g[2] - dz / d * 1.5, Math.atan2(dx, dz), s.position.y); s.input.flush(); step(3); game.drawFrame();
+                    const p = { ...s.position }; return { position: p, wall: { x: g[0], y: g[1], z: g[2] }, sky: { x: p.x - dx / d * 4, y: g[1] + 10, z: p.z - dz / d * 4 } }; });
+                const mark = () => page.evaluate(() => { const f = game.spot.spot.ctx.extras.participation, g = game.spot.spot.ctx.extras.gumMark; return { active: !!f.active, pieces: g.pieces, guide: !!g.guide, award: game.achievements.isUnlocked('lm-gum-wall') }; });
+                const use = '#spot-ui .sp-prompt [data-spot-use]', offered = async () => { await page.evaluate(() => step(2)); return page.locator(use).count(); };
+                r.before = await mark(); r.skyDrags = await aim(r.setup.sky); if (await offered()) { await tap(use); await page.evaluate(() => step()); } r.sky = await mark(); assert.equal(r.sky.active, false, 'Looking away from the wall started the mark'); assert.equal(r.sky.pieces, r.before.pieces);
+                r.wallDrags = await aim(r.setup.wall); assert.equal(await offered(), 1); await tap(use); await page.evaluate(() => step()); r.started = await mark(); assert.ok(r.started.active && r.started.guide, 'Facing the wall draws the chalk guide');
+                await tap('.sp-participation [data-action]'); await page.evaluate(() => step(4)); r.piece = await mark(); assert.equal(r.piece.pieces, r.before.pieces + 1, 'A piece sticks where the visitor aims'); assert.equal(r.piece.award, false, 'One piece is not a mark'); await capture('gum-placed-on-wall');
+                await tap('.sp-participation [data-leave]'); await page.evaluate(() => step()); assert.equal((await mark()).active, false);
             });
         }
         report.checked = true; save(); await context.close();

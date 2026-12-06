@@ -17,6 +17,7 @@ import { triangulate } from '../../building-overlap.js';
 import { neonSign, signBoard, railing } from '../props.js';
 import { wallGeometry, facadeMaterial, facadeStyle } from '../osm.js';
 import { SURVEY, profile } from './pike-place-streets.js';
+import { addGumMark } from './pike-gum-mark.js';
 
 // ---------------------------------------------------------------------------- plan (OSM building corners)
 const E0 = [-16.1, 30.7], DIR = [-0.8512, 0.5248], NOR = [0.5248, 0.8512]; // Economy Market north wall: 1st Ave corner, direction down the ramp, normal into the building
@@ -267,26 +268,7 @@ export function buildLower(ctx, { seaActivity }) {
     grp.add(b.build('lower-level', { matOverrides: { 'f-brick': facadeMaterial('brick') } }));
     ctx.add(grp);
 
-    // ---- stick your own gum: blobs where you aim
-    const blobs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.014, 8, 6), new THREE.MeshStandardMaterial({ roughness: 0.4 }), 300);
-    blobs.count = 0; blobs.frustumCulled = false; blobs.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(300 * 3), 3); ctx.add(blobs);
-    const ray = new THREE.Raycaster(), cols = ['#ff4f9a', '#4fc3f7', '#aed581', '#fff176', '#ffffff', '#ba68c8'], m4 = new THREE.Matrix4(), col = new THREE.Color();
-    let stuck = 0;
-    ctx.interactables.push({
-        kind: 'gum', aim: true, x: GUM.x, z: GUM.z, r: 13, label: 'Stick your gum on the wall',
-        use: (s) => {
-            ray.setFromCamera(new THREE.Vector2(0, 0), s.camera); ray.far = 3.5;
-            const hit = ray.intersectObjects(gumWalls, false)[0];
-            if (!hit) { s.ui.toast('🫧 Get closer', 'Walk up to the wall and aim at it.'); return; }
-            const n = hit.face.normal.clone().transformDirection(hit.object.matrixWorld);
-            m4.compose(hit.point.clone().addScaledVector(n, 0.006), new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), n), new THREE.Vector3(1 + Math.random() * 0.6, 0.8 + Math.random() * 0.5, 0.45));
-            blobs.setMatrixAt(blobs.count, m4); blobs.setColorAt(blobs.count, col.set(cols[stuck % cols.length])); blobs.count = Math.min(299, blobs.count + 1);
-            blobs.instanceMatrix.needsUpdate = true; blobs.instanceColor.needsUpdate = true; stuck++;
-            s.sound.play('splat'); s.progress.gum = (s.progress.gum || 0) + 1; seaActivity(s, 'lm-gum-wall', 'pike-place');
-            if (stuck === 1) s.ui.toast('🫧 Stuck!', 'Your gum joins about 180 pieces per brick.');
-            if (stuck === 5) s.ui.toast('💗 Five pieces', 'Now you are part of the Gum Wall.');
-            const near = s.spot.crowd?.peds.find((p) => Math.hypot(p.x - hit.point.x, p.z - hit.point.z) < 6); if (near) s.spot.crowd._say(near, 'spot', { force: false });
-        },
-    });
+    // ---- leave your mark: a heart or an initial in eight pieces (pike-gum-mark.js)
+    addGumMark(ctx, { gumWalls, at: GUM, seaActivity });
     return { floorY, plazaY, CEIL, gumWalls, alleyLine: [[-48.6, 49.6], [-36.6, 68.6]], rampLine: [along(6, -4.6), along(30, -4.6), [-48.4, 46.6]] };
 }

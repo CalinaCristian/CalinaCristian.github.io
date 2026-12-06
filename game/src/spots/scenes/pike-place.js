@@ -24,6 +24,7 @@ import { prepareLower, buildLower, GUM } from './pike-place-lower.js';
 import { prepareHalls, buildHalls, HALLS } from './pike-place-market.js';
 import { buildShopSigns } from './pike-place-shops.js';
 import { addStarbucksCoffee } from './pike-starbucks.js';
+import { addRachelLuck } from './pike-rachel.js';
 import { marketFloors, floorWalls } from './pike-place-floors.js';
 import { buildFishToss } from './pike-place-fish.js';
 import { prepareFacades, buildFacades, FACADE_IDS } from './pike-place-facades.js';
@@ -296,7 +297,7 @@ export default {
         buildRachel(ctx);
         const fish = buildFishToss(ctx, { line: PIKE_PLACE, seaActivity }); // Pike Place Fish Market: the everyday toss + the catch challenge (pike-place-fish.js)
         const sb = buildStarbucks(ctx);
-        ctx.extras.starbucksCoffee = addStarbucksCoffee(ctx, sb); // (owner, 2026-11-15) order and drink a coffee at the first Starbucks
+        ctx.extras.starbucksCoffee = addStarbucksCoffee(ctx, sb); // (owner, 2026-11-15) the first Starbucks: stand in its line, get a name on the cup
         buildSteinbrueck(ctx);
         // Elliott Bay view: the Great Wheel at Pier 57 (≈ 370 m south of MarketFront)
         { const w = ctx.ll(47.60617, -122.3425), wh = seaWheel(w.x, -33.5, w.z, -0.35, { spin: true }); ctx.add(wh.group); ctx.onUpdate((dt, s) => wh.update(dt, s.nightK, s.t)); }
@@ -329,10 +330,12 @@ export default {
         ctx.plaque(PL[3], ...nearPP(14, 1, 0.5));
         ctx.plaque(PL[4], GUM.x + 1.7, GUM.z - 3.4, -1.0, { y: lower.floorY(GUM.x + 1.7, GUM.z - 3.4) });
         ctx.plaque(PL[5], sb.x + Math.cos(sb.yaw) * 4.5 + Math.sin(sb.yaw) * 1.2, sb.z - Math.sin(sb.yaw) * 4.5 + Math.cos(sb.yaw) * 1.2, sb.yaw);
-        // ---- Rachel coin
-        const rachelCoin = coinDrop(ctx, new THREE.Vector3(RACHEL.x, ctx.ground.heightAt(RACHEL.x, RACHEL.z) + .91, RACHEL.z), { title: 'Rachel the Piggy Bank', onDone(s) { seaActivity(s, 'lm-pike-rachel', 'pike-place'); s.progress.coins = (s.progress.coins || 0) + 1; s.ui.toast('🪙 Clink', `Coin #${s.progress.coins} — Rachel's donations fund the Market's social services.`); } });
+        // ---- Rachel: rub the snout, then the coin (pike-rachel.js; an incidental, not a listed activity)
+        const rachelY = ctx.ground.heightAt(RACHEL.x, RACHEL.z);
+        const rachelCoin = coinDrop(ctx, new THREE.Vector3(RACHEL.x, rachelY + .91, RACHEL.z), { title: 'Rachel the Piggy Bank', help: 'Now the donation: drop the coin into the slot on her back. You can look around; Leave or Esc puts it away.',
+            onDone(s) { s.progress.coins = (s.progress.coins || 0) + 1; s.ui.toast('🪙 Clink', `Coin #${s.progress.coins}. Snout rubbed, coin given: by Market legend that is good luck, and the coins fund the Market's social services.`); } });
         ctx.extras.rachelCoin = rachelCoin;
-        ctx.interactables.push({ kind: 'coin', x: RACHEL.x + 0.6, z: RACHEL.z - 0.4, r: 1.8, label: 'Drop a coin in Rachel', use: s => rachelCoin.start(s) });
+        ctx.extras.rachelLuck = addRachelLuck(ctx, { x: RACHEL.x, z: RACHEL.z, coin: rachelCoin, snout: new THREE.Vector3(RACHEL.x + Math.sin(RACHEL.yaw) * .97, rachelY + .59, RACHEL.z + Math.cos(RACHEL.yaw) * .97) });
         // ---- postcard challenge (blue hour best: the neon glows)
         (() => { const ic = ctx.spot('pike-place').photo.iconic, a = (ic.heading_deg ?? 229) * Math.PI / 180; return ctx.challenge('pike-place', { x: ic.x + Math.sin(a) * 26, z: ic.z - Math.cos(a) * 26, pitch: 12, r: 12, tol: 30 }); })() // 26 m down Pike St: the sign + clock fill the frame;
         // ---- crowd (dense): fish-throw audience, mongers, Starbucks queue, gum-wall selfies, buskers, vendors, walkers

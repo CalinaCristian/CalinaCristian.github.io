@@ -7,7 +7,7 @@ export const PARK_WALKS = new Set(['cismigiu', 'herastrau-park', 'village-museum
 // (owner, 2026-11-15) retired with the photo walks / framing rings, the look-out and walk-to goals and the baguette catch:
 // none of them is offered any more, so none counts in the panel or the %
 const RETIRED_ACTIVITIES = new Set(['cismigiu:chess', 'arcul-de-triumf:terrace', 'old-town-lipscani:curtea-veche', 'old-town-lipscani:dristor-shaorma', 'old-town-lipscani:shoteria-shot',
-    'old-town-lipscani:lipscani-photo-walk', 'herastrau-park:nymph', 'palace-parliament:balcony', 'palace-parliament:pace', 'cismigiu:rotunda',
+    'old-town-lipscani:lipscani-photo-walk', 'herastrau-park:nymph', 'palace-parliament:balcony', 'palace-parliament:pace', 'pike-place:rachel', 'cismigiu:rotunda',
     'space-needle:lm-chihuly-glasshouse', 'space-needle:loupe', 'mopop:mopop-lobes', 'arcul-de-triumf:arcul-baguette', 'arcul-de-triumf:arcul-race',
     'arcul-de-triumf:arcul-petanque',
     // Old Town: replaced by the Caru' cu Bere order and the Carusel book errand; karaoke and the Freddo shot stay playable but unlisted

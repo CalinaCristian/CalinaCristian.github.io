@@ -28,10 +28,18 @@ backgammon)" there.
   Open daily 7 am – 5 pm. Stall OSM n2397497121 (86 Pike St). Sources: pikeplacemarket.org FAQ "Wondering when they throw
   the fish?", nationalgeographic.com "Meet the famous fish throwers of Seattle's Pike Place Market", tastingtable.com "Do
   they still throw real fish at Pike Place Market?", portseattle.org "Flying fish lure visitors and revenue".
-- **Gum Wall** (`lm-gum-wall`): Post Alley under the Market by the Market Theater box office; 54 × 8 ft in 2024;
-  steam-cleaned Nov 2015, Sep 2018, Nov 2024. Source: Wikipedia Gum_Wall.
-- **Rachel the pig** (`lm-pike-rachel`): 550 lb bronze piggy bank, Georgia Gerber 1986; donations fund the Market's social
-  services. Source: Wikipedia.
+- **Gum Wall** (`lm-gum-wall`): Post Alley under the Market by the Market Theater box office; 54 × 8 ft in 2024, about
+  180 pieces per brick; steam-cleaned Nov 2015, Sep 2018, Nov 2024. Visitors leave shapes and initials as well as single
+  pieces. In the game: a heart or a capital letter in eight pieces. Source: Wikipedia Gum_Wall.
+- **The line at the first Starbucks** (`lm-pike-starbucks`): 1912 Pike Place (OSM n2397461017). The first store opened
+  in 1971 at 2000 Western Avenue and moved to 1912 Pike Place in 1976: HistoryLink essay 20292
+  (historylink.org/file/20292), Wikipedia Original_Starbucks ("five years" after 1971) and the Pacific Coast
+  Architecture Database give 1976; Wikipedia Pike_Place_Market and City-Data give 1977. The game says 1976, the date of
+  the two sources about the store itself. Opening hours: none in OSM and none confirmed, so none are shown. The wrong
+  names on the cup and the overheard talk are the game's own jokes, not quotations.
+- **Rachel the pig** (incidental, no achievement): 550 lb bronze piggy bank, Georgia Gerber 1986; donations fund the
+  Market's social services. Market legend: rub her snout and make a donation for good luck. Sources: Wikipedia
+  Rachel_the_Pig; pikeplacemarket.org (Rachel the Piggy Bank).
 
 ### Seattle Great Wheel, Pier 57 (`waterfront`)
 - **Ride** (`lm-great-wheel`): 175 ft, 42 gondolas (8 people), ≈ 12 min, three turns, 40 ft out over Elliott Bay;

@@ -134,25 +134,38 @@
       "https://en.wikipedia.org/wiki/Gum_Wall"
      ],
      "confidence": "high",
-     "interaction": "Chew, choose a colour, press a blob on the wall; bonus for making a heart.",
+     "interaction": "Aim at the wall: a chalk guide for a heart or a capital letter appears; eight pieces on its rings make the mark. Pieces that miss still stick.",
      "achievement": {
       "id": "lm-gum-wall",
       "title": "Part of the wall"
      }
     },
     {
-     "name": "Rachel the pig",
-     "real": "A 550 lb bronze piggy bank by Georgia Gerber (1986); donations fund the Market's social services.",
-     "when": "All year.",
+     "name": "The line at the first Starbucks",
+     "real": "The store at 1912 Pike Place (OSM n2397461017) is visited for itself and usually has a line out of the door. The first store opened in 1971 at 2000 Western Avenue and moved here in 1976 (HistoryLink, Wikipedia Original_Starbucks, PCAD); Wikipedia Pike_Place_Market and City-Data say 1977.",
+     "when": "Opening hours not tagged in OSM and not confirmed: none shown.",
      "sources": [
-      "https://en.wikipedia.org/wiki/Rachel_the_Pig"
+      "https://www.historylink.org/file/20292",
+      "https://en.wikipedia.org/wiki/Original_Starbucks",
+      "https://en.wikipedia.org/wiki/Pike_Place_Market"
      ],
      "confidence": "medium",
-     "interaction": "Drop a coin; the plaque thanks you.",
+     "interaction": "Join the end of the line, shuffle forward three times while the people ahead talk, give a name at the door, get the cup back with another name on it. The names and the overheard talk are invented jokes.",
      "achievement": {
-      "id": "lm-pike-rachel",
-      "title": "Fed Rachel"
+      "id": "lm-pike-starbucks",
+      "title": "Where it all started"
      }
+    },
+    {
+     "name": "Rachel the pig",
+     "real": "A 550 lb bronze piggy bank by Georgia Gerber (1986); donations fund the Market's social services. Market legend: rub her snout and make a donation for good luck.",
+     "when": "All year.",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Rachel_the_Pig",
+      "https://www.pikeplacemarket.org/ (Rachel the Piggy Bank)"
+     ],
+     "confidence": "medium",
+     "interaction": "Incidental, not a listed activity: rub the snout, then drop a coin."
     }
    ]
   },

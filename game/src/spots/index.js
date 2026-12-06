@@ -66,7 +66,7 @@ export const ACTIVITIES = [
     ['old-town-lipscani', 'caru-mici', 'Patru mici și o halbă at Caru’ cu Bere'], ['old-town-lipscani', 'carusel-book', 'Find the classic in Cărturești Carusel'],
     ['old-town-lipscani', 'freddo-dance', 'Intră în cerc at Freddo'],
     ['peoples-salvation-cathedral', 'candle', 'Light a candle'], ['stavropoleos-cec', 'stavropoleos', 'Stavropoleos courtyard'],
-    ['pike-place', 'starbucks-coffee', 'Coffee at the first Starbucks'],
+    ['pike-place', 'fish', 'Catch a flying fish'], ['pike-place', 'fish-crew', 'Catch three salmon from the fish crew'], ['pike-place', 'starbucks-coffee', 'Stand in the line at the first Starbucks'], ['pike-place', 'gum-wall', 'Stick your mark on the Gum Wall'],
     ['arcul-de-triumf', 'arcul-crossing', 'Cross to the Arc on green'], ['arcul-de-triumf', 'arc-terrace-view', 'Binoculars on the terrace'],
     ['palace-parliament', 'palace-sprint', 'Win the lap on the marathon square'],
 ].map(([spot, id, title]) => ({ spot, id, title }));

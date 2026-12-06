@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-5887a5e99d011ac9",
-  "sourceCommit": "f9654a43469c6e5d0eb5d5f52a93cc785d08f514",
-  "fingerprint": "5887a5e99d011ac95239b9b39e05494c3f93633fc199e511c0d5e334281f72ff",
+  "releaseId": "game-5d24d37c5cd42aa7",
+  "sourceCommit": "667c6f7e30fa392d52a1d9ad0252f5dbb052104d",
+  "fingerprint": "5d24d37c5cd42aa720774723839dc37ea5a3c997bb981880d716670ae71fdc6e",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -1742,7 +1742,7 @@
     },
     {
       "path": "game/src/world-edge-ribbons.js",
-      "sha256": "a6f9a2ef934ac3339fd1bdc894e7ab41a3b56f261cf7d1b6902e31cc0a48c115"
+      "sha256": "40795370edbc2a6159e12f6a503145f78b11433ce1ffc4d10e717a7895001716"
     },
     {
       "path": "game/src/world-extrusion.js",
@@ -1850,7 +1850,7 @@
     },
     {
       "path": "game/src/world.js",
-      "sha256": "1a191bb02ad551a6c3d970b1758b818acd11a9a9058970de14c43f56c7f144b2"
+      "sha256": "d8aa135601bee177f4a1b7a8a33a5ad4b2be6f0fb19997e1673e7ddbde973ea7"
     },
     {
       "path": "game/src/worldmap.js",

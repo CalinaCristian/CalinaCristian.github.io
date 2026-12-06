@@ -555,7 +555,10 @@ export default {
         if (C) {
             const candle = candleLight(ctx, new THREE.Vector3(), { title: 'A virtual candle at the cathedral', portable: true, focus: new THREE.Vector3(C.x, C.PY + 30, C.z), onDone: s => bucActivity(s, 'peoples-salvation-cathedral', 'candle', '🕯 Candle practice completed', 'You lit and placed a virtual candle in a handheld holder. The real lumânărar location is unverified; this does not represent a permanent rack on the piazza.') });
             ctx.extras.cathedralCandle = candle;
-            ctx.interactables.push({ kind: 'candle', x: C.candle.x, z: C.candle.z, r: 2.4, label: 'Light and place a virtual candle', use: s => candle.start(s) });
+            // (owner, 2026-12-06: "the light and place whatever doesn't even show me a path to get there") the candle belongs
+            // to the cathedral visit: from Piața Constituției it lies 900 m away behind the Palace's fence, with no
+            // way to walk there, so the Palace visit does not list it
+            ctx.interactables.push({ kind: 'candle', x: C.candle.x, z: C.candle.z, r: 2.4, label: 'Light and place a virtual candle', cond: s => s.spot.id === 'peoples-salvation-cathedral', use: s => candle.start(s) });
         }
         // postcards
         // postcard: the frontal view across Piața Constituției on the Bd. Unirii axis (the Bd. Libertății sidewalk, ≈ 190 m from the east front)

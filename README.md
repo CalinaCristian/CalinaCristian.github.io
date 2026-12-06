@@ -34,6 +34,8 @@ that chapter tells its part of the CV.
   for free roam; the **📖 Resume story** chip brings the objective back.
 - **Time, weather and season, live.** `K`, the ☀️ panel or Settings → Time, weather & season; **Live** follows the
   local clock. The choices follow travel and Continue.
+- **Your hands in view.** In the car your hands hold the steering wheel, follow it through every turn and press the
+  hub when you honk.
 - **On foot and photo mode.** Get out anywhere, walk / run / jump, enter offices on foot, find or call your car. Take
   pictures with filters; they stay in the in-game gallery until you save or share them. Park illegally and you get
   reactions, a ticket, a clamp or the tow truck.

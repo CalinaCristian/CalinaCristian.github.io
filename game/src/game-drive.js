@@ -433,7 +433,7 @@ export class DriveMethods {
 
     playerHonk() {
         const p = this.player;
-        this.audio.horn(0, 0, 1.0, 0.45);
+        this.audio.horn(0, 0, 1.0, 0.45); p.hands?.honk();
         this.honks++;
         const dialogueEvent=this.traffic.dialogueEvent('player-honk',p);
         const reacted = this.traffic.playerHonk(p.x, p.z, p.fx, p.fz,dialogueEvent);

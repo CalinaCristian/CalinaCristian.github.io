@@ -240,7 +240,7 @@ exports plus focused modules; importers never import the parts.
   { maxD, material })` → `aShore` (enables foam). render.js drives time and env (`tickWater`, `setWaterEnv`).
 
 ### Cockpit, fleet and crowd (`vehicles.js`, `crowd.js`)
-- `makeCockpit()` → `userData.{wheel, screen, updateGauges(speedMs,rpm01,fuel01,mph), setRain, setNightGlow,
+- `makeCockpit()` → `userData.{wheel, hands, screen, updateGauges(speedMs,rpm01,fuel01,mph), setRain, setNightGlow,
   driverSeatBack, rearCabin, headlights, cluster, hood, windshield, wiperState, tick(dt), setInteriorLight(k), mirrorMount,
   viewFor(aspect)}`. **All visible cockpit meshes are on layer 1** (the main camera renders 0+1, the mirror camera layer 0
   only); raycasts against the cockpit need `raycaster.layers.enable(1)`. Driver eye at rig (−0.3, 1.36, −0.45).

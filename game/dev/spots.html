@@ -55,6 +55,10 @@ const canvas = $('#gl');
 const r3d = new Renderer3D(canvas, { quality: qs.get('q') || 'auto' });
 const camera = new THREE.PerspectiveCamera(qs.has('fov') ? +qs.get('fov') : 72, innerWidth / innerHeight, 0.1, 9000);
 const input = new Input(); input.bindLook(canvas); input.lookAllowed = true;
+if (qs.get('touch') === '1') { // ?touch=1: the phone's wording and controls, as main.js sets them (the Use button stands in for E)
+    document.body.classList.add('touch'); input.bindTouch?.(document);
+    document.addEventListener('click', (e) => { if (e.target.closest('#spot-ui [data-spot-use]')) input.actions.add('KeyE'); });
+}
 const resize = () => { r3d.resize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
 addEventListener('resize', resize); resize();
 

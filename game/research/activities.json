@@ -181,17 +181,31 @@
    "landmark": null,
    "activities": [
     {
-     "name": "Climb on the Troll",
-     "real": "The 18 ft concrete troll under the north end of the Aurora Bridge (Badanes, Martin, Walter, Whitehead, 1990) clutches a real VW Beetle with a California plate. Climbing on it for photos is the classic visit (it even appears that way in the game Life is Strange).",
+     "name": "Up the Troll",
+     "real": "The 18 ft concrete troll under the north end of the Aurora Bridge (Badanes, Martin, Walter, Whitehead, 1990). Climbing on it for photos is the classic visit (it even appears that way in the game Life is Strange). One eye is a hubcap.",
      "when": "Open public space, all year; Troll's birthday party around Halloween (unveiled Halloween 1990).",
      "sources": [
       "https://en.wikipedia.org/wiki/Fremont_Troll"
      ],
      "confidence": "medium",
-     "interaction": "Climb hand → wrist → head with scripted holds; sit on the Beetle for a photo.",
+     "interaction": "First-person scramble, hold by hold with the left / right hand, from the open hand up the arm to the head; pull at the hubcap eye three times. The Troll reacting (eyelid, shrug, dust, letting the hubcap spin) is the game's fantasy.",
      "achievement": {
-      "id": "lm-troll-climb",
-      "title": "On the Troll's head"
+      "id": "lm-troll-eye",
+      "title": "The hubcap eye"
+     }
+    },
+    {
+     "name": "The Troll's Beetle",
+     "real": "The Troll clutches a real Volkswagen Beetle with a California licence plate. The car is said to have held a time capsule with a plaster bust of Elvis Presley, stolen when the sculpture was vandalised.",
+     "when": "Open public space, all year.",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Fremont_Troll"
+     ],
+     "confidence": "medium",
+     "interaction": "Sit in the wreck, press the horn; the Troll drums a rhythm on the car and the player honks it back, three rounds; then sit in his open hand for the photo. The car's cabin, the horn and the Troll answering are the game's invention; the glovebox line calls the time capsule a legend.",
+     "achievement": {
+      "id": "lm-troll-beetle",
+      "title": "The Troll's Beetle"
      }
     }
    ]

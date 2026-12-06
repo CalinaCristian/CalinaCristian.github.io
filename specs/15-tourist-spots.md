@@ -23,8 +23,8 @@ R15.3 Interactions: 3–6 info plaques per spot (short facts, sources), a postca
 spot-specific activities.
 
 R15.4 Access: the menu lists the ordered `MENU_ORDER` set in `game/src/spot-availability.js`; a spot joins it only with
-at least one current (not retired) interactive activity. The menu holds six: Old Town, Cișmigiu, Arcul de Triumf,
-the Palace of the Parliament, Pike Place, Space Needle (combined with Chihuly). Every other spot stays loadable by id (dev page,
+at least one current (not retired) interactive activity. The menu holds seven: Old Town, Cișmigiu, Arcul de Triumf,
+the Palace of the Parliament, Pike Place, Space Needle (combined with Chihuly), Fremont Troll. Every other spot stays loadable by id (dev page,
 `?spots=all`). Retired activities (`RETIRED_ACTIVITIES`) keep earned history but do not count toward current
 completion; achievement ids stay stable for saves, and a save that names a visit, postcard, tour or achievement that no
 longer exists loads normally: unknown ids are ignored and totals count what exists. Menu touch targets are at least 44 px. The historical `READY` review set is not a menu gate.
@@ -243,6 +243,48 @@ R15.11 **Visit content**:
   letter appears where the player aims on the wall, and eight pieces on its rings complete the mark (pieces that miss
   still stick and do not count). Rachel the pig is an incidental: rub the snout, then drop the coin; it is not listed
   as an activity and awards nothing.
+- **Fremont Troll.** Two activities at any hour and season (`scenes/troll-activities.js`; rules in
+  `troll-play.js`, his moving parts in `scenes/troll-rig.js`). That the Troll moves is the game's fantasy, approved
+  by the owner and kept playful; what is real and what is invented is in `game/research/seattle-spots.md`.
+  - His parts are rigid concrete: an eyelid, the finger joints of both hands, the left shoulder, and the right
+    forearm with its hand, the Beetle and the Beetle's cabin as one block. Each moves on a slow, critically damped
+    ease with a small amplitude, with grit and dust and a low rumble; joints overlap, so no gap or torn surface shows
+    in any pose. Every beat of both activities reads with the sound off.
+  - Nobody is moved in a jump while in view: getting on, sliding off, getting in and out and sitting down are rides of
+    the camera, and Leave or Esc mid-way brings the visitor back down the same way. The map, a teleport, a hidden tab
+    or the exit end a ride at once at its exit point.
+  - `up-the-troll`: a first-person scramble along the route visitors take (knuckles, wrist, forearm, elbow, upper
+    arm, shoulder, neck, hair, crown): twelve holds, each a worn nub for a hand with a scuffed foothold on the other
+    side. The next hold is ringed in its hand's colour and the visitor's own hands reach and grip. One input: the
+    hand on the lit hold's side (A / ← or D / →; two pads on touch). The wrong hand, or a grip left for 6 s, slides
+    back one hold with a shake and grit; there is no fail state. At the top the visitor hangs in front of the brow
+    with both hands on the hubcap and pulls (hold, or mash). First pull: a grumble ("Hrrrmm." in a bubble), the lid
+    closes over the hubcap, the shoulder lifts and the visitor slides down the arm into the open hand, from where
+    the next climb starts two holds up. Second: the lid shuts and he puffs dust from his nostrils. Third: he rolls
+    the eye, lets go, and the hubcap spins like a wheel (flicks add speed, it runs on and slows, it glints); two
+    turns complete the activity, and "Climb down" rides back to the start.
+  - `troll-beetle`: the visitor gets into what is left of the driver's seat, both hands on the broken wheel (the
+    cabin is a guess at a wreck), and presses the horn: a feeble toot. He wakes: dust falls from the deck, his
+    fingers tighten on the roof, the arm lifts the car a few centimetres with the visitor in it. Call and answer,
+    three rounds of 3, 4 and 5 beats: he drums on the bonnet with one finger (each beat is a flash at the dent, a
+    puff of grit, a nudge of the view and a dot in the row of beats), the visitor honks it back. Only the gaps
+    count, each within 0.2 s or 36 % of the gap, from the visitor's own first honk; an answer with the wrong number
+    of honks or the wrong gaps is drummed again 1.3 times slower (at most 1.7 times). After three right answers he
+    sets the car down and holds out his open hand; the visitor gets out, walks round to it (a ring marks the palm;
+    from his fingertips the camera climbs in) and sits: his fingers close a little, a flash, the classic photo, the
+    award. The glovebox opens from the seat, before the horn and after the last round, onto a tin, a cassette and a
+    1990 postcard; its line says they are the game's invention and that the time capsule is a legend. It counts for
+    nothing.
+  - Always: the hubcap turns to the visitor within 25 m (inside the socket's reach) and glints at night; his
+    fingers close a little for someone who stands still at his open hand (on the plaza within 2.8 m of the palm)
+    for 3 s and open again on a step; the palm itself, 0.9 m up, is reached only on a ride of the two activities,
+    where the fingers close round the visitor. A collider stands at the raised fingers unless the visitor is at
+    them. On 31 October (the visit's date) he wears a party hat, the visitors wear
+    pointed hats and pumpkins stand on the plaza from 24 October to 2 November: a dated event, documented as an
+    exception in the dossier.
+  - Controls: the panel's help names the keys on a keyboard and only the on-screen controls on touch; the two hand
+    pads, Horn, Pull, Spin and Glovebox are at least 44 px and stay on screen at 390 × 844 and 844 × 390. Check:
+    `game/dev/harness/fremont-troll-check.cjs`; rules: `game/dev/troll-play.test.mjs`.
 - **Seattle Center.** One builder, `spots/space-needle.js`, serves the visit, every backdrop and the driving-world
   proportions (OSM parts of way 12903132, Street View, licensed reference photos). Both public levels are walkable and
   fitted out — 500 ft The Loupe (glass floor turning at its real rate, The Loupe Lounge) and 520 ft (Atmos Cafe, Atmos

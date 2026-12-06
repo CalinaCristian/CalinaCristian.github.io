@@ -49,7 +49,7 @@ export class SpotSound {
             else if (v > 0.02) { s.next -= dt; if (s.next <= 0) { s.next = ({ thump: 1.2 + Math.random() * 3, crows: 6 + Math.random() * 12, gulls: 5 + Math.random() * 10, birds: 2 + Math.random() * 5, bell: 15 + Math.random() * 20, calls: 7 + Math.random() * 9 }[s.kind] || 5); this.play(s.kind, v); } }
         }
     }
-    /** one-shot procedural sounds: 'thump' 'crows' 'gulls' 'birds' 'bell' 'calls' 'coin' 'splat' 'whoosh' 'catch' 'chime' */
+    /** one-shot procedural sounds: 'thump' 'crows' 'gulls' 'birds' 'bell' 'calls' 'coin' 'splat' 'whoosh' 'catch' 'chime' 'rumble' 'creak' 'toot' */
     play(kind, v = 1) {
         if (!this.started || !this.ctx || this.muted) return;
         const c = this.ctx, t = c.currentTime, g = c.createGain(); g.connect(this.out);
@@ -67,6 +67,10 @@ export class SpotSound {
         else if (kind === 'splat') { env(0, 0.25, 0.12); osc('square', 140, 60, 0.1); }
         else if (kind === 'whoosh') { const f = this._noise('bandpass', 700, 1.2); f.connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.25 * v, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7); setTimeout(() => f.disconnect(), 900); }
         else if (kind === 'catch') { env(0, 0.3, 0.2); osc('square', 180, 90, 0.15); }
+        // the Fremont Troll (scenes/troll-activities.js): his deep grumble, the creak of the car's metal, its dead horn
+        else if (kind === 'rumble') { env(0, 0.55, 1.5); osc('sawtooth', 46, 31, 1.4); osc('sine', 62, 40, 1.4); const f = this._noise('lowpass', 120, 0.7); f.connect(g); setTimeout(() => f.disconnect(), 1800); }
+        else if (kind === 'creak') { env(0, 0.14, 0.7); osc('sawtooth', 190, 320, 0.3); osc('square', 325, 240, 0.35, 0.3); }
+        else if (kind === 'toot') { env(0, 0.2, 0.45); osc('square', 310, 205, 0.4); osc('sawtooth', 318, 190, 0.4); }
         else if (kind === 'chime') { env(0, 0.12, 0.9); osc('sine', 1046, null, 0.9); env(0.12, 0.1, 0.9); osc('sine', 1568, null, 0.9, 0.12); }
         setTimeout(() => g.disconnect(), 2500);
     }

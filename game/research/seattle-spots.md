@@ -224,5 +224,24 @@ s2nejgAfrxEcFPqUbBfauA) disagree with the Troll's bearing by ≈ 30°: whether t
 its east side, or the x = −8.75 bent line stands west of it, is not established (no survey of the bent positions); the
 game keeps its bent lines. From the deck panoramas the column lines are not visible.
 
+**The Troll's activities: what is real and what is the game's** (`scenes/troll-activities.js`):
+- Real (Wikipedia, Fremont_Troll, read 2026-12): four artists, 1990; he clutches an actual Volkswagen Beetle with a
+  California licence plate; "originally, the car held a time capsule, including a plaster bust of Elvis Presley, which
+  was stolen when the sculpture was vandalized". The article records climbing only through a game that shows it.
+- From the owner's brief, with the sources it names (Atlas Obscura, HMdb marker 168327, MyNorthwest; not reachable from
+  the session that wrote this, so not re-read): visitors climb the hand, arm, shoulder and head and try to pry out
+  the hubcap eye; 31 October is his birthday ("Troll-o-ween").
+- The game's fantasy, approved by the owner: the Troll moves (eyelid, shrug, dust, tightening fingers, lifting the
+  car, drumming, offering his hand, the eye following a visitor, fingers closing round someone in his palm). None of
+  it is a claim about the sculpture.
+- Estimates and inventions: the climbing route and its twelve holds (the nubs and scuffs are drawn so that the route
+  reads; the real concrete has no marked holds); the Beetle's cabin (seat, broken wheel, horn button, dash, half a
+  roof: a guess at a wreck, the real car is filled and encased); what is in the glovebox (a tin, a cassette, a
+  postcard marked 1990: invented, no brand or cover). The glovebox line calls the time capsule a legend, as the
+  owner asked, and says its contents are the game's.
+- **Documented exception to the "nothing invented" rule, dated**: on 31 October (the visit's date) the Troll wears a
+  striped party hat and the visitors pointed hats; pumpkins stand on the plaza from 24 October to 2 November. No
+  record of what the real party looks like was used; hats and pumpkins are generic, with no sign, name or price.
+
 **Not compared**: the Troll itself (the nearest official panorama is on the deck), the fences behind it, the Troll Eye
 Apartments sign. The knoll's east bank is wooded in Street View; the scene has lawn with scattered trees.

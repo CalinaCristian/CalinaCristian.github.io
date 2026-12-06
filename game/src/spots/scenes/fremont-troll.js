@@ -6,16 +6,18 @@
 //  concrete girders of the Aurora Bridge's north end, the viewer-left hand splayed
 //  flat, the viewer-right hand clamping a (grey-painted) VW Beetle, one hubcap
 //  eye, the other hidden under the hair; stairs on the right, boulders around.
-//  Climbable (hand, Beetle, shoulders, head via the slope behind).
+//  The sculpt and its moving parts: troll-rig.js. What there is to do ("Up the Troll", "The Troll's Beetle") and what
+//  he does on his own (the eye that follows, the fingers that close, his birthday): troll-activities.js.
+//  Climbable on foot too (hand, Beetle, shoulders, head via the slope behind).
 //  Local frame: x east, z south, y up; origin = research spawn on Troll Ave N.
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, M, rng, mat, textPlane, canvas, canvasTexture, inPoly, smooth, clamp, headingFromBearing, fitDraw } from '../kit.js';
-import { meshSDF, sdfHeightmap, sdEllipsoid, sdCapsule, sdSphere, sdBox, smin, smax, noise3, fbm3 } from '../sdf.js';
+import { meshSDF, sdEllipsoid, sdCapsule, sdSphere, smin, noise3 } from '../sdf.js';
+import { buildTrollRig } from './troll-rig.js';
+import { addTrollPlay } from './troll-activities.js';
 import { addTraffic } from '../cars.js';
 import { bench } from '../osm.js';
-import { seaActivity } from './sea-common.js';
-import { activityFlow } from '../participation.js';
 import { applyFineDem } from './fine-dem.js';
 import TROLL_DEM from './fine-dem-fremont-troll.js';
 
@@ -37,187 +39,6 @@ const UNDER = (z) => Math.min(22.9, ROAD_N + 0.0206 * (z - ABUT_Z)) - DECK_T; //
 const HAUNCH = 1.1, GIRDER = 1.3, CROSS = 1.0;
 const STAIRS = [[5.2, -54.5, -74], [-22.0, -53.5, -75]]; // [x, z bottom, z top]
 const N36 = [[-102, -61], [-93, -59], [-57, -50], [-23, -42], [-16, -41], [-4, -38.4], [4, -36.4], [40, -29], [82, -20], [180, 1]];
-
-// ============================================================================
-//  The Troll — SDF sculpt (troll-local: origin at base centre, +z toward the viewer/south, +x viewer's right)
-// ============================================================================
-function trollSDF() {
-    // limb groups with bounding spheres (skip far groups → fast)
-    const E = sdEllipsoid, C = sdCapsule, S = sdSphere;
-    const fingersL = [[-4.3, -0.55], [-3.68, -0.24], [-3.08, 0.06], [-2.52, 0.34]];
-    const fingersR = [2.02, 2.48, 2.94, 3.4];
-    const hairStrand = (x, y, z) => { const w = noise3(x * 1.1, y * 0.45, z * 1.1) * 1.8; return 0.65 * noise3(x * 5.2 + w, y * 0.9, z * 5.2 - w) + 0.35 * noise3(x * 11 - w, y * 1.6, z * 11 + w); };
-    // bounding-sphere gate: a group is evaluated only when it can affect the result (no creases at gate borders)
-    const far = (x, y, z, cx, cy, cz, R, d) => { const dx = x - cx, dy = y - cy, dz = z - cz; return Math.sqrt(dx * dx + dy * dy + dz * dz) - R > d + 0.7; };
-    const skin = (x, y, z) => {
-        let d = 1e9;
-        // head: skull + face, brow, cheeks, nose, lips
-        if (!far(x, y, z, 0.15, 4.0, 0.6, 2.2, 0.8)) {
-            let h = E(x, y, z, 0.15, 4.08, 0.12, 1.34, 1.42, 1.2);
-            h = smin(h, E(x, y, z, 0.18, 3.78, 0.7, 1.08, 1.0, 0.75), 0.3);
-            h = smin(h, C(x, y, z, -0.75, 4.55, 0.98, 0.95, 4.58, 0.98, 0.21), 0.18);
-            h = smin(h, S(x, y, z, -0.62, 3.72, 1.05, 0.42), 0.2);
-            h = smin(h, S(x, y, z, 0.88, 3.72, 1.05, 0.42), 0.2);
-            h = smax(h, -S(x, y, z, -0.45, 4.3, 1.2, 0.2), 0.08);
-            h = smax(h, -S(x, y, z, 0.64, 4.3, 1.24, 0.24), 0.08);
-            // nose: long drooping bulb
-            let n = C(x, y, z, 0.14, 4.38, 1.18, 0.15, 3.8, 1.82, 0.2, 0.27);
-            n = smin(n, S(x, y, z, 0.15, 3.66, 1.9, 0.36), 0.18);
-            n = smin(n, S(x, y, z, -0.14, 3.6, 1.72, 0.2), 0.1);
-            n = smin(n, S(x, y, z, 0.45, 3.6, 1.72, 0.2), 0.1);
-            h = smin(h, n, 0.12);
-            // lips + mouth groove
-            h = smin(h, C(x, y, z, -0.38, 3.12, 1.24, 0.66, 3.12, 1.24, 0.13), 0.1);
-            h = smax(h, -C(x, y, z, -0.32, 3.25, 1.39, 0.6, 3.25, 1.39, 0.055), 0.04);
-            d = Math.min(d, h);
-        }
-        // viewer-left hand (troll's right): palm + 4 knobbly splayed fingers + thumb
-        if (!far(x, y, z, -3.3, 0.5, 3.2, 2.4, 0.8)) {
-            let h = E(x, y, z, -3.42, 0.45, 2.42, 0.98, 0.42, 0.82);
-            for (const [xb, dx] of fingersL) {
-                const k1 = [xb + dx * 0.15, 0.55, 3.0], k2 = [xb + dx * 0.55, 0.55, 3.8], k3 = [xb + dx, 0.24, 4.55];
-                let f = C(x, y, z, ...k1, ...k2, 0.3, 0.27); f = Math.min(f, C(x, y, z, ...k2, ...k3, 0.27, 0.23));
-                f = smin(f, S(x, y, z, ...k2, 0.31), 0.08); f = smin(f, S(x, y, z, ...k1, 0.32), 0.08); f = smin(f, S(x, y, z, k3[0], 0.25, k3[2], 0.23), 0.06);
-                h = smin(h, f, 0.14);
-            }
-            let t = C(x, y, z, -2.75, 0.42, 2.25, -2.1, 0.36, 2.75, 0.27, 0.24); t = smin(t, C(x, y, z, -2.1, 0.36, 2.75, -1.62, 0.17, 3.12, 0.24, 0.2), 0.08);
-            h = smin(h, t, 0.15);
-            if (h < 0.3) h -= 0.03 * noise3(x * 6, y * 6, z * 6); // knobbly ferro-cement
-            d = Math.min(d, h);
-        }
-        // viewer-right hand (troll's left) on the Beetle: back of the hand + 4 fingers hanging down + thumb
-        if (!far(x, y, z, 2.9, 1.4, 2.7, 2.1, 0.8)) {
-            let h = E(x, y, z, 2.78, 1.86, 2.3, 0.9, 0.42, 0.56);
-            for (const xf of fingersR) {
-                const k1 = [xf, 1.82, 2.74], k2 = [xf + 0.04, 1.36, 3.1], k3 = [xf + 0.08, 0.88, 3.22];
-                let f = C(x, y, z, ...k1, ...k2, 0.25, 0.235); f = Math.min(f, C(x, y, z, ...k2, ...k3, 0.235, 0.205));
-                f = smin(f, S(x, y, z, ...k2, 0.26), 0.05);
-                h = smin(h, f, 0.06);
-            }
-            h = smin(h, C(x, y, z, 3.55, 1.86, 1.95, 4.0, 1.5, 2.3, 0.29, 0.25), 0.12);
-            if (h < 0.3) h -= 0.03 * noise3(x * 6, y * 6, z * 6);
-            d = Math.min(d, h);
-        }
-        return d;
-    };
-    const hair = (x, y, z) => {
-        let d = 1e9;
-        // body mass rising from the ground: torso, shoulders, neck
-        d = E(x, y, z, 0.1, 1.15, -1.05, 3.25, 2.45, 2.45);
-        d = smin(d, E(x, y, z, -2.1, 2.3, -0.4, 1.55, 1.25, 1.45), 0.5);
-        d = smin(d, E(x, y, z, 2.25, 2.5, -0.5, 1.55, 1.25, 1.5), 0.5);
-        d = smin(d, E(x, y, z, 0.15, 3.2, -0.62, 1.95, 1.6, 1.6), 0.5);
-        // hair cap over the skull (face carved out) + side locks + fringe over the left eye
-        if (!far(x, y, z, 0.15, 3.7, 0.0, 3.1, d)) {
-            let hc = E(x, y, z, 0.15, 4.36, -0.12, 1.52, 1.42, 1.45);
-            hc = smax(hc, -E(x, y, z, 0.28, 3.86, 1.36, 1.0, 1.18, 1.12), 0.15);
-            hc = smin(hc, C(x, y, z, -1.22, 4.4, 0.3, -1.65, 1.9, 0.62, 0.48, 0.62), 0.3);
-            hc = smin(hc, C(x, y, z, 1.45, 4.4, 0.3, 1.85, 1.9, 0.6, 0.48, 0.62), 0.3);
-            hc = smin(hc, C(x, y, z, -0.1, 5.05, 0.75, -0.72, 4.02, 1.3, 0.32, 0.26), 0.25);
-            d = smin(d, hc, 0.3);
-        }
-        // moustache + beard flowing down the chest to the ground
-        if (!far(x, y, z, 0.15, 2.0, 1.1, 2.4, d)) {
-            let b = C(x, y, z, 0.15, 3.36, 1.42, -0.72, 2.9, 1.22, 0.17, 0.2);
-            b = smin(b, C(x, y, z, 0.15, 3.36, 1.42, 0.98, 2.9, 1.22, 0.17, 0.2), 0.1);
-            b = smin(b, E(x, y, z, 0.15, 2.45, 0.98, 1.0, 1.05, 0.6), 0.2);
-            b = smin(b, C(x, y, z, 0.15, 2.5, 1.12, 0.22, 0.45, 1.55, 0.78, 0.52), 0.35);
-            d = smin(d, b, 0.25);
-        }
-        // arms (hair flows over them)
-        {
-            let a = C(x, y, z, -2.3, 2.55, -0.35, -3.3, 1.2, 0.7, 0.78, 0.62);
-            a = smin(a, C(x, y, z, -3.3, 1.2, 0.7, -3.48, 0.55, 2.0, 0.62, 0.5), 0.25);
-            d = smin(d, a, 0.35);
-        }
-        {
-            let a = C(x, y, z, 2.4, 2.8, -0.6, 3.7, 2.4, 0.35, 0.8, 0.68);
-            a = smin(a, C(x, y, z, 3.7, 2.4, 0.35, 3.0, 2.0, 1.95, 0.66, 0.55), 0.25);
-            d = smin(d, a, 0.35);
-        }
-        // strands: vertical grooves + lumpy ferro-cement
-        return d - 0.085 * hairStrand(x, y, z) - 0.02;
-    };
-    // the Beetle (beetle-local: front +z), under the right hand, nose slightly down, rear buried under the arm/body
-    const BP = { x: 3.3, y: 0.04, z: 1.7, yaw: 0.32, pitch: -0.05 };
-    const cy = Math.cos(BP.yaw), sy = Math.sin(BP.yaw), cp = Math.cos(BP.pitch), sp = Math.sin(BP.pitch);
-    const toBeetle = (x, y, z) => {
-        const dx = x - BP.x, dy = y - BP.y, dz = z - BP.z;
-        const lx = dx * cy - dz * sy, lz0 = dx * sy + dz * cy;
-        return [lx, dy * cp - lz0 * sp, dy * sp + lz0 * cp];
-    };
-    const beetle = (x, y, z) => {
-        const [lx, ly, lz] = toBeetle(x, y, z);
-        // body: rounded dome, slab sides; cabin; front fenders with headlights; rear fenders; bumper; front wheel
-        let d = E(lx, ly, lz, 0, 0.72, -0.1, 0.78, 0.62, 2.02);
-        d = smax(d, Math.abs(lx) - 0.7, 0.12);
-        d = smin(d, E(lx, ly, lz, 0, 1.1, -0.42, 0.6, 0.47, 1.05), 0.22);
-        d = smax(d, -sdBox(lx, ly, lz, 0, 1.24, 0.48, 0.48, 0.2, 0.06, 0.02), 0.03); // windscreen recess
-        for (const s of [-1, 1]) {
-            d = smin(d, E(lx, ly, lz, s * 0.6, 0.6, 1.2, 0.27, 0.37, 0.72), 0.2);
-            d = smin(d, E(lx, ly, lz, s * 0.6, 0.6, -1.3, 0.28, 0.38, 0.66), 0.2);
-        }
-        d = smax(d, -C(lx, ly, lz, 0, 1.02, 0.62, 0, 0.66, 1.92, 0.025), 0.02); // trunk-lid seam
-        d = smax(d, -C(lx, ly, lz, -0.5, 1.0, 0.6, 0.5, 1.0, 0.6, 0.02), 0.02);
-        d = smax(d, -(ly - 0.26), 0.05); // flat floor pan
-        d = Math.min(d, C(lx, ly, lz, -0.72, 0.33, 1.2, -0.62, 0.33, 1.2, 0.31));
-        d = Math.min(d, C(lx, ly, lz, 0.62, 0.33, 1.2, 0.72, 0.33, 1.2, 0.31));
-        return d - 0.008 * noise3(lx * 7, ly * 7, lz * 7);
-    };
-    const sdf = (x, y, z) => { const a = skin(x, y, z), b = hair(x, y, z), c = beetle(x, y, z); return Math.min(smin(a, b, 0.22), smin(c, Math.min(a, b) + 0.02, 0.06)); };
-    return { sdf, skin, hair, beetle, hairStrand, BP, toBeetle };
-}
-
-function buildTroll(ctx) {
-    const T = trollSDF();
-    const lit = new THREE.Color('#c9c6bd'), mid = new THREE.Color('#aeaba3'), shadow = new THREE.Color('#84847f'), patch = new THREE.Color('#9aa2ae'), dirt = new THREE.Color('#8a7058');
-    const bee = new THREE.Color('#b4b9c0'), beeShadow = new THREE.Color('#878d94'), chalk = new THREE.Color('#d8d6cf');
-    const tmpA = new THREE.Color();
-    const t0 = performance.now();
-    const geo = meshSDF(T.sdf, {
-        min: [-5.6, -0.25, -4.1], max: [4.9, 5.75, 5.0], cell: 0.07, ao: 0.42,
-        color: (x, y, z, nx, ny, nz, ao, out) => {
-            const dB = T.beetle(x, y, z), dS = T.skin(x, y, z), dH = T.hair(x, y, z);
-            if (dB < Math.min(dS, dH) - 0.01) {
-                out.copy(beeShadow).lerp(bee, clamp(0.55 + 0.45 * ny, 0, 1));
-                const [bx, by, bz] = T.toBeetle(x, y, z);
-                if (by < 0.62 && Math.abs(bx) > 0.6 && Math.abs(bz - 1.2) < 0.36) out.set('#55595d'); // tyre + rusty rim
-                else if (Math.abs(bz - 0.48) < 0.1 && by > 1.05 && by < 1.45) out.multiplyScalar(0.72);  // windscreen
-
-                const p = noise3(x * 2.1, y * 2.1, z * 2.1); if (p > 0.62) out.lerp(chalk, (p - 0.62) * 1.6);
-                if (noise3(x * 5 + 9, y * 5, z * 5) > 0.8) out.lerp(new THREE.Color('#8a4a3a'), 0.35); // rust spots
-            } else {
-                out.copy(shadow).lerp(mid, clamp(0.35 + 0.5 * ny + 0.25 * nz, 0, 1)).lerp(lit, clamp(ny * 0.6 + 0.1 * nz, 0, 1) * 0.6);
-                const pn = fbm3(x * 0.55, y * 0.55, z * 0.55, 3); if (pn > 0.55) out.lerp(patch, Math.min(0.5, (pn - 0.55) * 2.5));
-                if (dH < dS) { const s = T.hairStrand(x, y, z); out.multiplyScalar(0.8 + 0.36 * s); }
-                else out.multiplyScalar(0.95 + 0.1 * noise3(x * 4, y * 4, z * 4));
-                // polished where people sit and climb (hand, nose, Beetle edge)
-                if ((y < 1.0 && z > 2.0 && x < -1.5) || (z > 1.6 && y > 3.4 && y < 4.0 && Math.abs(x - 0.15) < 0.45)) out.lerp(lit, 0.25);
-            }
-            if (y < 0.35) out.lerp(dirt, (0.35 - y) * 1.6);
-            tmpA.copy(out); out.copy(tmpA).multiplyScalar(0.62 + 0.38 * ao);
-            return out;
-        },
-    });
-    const ms = Math.round(performance.now() - t0);
-    const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0 }));
-    m.name = 'troll'; m.castShadow = true; m.receiveShadow = true;
-    m.position.set(TX, TY, TZ);
-    ctx.add(m);
-    // hubcap eye (chrome dish, slightly domed) on the viewer-right side of the face
-    const cap = new THREE.Group(); cap.name = 'troll-hubcap';
-    const dish = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 8, 0, Math.PI * 2, 0, 0.6), new THREE.MeshStandardMaterial({ color: '#dadde0', metalness: 1, roughness: 0.18 }));
-    dish.rotation.x = Math.PI / 2; dish.scale.set(1, 0.55, 1);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.025, 6, 24), new THREE.MeshStandardMaterial({ color: '#b9bec4', metalness: 1, roughness: 0.25 }));
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.05, 12), dish.material); hub.rotation.x = Math.PI / 2; hub.position.z = 0.1;
-    cap.add(dish, ring, hub); cap.position.set(TX + 0.64, TY + 4.3, TZ + 1.3); cap.rotation.y = 0.2;
-    ctx.add(cap);
-    // walkable top surface (hand, Beetle, shoulders, head) → Ground surface with steep cells as walls
-    const hm = sdfHeightmap(T.sdf, { min: [-5.4, -0.2, -4.1], max: [4.9, 5.9, 5.0], cell: 0.2, step: 0.06 });
-    ctx.ground.addHeightmap(hm, TX, TY, TZ, 0, { maxSlope: 1.6, bottom: TY - 0.5 });
-    ctx.extras.troll = { mesh: m, tris: geo.userData.stats.tris, ms, T };
-    return m;
-}
 
 // ============================================================================
 //  Aurora Bridge north approach: bents (columns + capitals + transverse arches), longitudinal arches, deck
@@ -485,7 +306,7 @@ export default {
         P.poly([[TX - 6, TZ + 7.6], [TX + 5, TZ + 7.6], [TX + 4, TZ + 3.5], [TX - 5, TZ + 3.2]], '#9a958c', 'slab');
         P.custom((x, T, k, isMask) => { if (isMask) return; const rr = rng(9); for (let i = 0; i < 900; i++) { const [px, py] = T(TX - 9 + rr() * 18, TZ - 3 + rr() * 10.5); const v = 70 + rr() * 90; x.fillStyle = `rgba(${v},${v * 0.95},${v * 0.88},0.35)`; x.fillRect(px, py, Math.max(1, k * 0.05), Math.max(1, k * 0.05)); } });
         // ---- hero
-        buildTroll(ctx);
+        const rig = buildTrollRig(ctx, { x: TX, y: TY, z: TZ }); ctx.extras.troll = { rig, mesh: rig.parts.body.userData.mesh, tris: rig.tris, ms: rig.ms, T: rig.T };
         buildBridge(ctx);
         buildBays(ctx);
         const { stairTop } = buildSurrounds(ctx);
@@ -510,32 +331,8 @@ export default {
         ctx.plaque(PL[4], COLS[0] + 2.0, -16, 1.5, { style: 'city' });
         // ---- postcard challenge (iconic: head-on, framed by the arch)
         ctx.challenge('fremont-troll', { r: 9, tol: 30 });
-        // ---- fun: the existing sculpted heightmap is the climbing surface.
-        // Starting a challenge never relocates the visitor or grants a badge.
-        const flow = activityFlow(ctx), climbGoals = [];
-        const climb = (label, x, z, tx, tz) => {
-            const goal = { x: tx, z: tz, y: g.groundAt(tx, tz, 10) }; climbGoals.push(goal);
-            ctx.interactables.push({ kind: 'climb', x, z, r: 1.8, label, use: s => flow.begin(s, {
-                title: label, action: 'Hold the pose', lockWalker: false,
-                help: 'Walk and jump up the sculpture with the normal controls. Reach the viewpoint, then hold your pose. Leave or Esc ends the challenge.',
-                started(s, r) { r.previous = { ...s.position }; r.walked = 0; r.busy = true; },
-                update(dt, s, r) {
-                    const p = s.position, moved = Math.hypot(p.x - r.previous.x, p.z - r.previous.z);
-                    if (moved > Math.max(1, dt * 8)) { flow.cancel('relocated'); return; }
-                    r.walked += moved; r.previous = { ...p };
-                    const distance = Math.hypot(p.x - goal.x, p.z - goal.z), arrived = distance < 1.1 && Math.abs(p.y - goal.y) < .6 && r.walked > 2 && (s.ctl.jumpY||0)<.05 && Math.hypot(s.ctl.vx||0,s.ctl.vz||0)<.35;
-                    if(r.posing){if(!arrived){r.posing=false;r.button.textContent='Hold the pose';}else{r.poseTime+=dt;r.progress.value=r.poseTime/1.2;r.status.textContent='Hold still for the photo…';if(r.poseTime>=1.2)flow.complete();return;}}
-                    r.busy = !arrived; r.progress.value = arrived ? 1 : Math.min(.9, r.walked / 5);
-                    r.status.textContent = arrived ? 'You reached the viewpoint. Hold the pose!' : `${distance.toFixed(1)} m to the viewpoint · climb using the handholds and slope`;
-                    if (Math.hypot(p.x - x, p.z - z) > 18) flow.cancel('distance');
-                },
-                actioned(s,r) {r.posing=true;r.poseTime=0;r.busy=true;r.button.textContent='Hold still…';},
-                complete(s) { seaActivity(s, 'lm-troll-climb', 'fremont-troll'); s.ui.toast('📷 Troll pose', 'You climbed to the viewpoint under your own steam.'); s.sound.play('chime', .5); },
-            }) });
-        };
-        climb('Climb onto the hand', TX - 3.4, TZ + 5.2, TX - 3.3, TZ + 2.6);
-        climb('Climb onto the Beetle', TX + 4.8, TZ + 4.6, TX + 4.0, TZ + 2.6);
-        ctx.extras.trollClimb = { goals: climbGoals };
+        // ---- what there is to do, and what he does on his own (troll-activities.js)
+        addTrollPlay(ctx, rig, { x: TX, y: TY, z: TZ, deckUnder: UNDER(TZ) });
         ctx.interactables.push({ kind: 'touch', x: TX + 0.15, z: TZ + 3.2, r: 1.3, cond: (s) => s.ctl.position.y > TY + 2.6, label: 'Touch his nose', use: (s) => { s.ui.toast('👃 Boop', 'Generations of visitors polished that nose.'); s.sound.play('chime', 0.5); } });
         // ---- crowd (low–medium: trickle of tourists, a tour group, climbers, photographers)
         const hmTop = (x, z) => g.groundAt(x, z, 10);
@@ -565,13 +362,7 @@ export default {
         ctx.spawns['fremont-troll'] = { x: sp.spawn.x - 1.2, z: sp.spawn.z, heading: headingFromBearing(sp.spawn.heading_deg) };
         // ---- sound: bridge drone overhead, expansion-joint thumps, crows, crowd at the Troll, N 36th traffic
         ctx.sound('traffic', -8, -10, 160, 1.0); ctx.sound('thump', -8, -40, 120, 1); ctx.sound('crows', 20, -70, 120, 1); ctx.sound('crowd', TX, TZ + 8, 30, 0.8); ctx.sound('traffic', 0, -36, 60, 0.6);
-        // ---- season: Halloween — the Troll's birthday (unveiled Halloween 1990): pumpkins
-        const now = new Date();
-        if (now.getMonth() === 9 && now.getDate() >= 24 || now.getMonth() === 10 && now.getDate() <= 2) {
-            const b = new GeoBatch();
-            for (const [dx, dz, s] of [[-1.4, 4.4, 0.32], [1.2, 4.8, 0.26], [-5.6, 6.2, 0.36], [3.9, 5.6, 0.3], [0.1, 6.3, 0.22]]) { const x = TX + dx, z = TZ + dz, y = g.heightAt(x, z); b.sphere(x, y + s * 0.8, z, s, s * 0.8, s, '#e2711d', 'plant', 14, 10); b.cyl(x, y + s * 1.5, z, 0.03, 0.12, '#4a5a2a', 'plant', 5); }
-            ctx.add(b.build('pumpkins'));
-        }
+        // (his birthday, 31 October: the party hat, the visitors' hats and the pumpkins follow the visit's date in troll-activities.js)
         ctx.terrainOpts = { bg: '#55693e', innerPx: 2048 };
         ctx.minY = -40;
         ctx.extras.stairTop = stairTop;

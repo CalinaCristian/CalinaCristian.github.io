@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-a8e8a1ce03b549de",
-  "sourceCommit": "8426179e3979ee38f90069fab0db74f9730da7d2",
-  "fingerprint": "a8e8a1ce03b549de5395b55770aab92f667a4d5f8b2fb7c705e7e0884aa5f8be",
+  "releaseId": "game-56a354adee616fe3",
+  "sourceCommit": "3f390572caa64142f14aede968560425af834443",
+  "fingerprint": "56a354adee616fe31ec77489a723e32f7e6d36fb648acb36a88f6ea935d6e1c1",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -502,11 +502,11 @@
     },
     {
       "path": "game/src/game-common.js",
-      "sha256": "004e6542c34f25f96c3a9d0078894d018840b67dee954e1cf056dba7c6643ef2"
+      "sha256": "92688d1fcc97f7f542430415886c1fd74541b69cfed7d4ace1dcadf11f05c43a"
     },
     {
       "path": "game/src/game-conditions.js",
-      "sha256": "e75fa93dea2578618ae8ca22b3df7f6b44b89f1be6a6aaf7844cbc991ca2ea54"
+      "sha256": "88f0ea75ba8291e522e4bb7c1829106271b04b236e913cce450f08805466f797"
     },
     {
       "path": "game/src/game-debug.js",
@@ -942,7 +942,7 @@
     },
     {
       "path": "game/src/progressive-pmrem.js",
-      "sha256": "4b306f8bb4449be00c9dd654e7da6ba6607fec581d3a4360e9f772e11a2306a1"
+      "sha256": "0e3bfc3ea2c79fc1464cff1c4126c011a2eae171dbca252084eeacb1fba15ae9"
     },
     {
       "path": "game/src/quay-balustrades.js",
@@ -954,11 +954,11 @@
     },
     {
       "path": "game/src/render-lamps.js",
-      "sha256": "dad4179ade2f09f826d0d26b58c26bc8544a76f220f9215018fd43922410a0d2"
+      "sha256": "500119fd3ad1fb5df4c1510f225d3182c104d2f79c8d20aa29d7200b205dd984"
     },
     {
       "path": "game/src/render-lighting.js",
-      "sha256": "85d27ce8b3133a6eb4b6ccc641000607802c9a91ccd7750014fd6ed6bcda132f"
+      "sha256": "f9ee2eaaf771b9c8b5bbcdf1f03f19f622226d465a6d62507360088eff18a318"
     },
     {
       "path": "game/src/render-shaders.js",
@@ -970,7 +970,7 @@
     },
     {
       "path": "game/src/render.js",
-      "sha256": "f7c814825556de1e8f39ee98e910d681793e8ee49efbcaa44ff8d7aa47d4e89b"
+      "sha256": "998c70296abda0c942f067e077d4682ad7d0b0a857d211900b975aac3d276786"
     },
     {
       "path": "game/src/retaining-banks.js",
@@ -1398,7 +1398,7 @@
     },
     {
       "path": "game/src/spots/scenes/fremont-troll.js",
-      "sha256": "6816a567d61c6b0466bc41f3d2e08871388977d0e58449acc020ec43958df929"
+      "sha256": "f5f1e70dde7d3d00c499c14c19073cbfb7a9a3a1956b48b00594a538a352b834"
     },
     {
       "path": "game/src/spots/scenes/gas-works.js",
@@ -1550,7 +1550,7 @@
     },
     {
       "path": "game/src/spots/session.js",
-      "sha256": "8c52293bb92734aa765eed43f1dd57175a765145413cd7a9d84990d12ef83079"
+      "sha256": "a576e1be95861710fb4bcf3b4b58294c32a060be2623bf60c4943adc4d5f7e26"
     },
     {
       "path": "game/src/spots/skate-rink.js",

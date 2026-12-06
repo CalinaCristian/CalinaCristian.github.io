@@ -142,7 +142,7 @@ R15.11 **Visit content**:
   bike station by the arrival alley is an estimate (none is mapped); a bike stays where the rider got off and E beside it
   gets back on. On the bike the rider sees their own forearms and hands on the grips; the bar, stem, fork and front
   wheel turn about the head tube with the steering and the hands stay on the grips, the bar sways slightly with each
-  pedal stroke and the index and middle fingers reach out to the levers while braking, the others keep the grip (`makeRiderHands`, one draw call). The rowing boat
+  pedal stroke and the fingers open towards the levers while braking (`makeRiderHands`, one draw call). The rowing boat
   and the kayak show no hands (their oar handles and paddle are out of arm's reach of the eye).
 - **Old Town.** Three offered activities (`scenes/old-town-activities.js`, `scenes/old-town-nightlife.js`; rules in
   `caru-order.js`, `carusel-errand.js`, `dance-circle.js`; sources in `game/research/bucharest-spots.md` "Things to do by

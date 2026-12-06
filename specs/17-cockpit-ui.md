@@ -21,26 +21,16 @@ R17.0a Its cabin follows that car's layout: a hoodless digital instrument panel 
   grille field whose five outer cells per side are the daytime lights, main lamps in dark pods at the bumper corners,
   skid plates, twin-blade wheels, two pressed lines along the doors, a bright strip over the windows that widens down
   the rear pillar, a roof spoiler, and a tail light bar with two fangs per side.
-R17.0b The driver is in the seat, seen in first person: hands, sleeved arms, and the body they belong to. The hands
-  (`game/src/first-person-hands.js`, colours `PLAYER_ARM`, the one first-person hand of the game) have a palm, four
-  fingers of three bending segments on a knuckle arc, a thumb on its own base with a web to the index finger, knuckles,
-  tendons on the back of the hand and nails; each finger closes joint by joint onto what it holds and never cuts into
-  it. They hold the wheel the way drivers do in that city (`DRIVER_HOLD`): in Bucharest the left hand is a closed fist
-  over the top of the rim at twelve (the back of the hand a rounded dome toward the driver, the knuckle row on top,
-  the fingers together down the far side, the thumb lying along the near face of the rim, the wrist coming up from
-  below) and the right one lies on the gear selector, fingers a little apart; in Seattle both hands grip the rim
-  firmly from outside at ten and two, backs of the hands toward the driver, thumbs along the near face of the rim
-  pointing up toward twelve. The wrist is narrower than the hand and sits loose in the cuff. A hand on the rim turns with it for small angles and
-  lets the rim slide through the grip beyond that, so the arms never cross or twist; the horn lays the right palm flat
-  across the hub pad, fingers together, nothing through the spokes or the rim. The body (`game/src/first-person-body.js`) is a torso in the sleeves' jacket with a collar and a seat
-  belt from the B-pillar across the chest to the buckle, hips on the seat cushion, thighs, knees and shins that pass
-  under the rim, and shoes: the left foot rests on the dead pedal, the right foot pivots on its heel between the
-  accelerator and the brake and presses the pedal the player's input asks for (both pedals move with it). The upper
-  arms end in the body's shoulders, which follow the head's lean, turn a little with the look and come forward for a
-  far hand, so no arm end, sleeve opening or gap shows at any look angle (±150° / ±40°, look-back). Nothing is drawn
-  above the collar (the camera is the head) and no part of the body is in view when looking straight ahead. Body and
-  hands are lit like the cabin (not glowing at night), hidden with the cockpit, cast no shadow, never enter the
-  collision body or the mirror, and cost two draw calls and under 2,500 triangles without per-frame allocation.
+R17.0b The driver's hands are on the wheel: two sleeved forearms with hands (mitten, thumb, closed fingers; colours
+  `PLAYER_ARM` in `game/src/first-person-hands.js`, the one first-person hand style of the game) hold the wheel the way
+  drivers do in that city (`DRIVER_HOLD`): in Bucharest the left hand is draped over the top of the rim at twelve (palm on the rim, fingers loose down its far
+  side, the thumb beside them, not wrapped round the rim) and the
+  right one rests on the gear selector; in Seattle both hands grip the rim at ten and two. A hand on the rim turns with
+  it for small angles and lets the rim slide through the grip beyond that, so the arms never cross or twist; the horn
+  puts the right palm on the hub pad. The arms run back to a point below and behind the camera,
+  so no arm end shows at any look angle (±150° / ±40°). They are lit like the cabin (not glowing at night), are hidden
+  with the cockpit, cast no shadow, never enter the collision body or the mirror, and cost one draw call and under
+  1,000 triangles without per-frame allocation.
 R17.1 Centre nav screen in a proper housing on the console: fully visible and unoccluded at FOV 72–86 and aspect 16:9,
 16:10, 21:9, phone landscape; tilted to the driver; instrument cluster readable behind the wheel.
 R17.2 The mirror camera excludes all cockpit/cabin layers; correct position and frame. Enabling the mirror (e.g. after a

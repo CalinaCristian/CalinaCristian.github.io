@@ -1,7 +1,7 @@
 // The player's own body in first person: two arms with hands, a torso, two legs with shoes. The caller gives hand and
 // foot targets in body space each frame (x right, y up from the floor, z back; the eyes look along -z), two-bone IK
 // bends the elbows and knees. The arms and hands are the game's shared first-person hands (../first-person-hands.js:
-// the fingered hand, wrist, cuff and sleeve of PLAYER_ARM, one mesh for both), placed from this IK; the
+// the mitten hand with a thumb, wrist, cuff and sleeve of PLAYER_ARM, one mesh for both), placed from this IK; the
 // torso, legs and shoes are 8 meshes. Nothing is allocated per frame.
 import * as THREE from '../../vendor/three.module.min.js';
 import { FirstPersonHands, handsMaterial, PLAYER_ARM } from '../first-person-hands.js';

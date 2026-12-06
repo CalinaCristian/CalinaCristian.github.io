@@ -5,7 +5,6 @@ import { drawFitText } from './canvasText.js';
 import { BOX, Batch, IDENT, M, PLAYER_CAR, beamM, extrude, shell, smoothNormals } from './vehicle-models.js';
 import { cockpitMaterial, track } from './vehicle-materials.js';
 import { handsDepthPatch, makeDriverHands } from './first-person-hands.js';
-import { makeDriverBody } from './first-person-body.js';
 
 // ============================================================================
 //  COCKPIT
@@ -68,9 +67,6 @@ const CLUSTER = { az: 0, el: 20.6, dist: 0.75, w: 0.3, h: 0.3 * GAUGE_H / GAUGE_
 const SCREEN = { az: 25.5, el: 20.5, dist: 0.86, w: 0.34, h: 0.2125, yaw: 0, tilt: 16 }; // integrated in the centre stack on the car's centreline, square to the dash (not turned toward the driver: after round 6), 16° back-tilt
 const WHEEL = { pos: new THREE.Vector3(-0.3, 0.89, -0.945), tilt: -0.42, r: 0.178, tube: 0.02 };
 const HANDS_GLOW = 0.3; // the cabin glow is tuned for near-black trim: skin and sleeves take this share of it, or they would shine at night
-// the driver's seat (cushion centre line, cushion top, where the hips sit) and the pedals: where the ball of each foot lies, and the heels' places on the carpet
-const SEAT_AT = { x: -0.3, top: 0.625, hip: -0.2 };
-const PEDALS = { gas: new THREE.Vector3(-0.165, 0.555, -1.235), brake: new THREE.Vector3(-0.29, 0.585, -1.215), dead: new THREE.Vector3(-0.6, 0.55, -1.24), heel: [{ x: -0.585, z: -1.04 }, { x: -0.215, z: -1.035 }] };
 const B_Z = 0.1; // front door rear edge / B-pillar (z, cockpit space): beside the front seat back, in view when looking 90° to the side
 const MIRROR = { pos: new THREE.Vector3(0.0, 1.655, -1.125), w: 0.27, h: 0.09 };
 
@@ -128,7 +124,7 @@ export function makeCockpit() {
     const halfW0 = 0.76, halfW1 = 0.69;
     // ---- dashboard (extruded profile): top just under the glass, rounded lip, driver-facing front ----
     const dashProfile = [[-1.86, 0.5], [-1.86, 1.0], [-1.8, 1.036], [-1.6, 1.04], [-1.38, 1.03], [-1.27, 1.012], [-1.215, 0.985], [-1.2, 0.95],
-        [-1.2, 0.86], [-1.21, 0.72], [-1.3, 0.66], [-1.6, 0.5]]; // (the last three: the footwell under the dash, room for the driver's feet on the pedals)
+        [-1.2, 0.86], [-1.215, 0.66], [-1.32, 0.56], [-1.5, 0.5]];
     interior.add(smoothNormals(extrude(dashProfile, -0.8, 0.8), 50), IDENT, DASH, DR); // (soft, rounded dash top and lip)
     interior.add(BOX, M(0, 0.93, -1.197, 1.58, 0.01, 0.012), '#aeb4ba', { r: 0.25, m: 0.9 }); // bright line across the dash face, under the vent slot
     interior.add(BOX, M(0.5, 0.79, -1.207, 0.5, 0.004, 0.012), '#0d0e10', { r: 0.6 });   // glovebox seam
@@ -298,7 +294,6 @@ export function makeCockpit() {
         tgt.add(BOX, M(x, 1.37, 0.15, 0.26, 0.18, 0.09, -0.12), SEAT2, FAB);                   // headrest
         for (const dx of [-0.07, 0.07]) tgt.add(BOX, M(x + dx, 1.27, 0.14, 0.012, 0.08, 0.012), '#8d939a', { r: 0.3, m: 0.8 });
     }
-    interior.add(BOX, M(PEDALS.dead.x, PEDALS.dead.y - 0.012, PEDALS.dead.z - 0.01, 0.1, 0.012, 0.2, 0.48), '#1f2125', { r: 0.7 }); // dead pedal: the left foot's rest (the two working pedals move with the driver's foot: first-person-body.js)
     const interiorMat = cockpitMaterial();
     const interiorMesh = new THREE.Mesh(interior.build(), interiorMat);
     interiorMesh.name = 'interior'; interiorMesh.receiveShadow = true; g.add(interiorMesh);
@@ -395,11 +390,8 @@ export function makeCockpit() {
     // below). Not a child of the cockpit: the player's rig carries the mesh, so the collision body (the cockpit's own
     // triangles, player-body-interval.js) never includes arms that move every frame.
     const handsMat = handsDepthPatch(cockpitMaterial(), 'cockpitHands1');
-    handsMat.userData.envScale = handsMat.envMapIntensity = 0.2; // (skin and cloth: the sky's sheen would lay a grey veil over them)
-    // The driver's body (first-person-body.js) is drawn with the same material and carried by the rig the same way.
-    const body = makeDriverBody(handsMat, { seat: SEAT_AT, floor: 0.445, ...PEDALS, anchor: new THREE.Vector3(-0.735, 1.56, B_Z + 0.06), buckle: new THREE.Vector3(-0.13, 0.63, -0.16) });
-    g.userData.hands = makeDriverHands(handsMat, WHEEL, { rest: new THREE.Vector3(0.045, 0.612, -0.885), body }); // rest: on the gear selector bezel
-    for (const m of g.userData.hands.meshes) m.layers.set(1);
+    g.userData.hands = makeDriverHands(handsMat, WHEEL, { rest: new THREE.Vector3(0.045, 0.612, -0.885) }); // rest: on the gear selector bezel
+    g.userData.hands.mesh.layers.set(1);
 
     let last = { s: -1, r: -1, f: -1, u: null }, lastT = 0;
     g.userData.updateGauges = (speedMs, rpm01 = 0.1, fuel01 = 0.7, mph = false) => {

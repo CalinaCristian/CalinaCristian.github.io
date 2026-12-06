@@ -461,7 +461,7 @@ export function buildTerrain(ground, painter, { inner, outer, innerPx = 2048, ou
                     const id = ([x, z]) => corner.get(`${x},${z}`) ?? freeVert(x, z), flip = Math.sign(sArea(p)) !== want;
                     for (let k = 1; k < p.length - 1; k++) {
                         // a sliver of the cut (zero-area fan triangle, collinear points) is dropped before its vertices are made,
-                        // so no unused vertex is left with a zero normal (sea-spots-a-9, waterfront coastline cut)
+                        // so no unused vertex is left with a zero normal (coastline cut)
                         if (Math.abs(sArea([p[0], p[k], p[k + 1]])) < 1e-6) continue;
                         const t = [id(p[0]), id(p[k]), id(p[k + 1])]; if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue; idx.push(...(flip ? [t[0], t[2], t[1]] : t)); }
                 }

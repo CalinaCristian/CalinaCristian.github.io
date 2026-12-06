@@ -1,6 +1,6 @@
 // ============================================================================
-//  Shared context helpers for the north-Bucharest tourist scenes (Arcul de
-//  Triumf, Herăstrău, Spring Palace), from the 2026-11-12 OSM / Street View
+//  Shared context helpers for the Bucharest tourist scenes (Arcul de Triumf,
+//  Palace of the Parliament), from the 2026-11-12 OSM / Street View
 //  fidelity review (game/research/bucharest-spots.md, "Rules shared by the Bucharest scenes"):
 //   - parkWoods: the mature canopy of mapped parks / gardens. OSM maps the park
 //     polygons but almost none of their trees; the count and the positions are
@@ -243,26 +243,4 @@ export function farCanopy(ctx, { near = 1400, cell = 224, keep = () => false, si
     }
     ctx.add(grp);
     return { near: ctx.trees.length, far: n, chunks: cells.size, ...(GL ? { lean: nLean, leanFrom } : {}) };
-}
-
-/**
- * drop zero-area triangles (and repair zero-length normals) in every mesh under `root`: the canonical Casa Presei
- * landmark model carries 4 degenerate triangles that the spot audit reports as bad geometry. Returns the count removed.
- */
-export function dropDegenerateTriangles(root) {
-    let removed = 0;
-    root.traverse((o) => {
-        if (!o.isMesh || !o.geometry?.attributes?.position) return;
-        const src = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, P = src.attributes.position, keep = [];
-        const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), faceN = [];
-        for (let i = 0; i < P.count; i += 3) { a.fromBufferAttribute(P, i); b.fromBufferAttribute(P, i + 1); c.fromBufferAttribute(P, i + 2); n.crossVectors(b.sub(a), c.sub(a)); if (n.length() > 1e-9) { keep.push(i); faceN.push(n.clone().normalize()); } }
-        const N = src.attributes.normal; let zero = false;
-        if (N) for (let i = 0; i < N.count && !zero; i++) if (Math.hypot(N.getX(i), N.getY(i), N.getZ(i)) < 1e-6) zero = true;
-        if (keep.length * 3 === P.count && !zero) { if (src !== o.geometry) src.dispose(); return; }
-        const g = new THREE.BufferGeometry();
-        for (const [name, at] of Object.entries(src.attributes)) { const sz = at.itemSize, arr = new at.array.constructor(keep.length * 3 * sz); keep.forEach((i, k) => { for (let v = 0; v < 3; v++) for (let q = 0; q < sz; q++) arr[(k * 3 + v) * sz + q] = at.array[(i + v) * sz + q]; }); g.setAttribute(name, new THREE.BufferAttribute(arr, sz, at.normalized)); }
-        const GN = g.attributes.normal; if (GN) for (let i = 0; i < GN.count; i++) if (Math.hypot(GN.getX(i), GN.getY(i), GN.getZ(i)) < 1e-6) { const f = faceN[Math.floor(i / 3)]; GN.setXYZ(i, f.x, f.y, f.z); }
-        removed += P.count / 3 - keep.length; if (src !== o.geometry) src.dispose(); o.geometry.dispose(); o.geometry = g;
-    });
-    return removed;
 }

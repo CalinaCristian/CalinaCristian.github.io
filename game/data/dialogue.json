@@ -546,55 +546,6 @@
 "p": "local",
 "ctx": "spot",
 "text": "Sunday market's a few blocks down by the canal."
-},
-{
-"spot": "gas-works",
-"p": "local",
-"ctx": "spot",
-"text": "Fourth of July the whole hill fills up for the fireworks over Lake Union.",
-"season": "summer"
-},
-{
-"spot": "gas-works",
-"p": "photographer",
-"ctx": "spot",
-"text": "Sunset behind the skyline across the lake — come early for a spot.",
-"when": "evening"
-},
-{
-"spot": "gas-works",
-"p": "local",
-"ctx": "spot",
-"text": "Rain or not, somebody's always flying a kite up here.",
-"wx": "rain"
-},
-{
-"spot": "waterfront",
-"p": "local",
-"ctx": "spot",
-"text": "At night the wheel lights up in colours.",
-"when": "evening"
-},
-{
-"spot": "waterfront",
-"p": "local",
-"ctx": "spot",
-"text": "Summer evenings the Bainbridge ferry is full of commuters and bikes.",
-"season": "summer"
-},
-{
-"spot": "ballard-locks",
-"p": "staff",
-"ctx": "spot",
-"text": "Summer weekends we lock pleasure boats through nonstop.",
-"season": "summer"
-},
-{
-"spot": "ballard-locks",
-"p": "guide",
-"ctx": "spot",
-"text": "After the sockeye come the chinook, then coho into the autumn.",
-"season": "autumn"
 }
 ],
 "culture": [
@@ -1472,16 +1423,6 @@
 "orig": "La Înviere toată piața ține lumânări: Hristos a înviat!",
 "lang": "ro",
 "season": "spring"
-},
-{
-"spot": "herastrau-park",
-"p": "local_young",
-"ctx": "spot",
-"text": "In summer there are concerts by the lake in the evening.",
-"orig": "Vara sunt concerte pe malul lacului, seara.",
-"lang": "ro",
-"season": "summer",
-"when": "evening"
 }
 ],
 "culture": [

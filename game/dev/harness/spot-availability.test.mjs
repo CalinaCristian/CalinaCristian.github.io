@@ -12,7 +12,7 @@ assert.equal(touristTarget('postcards-all',24,visible),visible.length);
 assert.equal(touristTarget('spots-buc',10,visible)+touristTarget('spots-sea',14,visible),visible.length);
 assert.equal(touristTarget('tours-buc',10,visible),visible.filter(s=>s.city==='bucharest').length);
 assert.equal(touristTarget('unrelated',7,visible),7);assert.equal(touristTarget('spots-buc',10,null),10);
-assert(!activityAvailable({activity:'herastrau-park:boat'}));assert(!activityAvailable({activity:'old-town-lipscani:carusel'}));assert(activityAvailable({activity:'old-town-lipscani:carusel-book'}));assert(activityAvailable({activity:'*:bike'}));
+assert(!activityAvailable({activity:'not-a-visit:boat'}));assert(!activityAvailable({activity:'old-town-lipscani:carusel'}));assert(activityAvailable({activity:'old-town-lipscani:carusel-book'}));assert(activityAvailable({activity:'*:bike'}));
 const oldSavedVisits=new Set(all.map(s=>s.id)),oldSavedUnlocks=new Set([...ACHIEVEMENTS.map(a=>a.id),'lm-needle-360','lm-bbg-plants']);
 assert.equal(visible.filter(s=>oldSavedVisits.has(s.id)).length,visible.length);
 assert(!ACHIEVEMENTS.some(a=>['lm-needle-360','lm-bbg-plants'].includes(a.id)));
@@ -20,5 +20,4 @@ assert(ACHIEVEMENTS.filter(a=>activityAvailable(a)).every(a=>oldSavedUnlocks.has
 assert.deepEqual(MENU_ORDER,['old-town-lipscani','cismigiu','arcul-de-triumf','palace-parliament','pike-place','space-needle']);
 for(const id of MENU_ORDER)assert(ACHIEVEMENTS.some(a=>a.activity?.startsWith(id+':')&&activityAvailable(a)),id+' is on the menu with a current activity');
 assert(MENU_AVAILABLE.has('palace-parliament'));assert(activityAvailable({activity:'palace-parliament:palace-sprint'}));assert(!activityAvailable({activity:'palace-parliament:pace'}));
-assert(!MENU_AVAILABLE.has('herastrau-park'));assert(!MENU_AVAILABLE.has('village-museum'));
 console.log('Menu favorites, actual registry identities, available-city/postcard targets, unavailable activities and legacy retired-save controls passed.');

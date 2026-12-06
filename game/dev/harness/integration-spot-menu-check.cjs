@@ -17,8 +17,7 @@ async function menu(page,label,touch,expected){
  await click(page,'#spot-select > summary',touch);await page.waitForFunction(()=>document.querySelector('#spot-select').open);
  const data=await page.locator('#spot-select').evaluate(el=>({ids:[...el.querySelectorAll('[data-spot]')].map(b=>b.dataset.spot),first:[...el.querySelectorAll('[data-spot]')].slice(0,3).map(b=>b.dataset.spot),parksOpen:el.querySelector('.spot-parks').open,parkIds:[...el.querySelectorAll('.spot-parks [data-spot]')].map(b=>b.dataset.spot),parkVisible:[...el.querySelectorAll('.spot-parks [data-spot]')].some(b=>b.checkVisibility({contentVisibilityAuto:true,visibilityProperty:true,opacityProperty:true})&&b.getBoundingClientRect().width>0&&b.getBoundingClientRect().height>0),summary:el.querySelector('summary').textContent,parkSummaryHeight:el.querySelector('.spot-parks>summary').getBoundingClientRect().height}));
  check(label+' unique menu count',data.ids.length===expected&&new Set(data.ids).size===expected,data);
- check(label+' Recommended first is Troll/cathedral/Old Town',JSON.stringify(data.first)===JSON.stringify(['fremont-troll','peoples-salvation-cathedral','old-town-lipscani']),data.first);
- if(expected===21)check(label+' three unverified destinations absent',['herastrau-park','village-museum','ballard-locks'].every(id=>!data.ids.includes(id)),data.ids);
+ check(label+' Recommended first follows the menu order',JSON.stringify(data.first)===JSON.stringify(['old-town-lipscani','cismigiu','arcul-de-triumf']),data.first);
  check(label+' parks collapsed by default',!data.parksOpen&&!data.parkVisible,data);
  await page.locator('#spot-select [data-spot="fremont-troll"]').scrollIntoViewIfNeeded();await shot(page,label+'-recommended');
  await click(page,'#spot-select .spot-parks > summary',touch);await page.waitForFunction(()=>document.querySelector('#spot-select .spot-parks').open);

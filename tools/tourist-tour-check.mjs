@@ -60,7 +60,7 @@ const route = async (id) => {
     return r;
 };
 try {
-    if (process.env.ONLY_QUEUE !== '1' && args['spots-only'] !== '1') {
+    if (args['spots-only'] !== '1') {
     await load('pike-place');
     const fixtures = await page.evaluate(async () => {
         const { findWalkPath, walkSegment, pathLength } = await import('/game/src/spots/tour.js');
@@ -144,49 +144,13 @@ try {
     await page.evaluate(() => { const s = spotDev.session; s.startTour(); void s.openMap(); });
     await page.locator('[data-tour]').click();
     check('Map End tour control returns to free exploration', await page.evaluate(() => !spotDev.session.tour && !spotDev.session.ui.panelOpen && spotDev.session.input.lookAllowed));
-    for (const id of ['fremont-troll', 'gas-works', 'space-needle', 'herastrau-park', 'old-town-lipscani']) {
+    for (const id of ['fremont-troll', 'space-needle', 'old-town-lipscani']) {
         await load(id); await route(id);
-        if (id === 'space-needle' || id === 'herastrau-park') for (const target of id === 'space-needle' ? ['chihuly', 'mopop'] : ['village-museum']) {
-            const sync = await page.evaluate((target) => { const s = spotDev.session; s.teleport(target); return { id: s.spot.id, name: s.spot.name, photo: s.photoInfo().place, title: s.ui.$('.sp-card b').textContent, entry: s.spot.entry.id, sameSpawn: s.spot.spawn === s.spot.spawns[target], tour: !!s.tour, route: !!s._route }; }, target);
-            check(`${target}: shared-scene entry metadata and cancelled tour`, sync.id === target && sync.entry === target && sync.name === sync.photo && sync.name === sync.title && sync.sameSpawn && !sync.tour && !sync.route, sync);
-            // Teleporting the player does not teleport the guide across the scene. A fresh entry creates its local guide.
-            const remote = await page.evaluate(async () => { const s = spotDev.session; s.startTour(); return { safe: !s.tour || s.tour.walked <= (await import('/game/src/spots/tour.js')).TOUR_WALK_LIMIT_M, guideDistance: Math.hypot(s.guide.x - s.ctl.x, s.guide.z - s.ctl.z), hasTour: !!s.tour }; });
-            check(`${target}: remote guide remains safe after teleport`, remote.safe, remote);
-            await load(target); await route(target);
-        }
-        if (id === 'herastrau-park') { await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(async () => { await new Promise(requestAnimationFrame); spotDev.step(2, 1 / 30); }); const fits = await page.evaluate(() => { const card = document.querySelector('.sp-card').getBoundingClientRect(), controls = document.querySelector('.sp-tour-controls').getBoundingClientRect(); return card.right <= innerWidth && controls.bottom < innerHeight; }); check('Phone tour card and controls fit viewport', fits); await page.screenshot({ path: path.join(out, 'village-tour-phone.png') }); }
+        if (id === 'old-town-lipscani') { await page.setViewportSize({ width: 390, height: 844 }); await page.evaluate(async () => { await new Promise(requestAnimationFrame); spotDev.step(2, 1 / 30); }); const fits = await page.evaluate(() => { const card = document.querySelector('.sp-card').getBoundingClientRect(), controls = document.querySelector('.sp-tour-controls').getBoundingClientRect(); return card.right <= innerWidth && controls.bottom < innerHeight; }); check('Phone tour card and controls fit viewport', fits); await page.screenshot({ path: path.join(out, 'tour-phone.png') }); }
     }
     }
     const spotList = !args.spots ? [] : args.spots === 'all' ? await (async () => { await load('pike-place'); return page.evaluate(async () => (await import('/game/src/spots/index.js')).SPOTS_ALL.map((s) => s.id)); })() : args.spots.split(',');
     for (const id of spotList) { try { await load(id); await route(id); await page.screenshot({ path: path.join(out, `tour-${id}.png`) }); } catch (error) { check(`${id}: scene loads and plans a tour`, false, String(error)); } }
-    if (args['spots-only'] !== '1') {
-    await load('waterfront');
-    const queue = await page.evaluate(async () => {
-        const { pathLength, findWalkPath, withMovingBodies, walkSegment, TOUR_WALK_LIMIT_M } = await import('/game/src/spots/tour.js');
-        const s=spotDev.session,S=s.spot,G=s.guide,source=JSON.stringify(S.data.buildings),population=S.crowd.peds.length,colliders=S.colliders.length;
-        const plaque=S.plaques.find(p=>/Pier 57/i.test(p.title));
-        if(!plaque)return{passed:false,error:'Missing real Pier57 plaque'};
-        const target={kind:'plaque',x:plaque.x+Math.sin(plaque.mesh.rotation.y)*1.2,z:plaque.z+Math.cos(plaque.mesh.rotation.y)*1.2,radius:1,label:plaque.title,text:plaque.text};
-        const staticPath=findWalkPath(S.ground,S.colliders,G.x,G.z,target.x,target.z,{radius:1}),path=s._navPath(G.x,G.z,target.x,target.z,{radius:1});
-        const initialBodies=S.crowd.obstacles(G.x,G.z,200),overlay=withMovingBodies(S.colliders,initialBodies,G);
-        const staticCrowdCrossing=!!staticPath&&staticPath.slice(1).some((p,i)=>!walkSegment(S.ground,overlay,staticPath[i],p));
-        if(!path)return{passed:false,error:'No short crowd-aware source route',staticCrowdCrossing};
-        target.path=path;target.wi=1;[target.tx,target.tz]=path.at(-1);s.tour={stops:[target],i:0,state:'walk',wait:0,said:false,t:0,walked:pathLength(path),travelled:0,skipped:0};G.act='guide';G.sayCd=1e9;
-        const breadcrumbs=[[G.x,G.z]],trace=[];let frames=0,maxGuideStep=0,maxPlayerStep=0,playerStuck=0,playerReplans=0;
-        while(s.tour.state==='walk'&&frames++<5000){
-            const gp=[G.x,G.z],pp={...s.position};if(Math.hypot(G.x-breadcrumbs.at(-1)[0],G.z-breadcrumbs.at(-1)[1])>.45)breadcrumbs.push([G.x,G.z]);
-            while(breadcrumbs.length>1&&Math.hypot(s.position.x-breadcrumbs[0][0],s.position.z-breadcrumbs[0][1])<.35)breadcrumbs.shift();
-            const d=Math.hypot(G.x-s.position.x,G.z-s.position.z),p=breadcrumbs[0];s.ctl.auto=d>2?{heading:Math.atan2(-(p[0]-s.position.x),-(p[1]-s.position.z)),fwd:1,run:true}:null;s.input.keys?.clear?.();
-            s.update(.05);playerStuck=d>3&&Math.hypot(s.position.x-pp.x,s.position.z-pp.z)<.01?playerStuck+.05:0;if(playerStuck>1){const detour=s._navPath(s.position.x,s.position.z,G.x,G.z,{radius:2,maxLength:60});if(detour){breadcrumbs.splice(0,breadcrumbs.length,...detour.slice(1));playerReplans++;}playerStuck=0;}maxGuideStep=Math.max(maxGuideStep,Math.hypot(G.x-gp[0],G.z-gp[1]));maxPlayerStep=Math.max(maxPlayerStep,Math.hypot(s.position.x-pp.x,s.position.z-pp.z));
-            if(frames%40===0)trace.push({frame:frames,guide:[G.x,G.z],player:[s.position.x,s.position.z],state:s.tour.state});
-        }
-        s.ctl.auto=null;s.input.keys?.clear?.();spotDev.step(.1,0);
-        return{passed:s.tour.state==='arrive',limit:TOUR_WALK_LIMIT_M,walker:s.walkerKind,state:s.tour.state,narrative:s.tour.narr,frames,routeMetres:pathLength(path),guideTravelled:s.tour.travelled,staticCrowdCrossing,initialBodies:initialBodies.length,playerReplans,maxGuideStep,maxPlayerStep,populationBefore:population,populationAfter:S.crowd.peds.length,colliderCountBefore:colliders,colliderCountAfter:S.colliders.length,sourceUnchanged:source===JSON.stringify(S.data.buildings),player:{...s.position},guide:[G.x,G.z],trace};
-    });
-    results.queue=queue;
-    check('Waterfront actual guide and native player traverse the retained queue',queue.passed&&queue.walker==='OnFootController'&&queue.maxGuideStep<=.226&&queue.maxPlayerStep<.8&&queue.guideTravelled<=queue.limit&&queue.sourceUnchanged&&queue.populationBefore===queue.populationAfter&&queue.colliderCountBefore===queue.colliderCountAfter,queue);
-    await page.screenshot({path:path.join(out,'waterfront-native-queue.png')});
-    }
     check('No runtime map/tour errors', results.errors.length === 0, results.errors);
 } catch (error) { results.errors.push({ fatal: String(error), stack: error.stack }); check('Runtime completed', false, String(error)); }
 finally { await writeFile(path.join(out, 'results.json'), JSON.stringify(results, null, 2)); await browser.close(); await new Promise((r) => server.close(r)); }

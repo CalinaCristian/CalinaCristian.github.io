@@ -85,18 +85,6 @@ explicitly with their own attribution.
 | `bucharest-dec-2014-cismigiu-02.jpg` | [Bucharest - Dec 2014 - Cismigiu 02.jpg](https://commons.wikimedia.org/wiki/File:Bucharest_-_Dec_2014_-_Cismigiu_02.jpg) | Joe Mabel | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | no | Winter |
 | `a-path-at-cismigiu-in-the-fall-15821214122.jpg` | [A Path at Cismigiu in the Fall (15821214122).jpg](https://commons.wikimedia.org/wiki/File:A_Path_at_Cismigiu_in_the_Fall_(15821214122).jpg) | J Stimp from Bucharest, Romania | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | no | Autumn path |
 
-## `refs/buc-spots/herastrau-park/`
-
-| file | title (Commons) | author | licence | texture | note |
-|---|---|---|---|---|---|
-| `gradina-japoneza-herastrau-01.jpg` | [Gradina Japoneza, Herastrau 01.jpg](https://commons.wikimedia.org/wiki/File:Gradina_Japoneza,_Herastrau_01.jpg) | Nicubunu | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | yes | Japanese garden |
-| `gradina-japoneza-herastrau-02.jpg` | [Gradina Japoneza, Herastrau 02.jpg](https://commons.wikimedia.org/wiki/File:Gradina_Japoneza,_Herastrau_02.jpg) | Nicubunu | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | no | Japanese garden bridge/pond |
-| `parcul-herastrau-gradina-japoneza-02.jpg` | [Parcul Herastrau, Gradina Japoneza 02.jpg](https://commons.wikimedia.org/wiki/File:Parcul_Herastrau,_Gradina_Japoneza_02.jpg) | Calinos | [CC BY-SA 3.0 ro](https://creativecommons.org/licenses/by-sa/3.0/ro/) | no | Japanese garden |
-| `parcul-herastrau-gradina-japoneza-05.jpg` | [Parcul Herastrau, Gradina Japoneza 05.jpg](https://commons.wikimedia.org/wiki/File:Parcul_Herastrau,_Gradina_Japoneza_05.jpg) | Calinos | [CC BY-SA 3.0 ro](https://creativecommons.org/licenses/by-sa/3.0/ro/) | no | Japanese garden |
-| `parcul-kiseleff-panoramio-2.jpg` | [Parcul Kiseleff - panoramio (2).jpg](https://commons.wikimedia.org/wiki/File:Parcul_Kiseleff_-_panoramio_(2).jpg) | Mister No | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | no | Park edge alley (Kiseleff side) |
-| `aleea-artistilor-din-herastrau.jpg` | [Aleea artistilor din Herastrau.jpg](https://commons.wikimedia.org/wiki/File:Aleea_artistilor_din_Herastrau.jpg) | Korinna at Romanian Wikipedia | [CC BY-SA 3.0 ro](https://creativecommons.org/licenses/by-sa/3.0/ro/) | no | Alley of artists in winter: wide alley, mature trees, yellow bins, bust on plinth, pavilion sign |
-| `bucuresti-romania-parcul-herastrau-aleea-cu-statui-b-ii-a-a-18802.jpg` | [Bucuresti, Romania, Parcul Herastrau (Aleea cu statui); B-II-a-A-18802.JPG](https://commons.wikimedia.org/wiki/File:Bucuresti,_Romania,_Parcul_Herastrau_(Aleea_cu_statui);_B-II-a-A-18802.JPG) | Britchi Mirela | [CC BY-SA 3.0 ro](https://creativecommons.org/licenses/by-sa/3.0/ro/) | no | Alley with statues |
-
 ## `refs/buc-spots/old-town-lipscani/`
 
 | file | title (Commons) | author | licence | texture | note |
@@ -176,22 +164,6 @@ explicitly with their own attribution.
 | `bucharest-stavropoleos-street-28559309242.jpg` | [Bucharest - Stavropoleos Street (28559309242).jpg](https://commons.wikimedia.org/wiki/File:Bucharest_-_Stavropoleos_Street_(28559309242).jpg) | Ștefan Jurcă from Munich, Germany | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | yes | Strada Stavropoleos setts and crowd |
 | `stavropoleos-street-by-night.jpg` | [Stavropoleos street by night.JPG](https://commons.wikimedia.org/wiki/File:Stavropoleos_street_by_night.JPG) | Alexandra Hegedus | [CC BY-SA 3.0 ro](https://creativecommons.org/licenses/by-sa/3.0/ro/) | no | Night lighting |
 | `relief-in-front-of-national-museum-of-romanian-history.jpg` | [Relief in front of National Museum of Romanian History.jpg](https://commons.wikimedia.org/wiki/File:Relief_in_front_of_National_Museum_of_Romanian_History.jpg) | Nowforever | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | no | History museum frontage relief |
-
-## `refs/buc-spots/village-museum/`
-
-| file | title (Commons) | author | licence | texture | note |
-|---|---|---|---|---|---|
-| `2023-biserica-de-lemn-din-dragomireti-maramure-1722-img-00.jpg` | [(2023) Biserica de lemn din Dragomirești, Maramureș, 1722 - img 00.jpg](https://commons.wikimedia.org/wiki/File:(2023)_Biserica_de_lemn_din_Dragomire%C8%99ti,_Maramure%C8%99,_1722_-_img_00.jpg) | Chainwit. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | yes | Dragomirești wooden church |
-| `2023-biserica-de-lemn-din-dragomireti-maramure-1722-img-03.jpg` | [(2023) Biserica de lemn din Dragomirești, Maramureș, 1722 - img 03.jpg](https://commons.wikimedia.org/wiki/File:(2023)_Biserica_de_lemn_din_Dragomire%C8%99ti,_Maramure%C8%99,_1722_-_img_03.jpg) | Chainwit. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | no | Dragomirești church INTERIOR: weathered grey log walls, painted iconostasis, folk-costume display |
-| `2023-biserica-de-lemn-din-dragomireti-maramure-1722-img-17.jpg` | [(2023) Biserica de lemn din Dragomirești, Maramureș, 1722 - img 17.jpg](https://commons.wikimedia.org/wiki/File:(2023)_Biserica_de_lemn_din_Dragomire%C8%99ti,_Maramure%C8%99,_1722_-_img_17.jpg) | Chainwit. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | yes | Dragomirești church detail |
-| `biserica-de-lemn-din-dragomireti-maramure.jpg` | [Biserica de lemn din Dragomirești, Maramureș.jpg](https://commons.wikimedia.org/wiki/File:Biserica_de_lemn_din_Dragomire%C8%99ti,_Maramure%C8%99.jpg) | CrisNYCa | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | yes | Dragomirești church spire |
-| `2023-gospodrie-din-urdeti-maramure-c18-img-01.jpg` | [(2023) Gospodărie din Șurdești, Maramureș c18 - img 01.jpg](https://commons.wikimedia.org/wiki/File:(2023)_Gospod%C4%83rie_din_%C8%98urde%C8%99ti,_Maramure%C8%99_c18_-_img_01.jpg) | Chainwit. | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | yes | Maramureș household |
-| `alee-muzeul-satului.jpg` | [Alee, Muzeul Satului.jpg](https://commons.wikimedia.org/wiki/File:Alee,_Muzeul_Satului.jpg) | Nicubunu | [CC BY-SA 3.0 ro](https://creativecommons.org/licenses/by-sa/3.0/ro/) | no | Museum alley (ground, trees) |
-| `bucharest-village-museum-02.jpg` | [Bucharest Village Museum 02.jpg](https://commons.wikimedia.org/wiki/File:Bucharest_Village_Museum_02.jpg) | Joe Mabel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | yes | Houses overview |
-| `bucharest-village-museum-04.jpg` | [Bucharest Village Museum 04.jpg](https://commons.wikimedia.org/wiki/File:Bucharest_Village_Museum_04.jpg) | Joe Mabel | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | yes | Houses overview 2 |
-| `muzeul-satului-11.jpg` | [Muzeul Satului 11.jpg](https://commons.wikimedia.org/wiki/File:Muzeul_Satului_11.jpg) | Nicubunu | [CC BY-SA 3.0 ro](https://creativecommons.org/licenses/by-sa/3.0/ro/) | yes | Household |
-| `muzeul-satului-13.jpg` | [Muzeul Satului 13.jpg](https://commons.wikimedia.org/wiki/File:Muzeul_Satului_13.jpg) | Nicubunu | [CC BY-SA 3.0 ro](https://creativecommons.org/licenses/by-sa/3.0/ro/) | yes | Household |
-| `muzeul-satului-panoramio-11.jpg` | [Muzeul Satului - panoramio (11).jpg](https://commons.wikimedia.org/wiki/File:Muzeul_Satului_-_panoramio_(11).jpg) | Mister No | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | yes | Wooden structure |
 
 ## `refs/floreasca/`
 
@@ -379,18 +351,6 @@ Ballard Locks, Gas Works and the four Bellevue spots have no reference photos.
 | `Seattle_Center_-_Armory_Space_Needle_01.jpg` | Joe Mabel | CC BY-SA 4.0 | [File:Seattle Center - Armory & Space Needle 01.jpg](https://commons.wikimedia.org/wiki/File:Seattle_Center_-_Armory_%26_Space_Needle_01.jpg) | — | 320 KB |
 | `Aboard_Seattle_Center_Monorail_Space_Needle_visible.jpg` | Joe Mabel | CC BY 4.0 | [File:Aboard Seattle Center Monorail, Space Needle visible.jpg](https://commons.wikimedia.org/wiki/File:Aboard_Seattle_Center_Monorail,_Space_Needle_visible.jpg) | — | 131 KB |
 | `Seattle_Space_Needle_in_the_fog_44897628634_.jpg` | Andy Reago &amp; Chrissy McClarren | CC BY 2.0 | [File:Seattle Space Needle in the fog (44897628634).jpg](https://commons.wikimedia.org/wiki/File:Seattle_Space_Needle_in_the_fog_(44897628634).jpg) | 2018-10-21 | 97 KB |
-
-## `refs/sea-spots/waterfront/`
-
-| File | Author | Licence | Commons page | Date | Size |
-|---|---|---|---|---|---|
-| `Seattle_Great_Wheel_Ferris_Wheel.jpg` | Dacomet | CC BY-SA 4.0 | [File:Seattle Great Wheel Ferris Wheel.jpg](https://commons.wikimedia.org/wiki/File:Seattle_Great_Wheel_Ferris_Wheel.jpg) | 2015-06-12 | 155 KB |
-| `Seattle_Great_Wheel_Washington1.jpg` | Burley Packwood | CC BY-SA 4.0 | [File:Seattle Great Wheel Washington1.jpg](https://commons.wikimedia.org/wiki/File:Seattle_Great_Wheel_Washington1.jpg) | 2018-07-30 | 293 KB |
-| `Seattle_Great_Wheel_ticket_booth.jpg` | Kingofthedead | CC BY-SA 4.0 | [File:Seattle Great Wheel ticket booth.jpg](https://commons.wikimedia.org/wiki/File:Seattle_Great_Wheel_ticket_booth.jpg) | 2016-03-20 | 240 KB |
-| `Seattle_-_Overlook_Walk_01.jpg` | Joe Mabel | CC BY-SA 4.0 | [File:Seattle - Overlook Walk 01.jpg](https://commons.wikimedia.org/wiki/File:Seattle_-_Overlook_Walk_01.jpg) | — | 317 KB |
-| `Seattle_-_Overlook_Walk_and_skyline_01.jpg` | Joe Mabel | CC BY-SA 4.0 | [File:Seattle - Overlook Walk and skyline 01.jpg](https://commons.wikimedia.org/wiki/File:Seattle_-_Overlook_Walk_and_skyline_01.jpg) | — | 243 KB |
-| `Downtown_Seattle_Waterfront_from_Overlook_Walk_July_2025_-_01.jpg` | Joe Mabel | CC BY-SA 4.0 | [File:Downtown Seattle Waterfront from Overlook Walk July 2025 - 01.jpg](https://commons.wikimedia.org/wiki/File:Downtown_Seattle_Waterfront_from_Overlook_Walk_July_2025_-_01.jpg) | — | 321 KB |
-| `Seattle_Aquarium_booth_on_Overlook_Walk_01.jpg` | Joe Mabel | CC BY-SA 4.0 | [File:Seattle Aquarium booth on Overlook Walk 01.jpg](https://commons.wikimedia.org/wiki/File:Seattle_Aquarium_booth_on_Overlook_Walk_01.jpg) | — | 296 KB |
 
 ## `refs/seatac/`
 

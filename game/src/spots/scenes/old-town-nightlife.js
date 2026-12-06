@@ -12,8 +12,7 @@ import { collide } from '../walker.js';
 import {freddoRoomDetails} from './freddo-look.js';
 import {freddoDance} from './freddo-dance.js';
 
-// (r2, 2026-11-12) plus Strada Stavropoleos west to the church and Caru' cu Bere: the `stavropoleos-cec` entry arrived on
-// Smardan and its tour led to Freddo and the bookshop, never to the church it is named after.
+// The walk: Lipscani 28–71 and upper Smârdan, plus Strada Stavropoleos west to the church and Caru' cu Bere.
 export const OLD_TOWN_FOCUS = [[-12,-104],[286,-104],[286,-32],[62,-32],[62,89],[-12,89],[-12,-40],[-128,-40],[-128,-78],[-12,-78]];
 // (owner, 2026-11-11: "old town during the day shouldn't have Freddo busy ... visibly closed with a sign that says opens at
 // 10 PM") The game's Freddo is its club night: doors 22:00-05:00. The bar's published daytime hours (10:00) are not modelled.

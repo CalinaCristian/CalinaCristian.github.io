@@ -83,7 +83,7 @@ $('#loading').remove();
 const loadMs = Math.round(performance.now() - t0);
 const entry = spotById(id);
 $('#respawn').onclick = () => session.teleport(session.spot.entry.id === id ? id : id);
-for (const sid of session.spot.data.members) { if (session.spot.data.members.length < 2) break; const b = document.createElement('button'); b.textContent = sid; b.onclick = () => session.teleport(sid); $('#spawns').append(b, ' '); }
+for (const sid of Object.keys(session.spot.spawns)) { if (Object.keys(session.spot.spawns).length < 2) break; const b = document.createElement('button'); b.textContent = sid; b.onclick = () => session.teleport(sid); $('#spawns').append(b, ' '); }
 if (qs.get('weather')) r3d.setWeather(qs.get('weather'), { instant: true });
 if (qs.get('season')) r3d.setSeason(qs.get('season'));
 

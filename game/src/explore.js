@@ -27,10 +27,9 @@ const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** one icon per tourist spot (what it is) */
 const SPOT_ICON = {
-    'pike-place': '🐟', chihuly: '🌺', 'space-needle': '🗼', 'fremont-troll': '🧌', mopop: '🎸', waterfront: '🎡',
-    'ballard-locks': '⚓', 'gas-works': '🏭',
-    'palace-parliament': '🏛️', 'peoples-salvation-cathedral': '⛪', 'old-town-lipscani': '📚', 'stavropoleos-cec': '⛪',
-    'arcul-de-triumf': '🏟️', 'village-museum': '🛖', 'herastrau-park': '🌳', cismigiu: '🚣',
+    'pike-place': '🐟', 'space-needle': '🗼', 'fremont-troll': '🧌',
+    'palace-parliament': '🏛️', 'old-town-lipscani': '📚',
+    'arcul-de-triumf': '🏟️', cismigiu: '🚣',
 };
 const DISTRICT_ICON = { grozavesti: '🎓', unirii: '⛲', romana: '🏢', floreasca: '🏫', pipera: '💼', otopeni: '✈️', seatac: '🛫', bellevue: '🏙️' };
 
@@ -266,7 +265,7 @@ export function initExplore(game) {
             pushRecent(it.key);
             const opts = { ...game.travelConditions(), ...conditions };
             if (it.kind === 'spot') {
-                if (game.state === 'spot' && game.spot?.spot?.spawns?.[it.id]) { // same scene: walk over (Space Needle ⇄ Chihuly ⇄ MoPOP)
+                if (game.state === 'spot' && game.spot?.spot?.spawns?.[it.id]) { // an arrival of the scene you are in: walk over
                     await warp(() => { game.spot.teleport(it.id); game.spotId = it.id; game.spotEntry = game.spotsMod?.SPOTS?.find((s) => s.id === it.id) || game.spotEntry; });
                 } else {
                     if (game.state !== 'menu') await transition({ fromCity: cur.city, toCity: it.city, from: cur.mapKey, to: 'spot:' + it.id, fromItem: curItem, toItem: it, title: it.name, caption: it.blurb });

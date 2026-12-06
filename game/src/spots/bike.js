@@ -1,5 +1,5 @@
 // ============================================================================
-//  Rentable bikes at a docking station (Cișmigiu Gardens; first built for Herăstrău / King Michael I Park):
+//  Rentable bikes at a docking station (Cișmigiu Gardens):
 //  ride the park paths. A docking station with bikes; E rents one: the walker is parked and the camera rides a
 //  city bike (W/S or ↑/↓ pedal / brake, A/D steer, Shift faster, mouse looks around); E again (anywhere walkable)
 //  gets off at the actual last dry pose, and the bike stays standing there: E beside it gets back on (renting again at the

@@ -108,8 +108,8 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
         }
 
         // The offered Seattle activities that open a panel: started by a real E press / tap from the walk-up spot, their
-        // controls fit the screen, and waiting or leaving awards nothing. (The photo walks at Chihuly, on the Loupe and at
-        // MoPOP are retired: photo-hunt.js PHOTO_WALKS_OFFERED. The Gum Wall mark is played by tourist-shore-market-check.cjs.)
+        // controls fit the screen, and waiting or leaving awards nothing. (The photo walks at Chihuly and on the Loupe
+        // are retired: photo-hunt.js PHOTO_WALKS_OFFERED. The Gum Wall mark is played by tourist-shore-market-check.cjs.)
         let lastSpot = result.elevator ? 'space-needle' : null;
         for (const [id, title, award, walkUp] of [
             ['space-needle', 'Play Sonic Bloom', 'lm-sonic-bloom', true], // (walked up to: its centre is among the flowers' stems)

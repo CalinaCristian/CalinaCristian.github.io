@@ -30,8 +30,8 @@ NAVD88 unless marked "relative" (to the origin's ground). Panoramas are official
 
 Method, rank evidence per spot, rejected alternates and source URLs: `seattle-spots.json` `ranking` (Tripadvisor via
 Stacker's 2024 copy, Visit Seattle, Lonely Planet, Wikivoyage, visitor numbers; owner must-haves Fremont Troll and Gum Wall
-forced in; scenes must be small walkable outdoor places). Space Needle, Chihuly and MoPOP share one scene
-(`seattle-center`, ≤ 150 m apart) with three spawns.
+forced in; scenes must be small walkable outdoor places). The Space Needle scene (`seattle-center`) holds Chihuly Garden and Glass and
+MoPOP too (≤ 150 m apart); the visit arrives at the Needle.
 
 ## Shared rules and tooling
 
@@ -40,19 +40,17 @@ forced in; scenes must be small walkable outdoor places). Space Needle, Chihuly 
   Piloti (2023), Typewriter Eraser are in copyright too. Artworks are stylised from descriptions, never photo-textured.
   The Troll stays a stylised replica (non-commercial portfolio). No Commons photos exist of Rachel, the Glasshouse
   interior or the UiPath office; the Troll has one full view.
-- **Reference photos**: Ballard Locks and Gas Works have none.
 - **Relation outlines**: the relation outlines in `osm/sea-spots/*.json` and the scene files come from live OSM relation
   geometry (`tools/spots/repair-relation-outlines.mjs --from-extracts --clip-scenes`), because the extract tool joined
   multipolygon member ways without reversing them (bow-tie outlines); a relation with several outer rings keeps its id on
   the largest ring and gets `<id>_<k>` areas for the others. The extract tool is not in this repo: the repaired
   extracts are the source, so a rebuild with `build-data.mjs` keeps the repair. Clipped bodies (Lake Washington r2793848,
-  Lake Union r2793813, Elliott Bay r13316235, Ballard railway r4065613) are the assembled live ring clipped to the stored
+  Lake Union r2793813, Elliott Bay r13316235) are the assembled live ring clipped to the stored
   outline's bounding box.
 - **Appending live OSM**: `tools/spots/append-osm-features.mjs` appends live ways to a spot's data in the
   `build-data.mjs` schema.
 - **Furniture**: picnic tables with both seats and flagpoles at the mapped nodes come from `spots/furniture-extra.js` (the
   hash-locked `osm.js` draws one seat and no poles); `tourism=information` boards stay undrawn by design.
-  Playground equipment where OSM maps only the area: `spots/playground-kit.js` (generic climbing tower and swings).
 - **Backdrop** (`spots/source-landmark.js`): Mount Rainier and the Olympics recolour a copy of the shared USGS mesh with
   snow from 1950 m (blend 1650–1950 m) over haze-tinted rock and a 45 % haze mix — judged, not measured (artistic
   distant-view treatment; heights untouched). Midrise blocks take the same haze as the far ground under them.
@@ -118,12 +116,11 @@ barrel-vaulted canopy left of the sign is neither confirmed nor excluded (small 
 **Source gaps**: Steinbrueck Park benches — none mapped in the park (the two mapped benches nearby, n8508584428 and
 n8508584429, are on 1st Ave / Pike Place) and no recorded positions, so none are drawn.
 
-## Seattle Center: Space Needle, Chihuly Garden and Glass, MoPOP (`space-needle`, `chihuly`, `mopop`)
+## Seattle Center: Space Needle, Chihuly Garden and Glass, MoPOP (`space-needle`)
 
-One scene (`seattle-center`, polygon union ≈ 290 × 330 m), three spawns: Space Needle 47.61995, −122.34935 heading 0°
-(south base plaza by the Howard S. Wright fountain); Chihuly 47.6204, −122.3504 heading 80° (garden path west of the
-Glasshouse); MoPOP 47.6216, −122.3474 heading 250° (5th Ave N under the monorail). Ground ≈ 40 m (OSM `ele=40` at the
-Needle).
+One scene (`seattle-center`, polygon union ≈ 290 × 330 m; the Chihuly and MoPOP areas are records of the scene, not
+arrivals). Arrival: Space Needle 47.61995, −122.34935 heading 0° (south base plaza by the Howard S. Wright fountain).
+Ground ≈ 40 m (OSM `ele=40` at the Needle).
 
 **Modelled**:
 - Space Needle (w12903132 + parts w394254330, w394254334, w394254484, w394254488): 184.4 m total, deck 158.5 m, top 42.1 m
@@ -206,131 +203,3 @@ game keeps its bent lines. From the deck panoramas the column lines are not visi
 
 **Not compared**: the Troll itself (the nearest official panorama is on the deck), the fences behind it, the Troll Eye
 Apartments sign. The knoll's east bank is wooded in Street View; the scene has lawn with scattered trees.
-
-## Waterfront (`waterfront`)
-
-**Modelled**: the rebuilt Alaskan Way promenade (viaduct removed 2019) from Pier 54 to Pier 60, Pier 57 / Miners Landing,
-the Great Wheel, the Aquarium and Ocean Pavilion, the Overlook Walk. Spawn 47.6069, −122.3416 heading 215°; that point lies
-in OSM water (w1417461574), so the postcard stand is the promenade paving 8 m north-east (scene 3.5, −7.5), Wheel on the
-same bearing.
-- Shoreline: the `natural=coastline` ways of relation 13316235 (unchanged in live OSM) run Pier 62 → Pier 54 round every
-  pier; water w1417461574 is the cove between the rebuilt Pier 58 (w1155067802, `start_date=2025-07-25`) and the seawall,
-  w776848804 the basin between Piers 59 and 60. The land / water edge comes from these (`waterfront-shore.js`).
-- Piers: the extract stored each pier relation as one concatenated ring (Pier 57 self-crossing, Piers 59 / 60 half their
-  area, Pier 56 reversed); the scene uses the live relations joined into closed rings (`waterfront-pier-rings.js`). The
-  Great Wheel base (−67.7, 81.2) and ticket booth (w429553385) stand on walkable deck.
-- Sheds as seen along Alaskan Way (Sep 2025 panoramas at 47.60520, −122.33931 and four points north to 47.60832,
-  −122.34237; header of `waterfront-piers.js`): Pier 54 pale grey-green two-storey (Ivar's, Ye Olde Curiosity Shop); Pier 55
-  red-brown under a dark hipped roof (Starbucks); Pier 56 dark green gabled with white trim, shopfront on its slanted
-  street end; Pier 57 red with MINERS LANDING in gold letters, yellow awnings; Pier 59 grey-green with SEATTLE AQUARIUM on
-  the street front; Pier 60 (w1154870289) a low open-sided shed under a shallow gable (VuVTZJti0rfyEFN0lJAiMQ @ 240). The panorama Google returns at 47.60625, −122.34070 is from the construction
-  years: not used.
-- Pier 57 is several sheds joined: each mapped `building:part` is its own gabled volume at its OSM height, ridges along
-  the pier — the 3-level main shed (w429553383, 10.9 m) with the 4-level raised middle shed (w396606860, 14.2 m,
-  clerestory windows) down its spine, the 2-level street-end shed on the slanted Alaskan Way front (w429553384, 7.6 m,
-  ridge along that front; MINERS LANDING on it, PIER 57 on the main gable above), the 2-level west shed (w429553382) and
-  the 1-level west tip (w396606855); a party wall is drawn by the taller part only. Pier 60: the shallow gable clipped
-  to its irregular 59-vertex plan (`spots/gable-plan.js`), on posts, the deck walkable under it.
-- Great Wheel (n1809238334): 53.3 m, 42 gondolas, 12.2 m over the water.
-- Ocean Pavilion (w1256939021, Aug 2024): charcoal ribbed cladding over a board-formed concrete base ≈ 2.2 m high
-  (d_zvaPdDFeRnyCx2epCvqA @ 250, nVwg3181AIHZBcGR4Gy80w @ 270), outside stair tower.
-- Overlook Walk (w1256939020, 2024): a thick pale concrete deck on round columns, walkable, solid at its level over Alaskan
-  Way (w1256939017, layer −1), railings as walls. Levels (DEM): 4.99 m at the Ocean Pavilion (47.608159, −122.342797),
-  7.5–7.9 m on Alaskan Way under the walk, 15.1–17.1 m on the slope, 23.83 m at MarketFront (47.609508, −122.342930); deck
-  15.5 m over the road (pavilion ground 5 m + OSM height 10.9 m) rising to 24 m. Salish Steps (w1320933922 + w1320933923)
-  are a 6.5 m flight from the deck's west edge to the promenade (cLi3KbZ4ALUiPoUywFMtKw @ 70); the east stair core
-  (w1289027232–4, w1256939012, levels 1–4) is a "take the stairs" use (its flights are too small for the game's body).
-- Promenade: planted beds (OSM `natural=scrub`, `landuse=flowerbed`, `man_made=bioswale`) carry low shrubs; a two-way cycle
-  track between road and promenade; lamps are tall dark square-section posts with a slim arm and flat head, every 22 m
-  (not the shared cobra). Pier 58 playground (w1417461575, equipment not mapped) uses the generic kit.
-- **Businesses** appended from live OSM (2026-11-12): Mark's Ark, Pirates Plunder, Sports Den, The Sourdough Bakery (Pier 57); The
-  Seattle Shop at Pier 56, WingDome (Pier 56); Starbucks, Seattle Shirt Company, Burgundy Viscosi Gallery (Pier 55); Ivar's
-  Acres of Clams, Ye Olde Curiosity Shop, Simply Seattle, Ivar's Fish Bar, Great State Burger, Premier Meat Pies,
-  Harley-Davidson Motorcycles (Pier 54); Copperworks Tasting Room & Distillery. Mapped closed (`disused:*`), not signed:
-  Frankly Sweets, Salt District (Pier 55). The 95 Pike Place Market businesses on the bluff are signed in `pike-place`, not
-  here.
-- **Documented exception (OSM incomplete)**: "Elliott's Oyster House" has no OSM object; its sign is on the Pier 56 street
-  gable in the Sep 2025 panorama, and the game shows the name there only.
-
-**Estimates**: shed eave / ridge heights (OSM gives 10.9 m for Piers 54 / 55 and 4.3–14.2 m for Pier 57's parts), window
-rhythm, colours; Pier 57's eaves (ridge − 2.4 m main, − 1.6 m middle, − 1.4 m 2-level parts, − 0.7 m west tip), 0.45 m
-roof overhang and the clerestory row; Pier 60 (no height or roof tags): eave 5.2 m, ridge 7 m, ridge along the plan's
-long axis, posts every ≈ 6 m, 0.6 m overhang, dark grey roof over a pale soffit; Salish Steps width; promenade lamp post 9 m, arm 2 m, head size; the
-Overlook Walk's bridge steps w1320933924/5 are folded into the deck's one level (their fall is not known). Source gaps kept:
-the water triangle (−39.5, 58.4)–(−35.6, 65.7)–(−33.6, 65.8) lies outside Pier 57 (r812609) and Pier 58 in OSM and is water
-in the coastline; Pier 55's three inner rings are recorded in `waterfront-pier-rings.js` and not opened (the coastline
-treats them as land).
-
-**Source gaps**: the Ocean Pavilion's oculus and planted roof (no view of the roof, no OSM roof object; the roof is the
-green-grey tint only); planters and bins on Alaskan Way (not mapped; open paving in the game). No official panorama lies
-within 45 m of Piers 55–57.
-
-## Ballard Locks (`ballard-locks`)
-
-**Modelled**: north bank (Administration Building, garden), the large and small locks, spillway dam, the public crossing,
-the south-bank plaza and fish ladder. Spawn 47.6664, −122.397 heading 180°. Lift up to 26 ft (7.9 m).
-- Layout from OSM: large-lock gates w293079629 (west), w293079656 (intermediate), w1305545916 (east); small-lock gates
-  w1305545915 / w293079859; lock and guide walls are `man_made=breakwater` polygons w159935907 (the 355 m wall between the
-  locks), w51818718 (small lock's south wall and guide wall), w51818719, w1305542077; spillway = `waterway=dam` w32823954,
-  70 m from the small lock's south wall SSW to the south bank; public crossing = footways w472179838 – w285286403 –
-  w472179843 – w1475183519 – w1475183520 (west gate, middle wall, small-lock gate, south wall, dam) plus w472179834 over the
-  intermediate gate (gate decks 2.1 m wide, 1.3 m clear between railings); fish ladder w764035003, w285286401 (21 weirs,
-  rebuilt 1976) and viewing room n3413278212 (tunnel footway w285281016) on the south bank. Large lock 251.5 × 24.4 m, small
-  lock 45.7 × 9.1 m.
-- Levels (DEM, `fine-dem-ballard-locks*.js`): lake 4.98 m, tidewater −0.36 m (the DEM's low-water surface, used as a fixed
-  tide), coping and north bank 7.0 m.
-- Spillway (Y0Yw3Wz4h2RpdyuvBvYE7w): stained concrete piers, an arched concrete service bridge with pipe railings above the
-  dark ribbed gate leaves, the public footbridge along the downstream face ≈ 2.4 m below it with galvanised railings and
-  lamp posts; gate tops a little above the footbridge deck. No red hoist boxes.
-- Buildings (1915: Administration Building w51475867, Operating Houses w285289605 / w285289606, Control Tower w223562285
-  of 1969): grey concrete walls with arched openings (Administration front), red tile hipped roofs (seen from the dam).
-- `scenes/ballard-locks-buildings.js`: the 1915 buildings carry a concrete tile with tall round-arched windows; the
-  Control Tower (w223562285: `man_made=tower`, `tower:type=observation`, 1969, the lock's VHF station "Locks") is a
-  concrete shaft on its footprint under a glazed control cab, flat roof and radio mast; the Fish Ladder Viewing Room
-  (n3413278212, wheelchair, 07:00–21:00) is entered at the mapped tunnel mouths (ramp w285281015 → tunnel w285281016,
-  steps w285281017): the scene's ground is one terrain surface, so the room is built apart (like the Carusel bar) — a dim
-  concrete room with six windows into the ladder and salmon swimming upstream past them.
-- Administration garden w60973304 (`leisure=garden`): wooded with tall conifers in Street View, drawn as conifers on a 5 m
-  staggered grid. Carl S. English Jr. Botanical Garden: w51475864.
-- Salmon Waves (n3211770269, Paul Sorey 2001, SPU04.087; `scenes/ballard-locks-art.js`): "Seven stainless steel waves
-  varying from 6 to 9 ft. high", 350 sq ft, blue LEDs; on plaza w1475183524 over the fish ladder (layer −1).
-  AVeeBVnYYgdepI_VExHVWQ @ 60: seven brushed-steel bands curling over into spirals in a loose row running east, curls
-  facing the promenade. The DEM is hydro-flattened over most of the plaza; its dry samples give 6.72 / 6.94 m, so the plaza
-  is a deck at −1.67 relative with a 1.05 m concrete parapet where it stands over water or lower ground (open at the mapped
-  footways).
-- Salmon Bay Bridge (BNSF bridge 6.3, `man_made=bridge` w859885667, movable span on w34680546 / w53826213 at 122.4021 W):
-  rust-brown camelback through truss, counterweight tower at the north end (from W Commodore Way); a silhouette.
-
-**Estimates**: footbridge and service-bridge levels (lake +0.1 m / +2.5 m) and all wall tops (7.0 m, the north bank's coping)
-read from one panorama and the bank; the large chamber moves as one sheet across the intermediate gate; Salmon Waves'
-layout, facing and curl from one panorama; plaza level from two dry DEM samples; parapet 1.05 × 0.25 m; the garden's
-conifer grid and tree sizes; 1915 building heights; the arched windows' size and rhythm (one per 3.2 m bay and 3 m
-floor); Control Tower shaft 9 m, cab 3 m with a 0.45 m overhang, mast 4.5 m; the viewing room's size (18 × 7 × 3.2 m),
-six 2.4 × 2.2 m windows, the water colour and the 14 salmon.
-
-**Not compared** (no panorama of the lock grounds): the visitor centre, the garden's planting; roof-tile colour against a
-reference. Lock-wall panoramas put the game's eye in the chamber (no valid comparison).
-
-## Gas Works Park (`gas-works`)
-
-**Modelled**: Kite Hill with the sundial, the fenced generator towers, Play Barn and picnic shelter, the Prow, lawn relics,
-the lake view closed by the high bridges. Spawn 47.6456, −122.3356 heading 160°. The towers are fenced with no climbing
-(three fatal falls, 2012 / 2022 / 2025).
-- Levels: the whole park on a 5 m grid of the 1 m DEM (`fine-dem-gas-works.js`, 2,277 EPQS samples); lake 4.98 m, Kite
-  Hill summit 20.4 m (OSM `ele=20`), the Prow / "Lake View Point" (n3667766956) 10.8 m, shore path 6.1–6.2 m.
-- Sundial (n31096103, Charles Greening): 27'9" across, painted under the OSM pedestrian disc w191328703 ("Kite Hill").
-- Play Barn = the south shed w52137309 (Oct 2012 pano 8m6r8xCsZ1nuwWZ4N4U8sw): open sides, white posts with white wedge
-  braces, low grey corrugated roof, red / orange / pink machinery inside, tall blue and white vessels at its corner; the
-  north shed w52137316 is taller and grey (picnic shelter).
-- Lawn relics: `building=industrial` w406480498–w406480503 west of the barn are slender rust-brown towers 15–20 m with fat
-  sweeping pipes, a row of three low vessels (w406480503) and a small grey shed; "Concrete Train Trestles"
-  (`tourism=artwork` w405794428) a row of concrete bents.
-- Generator towers inside fence w4835090: OSM maps six round tanks of 6–7 m, one rectangular block, two chimneys
-  (`man_made=chimney`, 1.5 m) and nine small vessels (also w425465783, w449626310, w449626314); heights ≈ 15–25 m
-  (estimate; falls of 50 ft reported).
-- Aurora Bridge (w370645739, 870 m west) and I-5 Ship Canal Bridge (w4644173 / w474077561 along 122.3225 W, 1 km east) as
-  silhouettes at their mapped positions.
-
-**Not compared** (one official panorama within 60 m, at the entrance): the amphitheatre steps (not found in OSM), the
-sundial's real design (the scene's is stylised), the towers' individual shapes, the car park, the entrance sign, the
-Burke-Gilman trail edge, floatplane and houseboat positions.

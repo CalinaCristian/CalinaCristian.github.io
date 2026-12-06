@@ -9,8 +9,8 @@
 //  - Lacul Plumbuita r11546654: EU-DEM water surface 63.3–63.8 m, Strada Petricani on the bridge 64.3 m (a smoothed
 //    surface model under-reads a deck); the bridge panorama (44.474233, 26.124001 h 95, game/research/bucharest-pipera.md)
 //    shows the water "some metres below" the east railing. Estimate: 2.0 m below the street.
-//  - Lacul Tei w117140697: EU-DEM water 63.3 m; the park banks round it read about 1.5 m above the water on the Herăstrău
-//    chain's own scene review (buc-herastrau.js). Estimate: 1.5 m. The streets on the terraces round the valley stand
+//  - Lacul Tei w117140697: EU-DEM water 63.3 m; the park banks round it read about 1.5 m above the water, as on
+//    the other lakes of the Colentina chain. Estimate: 1.5 m. The streets on the terraces round the valley stand
 //    76–82 m (EU-DEM), far above the lake: the flat district cannot show that valley, only the bank.
 // Bank widths (2.4 m slope, 0.9 m revetment, 1.2 m slope on the Colentina band) are estimates.
 import { defaultSpecies } from './trees.js';
@@ -18,7 +18,7 @@ import { defaultSpecies } from './trees.js';
 const SUNKEN_LAKES = {
     pipera: {
         r11546654: { name: 'Lacul Plumbuita', water: -2.0, slopeW: 2.4, revW: 0.9, source: 'EU-DEM 63.3–63.8 m water vs 64.3 m deck; bridge panorama: water some metres below; level estimate' },
-        w117140697: { name: 'Lacul Tei', water: -1.5, slopeW: 2.4, revW: 0.9, source: 'EU-DEM 63.3 m water; bank height as the Colentina chain review (buc-herastrau.js); level estimate' },
+        w117140697: { name: 'Lacul Tei', water: -1.5, slopeW: 2.4, revW: 0.9, source: 'EU-DEM 63.3 m water; bank height as on the Colentina chain; level estimate' },
         w117140691: { name: 'Colentina through Pajiștea Petricani', water: -1.2, slopeW: 1.2, revW: 0.5, natural: true, source: 'stream band of the outline exception below; level estimate' },
     },
 };

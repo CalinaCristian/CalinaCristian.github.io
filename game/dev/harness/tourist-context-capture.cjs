@@ -6,7 +6,7 @@ const hash=x=>crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex'
 (async()=>{const b=await chromium.launch({headless:true,args:['--mute-audio','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});try{
  const context=await b.newContext({viewport:{width:1280,height:720}});await context.route(/api\.open-meteo\.com/,r=>r.fulfill({json:{error:true}}));
  const p=await context.newPage();p.setDefaultTimeout(180000);const ids=process.env.SPOTS?process.env.SPOTS.split(','):await p.evaluate(async()=>{const m=await import(`http://127.0.0.1:${location.port}/game/src/spots/index.js`);return m.SPOTS_ALL.map(s=>s.id)}).catch(()=>null);
- const spotIds=ids||['pike-place','chihuly','space-needle','fremont-troll','waterfront','ballard-locks','gas-works','mopop','old-town-lipscani','stavropoleos-cec','arcul-de-triumf','palace-parliament','peoples-salvation-cathedral','cismigiu','village-museum','herastrau-park',];
+ const spotIds=ids||['pike-place','space-needle','fremont-troll','old-town-lipscani','arcul-de-triumf','palace-parliament','cismigiu'];
  const revision=cp.execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),dirty=!!cp.execFileSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8'}).trim(),records=[];
  for(const id of spotIds){const errors=[],onerror=e=>errors.push(e.message);p.on('pageerror',onerror);
   try{await p.goto(`http://127.0.0.1:${port}/game/dev/spots.html?id=${id}&manual=1&audit=0&q=high&ov=day&weather=clear&season=summer&date=2026-07-15T12:00:00Z&ui=0`);await p.waitForFunction(()=>window.spotDev?.ready);await p.evaluate(()=>spotDev.step(1,.05));

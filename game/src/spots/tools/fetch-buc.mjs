@@ -27,7 +27,6 @@ export const BUC_SCENES = {
     'buc-parliament': ['palace-parliament', 'peoples-salvation-cathedral'],
     'buc-old-town': ['old-town-lipscani', 'stavropoleos-cec'],
     'arcul-de-triumf': ['arcul-de-triumf'],
-    'buc-herastrau': ['herastrau-park', 'village-museum'],
     'cismigiu': ['cismigiu'],
 };
 

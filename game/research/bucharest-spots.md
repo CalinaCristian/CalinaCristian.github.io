@@ -38,8 +38,8 @@ Reference images: [`refs/buc-spots/`](refs/LICENSES.md).
   gate panorama); a front-only shopfront would have to live outside osm.js. Old Town opts out (`shopEvidence: false`).
 - **Name boards.** Mapped named venues get a board on their own building; names are the OSM names, colours procedural.
   Closed venues (OSM `disused:` / lifecycle tags) get none. Strip clubs, massage parlours and erotic shops (17 adult-venue
-  POIs in Old Town) stay unsigned by design, although Street View shows their lit signs. The north scenes (Arcul,
-  Herăstrău / Village Museum) build with `urban: false`: no shopfronts (villas, embassies, museum and park
+  POIs in Old Town) stay unsigned by design, although Street View shows their lit signs. The north scene (Arcul)
+  builds with `urban: false`: no shopfronts (villas, embassies, museum and park
   buildings behind walls and trees); named businesses / embassies / museums get a plain board on the façade facing the
   nearest mapped way, slid and narrowed so it never hangs past a corner (`scenes/buc-green.js` `businessSigns`,
   `boardOnWall`).
@@ -123,7 +123,7 @@ Reference images: [`refs/buc-spots/`](refs/LICENSES.md).
   stand is built at n11064727155, about 250 m from the arrival. The direction of its row and the six bikes shown are
   estimates. n11064727154 has no walking route from the square in the scene and is not built.
 
-### People's Salvation Cathedral (`peoples-salvation-cathedral`)
+### People's Salvation Cathedral (area record `peoples-salvation-cathedral`, no arrival)
 
 - **Modelled (OSM):** Catedrala Națională w232332568: 120.7 × 70.9 m, 127 m (133 m to the cross), bell tower 86 m over the
   west portal, long axis 95°. Piazza r16698908 (pedestrian area, 13,270 m² in OSM; 11,600 m² and 23,000 people per en
@@ -138,7 +138,8 @@ Reference images: [`refs/buc-spots/`](refs/LICENSES.md).
 
 ## Old Town and south Calea Victoriei (scene `buc-old-town`)
 
-Spots `old-town-lipscani` and `stavropoleos-cec`. Walkable: the research `walk_extent` of each spot (Lipscani 28–71 and
+Visit `old-town-lipscani`; `stavropoleos-cec` is an area record of the scene, not an arrival. Walkable: the research
+`walk_extent` of each area (Lipscani 28–71 and
 upper Smârdan; Strada Stavropoleos from the church to Caru' cu Bere), `OLD_TOWN_FOCUS` in
 `scenes/old-town-nightlife.js`. Everything else is the source streets and buildings as scenery. Façades not trimmed by the scene follow the Bucharest rules (19th-century
 stucco fronts below 7 storeys).
@@ -228,9 +229,7 @@ Coldplay, June 2024, antena3.ro; guitar case and hours are estimates).
   (`spots/club-music.js`, "Lipscani after dark", 2026) is an original procedural composition, CC0-1.0: no samples,
   quotations, recordings or known melodies.
 
-### Stavropoleos, Caru' cu Bere, CEC Palace and the History Museum (`stavropoleos-cec`)
-
-The entry arrives on Str. Stavropoleos.
+### Stavropoleos, Caru' cu Bere, CEC Palace and the History Museum (area record `stavropoleos-cec`)
 
 - **Stavropoleos church** w78444014 (1724; 17.9 × 13.8 m, about 18 m high, est.): ochre plaster under dark timber-shingle
   roofs (panoramas Str. Stavropoleos 44.43189, 26.09864 and 26.09812); frieze colours estimated. The churchyard boundary is
@@ -310,44 +309,6 @@ The entry arrives on Str. Stavropoleos.
 - **A local would notice if wrong:** it stands in a busy roundabout reached by signalised crossings; light granite with long
   carved inscriptions on all four attic faces; bronze medallions of Ferdinand and Maria on the south face; terrace open in
   season.
-
-## King Michael I (Herăstrău) Park and the Village Museum (scene `buc-herastrau`)
-
-### Herăstrău park (`herastrau-park`)
-
-- **Charles de Gaulle** bronze n530686317 (Mircea Corneliu Spătaru) at the south-east entrance. Panorama (44.466759,
-  26.085790): wide asphalt forecourt, the bronze on a lawn island with a paved path and flower beds (beds not modelled),
-  closed woods behind (the game's park is thinner).
-- **Statues:** mapped `artwork_type=statue` objects are standing figures, or small animal forms for the three animal
-  bronzes (Curcan, Căprioară, Gâscanul); bust / statue material follows the OSM `material` tag; each faces the nearest
-  mapped path; the Sleeping Nymph n1342884103 reclines on a plinth. Michael Jackson plaque n2382565617 (the 1992 concert
-  fact is not plaque-sourced).
-- **Japanese garden** w28342074 (10,749 m²): live OSM maps only a dog park (w274448991) and a footway (w339802841) inside, no
-  water and no bridge, so none is drawn. The stone lanterns (from this dossier's description) stand at estimated positions
-  clear of both; the cherries are an estimated scatter.
-- **Shore:** the mapped asphalt promenade w370524819; lake r1130828. The water edge (coping / quay) and the garden planting
-  are unseen: no official panorama within 230 m of the south shore or the Japanese garden.
-- **Casa Presei Libere** r15922160 at its real position 1.3 km north-west, view-only; it closes the Kiseleff axis in the
-  panorama at 44.475032, 26.074000 (faint in the game haze).
-- **Trees:** 6,723 estimated park trees; beyond 320 m from the walk extents the two-lump far crown.
-- Mapped and drawn: playground n2791579390, viewpoints n2791530781 / n2791530802 on Insula Trandafirilor.
-- **A local would notice if wrong:** dozens of stone busts on plinths along asphalt alleys; joggers, cyclists and
-  rollerbladers; benches full of retirees; lake railings, ducks, pedal and tour boats.
-
-### Dimitrie Gusti National Village Museum (`village-museum`)
-
-- **Modelled (OSM):** museum grounds and fence w29701978 (778 × 264 m, 10 ha); wooden church w277782593 (15.8 × 6.6 m,
-  graveyard crosses n13004324741… south), identified as Dragomirești (1718–22) because it is the only wooden church in the
-  sector (spire over 35 m from a single press source); Gospodăria din Ieud w277782449; Palatul Elisabeta w102780052
-  (backdrop). The households are generic regional types on the real footprints. Point-mapped houses Casa Mastaacăn Neamț
-  n6815285188 (OSM spelling) and Casa Naruja, Vrancea n6815289695 get a peasant house at their node.
-- **Windmills: not placed.** No `man_made=windmill` in live OSM inside w29701978 (2026-11-12) and no official panorama inside
-  the museum (nearest official coverage on Kiseleff, 44.47155, 26.07613), so there are no positions to place them at.
-- **Panoramas used:** Kiseleff at the museum (44.471548, 26.076127; 44.472284, 26.075721): plane-tree verge, cycle track,
-  dense wood; the gate is not visible from the coverage.
-- **A local would notice if wrong:** houses in small fenced yards on grass; the church's needle spire and shingles
-  everywhere, a tall spruce beside it; steep shingle or reed roofs, whitewashed walls in Oltenia / Muntenia; well sweeps,
-  wayside crosses, wattle fences; dirt alleys under big old trees.
 
 ## Cișmigiu Gardens (`cismigiu`)
 

@@ -24,22 +24,18 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const RES = path.join(ROOT, 'game/research');
 const OUT = path.join(ROOT, 'game/data/spots');
 
-/** scene → member spots (the first member gives the default spawn), origin, research file, OSM dir */
+/** scene → member records (the visit first: it gives the default spawn; the others are areas of the same scene, with
+ *  their own extent, plaques and crowd lines, not visits), origin, research file, OSM dir */
 export const SCENES = {
     'fremont-troll': { members: ['fremont-troll'], research: 'seattle-spots.json', osmDir: 'sea-spots', tz: 'America/Los_Angeles' },
     'pike-place': { members: ['pike-place'], research: 'seattle-spots.json', osmDir: 'sea-spots', tz: 'America/Los_Angeles' },
     'seattle-center': { members: ['space-needle', 'chihuly', 'mopop'], research: 'seattle-spots.json', osmDir: 'sea-spots', tz: 'America/Los_Angeles', origin: { lat: 47.6205063, lon: -122.3493043, elev: 40.5 }, name: 'Seattle Center' },
-    'waterfront': { members: ['waterfront'], research: 'seattle-spots.json', osmDir: 'sea-spots', tz: 'America/Los_Angeles', origin: { lat: 47.6069, lon: -122.3416, elev: 0 } },
-    'ballard-locks': { members: ['ballard-locks'], research: 'seattle-spots.json', osmDir: 'sea-spots', tz: 'America/Los_Angeles' },
-    'gas-works': { members: ['gas-works'], research: 'seattle-spots.json', osmDir: 'sea-spots', tz: 'America/Los_Angeles' },
     // ---- Bucharest (research schema adapted by bucSpot(); OSM + terrain from tools/fetch-buc.mjs, cached outside git)
     'buc-parliament': { members: ['palace-parliament', 'peoples-salvation-cathedral'], research: 'bucharest-spots.json', buc: true, tz: 'Europe/Bucharest', origin: { lat: 44.42735, lon: 26.0905 }, name: 'Dealul Arsenalului',
         spawns: { 'palace-parliament': [44.42741, 26.09205, 268], 'peoples-salvation-cathedral': [44.42528, 26.08135, 52] } },
     'buc-old-town': { members: ['old-town-lipscani', 'stavropoleos-cec'], research: 'bucharest-spots.json', buc: true, tz: 'Europe/Bucharest', origin: { lat: 44.4313, lon: 26.0995 }, name: 'Centrul Vechi',
         spawns: { 'old-town-lipscani': [44.43218, 26.10100, 95], 'stavropoleos-cec': [44.43212, 26.09830, 140] } },
     'arcul-de-triumf': { members: ['arcul-de-triumf'], research: 'bucharest-spots.json', buc: true, tz: 'Europe/Bucharest', spawns: { 'arcul-de-triumf': [44.46632, 26.07850, 340] } },
-    'buc-herastrau': { members: ['herastrau-park', 'village-museum'], research: 'bucharest-spots.json', buc: true, tz: 'Europe/Bucharest', origin: { lat: 44.4710, lon: 26.0800 }, name: 'Herăstrău',
-        spawns: { 'herastrau-park': [44.46985, 26.08310, 0], 'village-museum': [44.47085, 26.07800, 40] } },
     'cismigiu': { members: ['cismigiu'], research: 'bucharest-spots.json', buc: true, tz: 'Europe/Bucharest', spawns: { 'cismigiu': [44.43700, 26.09120, 320] } },
 };
 
@@ -50,8 +46,6 @@ const BUC_TITLES = {
     'old-town-lipscani': ['Lipscani = Leipzig', 'Guild streets', "Manuc's Inn (1808)", 'Curtea Veche, 1459', 'Curtea Veche church', 'Cărturești Carusel'],
     'stavropoleos-cec': ['Stavropoleos (1724)', 'Byzantine chant', "Caru' cu Bere", 'CEC Palace', 'National History Museum'],
     'arcul-de-triumf': ['Dimensions', '1922 → 1936', 'Architect and sculptors', 'The royal medallions', 'Earlier arches'],
-    'village-museum': ['Opened 1936', 'A whole country', '56 railway wagons', 'Dragomirești church', 'The 2002 fire', 'Visitors'],
-    'herastrau-park': ['187 hectares', 'From marsh to park', 'Many names', 'Why "Herăstrău"', 'Mammoths'],
     'cismigiu': ['The oldest garden', 'The name', 'Skating since 1883', "Writers' Rotunda", 'Swans and pelicans'],
     'peoples-salvation-cathedral': ['127 metres', 'Murano mosaics', 'The great bell', 'Consecrated', 'The piazza'],
 };

@@ -3,7 +3,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import { ILIAD, iliadPile } from '../src/spots/scenes/seattle-center-heroes.js';
-import { SALMON_WAVES, waveGeometry } from '../src/spots/scenes/ballard-locks-art.js';
 import { FOUNTAIN_RING_LL, FOUNTAIN } from '../src/spots/scenes/seattle-center-fountain.js';
 
 test('Olympic Iliad (n3211770187): 41 tubes of 48-64 in, inside the 60 x 30 x 45 ft envelope', () => {
@@ -14,15 +13,6 @@ test('Olympic Iliad (n3211770187): 41 tubes of 48-64 in, inside the 60 x 30 x 45
         const halfUp = Math.abs(Math.sin(tilt)) * len / 2 + Math.abs(Math.cos(tilt)) * d / 2, halfAlong = Math.abs(Math.cos(tilt)) * len / 2;
         assert.ok(y + halfUp <= ILIAD.H + 0.05 && y - halfUp >= -0.05, 'within the height');
         assert.ok(Math.abs(x) <= ILIAD.W / 2 + halfAlong && Math.abs(z) <= ILIAD.D / 2 + len / 2, 'near the footprint');
-    }
-});
-
-test('Salmon Waves (n3211770269): seven waves, 6-9 ft high', () => {
-    assert.equal(SALMON_WAVES.n, 7);
-    for (const H of [SALMON_WAVES.hMin, SALMON_WAVES.hMax]) {
-        const g = waveGeometry(H); g.computeBoundingBox();
-        assert.ok(Math.abs(g.boundingBox.max.y - H) < 0.12, `top ${g.boundingBox.max.y.toFixed(2)} vs ${H.toFixed(2)}`);
-        assert.ok(g.boundingBox.min.y > -0.1);
     }
 });
 

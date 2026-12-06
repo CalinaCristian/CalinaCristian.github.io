@@ -151,15 +151,15 @@ async function runSave() {
             const g = window.game, A = g.achievements, before = A.completion().total;
             const fire = (d, t = 'dmcv:activity') => window.dispatchEvent(new CustomEvent(t, { detail: d }));
             g.emit('activity', { spot: 'cismigiu', id: 'rowboat' });                       // game.emit (buc / bel form)
-            fire({ spot: 'gas-works', id: 'kite', first: true });                          // window event (sea form)
+            fire({ spot: 'pike-place', id: 'fish', first: true });                         // window event (sea form)
             fire({ type: 'deploy', kind: 'district', stats: { flights: 1 } }, 'dmcv:drone'); fire({ type: 'land', kind: 'district', dist: 800, alt: 120, stats: { flights: 1, maxDist: 800, maxAlt: 120 } }, 'dmcv:drone');
             fire({ type: 'photo', kind: 'district', alt: 90, dist: 300, stats: { photos: 1 } }, 'dmcv:drone'); fire({ type: 'gohere', dist: 200 }, 'dmcv:drone');
             g.onParkingEvent?.({ type: 'ticket', fine: { amount: 0, currency: 'RON' } });
-            fire({ spot: 'herastrau-park', id: 'bike' });                                 // spots/bike.js (not live before: +1 total)
+            fire({ spot: 'cismigiu', id: 'bike' });                                       // spots/bike.js (not live before: +1 total)
             fire({ spot: 'old-town-lipscani', id: 'wcp-bar' });                           // restored hidden project room (owner-requested Easter egg)
             fire({ spot: 'cismigiu', id: 'tour' });                                       // spots-core guided tour
             await new Promise(r => setTimeout(r, 100));
-            const ids = ['wcp-bar', 'lm-cismigiu-boat', 'lm-gasworks-kite', 'lm-bike', 'tour-first', 'drone-first', 'drone-ceiling', 'drone-range', 'drone-photo', 'drone-gohere', ...(g.onParkingEvent ? ['park-ticket'] : [])];
+            const ids = ['wcp-bar', 'lm-cismigiu-boat', 'lm-pike-fish', 'lm-bike', 'tour-first', 'drone-first', 'drone-ceiling', 'drone-range', 'drone-photo', 'drone-gohere', ...(g.onParkingEvent ? ['park-ticket'] : [])];
             const r = { n: ids.length, got: ids.filter(id => A.isUnlocked(id)), hiddenProjectUnlocked: A.isUnlocked('wcp-bar'), toursBuc: A.count('tours-buc'), all: A.isUnlocked('landmarks-all'), before, after: A.completion().total, spotsTotal: A.completion().parts.find(p => p.key === 'spots').total };
             for (const id of [...ids, 'landmarks-all']) delete A.state.unlocked[id]; A.state.sets.activities = []; A.save(true);
             return r;

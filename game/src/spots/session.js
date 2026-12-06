@@ -97,7 +97,7 @@ export class SpotSession {
         // one entry per activity: the same offer at several points (two elevators, a venue's two doors) keeps the nearest
         { const me = this.ctl?.position || { x: 0, z: 0 }, seen = new Set(); acts.sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z));
             const keep = acts.filter((a) => { const k = a.full.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); acts.length = 0; acts.push(...keep); }
-        // short labels; activities sharing a "Verb: name" prefix (≥ 3, e.g. the Village Museum houses) become one group objective
+        // short labels; activities sharing a "Verb: name" prefix (≥ 3) become one group objective
         const pre = (l) => (/^([^:—]{3,40}):\s*(.+)$/.exec(l) || null), count = {};
         for (const a of acts) { const m = pre(a.full); if (m) count[m[1]] = (count[m[1]] || 0) + 1; }
         for (const a of acts) { const m = pre(a.full);
@@ -572,7 +572,7 @@ export class SpotSession {
         }
         if (moved) c.place?.();
     }
-    /** move the walker to another spawn of the same scene (seattle-center: space-needle / chihuly / mopop) */
+    /** move the walker to an arrival (spawn) of this scene */
     teleport(spotId) {
         const s = this.spot.spawns[spotId], entry = spotById(spotId); if (!s || !entry) return;
         this.cancelActivities('teleport');

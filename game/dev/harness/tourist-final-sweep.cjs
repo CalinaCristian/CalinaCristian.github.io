@@ -4,11 +4,10 @@ const fs = require('node:fs'), cp = require('node:child_process'), assert = requ
 const { chromium } = require('playwright');
 const out = process.env.OUT || '/tmp/tourist-final-sweep'; fs.mkdirSync(out, { recursive: true }); fs.copyFileSync(__filename, `${out}/runner.cjs`);
 const targets = [
-    ['fremont-troll', 'climb'], ['peoples-salvation-cathedral', 'candle'], ['old-town-lipscani', 'stairs'], ['stavropoleos-cec', 'candle'],
-    ['pike-place', 'coin'], ['chihuly', 'photo-hunt'], ['space-needle', 'Ride the elevator to the observation level'], ['mopop', 'photo-hunt'],
-    ['waterfront', 'ride'], ['ballard-locks', 'lockage'], ['gas-works', 'kite'],
+    ['fremont-troll', 'climb'], ['old-town-lipscani', 'stairs'],
+    ['pike-place', 'coin'], ['space-needle', 'Ride the elevator to the observation level'],
     ['arcul-de-triumf', 'photo-hunt'], ['palace-parliament', 'photo-hunt'],
-    ['cismigiu', 'Row a boat from Debarcader'], ['herastrau-park', 'rowboat'], ['village-museum', 'Record a virtual passport visit:'],
+    ['cismigiu', 'Row a boat from Debarcader'],
     ];
 (async () => {
     const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });

@@ -6,11 +6,11 @@
 // activities: a menu visit's tour still stops at each activity open at midday in summer (TOUR_ACTIVITIES), and the
 // Palace of the Parliament's stand is the I'Velo dock OSM maps (too far from the arrival to be a tour stop).
 //
-//   PORT=8188 [TOUCH=1] [SPOTS=cismigiu,gas-works] [OUT=/tmp/tour-bike] node game/dev/harness/tourist-tour-bike-check.cjs
+//   PORT=8188 [TOUCH=1] [SPOTS=cismigiu,pike-place] [OUT=/tmp/tour-bike] node game/dev/harness/tourist-tour-bike-check.cjs
 //   (serve the repo root on PORT first, e.g. `python3 -m http.server 8188`)
 const fs = require('node:fs'), assert = require('node:assert/strict'), { chromium } = require('playwright');
 const port = process.env.PORT || 8188, out = process.env.OUT || '/tmp/tourist-tour-bike', touch = process.env.TOUCH === '1';
-const SPOTS = (process.env.SPOTS || 'old-town-lipscani,stavropoleos-cec,palace-parliament,peoples-salvation-cathedral,village-museum,herastrau-park,cismigiu,pike-place,waterfront,ballard-locks,gas-works').split(',');
+const SPOTS = (process.env.SPOTS || 'old-town-lipscani,palace-parliament,cismigiu,pike-place').split(',');
 /** activity stops of the menu visits' tours at midday in summer (the bike stop is extra) */
 const TOUR_ACTIVITIES = { 'old-town-lipscani': 2, cismigiu: 3, 'pike-place': 3 };
 fs.mkdirSync(out, { recursive: true });
@@ -72,7 +72,7 @@ async function visit(page, context, id, errors) {
             }
             return tourState();
         };
-        // the stops before the bike (the cathedral's candle comes first)
+        // the stops before the bike
         window.reachBikeStop = () => {
             for (let k = 0; k < 4 && s.tour.stops[s.tour.i].kind !== 'bike'; k++) { standAtStop(); const t = guideToStop(); if (t.state !== 'arrive') return t; s.completeTourActivity(s.tour.stops[s.tour.i]); step(2); }
             standAtStop(); return guideToStop();

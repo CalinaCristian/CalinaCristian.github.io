@@ -6,7 +6,8 @@
 //  bust + the 1559 church (spot `old-town-lipscani`); Stavropoleos church
 //  (1724: carved porch with lobed arches, painted saint medallions, tiled
 //  tower), Caru' cu Bere, CEC Palace and the National History Museum on Calea
-//  Victoriei (spot `stavropoleos-cec`). Shared-surface cobbles, terraces with
+//  Victoriei (the scene data's second area record: extent, plaques, crowd lines;
+//  not a visit of its own). Shared-surface cobbles, terraces with
 //  awnings in front of every bar, cast-iron lanterns, shop signs from OSM.
 //  No photo textures (no freedom of panorama in Romania): all modelled.
 // ============================================================================
@@ -17,7 +18,6 @@ import { sourceFacadeFrame } from '../source-facade.js';
 import { buildSecretWcpBar } from './wcp-secret-bar.js';
 import { createVenueActivities } from '../venue-activities.js';
 import { collide } from '../walker.js';
-import { candleLight } from '../candle-light.js';
 import { terraceTables } from '../caru-order.js';
 import { buildCaruMici, buildCaruselErrand } from './old-town-activities.js';
 import { photoHunt } from '../photo-hunt.js';
@@ -156,9 +156,9 @@ function festoons(ctx, ways, { spacing = 5.5, height = 5.6 } = {}) {
 export default {
     env: { fogFar: 3000, ambientCity: 0.65, groundAlbedo: 0.15 },
     async build(ctx) {
-        const g = ctx.ground, d = ctx.data, spL = ctx.spot('old-town-lipscani'), spS = ctx.spot('stavropoleos-cec');
-        // The Stavropoleos entry's own ground (data extent, from the research `walk_extent`) is Strada Stavropoleos from the
-        // church to Caru' cu Bere (the part OLD_TOWN_FOCUS adds): tours, terraces and trim use it.
+        const g = ctx.ground, d = ctx.data, spL = ctx.spot('old-town-lipscani'), spS = d.spots['stavropoleos-cec']; // (the Strada Stavropoleos / Calea Victoriei area record)
+        // The Stavropoleos area's ground (data extent, from the research `walk_extent`) is Strada Stavropoleos from the
+        // church to Caru' cu Bere (the part OLD_TOWN_FOCUS adds): terraces and trim use it.
         // (r2) Live OSM, Overpass 2026-11-12 21:39 UTC, against the 2026-11-07 extract for Lipscani / Smardan / Selari / Covaci /
         // Franceza (236 named venues unchanged): one node deleted, three surveyed 2026-11-08/09 and two theatres mapped as
         // ways were missing. Applied here until the scene data is rebuilt; positions are the OSM node / way centres.
@@ -175,7 +175,7 @@ export default {
         // All prepared streets/buildings remain in the 600 m scenery context.
         const focused=(x,z)=>inPoly(x,z,OLD_TOWN_FOCUS), plaque=ctx.plaque.bind(ctx), challenge=ctx.challenge.bind(ctx);
         ctx.plaque=(p,x,z,...args)=>focused(x,z)?plaque(p,x,z,...args):null;
-        ctx.challenge=(id,o={})=>{const sp=id==='old-town-lipscani'?spL:id==='stavropoleos-cec'?spS:null;return sp && focused(o.x??sp.photo.iconic.x,o.z??sp.photo.iconic.z)?challenge(id,o):null;};
+        ctx.challenge=(id,o={})=>{const sp=id==='old-town-lipscani'?spL:null;return sp && focused(o.x??sp.photo.iconic.x,o.z??sp.photo.iconic.z)?challenge(id,o):null;};
         // a flat old town (bare-earth grid) — smooth the DEM noise
         const T0 = g.heightAt(0, 0); g.mod((x, z, h) => T0 + (h - T0) * 0.35);
         // most old-town buildings have no height in OSM: 2–5 storeys (uneven skyline), lantern-lit ground floors
@@ -339,13 +339,8 @@ export default {
             ctx.extras.curteaVecheVisit=photoHunt(ctx,{x:CV.bust.x+4,z:CV.bust.z+4,title:'Frame the Old Court details',targets,
                 unavailable:'Explore these historic details from the public street. Current access inside the excavations has not been verified.',
                 onDone:s=>bucActivity(s,'old-town-lipscani','curtea-veche','🏛 Old Court details framed','You framed the bust, church and mapped court remains from outside. This does not claim admission inside the excavations.')});}
-        if (ST) {const candle=candleLight(ctx,new THREE.Vector3(),{title:'A virtual candle at Stavropoleos',portable:true,focus:new THREE.Vector3(ST.x,gy(ST.x,ST.z)+6,ST.z),
-            onDone:s=>bucActivity(s,'stavropoleos-cec','stavropoleos','🕯 Candle practice completed','You lit and placed a temporary virtual candle in a handheld holder. This does not locate a real rack or imply current interior access.')});
-            ctx.extras.stavropoleosCandle=candle;
-            ctx.interactables.push({kind:'candle',x:ST.west.x-6.6,z:-66.4,r:2.4,label:'Light and place a virtual candle',cond:s=>s.spot.id==='stavropoleos-cec',use:s=>candle.start(s)});}
         if (CA) ctx.challenge('old-town-lipscani', { x: CA.ecx + (CA.front.x - CA.ecx) * 0.75, z: CA.ecz + (CA.front.z - CA.ecz) * 0.75, heading: (Math.atan2(CA.ecx - CA.front.x, -(CA.ecz - CA.front.z)) * 180 / Math.PI + 360) % 360, r: 6, tol: 40, text: 'Cărturești Carusel: the white atrium and its stacked balconies (best from the level-2 balcony)' });
         if (MA) ctx.challenge('old-town-lipscani', { x: MA.gate.x + MA.gn.x * 14, z: MA.gate.z + MA.gn.z * 14, heading: (Math.atan2(-MA.gn.x, MA.gn.z) * 180 / Math.PI + 360) % 360, r: 7, tol: 30, text: "Hanul lui Manuc's gate on Str. Franceză" });
-        ctx.challenge('stavropoleos-cec', { view: ST ? [ST.x, ST.z] : null, r: 7, tol: 30 });
         // crowd: busy lanes, waiters at every terrace, a tour at Stavropoleos, the Caru' cu Bere queue
         const groups = [...WB.groups];
         // waiters at the terraces nearest the arrival points, turned toward their tables (talking, not standing stiff)
@@ -374,7 +369,6 @@ export default {
                 if(party.length>=64||!focused(x,z)||collide(ctx.colliders,x,z,.45,g.heightAt(x,z)+.3)||party.some(p=>Math.hypot(p.x-x,p.z-z)<1.1)||NIGHTLIFE&&Math.hypot(x-NIGHTLIFE.entry.x,z-NIGHTLIFE.entry.z)<2.2)continue;
                 party.push({x,z,r:0,n:1,act:'talk',party:true,fixedYaw:true,personas:['local_young','tourist_uk','tourist_it','tourist_us']});}}
         ctx.crowdCfg = {
-            spots: ['old-town-lipscani', 'stavropoleos-cec'],
             personas: { local_young: 4, tourist_uk: 2.5, tourist_it: 1.8, tourist_us: 1.8, tourist_de: 1.5, tourist_fr: 1.2, local_elder: 1, local_parent: 2.2, kid: 1.6 }, // (families walking: more parents and children)
             walkers: 92, paths, groups:groups.filter(q=>q.wcpFan||focused(q.x??q.line?.[0]?.[0],q.z??q.line?.[0]?.[1])).concat(party),
         };
@@ -392,11 +386,8 @@ export default {
         // ambience
         ctx.sound('crowd', 120, -60, 60, 1); ctx.sound('crowd', 200, 120, 50, 0.8); ctx.sound('crowd', -60, -66, 40, 0.6);
         ctx.sound('bell', CV.church?.x ?? 205, CV.church?.z ?? 134, 260, 0.45); ctx.sound('traffic', -240, -60, 120, 0.7); ctx.sound('traffic', 300, 0, 120, 0.5);
-        // spawns
+        // spawn
         ctx.spawns['old-town-lipscani'] = NIGHTLIFE ? { x:NIGHTLIFE.entry.x+3,z:NIGHTLIFE.entry.z+2.5,heading:headingFromBearing(300) } : { x:128,z:-56.5,heading:headingFromBearing(78) };
-        // (r2) The Stavropoleos entry arrives on Strada Stavropoleos between Caru' cu Bere and the church (it shared the
-        // Smardan arrival, 300 m away: its guided tour could not reach the church, the candle or its postcard).
-        ctx.spawns['stavropoleos-cec'] = ST ? { x: -84, z: -66.5, heading: headingFromBearing(100) } : { ...ctx.spawns['old-town-lipscani'] };
         ctx.extras.walkBoundary=walkBoundary(()=>[OLD_TOWN_FOCUS,
             ...(NIGHTLIFE?.room.visible?[NIGHTLIFE.polygon]:[]),
             ...(ctx.extras.wcpRoom?.room.visible?[[[7994.2,7999.5],[8005.8,7999.5],[8005.8,8011],[7994.2,8011]]]:[])]);

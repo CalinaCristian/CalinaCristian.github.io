@@ -1,7 +1,8 @@
 // ============================================================================
 //  Dealul Arsenalului (Bucharest): the Palace of the Parliament seen from
-//  Piața Constituției (spot `palace-parliament`) and the People's Salvation
-//  Cathedral on its piazza behind it (spot `peoples-salvation-cathedral`).
+//  Piața Constituției (spot `palace-parliament`), with the People's Salvation
+//  Cathedral on its piazza behind it as part of the scene (its own area record
+//  in the scene data: extent, crowd lines; not a visit).
 //
 //  Palace (Anca Petrescu & team, 1984–97): modelled from the OSM building and
 //  its parts (outer wings 29 m, tier ring 58 m, central block 86 m; rel 2230391,
@@ -14,11 +15,10 @@
 //  Square: granite setts used as a car park, the curved 9-storey ministry blocks
 //  (arcaded ground floor, loggia top storey), the first Bd. Unirii fountains,
 //  the "București 1459" clock, boulevard candelabras. Cathedral: landmarks.js
-//  model (bCathedral, read-only import) on its granite piazza with the candle
-//  pavilion; Calea 13 Septembrie blocks behind.
+//  model (bCathedral, read-only import) on its granite piazza; Calea 13
+//  Septembrie blocks behind.
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
-import { candleLight } from '../candle-light.js';
 import { photoHunt } from '../photo-hunt.js';
 import { compileRaceCourse } from '../race-course.js';
 import { runnersRace } from '../runners-race.js';
@@ -394,7 +394,7 @@ function buildCathedralModel(ctx, PY) {
 }
 function polyArea2(p) { let a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += (p[j][0] - p[i][0]) * (p[j][1] + p[i][1]); return a / 2; }
 
-/** the cathedral piazza (granite slabs on the hill), the landmarks.js model, candle pavilion, bell sounds */
+/** the cathedral piazza (granite slabs on the hill), the landmarks.js model, bell sounds */
 const placeLandmarkNote = 'landmarks.js bCathedral is not used here: its drum windows read as blue glass up close (spec 12 Request)';
 function buildCathedral(ctx) {
     const d = ctx.data, g = ctx.ground;
@@ -406,7 +406,7 @@ function buildCathedral(ctx) {
     const piazza=piazzaSource?.poly||[[-768,96],[-570,96],[-570,216],[-768,216]];
     // The western building w1223607029 is outside the mapped esplanade. It
     // remains a source building; the former rectangle incorrectly erased it.
-    ctx.extras.cathedralContext={piazzaSource:piazzaSource?.source||null,piazza,removedUnverifiedCandlePavilion:true};
+    ctx.extras.cathedralContext={piazzaSource:piazzaSource?.source||null,piazza};
     const yc = g.heightAt(-654, 158);
     const PY = Math.round(yc * 10) / 10; void placeLandmarkNote;
     g.flatten(piazza, PY, 18);
@@ -430,15 +430,13 @@ function buildCathedral(ctx) {
     }
     const wallMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9, side: THREE.DoubleSide });
     ctx.add(walls.build('cathedral-source-retaining-walls', { matOverrides: { stone: wallMaterial } }));
-    // No source establishes the former permanent pavilion/racks. The optional
-    // candle exercise uses a temporary handheld prop on the mapped forecourt.
-    return { PY, x: lm?.x ?? -654, z: lm?.z ?? 158, candle: { x: -726, z: 170 }, paintPiazza };
+    return { PY, x: lm?.x ?? -654, z: lm?.z ?? 158, paintPiazza };
 }
 
 export default {
     env: { fogFar: 5200, ambientCity: 0.3, groundAlbedo: 0.15 },
     async build(ctx) {
-        const g = ctx.ground, d = ctx.data, spP = ctx.spot('palace-parliament'), spC = ctx.spot('peoples-salvation-cathedral');
+        const g = ctx.ground, d = ctx.data, spP = ctx.spot('palace-parliament');
         const G = palaceGround(ctx);
         const C = buildCathedral(ctx);
         const P = buildPalace(ctx, G);
@@ -474,7 +472,7 @@ export default {
         // from the cathedral (Help Net, Drogheria Vector, Froo, Mega Image, Twin Dent, Allucinante …). Names, positions and
         // kinds from the OSM nodes (live OSM 2026-11-12: none tagged disused); one sign per venue on its own building's
         // street face. Lettering colours are the brands' public colours where known, else a neutral estimate.
-        { const boxes = [spP, spC].map((s) => polyBox(s.extent.polygon)), near = (x, z) => boxes.some((e) => x > e.x0 - 130 && x < e.x1 + 130 && z > e.z0 - 60 && z < e.z1 + 60); // the street fronts seen from the walks
+        { const boxes = Object.values(d.spots).map((s) => polyBox(s.extent.polygon)), near = (x, z) => boxes.some((e) => x > e.x0 - 130 && x < e.x1 + 130 && z > e.z0 - 60 && z < e.z1 + 60); // the street fronts seen from the walks
             const closed = (p) => Object.keys(p).some((k) => /^(disused|abandoned|was)(:|$)/.test(k));
             const S = poiSigns(ctx, { inside: near, max: 60, accept: (p) => !closed(p) && (!!(p.shop && p.shop !== 'vacant') || ['restaurant', 'cafe', 'bar', 'pub', 'fast_food', 'ice_cream', 'bank', 'pharmacy', 'dentist', 'clinic', 'money_transfer', 'bicycle_rental'].includes(p.amenity) || p.tourism === 'hotel') });
             ctx.extras.venueSigns = { signs: S.signs.map((q) => ({ source: q.source, text: q.text })), skipped: S.skipped };
@@ -501,11 +499,9 @@ export default {
         ] });
         // flags + flag on the roof wave in the real wind
         ctx.onUpdate((dt, s) => { const w = s.r3d.weather?.windKmh ?? 12; for (const f of GD.flags) f.update(s.t, w); P.roofFlag.update(s.t, w); });
-        // plaques: palace (along the square's west edge facing the palace) and cathedral (piazza)
+        // plaques: palace (along the square's west edge facing the palace)
         const PL = spP.plaques;
         PL.forEach((pl, i) => ctx.plaque(pl, 44 + (i % 2) * 0.1, -60 + i * 22, -Math.PI / 2, { style: 'park', credit: i === 1 ? 'Chief architect Anca Petrescu (1950–2013) with a team of about 700 architects.' : null }));
-        const CPL = spC.plaques;
-        if (C) CPL.forEach((pl, i) => ctx.plaque(pl, -730, 130 + i * 11, -Math.PI / 2, { style: 'park', y: C.PY }));
         // Balcony geometry remains; a visitor does not teleport through the
         // unmodelled halls. The public square supplies three real facade views.
         {const pt=P.portico;photoHunt(ctx,{x:44,z:-16,title:'Frame the Palace facade',unavailable:'Interior and balcony access require an organised visit; they are unavailable in this scene.',targets:[
@@ -551,25 +547,14 @@ export default {
         addPalaceQuiz(ctx, { x: QUIZ.x + 3.2, z: QUIZ.z });
         // 27 November to 27 December: the Christmas market on the empty north-east part of the square (palace-xmas.js)
         const XMAS = { x: 86, z: -38 }; addChristmasMarket(ctx, XMAS);
-        // cathedral: light a candle
-        if (C) {
-            const candle = candleLight(ctx, new THREE.Vector3(), { title: 'A virtual candle at the cathedral', portable: true, focus: new THREE.Vector3(C.x, C.PY + 30, C.z), onDone: s => bucActivity(s, 'peoples-salvation-cathedral', 'candle', '🕯 Candle practice completed', 'You lit and placed a virtual candle in a handheld holder. The real lumânărar location is unverified; this does not represent a permanent rack on the piazza.') });
-            ctx.extras.cathedralCandle = candle;
-            // (owner, 2026-12-06: "the light and place whatever doesn't even show me a path to get there") the candle belongs
-            // to the cathedral visit: from Piața Constituției it lies 900 m away behind the Palace's fence, with no
-            // way to walk there, so the Palace visit does not list it
-            ctx.interactables.push({ kind: 'candle', x: C.candle.x, z: C.candle.z, r: 2.4, label: 'Light and place a virtual candle', cond: s => s.spot.id === 'peoples-salvation-cathedral', use: s => candle.start(s) });
-        }
         // postcards
         // postcard: the frontal view across Piața Constituției on the Bd. Unirii axis (the Bd. Libertății sidewalk, ≈ 190 m from the east front)
         ctx.challenge('palace-parliament', { view: [-160, -10.5], x: 31, z: -10.5, heading: 270, pitch: 14, r: 18, tol: 26 });
-        ctx.challenge('peoples-salvation-cathedral', { view: [C?.x ?? -654, C?.z ?? 158], x: -731, z: 165, heading: 85, pitch: 28, r: 6, tol: 28, text: 'From the mapped west forecourt, outside the church inner ring and the western source building, looking toward the main portal and bell tower.' });
         // crowd
         const cl = SQ.clock, cat = C || { x: -654, z: 158, PY: 14 };
         // (round 4) the mapped walls, fences and hedges this scene does not draw itself (buc-barriers.js)
         osmBarriers(ctx, { skip: ['w94522653', 'w178307163'] });
         ctx.crowdCfg = {
-            spots: ['palace-parliament', 'peoples-salvation-cathedral'],
             personas: { tourist_uk: 2, tourist_de: 2, tourist_us: 1.5, tourist_bg: 1.5, local_young: 3, local_elder: 2, local_parent: 1.5, kid: 0.8 },
             walkers: 46, paths: ctx.footLines().filter((l) => !l.some(([x, z]) => x < 12 && x > -480 && z > -320 && z < 292)),
             groups: [
@@ -601,12 +586,11 @@ export default {
         // Mediului", capacity 10). The row's direction (along the building line, bikes facing the boulevard) and the six
         // bikes shown are estimates. The other mapped dock (n11064727154, Strada Izvor) has no walking route from the
         // square in this scene and is not built.
-        if (ctx.spotId === 'palace-parliament') { const dock = d.pois.find((p) => p.id === 'n11064727155' && p.amenity === 'bicycle_rental');
+        { const dock = d.pois.find((p) => p.id === 'n11064727155' && p.amenity === 'bicycle_rental');
             if (dock) { ctx.extras.bikeRental = addBikeRental(ctx, { x: dock.x, z: dock.z, heading: Math.PI / 2, n: 6, name: 'I\'Velo', colour: '#d7262e' });
                 ctx.extras.bikeRentalSource = { sourced: true, id: dock.id, branch: dock.branch, capacity: +dock.capacity, x: dock.x, z: dock.z, displayedBikes: 6, estimated: 'row direction, bikes shown' }; } }
-        // spawns: the square by the clock looking at the palace; the piazza's south-west corner looking at the west front
+        // spawn: the square by the clock looking at the palace
         ctx.spawns['palace-parliament'] = { x: cl.x - 4, z: cl.z - 3, heading: headingFromBearing(268) };
-        ctx.spawns['peoples-salvation-cathedral'] = { x: -732, z: 169, heading: headingFromBearing(85) };
         // (round 2) The loader's cap kept the 1400 trees nearest the two walks and deleted the rest: Izvor park (308
         // mapped trees north of Bd. Națiunile Unite) and the streets beyond stood bare, where a tree line closes the
         // view (Street View, 2024). The same 1400 stay in the stock builder; all the others are drawn as far canopy.

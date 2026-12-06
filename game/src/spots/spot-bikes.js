@@ -1,6 +1,6 @@
 // A bike stand near the arrival point of every large spot (owner, 2026-11-15: "i should have bikes in every tourist spot
-// that is large (so all except arcul de triumf and seattle needle maybe)"). Cișmigiu and Herăstrău keep their own placed
-// stands, and the Palace of the Parliament's stand is the I'Velo dock OSM maps there (buc-parliament.js); elsewhere the
+// that is large (so all except arcul de triumf and seattle needle maybe)"). Cișmigiu keeps its own placed
+// stand, and the Palace of the Parliament's stand is the I'Velo dock OSM maps there (buc-parliament.js); elsewhere the
 // stand goes on the nearest flat, dry, free stretch of the walk 5–35 m from the spawn, facing it, off the carriageways,
 // inside the spot's walk boundary. That station layout is a game estimate, not a mapped dock. A bike is transport: it
 // is not one of a visit's counted activities, and a guided tour's bike stop comes on top of its three activities.
@@ -10,8 +10,7 @@ import { distPolyline } from './kit.js';
 
 /** the large spots that get a stand: not the Arc's island, the Seattle Center / Space Needle visit or the Fremont
  *  Troll's underpass */
-export const BIKE_SPOTS = new Set(['old-town-lipscani', 'stavropoleos-cec', 'peoples-salvation-cathedral',
-    'village-museum', 'herastrau-park', 'cismigiu', 'pike-place', 'waterfront', 'ballard-locks', 'gas-works']);
+export const BIKE_SPOTS = new Set(['old-town-lipscani', 'cismigiu', 'pike-place']);
 
 export function addSpotBikes(ctx, spotId, city) {
     if (!BIKE_SPOTS.has(spotId) || ctx.extras.bikeRental) return null;

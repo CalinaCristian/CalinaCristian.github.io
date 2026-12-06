@@ -31,24 +31,15 @@ import { SpotSession } from './session.js';
 import { addSpotBikes } from './spot-bikes.js';
 export { spotProgress, SpotSession, placeLabel, setNightWindows } from './session.js';
 
-// ---------------------------------------------------------------------------- registry (Seattle 10 + Bellevue 4; Bucharest added by its builder)
+// ---------------------------------------------------------------------------- registry
 export const SPOTS_ALL = [
     { id: 'pike-place', city: 'seattle', name: 'Pike Place Market & the Gum Wall', lat: 47.60897, lon: -122.33987, kind: 'walk', scene: 'pike-place', blurb: 'Seattle\'s 1907 public market under the red PUBLIC MARKET CENTER neon sign: flying fish, Rachel the bronze pig, the original Starbucks and the Gum Wall in Post Alley.' },
-    { id: 'chihuly', city: 'seattle', name: 'Chihuly Garden and Glass', lat: 47.6204, lon: -122.3504, kind: 'walk', scene: 'seattle-center', blurb: 'Dale Chihuly\'s glass art at the foot of the Space Needle: the Glasshouse with its 100-ft red-orange-yellow suspended sculpture and a garden of glass among plants.' },
     { id: 'space-needle', city: 'seattle', name: 'Seattle Center · Space Needle & Chihuly', lat: 47.61995, lon: -122.34935, kind: 'walk', scene: 'seattle-center', blurb: 'One Seattle Center visit: ride up the Space Needle, lean back over the city, dodge the International Fountain and play the singing flowers.' },
     { id: 'fremont-troll', city: 'seattle', name: 'Fremont Troll', lat: 47.6506, lon: -122.34722, kind: 'walk', scene: 'fremont-troll', blurb: 'An 18-ft (5.5 m) concrete troll crouching under the north end of the Aurora Bridge, crushing a real Volkswagen Beetle in its left hand.' },
-    { id: 'mopop', city: 'seattle', name: 'Museum of Pop Culture (MoPOP)', lat: 47.6216, lon: -122.3474, kind: 'walk', scene: 'seattle-center', blurb: 'Frank Gehry\'s "smashed guitar" of 21,000 stainless-steel and painted-aluminium shingles, with the Monorail gliding straight through it.' },
-    { id: 'waterfront', city: 'seattle', name: 'Waterfront: Great Wheel & Pier 57', lat: 47.6069, lon: -122.3416, kind: 'walk', scene: 'waterfront', blurb: 'The rebuilt Elliott Bay waterfront: the 175-ft Great Wheel over the water at Pier 57, Miners Landing, the Aquarium and the Overlook Walk.' },
-    { id: 'ballard-locks', city: 'seattle', name: 'Ballard Locks & fish ladder', lat: 47.6664, lon: -122.397, kind: 'walk', scene: 'ballard-locks', blurb: 'Boats rise and fall 26 ft between Puget Sound and the lakes; salmon climb the fish ladder; a botanical garden on the north bank.' },
-    { id: 'gas-works', city: 'seattle', name: 'Gas Works Park', lat: 47.6456, lon: -122.3356, kind: 'walk', scene: 'gas-works', blurb: 'The rusted towers of the last US coal-gasification plant on a lawn promontory in Lake Union, a kite hill and a skyline view.' },
     // ---- Bucharest (research: game/research/bucharest-spots.json; scenes share a module when adjacent)
     { id: 'palace-parliament', city: 'bucharest', name: 'Palace of the Parliament & Piața Constituției', lat: 44.42741, lon: 26.09205, kind: 'walk', scene: 'buc-parliament', blurb: 'The heaviest building on Earth, seen from the vast square at the head of Bulevardul Unirii: 270 m of cream stone façade, 84 m tall, built 1984–97.' },
-    { id: 'peoples-salvation-cathedral', city: 'bucharest', name: 'People\'s Salvation Cathedral', lat: 44.42528, lon: 26.08135, kind: 'walk', scene: 'buc-parliament', blurb: 'The tallest Orthodox church in the world (127 m), white stone and gilded domes on the hill behind the Palace of the Parliament; consecrated 2018–2025.' },
     { id: 'old-town-lipscani', city: 'bucharest', name: 'Old Town · clubs, Carusel & a hidden bar', lat: 44.43218, lon: 26.10100, kind: 'walk', scene: 'buc-old-town', blurb: 'Lipscani, Smârdan and Strada Stavropoleos: order mici and a halbă from the waiter at Caru’ cu Bere, fetch a Romanian classic for the bookseller in Cărturești Carusel, and after 22:00 follow a regular into the circle on Freddo’s dance floor; and a secret sports room.' },
-    { id: 'stavropoleos-cec', city: 'bucharest', name: 'Stavropoleos, Caru\' cu Bere & CEC Palace', lat: 44.43212, lon: 26.09830, kind: 'walk', scene: 'buc-old-town', blurb: 'A tiny 1724 Brâncovenesc jewel of a church between a neo-Gothic beer hall, the domed CEC Palace and the National History Museum.' },
     { id: 'arcul-de-triumf', city: 'bucharest', name: 'Arcul de Triumf', lat: 44.46632, lon: 26.07850, kind: 'walk', scene: 'arcul-de-triumf', blurb: 'Bucharest\'s 27 m granite triumphal arch (1936) for the First World War and the 1918 union, in a busy roundabout on Șoseaua Kiseleff.' },
-    { id: 'village-museum', city: 'bucharest', name: 'Dimitrie Gusti National Village Museum', lat: 44.47085, lon: 26.07800, kind: 'walk', scene: 'buc-herastrau', blurb: 'A whole Romanian village of real wooden houses, wells and churches moved to the shore of Lake Herăstrău in 1936, with the 1722 church from Dragomirești.' },
-    { id: 'herastrau-park', city: 'bucharest', name: 'King Michael I (Herăstrău) Park', lat: 44.46985, lon: 26.08310, kind: 'walk', scene: 'buc-herastrau', blurb: 'Bucharest\'s biggest park: an alley of stone busts of writers and composers, the Sleeping Nymph, a Japanese garden and the south tip of Lake Herăstrău.' },
     { id: 'cismigiu', city: 'bucharest', name: 'Cișmigiu Gardens', lat: 44.43700, lon: 26.09120, kind: 'walk', scene: 'cismigiu', blurb: 'Bucharest\'s oldest public garden (1847–54): row on the winding lake (skate on it in winter), take a chess bet and play table — backgammon — against a park regular.' },
 ];
 /** spots still being built: loadable by id (dev page) but not listed in SPOTS / the game menu until verified */
@@ -62,11 +53,9 @@ export const ACTIVITIES = [
     // (owner, 2026-11-15) only interactive activities: the photo walks / framing rings, look-outs and walk-to goals are
     // retired (spot-availability.js RETIRED_ACTIVITIES)
     ['cismigiu', 'rowboat', 'Row the boatman\'s errand'], ['cismigiu', 'skating', 'Skate three laps (winter)'], ['cismigiu', 'chess-problem', 'Mate in two at La Șahiști'], ['cismigiu', 'backgammon', 'Beat Doru at backgammon'],
-    ['herastrau-park', 'boat', 'Boat on Lake Herăstrău'], ['village-museum', 'farmhouse', 'Collect a virtual household passport'],
     ['old-town-lipscani', 'wcp-bar', 'Hidden project'], ['old-town-lipscani', 'romanian-style', 'Romanian style'], ['old-town-lipscani', 'wcp-halba', 'A halbă at the hidden bar'],
     ['old-town-lipscani', 'caru-mici', 'Patru mici și o halbă at Caru’ cu Bere'], ['old-town-lipscani', 'carusel-book', 'Find the classic in Cărturești Carusel'],
     ['old-town-lipscani', 'freddo-dance', 'Intră în cerc at Freddo'],
-    ['peoples-salvation-cathedral', 'candle', 'Light a candle'], ['stavropoleos-cec', 'stavropoleos', 'Stavropoleos courtyard'],
     ['pike-place', 'fish', 'Catch a flying fish'], ['pike-place', 'fish-crew', 'Catch three salmon from the fish crew'], ['pike-place', 'starbucks-coffee', 'Stand in the line at the first Starbucks'], ['pike-place', 'gum-wall', 'Stick your mark on the Gum Wall'],
     ['arcul-de-triumf', 'arcul-crossing', 'Cross to the Arc on green'], ['arcul-de-triumf', 'arc-terrace-view', 'Binoculars on the terrace'],
     ['palace-parliament', 'palace-sprint', 'Win the marathon\'s finishing straight'], ['palace-parliament', 'ghici-cat', 'Out-guess the tour group at “Ghici cât?”'],
@@ -79,8 +68,7 @@ export const ACTIVITIES = [
  * reviewer lists all with `?spots=all` in the URL or localStorage `dmcv.spots.showAll` = '1'.
  */
 export const READY = new Set([ // Historical round5 review (2026-11-07); not the current menu-access gate.
-    'palace-parliament', 'peoples-salvation-cathedral', 'arcul-de-triumf', 'cismigiu', 'village-museum', 'herastrau-park',
-    'gas-works',
+    'palace-parliament', 'arcul-de-triumf', 'cismigiu',
 ]);
 const showAll = (() => { try { return /[?&]spots=all\b/.test(globalThis.location?.search || '') || globalThis.localStorage?.getItem('dmcv.spots.showAll') === '1'; } catch { return false; } })();
 for (const s of SPOTS_ALL) { s.ready = READY.has(s.id); s.available = MENU_AVAILABLE.has(s.id); s.menuTier = RECOMMENDED_SPOTS.has(s.id) ? 'recommended' : PARK_WALKS.has(s.id) ? 'parks' : 'views'; }
@@ -250,7 +238,7 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     if (trees.update) {
         const v = new THREE.Vector3();
         ctx.updaters.push((dt, s) => { s.camera.getWorldPosition(v); trees.update(v.x, v.z, v.y); });
-        const sp0 = Object.values(ctx.spawns)[0] || data.spots[data.members[0]].spawn; trees.update(sp0.x, sp0.z);
+        const sp0 = Object.values(ctx.spawns)[0] || data.spots[id]?.spawn || data.spots[data.members[0]].spawn; trees.update(sp0.x, sp0.z);
     }
     ctx.add(trees.group); ctx.colliders.push(...trees.colliders); ctx.crownMeshes.push(...trees.crowns);
     // facade surface detail (stone, rusticated bases, panel joints, plaster) on every facade material of the spot
@@ -274,7 +262,7 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     for (const c of ctx.challenges) { const dry = ctx.ground.nearestDry(c.x, c.z); c.x = dry.x; c.z = dry.z; } // never a pose in the water
     // spawns (research spawn unless the scene placed one)
     const spawns = {};
-    for (const sid of data.members) {
+    for (const sid of data.members) { if (!spotById(sid)) continue; // (a member without a registry entry is an area of the scene, not an arrival)
         const sp = ctx.spawns[sid] || (() => { const s = data.spots[sid].spawn; return { x: s.x, z: s.z, heading: headingFromBearing(s.heading_deg) }; })();
         const dry = ctx.ground.nearestDry(sp.x, sp.z); sp.x = dry.x; sp.z = dry.z;
         if (collide(colliders, sp.x, sp.z, 0.4, ctx.ground.heightAt(sp.x, sp.z) + 0.2)) { // spawn inside a building / prop: nearest free spot

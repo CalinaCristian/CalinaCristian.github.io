@@ -42,7 +42,7 @@ export function photoHunt(ctx, { x, z, y, r = 3, spot, cond, title, targets, una
     if (PHOTO_WALKS_OFFERED) ctx.interactables.push({ kind:'photo-hunt',x,z,y,r,label:title,cond:available,use:s=>available(s)&&flow.begin(s,{
         title,action:'Frame the detail',lockWalker:false,
         help:`${unavailable} Move along the public paths for a clear view, look with the mouse or swipe, centre the gold ring, then take each of ${targets.length} pictures.`,
-        started(s,r){r.step=0;r.flash=0;r.sightAt=-Infinity;guide.captures=[];r.busy=true;ring.visible=true;occluders=[];ctx.scene.traverse(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(['visitor-photo-guide','visitor-candle','virtual-handheld-candle-holder','activity-coin'].includes(p.name))return;const materials=Array.isArray(o.material)?o.material:[o.material];if(!materials.some(opaque))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();occluders.push(o);});},
+        started(s,r){r.step=0;r.flash=0;r.sightAt=-Infinity;guide.captures=[];r.busy=true;ring.visible=true;occluders=[];ctx.scene.traverse(o=>{if(!o.isMesh)return;for(let p=o;p;p=p.parent)if(['visitor-photo-guide','activity-coin'].includes(p.name))return;const materials=Array.isArray(o.material)?o.material:[o.material];if(!materials.some(opaque))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();occluders.push(o);});},
         update(dt,s,r){
             if(!available(s)){flow.cancel('entry');return;}
             const target=targets[r.step];if(!target)return;

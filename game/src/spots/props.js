@@ -1,6 +1,6 @@
 // ============================================================================
 //  Shared hero props for spot scenes: neon / painted signs, storefront fascias,
-//  arcade canopies, market stalls with produce, the Seattle Great Wheel, the
+//  arcade canopies, market stalls with produce, the
 //  Space Needle, distant skylines + mountains (fog-free impostors), totem
 //  poles, railings. Scenes compose these; nothing here is spot-specific data.
 // ============================================================================
@@ -125,62 +125,6 @@ export function stall(b, x, y, z, yaw, { w = 3.2, kind = 'produce', seed = 1, ba
     // price signs on sticks
     for (let i = 0; i < 3; i++) { const [px, pz] = P(-w / 2 + (i + 0.5) * w / 3, 0.62); b.box(px, y + 1.05, pz, 0.2, 0.13, 0.015, '#fffdf2', 'paint', yaw); }
 }
-/** a salmon (for flying fish) */
-export function fishMesh() {
-    const g = new THREE.Group(); g.name = 'fish';
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 8), new THREE.MeshStandardMaterial({ color: '#c9ccd0', metalness: 0.7, roughness: 0.3 }));
-    body.scale.set(0.16, 0.22, 0.9); g.add(body);
-    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 6), new THREE.MeshStandardMaterial({ color: '#e07a52', roughness: 0.5 })); belly.scale.set(0.12, 0.12, 0.7); belly.position.y = -0.04; g.add(belly);
-    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.25, 4), body.material); tail.rotation.x = -Math.PI / 2; tail.position.z = -0.52; tail.scale.x = 0.3; g.add(tail);
-    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-    return g;
-}
-
-// ---------------------------------------------------------------------------- Seattle Great Wheel (2012): 53.3 m, 42 gondolas
-function greatWheel(x, y, z, yaw, { spin = true } = {}) {
-    const grp = new THREE.Group(); grp.name = 'great-wheel'; grp.position.set(x, y, z); grp.rotation.y = yaw;
-    const H = 53.3, R = 24.5, hub = H - R - 1.5, white = '#f2f4f5';
-    const b = new GeoBatch();
-    // A-frame legs (both sides of the wheel plane, z = ±4)
-    for (const sz of [-4.2, 4.2]) for (const sx of [-14, 14]) b.rod([sx, 0, sz * 2.2], [0, hub, sz], 0.65, white, 'paint', 10, 0.45);
-    b.rod([0, hub, -4.6], [0, hub, 4.6], 1.1, '#d9dde0', 'steel', 14);
-    // base deck
-    b.box(0, -0.2, 0, 34, 1.2, 22, '#8f8a80', 'concrete');
-    const fixed = b.build('wheel-frame');
-    const rot = new THREE.Group(); rot.name = 'wheel-rotor'; rot.position.y = hub;
-    const w = new GeoBatch();
-    for (const sz of [-1.6, 1.6]) {
-        const ring = new THREE.TorusGeometry(R, 0.45, 8, 96); w.add(ring, 'paint', M(0, 0, sz), white); ring.dispose();
-        const ring2 = new THREE.TorusGeometry(R - 2.2, 0.28, 6, 96); w.add(ring2, 'paint', M(0, 0, sz), white); ring2.dispose();
-    }
-    for (let i = 0; i < 42; i++) {
-        const a = i / 42 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
-        for (const sz of [-1.6, 1.6]) w.rod([0, 0, sz * 1.8], [c * (R - 2.2), s * (R - 2.2), sz], 0.06, '#e8eaec', 'steel', 4);
-        for (const sz of [-1.6, 1.6]) w.rod([c * (R - 2.2), s * (R - 2.2), sz], [c * R, s * R, sz], 0.12, white, 'paint', 4);
-        w.rod([c * R, s * R, -1.6], [c * R, s * R, 1.6], 0.1, white, 'paint', 4);
-    }
-    const rotor = w.build('wheel-rotor-geo'); rot.add(rotor);
-    // gondolas (stay upright): one instanced mesh
-    const gG = new THREE.CylinderGeometry(1.25, 1.25, 2.4, 12); gG.rotateX(Math.PI / 2); gG.scale(1, 1.1, 1);
-    const gondolas = new THREE.InstancedMesh(gG, new THREE.MeshStandardMaterial({ color: '#cfd8de', metalness: 0.5, roughness: 0.15, emissive: '#000000' }), 42);
-    gondolas.castShadow = true; gondolas.frustumCulled = false;
-    grp.add(fixed, rot, gondolas);
-    // LED rim lights (night): an additive ring
-    const led = new THREE.Mesh(new THREE.TorusGeometry(R + 0.3, 0.12, 6, 128), new THREE.MeshBasicMaterial({ color: '#7fb8ff', toneMapped: false }));
-    led.position.y = hub; led.visible = false; grp.add(led);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
-    let ang = 0;
-    const update = (dt, night = 0) => {
-        if (spin) ang += dt * (Math.PI * 2 / 240); // 3 revolutions in 12 min
-        rot.rotation.z = ang;
-        for (let i = 0; i < 42; i++) { const a = ang + i / 42 * Math.PI * 2; v.set(Math.cos(a) * (R + 1.3), hub + Math.sin(a) * (R + 1.3) - 1.4, 0); m4.compose(v, q, one); gondolas.setMatrixAt(i, m4); }
-        gondolas.instanceMatrix.needsUpdate = true;
-        led.visible = night > 0.3; led.material.color.setHSL((performance.now() / 8000) % 1, 0.7, 0.6);
-        gondolas.material.emissive.set(night > 0.3 ? '#3a4a5a' : '#000000');
-    };
-    update(0);
-    return { group: grp, update, hub, radius: R, rotor: rot };
-}
 
 // ---------------------------------------------------------------------------- Space Needle (1962): 184 m
 /** The tower from ./space-needle.js (OSM parts + Street View) placed at (x, y, z); detail < 1 = the distant model. */
@@ -192,7 +136,7 @@ export function spaceNeedle(x, y, z, { detail = 1 } = {}) {
 // ---------------------------------------------------------------------------- distant skyline + mountains (fog-free impostors)
 /**
  * towers: [{x, z, w, d, h, c, crown?:'pyramid'|'stepped'|'spire'|'flat'}]; drawn with fog off and a haze tint so the
- * downtown skyline reads from Kerry Park / Gas Works / Meydenbauer at 1–9 km.
+ * downtown skyline reads at 1–9 km.
  */
 export function skyline(towers, { haze = '#9fb2c4', hazeK = 0.25, windows = true, y0 = 0 } = {}) {
     const grp = new THREE.Group(); grp.name = 'skyline';

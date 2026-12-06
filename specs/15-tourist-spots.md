@@ -8,13 +8,11 @@ driving). Owner role: **spots**. Inputs: research dossiers (spec 20), `OnFootCon
 ## Requirements
 
 R15.1 The spots of each city are chosen by evidence (tourism rankings, Wikipedia / Wikivoyage "see" lists, visitor numbers) in research.
-Candidates:
-- **Seattle + Bellevue**: Pike Place Market (Gum Wall, original Starbucks, fish throwing, the neon sign), Space Needle +
-  Seattle Center, Chihuly Garden and Glass, MoPOP, Fremont Troll, Waterfront + Great Wheel, Ballard Locks, Gas Works
-  Park.
-- **Bucharest**: Palace of the Parliament, Old Town (Lipscani, Hanul lui Manuc, Stavropoleos),
-  Cărturești Carusel, Arcul de Triumf, Herăstrău + Village Museum, Calea Victoriei + CEC Palace, Cișmigiu Gardens,
-  People's Salvation Cathedral.
+The visits:
+- **Seattle**: Pike Place Market (Gum Wall, original Starbucks, fish throwing, the neon sign), Space Needle +
+  Seattle Center (with the Chihuly Glasshouse), Fremont Troll.
+- **Bucharest**: Palace of the Parliament, Old Town (Lipscani, Hanul lui Manuc, Strada Stavropoleos and Caru' cu Bere,
+  Cărturești Carusel), Arcul de Triumf, Cișmigiu Gardens.
 
 R15.2 Each spot: a walk-only scene (~150–400 m across) at 1:1, built at high fidelity from research (dimensions,
 materials, colours, signage, props, vegetation), with the real neighbouring façades as backdrop, ambient crowd and sound,
@@ -27,9 +25,9 @@ spot-specific activities.
 R15.4 Access: the menu lists the ordered `MENU_ORDER` set in `game/src/spot-availability.js`; a spot joins it only with
 at least one current (not retired) interactive activity. The menu holds six: Old Town, Cișmigiu, Arcul de Triumf,
 the Palace of the Parliament, Pike Place, Space Needle (combined with Chihuly). Every other spot stays loadable by id (dev page,
-`?spots=all`). Retired visits and activities (`RETIRED_ACTIVITIES`) keep earned history but do not count toward current
-completion; achievement ids stay stable for saves (an achievement may accept an old activity key, e.g. the Glasshouse's
-`chihuly:` key). Menu touch targets are at least 44 px. The historical `READY` review set is not a menu gate.
+`?spots=all`). Retired activities (`RETIRED_ACTIVITIES`) keep earned history but do not count toward current
+completion; achievement ids stay stable for saves, and a save that names a visit, postcard, tour or achievement that no
+longer exists loads normally: unknown ids are ignored and totals count what exists. Menu touch targets are at least 44 px. The historical `READY` review set is not a menu gate.
 
 R15.5 Each spot loads in < 3 s, has ≤ 1 M unique scene triangles and runs at 60 fps at Auto. Submitted triangles
 (including shadow passes) are recorded separately from unique geometry; a warm cache or software-GL timing does not
@@ -52,9 +50,11 @@ streets in proportion to their length, not on a street's first point), and a bik
 R15.7 **Copyrighted public art and buildings**: artworks (Fremont Troll, Chihuly glass, Rachel the pig, sculptures) are
 modelled in 3D from researched descriptions and dimensions, never with photo textures, and the artist is credited on a
 plaque. The same holds for buildings in Romania (no freedom of panorama): photos are reference only. Deep water and
-dangerous structures stay unwalkable (Gas Works towers are fenced). Pike Place is car-free. Space Needle, Chihuly and
-MoPOP share one `seattle-center` scene; the `space-needle` entry owns its visit and activities, and MoPOP stays as mapped
-context with no activity, challenge, plaque or spawn.
+dangerous structures stay unwalkable. Pike Place is car-free. A scene holds its real neighbours as context of its one
+visit: the Chihuly Glasshouse and MoPOP at Seattle Center (MoPOP with no activity, challenge, plaque or spawn), the
+People's Salvation Cathedral on its piazza behind the Palace of the Parliament (no activity, challenge, plaque or
+spawn), Strada Stavropoleos with the church and Caru' cu Bere in Old Town. Their extents, plaques and crowd lines are
+area records of the scene data (`data.spots`), not visits.
 
 R15.8 **Short optional tours**: up to three activities available at that hour, each next stop the shortest walk from
 the last, within 800 m of validated walking path in all (the activities of one visit stand up to 290 m apart on foot). A

@@ -123,7 +123,7 @@ export default {
             ctx.extras.swanLake = swanInfo;
         }
         const b = new GeoBatch(), signs = [];
-        // (owner, 2026-11-11: "the bike functionality that was in Herăstrău added back for Cișmigiu") A docking station on a
+        // (owner, 2026-11-11: bikes for Cișmigiu) A docking station on a
         // paved pad beside the arrival alley (OSM way 39305680), on the side away from the lake. No station is mapped here:
         // its place, size and name are estimates.
         const bikeDock = (() => {
@@ -379,8 +379,8 @@ export default {
                     },
                     onDone: s => bucActivity(s, 'cismigiu', 'rowboat', '🚣 To Podul Mare and back', 'You rowed the boatman\'s errand on Lake Cișmigiu and brought the boat back whole. Row on, or E to go ashore.') });
                 // (owner, 2026-11-12: "row a boat seems to never work") The gate used to need a calendar month of April to
-                // October as well, so from November to March the landing only ever answered "Boats are seasonal". Like the
-                // Herăstrău and Meydenbauer courses it now follows the season the game shows: closed only in winter.
+                // October as well, so from November to March the landing only ever answered "Boats are seasonal". It now
+                // follows the season the game shows: closed only in winter.
                 const inSeason = s => !winterSeason(s);
                 ctx.extras.rowboat = { ride, path: loop, source: landing.id, landing, approach, boatman: { fictional: true, ...man }, bridge: bigBridge?.id || null };
                 ctx.interactables.push({ kind: 'rowboat', x: approach.x, z: approach.z, source: landing.id, r: 3, label: 'Row the boatman\'s errand to Podul Mare (warm season)', tourActivityIds: ['rowboat'], tourAvailable: inSeason, cond: () => !ride.active(), use: s => { if (!inSeason(s)) { s.ui.toast('🚣 No boats in winter', 'The boats are put away for the winter: the rink is up on the lake instead.'); return; } ride.start(s); } });

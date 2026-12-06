@@ -40,10 +40,6 @@ backgammon)" there.
   yellow, green, blue, violet) are the game's; so are the five pitches (C, D, E, G, A) and the repeat-the-tune game of
   three phrases (3, 4 and 5 notes). The real flowers answer movement with tones; they do not set a tune to repeat.
 
-### Museum of Pop Culture (`mopop`)
-- **Museum and the monorail** (`lm-mopop-monorail`): the Seattle Center Monorail runs through the Gehry building; daily
-  10:00–17:00. Sources: mopop.org/visit, Wikipedia.
-
 ### Pike Place Market and the Gum Wall (`pike-place`)
 - **Fish throwing** (`lm-pike-fish`): the fishmonger calls the order, the crew shouts it back and the fish is thrown over
   the counter to the wrapper (not into the crowd); Pike St × Pike Place, market hours. Sources: Wikipedia
@@ -71,23 +67,9 @@ backgammon)" there.
   Market's social services. Market legend: rub her snout and make a donation for good luck. Sources: Wikipedia
   Rachel_the_Pig; pikeplacemarket.org (Rachel the Piggy Bank).
 
-### Seattle Great Wheel, Pier 57 (`waterfront`)
-- **Ride** (`lm-great-wheel`): 175 ft, 42 gondolas (8 people), ≈ 12 min, three turns, 40 ft out over Elliott Bay;
-  11:00–21:00 daily (varies). Sources: Wikipedia, seattlegreatwheel.com (+ /faq/).
-
 ### Fremont Troll (`fremont-troll`)
 - **Climb on the Troll** (`lm-troll-climb`): climbing the 18 ft concrete troll (1990) for photos is the classic visit.
   Source: Wikipedia.
-
-### Ballard Locks (`ballard-locks`)
-- **Watch a lockage** (`lm-locks-lockage`): small lock 30 × 150 ft, large 80 × 825 ft; busiest U.S. lock by boats. Large
-  lock drained ≈ two weeks in November, small lock in March. Source: Wikipedia Hiram_M._Chittenden_Locks (the USACE page
-  returned 403).
-
-### Gas Works Park (`gas-works`)
-- **Kite on Kite Hill** (`lm-gasworks-kite`): artificial hill with a sundial at the top; daily 6:00–22:00. Tower climbing is
-  dangerous and entering the lake is prohibited (contaminated sediment). Sources: seattle.gov/parks/allparks/gas-works-park,
-  Wikipedia.
 
 ## Bucharest
 
@@ -98,20 +80,6 @@ backgammon)" there.
   1899; current menu and hours not confirmed. Sources: en.wikipedia Caru'_cu_Bere, carucubere.ro/en/history.
 - **Freddo dance floor** (`lm-freddo-dance`): a rhythm game on the game's own club track; fictional regular and crowd.
   What is real and what is fictional in the three: bucharest-spots.md, "Things to do by day and night".
-
-### Stavropoleos (`stavropoleos-cec`)
-- **Stavropoleos courtyard** (`lm-stavropoleos`): 1724 Brâncovenesc church of a convent of nuns; stone crosses and
-  tombstones in the courtyard; open daily, services on stavropoleos.ro. Sources: Wikipedia, stavropoleos.ro.
-
-### Village Museum (`village-museum`)
-- **Farmsteads** (`lm-village-passport`): open-air museum (1936) in King Michael I Park: 123 households, 363 monuments,
-  Dragomirești church (1722); open all year (schedule on muzeul-satului.ro not readable). Sources: Wikipedia,
-  muzeul-satului.ro.
-
-### King Michael I (Herăstrău) Park (`herastrau-park`)
-- **Boat round the lake** (`lm-herastrau-boat`) and **bike rental** (`lm-bike`): 74 ha lake, small boats allowed; I'Velo
-  rental at Piața Charles de Gaulle (OSM n2858053386: Mo–Fr 11:30–20:30, Sa–Su 9:30–20:30, check_date 2022). Sources:
-  Wikipedia (en, ro).
 
 ### Arcul de Triumf (`arcul-de-triumf`)
 - **The crossing** (`lm-arc-crossing`) and **the terrace** (`lm-arc-terrace-view`): the arch stands on a roundabout
@@ -144,8 +112,3 @@ backgammon)" there.
   day or two each year (2025: 29 November to 28 December). The game uses the 2026 dates every year and the hours
   common to every day, 12-22. Not sourced: the stall plan, the tree's position, vendors and prices; see the documented
   exception in [bucharest-spots.md](bucharest-spots.md).
-
-### People's Salvation Cathedral (`peoples-salvation-cathedral`)
-- **Nave and a candle** (`lm-cathedral-dome`): consecrated 2018; mosaics consecrated 26 October 2025, when it opened
-  permanently; hours not confirmed. Source: Wikipedia.
-

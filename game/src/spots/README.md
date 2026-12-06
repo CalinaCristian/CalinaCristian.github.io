@@ -77,7 +77,7 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   crossing itself), `spotting-game.js` (binocular aim and a timed round), `spot-bikes.js` (a stand at every large
   spot), `race-course.js` and `runners-race.js` (a lap or an open straight against two runners, with the course overlay: lane, start line, checkpoint gate, finish tape), `guess-quiz.js`
   (two guesses and a band), `mulled-wine.js` (market dates, the mug), `coffee-queue.js` (the Starbucks line), `fish-toss.js` (the Pike Place Fish round and the crew's everyday show: tables and timing; `fish-model.js` the salmon, `fish-hands.js` the catcher's two hands and paper), `gum-mark.js` (Gum Wall guides), `water-route.js` (paddle courses, dry-bank landings), `photo-hunt.js`, `venue-activities.js`
-  (held-item sequences), `eat-drink.js` (what every eaten or drunk thing is made of: the trip to the mouth, a level liquid, foam rings, steam, bitten food, crumbs, the head nod, the halbă), `caru-order.js` / `carusel-errand.js` / `dance-circle.js` (rules of the Old Town activities), `candle-light.js`, `coin-drop.js`, `dance-hud.js` (the Freddo rhythm game's canvas, pads and grade card), `first-person-limbs.js` (the visitor's own arms and legs, IK from hand / foot targets), `bike.js` (the rider's hands and the venue hands come from `../first-person-hands.js`),
+  (held-item sequences), `eat-drink.js` (what every eaten or drunk thing is made of: the trip to the mouth, a level liquid, foam rings, steam, bitten food, crumbs, the head nod, the halbă), `caru-order.js` / `carusel-errand.js` / `dance-circle.js` (rules of the Old Town activities), `coin-drop.js`, `dance-hud.js` (the Freddo rhythm game's canvas, pads and grade card), `first-person-limbs.js` (the visitor's own arms and legs, IK from hand / foot targets), `bike.js` (the rider's hands and the venue hands come from `../first-person-hands.js`),
   `backgammon-*.js`, `chess-problem.js` (chess rules, mate-in-two problems) and `chess-puzzle.js` (the bet at the table),
   `skating.js` (ice physics, laps) and `skate-rink.js` (the winter rink), `spot-cast.js` (fixed people with colliders,
   spoken lines shown in the panel), `tour.js` (guided-walk routing), `walk-boundary.js`
@@ -134,7 +134,9 @@ reachable decks, water level); the walker's deep-water / steep-sculpture barrier
 ## Adding a spot
 
 1. Add a `SCENES` entry in `tools/build-data.mjs` (Bucharest: `research: 'bucharest-spots.json'`, `osmDir: 'buc-spots'`,
-   `tz: 'Europe/Bucharest'`; several spots may share a scene with `members`). Run the builder.
+   `tz: 'Europe/Bucharest'`). `members` lists the visit first; further members are area records of the same scene
+   (a real neighbour with its own extent, plaques and crowd lines, e.g. the cathedral behind the Palace of the
+   Parliament): only a member with a `SPOTS_ALL` entry is a visit with an arrival. Run the builder.
 2. Add the spot to `SPOTS_ALL` in `index.js` (or `DEV_SPOTS` until verified); menu access is `MENU_ORDER` in
    `game/src/spot-availability.js`.
 3. Write `scenes/<scene>.js`:

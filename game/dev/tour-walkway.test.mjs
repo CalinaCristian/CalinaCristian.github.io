@@ -1,6 +1,5 @@
 // The guide's route planner (spots/tour.js) across a narrow public walkway: a 2 m lock-gate deck between railings
-// leaves a band about 1.3 m wide for a 0.34 m walker, which a 1.5 m search grid can step over (Ballard Locks,
-// sea-spots-b-4). The planner must find the walkway and every leg of its route must stay on it.
+// leaves a band about 1.3 m wide for a 0.34 m walker, which a 1.5 m search grid can step over. The planner must find the walkway and every leg of its route must stay on it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { findWalkPath, walkSegment, pathLength } from '../src/spots/tour.js';

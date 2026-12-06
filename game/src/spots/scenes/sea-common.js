@@ -37,7 +37,7 @@ export const NEEDLE_LL = [47.6205063, -122.3493043, 40.5];
 export const RAINIER_LL = [46.8529, -121.7604, 4392];
 /** Elliott Bay shoreline (north → south); land is east of it */
 export const ELLIOTT_SHORE = [[47.6440, -122.4100], [47.6380, -122.4000], [47.6330, -122.3880], [47.6290, -122.3790], [47.6240, -122.3690], [47.6200, -122.3600], [47.6165, -122.3545], [47.6125, -122.3470], [47.6090, -122.3432], [47.6060, -122.3410], [47.6030, -122.3385], [47.6000, -122.3370], [47.5960, -122.3375], [47.5920, -122.3395], [47.5860, -122.3440], [47.5800, -122.3500], [47.5700, -122.3600]];
-/** Lake Union (clockwise from the Fremont Cut), approximate shoreline incl. the Gas Works point */
+/** Lake Union (clockwise from the Fremont Cut), approximate shoreline */
 export const LAKE_UNION = [[47.6487, -122.3492], [47.6478, -122.3440], [47.6466, -122.3398], [47.6452, -122.3372], [47.6440, -122.3345], [47.6446, -122.3318], [47.6462, -122.3300], [47.6478, -122.3268], [47.6488, -122.3225], [47.6455, -122.3238], [47.6400, -122.3255], [47.6345, -122.3268], [47.6300, -122.3290], [47.6275, -122.3325], [47.6266, -122.3370], [47.6290, -122.3405], [47.6340, -122.3432], [47.6400, -122.3450], [47.6450, -122.3470], [47.6480, -122.3500]];
 /** Salmon Bay / Lake Washington Ship Canal is not needed by the downtown views. */
 
@@ -62,14 +62,14 @@ const HILLS = [ // lat, lon, height m, sigma m, exponent (2 = Gaussian; 3 = flat
     [47.6600, -122.3550, 70, 600, 2],     // Phinney Ridge
     [47.6620, -122.3340, 70, 550, 2],     // Wallingford
 ];
-/** bare-earth ground in m NAVD88 (calibrated: Kerry Park 101, Needle base 40, Pike Place 29, Columbia 52, Pioneer Sq 12, waterfront 6, Gas Works ≈ 10) */
+/** bare-earth ground in m NAVD88 (calibrated: Kerry Park 101, Needle base 40, Pike Place 29, Columbia 52, Pioneer Sq 12, the Elliott Bay shore 6) */
 export function seaHeight(la, lo) {
     if (inLakeUnion(la, lo)) return 6.1 - 4;             // Lake Union surface 6.1 m (bed below)
     const sd = shoreDist(la, lo); if (sd < 0) return -6;
     const band = (1 - smooth(47.622, 47.632, la)) * smooth(47.5995, 47.6045, la);
     let h = 4 + 6 * (1 - band) + (26 * smooth(30, 230, sd) + 8 * smooth(300, 900, sd)) * band;
     for (const [a, b, H, s, e] of HILLS) { const dx = (lo - b) * 75000, dy = (la - a) * 111000, d = Math.hypot(dx, dy) / s; h += H * Math.exp(-(e === 2 ? d * d / 2 : Math.pow(d, e))); }
-    // lake shores stay low (Gas Works point, Westlake, Eastlake)
+    // lake shores stay low (Westlake, Eastlake)
     const lu = Math.hypot((lo + 122.336) * 75000, (la - 47.637) * 111000); if (lu < 1500) h = lerp(Math.min(h, 10), h, smooth(500, 1500, lu));
     return h;
 }
@@ -313,7 +313,7 @@ export function seaMidrise(ctx, { box = [47.596, -122.372, 47.640, -122.312], n 
     for (const [style, list] of Object.entries(kinds)) {
         if (!list.length) continue;
         // (sea-spots-b-6) the midrise blocks take the full haze, as the far ground under them: with the skyline towers'
-        // 0.4 they stayed dark over slopes that had faded into the haze (Queen Anne / Capitol Hill from Gas Works read as
+        // 0.4 they stayed dark over slopes that had faded into the haze (Queen Anne / Capitol Hill from across Lake Union read as
         // dark blocks floating in the haze)
         const mat = facadeMaterial(style, { haze: 1 });
         const im = new THREE.InstancedMesh(geo, mat, list.length);
@@ -569,7 +569,7 @@ export function seaBackdrop(ctx, o = {}) {
     });
     return out;
 }
-const ACT_IDS = { 'lm-needle-up': 'elevator', 'lm-needle-loupe': 'loupe', 'lm-needle-cocktail': 'cocktail', 'lm-needle-coffee': 'coffee', 'lm-needle-wine': 'wine', 'lm-needle-bill': 'bill', 'lm-great-wheel': 'great-wheel', 'lm-pike-fish': 'fish', 'lm-pike-fish-crew': 'fish-crew', 'lm-gum-wall': 'gum-wall', 'lm-pike-rachel': 'rachel', 'lm-troll-climb': 'climb', 'lm-gasworks-kite': 'kite', 'lm-locks-lockage': 'lockage' };
+const ACT_IDS = { 'lm-needle-up': 'elevator', 'lm-needle-loupe': 'loupe', 'lm-needle-cocktail': 'cocktail', 'lm-needle-coffee': 'coffee', 'lm-needle-wine': 'wine', 'lm-needle-bill': 'bill', 'lm-pike-fish': 'fish', 'lm-pike-fish-crew': 'fish-crew', 'lm-gum-wall': 'gum-wall', 'lm-pike-rachel': 'rachel', 'lm-troll-climb': 'climb' };
 /**
  * A landmark activity was completed (note 57; contract 01 *Activities*): `window.game.emit('activity', { spot, id })`
  * (or the `dmcv:activity` window event without a game), `host.onActivity` when given, toast, and
@@ -584,15 +584,6 @@ export function seaActivity(s, lmId, spot, title = null, text = '') {
     try { s.host?.onActivity?.(detail); } catch (e) { console.warn('[sea] onActivity', e); }
     try { if (window.game?.emit) window.game.emit('activity', { spot, id }); else window.dispatchEvent(new CustomEvent('dmcv:activity', { detail })); } catch { /* no window */ }
     return first;
-}
-/**
- * fake planar reflection for a calm lake: a y-mirrored copy (shared geometry / materials) of `objs` about the water
- * plane y = wy; the water must be partly transparent and the bed deep enough not to hide the mirrored copy.
- */
-export function mirrorAbout(objs, wy, name = 'sea-reflection') {
-    const m = new THREE.Group(); m.name = name; m.scale.set(1, -1, 1); m.position.y = 2 * wy;
-    for (const o of objs) { if (!o) continue; const c = o.clone(true); c.traverse((q) => { q.castShadow = false; q.receiveShadow = false; }); m.add(c); }
-    return m;
 }
 /**
  * Many small signboards in ONE draw call (+ one for the frames): all faces share a canvas atlas.

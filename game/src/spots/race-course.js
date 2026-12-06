@@ -1,13 +1,14 @@
 // Deterministic walking-race state. Scene owners supply a researched, physically
-// validated closed course; this never steers or moves the player's controller.
-export function compileRaceCourse(points) {
-    if (!Array.isArray(points) || points.length < 4 || points.some(p => p.length !== 2 || !p.every(Number.isFinite))) throw Error('Invalid race course');
-    if (Math.hypot(points[0][0]-points.at(-1)[0],points[0][1]-points.at(-1)[1]) > 1e-8) throw Error('Race course must close');
+// validated course: a closed lap, or with `open` a run from a start to a finish (a
+// finishing straight). This never steers or moves the player's controller.
+export function compileRaceCourse(points, { open = false } = {}) {
+    if (!Array.isArray(points) || points.length < (open ? 2 : 4) || points.some(p => p.length !== 2 || !p.every(Number.isFinite))) throw Error('Invalid race course');
+    if (!open && Math.hypot(points[0][0]-points.at(-1)[0],points[0][1]-points.at(-1)[1]) > 1e-8) throw Error('Race course must close');
     const pts=points.map(p=>[...p]),cum=[0];
     for(let i=1;i<pts.length;i++)cum.push(cum.at(-1)+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));
     const length=cum.at(-1);if(length<20)throw Error('Race course too short');
     const at=s=>{s=Math.max(0,Math.min(length,s));let i=1;while(i<pts.length-1&&cum[i]<s)i++;const L=cum[i]-cum[i-1],t=L?(s-cum[i-1])/L:0,dx=pts[i][0]-pts[i-1][0],dz=pts[i][1]-pts[i-1][1];return{x:pts[i-1][0]+dx*t,z:pts[i-1][1]+dz*t,tx:dx/(L||1),tz:dz/(L||1)};};
-    return {points:pts,cumulative:cum,length,at};
+    return {points:pts,cumulative:cum,length,at,open};
 }
 
 /** how far from the start line the walker may stand to start (the prompt reaches 2.3 m), and how far off the centreline

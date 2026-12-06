@@ -68,7 +68,7 @@ export const ACTIVITIES = [
     ['peoples-salvation-cathedral', 'candle', 'Light a candle'], ['stavropoleos-cec', 'stavropoleos', 'Stavropoleos courtyard'],
     ['pike-place', 'fish', 'Catch a flying fish'], ['pike-place', 'fish-crew', 'Catch three salmon from the fish crew'], ['pike-place', 'starbucks-coffee', 'Stand in the line at the first Starbucks'], ['pike-place', 'gum-wall', 'Stick your mark on the Gum Wall'],
     ['arcul-de-triumf', 'arcul-crossing', 'Cross to the Arc on green'], ['arcul-de-triumf', 'arc-terrace-view', 'Binoculars on the terrace'],
-    ['palace-parliament', 'palace-sprint', 'Win the lap on the marathon square'],
+    ['palace-parliament', 'palace-sprint', 'Win the marathon\'s finishing straight'], ['palace-parliament', 'ghici-cat', 'Out-guess the tour group at “Ghici cât?”'],
 ].map(([spot, id, title]) => ({ spot, id, title }));
 /**
  * READY retains historical side-by-side review records. MENU_AVAILABLE separately

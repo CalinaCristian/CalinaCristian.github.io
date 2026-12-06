@@ -49,9 +49,11 @@ that chapter tells its part of the CV.
   from the galleries, and following a regular's moves into the circle on Freddo's dance floor at night; table (Romanian
   backgammon) against a park regular, a regular's mate-in-two chess bet, the boatman's errand by rowing boat (skating
   laps on the lake's rink in winter) and bike rental in Cișmigiu; crossing to the Arc on its signalised footway with
-  the locals, and binoculars on its terrace; a
-  runners' lap on the square at the Palace of the Parliament; the Space Needle elevator and catching a fish at Pike
-  Place. Activities need participation; pausing or leaving cancels them. Visits and achievements from removed spots
+  the locals, and binoculars on its terrace; at the Palace of the Parliament a guessing game with a tour group
+  ("Ghici cât?"), the marathon's finishing straight against two runners and, from 27 November to 27 December, a mulled
+  wine at the Christmas market on the square; the Space Needle elevator; at Pike Place catching a fish, the line at the
+  first Starbucks and a heart or an initial in gum on the Gum Wall. Activities need participation; pausing or leaving
+  cancels them. Visits and achievements from removed spots
   stay in old saves and do not count.
 - **A living city.** Country-specific traffic (taxis, vans, police; STB trams, trolleybuses and buses; King County
   Metro; unbranded cars with rounded bodies, real wheels, lamps, grilles and plates, parked ones included) on real

@@ -301,16 +301,45 @@
     },
     {
      "name": "Christmas Market on Piața Constituției",
-     "real": "Every December the square in front hosts the Christmas Market (2025 edition 29 Nov–28 Dec), with the tree on the axis.",
-     "when": "Late November to late December.",
+     "real": "The Bucharest Christmas Market, organised by the City Hall through ARCUB on Piața Constituției. 2026 edition: 27 November to 27 December; opening day 17-22, weekdays 12-22, weekends 10-22; 133 wooden stalls on more than 20,000 m²; mulled wine, hot chocolate, cozonac; a 30 m tree with 171,000 LEDs. 2025 edition: 29 November to 28 December.",
+     "when": "27 November to 27 December, 12-22 (the hours common to every day).",
      "sources": [
+      "Agerpres, 27 November 2026: opening of the Bucharest Christmas Market (official programme, City Hall / ARCUB)",
       "bucharest-spots.json palace-parliament.seasonal_time_of_day"
      ],
      "confidence": "medium",
-     "interaction": "Mulled-wine cup and a carousel ride in December.",
+     "interaction": "On those dates only: order a mulled wine at a hut, blow on it or wait, sip when it has cooled; two burnt sips or a cold mug fail. Huts are generic: no vendor names, signs or prices; stall plan and tree position are estimates.",
      "achievement": {
       "id": "lm-palace-xmas",
-      "title": "Christmas at the Palace"
+      "title": "Un vin fiert, vă rog"
+     }
+    },
+    {
+     "name": "Guess the palace's figures with a tour group",
+     "real": "Guided groups stop on Piața Constituției for the statistics of the building.",
+     "when": "Any hour (public square).",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Palace_of_the_Parliament"
+     ],
+     "confidence": "high",
+     "interaction": "The guide asks five figures; two tourists guess; the player places the real figure below, between or above the guesses. Figures (Wikipedia, read 2026-12-06): 1,100 rooms; 4,098,500 t; sinks 6 mm a year; 480 chandeliers; 200,000 m² of carpet; 84 m high; 3,500 t of crystal.",
+     "achievement": {
+      "id": "lm-palace-ghici",
+      "title": "Ghici cât?"
+     }
+    },
+    {
+     "name": "The marathon's finishing straight",
+     "real": "The Bucharest Marathon starts and finishes on Piața Constituției. The position of the finish arch on the square is not sourced.",
+     "when": "Any hour (public square); the marathon itself is run in October.",
+     "sources": [
+      "https://en.wikipedia.org/wiki/Bucharest_Marathon"
+     ],
+     "confidence": "medium",
+     "interaction": "Race two runners over 80 m of the axis strip towards the palace; the people along the last metres cheer. No arch or marking is drawn.",
+     "achievement": {
+      "id": "lm-palace-sprint",
+      "title": "First across on Piața Constituției"
      }
     }
    ]

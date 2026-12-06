@@ -22,7 +22,8 @@ import { candleLight } from '../candle-light.js';
 import { photoHunt } from '../photo-hunt.js';
 import { compileRaceCourse } from '../race-course.js';
 import { runnersRace } from '../runners-race.js';
-import { activityBlocked, onActivityCancel } from '../participation.js';
+import { addChristmasMarket } from './palace-xmas.js';
+import { addPalaceQuiz } from './palace-quiz.js';
 import { GeoBatch, M, rng, headingFromBearing, centroid, polyBox, inPoly, offsetPolyline, distPolyline, canvas, canvasTexture, fitDraw, obb } from '../kit.js';
 import { clockFace } from '../props.js';
 import { bucBackdrop, classicFacade, classicWalls, balustrade, balustradeMaterial, flagpole, palisade, hedge, osmPoly, cityFiller, placeLandmark, bucActivity, signAtlas } from '../buc.js';
@@ -504,30 +505,6 @@ export default {
         PL.forEach((pl, i) => ctx.plaque(pl, 44 + (i % 2) * 0.1, -60 + i * 22, -Math.PI / 2, { style: 'park', credit: i === 1 ? 'Chief architect Anca Petrescu (1950–2013) with a team of about 700 architects.' : null }));
         const CPL = spC.plaques;
         if (C) CPL.forEach((pl, i) => ctx.plaque(pl, -730, 130 + i * 11, -Math.PI / 2, { style: 'park', y: C.PY }));
-        // Pace a game course along the public east frontage. The endpoints
-        // are UI waypoints; no unsourced permanent marker posts are added.
-        const paceWay = d.ways.find(w => w.id === 'w1364200823');
-        if (paceWay?.pts.length >= 4) {
-        const mA = { x: paceWay.pts[2][0], z: paceWay.pts[2][1] }, mB = { x: paceWay.pts[3][0], z: paceWay.pts[3][1] }, paceMetres = Math.hypot(mB.x - mA.x, mB.z - mA.z); let pace = null;
-        onActivityCancel(ctx, () => { pace = null; });
-        ctx.extras.palacePace = { start: mA, end: mB, source: paceWay.id, corridorHalfWidthEstimate: 3, debug: () => pace && { ...pace, previous: { ...pace.previous } } };
-        ctx.onUpdate((dt, s, p) => {
-            if (!pace) return;
-            if (!p || s.spot.entry.id !== 'palace-parliament' || !s.ctl.active || activityBlocked(s)) { pace = null; return; }
-            const delta = Math.hypot(p.x - pace.previous.x, p.z - pace.previous.z);
-            if (delta > Math.max(1, dt * 6) || distPolyline(p.x, p.z, [[mA.x, mA.z], [mB.x, mB.z]]).d > 3) { pace = null; return; }
-            pace.walked += delta; pace.previous = { x: p.x, z: p.z };
-        });
-        ctx.interactables.push({ kind: 'walk-goal', x: mA.x, z: mA.z, r: 2, cond: s => s.spot.entry.id === 'palace-parliament', label: 'Pace the Palace: start the public frontage course', use: s => {
-            pace = { t: s.t, walked: 0, previous: { x: s.position.x, z: s.position.z } };
-            s.ui.toast('⏱ Pace the Palace', `Walk the public frontage to the other waypoint, about ${Math.round(paceMetres)} game metres. Travel, leaving the route or opening another mode cancels the course.`);
-        } });
-        ctx.interactables.push({ kind: 'walk-goal', x: mB.x, z: mB.z, r: 2, cond: s => s.spot.entry.id === 'palace-parliament', label: () => pace ? 'Pace the Palace: finish the walk' : 'Pace the Palace: begin at the north waypoint', use: s => {
-            if (!pace || pace.walked < paceMetres - 5) return;
-            const sec = s.t - pace.t, metres = Math.round(pace.walked); pace = null;
-            bucActivity(s, 'palace-parliament', 'pace', `⏱ ${sec.toFixed(0)} s for ${metres} game metres`, 'You walked continuously along the public east frontage. This course is a game exercise, not a surveyed building dimension.');
-        } });
-        }
         // Balcony geometry remains; a visitor does not teleport through the
         // unmodelled halls. The public square supplies three real facade views.
         {const pt=P.portico;photoHunt(ctx,{x:44,z:-16,title:'Frame the Palace facade',unavailable:'Interior and balcony access require an organised visit; they are unavailable in this scene.',targets:[
@@ -535,17 +512,44 @@ export default {
             {label:'The north wing',x:pt.x-18,y:pt.y+18,z:pt.z-78,radius:5},
             {label:'The south wing',x:pt.x-18,y:pt.y+18,z:pt.z+78,radius:5},
         ],onDone:s=>bucActivity(s,'palace-parliament','balcony','📷 Three Palace details','You framed the balcony and both wings from the public square.')});}
-        // A lap against two runners on the square's central axis, the strip of setts the parked rows leave clear in front
-        // of the palace (the Bucharest Marathon starts and finishes on this square). The course is a game exercise:
-        // clear of the parked rows and of the lane round the east rim; no start arch or permanent marking is added.
+        // The marathon's finishing straight: the Bucharest Marathon (October) finishes on Piața Constituției (sources:
+        // game/research/activities.md). Two runners and the visitor run the strip of setts the parked rows leave clear on the
+        // square's axis, towards the palace; the people standing along the last metres turn, clap and shout. The run is 80 m
+        // here (the east rim lane starts it, and it stops well short of Bd. Libertății so that nobody finishes in the
+        // traffic), so it is "the finishing straight", not a measured 195 m. Where
+        // the real finish line is drawn on the square is not established: no arch, banner or painted line is added.
         {
-            const lap = compileRaceCourse([[138, -15.5], [104, -15.5], [104, -4.5], [138, -4.5], [138, -15.5]]), at = lap.at(0), floor = g.heightAt(at.x, at.z);
-            const runners = runnersRace(ctx, lap, { floor, spot: 'palace-parliament', activity: 'palace-sprint', name: 'palace-race-opponents', routeName: 'virtual-palace-race-course', seed: 1984,
-                title: 'A lap on the marathon square', help: 'One lap of the open strip of the square, two runners. Follow the blue checkpoint. WASD to walk, hold Shift to run; touch movement works too.',
-                wonTitle: '🏁 First on the marathon square', lostBody: 'Walk back to the start and try again.' });
-            ctx.interactables.push({ x: at.x, z: at.z, y: floor, r: 2.3, cond: s => s.spot.entry.id === 'palace-parliament', label: 'Race the runners on the square', tourActivityIds: ['palace-sprint'], use: runners.begin });
-            ctx.extras.palaceRace = { course: lap, floor, get race() { return runners.race; }, get returning() { return runners.returning; }, opponents: runners.opponents };
+            const straight = compileRaceCourse([[138, -10], [58, -10]], { open: true }), at = straight.at(0), floor = g.heightAt(at.x, at.z);
+            let cheerAt = 0, shoutAt = 0, turned = 0;
+            const fans = (s) => s.spot.crowd?.peds.filter((p) => p.group?.finish && !p.hidden) || [];
+            const onState = (q, s) => {
+                const F = fans(s); if (!F.length) return;
+                const say = (p, ro, en) => { const b = s.ui.bubbles?.say(s.spot.crowd._headRef(p), ro, en, 'friendly', 'ro'); if (b) b.dataset.prio = '1'; }, any = () => F[Math.floor(Math.random() * F.length)];
+                if (q.state === 'running') {
+                    const first = Math.max(q.progress, ...q.rivals.map((r) => r.progress)), lead = straight.at(first); turned = s.t;
+                    for (const p of F) { p._homeYaw ??= p.home.yaw; p.home.yaw = Math.atan2(lead.x - p.x, lead.z - p.z); }
+                    if (q.length - first > 55) return; // they notice the runners on the last fifty metres
+                    if (s.t > cheerAt) { cheerAt = s.t + .35; const p = any(); p.pose = 'cheer'; p.poseT = 1.3; }
+                    if (s.t > shoutAt) { shoutAt = s.t + 2.6; say(any(), 'Hai, hai, hai!', 'Go, go, go!'); }
+                } else if (q.state === 'won' || q.state === 'lost') {
+                    for (const p of F) { p.pose = 'cheer'; p.poseT = 1.2 + Math.random() * 1.6; }
+                    if (q.state === 'won') say(any(), 'Bravo!', 'Well done!'); else say(any(), 'Aproape! Mai încearcă.', 'So close! Try again.');
+                }
+            };
+            ctx.onUpdate((dt, s) => { if (turned && s.t - turned > 5) { turned = 0; for (const p of fans(s)) if (p._homeYaw !== undefined) { p.home.yaw = p._homeYaw; p._homeYaw = undefined; } } });
+            const runners = runnersRace(ctx, straight, { floor, spot: 'palace-parliament', activity: 'palace-sprint', name: 'palace-race-opponents', routeName: 'virtual-palace-race-course', seed: 1984, onState,
+                title: '🏁 Ultima linie dreaptă · the finishing straight', action: 'Start the run',
+                help: `The Bucharest Marathon finishes on this square. Run its last ${Math.round(straight.length)} m against two runners, straight at the palace: follow the blue line. WASD to walk, hold Shift to run; touch movement works too.`,
+                wonTitle: '🏁 First across on Piața Constituției', wonBody: (len, sec) => `You beat both runners over the last ${len} m in ${sec} s. The 42.1 km before it are left as an exercise.`,
+                lostBody: 'Walk back to the start and try again: run, do not stroll.', returningBody: 'They are walking back up the straight to the start.' });
+            ctx.interactables.push({ x: at.x, z: at.z, y: floor, r: 2.3, cond: s => s.spot.entry.id === 'palace-parliament', label: 'Run the marathon\'s finishing straight', tourActivityIds: ['palace-sprint'], use: runners.begin });
+            ctx.extras.palaceRace = { course: straight, floor, get race() { return runners.race; }, get returning() { return runners.returning; }, opponents: runners.opponents };
         }
+        // "Ghici cât?" with the guide's group (palace-quiz.js): the group and its guide stand on the setts by the east rim
+        const QUIZ = { x: 137, z: 17 };
+        addPalaceQuiz(ctx, { x: QUIZ.x + 3.2, z: QUIZ.z });
+        // 27 November to 27 December: the Christmas market on the empty north-east part of the square (palace-xmas.js)
+        const XMAS = { x: 86, z: -38 }; addChristmasMarket(ctx, XMAS);
         // cathedral: light a candle
         if (C) {
             const candle = candleLight(ctx, new THREE.Vector3(), { title: 'A virtual candle at the cathedral', portable: true, focus: new THREE.Vector3(C.x, C.PY + 30, C.z), onDone: s => bucActivity(s, 'peoples-salvation-cathedral', 'candle', '🕯 Candle practice completed', 'You lit and placed a virtual candle in a handheld holder. The real lumânărar location is unverified; this does not represent a permanent rack on the piazza.') });
@@ -565,9 +569,20 @@ export default {
             personas: { tourist_uk: 2, tourist_de: 2, tourist_us: 1.5, tourist_bg: 1.5, local_young: 3, local_elder: 2, local_parent: 1.5, kid: 0.8 },
             walkers: 46, paths: ctx.footLines().filter((l) => !l.some(([x, z]) => x < 12 && x > -480 && z > -320 && z < 292)),
             groups: [
-                { x: cl.x - 12, z: cl.z + 2, r: 4, n: 9, act: 'photo', look: [-200, -10], personas: ['tourist_uk', 'tourist_de', 'tourist_us', 'tourist_bg'] },
-                { x: cl.x - 6, z: cl.z + 6, r: 0.3, n: 1, act: 'guide', look: [cl.x - 12, cl.z + 2], personas: ['tour_guide'], prop: 'umbrella' },
-                { x: 60, z: -12, r: 3, n: 4, act: 'photo', look: [-160, -10], personas: ['tourist_bg', 'tourist_us', 'local_young'] },
+                // the tour group on the setts by the east rim, its guide in front of it with the palace behind her ("Ghici cât?")
+                { x: QUIZ.x, z: QUIZ.z, r: 2.5, n: 9, act: 'photo', look: [-200, -10], personas: ['tourist_uk', 'tourist_de', 'tourist_us', 'tourist_bg'], quiz: true },
+                { x: QUIZ.x - 4.2, z: QUIZ.z, r: 0.2, n: 1, act: 'guide', look: [QUIZ.x, QUIZ.z], personas: ['tour_guide'], prop: 'umbrella', quizGuide: true },
+                // people along the last metres of the axis strip, either side of it, looking at the palace (they cheer the runners)
+                { x: 64, z: -15.6, r: 1.5, n: 4, act: 'photo', look: [-160, -10], personas: ['tourist_bg', 'tourist_us', 'local_young'], finish: true },
+                { x: 72, z: -4.4, r: 1.5, n: 4, act: 'watch', look: [-160, -10], personas: ['local_young', 'local_parent', 'tourist_uk'], finish: true },
+                { x: 78, z: -15.8, r: 1.3, n: 3, act: 'watch', look: [-160, -10], personas: ['local_elder', 'local_parent', 'kid'], finish: true },
+                { x: 61, z: -4.2, r: 1.2, n: 3, act: 'photo', look: [-160, -10], personas: ['tourist_de', 'tourist_us', 'local_young'], finish: true },
+                // the market's people (palace-xmas.js shows them on its dates only)
+                { x: XMAS.x + 13.5, z: XMAS.z - 6.6, r: 0.1, n: 1, act: 'watch', look: [XMAS.x + 13.5, XMAS.z], personas: ['vendor'], xmas: true, xmasVendor: true },
+                { x: XMAS.x + 5, z: XMAS.z + .5, r: 1.5, n: 4, act: 'watch', look: [XMAS.x + 4.5, XMAS.z - 6.5], personas: ['local_parent', 'kid', 'local_elder', 'local_young'], xmas: true },
+                { x: XMAS.x + 23, z: XMAS.z + 1, r: 1.6, n: 4, act: 'photo', look: [XMAS.x + 42, XMAS.z], personas: ['tourist_uk', 'tourist_de', 'local_young', 'tourist_us'], xmas: true },
+                { x: XMAS.x + 30, z: XMAS.z + 2.4, r: 1.2, n: 3, act: 'watch', look: [XMAS.x + 31.5, XMAS.z + 6.5], personas: ['local_young', 'local_parent', 'tourist_bg'], xmas: true },
+                { x: XMAS.x + 18, z: XMAS.z - 3.4, r: 0.6, n: 2, act: 'watch', look: [XMAS.x + 18, XMAS.z - 6.5], personas: ['local_elder', 'local_young'], xmas: true },
                 { x: 36, z: -42, r: 0.4, n: 1, act: 'watch', look: [-100, -42], personas: ['guard'] },
                 { x: 36, z: 46, r: 0.4, n: 1, act: 'watch', look: [-100, 46], personas: ['guard'] },
                 { x: cat.x - 70, z: cat.z + 34, r: 5, n: 8, act: 'watch', look: [cat.x, cat.z], personas: ['local_elder', 'local_parent', 'tourist_bg', 'tourist_us'], y: cat.PY },
@@ -577,7 +592,7 @@ export default {
             ],
         };
         ctx.sound('traffic', 30, 0, 140, 1); ctx.sound('traffic', 150, -10, 110, 0.8); ctx.sound('wind', 95, 0, 160, 0.6); ctx.sound('water', 200, 14, 40, 0.6);
-        ctx.sound('crowd', cl.x - 10, cl.z, 30, 0.4); ctx.sound('traffic', -500, 285, 160, 0.7); ctx.sound('bell', cat.x, cat.z, 400, 0.6); ctx.sound('wind', cat.x, cat.z, 120, 0.5);
+        ctx.sound('crowd', QUIZ.x, QUIZ.z, 30, 0.4); ctx.sound('traffic', -500, 285, 160, 0.7); ctx.sound('bell', cat.x, cat.z, 400, 0.6); ctx.sound('wind', cat.x, cat.z, 120, 0.5);
         // spawns: the square by the clock looking at the palace; the piazza's south-west corner looking at the west front
         ctx.spawns['palace-parliament'] = { x: cl.x - 4, z: cl.z - 3, heading: headingFromBearing(268) };
         ctx.spawns['peoples-salvation-cathedral'] = { x: -732, z: 169, heading: headingFromBearing(85) };

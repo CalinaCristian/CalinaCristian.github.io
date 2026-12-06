@@ -140,9 +140,26 @@ R15.11 **Visit content**:
   coordinates, with a compass point and a turn hint in the panel; running out of time offers another round. Finding
   all three completes it. Offered at every hour and season; no opening hours, price or museum interior are shown.
 - The four carved inscriptions are read where they are carved and are not listed as activities.
-- **Palace of the Parliament.** `palace-sprint`: the same race (`spots/runners-race.js`) over one lap of the strip of
-  Piața Constituției that the parked rows leave clear on the palace axis, away from the lane round the east rim; the
-  course is a game exercise and adds no arch or marking to the square.
+- **Palace of the Parliament.** Two activities at any hour and season, a third in season:
+  - `ghici-cat`: join the tour group on the square. The guide asks five of the palace's figures; two tourists guess
+    first and the player says whether the real figure is lower than both, between them or higher. Three right wins.
+    Every figure has a source in `game/research/activities.md`; a figure without one is not asked.
+  - `palace-sprint`: the same race (`spots/runners-race.js`) as an open straight along the strip of Piața
+    Constituției that the parked rows leave clear on the palace axis, towards the palace; the people along its last
+    metres turn and cheer. It stops short of Bd. Libertății, adds no arch or marking, and is called the finishing
+    straight, not a measured distance. Strolling, losing or cancelling never awards it.
+  - `vin-fiert`: the Christmas market is a documented exception to OSM (`game/research/bucharest-spots.md`). Its
+    huts, tree and people are drawn, solid and offered only from 27 November to 27 December; the stall serves 12-22
+    (listed under "Opens later" outside those hours). Huts are generic: no vendor names, signs or prices. The mug is
+    served scalding: blow on it or wait, then sip; two burnt sips or a cold mug end the activity without an award.
+    Its achievement counts only once earned.
+- **Pike Place.** Fish (`fish`, `fish-crew`); `starbucks-coffee`: join the end of the line the scene draws at 1912
+  Pike Place, shuffle forward with it three times while the people ahead talk, give a name at the door and get the
+  cup back with another name on it (no opening hours are tagged or sourced, so the line is offered at any hour;
+  leaving gives up the place, and the line re-forms out of sight); `gum-wall`: a chalk guide for a heart or a capital
+  letter appears where the player aims on the wall, and eight pieces on its rings complete the mark (pieces that miss
+  still stick and do not count). Rachel the pig is an incidental: rub the snout, then drop the coin; it is not listed
+  as an activity and awards nothing.
 - **Seattle Center.** One builder, `spots/space-needle.js`, serves the visit, every backdrop and the driving-world
   proportions (OSM parts of way 12903132, Street View, licensed reference photos). Both public levels are walkable and
   fitted out — 500 ft The Loupe (glass floor turning at its real rate, The Loupe Lounge) and 520 ft (Atmos Cafe, Atmos

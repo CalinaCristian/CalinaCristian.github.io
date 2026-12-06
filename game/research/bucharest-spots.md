@@ -112,6 +112,12 @@ Reference images: [`refs/buc-spots/`](refs/LICENSES.md).
   with dozens of identical arched windows per tier, not grey concrete; embroidered-looking flower parterre and conical
   clipped thujas in the front garden; the curved blocks have an arcaded top storey; the Unirii fountains start where the
   square ends, axial with the palace centre; gendarmes at the gates.
+- **Documented exception (Christmas market):** OSM maps no market on Piața Constituției, because it is temporary. From 27
+  November to 27 December the scene adds sixteen wooden huts in two rows and a 30 m tree on the north-east part of the
+  square, which is empty setts in OSM and in the aerial image; no source object is moved or removed. Dates, hours,
+  wooden stalls, mulled wine and the tree's height come from the official programme ([activities.md](activities.md));
+  the number of huts drawn (16 of 133), their plan, the tree's position and its look are estimates, and the huts carry
+  no names, signs or prices. Outside those dates nothing of it exists in the scene.
 
 ### People's Salvation Cathedral (`peoples-salvation-cathedral`)
 

@@ -97,6 +97,23 @@ backgammon)" there.
   play; the bet and the regular are written for the game ([bucharest-spots.md](bucharest-spots.md), "Cișmigiu
   activities").
 
+### Palace of the Parliament and Piața Constituției (`palace-parliament`)
+- **Ghici cât?** (`lm-palace-ghici`): guided groups stop on the square for the building's statistics. Figures asked, all
+  as given by en.wikipedia.org/wiki/Palace_of_the_Parliament (read 2026-12-06): 1,100 rooms (about 400 in use in 2013);
+  about 4,098,500 tonnes; sinking 6 mm a year; 480 chandeliers; 200,000 m² of carpet; 84 m high (and 92 m below
+  ground); 3,500 tonnes of crystal. Other sources give different numbers for several of these, so the guide names her
+  source. Not asked, for want of one agreed figure: floor area, cost, number of workers, marble volume.
+- **The finishing straight** (`lm-palace-sprint`): the Bucharest Marathon starts and finishes on Piața Constituției
+  (en.wikipedia.org/wiki/Bucharest_Marathon). The position of its finish arch on the square is not sourced: the game
+  runs 80 m of the axis strip towards the palace and draws no arch. A marathon is 42.195 km.
+- **Un vin fiert, vă rog** (`lm-palace-xmas`): the Bucharest Christmas Market, organised by the City Hall through ARCUB
+  on Piața Constituției. 2026 edition, from the official programme as reported by Agerpres on 27 November 2026: 27
+  November to 27 December; opening day 17-22, then weekdays 12-22 and weekends 10-22; 133 wooden stalls on more than
+  20,000 m²; mulled wine, hot chocolate and cozonac among what is sold; a 30 m tree with 171,000 LEDs. Dates move by a
+  day or two each year (2025: 29 November to 28 December). The game uses the 2026 dates every year and the hours
+  common to every day, 12-22. Not sourced: the stall plan, the tree's position, vendors and prices; see the documented
+  exception in [bucharest-spots.md](bucharest-spots.md).
+
 ### People's Salvation Cathedral (`peoples-salvation-cathedral`)
 - **Nave and a candle** (`lm-cathedral-dome`): consecrated 2018; mosaics consecrated 26 October 2025, when it opened
   permanently; hours not confirmed. Source: Wikipedia.

@@ -1,5 +1,5 @@
 {
-  "sourceSha": "58fd3bf1655ea6bd1c78d44d82100cbd37e0e7a0",
+  "sourceSha": "7d2e2517f7f54f070a8ef537bd0be2fbf63da548",
   "reviewedOn": "2026-12-06",
   "repository": "https://github.com/CalinaCristian/CalinaCristian.github.io",
   "counts": {
@@ -8,17 +8,17 @@
     "landmarks": 74,
     "landmarkBuilders": 73,
     "landmarkEvidence": 74,
-    "spots": 16,
-    "spotEvidence": 16,
-    "scenes": 11,
-    "historicalReady": 7,
+    "spots": 7,
+    "spotEvidence": 7,
+    "scenes": 7,
+    "historicalReady": 3,
     "menuAvailable": 6,
-    "spotVisitorGalleries": 16,
-    "spotVisitorCaptures": 110,
+    "spotVisitorGalleries": 7,
+    "spotVisitorCaptures": 92,
     "spotVisitorRetainedCaptures": 0,
-    "spotVisitorImages": 110,
-    "spotVisitorReports": 16,
-    "achievements": 132
+    "spotVisitorImages": 92,
+    "spotVisitorReports": 7,
+    "achievements": 124
   },
   "districts": [
     {
@@ -2935,32 +2935,6 @@
       "evidence": "evidence/spots/pike-place.json"
     },
     {
-      "id": "chihuly",
-      "city": "seattle",
-      "area": null,
-      "name": "Chihuly Garden and Glass",
-      "scene": "seattle-center",
-      "historicalReady": false,
-      "menuAvailable": false,
-      "menuTier": "destination",
-      "visitorGallery": {
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "captureCount": 2,
-        "conditionCount": 0,
-        "viewpointCount": 2,
-        "retainedCaptureCount": 0,
-        "reportCount": 1,
-        "captureSourceCommits": [
-          "2b1a2511d6b8b521b409d55415b2eca9906cc305"
-        ],
-        "captureRange": [
-          "2026-11-13T09:59:04.299Z",
-          "2026-11-13T09:59:04.558Z"
-        ]
-      },
-      "evidence": "evidence/spots/chihuly.json"
-    },
-    {
       "id": "space-needle",
       "city": "seattle",
       "area": null,
@@ -3013,110 +2987,6 @@
       "evidence": "evidence/spots/fremont-troll.json"
     },
     {
-      "id": "mopop",
-      "city": "seattle",
-      "area": null,
-      "name": "Museum of Pop Culture (MoPOP)",
-      "scene": "seattle-center",
-      "historicalReady": false,
-      "menuAvailable": false,
-      "menuTier": "destination",
-      "visitorGallery": {
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "captureCount": 2,
-        "conditionCount": 0,
-        "viewpointCount": 2,
-        "retainedCaptureCount": 0,
-        "reportCount": 1,
-        "captureSourceCommits": [
-          "2b1a2511d6b8b521b409d55415b2eca9906cc305"
-        ],
-        "captureRange": [
-          "2026-11-13T09:59:10.931Z",
-          "2026-11-13T09:59:11.159Z"
-        ]
-      },
-      "evidence": "evidence/spots/mopop.json"
-    },
-    {
-      "id": "waterfront",
-      "city": "seattle",
-      "area": null,
-      "name": "Waterfront: Great Wheel & Pier 57",
-      "scene": "waterfront",
-      "historicalReady": false,
-      "menuAvailable": false,
-      "menuTier": "destination",
-      "visitorGallery": {
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "captureCount": 2,
-        "conditionCount": 0,
-        "viewpointCount": 2,
-        "retainedCaptureCount": 0,
-        "reportCount": 1,
-        "captureSourceCommits": [
-          "2b1a2511d6b8b521b409d55415b2eca9906cc305"
-        ],
-        "captureRange": [
-          "2026-11-13T09:58:33.888Z",
-          "2026-11-13T09:58:34.143Z"
-        ]
-      },
-      "evidence": "evidence/spots/waterfront.json"
-    },
-    {
-      "id": "ballard-locks",
-      "city": "seattle",
-      "area": null,
-      "name": "Ballard Locks & fish ladder",
-      "scene": "ballard-locks",
-      "historicalReady": false,
-      "menuAvailable": false,
-      "menuTier": "destination",
-      "visitorGallery": {
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "captureCount": 2,
-        "conditionCount": 0,
-        "viewpointCount": 2,
-        "retainedCaptureCount": 0,
-        "reportCount": 1,
-        "captureSourceCommits": [
-          "2b1a2511d6b8b521b409d55415b2eca9906cc305"
-        ],
-        "captureRange": [
-          "2026-11-13T09:58:51.894Z",
-          "2026-11-13T09:58:52.103Z"
-        ]
-      },
-      "evidence": "evidence/spots/ballard-locks.json"
-    },
-    {
-      "id": "gas-works",
-      "city": "seattle",
-      "area": null,
-      "name": "Gas Works Park",
-      "scene": "gas-works",
-      "historicalReady": true,
-      "menuAvailable": false,
-      "menuTier": "destination",
-      "visitorGallery": {
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "captureCount": 2,
-        "conditionCount": 0,
-        "viewpointCount": 2,
-        "retainedCaptureCount": 0,
-        "reportCount": 1,
-        "captureSourceCommits": [
-          "2b1a2511d6b8b521b409d55415b2eca9906cc305"
-        ],
-        "captureRange": [
-          "2026-11-13T09:58:45.464Z",
-          "2026-11-13T09:58:45.686Z"
-        ]
-      },
-      "evidence": "evidence/spots/gas-works.json"
-    },
-    {
       "id": "palace-parliament",
       "city": "bucharest",
       "area": null,
@@ -3141,32 +3011,6 @@
         ]
       },
       "evidence": "evidence/spots/palace-parliament.json"
-    },
-    {
-      "id": "peoples-salvation-cathedral",
-      "city": "bucharest",
-      "area": null,
-      "name": "People's Salvation Cathedral",
-      "scene": "buc-parliament",
-      "historicalReady": true,
-      "menuAvailable": false,
-      "menuTier": "destination",
-      "visitorGallery": {
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "captureCount": 2,
-        "conditionCount": 0,
-        "viewpointCount": 2,
-        "retainedCaptureCount": 0,
-        "reportCount": 1,
-        "captureSourceCommits": [
-          "2b1a2511d6b8b521b409d55415b2eca9906cc305"
-        ],
-        "captureRange": [
-          "2026-11-13T09:58:54.783Z",
-          "2026-11-13T09:58:54.987Z"
-        ]
-      },
-      "evidence": "evidence/spots/peoples-salvation-cathedral.json"
     },
     {
       "id": "old-town-lipscani",
@@ -3195,32 +3039,6 @@
       "evidence": "evidence/spots/old-town-lipscani.json"
     },
     {
-      "id": "stavropoleos-cec",
-      "city": "bucharest",
-      "area": null,
-      "name": "Stavropoleos, Caru' cu Bere & CEC Palace",
-      "scene": "buc-old-town",
-      "historicalReady": false,
-      "menuAvailable": false,
-      "menuTier": "destination",
-      "visitorGallery": {
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "captureCount": 2,
-        "conditionCount": 0,
-        "viewpointCount": 2,
-        "retainedCaptureCount": 0,
-        "reportCount": 1,
-        "captureSourceCommits": [
-          "2b1a2511d6b8b521b409d55415b2eca9906cc305"
-        ],
-        "captureRange": [
-          "2026-11-13T09:58:07.689Z",
-          "2026-11-13T09:58:07.996Z"
-        ]
-      },
-      "evidence": "evidence/spots/stavropoleos-cec.json"
-    },
-    {
       "id": "arcul-de-triumf",
       "city": "bucharest",
       "area": null,
@@ -3245,58 +3063,6 @@
         ]
       },
       "evidence": "evidence/spots/arcul-de-triumf.json"
-    },
-    {
-      "id": "village-museum",
-      "city": "bucharest",
-      "area": null,
-      "name": "Dimitrie Gusti National Village Museum",
-      "scene": "buc-herastrau",
-      "historicalReady": true,
-      "menuAvailable": false,
-      "menuTier": "park",
-      "visitorGallery": {
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "captureCount": 2,
-        "conditionCount": 0,
-        "viewpointCount": 2,
-        "retainedCaptureCount": 0,
-        "reportCount": 1,
-        "captureSourceCommits": [
-          "2b1a2511d6b8b521b409d55415b2eca9906cc305"
-        ],
-        "captureRange": [
-          "2026-11-13T09:58:29.342Z",
-          "2026-11-13T09:58:29.591Z"
-        ]
-      },
-      "evidence": "evidence/spots/village-museum.json"
-    },
-    {
-      "id": "herastrau-park",
-      "city": "bucharest",
-      "area": null,
-      "name": "King Michael I (Herăstrău) Park",
-      "scene": "buc-herastrau",
-      "historicalReady": true,
-      "menuAvailable": false,
-      "menuTier": "park",
-      "visitorGallery": {
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "captureCount": 2,
-        "conditionCount": 0,
-        "viewpointCount": 2,
-        "retainedCaptureCount": 0,
-        "reportCount": 1,
-        "captureSourceCommits": [
-          "2b1a2511d6b8b521b409d55415b2eca9906cc305"
-        ],
-        "captureRange": [
-          "2026-11-13T09:58:26.049Z",
-          "2026-11-13T09:58:26.289Z"
-        ]
-      },
-      "evidence": "evidence/spots/herastrau-park.json"
     },
     {
       "id": "cismigiu",
@@ -3336,7 +3102,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "c24a5bf9715e22c4c685a5868bbb6102777e1356ca813d4f41db0c39a787d690"
+      "sha256": "a52cf7a037cb94a6f94f82c1c8bbda2f2adde59b91ee8196a1601c5bd0cdd31b"
     },
     {
       "path": "specs/README.md",
@@ -3360,7 +3126,7 @@
     },
     {
       "path": "specs/15-tourist-spots.md",
-      "sha256": "eb4ac7eac1a8c801c79782597f2c0180756644699b0729ac1edb189b478d122e"
+      "sha256": "0b4bdff3fc5787aa59f8c5b42f1d7d043bd799ba8eb08de6fad3d13e699183ac"
     },
     {
       "path": "specs/18-weather-lighting.md",
@@ -3372,7 +3138,7 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "cb994d6b81956318a6bf6d24c48b37536986a4bf8d0ee8b739da16efef94afe9"
+      "sha256": "195073e39e2d3bbeb7d5aa11745e0882def6b15e0a76e3f8f250323c9ccc6f13"
     },
     {
       "path": "game/data/README.md",
@@ -3460,7 +3226,7 @@
     },
     {
       "path": "game/src/explore.js",
-      "sha256": "db9526bc74c5730feefe0f53d8f5809dec122e9c18babf8e366206d05e2b861f"
+      "sha256": "2455ad4b608a876953d5a0c4b5e8484413875b398dd2487c27c93a1d9e546177"
     },
     {
       "path": "game/src/drone.js",
@@ -3480,15 +3246,15 @@
     },
     {
       "path": "game/src/achievements.js",
-      "sha256": "bc583801865b45273093ed17dd5dc843f62213c0250ad438068224f891500693"
+      "sha256": "30f17a98a04a8a7a0160581a573eceaa792cbdcd050d22c539f46e8e4e0bd031"
     },
     {
       "path": "game/src/data.js",
-      "sha256": "645b32c34ef115bb051a0b1b5643bd5158068b6d274e24a5f667108926d3f649"
+      "sha256": "221c947dec3f0f11c7865ffe9771cfebb8bca6fb9ed391ea34ec49f42a54254a"
     },
     {
       "path": "game/src/spots/index.js",
-      "sha256": "ac55de767a2e403095ed455be351b98fd6e8d3cb5f4b558899cd0933a82f3759"
+      "sha256": "8553026ae3592fe23ec631e558e60a90da261d8f2fd53b42072da612b8bbc977"
     },
     {
       "path": "game/src/spots/osm.js",
@@ -3500,7 +3266,7 @@
     },
     {
       "path": "game/src/spots/bike.js",
-      "sha256": "1527baca9ac525db8443e0f2debf85d6a5e70831444e1042c404c3587404cc0a"
+      "sha256": "09a750586abea20719160ad03f75d7d65fb4daeb9f4b6ca62f4c482c4665935e"
     },
     {
       "path": "game/src/football.js",
@@ -4376,7 +4142,7 @@
     },
     {
       "path": "game/src/spot-availability.js",
-      "sha256": "a7cc9ae1b0a7308da798f3f8efa79e1275d3715a3707c02c0e9bc553f1611a72"
+      "sha256": "b75eac9cbc331303bf0ae5cff16804590015d28dd70cf68256c31082635b4f72"
     },
     {
       "path": "game/src/spots/activity-offer.js",
@@ -4419,10 +4185,6 @@
       "sha256": "d1390ce8d2fe2593c9a910ca91e83ba76c1e88c589d278c8b7d493d57553ba79"
     },
     {
-      "path": "game/src/spots/candle-light.js",
-      "sha256": "779e0a236692496c744e89ce89000f7b41effd7b08a2ee2dc8391daae4248262"
-    },
-    {
       "path": "game/src/spots/canopy-posts.js",
       "sha256": "97474d3b9eb0a2232440be4e3e65cc4691ccdce2f15b12558dda5d5242ee03b1"
     },
@@ -4432,7 +4194,7 @@
     },
     {
       "path": "game/src/spots/caru-order.js",
-      "sha256": "a72e61c5087934b658b341c54a6046a7499888824d3aec6441b8b27de9aea5b8"
+      "sha256": "44ce6bc5cb4565d2cdf8b97d9617fb62be6c34b65f83cedf7f33327f76be2466"
     },
     {
       "path": "game/src/spots/carusel-errand.js",
@@ -4475,6 +4237,10 @@
       "sha256": "571f4c603c660e6b2150bcc4eaae3cf5ed3e6f4fc1e5ec0bb680a7aea57b65b9"
     },
     {
+      "path": "game/src/spots/eat-drink.js",
+      "sha256": "28e81fa35aff49364ed2cb9bea3213ea202c2456704bddc58752010454e99d27"
+    },
+    {
       "path": "game/src/spots/facade-finish.js",
       "sha256": "17b2db9288d133fb2575409f0a81725a39caa9cefea6ed2272fa083c446245b8"
     },
@@ -4511,12 +4277,8 @@
       "sha256": "0501e3339e6a3bd6c159c0a244cc6f4fc22c21f2c6991e72aae8079b8de046ff"
     },
     {
-      "path": "game/src/spots/gable-plan.js",
-      "sha256": "86d2373de841039b42de1630598ff3bb43e492eb3ba167e73a64fdeb49400584"
-    },
-    {
       "path": "game/src/spots/ground.js",
-      "sha256": "f6befbca5bef48e955175919a00ac2167ca70c5ceeb7a65d0f46c646f839292f"
+      "sha256": "ef950818609648e1f9b3dfeb86d303ecfac9fcb3616145dcbb7843bd8142171f"
     },
     {
       "path": "game/src/spots/guess-quiz.js",
@@ -4560,11 +4322,7 @@
     },
     {
       "path": "game/src/spots/photo-hunt.js",
-      "sha256": "efccf5664a237cdf165ebb27545658c90d96c9a9b67847d19e7770ebf5c1931e"
-    },
-    {
-      "path": "game/src/spots/playground-kit.js",
-      "sha256": "3a5bbf1ee0a3d5a0e1f876f5bb002833e4df937b29d0a0207ab300bebc874772"
+      "sha256": "bafdea3152d9c2df132c8279735c41f333b74aaf1c7e0a75fa3683dda8e42d40"
     },
     {
       "path": "game/src/spots/precip-shelter.js",
@@ -4572,7 +4330,7 @@
     },
     {
       "path": "game/src/spots/props.js",
-      "sha256": "4d90d8f26a0affc590322744ff6a740ccabcd4c06c62147ab79ecf56b1f41574"
+      "sha256": "1c25891f1e2ac202436aaa818e09d5f6eae3827071f86d7d87300aadd4e941ae"
     },
     {
       "path": "game/src/spots/race-course.js",
@@ -4595,36 +4353,20 @@
       "sha256": "a6bb3069bee22614e8f73252d4dac53eecbb77294a4911f2a2bea934a0d2bd0d"
     },
     {
-      "path": "game/src/spots/scenes/ballard-locks-art.js",
-      "sha256": "7051f9e55c81fec205611917b1562e6fc2c3dbf0040397b0f6014c541901d231"
-    },
-    {
-      "path": "game/src/spots/scenes/ballard-locks-buildings.js",
-      "sha256": "789e955be889cc3b0c2064d102d248915bfde20ea0d9685b867c5a0d74444e5a"
-    },
-    {
-      "path": "game/src/spots/scenes/ballard-locks.js",
-      "sha256": "d909b915b6503f459ef9cf700602545f8303fe4e2db0c7178c979244a46bf5de"
-    },
-    {
       "path": "game/src/spots/scenes/bar-broadcast.js",
       "sha256": "4e104b29bc686237853d9391783ac764066ede3f1a701887ac7ebdacf31da34a"
     },
     {
       "path": "game/src/spots/scenes/buc-green.js",
-      "sha256": "82707bae54fbe4ce60213d11dcbfdfa77678738e31235e88152eecfdb2ef3aef"
-    },
-    {
-      "path": "game/src/spots/scenes/buc-herastrau.js",
-      "sha256": "e12728564f02cc960da344bc25cd0d799a63c557c4a21cb8188239f4a02a0832"
+      "sha256": "d5c9279b6afb7cfa6b481d135be9c2f7c14c28d9b0efec72417a3c0887b9a04e"
     },
     {
       "path": "game/src/spots/scenes/buc-old-town.js",
-      "sha256": "844bf29e8f795ba0c51205ed5e609878bf133efbe1c3e268bbae632753c56630"
+      "sha256": "31b1812b48eb7f21ef5d3386808978ee11bb0a506aaba8180f72207d8eb661e1"
     },
     {
       "path": "game/src/spots/scenes/buc-parliament.js",
-      "sha256": "23a3213c06f6694c87c22350596b87038277a14a466680bb794dff210cc0382c"
+      "sha256": "742ac6b146b6dfcb2ca82b9a359d845c709d14c98e96a7d6f07003355bd5f8c2"
     },
     {
       "path": "game/src/spots/scenes/buc-walls.js",
@@ -4640,27 +4382,15 @@
     },
     {
       "path": "game/src/spots/scenes/cismigiu.js",
-      "sha256": "ae472aa27be3dac81a2cfb028125a277f7e3d0ddfd3d6f3f4c9e47b7d54af4cd"
+      "sha256": "2eb7f366c31351696a489b7f5b6e593e7c7a1d5dec400285aed9c5b8acd55003"
     },
     {
       "path": "game/src/spots/scenes/dinamo-hint-tv.js",
       "sha256": "c1dbe2057ebb1fedb92a5c72adf409790f08806606b36e6996d0ff1b254ab8d8"
     },
     {
-      "path": "game/src/spots/scenes/fine-dem-ballard-locks-south.js",
-      "sha256": "14ba7055a0250734909ba6addc1c5746b8b781bd37f8e39983a4530bb1c37b9d"
-    },
-    {
-      "path": "game/src/spots/scenes/fine-dem-ballard-locks.js",
-      "sha256": "cd74172a43002d7d9cd53c1fd676a3074ba4ed3d347d8122daf3660492809c2c"
-    },
-    {
       "path": "game/src/spots/scenes/fine-dem-fremont-troll.js",
       "sha256": "04a5e0889833a83353dd05e4079c0a8cef209c3c1375cbc90bb64c8415157cce"
-    },
-    {
-      "path": "game/src/spots/scenes/fine-dem-gas-works.js",
-      "sha256": "9942b85ccea83db26651413d1467d84054c18e02c913a2b149f46c7429bff736"
     },
     {
       "path": "game/src/spots/scenes/fine-dem.js",
@@ -4679,12 +4409,8 @@
       "sha256": "f5f1e70dde7d3d00c499c14c19073cbfb7a9a3a1956b48b00594a538a352b834"
     },
     {
-      "path": "game/src/spots/scenes/gas-works.js",
-      "sha256": "d916f19c03c0baccfcf6334883188e8818da630730563a236f921d085d737b47"
-    },
-    {
       "path": "game/src/spots/scenes/old-town-activities.js",
-      "sha256": "a943ce66ada22874b72b7733992f2c8f9560e99028c5b7a4a3898df8732ebdae"
+      "sha256": "7a581cdf7a2afe7723dd74a0642c3f3cd1119c7bf0c89c1795b3b1efbb45867f"
     },
     {
       "path": "game/src/spots/scenes/old-town-daylife.js",
@@ -4696,7 +4422,7 @@
     },
     {
       "path": "game/src/spots/scenes/old-town-nightlife.js",
-      "sha256": "9adc06b0ca882f1cae74a0da3ae8c015c476f64adcab691faecc410d30830053"
+      "sha256": "0847e4a89c96c6cacad202317d5504bcb0a3a9bcf4c8242d236b897376ead97c"
     },
     {
       "path": "game/src/spots/scenes/ot-fronts.js",
@@ -4708,7 +4434,7 @@
     },
     {
       "path": "game/src/spots/scenes/palace-xmas.js",
-      "sha256": "af484d5eaed37118b928d6e02a01347f52daae90dfc7ba8bcce849da374a2740"
+      "sha256": "d42611fcc1e007768b059435b05994ac5fd0cde81557564eccf29d0a9b8b48b8"
     },
     {
       "path": "game/src/spots/scenes/pike-fish-catch.js",
@@ -4740,7 +4466,7 @@
     },
     {
       "path": "game/src/spots/scenes/pike-place-shops.js",
-      "sha256": "fbe80acd60b6edfe09a614d213bd0d9e0afe474c8c4302f6407356938ca8888d"
+      "sha256": "1ac5d2edcd4276550a001d6ab94a4a7222d59038259011485bab981046f58d2a"
     },
     {
       "path": "game/src/spots/scenes/pike-place-skybridge.js",
@@ -4764,11 +4490,11 @@
     },
     {
       "path": "game/src/spots/scenes/pike-starbucks.js",
-      "sha256": "31ec17e2c4e7d181e1b7a47441fb58f868eb74bf9813d30ea10447fc711228f1"
+      "sha256": "e1184527b585de35cc0478728c6e8841991223314ba95489ae5c39ac3832acf2"
     },
     {
       "path": "game/src/spots/scenes/sea-common.js",
-      "sha256": "210accd2d6b2d47ccc47e45307b03776b6d375ba4ad44ea3f0f4b29c0c626381"
+      "sha256": "751a52857e86907012dba904ddda0f54005fa066081b3cff1f19a2484f110775"
     },
     {
       "path": "game/src/spots/scenes/sea-models.js",
@@ -4800,23 +4526,7 @@
     },
     {
       "path": "game/src/spots/scenes/seattle-center.js",
-      "sha256": "e187fb43fa359c07ff18f832efe8fad88ee2a22a21dce7c2aeab90273dcdec6c"
-    },
-    {
-      "path": "game/src/spots/scenes/waterfront-pier-rings.js",
-      "sha256": "7b187c742887371e7c4e0e9d87b899439e7af1177194e53027c6f498a183a1d3"
-    },
-    {
-      "path": "game/src/spots/scenes/waterfront-piers.js",
-      "sha256": "2f94048bb3f809588d9196eea0bdfc8045dd7f4c1799c969aacb538f584f6811"
-    },
-    {
-      "path": "game/src/spots/scenes/waterfront-shore.js",
-      "sha256": "e6454e67e7b5419df7e871d632d2132819354ea785f0c8b98c89fef9404c7ba5"
-    },
-    {
-      "path": "game/src/spots/scenes/waterfront.js",
-      "sha256": "8c2b714f135726209241c03d9837d0b619aa0cba9dce897de6dccf15889f9b9a"
+      "sha256": "1fc51c88257f393293bbedddfdf4059291ad9d37e4fc8cc55168e84d253bff3c"
     },
     {
       "path": "game/src/spots/scenes/wcp-secret-bar.js",
@@ -4828,7 +4538,7 @@
     },
     {
       "path": "game/src/spots/session.js",
-      "sha256": "1c2427d5a0adac32148db77a0245d86d67a6a71ee3fc4d20f17937be0e6589c6"
+      "sha256": "978b21cea0407d821317b1f6589cdd15048404103c88cebec2cb4eef34883c89"
     },
     {
       "path": "game/src/spots/skate-rink.js",
@@ -4892,7 +4602,7 @@
     },
     {
       "path": "game/src/spots/spot-bikes.js",
-      "sha256": "5a1c52d50e22cb16b525d2b936f2f66b1e699c4bfcaec605d7fa090418ebc56c"
+      "sha256": "9183dfa4f698d17fb26f618fda2ef9a8f4c54300ca70750a65ebe9248247204d"
     },
     {
       "path": "game/src/spots/spot-cast.js",
@@ -4908,11 +4618,11 @@
     },
     {
       "path": "game/src/spots/tools/build-data.mjs",
-      "sha256": "56896e2ecdf53a8932a4059ac6f4c954d6e0de1e18e8eab9c6576655f127cad1"
+      "sha256": "c6368e2652abb96c38788b55648efaedd691211a9d0e4943ab72ebb01bdf6d91"
     },
     {
       "path": "game/src/spots/tools/fetch-buc.mjs",
-      "sha256": "b76bb246e3af93a3eb5335476f4e69214e1c2c4082c89259c5e5ff28fe55c50b"
+      "sha256": "394c92ef8e688b01219bc8e4a52b85140160055dc4f6ae3d2d4c4f5769a2a7a1"
     },
     {
       "path": "game/src/spots/ui.js",
@@ -4920,7 +4630,7 @@
     },
     {
       "path": "game/src/spots/venue-activities.js",
-      "sha256": "814cbf198a51daf57af3e7b915446ef3001eda7d1e74a39808376fb72ec4dbde"
+      "sha256": "6fa57c313567fd1dc4eac43967a1068d52ef9785fa51dc11da89a3bccea1b9dc"
     },
     {
       "path": "game/src/spots/walk-boundary.js",
@@ -4940,7 +4650,7 @@
     },
     {
       "path": "game/src/sunken-lakes.js",
-      "sha256": "95ab795e9a7b480a2a3e70711b83b0cf52635929f4a2dc35edfe33b32ca9d157"
+      "sha256": "b2745e60afa4595fa13220097c38b8b288136ed09a116625629b6ada47157ac2"
     },
     {
       "path": "game/src/telemetry-health.js",
@@ -5251,32 +4961,12 @@
       "sha256": "edba5fb8d1513f86ead63ba26368e1cdab02bff80fd88b4f3fe77b79f060a170"
     },
     {
-      "path": "game/overview/assets/spots/ballard-locks/visit-2b1a2511/capture.json",
-      "sha256": "9887b4a428b4dc65068629330e0fa3a034723ce60add18d8d38f5969a86cb9c7"
-    },
-    {
-      "path": "game/overview/assets/spots/chihuly/visit-2b1a2511/capture.json",
-      "sha256": "4e20b055941704523f69bdc1d2c59fca3ecb413780276754397497f0acc72b6c"
-    },
-    {
       "path": "game/overview/assets/spots/cismigiu/ground-2b1a2511/manifest.json",
       "sha256": "504ee8fb8c377c08e5644f3b3dbf471cb6d14fffd028f7799add22038666168d"
     },
     {
       "path": "game/overview/assets/spots/fremont-troll/visit-346f7986/capture.json",
       "sha256": "5198a9c01bb850e142b087eff374c7935b2210b909a9370db653957652a2d2b4"
-    },
-    {
-      "path": "game/overview/assets/spots/gas-works/visit-2b1a2511/capture.json",
-      "sha256": "4f6e10e7e87c46d5deafe8673686f8779149826eb959f361815478fa69180d90"
-    },
-    {
-      "path": "game/overview/assets/spots/herastrau-park/visit-2b1a2511/capture.json",
-      "sha256": "60b11b3dffbe2eeeeb02737aaed0f279ab177ec79a94dce7760f79fef2cbcab4"
-    },
-    {
-      "path": "game/overview/assets/spots/mopop/visit-2b1a2511/capture.json",
-      "sha256": "e8dacd1870d82990218a01842cbded4ba971dca25f1075da79c684e8f87043c7"
     },
     {
       "path": "game/overview/assets/spots/old-town-lipscani/ground-2b1a2511/manifest.json",
@@ -5287,28 +4977,12 @@
       "sha256": "af13613d1f21264c446154fe59cbcd225075ccffccbaaa9055dafc4a8c9ca8b5"
     },
     {
-      "path": "game/overview/assets/spots/peoples-salvation-cathedral/visit-2b1a2511/capture.json",
-      "sha256": "74edfcb6a5d5c1930eaba958ed0c173267b338116940068a1289c73bbc5345e6"
-    },
-    {
       "path": "game/overview/assets/spots/pike-place/ground-2b1a2511/manifest.json",
       "sha256": "e3ca4f5e0aa83902123b84579543b881bac2a8bb74ece5704c26738d25c8c448"
     },
     {
       "path": "game/overview/assets/spots/space-needle/ground-2b1a2511/manifest.json",
       "sha256": "1aff3e2117bd714437df9d9eff95fc9d64b5beea92001b891f53d86581eb402d"
-    },
-    {
-      "path": "game/overview/assets/spots/stavropoleos-cec/visit-2b1a2511/capture.json",
-      "sha256": "fbaa7b1d8d73d9e810906a73e206ab59e10c95339ea546d5a518c703cb8d0e5f"
-    },
-    {
-      "path": "game/overview/assets/spots/village-museum/visit-2b1a2511/capture.json",
-      "sha256": "268218b22c44dbf36ee64d93d2054d526c6d51808cec3b4eb06e05a0675b8359"
-    },
-    {
-      "path": "game/overview/assets/spots/waterfront/visit-2b1a2511/capture.json",
-      "sha256": "2cbb2214f84e5b9dac193d8aaec31cdffb5ad593c08faf4ff568cd68ef1e6361"
     },
     {
       "path": "game/overview/comparison-data/bellevue/manifest.json",
@@ -5416,7 +5090,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/cec.json",
-      "sha256": "334ddf435cec8dc49de39c7614e08211888c7de06486f243d43f2e063e347dc4"
+      "sha256": "f40c47409a9861a5e740e8deda3e5c665b181dbe251eb6cbcb56d076d959905f"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/cetgrozavesti.json",
@@ -5576,7 +5250,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/greatwheel.json",
-      "sha256": "c4a1911e69eb388fc7ff779e7ab6ef1e50902837feea8b49d62081e266898f95"
+      "sha256": "c2f9eca5fe75bce741dd2470fdebf900beae12e3e961e84b95eb01666b9d52ca"
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/lincoln.json",
@@ -5659,32 +5333,12 @@
       "sha256": "fcd72a0c136acd41ad3b911678b86c20244b858e92cdd4c1b2a036e41613bfe3"
     },
     {
-      "path": "game/overview/evidence/spots/ballard-locks.json",
-      "sha256": "dd777fe89f7df61c784db15a243416f3634a23da636b26d88a224d1289a620b0"
-    },
-    {
-      "path": "game/overview/evidence/spots/chihuly.json",
-      "sha256": "059654e8d29df7696babc519b97822edacc538d4cf9750b18e35c258d8560e37"
-    },
-    {
       "path": "game/overview/evidence/spots/cismigiu.json",
       "sha256": "1a0d681f8e1fe65c3fcc684d1d4a3b9682564bc61ef2d818d9cd6da940ee5f9c"
     },
     {
       "path": "game/overview/evidence/spots/fremont-troll.json",
       "sha256": "5facc523f8ec68846eb19a255fbc223157279b0378cedcb68c1a40f26f14c015"
-    },
-    {
-      "path": "game/overview/evidence/spots/gas-works.json",
-      "sha256": "49e71586df28f32c38493bb55822c5743e48a3787392d970af050198593665d3"
-    },
-    {
-      "path": "game/overview/evidence/spots/herastrau-park.json",
-      "sha256": "15a1b6a15f35cb880d8715793c02526a1a7db4195b5e5a0b1e24e475c4814d28"
-    },
-    {
-      "path": "game/overview/evidence/spots/mopop.json",
-      "sha256": "07d6f597a861e88340369fc080788a6619c60cf5924014ea736ce292dbe3031d"
     },
     {
       "path": "game/overview/evidence/spots/old-town-lipscani.json",
@@ -5695,28 +5349,12 @@
       "sha256": "52cf1c5345b6fcc16cfa479fda12421cf94841c4bd512e5e210fb9858ff29b18"
     },
     {
-      "path": "game/overview/evidence/spots/peoples-salvation-cathedral.json",
-      "sha256": "c79146d2cc05b1e0693b15741c58b8d5f9615bea30922bad8ae828e67f91325a"
-    },
-    {
       "path": "game/overview/evidence/spots/pike-place.json",
       "sha256": "61b2e75719ec894b63a4d92f100627127ca490b7583ce846a999e714146ae350"
     },
     {
       "path": "game/overview/evidence/spots/space-needle.json",
-      "sha256": "1c96b1441918a83dd7942f43d78a1ff1420ba4b6278af3ca425033a2e84918a2"
-    },
-    {
-      "path": "game/overview/evidence/spots/stavropoleos-cec.json",
-      "sha256": "447013540c80ed93afa527b3c02513c2e081aa354bfbcbe5647e973c08de8df9"
-    },
-    {
-      "path": "game/overview/evidence/spots/village-museum.json",
-      "sha256": "3f6e3567529211e450963bfeee5871c5a171fe588b5031b9dc2ec538516686eb"
-    },
-    {
-      "path": "game/overview/evidence/spots/waterfront.json",
-      "sha256": "e1ce1367b81ef64ce8f97fc23a6ac1d3d38086c77a18cec52793b28cbc393b01"
+      "sha256": "874f74c37190bd54b28083d62f022137a0a1a351d0f4d43a3890e7295a26ade4"
     },
     {
       "path": "game/overview/evidence-paths.js",
@@ -5732,7 +5370,7 @@
     },
     {
       "path": "game/overview/index.html",
-      "sha256": "321d2eb4262b0fe077c18aaa06d26441a055827b35c03d6cc4f05cf681031c9f"
+      "sha256": "fba8a68ef159643e5880dd0e2ee3dda3d4b4ff431aa5260cf636821ad3550c1b"
     },
     {
       "path": "game/overview/landmark-evidence.js",

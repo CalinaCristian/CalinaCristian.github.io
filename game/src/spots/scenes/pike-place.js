@@ -249,12 +249,18 @@ export default {
         // panorama iFZRr4o9WP2yFdlbuLUkeQ shows a garage wall there. The parking style stays (building=parking).
         { const gp = ctx.data.buildings.find((b) => b.id === 'w184870422'); if (gp && gp.k === 'parking') delete gp.amenity; }
         const westStyle = prepareWestSide(ctx); // (r3-sea-spots-b-5) Western Ave west side, Market Place One / Two (pike-place-westface.js)
+        // Pike Place and lower Pike St are wider than the one tagged lane (the brick runs kerb to kerb: 9.2 m and 10 m,
+        // measured on the aerial image) and level with the market's walks: no raised kerb where the stalls spill out.
+        { const PP = new Set(['w13526138', 'w1382688147']), PS = new Set(['w8071901']);
+            ctx.roadOpts = { width: (w) => (PP.has(w.id) ? 9.2 : PS.has(w.id) ? 10 : null), sides: (w) => (PP.has(w.id) || PS.has(w.id) ? [null, null] : null),
+                flat: [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => [-50 + Math.cos(i * Math.PI / 6) * 17, 33 + Math.sin(i * Math.PI / 6) * 17])], // (the brick apron where Pike St meets Pike Place)
+                look: { cell: 0 } }; } // (one street mesh: this scene is the closest to the draw-call budget)
         ctx.osmBackdrop({ paint: {}, shopStyle: 'bucshop', streetTreeOpts: { spacing: 14, prob: 0.5, kinds: ['primary', 'secondary', 'tertiary'] }, lampOpts: { kinds: ['primary', 'secondary', 'tertiary'] }, style: (b) => westStyle(b) || (/hotel|apartments/.test(b.k) && (b.h || 0) < 25 ? 'brick' : buildingStyle(b, true)) });
         buildGlobeLamps(ctx);
         { const W = profile(SURVEY.western); skyBridge(ctx, { roadYAt: (x, z) => W.at(x, z).y }); } // the green truss over Western Ave (sea-spots-a-13)
         const P = ctx.painter;
-        P.line(PIKE_PLACE, 17, '#a39e93', 'slab'); P.line(PIKE_PLACE, 9.2, '#8c4b39', 'brick');
-        P.line(PIKE_ST.slice(1), 10, '#8c4b39', 'brick');
+        P.line(PIKE_PLACE, 17, '#a39e93', 'slab'); P.line(PIKE_PLACE, 9.2, '#8c4b39', 'brick', { cap: 'butt' }); // (under the street geometry, roads.js)
+        P.line(PIKE_ST.slice(2), 10, '#8c4b39', 'brick', { cap: 'butt' });
         P.line(POST_ALLEY_S, 5.4, '#6f6a66', 'cobble');
         const lower = buildLower(ctx, { seaActivity });
         // hero arcade replacing the Main Arcade footprints: storeys drop down the bluff to the west (below street level),

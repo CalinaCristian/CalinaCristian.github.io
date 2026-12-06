@@ -272,6 +272,7 @@ export default {
         const SA = signAtlas(signs, { name: 'cismigiu-signs', night: 0.3 }); if (SA) ctx.add(SA);
         // ground, dense old trees, lamps, benches (OSM benches + rows along the lake)
         ctx.terrainOpts = { bg: '#6a8444', bgMask: 'grass', innerPx: 2048, innerStep: 2, outerStep: 16, outerPad: 600, cutouts: lake ? [lake] : [] };
+        ctx.roadOpts = { pad: 90, look: { cell: 96 } }; // (street geometry only near the park: the canopy leaves little of the triangle budget)
         bucBackdrop(ctx, { lampStyle: 'lantern', lampColor: '#22262a', lampH: 4.2, lampPad: 5, treeLod: { cap: 1800, max: 380 }, lampOpts: { spacing: 26, kinds: ['footway', 'path', 'pedestrian'] }, streetTreeOpts: { kinds: ['secondary', 'tertiary'], prob: 0.6 }, areaTreeOpts: { kinds: ['wood', 'forest', 'park'], density: 1 / 140, conifer: 0.08 } });
         const park = osmPoly(d, 'w16291869');
         // (round 2, 2026-11-12) The garden's front on Bd. Regina Elisabeta is closed by a green iron railing on a low

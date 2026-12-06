@@ -450,6 +450,8 @@ export default {
         // or levels). The style rules know `garage` only, so it stood as a four-storey windowed front over the wall on
         // Strada Izvor, where a long low building shows (Street View, Aug 2024). One storey, plain walls.
         for (const q of d.buildings) if (q.k === 'garages' && !q.h && !q.lv) { q.lv = 1; q.k = 'garage'; }
+        // the square is one paved surface (a car park most of the year): its mapped parking aisles are not asphalt strips
+        if (sq) ctx.roadOpts = { skip: (w) => w.k === 'service' && w.pts.filter((p) => inPoly(p[0], p[1], sq)).length >= w.pts.length * 0.6 };
         bucBackdrop(ctx, { treeLod: { cap: 6000, max: 240 }, lampPad: 25, lampStyle: 'candelabra', lampColor: '#2c2f2c', lampOpts: { spacing: 50, kinds: ['primary'] }, streetTreeOpts: { spacing: 10, prob: 0.8, kinds: ['primary', 'secondary', 'tertiary', 'residential'] } });
         C?.paintPiazza();
         if (sq) {

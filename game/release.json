@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-63ce2daf75fc4149",
-  "sourceCommit": "5db106ed25836ca0500808e1887bef76eaf5855b",
-  "fingerprint": "63ce2daf75fc4149220b79412432f9a8e917ff7d9d24ab660750782d94795d94",
+  "releaseId": "game-47d578122230913b",
+  "sourceCommit": "a121817d8a29b7882c94cce11f99786927b317e9",
+  "fingerprint": "47d578122230913be894f5130150fb0ac293e29dde72490718a2dc3f638da6ab",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -390,7 +390,7 @@
     },
     {
       "path": "game/src/crowd.js",
-      "sha256": "6d09419ebf689eccddeb88ef0d20e60334ee4ccb7b3bcb0aa347df4b6854970d"
+      "sha256": "1920cc68be2345957ee5f7a277f241836bae82702ce04f4b57e02f80bf4396ba"
     },
     {
       "path": "game/src/data.js",
@@ -514,7 +514,7 @@
     },
     {
       "path": "game/src/game-foot.js",
-      "sha256": "6f9c697735ca021df52afa11dd6478b081c24878bc880c4e11b24512e0c408d4"
+      "sha256": "b69224b63d8803eba5e01ebc727f1e7c4cc589a2f50375d06a46d2912a89b460"
     },
     {
       "path": "game/src/game-menus.js",
@@ -918,7 +918,7 @@
     },
     {
       "path": "game/src/pedestrians.js",
-      "sha256": "d354802e2cd0924cc6e2caefbb8667c6ba526e4dfa47bd4820aa8cc8171f1ae4"
+      "sha256": "606a842b1b4cfe327d562f82e7b38c6223cde2e6211c1756118d531eefdbf3e8"
     },
     {
       "path": "game/src/photo.js",
@@ -1046,7 +1046,7 @@
     },
     {
       "path": "game/src/situational-dialogue-traffic.js",
-      "sha256": "c1a4503ee35fd7e09d38a2af79a59977396481fa93b972af8daa28a0691cd474"
+      "sha256": "b0fee40510e28332625330049f151981c350441e19cbbb8616ddcda96310c199"
     },
     {
       "path": "game/src/situational-dialogue.js",
@@ -1218,7 +1218,7 @@
     },
     {
       "path": "game/src/spots/people.js",
-      "sha256": "cdff42ba43e119b3b7fc9c608a399ca69d86f11bfe2dad073f35317fcd24ed21"
+      "sha256": "404c5aaaa6ebffae321140cb53562e9f15df2330df566b454d8d2d1fd6623c94"
     },
     {
       "path": "game/src/spots/petanque.js",
@@ -1570,7 +1570,7 @@
     },
     {
       "path": "game/src/traffic-parking.js",
-      "sha256": "9e9b2763a4a3c1377dee9bd29b3f3b181350e63efbd60e094d7a176ddaf5155d"
+      "sha256": "60a1d5154eefaabc7853e94f4d1b6808c7c4b3fbffb3ec29e195cd8522d48922"
     },
     {
       "path": "game/src/traffic-shared.js",
@@ -1878,7 +1878,7 @@
     },
     {
       "path": "game/style.css",
-      "sha256": "eedfdb9e89570bb0a179894375a753f7bf47c100317ffc24e189c22d08802b04"
+      "sha256": "e660e6ecff6468cef244e9c852edf498fd1786481796ec98fe6e20b05e5d2eaa"
     },
     {
       "path": "game/vendor/addons/CopyShader.js",

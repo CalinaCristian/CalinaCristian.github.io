@@ -146,7 +146,7 @@ export function addFishCatch(ctx, stage, { seaActivity, isOpen, onStart, onEnd }
             else if (e.type === 'call') { played = true; // (the demonstration is shown until it has been seen through once)
                 if (heldSlot >= 0 && slot[heldSlot].mode === 'held') slot[heldSlot].mode = 'none';
                 for (let i = 0; i < 2; i++) { const f = C.fish[i], sl = slot[i]; if (!f) { if (sl.mode !== 'tuck' && sl.mode !== 'rested') sl.mode = 'none'; continue; } sl.f.group.scale.setScalar(FISH_SCALE); sl.mode = 'wind'; sl.t = 0; sl.cast = f.from; sl.lane = f.lane; sl.arc = f.arc; sl.dur = f.dur; sl.grade = null; stage.pose(f.from, 'point', C.call + (C.fake || 0) + f.delay + 0.1); }
-                heldSlot = -1; tuckN = 0; stage.say(q.from, C.shout); stage.sound('calls', 1); for (let i = 0; i < 3; i++) if (!C.fish.some((f) => f.from === i)) stage.home(i);
+                heldSlot = -1; tuckN = 0; stage.hush(); stage.say(q.from, C.shout); stage.sound('calls', 1); for (let i = 0; i < 3; i++) if (!C.fish.some((f) => f.from === i)) stage.home(i);
             }
             else if (e.type === 'echo') { const other = (q.from + 1) % 3; stage.say(C.fish.some((f) => f.from === other) ? (q.from + 2) % 3 : other, C.echo); stage.react('phones'); }
             else if (e.type === 'fake') { stage.pose(q.from, 'cheer', 0.4); stage.sound('whoosh', 0.45); }

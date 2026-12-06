@@ -74,9 +74,10 @@ export function buildFishToss(ctx, { line, seaActivity }) {
 
     // ---- the crew (crowd people the scene drives: yaw, pose) and the audience
     const cast = [...throwers, crew].map((p, i) => ({ i, x: p.x, z: p.z, home: p.yaw, yawT: p.yaw, ped: null }));
+    const spoken = cast.map(() => null); // each one's bubble still on screen
     let watchers = null, open = true, hourT = 0, game = null, restN = 0, near = 0, sess = null;
     const findCast = (s) => { const c = s.spot.crowd; if (!c) return false; const free = c.peds.filter((m) => m.persona === 'fishmonger');
-        for (const k of cast) { let b = -1, bd = 2.5; free.forEach((m, j) => { const d = Math.hypot(m.x - k.x, m.z - k.z); if (d < bd) { bd = d; b = j; } }); k.ped = b < 0 ? null : free.splice(b, 1)[0]; if (k.ped) { k.ped.driven = true; k.ped._fishHidden = !!k.ped.hidden; } }
+        for (const k of cast) { let b = -1, bd = 2.5; free.forEach((m, j) => { const d = Math.hypot(m.x - k.x, m.z - k.z); if (d < bd) { bd = d; b = j; } }); k.ped = b < 0 ? null : free.splice(b, 1)[0]; if (k.ped) { k.ped.driven = true; k.ped.scripted = true; k.ped._fishHidden = !!k.ped.hidden; } }
         watchers = c.peds.filter((m) => m.persona !== 'fishmonger' && (m.base === 'watch' || m.base === 'photo') && Math.hypot(m.x - mid.x, m.z - mid.z) < 13);
         return true; };
     const stage = {
@@ -88,7 +89,11 @@ export function buildFishToss(ctx, { line, seaActivity }) {
         face(i, x, z, wind = 0) { const k = cast[i]; k.yawT = Math.atan2(x - k.x, z - k.z) + wind; },
         home(i) { cast[i].yawT = cast[i].home; },
         pose(i, name, t) { const m = cast[i].ped; if (m) { m.pose = name; m.poseT = t; } },
-        say(i, text, cls = 'friendly') { const m = cast[i].ped, c = sess?.spot.crowd; if (m && c && !m.hidden && (game || near < EARSHOT)) sess.ui.bubbles.say(c._headRef(m), text, '', cls); },
+        /** cast member i says a line; it replaces what he was still saying */
+        say(i, text, cls = 'friendly') { const m = cast[i].ped, c = sess?.spot.crowd; if (!(m && c && !m.hidden && (game || near < EARSHOT))) return;
+            stage.hush(i); spoken[i] = sess.ui.bubbles.say(c._headRef(m), text, '', cls); },
+        /** drop what the crew are still saying (one of them, or all: a new call starts on a clear air) */
+        hush(i = -1) { const L = sess?.ui.bubbles.list; if (!L) return; for (let k = 0; k < spoken.length; k++) if ((i < 0 || k === i) && spoken[k]) { const b = L.find((q) => q.el === spoken[k]); if (b) b.until = 0; spoken[k] = null; } },
         /** a fish carried by cast member i, across the body */
         carry(f, i, lift, t) { const k = cast[i], yaw = k.ped ? k.ped.yaw : k.home; stage.hold(i, f.group.position, lift); f.group.quaternion.setFromAxisAngle(UP, yaw + Math.PI / 2); f.flex(Math.sin(t * 5) * 0.06); f.group.visible = true; },
         /** a fish in the air: broadside to its path, tumbling `turns` times about it, the tail flopping */
@@ -130,7 +135,7 @@ export function buildFishToss(ctx, { line, seaActivity }) {
     const playShow = (dt) => {
         const ev = show.tick(dt), v = show.snapshot(), F = cast[v.from], R = cast[v.to];
         for (let n = 0; n < ev.length; n++) { const e = ev[n];
-            if (e === 'call') { stage.say(v.from, `One ${v.order}, flyin'!`); stage.pose(v.from, 'point', SHOW.call + 0.1); stage.sound('calls', 0.8); }
+            if (e === 'call') { stage.hush(); stage.say(v.from, `One ${v.order}, flyin'!`); stage.pose(v.from, 'point', SHOW.call + 0.1); stage.sound('calls', 0.8); }
             else if (e === 'echo') { stage.say(v.to, `${v.order.toUpperCase()}, FLYIN'!`); stage.pose(v.to, 'cheer', SHOW.call * 0.5 + v.dur); }
             else if (e === 'throw') { stage.hold(v.from, from, 0.3); stage.hold(v.to, to, 0.1); stage.pose(v.from, 'cheer', 0.55); stage.sound('whoosh', 0.7); stage.react('phones'); }
             else if (e === 'catch') { stage.pose(v.to, 'point', SHOW.hold + 0.3); stage.sound('slap', 0.8); stage.splash(to, 8); stage.react('cheer'); if (v.n % 3 === 1) stage.sound('cheer', 0.5); }

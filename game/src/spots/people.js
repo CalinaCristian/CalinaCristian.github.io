@@ -385,8 +385,8 @@ export class Crowd {
         // ambient chatter among them (within earshot and on screen)
         if (this.chatT <= 0 && player && camera) {
             this.chatT = r.range(6, 12);
-            const cand = this.peds.filter((p) => p.sayCd <= 0 && Math.hypot(p.x - player.x, p.z - player.z) < 26 && this._inView(p, camera));
-            // (L30: mostly lines about this place; small talk a fifth of the time)
+            const cand = this.peds.filter((p) => p.sayCd <= 0 && !p.scripted && Math.hypot(p.x - player.x, p.z - player.z) < 26 && this._inView(p, camera));
+            // (L30: mostly lines about this place; small talk a fifth of the time. `scripted`: a scene speaks for them)
             for (let k = 0; k < 4 && cand.length; k++) { // (up to four tries: someone with nothing new keeps quiet)
                 const p = cand.splice(Math.floor(r() * cand.length), 1)[0];
                 if ((this.rainy && r() < 0.3 && this._say(p, 'rain', { ambient: true })) || this._say(p, r() < 0.8 ? 'spot' : 'idle', { ambient: true })) break;

@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-fe56a3b1fb6620a9",
-  "sourceCommit": "426ca9999795c716457422e99fb2c7fbe87eac41",
-  "fingerprint": "fe56a3b1fb6620a92b1ac16ded91a38336fa1ab28d6e769b4f7b3fe567bf9ca9",
+  "releaseId": "game-4eb56d67f0ef247d",
+  "sourceCommit": "ebcd222a154a7ca1c9f5490628d0b0febeea33b7",
+  "fingerprint": "4eb56d67f0ef247d274194fd353dbaa859472f25fb55958d778279c9f858ee58",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -1197,8 +1197,12 @@
       "sha256": "f6befbca5bef48e955175919a00ac2167ca70c5ceeb7a65d0f46c646f839292f"
     },
     {
+      "path": "game/src/spots/hero-parts.js",
+      "sha256": "d52ddfb31f2d23f895975502f5bf981ae27d43b65c895bf744af6417708fd6f4"
+    },
+    {
       "path": "game/src/spots/index.js",
-      "sha256": "5e1d4bc9203d2dfd977f208d2eee96bacd12d82a45e0a2e38b65608012b92e10"
+      "sha256": "4c8489bd5fda13011570450abdd4ae6db01cf4581edde263fd9d0d6e9ed49f9d"
     },
     {
       "path": "game/src/spots/kit.js",

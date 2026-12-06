@@ -4,7 +4,7 @@
 //   ?n=6&season=winter&city=bucharest&coat=1   random outfits          ?show=outfits   one of every garment / accessory
 //   ?show=walk    one walker at 8 phases of the stride                 ?show=poses     every idle pose with its prop
 //   ?show=case&case=phone   one pose / prop from four sides (front, three-quarter right, right side, three-quarter left) at
-//                           2.7 m; cases: see CASES below; &t=1.2 freezes the pose clock, &shadow=1 casts shadows
+//                           2.7 m (&views=8: from eight sides); cases: see CASES below; &t=1.2 freezes the pose clock, &shadow=1 casts shadows
 //   &yaw=1.57 (turn everyone)  &dist=4.2 (camera distance)  &h=1.4 (camera height)  &far=1 (the far model)  &night=1
 import * as THREE from '../vendor/three.module.min.js';
 import { makeCrowd, dressFor, setCrowdOptions, crowdTriangles, CROWD_FLAGS as F } from '../src/crowd.js';
@@ -40,13 +40,14 @@ const CASES = {
     play: { pose: 'play' }, sit: { pose: 'sit' }, 'sit-phone': { pose: 'sit', prop: 'phone' }, sitground: { pose: 'sitground' }, point: { pose: 'point' }, wave: { pose: 'wave' }, talk: { pose: 'talk' },
 };
 const CASE = CASES[q.get('case')] || {};
-const N = one ? 4 : show === 'outfits' ? OUTFITS.length : show === 'walk' ? 8 : show === 'poses' ? POSES.length : +(q.get('n') || 6);
+const VIEWS = q.get('views') === '8' ? [0, -0.785, -1.571, -2.356, 3.1416, 2.356, 1.571, 0.785] : [0, -0.8, -Math.PI / 2, 0.8];   // &views=8: all round (front, right quarters and side, back, left)
+const N = one ? VIEWS.length : show === 'outfits' ? OUTFITS.length : show === 'walk' ? 8 : show === 'poses' ? POSES.length : +(q.get('n') || 6);
 const crowd = makeCrowd({ max: N, city, season, rng, castShadow: shadow }); crowd.count = N; scene.add(crowd.object);
 const yaw = Math.PI + (+(q.get('yaw') || 0)), gap = +(q.get('gap') || (one ? 1.15 : 0.9));
 for (let i = 0; i < N; i++) {
     const o = show === 'outfits' ? OUTFITS[i] : dressFor(city, season, null, rng); if (q.get('coat') === '1') o.flags |= F.coat; crowd.dress(i, o);
     const at = { x: (i - (N - 1) / 2) * gap, z: 0, yaw };
-    if (one) { crowd.dress(i, { ...base, top: q.get('top') || '#c9c2b5', bottom: '#2c3e5c', flags: (CASE.flags || []).reduce((f, k) => f | F[k], 0) }); crowd.set(i, { ...at, yaw: yaw + [0, -0.8, -Math.PI / 2, 0.8][i], pose: CASE.pose || 0, prop: CASE.prop || null, amp: CASE.amp || 0, phase: CASE.phase || 0, head: +(q.get('head') || 0) }); }
+    if (one) { crowd.dress(i, { ...base, top: q.get('top') || '#c9c2b5', bottom: '#2c3e5c', flags: (CASE.flags || []).reduce((f, k) => f | F[k], 0) }); crowd.set(i, { ...at, yaw: yaw + VIEWS[i], pose: CASE.pose || 0, prop: CASE.prop || null, amp: CASE.amp || 0, phase: CASE.phase || 0, head: +(q.get('head') || 0) }); }
     else if (show === 'walk') crowd.set(i, { ...at, phase: i * Math.PI / 4, amp: 1 });
     else if (show === 'poses') crowd.set(i, { ...at, pose: POSES[i][0], prop: POSES[i][1] || null });
     else crowd.set(i, { ...at, pose: q.get('pose') || 0, prop: q.get('prop') || undefined, phase: +(q.get('phase') || 0), amp: +(q.get('amp') || 0) });

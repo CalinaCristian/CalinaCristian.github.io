@@ -20,6 +20,7 @@ export class Player {
         this.rig = new THREE.Group();
         this.cockpit = makeCockpit();
         this.rig.add(this.cockpit);
+        this.hands = this.cockpit.userData.hands || null; if (this.hands) this.rig.add(this.hands.mesh); // the driver's hands on the wheel (first-person-hands.js)
         this.camHolder = new THREE.Group();
         this.camHolder.rotation.order = 'YXZ'; // head: yaw, then pitch
         this.camHolder.position.set(-0.3, 1.36, -0.45); // driver seat (left-hand drive)
@@ -531,5 +532,6 @@ export class Player {
         this.camHolder.rotation.z = (Math.random() - 0.5) * s * 0.03;
         this.camera.fov = damp(this.camera.fov, (pv?.fov ?? 72) + clamp(this.speed, 0, 40) * 0.35, 4, d);
         this.camera.updateProjectionMatrix();
+        this.hands?.update(dt || 0, this.cockpit.userData.wheel.rotation.z, this.camHolder);
     }
 }

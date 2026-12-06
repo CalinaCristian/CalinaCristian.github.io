@@ -4,6 +4,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import { drawFitText } from './canvasText.js';
 import { BOX, Batch, IDENT, M, PLAYER_CAR, beamM, extrude, shell, smoothNormals } from './vehicle-models.js';
 import { cockpitMaterial, track } from './vehicle-materials.js';
+import { handsDepthPatch, makeDriverHands } from './first-person-hands.js';
 
 // ============================================================================
 //  COCKPIT
@@ -65,6 +66,7 @@ const faceEyeEuler = (p) => { const n = EYE.clone().sub(p).normalize(); return n
 const CLUSTER = { az: 0, el: 20.6, dist: 0.75, w: 0.3, h: 0.3 * GAUGE_H / GAUGE_W, tilt: 18 }; // (its right edge stays clear of the centre screen)
 const SCREEN = { az: 25.5, el: 20.5, dist: 0.86, w: 0.34, h: 0.2125, yaw: 0, tilt: 16 }; // integrated in the centre stack on the car's centreline, square to the dash (not turned toward the driver: after round 6), 16° back-tilt
 const WHEEL = { pos: new THREE.Vector3(-0.3, 0.89, -0.945), tilt: -0.42, r: 0.178, tube: 0.02 };
+const HANDS_GLOW = 0.3; // the cabin glow is tuned for near-black trim: skin and sleeves take this share of it, or they would shine at night
 const B_Z = 0.1; // front door rear edge / B-pillar (z, cockpit space): beside the front seat back, in view when looking 90° to the side
 const MIRROR = { pos: new THREE.Vector3(0.0, 1.655, -1.125), w: 0.27, h: 0.09 };
 
@@ -384,6 +386,12 @@ export function makeCockpit() {
     wheel.position.copy(WHEEL.pos); wheel.rotation.x = WHEEL.tilt;
     g.add(wheel);
     g.userData.wheel = wheel;
+    // ---- the driver's hands on the rim (first-person-hands.js): lit like the interior (setInteriorLight / setNightGlow
+    // below). Not a child of the cockpit: the player's rig carries the mesh, so the collision body (the cockpit's own
+    // triangles, player-body-interval.js) never includes arms that move every frame.
+    const handsMat = handsDepthPatch(cockpitMaterial(), 'cockpitHands1');
+    g.userData.hands = makeDriverHands(handsMat, WHEEL);
+    g.userData.hands.mesh.layers.set(1);
 
     let last = { s: -1, r: -1, f: -1, u: null }, lastT = 0;
     g.userData.updateGauges = (speedMs, rpm01 = 0.1, fuel01 = 0.7, mph = false) => {
@@ -459,9 +467,9 @@ export function makeCockpit() {
     g.userData.tick(0);
     g.userData.wiperState = ws;
     /** scale direct lighting on the interior (1 = day; ~0.3 at night so street lamps don't light the cabin through the roof) */
-    g.userData.setInteriorLight = (k) => { interiorMat.userData.uDirect.value = wheelMat.userData.uDirect.value = k; };
+    g.userData.setInteriorLight = (k) => { interiorMat.userData.uDirect.value = wheelMat.userData.uDirect.value = handsMat.userData.uDirect.value = k; };
     /** night cabin glow 0..1 (instrument + screen backlight, dim cabin fill, ambient strips) */
-    g.userData.setNightGlow = (k) => { interiorMat.userData.uGlow.value = wheelMat.userData.uGlow.value = k; screenMat.userData.uScreen.value.set(1 - 0.3 * k, 0.035 * (1 - k)); }; // screen: dimmed at night, faint daylight veil by day
+    g.userData.setNightGlow = (k) => { interiorMat.userData.uGlow.value = wheelMat.userData.uGlow.value = k; handsMat.userData.uGlow.value = k * HANDS_GLOW; screenMat.userData.uScreen.value.set(1 - 0.3 * k, 0.035 * (1 - k)); }; // screen: dimmed at night, faint daylight veil by day
 
     // ---- headlights: two warm spot lights + emissive lamp boxes. Keep the light layout stable when off. ----
     const lampMat = new THREE.MeshStandardMaterial({ color: '#cfd5db', emissive: '#fff0d2', emissiveIntensity: 0, roughness: 0.15, metalness: 0.2 });

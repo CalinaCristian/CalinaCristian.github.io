@@ -9,7 +9,8 @@ import { firstPersonLimbs, BODY } from '../first-person-limbs.js';
 import { danceHud } from '../dance-hud.js';
 import { LANES, REGULAR, RATING, ENERGY, newGame, press, release, advance, summary } from '../dance-circle.js';
 
-export const KEY_LANE = { KeyA: 0, ArrowLeft: 0, KeyS: 1, ArrowDown: 1, Space: 1, KeyW: 2, ArrowUp: 2, KeyD: 3, ArrowRight: 3 };
+/** the four lanes are four keys in one row, as they sit on screen: left hand D F, right hand J K (the phone's HAND split) */
+export const KEY_LANE = { KeyD: 0, KeyF: 1, KeyJ: 2, KeyK: 3 };
 /** gamepad buttons (standard mapping): d-pad and the face buttons */
 const PAD_LANE = [[14, 2], [13, 0], [12, 3], [15, 1]];
 const OFFSET_STORE = 'dmcv.dance.offsetMs';
@@ -168,7 +169,7 @@ export function freddoDance(o) {
         get active() { return !!stage; }, get level() { return level; }, get cheering() { return cheering; }, get game() { return g; }, get stage() { return stage; }, limbs,
         begin(s) {
             if (!room.visible || !party() || Math.hypot(s.position.x - slot.x, s.position.z - slot.z) > 2.1) return false;
-            return flow.begin(s, { title: '🪩 Intră în cerc · Freddo', help: 'Hit each move as it reaches the line, on the beat.', action: 'Dance', cameraRide: true,
+            return flow.begin(s, { title: '🪩 Intră în cerc · Freddo', help: 'Hit each move as it reaches the line, on the beat: D F J K, one key per lane, left to right.', action: 'Dance', cameraRide: true,
                 started(_s, r) {
                     run = r; session = s; earned = false; passed = null; r.said = []; r.ui.classList.add('dance-panel'); r.busy = true;
                     touch = document.body.classList.contains('touch'); calm = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

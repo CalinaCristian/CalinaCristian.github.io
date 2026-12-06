@@ -142,7 +142,7 @@ async function enterFreddo(page) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function danceTools(page) {
     await page.evaluate(() => {
-        const BEAT = 60 / 126, CODE = ['KeyA', 'KeyS', 'KeyW', 'KeyD'];
+        const BEAT = 60 / 126, CODE = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'];
         window.loopOn = () => { clearInterval(window.loopId); let last = performance.now(); window.loopId = setInterval(() => { const now = performance.now(); step(1, Math.min(.1, Math.max(.001, (now - last) / 1000))); last = now; }, 16); };
         window.loopOff = () => clearInterval(window.loopId);
         /** milliseconds until a chart beat is heard */

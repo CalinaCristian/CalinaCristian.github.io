@@ -4,8 +4,8 @@
 import { LANES, LEVELS, ENERGY, RATING, HOLDING, PENDING, MISSED, SKIPPED, DROPPED, multiplierOf } from './dance-circle.js';
 
 export const LANE_COLOUR = ['#58b7ff', '#c58bff', '#ffd166', '#ff7a8a'];
-export const LANE_KEY = ['A', 'S', 'W', 'D'];
-export const LANE_ARROW = ['←', '↓', '↑', '→'];
+/** one key per lane, in the lanes' own left-to-right order */
+export const LANE_KEY = ['D', 'F', 'J', 'K'];
 const LANE_NAME = ['LEFT', 'SPIN · hold', 'CLAP', 'RIGHT'];
 const POP = { perfect: ['PERFECT', '#ffe27a'], good: ['GOOD', '#8fe39a'], early: ['EARLY', '#8fc7ff'], late: ['LATE', '#8fc7ff'], miss: ['MISS', '#ff6b6b'], held: ['HELD!', '#c58bff'], drop: ['LET GO', '#ff6b6b'] };
 /** beats of highway above the hit line */
@@ -126,7 +126,7 @@ export function danceHud({ parent, touch, onPress, onRelease, onOffset }) {
             c.lineWidth = 3; c.strokeStyle = LANE_COLOUR[i]; c.fillStyle = fx.down[i] || since < 110 ? LANE_COLOUR[i] : '#0c1116cc'; c.beginPath(); c.arc(cx, hit, r, 0, Math.PI * 2); c.fill(); c.stroke();
             c.fillStyle = c.strokeStyle = fx.down[i] || since < 110 ? '#0c1116' : LANE_COLOUR[i]; icon(c, i, cx, hit, r * .5);
             if (flash < 260) { c.globalAlpha = 1 - flash / 260; c.strokeStyle = fx.flashColour[i]; c.lineWidth = 4; c.beginPath(); c.arc(cx, hit, r + 6 + flash * .09, 0, Math.PI * 2); c.stroke(); c.globalAlpha = 1; }
-            if (!L.padsBelow && L.mode !== 'landscape' && !touch) { c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '700 15px system-ui'; c.fillStyle = '#ffffff'; c.fillText(LANE_KEY[i], cx - 12, hit + 44); c.fillStyle = '#ffffff99'; c.fillText(LANE_ARROW[i], cx + 12, hit + 44); c.font = '600 10px system-ui'; c.fillStyle = LANE_COLOUR[i]; c.fillText(LANE_NAME[i], cx, hit + 62); }
+            if (!touch) { c.textAlign = 'center'; c.textBaseline = 'middle'; const k = 15, ky = hit + r + 6; box(c, cx - k, ky, k * 2, k * 2, 6); c.fillStyle = '#f4f1e8'; c.fill(); c.lineWidth = 2; c.strokeStyle = LANE_COLOUR[i]; c.stroke(); c.font = '800 17px system-ui'; c.fillStyle = '#0c1116'; c.fillText(LANE_KEY[i], cx, ky + k + 1); if (!L.padsBelow && L.mode !== 'landscape') { c.font = '600 10px system-ui'; c.fillStyle = LANE_COLOUR[i]; c.fillText(LANE_NAME[i], cx, ky + k * 2 + 12); } }
         }
         if (touch) for (let i = 0; i < 4; i++) { const p = L.pad[i]; c.globalAlpha = fx.down[i] ? .75 : .32; c.fillStyle = LANE_COLOUR[i]; box(c, p.x, p.y, p.w, p.h, 14); c.fill(); c.globalAlpha = 1; c.lineWidth = 2; c.strokeStyle = LANE_COLOUR[i]; c.stroke();
             c.fillStyle = c.strokeStyle = '#ffffff'; icon(c, i, p.x + p.w / 2, p.y + p.h * .42, Math.min(p.w, p.h) * .2); c.font = '700 11px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LANE_NAME[i], p.x + p.w / 2, p.y + p.h - 14); }

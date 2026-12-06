@@ -281,11 +281,19 @@ Coldplay, June 2024, antena3.ro; guitar case and hours are estimates).
   lane w202755007 and the Prezan entry w12823585 (one stretch of asphalt, no refuge between them), the splitter
   island, then the circular way w1110051056 to the island; `highway=traffic_signals` nodes at (35.4, -87.4) on
   Bd. Mareșal Prezan and (-0.6, -91.1) on the circular way, where the cars stop. Estimates: the two-stage plan (4 s
-  all-red, 16 s green, 4 s flashing per stage, one stage at a time), the two-lamp pedestrian heads and their places
-  beside the walk; no zebra is painted (the footway carries no crossing tag). The Prezan traffic lane follows the
-  mapped one-way chain. Written for the game: five locals, the driver and all lines (`CROSSING_LINES`,
-  `scenes/arcul-activities.js`); "de când era Arcul de lemn" refers to the 1922 arch of wood and plaster, as in the
-  visit's dialogue (`game/data/spots/arcul-de-triumf.json`).
+  all-red, 16 s green, 4 s flashing per stage, one stage at a time; after dark it runs 1.25 times faster, which still
+  leaves green enough to walk the 17 m stage); the pedestrian heads (two 300 mm lenses, a standing man over a walking
+  man, on a 2.3 m pole beside the walk at both kerbs of each stage, each facing the walker on the opposite kerb) and the
+  glare drawn round a lit lens, larger than a real lens so the state reads across a carriageway by day; 1.4 m/s as the
+  walking pace that decides whether the green left is enough to get over. No zebra is painted (the footway carries no
+  crossing tag): the standing mark, the stop bar, the refuge ring and the line on the ground are the game's guidance
+  for the activity, shown only while it runs, not road markings. One estimated park tree within 3.5 m of the mapped
+  footway is left out (its trunk stood on the kerb in front of the signal); the mapped trees stay. The Prezan traffic
+  lane follows the mapped one-way chain. Written for the game: seven locals, the driver and all lines
+  (`CROSSING_LINES`, `scenes/arcul-activities.js`), and what the guide of a tour says at the lights
+  (`GUIDE_CROSSING`); "de când era Arcul de lemn" refers to the 1922 arch of wood and plaster, as in the visit's
+  dialogue (`game/data/spots/arcul-de-triumf.json`). The visit has no bike stand, so nobody arrives at the lights on
+  a rented bike.
 - **Sus pe Arc** (`arc-terrace-view`). Real: a stair inside the arch leads to the terrace on top (Romanian Wikipedia,
   "Arcul de Triumf din București"). When it is open is not settled: Wikipedia says special occasions such as
   1 December, the OSM node carries regular opening hours; the game offers the climb at every hour and shows no

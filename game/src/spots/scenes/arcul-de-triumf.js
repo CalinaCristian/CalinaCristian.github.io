@@ -80,7 +80,9 @@ export default {
         // Preserve every literal tree; remove only generated trees on actual
         // roads/the public island. There is no invented far tower filler here.
         const sourceTrees=new Set(d.trees.map(t=>Math.round(t[0]*10)+','+Math.round(t[1]*10))),onRoad=arcActiveCarriageway(d);
-        ctx.trees=ctx.trees.filter(t=>sourceTrees.has(Math.round(t.x*10)+','+Math.round(t.z*10))||(!onRoad(t.x,t.z,.2)&&Math.hypot(t.x-AR.x,t.z-AR.z)>27));
+        // (nor beside the mapped footway to the island: an estimated trunk at its kerb hid the pedestrian signal)
+        const crossingWalk=d.ways.find(w=>w.id==='w1186890185')?.pts;
+        ctx.trees=ctx.trees.filter(t=>sourceTrees.has(Math.round(t.x*10)+','+Math.round(t.z*10))||(!onRoad(t.x,t.z,.2)&&Math.hypot(t.x-AR.x,t.z-AR.z)>27&&!(crossingWalk&&distPolyline(t.x,t.z,crossingWalk).d<3.5)));
         // Generated street trees between the two carriageways of the approaches and on
         // the mapped splitter islands hid the arch from Kiseleff; those are open in reality.
         ctx.extras.arcMedianTreesRemoved=dropMedianTrees(ctx,{keep:t=>sourceTrees.has(Math.round(t.x*10)+','+Math.round(t.z*10))});

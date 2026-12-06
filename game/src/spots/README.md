@@ -62,6 +62,10 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   activities, each next one the shortest walk away, plus a bike stand on the way, within `TOUR_WALK_LIMIT_M` (`tour.js`);
   a listed activity of the visit (`ACTIVITIES`) within 230 m of the arrival is always a candidate. Check:
   `game/dev/harness/tourist-tour-bike-check.cjs`.
+  A signalled crossing on a leg: the scene's `extras.tourGate(session, from, to)` returns `{ hold, text }` and the
+  guide stands at the kerb while it holds (no "blocked" count), saying `text` once (`tourSay`). An activity that walks
+  the visitor somewhere takes the guide along with `session.escortTourStop(stop, goal)` (null: back to the stop).
+  Check: `game/dev/harness/arc-crossing-check.cjs`.
   The guide on a bike (`guide-bike.js`, `session.guideBike` where the visit has a stand): while the tour runs and the
   player rides, the guide walks to the stand's end bike (`rental.spare`, its own mesh and movable collider), gets on and
   leads at the rider's speed (`leadSpeed`, `GUIDE_RIDE`); the leg is routed a bike's width clear where such a way
@@ -74,13 +78,17 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   search as the guide's, run in slices). A new way of marking a place only has to be returned by `guideGoal()`
   (`{ x, z, floorY, radius, label }`) and followed by `guidePath.sync()`. Checks: `game/dev/harness/guide-route.test.mjs`,
   `game/dev/harness/tourist-guide-path-check.cjs`.
+  An activity that leads the player itself sets `session.activityGoal` (it wins over the waypoint and the tour stop):
+  with `route(from)` the line is the activity's own (the Arc's footway over its signalled stages), `colour` and `flow`
+  tint and animate it. `extras.routeClosed(x, z)` shuts ground to every route of the visit (the carriageways beside
+  a signalled crossing).
 - What is offered (map list, 🎯 markers, guided tour): `activity-offer.js`. Only interactive activities; plaques,
   inscriptions, viewpoints, photo walks / framing rings (`photo-hunt.js` registers none), walk-to goals
   (`kind: 'walk-goal'`), stairs and exit / return steps are never listed. A closed venue is listed under "Opens later".
 - `onActivityCancel(ctx, cancel)`: walking courses (no panel) register here so `cancelActivities()` clears their partial
   progress.
 - Helpers: `free-boat.js` (WASD boat / kayak, buoys or an errand of named goals, E ashore), `crossing-signals.js` (signal phases, carriageway stages of a footway, the
-  crossing itself), `spotting-game.js` (binocular aim and a timed round), `spot-bikes.js` (a stand at every large
+  crossing itself, what its card says and its line on the ground), `spotting-game.js` (binocular aim and a timed round), `spot-bikes.js` (a stand at every large
   spot), `race-course.js` and `runners-race.js` (a lap or an open straight against two runners, with the course overlay: lane, start line, checkpoint gate, finish tape), `guess-quiz.js`
   (two guesses and a band), `mulled-wine.js` (market dates, the mug), `coffee-queue.js` (the Starbucks line), `fish-toss.js` (the Pike Place Fish round and the crew's everyday show: tables and timing; `fish-model.js` the salmon, `fish-hands.js` the catcher's two hands and paper), `gum-mark.js` (Gum Wall guides), `water-route.js` (paddle courses, dry-bank landings), `photo-hunt.js`, `venue-activities.js`
   (held-item sequences), `eat-drink.js` (what every eaten or drunk thing is made of: the trip to the mouth, a level liquid, foam rings, steam, bitten food, crumbs, the head nod, the halbă), `caru-order.js` / `carusel-errand.js` / `dance-circle.js` (rules of the Old Town activities), `coin-drop.js`, `troll-play.js` (Fremont Troll: the climb's state machine, the pull and spin of the hubcap, the rhythm window, the eye's aim, the palm, his birthday), `dance-hud.js` (the Freddo rhythm game's canvas, pads and grade card), `first-person-limbs.js` (the visitor's own arms and legs, IK from hand / foot targets), `bike.js` (the rider's hands and the venue hands come from `../first-person-hands.js`),

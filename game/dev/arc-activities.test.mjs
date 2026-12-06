@@ -1,7 +1,7 @@
 // The Arc's two activities, the pure parts: the signalised walk over several carriageways and the binocular round.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { signalPlan, footwayStages, onStage, createCrossing } from '../src/spots/crossing-signals.js';
+import { signalPlan, footwayStages, onStage, createCrossing, enoughGreen, signalAdvice, crossingRoute, WALK_PACE } from '../src/spots/crossing-signals.js';
 import { aimAt, aimError, compassPoint, inGlass, createSpotting } from '../src/spots/spotting-game.js';
 
 test('the signal plan: one stage walks at a time, cars of that carriageway are held for its whole slot', () => {
@@ -47,6 +47,46 @@ test('stepping off on red is jaywalking: sent back to the kerb, and the stage st
     // the flashing green is too late to start, too
     while (plan.phase(0, clock.t).state !== 'blink') { clock.t += .05; engine.step(.05, clock.t, pos); }
     const ev2 = []; walkTo(engine, plan, clock, pos, { x: 50, z: 0 }, ev2); assert(ev2.includes('jaywalk'));
+});
+
+test('how long is left: the next green, the time to get over, and whether that is enough at walking pace', () => {
+    const stages = footwayStages(footway, onRoad), plan = signalPlan({ walk: 16, blink: 4, gap: 4, n: 2 });
+    assert.equal(plan.nextWalk(0, 0), 4); assert.equal(plan.nextWalk(0, 30), 22); assert.equal(plan.nextWalk(0, 10), 42, 'while it is green: the one after');
+    assert.equal(plan.clear(0, 4), 20, 'green and flashing together'); assert.equal(plan.clear(0, 21), 0); assert.equal(plan.clear(0, 30), 0);
+    const need = stages[0].length / WALK_PACE; assert(need > 8 && need < 12);
+    assert(enoughGreen(plan, stages[0], 0, 4.1)); assert(!enoughGreen(plan, stages[0], 0, 24 - need + .2), 'too late to start'); assert(!enoughGreen(plan, stages[0], 0, 30), 'red');
+    assert(enoughGreen(plan, stages[0], 0, 24 - need + .2, 2.4), 'a brisk walker still makes it');
+});
+
+test('what the card says: the lamp as it shows, a word and the seconds, for every state of the walk', () => {
+    const stages = footwayStages(footway, onRoad), plan = signalPlan({ walk: 16, blink: 4, gap: 4, n: 2 }), st = { stage: 0, status: 'waiting' };
+    assert.deepEqual(signalAdvice(st, stages, plan, 30), { key: 'wait', lamp: 'stop', flash: false, word: 'Wait', detail: 'green in 22 s' });
+    assert.deepEqual(signalAdvice(st, stages, plan, 5), { key: 'go', lamp: 'go', flash: false, word: 'Walk', detail: '15 s left' });
+    const short = signalAdvice(st, stages, plan, 18); assert.equal(short.key, 'short'); assert.equal(short.lamp, 'go'); assert.equal(short.word, 'Wait'); assert.match(short.detail, /^Not enough time: wait for the next green \(34 s\)$/);
+    const late = signalAdvice(st, stages, plan, 21); assert.equal(late.key, 'late'); assert(late.flash); assert.equal(late.word, 'Wait'); assert.match(late.detail, /too late to start/);
+    assert.deepEqual(signalAdvice({ stage: 0, status: 'sent-back' }, stages, plan, 30), { key: 'back', lamp: 'stop', flash: false, word: 'Back', detail: 'You stepped off on red: back to the kerb' });
+    assert.equal(signalAdvice({ stage: 0, status: 'crossing' }, stages, plan, 10).detail, '10 s left'); assert.equal(signalAdvice({ stage: 0, status: 'crossing' }, stages, plan, 22).key, 'finish'); assert.equal(signalAdvice({ stage: 0, status: 'crossing' }, stages, plan, 26).key, 'clear');
+    assert.equal(signalAdvice({ stage: 1, status: 'waiting' }, stages, plan, 30).key, 'go', 'the second stage has its own light');
+    assert.equal(signalAdvice({ stage: 2, status: 'waiting', done: true }, stages, plan, 30).key, 'done');
+    // a plan that runs faster than real time: real seconds on the card, and less green to walk in
+    assert.equal(signalAdvice(st, stages, plan, 30, { rate: 2 }).detail, 'green in 11 s'); assert.equal(signalAdvice(st, stages, plan, 9, { rate: 2 }).key, 'short');
+    for (let t = 0; t < 48; t += .5) { const a = signalAdvice(st, stages, plan, t), ph = plan.phase(0, t); assert.equal(a.lamp, ph.state === 'wait' ? 'stop' : 'go', 'the lamp is the head at ' + t); assert.equal(a.word === 'Walk', enoughGreen(plan, stages[0], 0, t), '"Walk" only with time to get over at ' + t); }
+});
+
+test('the way on: to the kerb of the stage in turn, then over every stage to the far kerb', () => {
+    const stages = footwayStages(footway, onRoad), end = stages[1].to, len = (r) => r.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - r[i][0], p[1] - r[i][1]), 0);
+    const all = crossingRoute(footway, stages, { stage: 0, status: 'waiting' }, { x: 58, z: 1 }); assert.deepEqual(all[0], [58, 1]); assert.deepEqual(all.at(-1), [end.x, end.z]);
+    assert(all.every((p, i) => !i || p[0] <= all[i - 1][0] + 1e-9), 'in walking order'); assert(Math.abs(len(all) - (58 - end.x)) < 1.5);
+    const kerb = crossingRoute(footway, stages, { stage: 0, status: 'waiting' }, { x: 58, z: 1 }, stages[0].s0); assert.deepEqual(kerb.at(-1), [stages[0].from.x, stages[0].from.z]); assert(kerb.every((p) => !onRoad(p[0])), 'nothing drawn on the carriageway while waiting');
+    const mid = crossingRoute(footway, stages, { stage: 0, status: 'crossing' }, { x: 46, z: .5 }); assert(mid[1][0] < 46.6 && mid[1][0] > 44, 'from where the walker is'); assert.deepEqual(mid.at(-1), [end.x, end.z]);
+    // waiting beyond the kerb (pushed, or strayed): the line still passes the standing mark
+    const strayed = crossingRoute(footway, stages, { stage: 1, status: 'waiting' }, { x: 15, z: 2 }); assert(strayed.some((p) => Math.hypot(p[0] - stages[1].from.x, p[1]) < 1.6));
+});
+
+test('standing through a whole green is told once it ends; a green that ends as the walker arrives is not', () => {
+    const stages = footwayStages(footway, onRoad), plan = signalPlan({ n: 2 }), engine = createCrossing(stages, plan), pos = { ...stages[0].from }, ev = [];
+    for (let t = 0; t < 26; t += .05) ev.push(...engine.step(.05, t, pos)); assert.equal(ev.filter((e) => e === 'missed').length, 1); assert.equal(ev.filter((e) => e === 'green').length, 1);
+    const late = createCrossing(stages, plan), ev2 = []; for (let t = 16; t < 26; t += .05) ev2.push(...late.step(.05, t, pos)); assert(!ev2.includes('missed'), 'two seconds of green at the kerb is not a missed green');
 });
 
 // ---- binoculars: yaw 0 looks north (-z), x east

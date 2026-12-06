@@ -196,9 +196,10 @@ export class SpotSession {
         return withMovingBodies(statics,bodies,this.guide);
     }
     _navigationGround(x = this.ctl?.x, z = this.ctl?.z, y = this.ctl?.y) {
-        const g=walkingLevelGround(this.spot.ground,x,z,y),boundary=this.spot.ctx.extras.walkBoundary;
-        if(!boundary)return g;
-        const view=Object.create(g);view.walkInside=(x,z)=>boundary.inside(x,z);return view;
+        // (`routeClosed`: where a scene lets no route run, e.g. a carriageway beside its signalled crossing)
+        const g=walkingLevelGround(this.spot.ground,x,z,y),boundary=this.spot.ctx.extras.walkBoundary,closed=this.spot.ctx.extras.routeClosed;
+        if(!boundary&&!closed)return g;
+        const view=Object.create(g);view.walkInside=(x,z)=>(!boundary||boundary.inside(x,z))&&!closed?.(x,z);return view;
     }
     _navPath(ax, az, bx, bz, opts = {}) {
         const ground = this._navigationGround(ax, az, opts.startY ?? this.ctl?.y);
@@ -211,6 +212,7 @@ export class SpotSession {
     // ------------------------------------------------------------------ the guiding path (guide-path.js)
     /** The one marked destination: the place the player picked on the map, else the guided tour's current stop. */
     guideGoal() {
+        if (this.activityGoal) return this.activityGoal; // (a running activity that leads the player somewhere itself)
         if (this.waypoint) return this.waypoint;
         const T = this.tour; return T && T.state !== 'done' ? T.stops[T.i] || null : null;
     }
@@ -378,6 +380,14 @@ export class SpotSession {
                     || (riding && (wp[st.wi][0] - G.x) * (wp[st.wi][0] - wp[st.wi - 1][0]) + (wp[st.wi][1] - G.z) * (wp[st.wi][1] - wp[st.wi - 1][1]) < 0))) st.wi++; // (a bike rounds a corner wider and may pass beside it)
                 const tgx = wp ? wp[st.wi][0] : st.tx, tgz = wp ? wp[st.wi][1] : st.tz, dT = Math.hypot(tgx - G.x, tgz - G.z) || 1;
                 let dx = (tgx - G.x) / dT, dz = (tgz - G.z) / dT, moved; const x0 = G.x, z0 = G.z;
+                // a signalled crossing on the way (the scene's `tourGate`): the guide waits at the kerb for the green
+                // man and for the visitor, says so, and never steps off against the light
+                const gate = this.spot.ctx?.extras?.tourGate?.(this, G, { x: G.x + dx * 1.8, z: G.z + dz * 1.8 });
+                if (gate?.text) this.tourSay(gate.text);
+                if (gate?.hold) { st.blockedFor = 0; st.stuckFor = 0; G.speed = 0;
+                    // green and the visitor right behind: a side step out of the way
+                    if (gate.aside && !riding) { const k = (G.x - p.x) * -dz + (G.z - p.z) * dx >= 0 ? 1 : -1; if (Math.abs((G.x - p.x) * -dz + (G.z - p.z) * dx) < 1) this._guideStep(G.x - dz * k, G.z + dx * k, 1, dt); }
+                    if (riding) GB.holding = true; else { G.yaw = Math.atan2(dx, dz); G.tyaw = G.yaw; } if (this._guideIt) { this._guideIt.x = G.x; this._guideIt.z = G.z; } return; }
                 if (riding) moved = GB.rideStep(dt, v, wp || [[G.x, G.z], [st.tx, st.tz]], wp ? st.wi : 1, p);
                 else ({ moved, dx, dz } = this._guideStep(tgx, tgz, v, dt));
                 const nx = G.x, nz = G.z; T.travelled = (T.travelled || 0) + Math.hypot(nx - x0, nz - z0);
@@ -408,13 +418,28 @@ export class SpotSession {
                 this._guideBubble?.remove(); // at most one guide bubble at a time
                 this._guideBubble = this.ui.bubbles?.say(this.spot.crowd?._headRef?.(G) || G, st.kind === 'hero' ? 'Here it is!' : st.kind === 'postcard' ? 'Photo time!' : 'Look here…', '', 'friendly');
                 if (this._guideBubble) this._guideBubble.dataset.prio = '1';
-                T.narr = text.slice(0, 240) + (st.kind === 'bike' ? ' · Rent one with E, or skip this stop.' : st.kind === 'activity' ? (this.riding ? ' · Get off the bike (E), then try it with E, or skip this stop.' : ' · Try it with E, or skip this stop.') : st.kind === 'postcard' ? ' · P opens the camera. Take the postcard, or skip this stop.' : ''); this._tourUI(); if (st.kind === 'hero') this._seen.add('hero:' + st.id); T.wait = 0;
+                T.narr = text.slice(0, 240) + (touchWords(st.kind === 'bike' ? ' · Rent one with E, or skip this stop.' : st.kind === 'activity' ? (this.riding ? ' · Get off the bike (E), then try it with E, or skip this stop.' : ' · Try it with E, or skip this stop.') : st.kind === 'postcard' ? ' · P opens the camera. Take the postcard, or skip this stop.' : '')); this._tourUI(); if (st.kind === 'hero') this._seen.add('hero:' + st.id); T.wait = 0;
             }
             const left = T.said && T.wait > 1.5 && pS > 12; // the player already walked on: so does the tour
             const needsAction = ['activity', 'bike', 'postcard'].includes(st.kind);
             if (T.said && (needsAction ? st.participated : T.wait > 6 || left)) this._nextTourStop();
         }
         if (this._guideIt) { this._guideIt.x = G.x; this._guideIt.z = G.z; }
+    }
+    /** the guide says something on the way: its bubble and the tour card (once per line) */
+    tourSay(text) {
+        const T = this.tour; if (!T || T.state === 'done' || !text || T.spoken === text) return;
+        T.spoken = text; T.narr = text; this._tourUI();
+        this._guideBubble?.remove(); this._guideBubble = this.ui.bubbles?.say(this.spot.crowd?._headRef?.(this.guide) || this.guide, text, '', 'friendly');
+        if (this._guideBubble) this._guideBubble.dataset.prio = '1';
+    }
+    /** An activity that walks the visitor somewhere takes the guide along: the current stop's guide walks to `goal`
+     *  ({ x, z, radius }) by the tour's own rules instead of standing where the activity began; null: back to the stop. */
+    escortTourStop(st, goal) {
+        const T = this.tour; if (!T || !st || T.state === 'done' || T.stops[T.i] !== st || (!goal && !st.goal)) return false;
+        st.goal = goal || null; const path = this._legPath(st); if (!path) return false;
+        st.path = path; st.wi = 1; st.progressWaypoint = 1; st.bestRemaining = Infinity; st.blockedFor = 0; st.stuckFor = 0; [st.tx, st.tz] = path.at(-1);
+        T.state = 'walk'; this._routeLine(); return true;
     }
     /** one walking step of the guide toward (tx, tz) at v m/s: straight, or round what stands in the way; every short
      *  step keeps the walk clearance. Returns { moved, dx, dz } (the direction taken). */
@@ -434,8 +459,8 @@ export class SpotSession {
     /** the route of a leg from where the guide stands to its stop. On a bike the route keeps a bike's width clear where
      *  such a way exists, so the rider behind can follow it (a walker's gap in a fence stops a bike). */
     _legPath(st) {
-        const T = this.tour, G = this.guide, o = { radius: st.radius, maxLength: Math.max(0, TOUR_WALK_LIMIT_M - (T.travelled || 0)), startY: G.y, targetY: st.floorY, clearOf: [G.x, G.z] };
-        return (this.guideBike?.onBike && this._navPath(G.x, G.z, st.x, st.z, { ...o, body: GUIDE_RIDE.lane })) || this._navPath(G.x, G.z, st.x, st.z, o);
+        const T = this.tour, G = this.guide, to = st.goal || st, o = { radius: st.goal ? st.goal.radius ?? 1 : st.radius, maxLength: Math.max(0, TOUR_WALK_LIMIT_M - (T.travelled || 0)), startY: G.y, targetY: st.goal ? undefined : st.floorY, clearOf: [G.x, G.z] };
+        return (this.guideBike?.onBike && this._navPath(G.x, G.z, to.x, to.z, { ...o, body: GUIDE_RIDE.lane })) || this._navPath(G.x, G.z, to.x, to.z, o);
     }
     /** the current leg again from where the guide stands (it took a bike, or got off one) */
     _replanTourLeg() {
@@ -638,6 +663,8 @@ export class SpotSession {
 }
 /** "Seattle, WA" / "Bellevue, WA" / "Bucharest, Romania" */
 export function placeLabel(sp) { return sp.entry?.area === 'bellevue' ? 'Bellevue, WA' : sp.city === 'seattle' ? 'Seattle, WA' : sp.city === 'bucharest' ? 'Bucharest, Romania' : sp.city; }
+/** a tour line as a phone reads it: the Use button and the camera button instead of key names */
+function touchWords(t) { return typeof document !== 'undefined' && document.body.classList.contains('touch') ? t.replace('Rent one with E', 'Tap Use to rent one').replace('Get off the bike (E), then try it with E', 'Get off the bike, then tap Use to try it').replace('Try it with E', 'Tap Use to try it').replace('P opens the camera', 'The camera button opens the camera') : t; }
 function shortLabel(t, n = 28) { const s = String(t || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trim() + '…' : s; }
 function groupName(p) { return /house|household|farm|gospod|casa/i.test(p) ? 'Households' : p.replace(/\s+/g, ' ').trim(); } // (whole, never cut with "…": owner, 2026-11-15)
 function firstSentence(t) { const s = String(t || '').trim(); const m = s.match(/^.{20,220}?[.!?](\s|$)/); return (m ? m[0] : s.slice(0, 200)).trim(); }

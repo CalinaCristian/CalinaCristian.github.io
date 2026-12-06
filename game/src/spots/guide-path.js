@@ -3,6 +3,9 @@
 // that waits at the edge of the screen while the destination is out of view, and the same line on the map.
 // The route is guide-route.js (the player's own walkability; planned in slices, followed without planning again until
 // the player strays). Two draw calls: the ribbon and the beacon. Nothing is allocated per frame.
+// A running activity may give the destination itself (`session.activityGoal`): `route(from)` is then the line (a mapped
+// footway over signalled crossings is not a shortest walk), `colour` and `flow` say whether to walk it now (the
+// chevrons stand still in the stop colour while the signal says wait).
 import * as THREE from '../../vendor/three.module.min.js';
 import { withMovingBodies } from './tour.js';
 import { RouteTrack, planGuideRoute, routeOpenAhead, noRouteText, sameFloorTolerance, STRAY_M } from './guide-route.js';
@@ -22,13 +25,13 @@ void main() {
 }`;
 // chevrons flowing toward the destination over a soft band with a dark rim (readable on pale paving and at night)
 const RIBBON_FRAG = `
-uniform vec3 uColor; uniform float uTime; uniform float uStart; uniform float uOpacity;
+uniform vec3 uColor; uniform float uFlow; uniform float uStart; uniform float uOpacity;
 varying vec2 vRoute; varying float vDist;
 void main() {
     float s = vRoute.x, u = abs(vRoute.y);
     if (s < uStart) discard;
     float near = smoothstep(1.4, 4.0, s - uStart);
-    float f = fract((s + u * 0.42 - uTime * 1.3) / 1.7);
+    float f = fract((s + u * 0.42 - uFlow * 1.3) / 1.7);
     float chev = smoothstep(0.0, 0.07, f) * (1.0 - smoothstep(0.43, 0.5, f));
     chev = mix(chev, 0.5, smoothstep(35.0, 80.0, vDist));
     float rim = smoothstep(0.74, 0.86, u), soft = 1.0 - smoothstep(0.92, 1.0, u);
@@ -84,7 +87,7 @@ export class GuidePath {
         geo.setAttribute('position', this._pos); geo.setAttribute('aRoute', this._route); geo.setIndex(new THREE.BufferAttribute(index, 1)); geo.setDrawRange(0, 0);
         const flat = { transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false };
         this.ribbonMaterial = new THREE.ShaderMaterial({ ...flat, vertexShader: RIBBON_VERT, fragmentShader: RIBBON_FRAG, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
-            uniforms: { uColor: { value: new THREE.Color(GUIDE_COLOURS.pick) }, uTime: { value: 0 }, uStart: { value: 0 }, uOpacity: { value: 1 } } });
+            uniforms: { uColor: { value: new THREE.Color(GUIDE_COLOURS.pick) }, uTime: { value: 0 }, uFlow: { value: 0 }, uStart: { value: 0 }, uOpacity: { value: 1 } } });
         this.ribbon = new THREE.Mesh(geo, this.ribbonMaterial);
         // ---- the beacon: a ring on the ground and two crossed sheets of light, one mesh
         const bg = new THREE.BufferGeometry(), P = [], UV = [], K = [], quad = (pts, kind) => { for (const i of [0, 1, 2, 0, 2, 3]) { P.push(...pts[i]); UV.push(i === 1 || i === 2 ? 1 : 0, i >= 2 ? 1 : 0); K.push(kind); } };
@@ -92,7 +95,7 @@ export class GuidePath {
         quad([[-0.45, 0, 0], [0.45, 0, 0], [0.45, BEAM_M, 0], [-0.45, BEAM_M, 0]], 1); quad([[0, 0, -0.45], [0, 0, 0.45], [0, BEAM_M, 0.45], [0, BEAM_M, -0.45]], 1);
         bg.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); bg.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2)); bg.setAttribute('aKind', new THREE.Float32BufferAttribute(K, 1));
         this.beaconMaterial = new THREE.ShaderMaterial({ ...flat, vertexShader: BEACON_VERT, fragmentShader: BEACON_FRAG, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
-            uniforms: { uColor: this.ribbonMaterial.uniforms.uColor, uTime: this.ribbonMaterial.uniforms.uTime, uOpacity: { value: 1 } } });
+            uniforms: { uColor: { value: new THREE.Color(GUIDE_COLOURS.pick) }, uTime: this.ribbonMaterial.uniforms.uTime, uOpacity: { value: 1 } } });
         this.beacon = new THREE.Mesh(bg, this.beaconMaterial);
         for (const [m, name] of [[this.ribbon, 'guide-path'], [this.beacon, 'guide-path-beacon']]) { m.name = name; m.visible = false; m.frustumCulled = false; m.renderOrder = 6; m.userData.noAudit = true; m.userData.noFloor = true; m.matrixAutoUpdate = name !== 'guide-path'; session.spot.scene.add(m); }
         // ---- the chip
@@ -139,6 +142,8 @@ export class GuidePath {
     _start(now = false) {
         const s = this.session, c = s.ctl, p = this._from || (this._from = { x: 0, z: 0, y: 0 }); p.x = c.x; p.z = c.z; p.y = c.y;
         this.riding = !!s.riding; this.planY = p.y; this.ground = this._ground(p);
+        // (the activity's own line: nothing to search)
+        if (this.goal.route) { this._around = null; this.plan = { done: true, path: this.goal.route(p), reason: 'none' }; this.replanT = 1; return this._planned(); }
         s.ui?.el?.classList.toggle('sp-riding', this.riding); // (a ride keeps the chip: it is a vehicle, not a modal task)
         // round the people and cars that stand still (the guide, a queue, a parked car); if they close the way or the
         // place itself, the route is the one through the static world and the player steps round them
@@ -191,7 +196,7 @@ export class GuidePath {
         if (goal === this.goal) return;
         this.goal = goal; this.plan = null; this.track.set(null); this.ribbon.visible = false;
         if (!goal) { this.state = 'off'; this.beacon.visible = false; this._chipShow(false); return; }
-        this.kind = goal === s.waypoint ? 'pick' : 'tour'; this.ribbonMaterial.uniforms.uColor.value.set(this.colour);
+        this.kind = goal === s.waypoint ? 'pick' : 'tour'; this._tint = null; this.ribbonMaterial.uniforms.uColor.value.set(this.colour); this.beaconMaterial.uniforms.uColor.value.set(this.colour);
         if (this.el) this.el.style.setProperty('--sp-guide', this.colour);
         const y = Number.isFinite(goal.floorY) ? goal.floorY : s.spot.ground.groundAt(goal.x, goal.z, s.ctl.y);
         this.beacon.position.set(goal.x, (Number.isFinite(y) ? y : s.ctl.y) + LIFT_M, goal.z); this.beacon.scale.set(Math.max(0.9, Math.min(1.5, goal.radius ?? 1.2)), 1, Math.max(0.9, Math.min(1.5, goal.radius ?? 1.2)));
@@ -201,7 +206,8 @@ export class GuidePath {
     update(dt, quiet = false, unseen = false) {
         this.sync();
         const goal = this.goal; if (!goal) return;
-        const s = this.session, c = s.ctl, U = this.ribbonMaterial.uniforms; this.t += dt; U.uTime.value = this.t;
+        const s = this.session, c = s.ctl, U = this.ribbonMaterial.uniforms; this.t += dt; U.uTime.value = this.t; U.uFlow.value += dt * (goal.flow ?? 1);
+        if (goal.colour && goal.colour !== this._tint) U.uColor.value.set(this._tint = goal.colour);
         const d = this.distance = Math.hypot(goal.x - c.x, goal.z - c.z), reach = (goal.radius ?? 1.5) + 1, level = !Number.isFinite(goal.floorY) || Math.abs(c.y - goal.floorY) <= sameFloorTolerance(d);
         if (d <= reach && level) { if (this.state !== 'arrived') { this.state = 'arrived'; this.plan = null; this.ribbon.visible = false; } }
         else if (this.state === 'arrived') { if (d > reach + 2 || !level) { this.state = 'planning'; this._start(); } }
@@ -210,7 +216,7 @@ export class GuidePath {
             this.track.advance(c.x, c.z); this.replanT -= dt; this.checkT -= dt;
             let again = !!s.riding !== this.riding || Math.abs(c.y - this.planY) > 1.6 && this.track.off > 1;
             if (!again && this.replanT <= 0 && this.track.off > STRAY_M) again = true;
-            if (!again && this.checkT <= 0) { this.checkT = 2; again = !routeOpenAhead(this.ground, s.spot.colliders, this.track) || this._stoodOn(c); }
+            if (!again && !goal.route && this.checkT <= 0) { this.checkT = 2; again = !routeOpenAhead(this.ground, s.spot.colliders, this.track) || this._stoodOn(c); }
             if (again) this._start();
         } else if (this.state === 'none') { // try again once the player has moved on, or changed level, or after a while
             const f = this.failed; f.t += dt;

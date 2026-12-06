@@ -257,11 +257,35 @@ R15.11 **Visit content**:
 - **Arcul de Triumf — the crossing.** The visit starts on the park side, where the mapped footway to the island (OSM
   w1186890185) begins. `arcul-crossing`: walk it to the island over the Prezan entry and the circular carriageway. Each
   carriageway is a stage with its own pedestrian phase, one at a time, so the walker waits again on the refuge; the
-  cars of a stage stop at its mapped signal for that phase. Fictional locals wait and cross both ways on the same
-  phases, keep to the right and never push the walker. Stepping off against the signal (red or flashing green) gets
-  a horn, a driver's shout and a walk back to the kerb at walking pace; outside the activity it gets the horn only.
-  Reaching the island's kerb after crossing every stage on green completes it. Phases turn over faster at night.
-  Signal timing and the pedestrian heads are estimates.
+  cars of a stage stop at its mapped signal for that phase and pass on its red. Fictional locals wait and cross both
+  ways on the same phases, keep to the right and never push the walker; whoever waits at a kerb steps off when its
+  green comes.
+  - **What the walker is told.** A pedestrian head stands at both kerbs of every stage, facing the walker on the other
+    side: the standing man above (red), the walking man below (green, flashing before it ends), with a glare that
+    reads by day. The head of the stage in turn is ringed. The card mirrors it: the same two lamps in the same places,
+    a word ("Wait", "Walk", "Back", "Keep going") and the real seconds to the change ("green in 12 s", "9 s left"), and
+    "Crossing i of n". Nothing depends on telling red from green. While the green left is too short to walk the
+    stage at 1.4 m/s the card says "Not enough time: wait for the next green"; flashing green says it is too late to
+    start. Two tones mark the green, two low ones a step off on red.
+  - **Where to go.** A standing mark lies at the kerb of the stage in turn, with a stop bar at the edge of the
+    carriageway while it is not time to walk; the next refuge carries a ring and the island the guiding path's beacon.
+    The guiding path runs to the standing mark while the walker must wait and over every remaining stage to the island
+    once it is time to walk (`session.activityGoal`; the line is green then).
+  - **A step off on red** (red or flashing green) gets a horn, a driver's shout, "You stepped off on red: back to the
+    kerb" on the card and a walk back to the kerb at walking pace with the view unturned; outside the activity it gets
+    the horn only. Standing through a green is no mistake.
+  - **On a guided tour** the guide crosses with the visitor (`session.escortTourStop`): walks to the kerb, waits there
+    on red and says so, steps off when the visitor does on a green with time to get over, waits on the refuge, never
+    stands on a carriageway on red, never gets a stage ahead of a visitor who has not stepped off, and leads on from
+    the island. Every tour leg and every guiding path in the visit takes the signalled footway (`extras.routeClosed`
+    shuts the two carriageways beside it to routes; `extras.tourGate` holds the guide at a kerb), whether the crossing
+    was played, skipped or done before the tour. The visit has no bike stand; the gate holds a riding guide too.
+  - Reaching the island's kerb after crossing every stage on green completes it. Phases turn over 1.25 times faster
+    after dark. Signal timing, the heads and the marks are estimates (dossier).
+  - On a phone the card is compact (the signal, one line, the two buttons) so the thumbstick stays free in portrait
+    and landscape; tour lines and buttons name no keys there.
+  - Check: `node game/dev/harness/arc-crossing-check.cjs` (alone, on the tour and with the tour's stop skipped, keys
+    and touch, day and night, one step off on red and one missed green per played run).
 - **Arcul de Triumf — sus pe Arc.** `arc-terrace-view`: an attendant (fictional) in the passage sends the player up
   the stair, a dark climb that advances only while forward is held (no interior is modelled). On the terrace the
   player looks around freely, raises binoculars and has a minute to find three places the attendant names; a place is

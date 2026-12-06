@@ -2,10 +2,12 @@
 //  1. "Cum ajungi la Arc? Cu răbdare.": walk the mapped footway (OSM way 1186890185) from the park side to the island,
 //     across the Prezan entry and the circular carriageway, each on its own pedestrian phase, with locals who wait and
 //     cross beside you. Stepping off against the signal gets a horn, a driver's shout and a walk back to the kerb.
+//     The card mirrors the head that counts (standing man / walking man, a word and the seconds), the guiding path
+//     runs to the mark at the kerb and over the stages on green, and the guide of a tour crosses by the same lights.
 //  2. "Sus pe Arc": the attendant sends you up the stair (a dark climb, not a modelled interior) to the terrace, hands
 //     you binoculars and names places to find against the clock. Every place is a named object of this scene's own
 //     OSM data, aimed at by its coordinates.
-// Estimates (no source): the signal timing, the pedestrian heads and their positions, where the attendant stands, the
+// Estimates (no source): the signal timing, the pedestrian heads (their form and positions), where the attendant stands, the
 // eye height on the terrace. The locals, the driver and the attendant are fictional.
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, alongPolyline, polylineLength, distPolyline } from '../kit.js';
@@ -13,7 +15,7 @@ import { activityFlow } from '../participation.js';
 import { bucActivity } from '../buc.js';
 import { Crowd } from '../people.js';
 import { castPeople, createVoice, panelLine, yawToward, fill } from '../spot-cast.js';
-import { signalPlan, footwayStages, createCrossing, onStage } from '../crossing-signals.js';
+import { signalPlan, footwayStages, createCrossing, onStage, enoughGreen, signalAdvice, crossingRoute, WALK_PACE } from '../crossing-signals.js';
 import { aimAt, aimError, compassPoint, createSpotting } from '../spotting-game.js';
 
 // [Romanian, English]; reviewed list: game/research/bucharest-spots.md
@@ -28,6 +30,7 @@ export const CROSSING_LINES = {
     island: ['Jumătate de drum. Pe insulița asta se leagă prietenii.', 'Halfway. Friendships are made on this little island.'],
     driver: ['Unde te grăbești, șefu\'?!', "Where's the rush, boss?!"],
     back: ['Înapoi, înapoi! Semaforul le vede pe toate.', 'Back, back! The light sees everything.'],
+    missed: ['L-am pierdut. Nu-i nimic, vine altul.', 'We missed it. Never mind, another one comes.'],
     done: ['Ați ajuns. Acum știți de ce-i zice „de Triumf”.', "You made it. Now you know why it's called “of Triumph”."],
 };
 export const TERRACE_LINES = {
@@ -44,39 +47,107 @@ export const TERRACE_LINES = {
 const TOUCH = () => document.body.classList.contains('touch');
 
 // ---------------------------------------------------------------------------------------------------- the crossing
+/** what the guide of a tour says at the lights (written for the game) */
+export const GUIDE_CROSSING = {
+    red: 'Red man. We wait here together for the green.',
+    short: 'Not enough green left to get across. We take the next one.',
+    come: 'I am not crossing without you. Come to the kerb.',
+    go: 'Green man. Step off now: I am right beside you.',
+    cross: 'Across we go: stay with me.',
+    behind: 'Wait for me there: I cross on the next green.',
+    jaywalk: 'Not on red! Come back to the kerb.',
+    missed: 'We missed that green. The next one is ours.',
+    refuge: 'I am waiting for you here. Keep walking, straight to me.',
+};
+/** plan seconds per real second after dark: shorter waits, and still time to walk the longer stage on its green */
+const NIGHT_RATE = 1.25;
+const SIGNAL_CSS = `.sp-signal{display:flex;align-items:center;gap:12px;box-sizing:border-box;color:#fff;font:14px/1.25 system-ui}
+.sp-signal .sg-head{flex:none;display:grid;gap:3px;padding:4px;border-radius:10px;background:#000;border:1px solid #555}
+.sp-signal canvas{display:block;width:38px;height:38px;border-radius:50%;opacity:.14;filter:grayscale(1)}
+.sp-signal[data-lamp=stop] canvas[data-stop],.sp-signal[data-lamp=go] canvas[data-go]{opacity:1;filter:none}
+.sp-signal[data-flash] canvas[data-go]{animation:sg-flash .8s steps(2,jump-none) infinite}
+@keyframes sg-flash{50%{opacity:.14}}
+.sp-signal b{display:block;font:800 24px/1 system-ui;letter-spacing:.02em;text-transform:uppercase}
+.sp-signal span{display:block;font-weight:600;margin-top:3px}
+.sp-signal small{display:block;opacity:.85;margin-top:3px;font-size:12px}
+@media(min-width:601px) and (min-height:501px){.sp-participation .sp-signal{position:fixed;top:14px;left:50%;transform:translateX(-50%);padding:8px 18px 8px 8px;border-radius:14px;background:#10161cf2;border:2px solid #cdb16b;min-width:300px;max-width:540px;pointer-events:none}}
+@media(max-width:600px),(max-height:500px){.sp-participation.sp-crossing{padding:8px 10px}.sp-crossing h2{font-size:14px;margin:0 0 4px}.sp-crossing [data-help],.sp-crossing [data-line],.sp-crossing progress{display:none}.sp-crossing .sp-signal{margin:2px 0 4px}.sp-crossing [data-status]{margin:3px 0;font-size:13px}.sp-crossing nav{margin-top:6px}}`;
+
+/** the pictograms of a pedestrian head: the standing man (stop) and the walking man (go), about `s` high around x, y */
+function drawMan(g, x, y, s, walking) {
+    const u = s / 10, line = (w, ...p) => { g.lineWidth = w * u; g.beginPath(); g.moveTo(x + p[0] * u, y + p[1] * u); for (let i = 2; i < p.length; i += 2) g.lineTo(x + p[i] * u, y + p[i + 1] * u); g.stroke(); };
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.arc(x + (walking ? .7 : 0) * u, y - 3.9 * u, 1.05 * u, 0, Math.PI * 2); g.fill();
+    if (walking) { line(1.9, .5, -2, -.1, .5); line(1.25, -.1, .7, 1.2, 2.6, 2.1, 4.5); line(1.25, -.1, .7, -1.1, 2.4, -2.5, 4.3); line(1, .5, -1.9, 2, -.9, 2.6, .3); line(1, .4, -1.9, -1.3, -1, -2.1, .2); }
+    else { line(2.1, 0, -2, 0, .4); line(1.3, -.7, .8, -.7, 4.5); line(1.3, .7, .8, .7, 4.5); line(1, -1.9, -2.1, -1.9, .7); line(1, 1.9, -2.1, 1.9, .7); }
+}
+function manCanvas(walking, colour, size = 128) {
+    const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d');
+    g.fillStyle = '#070707'; g.beginPath(); g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = g.strokeStyle = colour; drawMan(g, size / 2, size / 2 + size * .02, size * .74, walking); return c;
+}
+const STOP_RED = '#ff3b30', GO_GREEN = '#35e06a';
+/** the marks of the activity on the ground and at the light: what to stand on, where to get to, which head counts */
+function crossingMarks(ctx) {
+    const tex = (draw, size = 256) => { const c = document.createElement('canvas'); c.width = c.height = size; draw(c.getContext('2d'), size); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const flat = (map, o = {}) => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, fog: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, ...o });
+    // the standing mark: a gold disc with two footprints, toes toward the road
+    const pad = tex((g, s) => { const m = s / 2; g.fillStyle = 'rgba(251,191,36,.3)'; g.beginPath(); g.arc(m, m, m * .9, 0, 7); g.fill(); g.lineWidth = s * .05; g.strokeStyle = '#fbbf24'; g.beginPath(); g.arc(m, m, m * .86, 0, 7); g.stroke(); g.lineWidth = s * .012; g.strokeStyle = '#1b1405'; g.beginPath(); g.arc(m, m, m * .95, 0, 7); g.stroke();
+        g.fillStyle = '#fff7d6'; for (const k of [-1, 1]) { g.beginPath(); g.ellipse(m + k * s * .14, m - s * .07, s * .085, s * .15, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(m + k * s * .14, m + s * .17, s * .07, s * .075, 0, 0, 7); g.fill(); } });
+    // where to get to: two gold rings and an arrow head pointing in
+    const ring = tex((g, s) => { const m = s / 2; g.strokeStyle = '#fbbf24'; g.lineWidth = s * .06; g.beginPath(); g.arc(m, m, m * .82, 0, 7); g.stroke(); g.lineWidth = s * .035; g.beginPath(); g.arc(m, m, m * .5, 0, 7); g.stroke(); g.fillStyle = '#fff7d6'; g.beginPath(); g.arc(m, m, m * .16, 0, 7); g.fill(); });
+    // the stop bar at the edge of the carriageway: red with white bars (a shape, not only a colour)
+    const bar = tex((g, s) => { g.fillStyle = STOP_RED; g.fillRect(0, s * .3, s, s * .4); g.fillStyle = '#fff'; for (let x = s * .06; x < s; x += s * .25) g.fillRect(x, s * .42, s * .13, s * .16); });
+    // the ring round the head that counts
+    const halo = tex((g, s) => { const m = s / 2; g.strokeStyle = '#fbbf24'; g.lineWidth = s * .05; g.setLineDash([s * .2, s * .09]); g.beginPath(); g.arc(m, m, m * .86, 0, 7); g.stroke(); g.setLineDash([]); g.fillStyle = '#fbbf24'; g.beginPath(); g.moveTo(m - s * .09, s * .02); g.lineTo(m + s * .09, s * .02); g.lineTo(m, s * .16); g.fill(); });
+    const plane = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), group = new THREE.Group(); group.name = 'arc-crossing-marks'; group.visible = false; group.userData.noFloor = true; group.userData.noAudit = true;
+    const mk = (map, w, d) => { const m = new THREE.Mesh(plane, flat(map)); m.scale.set(w, 1, d); m.renderOrder = 6; m.userData.noFloor = m.userData.noAudit = true; group.add(m); return m; };
+    const m = { group, pad: mk(pad, 1.7, 1.7), ring: mk(ring, 2.2, 2.2), bar: mk(bar, 5.4, .9), head: new THREE.Sprite(new THREE.SpriteMaterial({ map: halo, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false })) };
+    m.head.renderOrder = 7; m.head.userData.noFloor = m.head.userData.noAudit = true; group.add(m.head); ctx.add(group);
+    (ctx.extras.sceneCleanups ||= []).push(() => { for (const t of [pad, ring, bar, halo]) t.dispose(); plane.dispose(); group.removeFromParent(); });
+    return m;
+}
+
 function arcCrossing(ctx, { floor, onRoad, traffic }) {
     const d = ctx.data, way = d.ways.find((w) => w.id === 'w1186890185');
     if (!way) throw Error('Missing the mapped footway to the Arc island');
     const pts = way.pts[0][0] > way.pts.at(-1)[0] ? way.pts : [...way.pts].reverse(); // (park side first: it lies east)
     const stages = footwayStages(pts, (x, z) => onRoad(x, z, 0)), plan = signalPlan({ n: stages.length, walk: 16 }), flow = activityFlow(ctx), L = polylineLength(pts);
     if (stages.length < 2) throw Error('The mapped footway crosses fewer carriageways than expected');
-    let clock = 0;
-    const g = ctx.ground, Y = (x, z) => g.heightAt(x, z);
-    // ---- pedestrian heads on both kerbs of each stage (estimated: two-lamp heads on short poles, right of the walk)
+    let clock = 0, rate = 1;
+    const g = ctx.ground, Y = (x, z) => g.heightAt(x, z), top = (x, z) => { const h = Y(x, z), t = g.groundAt(x, z, h + 1.2); return Number.isFinite(t) ? Math.max(h, t) : h; };
+    // ---- pedestrian heads on both kerbs of each stage (estimated: two 300 mm lenses, the standing man over the walking
+    // man, on a 2.3 m pole to the side of the walk; each faces the walker waiting on the opposite kerb)
     const heads = [];
     { const b = new GeoBatch(), lamps = new THREE.Group(); lamps.name = 'arc-pedestrian-lamps'; lamps.userData.noFloor = true;
-        const red = new THREE.MeshBasicMaterial({ color: '#ff3b30' }), green = new THREE.MeshBasicMaterial({ color: '#30d158' }), off = new THREE.MeshBasicMaterial({ color: '#2a1512' }), offG = new THREE.MeshBasicMaterial({ color: '#12261a' });
-        const geo = new THREE.BoxGeometry(.2, .2, .03);
+        const texture = (walking, colour) => { const t = new THREE.CanvasTexture(manCanvas(walking, colour)); t.colorSpace = THREE.SRGBColorSpace; return t; };
+        const tr = texture(false, STOP_RED), tg = texture(true, GO_GREEN), glowT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'), gr = q.createRadialGradient(32, 32, 2, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.3, 'rgba(255,255,255,.9)'); gr.addColorStop(.55, 'rgba(255,255,255,.28)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = gr; q.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+        const red = new THREE.MeshBasicMaterial({ map: tr, toneMapped: false, fog: false }), green = new THREE.MeshBasicMaterial({ map: tg, toneMapped: false, fog: false }), off = new THREE.MeshBasicMaterial({ map: tr, color: '#3d3d3d' }), offG = new THREE.MeshBasicMaterial({ map: tg, color: '#3d3d3d' });
+        const lens = new THREE.CircleGeometry(.15, 20);
         stages.forEach((st, i) => { for (const [at, toward] of [[st.from, st.to], [st.to, st.from]]) {
             const dx = toward.x - at.x, dz = toward.z - at.z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l;
             // beside the walk, off the carriageway and clear of the footway itself
             const spot = [[2.4, .9], [-2.4, .9], [1.6, 1.2], [-1.6, 1.2], [2.4, 1.6], [-2.4, 1.6]].map(([side, back]) => ({ x: at.x - ux * back + uz * side, z: at.z - uz * back - ux * side })).find((q) => !onRoad(q.x, q.z, .5) && distPolyline(q.x, q.z, pts).d > 1.3) || { x: at.x - ux * 1.2 + uz * 2.4, z: at.z - uz * 1.2 - ux * 2.4 };
-            const x = spot.x, z = spot.z, y = Y(x, z), yaw = Math.atan2(-ux, -uz);
-            // (the lamps face the walker waiting on the opposite kerb)
-            b.cyl(x, y, z, .05, 2.5, '#3b4046', 'metal', 8); b.box(x, y + 2.46, z, .3, .58, .2, '#1d2024', 'metal', yaw);
-            const fx = ux * .11, fz = uz * .11, R = new THREE.Mesh(geo, off), G = new THREE.Mesh(geo, offG);
-            R.position.set(x + fx, y + 2.89, z + fz); G.position.set(x + fx, y + 2.62, z + fz); R.rotation.y = G.rotation.y = Math.atan2(ux, uz); lamps.add(R, G);
-            heads.push({ i, R, G, x, z }); ctx.circle(x, z, .09, 3);
+            const x = spot.x, z = spot.z, y = Y(x, z), yaw = Math.atan2(ux, uz);
+            b.cyl(x, y, z, .055, 2.3, '#3b4046', 'metal', 8); b.box(x, y + 2.26, z, .42, .86, .2, '#16181b', 'metal', yaw);
+            for (const hy of [2.9, 2.5]) b.box(x + ux * .16, y + hy + .15, z + uz * .16, .4, .03, .16, '#16181b', 'metal', yaw); // (the visors)
+            const fx = ux * .106, fz = uz * .106, R = new THREE.Mesh(lens, off), G = new THREE.Mesh(lens, offG), glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, transparent: true, depthWrite: false, toneMapped: false, fog: false }));
+            R.position.set(x + fx, y + 2.9, z + fz); G.position.set(x + fx, y + 2.5, z + fz); R.rotation.y = G.rotation.y = yaw; glow.scale.setScalar(.8); glow.userData.noFloor = glow.userData.noAudit = true; lamps.add(R, G, glow);
+            heads.push({ i, R, G, glow, x, z, y, fx, fz, ux, uz, end: at === st.from ? 0 : 1 }); ctx.circle(x, z, .09, 3);
         } });
         ctx.add(b.build('arc-pedestrian-signals')); ctx.add(lamps);
-        ctx.onUpdate(() => { for (const h of heads) { const ph = plan.phase(h.i, clock), walk = ph.state === 'walk' || (ph.state === 'blink' && Math.floor(clock * 2.5) % 2 === 0); h.G.material = walk ? green : offG; h.R.material = ph.state === 'wait' ? red : off; } });
+        // (the glare of the lit lens is what carries across a carriageway by day; only from in front of the head)
+        ctx.onUpdate((_dt, s) => { const c = s.ctl; for (const h of heads) { const ph = plan.phase(h.i, clock), walk = ph.state === 'walk' || (ph.state === 'blink' && Math.floor(clock / rate * 2.5) % 2 === 0), stop = ph.state === 'wait';
+            h.G.material = walk ? green : offG; h.R.material = stop ? red : off; h.glow.visible = (walk || stop) && (c.x - h.x) * h.ux + (c.z - h.z) * h.uz > .4 * Math.hypot(c.x - h.x, c.z - h.z);
+            if (h.glow.visible) { h.glow.position.set(h.x + h.fx * 1.3, h.y + (stop ? 2.9 : 2.5), h.z + h.fz * 1.6); h.glow.material.color.set(stop ? STOP_RED : GO_GREEN); } } });
+        (ctx.extras.sceneCleanups ||= []).push(() => { for (const t of [tr, tg, glowT]) t.dispose(); lens.dispose(); });
     }
     // ---- the cars of each stage's carriageway stop for its whole slot
     for (const lane of traffic?.lanes || []) for (const stop of lane.stops || []) { if (!stop.cross) continue;
         const i = stages.findIndex((st) => { const q = onStage(st, stop.cross.x, stop.cross.z); return q.u > 0 && q.u < 1 && q.lat < 9; }); stop.stage = i; if (i >= 0) stop.closed = () => plan.carsStopped(i, clock); }
     // ---- locals who walk the same footway to and fro, waiting at every kerb for their phase
     // (each keeps to the right of the walk, so the two directions pass each other and whoever walks down the middle)
-    const defs = [[0, 1, .85, 'local_elder'], [0, 1, 1.5, 'local_young'], [0, 1, 2.1, 'local_parent'], [1, -1, .9, 'local_young'], [1, -1, 1.55, 'local_elder']];
+    const defs = [[0, 1, .85, 'local_elder'], [0, 1, 1.5, 'local_young'], [0, 1, 2.1, 'local_parent'], [1, -1, .9, 'local_young'], [1, -1, 1.55, 'local_elder'], [0, 1, 2.65, 'local_young'], [1, -1, 2.2, 'local_parent']];
     const ends = [Math.max(0, stages[0].s0 - 2.2), Math.min(L, stages.at(-1).s1 + 2.2)];
     const locals = new Crowd({ ground: g, city: 'bucharest', walkers: 0, paths: [], seed: 1936, personas: { local_young: 1 },
         groups: defs.map(([end, dir, lat, persona]) => { const p = alongPolyline(pts, ends[end]); lat *= dir; return { x: p.x - p.tz * lat, z: p.z + p.tx * lat, r: 0, n: 1, act: 'watch', y: Y(p.x, p.z), personas: [persona], fixedYaw: true, yaw: Math.atan2(p.tx, p.tz) }; }) });
@@ -91,7 +162,7 @@ function arcCrossing(ctx, { floor, onRoad, traffic }) {
             else {
                 // the next kerb in the walking direction: wait there unless its stage is on walk with time to get over
                 for (let i = 0; i < stages.length; i++) { const st = stages[i], kerb = p.dir > 0 ? st.s0 : st.s1, ahead = (kerb - p.s) * p.dir;
-                    if (ahead >= -.05 && ahead < .5) { const ph = plan.phase(i, clock); if (!(ph.state === 'walk' && ph.left > (st.s1 - st.s0) / p.pace - plan.blink)) v = 0; } }
+                    if (ahead >= -.05 && ahead < .5 && !enoughGreen(plan, st, i, clock, p.pace / rate)) v = 0; }
                 if ((p.dir > 0 && p.s >= ends[1]) || (p.dir < 0 && p.s <= ends[0])) { p.dir = -p.dir; p.rest = 5 + (p.pace * 37 % 6); v = 0; }
             }
             p.speed += Math.max(-4 * dt, Math.min(2.5 * dt, v - p.speed)); p.s = Math.max(ends[0], Math.min(ends[1], p.s + p.speed * p.dir * dt));
@@ -103,6 +174,26 @@ function arcCrossing(ctx, { floor, onRoad, traffic }) {
     };
     const previous = ctx.extras.obstacles;
     ctx.extras.obstacles = () => [...(previous?.() || []), ...locals.peds.map((p) => ({ x: p.x, z: p.z, y: p.y, fx: Math.sin(p.yaw), fz: Math.cos(p.yaw), length: .34, width: .5, ped: p }))];
+    // ---- routes and the guide of a tour (session.js): no route runs over these two carriageways beside the signalled
+    // walk, and the guide steps onto a stage only on its green, with time to get over, and only when the visitor does
+    const inRoad = (st, x, z) => { const q = onStage(st, x, z); return q.u > .06 && q.u < .94 && q.lat < 9; };
+    ctx.extras.routeClosed = (x, z) => { for (const st of stages) { const q = onStage(st, x, z); if (q.u > .03 && q.u < .97 && q.lat > 6 && q.lat < 30 && onRoad(x, z, 0)) return true; } return false; };
+    ctx.extras.tourGate = (s, a, b) => {
+        const p = s.position, T = s.tour, stop = T?.stops[T.i], ahead = stop && Math.hypot(stop.tx - p.x, stop.tz - p.z) < Math.hypot(stop.tx - a.x, stop.tz - a.z);
+        const i = stages.findIndex((st) => inRoad(st, b.x, b.z)), gi = stages.findIndex((st) => inRoad(st, a.x, a.z)), vi = stages.findIndex((st) => { const q = onStage(st, p.x, p.z); return q.u > .1 && q.u < .9 && q.lat < 9; });
+        // over first, on the refuge or the island: the guide stands there until the visitor is off the carriageway
+        if (vi >= 0 && gi < 0 && stop) { const st = stages[vi], to = Math.hypot(stop.tx - st.to.x, stop.tz - st.to.z) < Math.hypot(stop.tx - st.from.x, stop.tz - st.from.z), u = onStage(st, a.x, a.z).u;
+            if ((to ? u > 1.03 : u < -.03) && Math.hypot(p.x - a.x, p.z - a.z) > 3) return { hold: true, text: plan.phase(vi, clock).state === 'wait' ? GUIDE_CROSSING.jaywalk : GUIDE_CROSSING.refuge }; }
+        if (i < 0) return null;
+        if (gi === i) return { hold: false, text: GUIDE_CROSSING.cross };
+        if (!ahead && Math.hypot(p.x - a.x, p.z - a.z) > 5.5) return { hold: true, text: GUIDE_CROSSING.come };
+        // the visitor already stepped off (or is over): the guide goes after them briskly while the green still allows it;
+        // otherwise both stand at the kerb, and the guide steps off when the visitor does
+        const ua = onStage(stages[i], a.x, a.z).u, up = onStage(stages[i], p.x, p.z).u, over = ua < .5 ? up >= .94 : up <= .06, on = inRoad(stages[i], p.x, p.z), off = over || on, red = plan.phase(i, clock).state === 'wait';
+        if (!enoughGreen(plan, stages[i], i, clock, (off ? 2.4 : WALK_PACE) / rate)) return { hold: true, text: over ? GUIDE_CROSSING.behind : red ? (on ? GUIDE_CROSSING.jaywalk : GUIDE_CROSSING.red) : GUIDE_CROSSING.short };
+        // (green, and the visitor stands right behind the guide: the guide makes room at the kerb instead of blocking it)
+        return off ? { hold: false, text: GUIDE_CROSSING.cross } : { hold: true, text: GUIDE_CROSSING.go, aside: up < ua && Math.hypot(p.x - a.x, p.z - a.z) < 1.6 };
+    };
     const voice = createVoice(), LOCAL = {}, DRIVER = {};
     const nearestLocal = (pos) => locals.peds.reduce((a, p) => (Math.hypot(p.x - pos.x, p.z - pos.z) < Math.hypot(a.x - pos.x, a.z - pos.z) ? p : a));
     const mouthOf = (p) => ({ get x() { return p.x; }, get y() { return p.y + 1.9; }, get z() { return p.z; } });
@@ -111,53 +202,92 @@ function arcCrossing(ctx, { floor, onRoad, traffic }) {
     const horn = (s) => { const pos = s.position, cars = (traffic?.cars || []).filter((c) => c.v.visible); if (!cars.length) return null;
         const car = cars.reduce((a, c) => (Math.hypot(c.x - pos.x, c.z - pos.z) < Math.hypot(a.x - pos.x, a.z - pos.z) ? c : a)), dist = Math.hypot(car.x - pos.x, car.z - pos.z);
         s.sound?.host?.horn?.(0, Math.min(40, dist), 1, .7); return car; };
-    let walk = null, chat = 0, lastHorn = -99, sendBack = null;
+    // ---- what the walker is shown: the card's signal, the marks on the ground, the ring round the head that counts
+    const marks = crossingMarks(ctx), island = stages.at(-1).to, guideEnd = (() => { const p = alongPolyline(pts, Math.min(L, stages.at(-1).s1 + 1.8)); return { x: p.x - p.tz * 1.3, z: p.z + p.tx * 1.3, radius: 1 }; })();
+    let hud = null;
+    const showHud = (r) => {
+        if (!document.getElementById('sp-signal-css')) { const st = document.createElement('style'); st.id = 'sp-signal-css'; st.textContent = SIGNAL_CSS; document.head.append(st); }
+        const el = document.createElement('div'); el.className = 'sp-signal'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+        el.innerHTML = '<div class="sg-head" aria-hidden="true"></div><div><b></b><span></span><small></small></div>';
+        const stop = manCanvas(false, STOP_RED, 96), go = manCanvas(true, GO_GREEN, 96); stop.dataset.stop = ''; go.dataset.go = ''; el.firstChild.append(stop, go);
+        r.ui.classList.add('sp-crossing'); r.ui.insertBefore(el, r.ui.querySelector('[data-help]'));
+        hud = { el, word: el.querySelector('b'), detail: el.querySelector('span'), stage: el.querySelector('small'), last: '' };
+    };
+    const hideHud = () => { hud?.el.remove(); hud = null; marks.group.visible = false; };
+    const setHud = (a, st) => { if (!hud) return; const stage = `Crossing ${Math.min(st.stage + 1, stages.length)} of ${stages.length}  ${stages.map((_, i) => (i < st.stage ? '●' : i === st.stage ? '◉' : '○')).join(' ')}`, key = a.lamp + a.flash + a.word + a.detail + stage;
+        if (key === hud.last) return; hud.last = key; hud.el.dataset.lamp = a.lamp; if (a.flash) hud.el.dataset.flash = ''; else delete hud.el.dataset.flash; hud.el.dataset.key = a.key;
+        hud.word.textContent = a.word; hud.detail.textContent = a.detail; hud.stage.textContent = stage; };
+    const coach = (a, st, atKerb) => { const to = st.stage >= stages.length - 1 ? 'the island of the Arc' : 'the refuge in the middle';
+        return a.key === 'back' ? 'You stepped off on red: back to the kerb.' : st.status === 'crossing' ? `Keep walking to ${to}.` : !atKerb ? 'Follow the gold line to the mark at the kerb.'
+            : a.key === 'go' ? `Cross now along the green line to ${to}.` : a.key === 'wait' ? 'Wait on the mark. Your light is across the road, ringed in gold.' : 'Stay on the mark: too little green left to get across.'; };
+    const placeMarks = (s, st, a) => {
+        const stage = stages[Math.min(st.stage, stages.length - 1)], ux = (stage.to.x - stage.from.x) / stage.length, uz = (stage.to.z - stage.from.z) / stage.length, yaw = Math.atan2(-ux, -uz), waiting = st.status !== 'crossing';
+        marks.group.visible = true;
+        marks.pad.visible = waiting; marks.pad.position.set(stage.from.x, top(stage.from.x, stage.from.z) + .08, stage.from.z); marks.pad.rotation.y = yaw;
+        const last = st.stage >= stages.length - 1, k = 1 + .08 * Math.sin(clock / rate * 4); // (the island itself carries the beacon of the guiding path)
+        marks.ring.visible = !last; marks.ring.position.set(stage.to.x, top(stage.to.x, stage.to.z) + .08, stage.to.z); marks.ring.scale.set(2.2 * k, 1, 2.2 * k);
+        const bx = stage.from.x + ux * 1.05, bz = stage.from.z + uz * 1.05; marks.bar.visible = waiting && a.key !== 'go'; marks.bar.position.set(bx, top(bx, bz) + .09, bz); marks.bar.rotation.y = yaw;
+        // the head that counts: the one on the far kerb of this stage, facing the walker
+        const h = heads.find((q) => q.i === Math.min(st.stage, stages.length - 1) && q.end === 1), c = s.ctl, dist = Math.hypot(h.x - c.x, h.z - c.z);
+        marks.head.position.set(h.x + h.fx, h.y + 2.7, h.z + h.fz); marks.head.scale.setScalar(Math.max(1.4, dist * .1) * (1 + .06 * Math.sin(clock / rate * 5)));
+    };
+    let walk = null, run = null, chat = 0, lastHorn = -99, sendBack = null, goalKey = '', advice = null;
     const stopAuto = (s) => { if (sendBack) { sendBack = null; if (s.ctl.auto?.arcCrossing) s.ctl.auto = null; } };
-    const signalWord = (st) => (st.signal === 'walk' ? `green, ${Math.ceil(st.left)} s` : st.signal === 'blink' ? 'green flashing: do not start' : `red, about ${Math.ceil(st.left)} s`);
+    const leave = (s, r, stay = false) => { walk = null; stopAuto(s); hideHud(); goalKey = ''; if (s.activityGoal?.arcCrossing) s.activityGoal = null; if (!stay) s.escortTourStop?.(r?.tourStop, null); };
     const api = {
-        stages, plan, source: way.id, locals, heads: heads.map((h) => ({ stage: h.i, x: +h.x.toFixed(1), z: +h.z.toFixed(1), estimate: true })),
-        get clock() { return clock; }, set clock(v) { clock = v; },
+        stages, plan, source: way.id, locals, marks, heads: heads.map((h) => ({ stage: h.i, end: h.end, x: +h.x.toFixed(1), z: +h.z.toFixed(1), estimate: true })),
+        get clock() { return clock; }, set clock(v) { clock = v; }, get rate() { return rate; },
         active: () => !!walk,
-        debug: () => ({ clock, phases: stages.map((_, i) => plan.phase(i, clock)), walk: walk && { ...walk.state }, sendBack: !!sendBack }),
+        debug: () => ({ clock, rate, phases: stages.map((_, i) => plan.phase(i, clock)), walk: walk && { ...walk.state }, sendBack: !!sendBack, advice: advice && { ...advice }, goal: goalKey,
+            marks: marks.group.visible && { pad: marks.pad.visible, ring: marks.ring.visible, bar: marks.bar.visible } }),
         start(s) {
             if (walk) return false;
             const engine = createCrossing(stages, plan);
             return flow.begin(s, { title: '🚦 Cum ajungi la Arc? Cu răbdare.', lockWalker: false, action: TOUCH() ? 'Chat while you wait' : 'Chat while you wait (E)',
-                help: `Walk to the island of the Arc on the mapped footway: ${stages.length} carriageways, each with its own green. Wait at the kerb with the locals and cross on green; stepping off on red gets you a horn and a walk back.`,
-                started(_s, r) { walk = engine; chat = 0; voice.onLine = panelLine(r); localSay(s, CROSSING_LINES.start); },
+                help: `Cross to the island of the Arc: ${stages.length} crossings, each with its own pedestrian light. Step off only on the green man; on red you are sent back to the kerb.`,
+                started(_s, r) { run = r; walk = engine; chat = 0; voice.onLine = panelLine(r); showHud(r); localSay(s, CROSSING_LINES.start); r.escorted = !!s.escortTourStop?.(r.tourStop, guideEnd); },
                 actioned() { localSay(s, CROSSING_LINES.chat[chat++ % CROSSING_LINES.chat.length]); },
                 update(dt, _s, r) {
-                    if (!walk) return; const st = engine.state, pos = s.position;
+                    if (!walk) return; const st = engine.state, pos = s.position, guided = r.escorted && s.tour;
                     for (const e of engine.step(dt, clock, pos)) {
-                        if (e === 'green') localSay(s, CROSSING_LINES.green);
+                        if (e === 'green') { s.sound?.play?.('signal-go', .5); localSay(s, CROSSING_LINES.green); }
+                        else if (e === 'missed') { localSay(s, CROSSING_LINES.missed); if (guided) s.tourSay(GUIDE_CROSSING.missed); }
                         else if (e === 'crossed') { s.sound?.play?.('chime', .12); localSay(s, CROSSING_LINES.island); }
-                        else if (e === 'jaywalk') { const car = horn(s); lastHorn = clock; if (car) voice.say(s, DRIVER, { x: car.x, y: Y(car.x, car.z) + 1.7, z: car.z }, CROSSING_LINES.driver, { now: true }); else localSay(s, CROSSING_LINES.back);
-                            if (car) localSay(s, CROSSING_LINES.back, false); sendBack = { to: st.back, t: 0 }; }
+                        else if (e === 'jaywalk') { const car = horn(s); lastHorn = clock; s.sound?.play?.('signal-stop', .5); if (car) voice.say(s, DRIVER, { x: car.x, y: Y(car.x, car.z) + 1.7, z: car.z }, CROSSING_LINES.driver, { now: true }); else localSay(s, CROSSING_LINES.back);
+                            if (car) localSay(s, CROSSING_LINES.back, false); if (guided) s.tourSay(GUIDE_CROSSING.jaywalk); sendBack = { to: st.back, t: 0 }; }
                         else if (e === 'back') stopAuto(s);
-                        else if (e === 'done') { localSay(s, CROSSING_LINES.done); bucActivity(s, 'arcul-de-triumf', 'arcul-crossing', '🚦 Cu răbdare', `You reached the island of the Arc on green${st.jaywalks ? `, after ${st.jaywalks} ${st.jaywalks === 1 ? 'try' : 'tries'} against the light` : ', every time'}.`); walk = null; stopAuto(s); flow.complete(); return; }
+                        else if (e === 'done') { localSay(s, CROSSING_LINES.done); bucActivity(s, 'arcul-de-triumf', 'arcul-crossing', '🚦 Cu răbdare', `You reached the island of the Arc on green${st.jaywalks ? `, after ${st.jaywalks} ${st.jaywalks === 1 ? 'try' : 'tries'} against the light` : ', every time'}.`); leave(s, r, true); flow.complete(); return; }
                     }
-                    // sent back: the walker is walked to the kerb at walking pace (no snap), then handed back
-                    if (sendBack) { sendBack.t += dt; const dx = sendBack.to.x - pos.x, dz = sendBack.to.z - pos.z;
-                        if (Math.hypot(dx, dz) < .7 || sendBack.t > 9) stopAuto(s); else s.ctl.auto = { fwd: 1, heading: Math.atan2(-dx, -dz), arcCrossing: true }; }
-                    r.progress.value = (st.stage + (st.status === 'crossing' ? Math.max(0, Math.min(1, onStage(stages[st.stage], pos.x, pos.z).u)) : 0)) / stages.length;
-                    r.status.textContent = sendBack ? 'Back to the kerb…' : st.status === 'crossing' ? `Crossing ${st.stage + 1} of ${stages.length} · ${signalWord(st)}` : `Crossing ${st.stage + 1} of ${stages.length} · ${signalWord(st)} · ${st.signal === 'walk' ? 'go' : 'wait at the kerb'}`;
+                    // sent back: the walker is walked to the kerb at walking pace, still facing the road (no snap, no
+                    // turn of the view), then handed back
+                    if (sendBack) { sendBack.t += dt; const dx = sendBack.to.x - pos.x, dz = sendBack.to.z - pos.z, dist = Math.hypot(dx, dz);
+                        if (dist < .7 || sendBack.t > 9) stopAuto(s); else { const h = s.ctl.heading, fx = -Math.sin(h), fz = -Math.cos(h); s.ctl.auto = { fwd: (dx * fx + dz * fz) / dist, side: (dz * fx - dx * fz) / dist, arcCrossing: true }; } }
+                    const stage = stages[st.stage], q = onStage(stage, pos.x, pos.z), atKerb = st.status === 'crossing' || (q.u > -.22 && q.u < .2 && q.lat < 7);
+                    advice = signalAdvice(st, stages, plan, clock, { rate }); setHud(advice, st); placeMarks(s, st, advice);
+                    // the guiding path: to the mark at the kerb, and over every stage to the island once it is time to walk
+                    const go = st.status === 'crossing' || (advice.key === 'go' && atKerb), key = `${st.stage}|${st.status}|${go}`;
+                    if (key !== goalKey || !s.activityGoal) { goalKey = key; const snap = { stage: st.stage, status: st.status };
+                        s.activityGoal = { arcCrossing: true, x: island.x, z: island.z, radius: 1.2, floorY: top(island.x, island.z), label: 'The island of the Arc', short: 'The island',
+                            colour: go ? '#34d399' : '#fbbf24', flow: go ? 1.4 : 1, route: (p) => crossingRoute(pts, stages, snap, p, go ? undefined : stage.s0) }; }
+                    r.progress.value = (st.stage + (st.status === 'crossing' ? Math.max(0, Math.min(1, q.u)) : 0)) / stages.length;
+                    const line = coach(advice, st, atKerb); if (r.status.textContent !== line) r.status.textContent = line;
                     const far = distPolyline(pos.x, pos.z, pts).d; if (far > 45) { s.ui.toast('🚦 The crossing is behind you', 'Come back to the footway by the park to try again.'); flow.cancel('left'); }
                 },
-                cancel() { walk = null; stopAuto(s); },
-                complete() { walk = null; stopAuto(s); },
+                cancel() { leave(s, run); },
+                complete() { },
             });
         },
     };
     ctx.onUpdate((dt, s) => {
-        clock += dt * (s.nightK > .5 ? 1.6 : 1); // (at night the phases turn over faster: shorter waits)
+        rate = s.nightK > .5 ? NIGHT_RATE : 1; clock += dt * rate; // (at night the phases turn over faster: shorter waits)
         stepLocals(Math.min(.1, dt), s.ctl?.active !== false ? s.position : null); voice.update(dt, s);
         // not in the activity: stepping off against the signal still gets the horn
         if (!walk && s.ctl?.active !== false && clock - lastHorn > 7) { const pos = s.position;
             for (let i = 0; i < stages.length; i++) { const q = onStage(stages[i], pos.x, pos.z); if (q.u > .12 && q.u < .88 && q.lat < 6 && plan.phase(i, clock).state === 'wait') { lastHorn = clock; const car = horn(s); if (car) voice.say(s, DRIVER, { x: car.x, y: Y(car.x, car.z) + 1.7, z: car.z }, CROSSING_LINES.driver, { now: true }); break; } } }
     });
-    (ctx.extras.sceneCleanups ||= []).push(() => { locals.dispose(); locals.group.removeFromParent(); });
+    (ctx.extras.sceneCleanups ||= []).push(() => { hideHud(); locals.dispose(); locals.group.removeFromParent(); });
     const at = alongPolyline(pts, Math.max(0, stages[0].s0 - 1.6));
-    ctx.interactables.push({ kind: 'activity', x: at.x, z: at.z, y: floor, r: 2.8, source: way.id, label: 'Cross to the Arc with the locals', tourActivityIds: ['arcul-crossing'], cond: () => !walk, use: (s) => api.start(s) });
+    ctx.interactables.push({ kind: 'activity', x: at.x, z: at.z, y: floor, r: 2.8, source: way.id, label: (s) => (s?.tour && s.tour.state !== 'done' ? 'Cross to the Arc with your guide' : 'Cross to the Arc with the locals'), tourActivityIds: ['arcul-crossing'], cond: () => !walk, use: (s) => api.start(s) });
     api.startPoint = { x: at.x, z: at.z };
     return api;
 }

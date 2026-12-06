@@ -197,6 +197,15 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   `<visit>-<hour>-routes.png` (every route over the visit's colliders, from above).
   `node game/dev/harness/tourist-guide-path-check.cjs [--spots=<ids> | --spots=all] [--hours=12,23] [--kinds=activity,bike] --out=<dir>`
   (default: the menu visits, every kind of place). The router itself: `guide-route.test.mjs`.
+- `arc-crossing-check.cjs` — the crossing to the Arc (spec 15) played to its award alone and on the guided tour, with
+  W / E at 1280 × 720 or the thumbstick and buttons at 390 × 844 and 844 × 390, by day and at night, with one step off
+  on red and one missed green per run. Checks the card against the pedestrian head (lamp, word, timed countdown, the
+  "not enough time" and "stepped off on red" lines), the marks and the guiding path, the walk back (walking pace, view
+  unturned), cars held on green and passing on red, locals stepping off on green, the guide (waits at the kerb, never
+  on a carriageway on red, never a stage ahead, leads on from the island), touch wording without key names and the
+  frame budget. Starts its own server, writes a frame per step and `results.json`, exits nonzero on a failed run.
+  `node game/dev/harness/arc-crossing-check.cjs [--modes=solo,tour,skip] [--times=day,night] [--vps=desk,phone,land] --out=<dir>`
+  (`skip`: the tour's stop skipped at the kerb, the next leg crossed with the guide by the lights).
 - `viewpoints.js` — renders a district from real poses beside Google Street View (or an aerial mosaic for top-down
   poses). Street View is for visual comparison only: nothing from it enters the game data, and images are cached in the
   output folder, never committed. Key: `$GOOGLE_MAPS_KEY`. Images cost money: `--max` caps the poses (default 400) and

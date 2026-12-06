@@ -49,7 +49,8 @@ that chapter tells its part of the CV.
   Place and the Space Needle–Chihuly visit (Seattle). Each has chatting crowds (Romanian lines
   with English underneath), info plaques, a spot map with waypoints, a guiding path on the ground to the place you picked or to the tour's
   next stop (chevrons, a beacon, the metres left on screen and on the minimap), a short guided tour (up to three activities
-  and a bike stand within 800 m of walking, `J` skips a step), a postcard challenge and activities, for example: in Old Town, ordering four mici and a
+  and a bike stand within 800 m of walking, `J` skips a step; once you ride a rented bike the guide takes one too and
+  leads at your speed), a postcard challenge and activities, for example: in Old Town, ordering four mici and a
   halbă from a deadpan waiter at Caru' cu Bere, fetching the Romanian classic the Cărturești Carusel bookseller names
   from the galleries, and at night a rhythm game on Freddo's dance floor (moves scroll to a hit line on the club
   music's beat: A / S / W / D or the arrows, four pads on a phone; your own arms and feet dance, a regular leads, and

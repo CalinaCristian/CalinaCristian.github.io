@@ -62,6 +62,12 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
   activities, each next one the shortest walk away, plus a bike stand on the way, within `TOUR_WALK_LIMIT_M` (`tour.js`);
   a listed activity of the visit (`ACTIVITIES`) within 230 m of the arrival is always a candidate. Check:
   `game/dev/harness/tourist-tour-bike-check.cjs`.
+  The guide on a bike (`guide-bike.js`, `session.guideBike` where the visit has a stand): while the tour runs and the
+  player rides, the guide walks to the stand's end bike (`rental.spare`, its own mesh and movable collider), gets on and
+  leads at the rider's speed (`leadSpeed`, `GUIDE_RIDE`); the leg is routed a bike's width clear where such a way
+  exists (`findWalkPath` `body`). It waits with a foot down, gets off and stands the bike at an activity stop, when the
+  player walks or the tour ends, and takes it again from where it stands. The figure is the crowd's `ride` pose
+  (`crowd.js` `RIDE`: hips on the saddle, fists on the grips, feet on the pedals at the crank's angle; `ped.ride`).
 - **Guiding path** (spec 15 R15.10): `session.guideGoal()` is the one marked destination (the picked waypoint, else
   the tour's current stop); `guide-path.js` (`GuidePath`) draws the way there (ribbon, beacon, chip, the line on the
   map) and `guide-route.js` plans and follows it (`planGuideRoute`, `RouteTrack`; `tour.js` `walkPathJob` is the same

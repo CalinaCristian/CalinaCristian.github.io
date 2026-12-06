@@ -315,7 +315,7 @@ export class Crowd {
             const city = this.o.city === 'bucharest' ? 'bucharest' : 'seattle', season = seasonOf(this.o.date || new Date()), r = this.r;
             this.cr = makeCrowd({ max: N, city, season, weather: null, rng: () => r() });
             this.cr.count = N; grp.add(this.cr.object);
-            this.peds.forEach((p, i) => { const o = dressFor(city, season, null, () => r(), p.persona === 'guard' || p.persona === 'staff' ? 'adult' : 'adult'); const L = LOOKS[p.persona]; if (L && /guide|tour_guide|waiter|guard|vendor|fishmonger|staff|busker/.test(p.persona)) { o.top = p.look.top; o.bottom = p.look.legs; } if (p.look.scale < 0.8) o.flags = (o.flags || 0) & ~2; if (/guide/.test(p.persona)) o.acc = r.pick(['#f59e0b', '#c8102e', '#1d4ed8', '#16a34a']); this.cr.dress(i, o); });
+            this.peds.forEach((p, i) => { const o = dressFor(city, season, null, () => r(), p.persona === 'guard' || p.persona === 'staff' ? 'adult' : 'adult'); const L = LOOKS[p.persona]; if (L && /guide|tour_guide|waiter|guard|vendor|fishmonger|staff|busker/.test(p.persona)) { o.top = p.look.top; o.bottom = p.look.legs; } if (p.look.scale < 0.8) o.flags = (o.flags || 0) & ~2; if (/guide/.test(p.persona)) o.acc = r.pick(['#f59e0b', '#c8102e', '#1d4ed8', '#16a34a']); p.build = o.build; this.cr.dress(i, o); }); // (build: the body's width / depth factors, for what must fit it: a bike)
         } catch (e) { console.warn('[spots] crowd.js unavailable, legacy figures', e); this.cr = null; }
         const mk = (geo, n, name, vc = true) => {
             const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.8, vertexColors: vc && !!geo.attributes.color }), Math.max(1, n));
@@ -613,7 +613,7 @@ export class Crowd {
     /** obstacles for the walker (nearby peds as small boxes); someone who is not drawn (`hidden`) is not in the way */
     obstacles(x, z, R = 3) {
         const out = [];
-        for (const p of this.peds) { if (p.hidden || Math.abs(p.x - x) > R || Math.abs(p.z - z) > R) continue; out.push({ x: p.x, z: p.z, fx: Math.sin(p.yaw), fz: Math.cos(p.yaw), length: 0.34, width: 0.5, ped: p, y: p.y }); }
+        for (const p of this.peds) { if (p.hidden || Math.abs(p.x - x) > R || Math.abs(p.z - z) > R) continue; out.push({ x: p.x, z: p.z, fx: Math.sin(p.yaw), fz: Math.cos(p.yaw), length: p.ride?.k > 0.5 ? 1.7 : 0.34, width: 0.5, ped: p, y: p.y }); } // (a person on a bike: the bike's length)
         return out;
     }
 
@@ -643,7 +643,9 @@ export class Crowd {
                 const indoor = insideInterior(this.interiors, p.x, p.y + 1, p.z);
                 // the head eases toward whoever they are answering, as far as a neck goes
                 { let want = 0; if (p.headTo != null) { want = p.headTo - p.yaw; want = Math.atan2(Math.sin(want), Math.cos(want)); want = clamp(want, -1.2, 1.2); } p.headYaw = (p.headYaw || 0) + (want - (p.headYaw || 0)) * 0.12; if (Math.abs(p.headYaw) < 0.005 && !want) p.headYaw = 0; }
-                cr.set(i, { x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI, phase: p.phase, amp: walking ? clamp(p.speed / 1.4, 0.2, 1) : 0, scale: s, pose, prop, indoor, head: p.headYaw });
+                // on a bike (guide-bike.js sets `ride`): the saddle pose, eased in by `k`, the feet on the pedals at the crank's angle
+                const rd = p.ride && p.ride.k > 0 ? p.ride : null; if (rd) { pose = 'ride'; prop = null; }
+                cr.set(i, { x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI, phase: rd ? rd.crank : p.phase, amp: rd ? rd.k + (rd.foot || 0) : walking ? clamp(p.speed / 1.4, 0.2, 1) : 0, scale: s, pose, prop, indoor, head: p.headYaw, pitch: rd ? rd.pitch : 0, roll: rd ? rd.roll : 0 });
                 if (this._legacyHidden) continue;
             }
             const sw = walking ? Math.sin(p.phase) * clamp(p.speed / 1.4, 0, 1.2) : 0;

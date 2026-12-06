@@ -21,6 +21,9 @@ export function colliderIndex(list, cell = 16) {
     const arr = [...list];
     /** a collider placed after the index was built (the crowd's spawned benches): indexed and listed like the others */
     arr.add = (c) => { insert(c); arr.push(c); return c; };
+    /** a listed collider that was moved (a bike somebody parked elsewhere): found at its new place as well. Its entries in
+     *  the old cells stay; every test goes by the collider's own position, so they cost a distance check only. */
+    arr.move = (c) => { insert(c); return c; };
     let stamp = 0;
     arr.query = (x, z, r, cb) => {
         stamp++;

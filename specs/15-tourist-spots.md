@@ -66,7 +66,13 @@ completes an activity; a photo stop needs the real postcard capture. Skip (J or 
 and a skipped tour grants no tour achievement. Tour advancement pauses during maps, photos, drone flight, modal
 activities and boat rides. A rented bike is a vehicle: a "Rent a bike" stop is done once the player is on a bike, and the
 guide leads the rider on to the next stop (the 30 m park ride stays the bike's own goal); skipping a later stop never
-takes the rider off the bike. A bike is transport: it is not one of a visit's counted activities. The Palace of the
+takes the rider off the bike. While the player rides during a tour the guide rides too: it walks to the stand's end bike
+(or to where it left its bike), gets on, and leads at about the rider's speed (up to 11.5 m/s), ahead and in sight; it
+slows for corners and people, stops with a foot on the ground when the rider falls 18 m behind, and never moves by a
+jump or through a wall, a prop or a person (a walker's clearance at the bike's middle, both wheels clear). At an
+activity stop, when the player gets off or hands the bike back, and when the tour ends, the guide brakes, gets off and
+leaves the bike standing there with a collider; on foot it keeps the walking pace. The riding leg is routed with a
+bike's width of clearance where such a way exists, so the rider can follow it. A bike is transport: it is not one of a visit's counted activities. The Palace of the
 Parliament's stand is the I'Velo docking station OSM maps on Bd. Libertății (n11064727155); the stands of Old Town,
 Cișmigiu and Pike Place are estimates near the arrival (`spots/spot-bikes.js`, `scenes/cismigiu.js`).
 Inaccessible destinations are rejected, never substituted. Switching entrance in a shared scene refreshes the title,

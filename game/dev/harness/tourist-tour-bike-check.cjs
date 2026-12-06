@@ -5,6 +5,8 @@
 // its own checks); only the walker's pose is placed for the legs on foot. The bike stop comes on top of the visit's
 // activities: a menu visit's tour still stops at each activity open at midday in summer (TOUR_ACTIVITIES), and the
 // Palace of the Parliament's stand is the I'Velo dock OSM maps (too far from the arrival to be a tour stop).
+// The guide on a bike (guide-bike.js): on a leg of 30 m or more the guide takes the stand's end bike, rides ahead at the
+// rider's speed without a jump, and once the rider is off stands the bike (with its collider) and is on foot again.
 //
 //   PORT=8188 [TOUCH=1] [SPOTS=cismigiu,pike-place] [OUT=/tmp/tour-bike] node game/dev/harness/tourist-tour-bike-check.cjs
 //   (serve the repo root on PORT first, e.g. `python3 -m http.server 8188`)
@@ -77,7 +79,7 @@ async function visit(page, context, id, errors) {
             for (let k = 0; k < 4 && s.tour.stops[s.tour.i].kind !== 'bike'; k++) { standAtStop(); const t = guideToStop(); if (t.state !== 'arrive') return t; s.completeTourActivity(s.tour.stops[s.tour.i]); step(2); }
             standAtStop(); return guideToStop();
         };
-        window.rideView = () => { const T = s.tour, st = T?.stops[T.i], c = s.ctl, d = rental().debug(); return { state: T?.state, said: T?.said, i: T?.i, riding: !!s.riding, x: c.x, z: c.z, yaw: c.heading, speed: d?.speed ?? 0, ridden: d?.distance ?? 0, gx: G.x, gz: G.z, tx: st?.tx, tz: st?.tz }; };
+        window.rideView = () => { const T = s.tour, st = T?.stops[T.i], c = s.ctl, d = rental().debug(); return { state: T?.state, said: T?.said, i: T?.i, riding: !!s.riding, x: c.x, z: c.z, yaw: c.heading, speed: d?.speed ?? 0, ridden: d?.distance ?? 0, gx: G.x, gz: G.z, tx: st?.tx, tz: st?.tz, gb: s.guideBike?.state() || null }; };
         // what a rider sees ahead: the heading nearest to the wanted one with 2.4 m of free way (walls, levels, people)
         const { collide } = await import('./src/spots/walker.js');
         window.rideAim = (tx, tz) => {
@@ -132,8 +134,19 @@ async function visit(page, context, id, errors) {
         const ride = await rideAlong(page, context);
         assert.ok(ride.arrived, 'the guide reaches the next stop with the rider: ' + JSON.stringify(ride));
         assert.ok(ride.riding && ride.ridden > 3, 'the player rode there: ' + JSON.stringify(ride));
-        r.scenarios.ridden = { metres: +ride.ridden.toFixed(1), guideMetres: +ride.guideMoved.toFixed(1), seconds: ride.seconds };
+        r.scenarios.ridden = { metres: +ride.ridden.toFixed(1), guideMetres: +ride.guideMoved.toFixed(1), seconds: ride.seconds, guide: ride.guide };
+        if (ride.guide) { // the guide on a bike: rides a leg of any length, never by a jump (four steps of 0.05 s at its top speed)
+            if (ride.guideMoved > 30) assert.ok(ride.guide.rode && ride.guide.metres > ride.guideMoved * .5, 'the guide rides a bike while the player rides: ' + JSON.stringify(ride.guide));
+            assert.ok(ride.guide.jump <= 4 * .05 * 11.5 + .05, 'the guide never moves by a jump: ' + JSON.stringify(ride.guide));
+            if (ride.guide.rode) assert.ok(ride.guide.top <= 11.5 + 1e-6 && ride.guide.speed >= Math.min(2, ride.guide.riderSpeed * .6), 'at about the rider\'s speed: ' + JSON.stringify(ride.guide));
+        }
         await dismount(); t = await state(); assert.ok(!t.riding);
+        if (ride.guide) { // the rider is off: the guide gets off too and its bike stands there, solid
+            const gb = await page.evaluate(() => { step(80); const s = game.spot, b = s.guideBike.state(), G = s.guide; return { ...b, ride: !!G.ride, beside: Math.hypot(G.x - b.x, G.z - b.z) }; });
+            assert.equal(gb.mode, 'foot', 'the guide is on foot when the rider is: ' + JSON.stringify(gb)); assert.ok(!gb.ride);
+            if (ride.guide.rode) assert.ok(gb.collider || gb.noCollider > 0, 'the bike it left has its collider: ' + JSON.stringify(gb));
+            r.scenarios.ridden.guideBike = { collider: gb.collider, beside: +gb.beside.toFixed(2) };
+        }
         t = await page.evaluate(() => finishOnFoot());
     } else { await steps(20); t = await state(); r.scenarios.ridden = { lastStop: true }; }
     assert.equal(t.state, 'done', JSON.stringify(t)); assert.match(t.card, /Tour complete/); assert.equal(t.skipped, 0);
@@ -166,7 +179,7 @@ async function rideAlong(page, context) {
     };
     // the rider keeps to the guide's own track (a straight line to a guide round a corner runs into the corner)
     let v = await page.evaluate(() => rideView()), stuck = 0, back = 0, detour = 0, side = 1, guideMoved = 0, ticks = 0, bestGap = Infinity;
-    const trail = [[v.gx, v.gz]];
+    const trail = [[v.gx, v.gz]], guide = { ticks: 0, metres: 0, top: 0, rider: 0, ahead: 0, jump: 0 };
     for (; ticks < 4000; ticks++) {
         if (v.state !== 'walk' && v.said) break;
         if (v.state === 'blocked' || v.state === 'done' || !v.riding) break;
@@ -188,7 +201,8 @@ async function rideAlong(page, context) {
             await drive(throttle, steer);
         }
         const before = v; v = await page.evaluate(() => { step(4); return rideView(); });
-        guideMoved += Math.hypot(v.gx - before.gx, v.gz - before.gz);
+        const moved = Math.hypot(v.gx - before.gx, v.gz - before.gz); guideMoved += moved;
+        if (v.gb) { guide.jump = Math.max(guide.jump, moved); if (v.gb.mode === 'ride') { guide.ticks++; guide.metres += moved; guide.top = Math.max(guide.top, v.gb.speed); guide.rider += Math.abs(v.speed); guide.ahead += Math.hypot(v.gx - v.x, v.gz - v.z); } }
     }
     if (touch && stick) await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); else await keys([]);
     await page.evaluate(() => step(2));
@@ -199,5 +213,7 @@ async function rideAlong(page, context) {
             row += !dx && !dz ? '@' : !Number.isFinite(y) ? 'N' : Math.abs(y - c.y) > .6 ? 'S' : S.ctx.extras.walkBoundary && !S.ctx.extras.walkBoundary.inside(x, z) ? 'B' : collide(S.colliders, x, z, .45, y + .3) ? 'C' : S.crowd.obstacles(x, z, .6).some((o) => Math.hypot(o.x - x, o.z - z) < .6) ? 'p' : '.'; } rows.push(row); }
         return { rows, people: S.crowd.obstacles(c.x, c.z, 3).map((o) => [+(o.x - c.x).toFixed(1), +(o.z - c.z).toFixed(1), o.ped?.act, +(o.ped?.speed ?? 0).toFixed(1)].join(' ')) };
     });
-    return { arrived: v.state === 'arrive' && v.said, state: v.state, riding: v.riding, ridden: v.ridden, guideMoved, seconds: Math.round(ticks * .2), toStop: +Math.hypot(v.tx - v.x, v.tz - v.z).toFixed(1), toGuide: +Math.hypot(v.gx - v.x, v.gz - v.z).toFixed(1), at: [v.x, v.z, v.tx, v.tz, v.gx, v.gz].map((n) => +n.toFixed(1)), trail: trail.length, around };
+    const onBike = v.gb && { rode: guide.ticks > 0, seconds: +(guide.ticks * .2).toFixed(1), metres: +guide.metres.toFixed(1), speed: guide.ticks ? +(guide.metres / (guide.ticks * .2)).toFixed(2) : 0, top: +guide.top.toFixed(2),
+        riderSpeed: guide.ticks ? +(guide.rider / guide.ticks).toFixed(2) : 0, ahead: guide.ticks ? +(guide.ahead / guide.ticks).toFixed(1) : 0, jump: +guide.jump.toFixed(2), relaxed: v.gb.relaxed, gaveUp: v.gb.gaveUp, noCollider: v.gb.noCollider };
+    return { arrived: v.state === 'arrive' && v.said, state: v.state, riding: v.riding, ridden: v.ridden, guideMoved, guide: onBike, seconds: Math.round(ticks * .2), toStop: +Math.hypot(v.tx - v.x, v.tz - v.z).toFixed(1), toGuide: +Math.hypot(v.gx - v.x, v.gz - v.z).toFixed(1), at: [v.x, v.z, v.tx, v.tz, v.gx, v.gz].map((n) => +n.toFixed(1)), trail: trail.length, around };
 }

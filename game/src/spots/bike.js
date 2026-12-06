@@ -18,20 +18,29 @@ import { makeRiderHands } from '../first-person-hands.js';
 
 // the head tube: the steered front (fork, front wheel, stem, handlebar, basket) turns about HEAD_AXIS through HEAD
 const HEAD = [0, 0.95, -0.4], HEAD_AXIS = new THREE.Vector3(0, 0.61, 0.12).normalize();
+/** the crank: the pedal mesh turns about (0, CRANK[0], CRANK[1]); a pedal sits CRANK_R from it (crowd.js RIDE has the same) */
+export const CRANK = [0.32, 0.02], CRANK_R = 0.14;
+/** the cranks and pedals about the crank axis at the origin (rotation.x turns them); sx: the pedal's distance from the frame */
+export function pedalBatch(b, key = null, P = (x, y, z) => [x, y, z], ry = 0, sx = 0.18) {
+    b.rod(P(-sx + 0.02, 0, 0), P(sx - 0.02, 0, 0), .018, '#777', key || 'steel', 5);
+    for (const side of [-1, 1]) { b.rod(P(side * (sx - 0.05), 0, 0), P(side * (sx - 0.05), side * CRANK_R, 0), .016, '#777', key || 'steel', 5); b.boxC(...P(side * sx, side * CRANK_R, 0), .12, .025, .08, '#222', key || 'rubber', ry); }
+}
 /** a city bike (frame, wheels, saddle, basket) in local coordinates: forward = −z, on the ground at y = 0.
- *  part: 0 the whole bike, 1 without the steered front, 2 only the steered front (one material, for the ridden bike) */
-function bikeBatch(b, x, y, z, ry, colour, moving = false, part = 0) {
-    const K = (key) => (part === 2 ? 'rubber' : key);
+ *  part: 0 the whole bike, 1 without the steered front, 2 only the steered front (one material, for the ridden bike);
+ *  moving: without the spokes and the pedals (they turn: separate meshes); one: a single material key for all of it */
+export function bikeBatch(b, x, y, z, ry, colour, moving = false, part = 0, one = null) {
+    const K = (key) => one || (part === 2 ? 'rubber' : key);
     const c = Math.cos(ry), s = Math.sin(ry), P = (lx, ly, lz) => [x + lx * c + lz * s, y + ly, z - lx * s + lz * c];
     for (const wz of [-0.52, 0.52]) { // wheels: a thin torus-like ring of rods + hub
         if (part && (part === 2) !== (wz < 0)) continue;
-        const n = 14; for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; b.rod(P(0, 0.34 + Math.cos(a0) * 0.33, wz + Math.sin(a0) * 0.33), P(0, 0.34 + Math.cos(a1) * 0.33, wz + Math.sin(a1) * 0.33), 0.022, '#1b1b1b', 'rubber', 5); }
-        if (!moving) { b.rod(P(0, 0.34, wz - 0.3), P(0, 0.34, wz + 0.3), 0.006, '#9a9a9a', 'steel', 4); b.rod(P(0, 0.04, wz), P(0, 0.64, wz), 0.006, '#9a9a9a', 'steel', 4); }
+        const n = 14; for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; b.rod(P(0, 0.34 + Math.cos(a0) * 0.33, wz + Math.sin(a0) * 0.33), P(0, 0.34 + Math.cos(a1) * 0.33, wz + Math.sin(a1) * 0.33), 0.022, '#1b1b1b', K('rubber'), 5); }
+        if (!moving) { b.rod(P(0, 0.34, wz - 0.3), P(0, 0.34, wz + 0.3), 0.006, '#9a9a9a', K('steel'), 4); b.rod(P(0, 0.04, wz), P(0, 0.64, wz), 0.006, '#9a9a9a', K('steel'), 4); }
     }
     const seat = P(0, 0.88, 0.2), head = P(0, 0.95, -0.4), bb = P(0, 0.32, 0.02);
-    if (part !== 2) { b.rod(P(0, 0.34, 0.52), seat, 0.022, colour, 'paint', 6); b.rod(seat, bb, 0.026, colour, 'paint', 6); b.rod(bb, head, 0.028, colour, 'paint', 6); b.rod(P(0, 0.34, 0.52), bb, 0.02, colour, 'paint', 6);
-        b.boxC(...P(0, 0.93, 0.22), 0.14, 0.05, 0.26, '#1d1d1d', 'rubber', ry); // saddle
-        b.boxC(...P(0, 0.62, 0.62), 0.12, 0.03, 0.34, colour, 'paint', ry); } // rear mudguard plate (the rental colour)
+    if (part !== 2) { b.rod(P(0, 0.34, 0.52), seat, 0.022, colour, K('paint'), 6); b.rod(seat, bb, 0.026, colour, K('paint'), 6); b.rod(bb, head, 0.028, colour, K('paint'), 6); b.rod(P(0, 0.34, 0.52), bb, 0.02, colour, K('paint'), 6);
+        b.boxC(...P(0, 0.93, 0.22), 0.14, 0.05, 0.26, '#1d1d1d', K('rubber'), ry); // saddle
+        b.boxC(...P(0, 0.62, 0.62), 0.12, 0.03, 0.34, colour, K('paint'), ry); // rear mudguard plate (the rental colour)
+        if (!moving) pedalBatch(b, one, (lx, ly, lz) => P(lx, CRANK[0] + ly, CRANK[1] + lz), ry); }
     if (part !== 1) { b.rod(head, P(0, 0.34, -0.52), 0.022, colour, K('paint'), 6);
         b.rod(head, P(0, 1.08, -0.42), 0.02, '#2a2a2a', K('metal'), 6); b.rod(P(-0.27, 1.08, -0.4), P(0.27, 1.08, -0.4), 0.016, '#2a2a2a', K('metal'), 6);
         b.boxC(...P(0, 0.88, -0.66), 0.32, 0.2, 0.24, '#2b2b2b', K('metal'), ry); } // basket
@@ -42,11 +51,16 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
     // ---- docking station: a row of stands + a pay terminal with the operator's colour
     const b = new GeoBatch();
     const slots = [];
-    for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 0.8, sx = x + rx * o, sz = z + rz * o; slots.push({ x: sx, z: sz }); b.box(sx - fx * 0.75, y0, sz - fz * 0.75, 0.1, 0.8, 0.1, '#5b6066', 'metal', heading); bikeBatch(b, sx, y0, sz, heading, colour); }
+    for (let i = 0; i < n; i++) { const o = (i - (n - 1) / 2) * 0.8, sx = x + rx * o, sz = z + rz * o; slots.push({ x: sx, z: sz }); b.box(sx - fx * 0.75, y0, sz - fz * 0.75, 0.1, 0.8, 0.1, '#5b6066', 'metal', heading); if (i) bikeBatch(b, sx, y0, sz, heading, colour); }
+    // the bike in the end slot is its own mesh and collider: a tour guide takes it out of the stand (guide-bike.js) and
+    // leaves it where they get off, so the stand shows the empty place and the bike is solid wherever it stands
+    const sb = new GeoBatch(); bikeBatch(sb, slots[0].x, y0, slots[0].z, heading, colour, false, 0, 'paint'); const spareMesh = sb.build('bike-dock-spare'); ctx.add(spareMesh);
+    const spare = { mesh: spareMesh, x: slots[0].x, z: slots[0].z, y: y0, yaw: heading, colour, collider: ctx.box(slots[0].x, slots[0].z, 0.3, 0.9, heading, { prop: true, h: 1.1, y: y0, movable: true }) };
+    ctx.circle(slots[0].x - fx * 0.75, slots[0].z - fz * 0.75, 0.08, 0.8, { y: y0 }); // (its stand post, when the bike is out)
     const tx = x + rx * ((n + 1) / 2 * 0.8), tz = z + rz * ((n + 1) / 2 * 0.8);
     b.box(tx, y0, tz, 0.45, 1.7, 0.3, '#30353a', 'metal', heading); b.boxC(tx - fx * 0.16, y0 + 1.45, tz - fz * 0.16, 0.42, 0.42, 0.02, colour, 'paint', heading);
     const dock = b.build('bike-dock'); ctx.add(dock);
-    ctx.box(x, z, (n - 1) * 0.4 + 0.3, 0.9, heading, { prop: true, h: 1.1, y: y0 }); ctx.circle(tx, tz, 0.3, 1.7); // (the row of bikes: handlebars to handlebars, wheel to stand)
+    ctx.box(x + rx * 0.4, z + rz * 0.4, (n - 2) * 0.4 + 0.3, 0.9, heading, { prop: true, h: 1.1, y: y0 }); ctx.circle(tx, tz, 0.3, 1.7); // (the row of bikes: handlebars to handlebars, wheel to stand)
     ctx.lampPoints?.push?.({ x: tx, z: tz, noPost: true, h: 2 });
     // ---- the ridden bike (one mesh, shown while riding)
     const rb = new GeoBatch(); bikeBatch(rb, 0, 0, 0, 0, colour, true, 1); const ride = rb.build('bike-ridden'); ride.visible = false; ride.userData.noFloor = true; ctx.add(ride);
@@ -55,7 +69,7 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
     const hands = makeRiderHands({ grip: { x: 0.225, y: 1.08 - HEAD[1], z: 0 }, elbow: { x: 0.31, y: 1.2, z: -0.06 }, tube: 0.017 }); hands.mesh.visible = false; ride.add(hands.mesh);
     const wheels = [-.52,.52].map(z => { const b = new GeoBatch(); b.rod([0,-.3,0],[0,.3,0],.006,'#aaa','steel',4); b.rod([0,0,-.3],[0,0,.3],.006,'#aaa','steel',4); const m=b.build('bike-wheel-spokes');m.position.set(0,.34,z);ride.add(m);return m; });
     front.add(wheels[0]); wheels[0].position.set(0, 0.34 - HEAD[1], -0.52 - HEAD[2]);
-    const pb=new GeoBatch();pb.rod([-.16,0,0],[.16,0,0],.018,'#777','steel',5);for(const side of [-1,1]){pb.rod([side*.13,0,0],[side*.13,side*.14,0],.016,'#777','steel',5);pb.boxC(side*.18,side*.14,0,.12,.025,.08,'#222','rubber');}const pedals=pb.build('bike-pedals');pedals.position.set(0,.32,.02);ride.add(pedals);
+    const pb = new GeoBatch(); pedalBatch(pb); const pedals = pb.build('bike-pedals'); pedals.position.set(0, ...CRANK); ride.add(pedals);
     const flow = activityFlow(ctx);
     let st = null, rides = 0, parked = null; // parked: where the bike was left ({ x, z, y, yaw }), until it is ridden again
     const stationIt = { kind: 'bike', x: x + fx * 1.4, z: z + fz * 1.4, r: 2.4, label: (s) => (st ? 'Dismount' : `Rent a bike — ${name}`), use: (s) => (st ? flow.cancel('station-return') : start(s)) };
@@ -137,5 +151,5 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
             const stroke = thr > 0 && !brk ? Math.sin(pedals.rotation.x) : 0; st.bar = (st.bar || 0) + (-steer * 0.5 / (1 + av * 0.2) - (st.bar || 0)) * Math.min(1, dt * 8);
             front.quaternion.setFromAxisAngle(HEAD_AXIS, st.bar + stroke * 0.02); hands.update(dt, ride, c.rig, front, !!brk, stroke * 0.012); hands.mesh.visible = true; }
     };
-    return { station: dock, rides: () => rides, riding: () => !!st, parked: () => parked && { ...parked }, slots, debug: () => st && ({x:st.x,y:st.y,z:st.z,distance:st.distance,pedalSeconds:st.pedalSeconds,speed:st.v,wheelAngle:wheels[0].rotation.x,pedalAngle:pedals.rotation.x}) };
+    return { station: dock, rides: () => rides, riding: () => !!st, parked: () => parked && { ...parked }, slots, spare, colour, debug: () => st && ({x:st.x,y:st.y,z:st.z,distance:st.distance,pedalSeconds:st.pedalSeconds,speed:st.v,wheelAngle:wheels[0].rotation.x,pedalAngle:pedals.rotation.x}) };
 }

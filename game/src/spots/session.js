@@ -8,6 +8,7 @@ import { SpotUI, SpotMap } from './ui.js';
 import { SpotSound } from './sound.js';
 import { LocalWalker } from './walker.js';
 import { offered, availability, offerName } from './activity-offer.js';
+import { GuideBike, leadSpeed, GUIDE_RIDE } from './guide-bike.js';
 import { findWalkPath, pathLength, walkHeight, walkSegment, withMovingBodies, walkingLevelGround, TOUR_WALK_LIMIT_M } from './tour.js';
 import { inPoly, polyBox, DEG, distPolyline } from './kit.js';
 import { GuidePath } from './guide-path.js';
@@ -125,6 +126,8 @@ export class SpotSession {
             this.guide.driven = true; this.guide.speed = 0;
             this._guideIt = { kind: 'guide', x: this.guide.x, z: this.guide.z, r: 2.6, label: (s) => (!s.tour || s.tour.state === 'done' ? 'Join the short guided tour' : s.tour.said && !['activity', 'bike', 'postcard'].includes(s.tour.stops[s.tour.i]?.kind) ? 'Next stop, please' : 'Tour guide — follow the flag'), use: (s) => { if (!s.tour || s.tour.state === 'done') { s.endTour(); s.startTour(); } else if (s.tour.said && !['activity', 'bike', 'postcard'].includes(s.tour.stops[s.tour.i]?.kind)) s._nextTourStop(); } };
             S.interactables.push(this._guideIt);
+            // a stand in this visit: the guide takes its end bike when the player rides during the tour (guide-bike.js)
+            if (S.ctx.extras.bikeRental?.spare) this.guideBike = new GuideBike(this, S.ctx.extras.bikeRental);
         }
         // E — talk to people (after round 6): the nearest person in front of the player within reach stops, turns and
         // answers (greeting → this place → a local custom as a tip → small talk), see Crowd.talkTo
@@ -186,7 +189,10 @@ export class SpotSession {
     _navColliders(ax,az,bx,bz,range=200,clearOf=null) {
         let bodies=[...(this.spot.crowd?.obstacles((ax+bx)/2,(az+bz)/2,range)||[]),...(this.spot.ctx.extras.obstacles?.()||[])];
         if(clearOf)bodies=bodies.filter(o=>!(Math.hypot(o.x-clearOf[0],o.z-clearOf[1])<Math.hypot(o.width||0,o.length||0)/2+.9));
-        return withMovingBodies(this.spot.colliders,bodies,this.guide);
+        // (the guide steps round or over its own stood bike: beside a stall or in a narrow lane it would otherwise shut
+        // the guide's way on; it stays solid for the player and the crowd)
+        const own=this.guideBike?.ownCollider,all=this.spot.colliders,statics=own&&all.query?{query:(x,z,r,cb)=>all.query(x,z,r,c=>{if(c!==own)cb(c);})}:all;
+        return withMovingBodies(statics,bodies,this.guide);
     }
     _navigationGround(x = this.ctl?.x, z = this.ctl?.z, y = this.ctl?.y) {
         const g=walkingLevelGround(this.spot.ground,x,z,y),boundary=this.spot.ctx.extras.walkBoundary;
@@ -319,7 +325,7 @@ export class SpotSession {
         const T = this.tour; if (!T) return;
         T.stops[T.i].done = !T.stops[T.i].skipped; T.i++; T.said = false; T.t = 0; T.wait = 0;
         if (T.i >= T.stops.length) return this._finishTour();
-        const st = T.stops[T.i], path = this._navPath(this.guide.x, this.guide.z, st.x, st.z, { radius: st.radius, maxLength: Math.max(0, TOUR_WALK_LIMIT_M - (T.travelled || 0)), startY: this.guide.y, targetY: st.floorY, clearOf: [this.guide.x, this.guide.z] });
+        const st = T.stops[T.i], path = this._legPath(st);
         if (!path) { T.narr = 'The next stop is blocked. You can skip it or end the tour.'; T.state = 'blocked'; this.guide.speed = 0; }
         else { st.path = path; st.wi = 1; [st.tx, st.tz] = path.at(-1); T.state = 'walk'; T.narr = 'Follow the flag to the next stop.'; }
         this._tourUI(); this._routeLine(); this._refreshMarkers();
@@ -337,7 +343,7 @@ export class SpotSession {
         // there waiting")
         if (T.stops[T.i]?.kind === 'bike' && this.riding && !T.stops[T.i].participated) {
             T.stops[T.i].participated = true; this._nextTourStop();
-            if (T.state === 'walk') { T.narr = 'Bike rented: ride or walk behind the flag to the next stop.'; this._tourUI(); }
+            if (T.state === 'walk') { T.narr = this.guideBike ? 'Bike rented: your guide takes one too. Ride behind them to the next stop.' : 'Bike rented: ride or walk behind the flag to the next stop.'; this._tourUI(); }
             return;
         }
         if (T.stops[T.i]?.participated) { this._nextTourStop(); return; }
@@ -345,27 +351,30 @@ export class SpotSession {
         const st = T.stops[T.i]; T.t += dt;
         let dP = Math.hypot(p.x - G.x, p.z - G.z), dS = Math.hypot(st.tx - G.x, st.tz - G.z);
         const pS = Math.hypot(st.tx - p.x, st.tz - p.z); // player → stop
-        if (T.state === 'walk') {
-            const wait = dP > 14 && pS > dS; // the guide waits for a player who is behind, waving the flag
-            if (dS < 0.5 && (st.wi ?? 1) >= st.path.length - 1) { T.state = 'arrive'; T.wait = 0; G.speed = 0; }
+        // on a bike (guide-bike.js): the guide rides the leg at the rider's pace; walking to the bike, getting on or off is
+        // the bike module's own move
+        const GB = this.guideBike, riding = !!GB?.mounted;
+        if (T.state === 'walk' && GB?.busy) { /* fetching, mounting or dismounting */ }
+        else if (T.state === 'walk') {
+            // the guide waits for a player who is behind, waving the flag (on a bike: a foot down, looking back)
+            // (on a bike the rider is "ahead" only in front of the guide's wheel: on a route that doubles back the straight
+            // distances to the stop say nothing, and a guide that took them for it would sprint away from the rider)
+            const ahead = pS < dS && (!riding || GB.inFront(p));
+            const wait = riding ? (GB.holding = !ahead && dP > (GB.holding ? GUIDE_RIDE.goAt : GUIDE_RIDE.waitAt)) : dP > 14 && pS > dS;
+            if (dS < (riding ? GUIDE_RIDE.arrive : 0.5) && (st.wi ?? 1) >= st.path.length - 1) { T.state = 'arrive'; T.wait = 0; G.speed = 0; }
             else if (!wait) {
                 // keeps the player's pace: a stroll when the player is close behind, a jog when the player is ahead
-                const pv = Math.abs(p.vel ?? p.speed ?? 0), ahead = pS < dS;
-                const v = ahead ? Math.min(4.5, Math.max(2.6, pv + 0.6)) : Math.min(3.0, Math.max(1.7, Math.min(pv + 0.5, 1.4 + Math.max(0, 9 - dP) * 0.2))); // (brisker: a tour is a few minutes, not ten)
+                const pv = Math.abs((riding ? this.ctl.speed ?? this.ctl.vel : null) ?? p.vel ?? p.speed ?? 0); // (on bikes: the rider's real speed)
+                const v = riding ? leadSpeed(pv, dP, ahead) : ahead ? Math.min(4.5, Math.max(2.6, pv + 0.6)) : Math.min(3.0, Math.max(1.7, Math.min(pv + 0.5, 1.4 + Math.max(0, 9 - dP) * 0.2))); // (brisker: a tour is a few minutes, not ten)
                 // Follow each corner closely; movement clearance still checks every short step.
                 const wp = st.path && st.path.length > 1 ? st.path : null; st.wi ??= 1;
-                if (wp) while (st.wi < wp.length - 1 && Math.hypot(wp[st.wi][0] - G.x, wp[st.wi][1] - G.z) < 0.35) st.wi++;
+                if (wp) while (st.wi < wp.length - 1 && (Math.hypot(wp[st.wi][0] - G.x, wp[st.wi][1] - G.z) < (riding ? GUIDE_RIDE.reach : 0.35)
+                    || (riding && (wp[st.wi][0] - G.x) * (wp[st.wi][0] - wp[st.wi - 1][0]) + (wp[st.wi][1] - G.z) * (wp[st.wi][1] - wp[st.wi - 1][1]) < 0))) st.wi++; // (a bike rounds a corner wider and may pass beside it)
                 const tgx = wp ? wp[st.wi][0] : st.tx, tgz = wp ? wp[st.wi][1] : st.tz, dT = Math.hypot(tgx - G.x, tgz - G.z) || 1;
-                let dx = (tgx - G.x) / dT, dz = (tgz - G.z) / dT; const step = Math.min(v * dt, dT);
-                const ground = this._navigationGround(G.x,G.z,G.y); let cols = this._navColliders(G.x,G.z,G.x,G.z,12), nx = G.x, nz = G.z, moved = false;
-                // a walker pressed against the guide must not pin it: step out of that body's clearance (others still block)
-                if (!Number.isFinite(walkHeight(ground, cols, G.x, G.z))) cols = this._navColliders(G.x,G.z,G.x,G.z,12,[G.x,G.z]);
-                for (const turn of [0, 0.7, -0.7, 1.4, -1.4]) {
-                    const c = Math.cos(turn), s2 = Math.sin(turn), ex = dx * c - dz * s2, ez = dx * s2 + dz * c, tx = G.x + ex * step, tz = G.z + ez * step;
-                    if (walkSegment(ground, cols, [G.x, G.z], [tx, tz])) { nx = tx; nz = tz; dx = ex; dz = ez; moved = true; break; }
-                }
-                T.travelled = (T.travelled || 0) + Math.hypot(nx - G.x, nz - G.z);
-                G.x = nx; G.z = nz; if (moved) G.y = walkHeight(ground, cols, nx, nz);
+                let dx = (tgx - G.x) / dT, dz = (tgz - G.z) / dT, moved; const x0 = G.x, z0 = G.z;
+                if (riding) moved = GB.rideStep(dt, v, wp || [[G.x, G.z], [st.tx, st.tz]], wp ? st.wi : 1, p);
+                else ({ moved, dx, dz } = this._guideStep(tgx, tgz, v, dt));
+                const nx = G.x, nz = G.z; T.travelled = (T.travelled || 0) + Math.hypot(nx - x0, nz - z0);
                 const remaining = Math.hypot(tgx - nx, tgz - nz);
                 if (st.progressWaypoint !== st.wi || remaining < (st.bestRemaining ?? Infinity) - 0.05) {
                     st.progressWaypoint = st.wi; st.bestRemaining = remaining; st.blockedFor = 0; st.stuckFor = 0;
@@ -374,17 +383,17 @@ export class SpotSession {
                 if(st.blockedFor>1){
                     // replan around the static world and the other bodies, never from inside the walker that holds the
                     // guide up; with no route, wait for the crowd to move (a few tries) before calling the leg blocked
-                    const replanned=this._navPath(G.x,G.z,st.x,st.z,{radius:st.radius,maxLength:TOUR_WALK_LIMIT_M-T.travelled,startY:G.y,targetY:st.floorY,clearOf:[G.x,G.z]});st.blockedFor=0;
+                    const replanned=this._legPath(st);st.blockedFor=0;
                     // (progress is then measured against the new first waypoint; a replan alone never counts as progress)
                     if(replanned){st.path=replanned;st.wi=1;st.progressWaypoint=1;st.bestRemaining=Math.hypot(replanned[1][0]-G.x,replanned[1][1]-G.z);[st.tx,st.tz]=replanned.at(-1);this._routeLine();}
                     if(st.stuckFor>6){T.state='blocked';T.narr='The public route is currently blocked. You can skip this stop or end the tour.';G.speed=0;this._tourUI();this._routeLine();return;}
                 }
-                G.speed = moved ? v : 0; G.phase += moved ? dt * v * 4.6 : 0; G.yaw = Math.atan2(dx, dz); G.tyaw = G.yaw;
+                if (!riding) { G.speed = moved ? v : 0; G.phase += moved ? dt * v * 4.6 : 0; G.yaw = Math.atan2(dx, dz); G.tyaw = G.yaw; }
                 if ((T.t % 1) < dt) this._routeLine();
-            } else { G.speed = 0; G.yaw = Math.atan2(p.x - G.x, p.z - G.z); }
+            } else if (!riding) { G.speed = 0; G.yaw = Math.atan2(p.x - G.x, p.z - G.z); }
         }
         if (T.state === 'arrive') {
-            G.speed = 0; G.yaw = Math.atan2(st.x - G.x, st.z - G.z); T.wait += dt;
+            if (!GB?.onBike) { G.speed = 0; G.yaw = Math.atan2(st.x - G.x, st.z - G.z); } T.wait += dt;
             if (pS < 6 && !T.said) { // narration: the guide's bubble + the full line in a toast (also when you hang back)
                 T.said = true; const text = st.kind === 'hero' ? (st.blurb || st.label) : st.kind === 'plaque' ? (st.text || st.label) : st.kind === 'postcard' ? 'Best photo of the day from right here — ' + (st.text || 'the classic view') : st.label;
                 this._guideBubble?.remove(); // at most one guide bubble at a time
@@ -397,6 +406,33 @@ export class SpotSession {
             if (T.said && (needsAction ? st.participated : T.wait > 6 || left)) this._nextTourStop();
         }
         if (this._guideIt) { this._guideIt.x = G.x; this._guideIt.z = G.z; }
+    }
+    /** one walking step of the guide toward (tx, tz) at v m/s: straight, or round what stands in the way; every short
+     *  step keeps the walk clearance. Returns { moved, dx, dz } (the direction taken). */
+    _guideStep(tgx, tgz, v, dt) {
+        const G = this.guide, dT = Math.hypot(tgx - G.x, tgz - G.z) || 1;
+        let dx = (tgx - G.x) / dT, dz = (tgz - G.z) / dT; const step = Math.min(v * dt, dT);
+        const ground = this._navigationGround(G.x,G.z,G.y); let cols = this._navColliders(G.x,G.z,G.x,G.z,12), nx = G.x, nz = G.z, moved = false;
+        // a walker pressed against the guide must not pin it: step out of that body's clearance (others still block)
+        if (!Number.isFinite(walkHeight(ground, cols, G.x, G.z))) cols = this._navColliders(G.x,G.z,G.x,G.z,12,[G.x,G.z]);
+        for (const turn of [0, 0.7, -0.7, 1.4, -1.4]) {
+            const c = Math.cos(turn), s2 = Math.sin(turn), ex = dx * c - dz * s2, ez = dx * s2 + dz * c, tx = G.x + ex * step, tz = G.z + ez * step;
+            if (walkSegment(ground, cols, [G.x, G.z], [tx, tz])) { nx = tx; nz = tz; dx = ex; dz = ez; moved = true; break; }
+        }
+        G.x = nx; G.z = nz; if (moved) G.y = walkHeight(ground, cols, nx, nz);
+        return { moved, dx, dz };
+    }
+    /** the route of a leg from where the guide stands to its stop. On a bike the route keeps a bike's width clear where
+     *  such a way exists, so the rider behind can follow it (a walker's gap in a fence stops a bike). */
+    _legPath(st) {
+        const T = this.tour, G = this.guide, o = { radius: st.radius, maxLength: Math.max(0, TOUR_WALK_LIMIT_M - (T.travelled || 0)), startY: G.y, targetY: st.floorY, clearOf: [G.x, G.z] };
+        return (this.guideBike?.onBike && this._navPath(G.x, G.z, st.x, st.z, { ...o, body: GUIDE_RIDE.lane })) || this._navPath(G.x, G.z, st.x, st.z, o);
+    }
+    /** the current leg again from where the guide stands (it took a bike, or got off one) */
+    _replanTourLeg() {
+        const T = this.tour, G = this.guide, st = T?.stops[T.i]; if (!st || T.state !== 'walk') return;
+        const path = this._legPath(st);
+        if (path) { st.path = path; st.wi = 1; st.progressWaypoint = 1; st.bestRemaining = Infinity; st.blockedFor = 0; st.stuckFor = 0; [st.tx, st.tz] = path.at(-1); this._routeLine(); }
     }
     _finishTour() {
         const T = this.tour; T.state = 'done'; this.guide.speed = 0; this.guide.sayCd = 5; T.narr = T.skipped ? `Tour ended with ${T.skipped} skipped stop${T.skipped === 1 ? '' : 's'}. Keep exploring with M.` : `That's the tour — ${T.stops.length} stop${T.stops.length === 1 ? '' : 's'}. Enjoy ${this.spot.name}!`; this._tourUI(); this._routeLine();
@@ -535,6 +571,7 @@ export class SpotSession {
             else if (this.guide) this.guide.speed = 0;
             if (this.map && !photo) { /* (the drone's position while it flies — note 43) */ const dr = this.host.explore?.drone, flying = dr?.active && dr.phase === 'fly'; this.map.update(dt, flying ? { x: dr.pos.x, z: dr.pos.z, heading: dr.yaw } : { x: p.x, z: p.z, heading: this.ctl.heading }); if (this.guide && (this._mkT = (this._mkT ?? 0) - dt) <= 0) { this._mkT = 1; this._refreshMarkers(); } }
             if(this.guidePath){this.guidePath.update(dt,panel||!!photo||!!drone?.active,!!photo);this._updateWaypoint(dt);}
+            if (!panel && !photo) this.guideBike?.update(dt, p);
         } catch (e) { if (!this._mapErr) { this._mapErr = true; console.warn('[spots] map/tour', e); } }
         if (this.input?.take?.('KeyJ') && !photo && !panel && !this.host.explore?.drone?.active) this.skipTourStop();
         if (!photo && !panel && this.input?.take?.('KeyM')) this.openMap(); // (G is the drone everywhere — round 6 note 14)

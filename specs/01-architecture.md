@@ -263,10 +263,11 @@ exports plus focused modules; importers never import the parts.
   `makeParkedCars(cars, opts)` (one static `InstancedMesh` per kind; build one group per cell), `addPreRenderHook(fn)`,
   `getVehicleEnvMap()`. `sourceVehicleDimensions(actor)` measures emitted upright geometry for clearance checks.
 - `makeCrowd({ max, city, season, weather, rng, castShadow })` → instanced pedestrians in 2 draw calls: `crowd.object`,
-  `crowd.count`, `crowd.set(i, { x, y, z, yaw, phase, amp, scale, down?, fallDir?, pose?, prop? })`, `crowd.hide(i)`,
+  `crowd.count`, `crowd.set(i, { x, y, z, yaw, phase, amp, scale, down?, fallDir?, pose?, prop?, pitch?, roll? })`, `crowd.hide(i)`,
   `crowd.dress(i, outfit|null)`, `crowd.setWeather(kind)`, `crowd.stats`, `crowd.dispose()`. `dressFor(cityId, season,
   weather, rng, kind)`, `CROWD_FLAGS`, `CROWD_POSES` (incl. `sit`, `phone`, `photo`, `wave`, `point`, `flag`, `talk`,
-  `guitar`, `umbrella`, `cheer`, activity-owned `throw` / `catch`), `seasonOf(date)`, `setCrowdOptions`,
+  `guitar`, `umbrella`, `cheer`, activity-owned `throw` / `catch`; `ride`: on a rental bike, `phase` the crank angle,
+  `amp` 0 → 1 getting on, 1 → 2 a foot down, fitted to the bike by the exported `RIDE`), `seasonOf(date)`, `setCrowdOptions`,
   `crowdTriangles()`. `pose` and `prop` persist until the next `set` with that key. A hand-held prop (`phone`,
   `camera`, `flag`, `guitar`) and the umbrella are modelled in the rest frame of the right hand and follow its wrist and
   closed fingers in every pass; a `phone` prop with pose `walk` / `stand` / `sit` is read (arm up, head bowed), a

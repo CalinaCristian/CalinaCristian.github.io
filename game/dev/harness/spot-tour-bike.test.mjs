@@ -143,3 +143,144 @@ test('a person who is not drawn is not an obstacle', () => {
     const crowd = Object.assign(Object.create(Crowd.prototype), { peds: [{ x: 1, z: 1, y: 0, yaw: 0, hidden: true }, { x: 2, z: 1, y: 0, yaw: 0 }] });
     assert.deepEqual(crowd.obstacles(1, 1, 3).map((o) => o.x), [2]);
 });
+
+// ---- the guide on a bike (guide-bike.js): takes the stand's end bike when the player rides during the tour, leads at
+// the rider's pace, waits with a foot down, never moves by a jump or through a collider, and gets off at an activity
+import { GuideBike, leadSpeed, cornerSpeed, GUIDE_RIDE } from '../../src/spots/guide-bike.js';
+import { collide } from '../../src/spots/walker.js';
+import { RIDE } from '../../src/crowd.js';
+import { CRANK, CRANK_R } from '../../src/spots/bike.js';
+
+/** a flat visit: the guide at the origin, the stand's end bike 3 m east facing −z, one activity stop 150 m north (−z) */
+function ridingTour(colliders = [], stopZ = -150) {
+    const s = Object.create(SpotSession.prototype), ground = { heightAt: () => 0, groundAt: () => 0 };
+    const spare = { x: 3, z: 0, y: 0, yaw: 0, colour: '#2f9e44', mesh: { removeFromParent() {}, traverse() {} }, collider: { x: 3, z: 0, hw: 0.3, hd: 0.9, angle: 0, r: Math.hypot(0.3, 0.9), prop: true, h: 1.1, y: 0 } };
+    const all = colliderIndex([spare.collider, ...colliders]);
+    Object.assign(s, {
+        spot: { id: 'test', colliders: all, ground, crowd: null, ctx: { extras: {} }, scene: { add() {} } },
+        guide: { x: 0, z: 0, y: 0, yaw: 0, tyaw: 0, speed: 0, phase: 0, look: { scale: 1 } }, ctl: { active: false, x: 0, z: 2, y: 0, heading: 0, speed: 0 }, riding: true,
+        ui: { bubbles: null, toast() {} }, _seen: new Set(), _tourUI() {}, _routeLine() {}, _refreshMarkers() {},
+    });
+    const stop = { kind: 'activity', label: 'activity', x: 0, z: stopZ, radius: 1.5, interaction: { r: 2.4 } };
+    s.tour = { stops: [stop], i: 0, state: 'walk', wait: 0, said: false, t: 0, walked: 0, travelled: 0, skipped: 0 };
+    stop.path = s._legPath(stop); stop.wi = 1; [stop.tx, stop.tz] = stop.path.at(-1);
+    s.guideBike = new GuideBike(s, { spare });
+    const p = s.ctl, frame = (dt = 0.05) => { const pos = { x: p.x, z: p.z, y: 0 }; s._updateTour(dt, pos); s.guideBike.update(dt, pos); };
+    return { s, p, stop, frame, GB: s.guideBike, G: s.guide, all };
+}
+
+test('the lead speed keeps the guide ahead of the rider and within a bike\'s speeds', () => {
+    assert.ok(leadSpeed(5.5, 4, false) > 5.5, 'a rider close behind: faster than the rider');
+    assert.ok(leadSpeed(5.5, 20, false) < 5.5, 'a rider far behind: slower than the rider');
+    assert.equal(leadSpeed(0, 30, false), GUIDE_RIDE.roll, 'a rider who stands: rolling pace until the guide waits');
+    assert.ok(leadSpeed(11, 3, true) > 11 && leadSpeed(11, 3, true) <= GUIDE_RIDE.fast, 'a sprinting rider in front: caught up, never past the top speed');
+    assert.ok(leadSpeed(0, 3, true) >= GUIDE_RIDE.catchUp);
+    assert.ok(cornerSpeed(0) === GUIDE_RIDE.fast && cornerSpeed(Math.PI / 2) < 2 && cornerSpeed(0.6) > cornerSpeed(1.2), 'corners are taken slower the sharper they are');
+});
+
+test('the ride pose is fitted to the rental bike: the crank the feet turn about, the hips over the saddle', () => {
+    assert.equal(RIDE.CRANK_Y, CRANK[0]); assert.equal(RIDE.CRANK_Z, CRANK[1]); assert.equal(RIDE.CRANK_R, CRANK_R);
+    // the hip-to-ankle reach over the whole turn of the crank: within the leg's length, never folded shut
+    let far = 0, near = 9; for (let a = 0; a < 6.3; a += 0.1) { const d = Math.hypot(RIDE.HIP_Y - (CRANK[0] + CRANK_R * Math.cos(a) + RIDE.FOOT_Y), RIDE.HIP_Z - (CRANK[1] + CRANK_R * Math.sin(a) + RIDE.FOOT_Z)); far = Math.max(far, d); near = Math.min(near, d); }
+    assert.ok(far < 0.4 + RIDE.SHIN - 0.02 && near > 0.3, `the foot stays on the pedal all the way round (reach ${near.toFixed(2)} to ${far.toFixed(2)} m of a ${(0.4 + RIDE.SHIN).toFixed(2)} m leg)`);
+    assert.ok(RIDE.HIP_Y > 0.93 && RIDE.HIP_Y < 1.02 && Math.abs(RIDE.HIP_Z - 0.22) < 0.06, 'the hips are on the saddle (top 0.955 m, 0.22 m behind the middle)');
+});
+
+test('the guide walks to the bike, gets on, leads the rider at the rider\'s speed and gets off at the activity', () => {
+    const { s, p, frame, GB, G, stop } = ridingTour();
+    const modes = [GB.mode], speeds = [], gaps = []; let jump = 0, ahead = true;
+    for (let k = 0; k < 4000 && s.tour.state === 'walk'; k++) {
+        const x0 = G.x, z0 = G.z; frame();
+        jump = Math.max(jump, Math.hypot(G.x - x0, G.z - z0));
+        if (GB.mode !== modes.at(-1)) modes.push(GB.mode);
+        if (GB.mounted) { // the rider pedals at up to 9 m/s and brakes 3 m behind the guide
+            p.speed = Math.max(0, Math.min(9, p.speed + (p.z - G.z > 3 ? 3 : -6) * 0.05)); p.z -= p.speed * 0.05;
+            if (GB.b.v > 1 && stop.tz - G.z < -15) { speeds.push([GB.b.v, p.speed]); gaps.push(p.z - G.z); if (G.z > p.z) ahead = false; }
+        }
+        if (GB.onBike) assert.ok(G.ride && G.ride.k > 0, 'the figure is in the ride pose while on the bike');
+    }
+    assert.deepEqual(modes, ['foot', 'fetch', 'mount', 'ride'], 'foot → walks to the bike → gets on → rides');
+    assert.equal(s.tour.state, 'arrive', 'the guide reaches the stop on the bike');
+    assert.ok(jump <= GUIDE_RIDE.fast * 0.05 + 0.01, `no jump: at most a frame of riding at a time (${jump.toFixed(2)} m)`);
+    const cruise = speeds.slice(Math.floor(speeds.length / 3)), avg = (k) => cruise.reduce((n, v) => n + v[k], 0) / cruise.length;
+    assert.ok(avg(0) > 7 && Math.abs(avg(0) - avg(1)) < 1, `the guide rides at the rider's speed (guide ${avg(0).toFixed(1)}, rider ${avg(1).toFixed(1)} m/s)`);
+    assert.ok(ahead && Math.max(...gaps) < GUIDE_RIDE.waitAt, 'ahead of the rider, in sight');
+    // the stop is an activity on foot: the guide gets off and the bike stands there, solid
+    for (let k = 0; k < 100; k++) frame();
+    assert.equal(GB.mode, 'foot'); assert.equal(G.ride, null);
+    const b = GB.state();
+    assert.ok(b.collider && Math.abs(GB.collider.x - b.x) < 1e-6 && Math.abs(GB.collider.z - b.z) < 1e-6, 'the stood bike has its collider where it stands');
+    assert.ok(collide(s.spot.colliders, b.x, b.z, 0.3, 0.3), 'and the index finds it there');
+    assert.ok(Math.abs(Math.hypot(G.x - b.x, G.z - b.z) - GUIDE_RIDE.side) < 0.05, 'the guide stands beside it');
+    assert.ok(Math.abs(b.roll - GUIDE_RIDE.kickstand) < 0.02, 'on its stand, not fallen and not gone');
+});
+
+test('the guide on a bike waits with a foot down for a rider who stays behind, then rides on', () => {
+    const { s, p, frame, GB, G } = ridingTour();
+    for (let k = 0; k < 400 && !GB.mounted; k++) frame();
+    assert.ok(GB.mounted);
+    for (let k = 0; k < 600; k++) frame(); // the rider never moves
+    const gap = Math.hypot(G.x - p.x, G.z - p.z);
+    assert.ok(GB.b.v === 0 && gap > GUIDE_RIDE.goAt && gap < GUIDE_RIDE.waitAt + 6, `stopped ${gap.toFixed(1)} m ahead`);
+    assert.ok(G.ride.foot > 0.99 && GB.waiting && Number.isFinite(G.headTo), 'a foot on the ground, looking back');
+    assert.equal(s.tour.state, 'walk');
+    p.z = G.z + 5; p.speed = 5; for (let k = 0; k < 60; k++) frame();
+    assert.ok(GB.b.v > 2 && G.ride.foot < 0.05, 'the rider is back: the guide rides on');
+});
+
+test('the guide gets off and walks on when the rider gets off, and takes the bike again when they ride again', () => {
+    const { s, p, frame, GB, G } = ridingTour();
+    for (let k = 0; k < 400 && !GB.mounted; k++) frame();
+    for (let k = 0; k < 100; k++) { frame(); p.z = G.z + 6; p.speed = GB.b.v; }
+    s.riding = false; s.ctl.active = true; p.speed = 1.7;
+    let rolled = 0; const z0 = G.z;
+    for (let k = 0; k < 200 && GB.mode !== 'foot'; k++) { frame(); p.z = G.z + 3; rolled = z0 - G.z; }
+    assert.equal(GB.mode, 'foot', 'the guide got off'); assert.ok(rolled < 12, `after braking, not at once (${rolled.toFixed(1)} m)`);
+    const bike = GB.state(), walked = G.z;
+    for (let k = 0; k < 100; k++) { frame(); p.z = G.z + 3; assert.ok(G.speed <= 4.5 + 1e-9, 'walking pace on foot'); }
+    assert.ok(G.z < walked - 3, 'the tour goes on on foot'); assert.equal(GB.state().x, bike.x); assert.equal(GB.state().z, bike.z);
+    s.riding = true; s.ctl.active = false; // the player rides again: the guide walks back to its bike
+    for (let k = 0; k < 600 && !GB.mounted; k++) { frame(); }
+    assert.ok(GB.mounted && GB.stats.mounts === 2, 'and gets on again');
+});
+
+test('the guide\'s bike rides round what stands on the way, never through it', () => {
+    // a kiosk on the straight line and a wall with one gap further on
+    const kiosk = { x: 0, z: -40, hw: 2, hd: 2, angle: 0, r: Math.hypot(2, 2) };
+    const wall = [{ x: -16, z: -80, hw: 14.5, hd: 0.4, angle: 0, r: 15 }, { x: 16, z: -80, hw: 14.5, hd: 0.4, angle: 0, r: 15 }];
+    const { s, p, frame, GB, G } = ridingTour([kiosk, ...wall]);
+    let touched = 0, least = Infinity;
+    for (let k = 0; k < 6000 && s.tour.state === 'walk'; k++) {
+        frame(); if (GB.mounted) { p.speed = Math.max(0, Math.min(9, p.speed + (Math.hypot(p.x - G.x, p.z - G.z) > 3 ? 3 : -6) * 0.05)); const d = Math.hypot(G.x - p.x, G.z - p.z) || 1; p.x += (G.x - p.x) / d * p.speed * 0.05; p.z += (G.z - p.z) / d * p.speed * 0.05; }
+        if (!GB.onBike) continue;
+        const b = GB.state(), fx = -Math.sin(b.heading), fz = -Math.cos(b.heading);
+        for (const u of [0.85, 0.4, 0, -0.4, -0.85]) { const x = b.x + fx * u, z = b.z + fz * u; if (collide([kiosk, ...wall], x, z, 0.05, 0.3)) touched++;
+            for (const c of [kiosk, ...wall]) least = Math.min(least, Math.max(Math.abs(x - c.x) - c.hw, Math.abs(z - c.z) - c.hd)); }
+    }
+    assert.equal(s.tour.state, 'arrive', `the leg is ridden to its end (guide at ${G.x.toFixed(1)}, ${G.z.toFixed(1)}, ${GB.mode})`);
+    assert.equal(touched, 0, 'no part of the bike is ever inside the kiosk or the wall');
+    assert.ok(least > 0.1, `clear of them by ${least.toFixed(2)} m`);
+    assert.equal(GB.stats.relaxed, 0); assert.equal(GB.stats.gaveUp, 0);
+});
+
+test('a person on a bike is as long as the bike for whoever must walk or ride round them', () => {
+    const crowd = Object.assign(Object.create(Crowd.prototype), { peds: [{ x: 0, z: 0, y: 0, yaw: 0, ride: { k: 1 } }, { x: 3, z: 0, y: 0, yaw: 0 }] });
+    assert.deepEqual(crowd.obstacles(0, 0, 5).map((o) => o.length), [1.7, 0.34]);
+});
+
+test('a moved collider is found at its new place', () => {
+    const c = { x: 0, z: 0, hw: 0.3, hd: 0.9, angle: 0, r: 1 }, index = colliderIndex([c]);
+    c.x = 200; c.z = -70; index.move(c);
+    assert.ok(collide(index, 200, -70, 0.3)); assert.equal(collide(index, 0, 0, 0.3), null);
+});
+
+test('on a route that doubles back the guide waits for the rider behind its wheel, however near the stop they are', () => {
+    const { s, p, frame, GB, G } = ridingTour();
+    for (let k = 0; k < 400 && !GB.mounted; k++) frame();
+    // the guide rides away from the stop for a stretch (heading +z); the rider, 25 m behind its wheel, is nearer the stop
+    GB.b.x = G.x = 0; GB.b.z = G.z = -40; GB.b.h = Math.PI; GB.b.v = 6; p.x = 0; p.z = -65; p.speed = 0;
+    assert.equal(GB.inFront(p), false);
+    for (let k = 0; k < 80; k++) frame();
+    assert.equal(GB.b.v, 0, 'it stops instead of sprinting off'); assert.ok(GB.waiting && G.ride.foot > 0.9);
+    p.z = -30; assert.equal(GB.inFront(p), true, 'a rider past the front wheel is in front');
+});

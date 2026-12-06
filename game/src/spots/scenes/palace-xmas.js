@@ -8,20 +8,22 @@ import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch } from '../kit.js';
 import { activityFlow } from '../participation.js';
 import { bucActivity } from '../buc.js';
+import { makeHeldHands } from '../../first-person-hands.js';
 import { marketSeason, marketOpen, createMug, MARKET, SIPS } from '../mulled-wine.js';
 
+/** where the left hand closes round the mug's body, its handle on the other side (makeHeldHands.hold) */
+const MUG_GRIP = { y: .03, r: .042, turn: .8 };
 const HUT = { w: 3.2, d: 2.4, h: 2.25 }, OFF = -1e6, PARK = { x: -160, z: -10 };
 
 function mugProp() {
     const root = new THREE.Group(); root.name = 'held-mulled-wine'; root.visible = false;
-    const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o }), add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.frustumCulled = false; root.add(o); return o; };
-    const arm = add(new THREE.CylinderGeometry(.048, .065, .28, 12), M('#3a4a63'), .02, -.2, .1); arm.rotation.x = -.6; // a coat sleeve
-    add(new THREE.SphereGeometry(.066, 10, 6), M('#b8433c'), 0, -.04, 0).scale.set(.9, 1.1, .7);                           // a mitten
+    const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .6, ...o }), add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.frustumCulled = false; cup.add(o); return o; };
+    const cup = new THREE.Group(), hands = makeHeldHands(); root.add(cup, hands.mesh); // (the player's own hand round the mug: first-person-hands.js)
     add(new THREE.CylinderGeometry(.043, .038, .095, 20), M('#f1ece2', { roughness: .35 }), 0, .03, 0);                    // the mug
     add(new THREE.TorusGeometry(.026, .008, 6, 14), M('#f1ece2', { roughness: .35 }), .05, .03, 0);
     add(new THREE.CylinderGeometry(.038, .038, .004, 20), M('#5a1420', { roughness: .25 }), 0, .074, 0);                   // the wine
     const steam = [0, 1, 2, 3].map(() => add(new THREE.SphereGeometry(.014, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }), 0, .1, 0));
-    return { root, steam };
+    return { root, cup, hands, steam };
 }
 
 /** (x, z): the west end of the market lane, which runs east; the tree closes it */
@@ -103,8 +105,8 @@ export function addChristmasMarket(ctx, { x, z, huts = 8, pitch = 4.5, lane = 6.
             const to = Math.atan2(c.x - vendorAt.x, c.z - vendorAt.z), a = Math.atan2(Math.sin(to - c.heading), Math.cos(to - c.heading)); c.heading += a * Math.min(1, dt * 4); c.place?.(); };
         const pose = (r, u) => {
             const lift = Math.sin(Math.min(1, u) * Math.PI), act = r.anim, show = r.phase === 'hand' ? Math.min(1, r.t / .6) : 1;
-            prop.root.position.set(.17 - (act ? .13 * lift : 0), -.36 - (1 - show) * .3 + (act ? (act === 'sip' ? .22 : .16) * lift : 0), -.6 + (act ? .2 * lift : 0));
-            prop.root.rotation.set(act === 'sip' ? .85 * lift : 0, 0, 0); prop.root.visible = r.phase === 'hand' || r.phase === 'drink';
+            prop.cup.position.set(.17 - (act ? .13 * lift : 0), -.36 - (1 - show) * .3 + (act ? (act === 'sip' ? .22 : .16) * lift : 0), -.6 + (act ? .2 * lift : 0));
+            prop.cup.rotation.set(act === 'sip' ? .85 * lift : 0, 0, 0); prop.hands.hold(0, prop.cup, MUG_GRIP); prop.hands.rest(1); prop.hands.write(); prop.root.visible = r.phase === 'hand' || r.phase === 'drink';
             const k = Math.max(0, Math.min(1, (mug.temp - 36) / 40));
             prop.steam.forEach((p, i) => { const t = ((r.clock || 0) * (.5 + k * .5) + i / 4) % 1; p.position.set(Math.sin(t * 9 + i) * .014 + (act === 'blow' ? .05 * lift * t : 0), .09 + t * (.07 + .09 * k), -(act === 'blow' ? .08 * lift * t : 0)); p.material.opacity = .42 * k * (1 - t); });
         };

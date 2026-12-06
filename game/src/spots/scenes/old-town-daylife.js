@@ -1,15 +1,18 @@
 // Mojo Music Club's karaoke lane (OSM n1731040985, karaoke=yes). It is not one of the visit's listed activities: the
 // door still answers E after 21:00, but the map list, the markers and the guided tour do not offer it. Hours, sources and
 // what is estimated are in game/research/bucharest-spots.md, "Things to do by day and night". Nothing is added to a
-// street or a building: the microphone is held in the visitor's hand. propKit (the hand and small held meshes) is shared
-// with old-town-activities.js.
+// street or a building: the microphone is held in the visitor's hand. propKit (small held meshes) is shared
+// with old-town-activities.js; the hand that holds them is the player's own (first-person-hands.js).
 import * as THREE from '../../../vendor/three.module.min.js';
+import { makeHeldHands } from '../../first-person-hands.js';
 import { distPolyline, canvas, disposeTree } from '../kit.js';
 import { facadeToward, bucActivity } from '../buc.js';
 import { activityFlow } from '../participation.js';
 import { collide } from '../walker.js';
 
 const SPOT = 'old-town-lipscani';
+/** where the right hand closes round the microphone's body (first-person-hands.js makeHeldHands.hold) */
+const MIC_GRIP = { y: .03, r: .016, turn: .8 };
 /** [opens, closes) in local hours; a range may run past midnight */
 export const DAYLIFE_HOURS = { karaoke: [21, 3] };
 export const openAt = (hour, [from, to]) => (from < to ? hour >= from && hour < to : hour >= from || hour < to % 24);
@@ -21,23 +24,16 @@ export function propKit() {
     const mat = (colour, extra = {}) => { const key = colour + JSON.stringify(extra); if (!materials.has(key)) materials.set(key, new THREE.MeshStandardMaterial({ color: colour, roughness: .7, ...extra })); return materials.get(key); };
     const mesh = (parent, geo, material, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, material); m.position.set(x, y, z); m.frustumCulled = false; parent.add(m); return m; };
     const cyl = (p, a, b, h, colour, x, y, z, n = 14, extra) => mesh(p, new THREE.CylinderGeometry(a, b, h, n), mat(colour, extra), x, y, z);
-    const hand = (parent, x = 0, y = 0, z = 0) => {
-        const g = new THREE.Group(); g.position.set(x, y, z); parent.add(g);
-        const arm = cyl(g, .048, .065, .28, '#a87555', 0, -.18, .09, 12); arm.rotation.x = -.6;
-        mesh(g, new THREE.SphereGeometry(.066, 10, 6), mat('#c38d68'), 0, -.025, 0).scale.set(.78, 1.2, .65);
-        for (let i = 0; i < 4; i++) { const f = cyl(g, .012, .014, .074, '#c38d68', -.033 + i * .021, .012, -.04, 6); f.rotation.x = .55; }
-        return g;
-    };
-    return { mat, mesh, cyl, hand };
+    return { mat, mesh, cyl };
 }
 
 function micProp(k) {
     const root = new THREE.Group(); root.name = 'held-microphone'; root.visible = false;
-    const mic = new THREE.Group(); root.add(mic); k.hand(mic, 0, -.03, .012);
+    const mic = new THREE.Group(); root.add(mic); const hands = makeHeldHands(); root.add(hands.mesh); // (the player's own hands: first-person-hands.js)
     k.cyl(mic, .017, .013, .17, '#1c1d20', 0, .04, 0, 12, { roughness: .4, metalness: .5 });
     k.mesh(mic, new THREE.SphereGeometry(.03, 14, 10), k.mat('#8d9197', { roughness: .35, metalness: .85 }), 0, .15, 0);
     k.cyl(mic, .019, .019, .012, '#c9a85a', 0, .125, 0, 12, { metalness: .7, roughness: .3 });
-    return { root, mic };
+    return { root, mic, hands };
 }
 
 // ---------------------------------------------------------------------------- karaoke
@@ -146,6 +142,7 @@ export function buildOldTownDaylife(ctx, { focused }) {
                     if (singing && r.beat < 0) { c.fillStyle = '#ffd36b'; c.font = '700 26px system-ui'; c.fillText(String(Math.ceil(-r.beat)), 18, 38); }
                     const sway = singing && note != null ? Math.sin(r.clock * 5) * .012 : 0, narrow = s.camera.aspect < .75 ? .07 : .17;
                     p.mic.position.set(narrow, -.4 + (singing ? .1 : 0) + sway, -.68 + (singing ? .08 : 0)); p.mic.rotation.set(-.3, 0, -.2);
+                    p.hands.hold(1, p.mic, MIC_GRIP); p.hands.rest(0); p.hands.write();
                 },
                 cancel() { end(); },
                 complete(s2) { end(); bucActivity(s2, SPOT, 'mojo-karaoke', '🎤 Bis! Bis!', 'You held the tune at Mojo Music Club, Strada Lipscani 69. The room wants another.'); },

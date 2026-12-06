@@ -13,6 +13,7 @@ import { collide } from '../walker.js';
 import { EXCHANGES, WAITER, MEAL, greeting, newOrder, pick, verdict } from '../caru-order.js';
 import { CLASSICS, SELLER, bookById, newErrand, take, handOver } from '../carusel-errand.js';
 import { propKit } from './old-town-daylife.js';
+import { makeHeldHands } from '../../first-person-hands.js';
 
 const SPOT = 'old-town-lipscani';
 const CSS = `.sp-participation.ot-talk{width:min(430px,calc(100vw - 32px));max-height:calc(100vh - 124px);overflow:auto}
@@ -24,6 +25,8 @@ const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3
 const bell = (u, rise = .35, fall = .3) => smooth(u / rise) * (1 - smooth((u - (1 - fall)) / fall));
 const readTime = (line) => Math.min(4.2, 1.3 + (line[0].length + line[1].length) * .018);
 const touch = () => document.body.classList.contains('touch');
+/** where the right hand holds the halbă (the outer bar of its handle) and the book (its right edge): makeHeldHands.hold */
+const MUG_GRIP = { x: .135, y: .1, r: .012, turn: .45 }, BOOK_GRIP = { x: .068, y: -.05, r: .016, turn: .8 };
 /** where the fist of a seated guest in the crowd's 'toast' pose is: metres forward, to their right and above their seat's ground */
 const TOAST_HAND = { f: .28, r: .2, up: 1.47 };
 function css() { if (document.getElementById('ot-activities-css')) return; const st = document.createElement('style'); st.id = 'ot-activities-css'; st.textContent = CSS; document.head.append(st); }
@@ -70,7 +73,7 @@ function speaker(mouth) {
 function mealProps(k) {
     const root = new THREE.Group(); root.name = 'held-mici-and-halba'; root.visible = false;
     // the plate: four mici, a spoon of mustard, two slices of bread
-    const plate = new THREE.Group(); root.add(plate); k.hand(plate, 0, -.012, .012);
+    const plate = new THREE.Group(); root.add(plate); // (on the table in front of the visitor: no hand under it)
     k.cyl(plate, .12, .08, .014, '#f1ede4', 0, .034, 0, 28, { roughness: .32 }); k.cyl(plate, .095, .095, .003, '#e7e2d6', 0, .0425, 0, 28, { roughness: .4 });
     const grilled = k.mat('#6b3f24', { roughness: .85 }), char = k.mat('#3a2114', { roughness: .9 });
     const mici = [0, 1, 2, 3].map((i) => {
@@ -82,13 +85,13 @@ function mealProps(k) {
     k.mesh(plate, new THREE.SphereGeometry(.024, 12, 8), k.mat('#d9a520', { roughness: .35 }), .06, .05, .045).scale.set(1.2, .4, 1);
     for (const [x, r] of [[-.06, .3], [-.035, -.2]]) { const b = k.mesh(plate, new THREE.BoxGeometry(.05, .012, .04), k.mat('#e9d7ae', { roughness: .9 }), x, .052, .055); b.rotation.y = r; k.mesh(b, new THREE.BoxGeometry(.054, .008, .044), k.mat('#b98548', { roughness: .9 }), 0, -.008, 0); }
     // the halbă: a half-litre dimpled mug with its handle and a head of foam
-    const mug = new THREE.Group(); root.add(mug); k.hand(mug, 0, -.012, .012);
+    const mug = new THREE.Group(); root.add(mug); const hands = makeHeldHands(); root.add(hands.mesh); // (the player's own hand through the handle)
     k.mesh(mug, new THREE.CylinderGeometry(.068, .062, .17, 18, 1, true), k.mat('#d9ecef', { transparent: true, opacity: .32, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), 0, .1, 0);
     k.cyl(mug, .062, .062, .016, '#c4dbe0', 0, .022, 0, 18);
     for (const side of [-1, 1]) { const h = k.cyl(mug, .011, .011, .085, '#d3e7ea', .092, .1 + side * .045, 0, 8); h.rotation.z = Math.PI / 2; }
     k.cyl(mug, .012, .012, .1, '#d3e7ea', .135, .1, 0, 8);
     const beer = k.cyl(mug, .06, .055, .15, '#d8962a', 0, .095, 0, 18), foam = k.cyl(mug, .061, .061, .03, '#fbf6e8', 0, .18, 0, 18);
-    return { root, plate, mici, mug, beer, foam };
+    return { root, plate, mici, mug, beer, foam, hands };
 }
 function coverTexture(book) {
     // a plain typographic cover made for the game: author, a rule, the title (no real edition is reproduced)
@@ -206,6 +209,7 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
                     if (r.anim && i < eatenTo) { const a = (i - eatenFrom) / bites * biteSpan, w = biteSpan / bites, q = Math.max(0, Math.min(1, (u - a) / w)); if (q >= 1) { m.visible = false; return; } const lift = smooth(q / .7); m.position.set(h.x + (.02 - plateX - h.x) * lift, h.y + .2 * lift + Math.sin(Math.min(1, q / .3) * Math.PI) * .03, h.z + .2 * lift); m.scale.setScalar(q > .7 ? 1 - smooth((q - .7) / .3) * .9 : 1); } else m.scale.setScalar(1); });
                 const sip = drinks ? bell(Math.max(0, (u - (bites ? .5 : 0)) / (bites ? .5 : 1))) : 0, level = r.anim ? before.beer + (step.beer - before.beer) * smooth((u - (bites ? .6 : .3)) / .35) : before.beer;
                 props.mug.position.set(mugX - (step.toast ? mugX * .5 : mugX - .06) * sip, -.36 + (step.toast && r.anim ? .3 : .25) * sip, -.64 + (step.toast && r.anim ? .06 : .26) * sip); props.mug.rotation.set(step.toast && r.anim ? .1 * sip : 1.1 * sip, 0, step.toast && r.anim ? -.14 * sip : 0);
+                props.hands.hold(1, props.mug, MUG_GRIP); props.hands.rest(0); props.hands.write();
                 props.beer.visible = level > .02; props.beer.scale.y = Math.max(.001, level); props.beer.position.y = .02 + .075 * level; props.foam.visible = level > .2; props.foam.position.y = .025 + .15 * level;
                 r.progress.value = EXCHANGES.length + Math.min(MEAL.length, r.meal + u);
                 if (r.phase === 'bye' && r.wait <= 0) { served = r.verdict; flow.complete(); return; }
@@ -248,7 +252,8 @@ export function buildCaruselErrand(ctx, carusel) {
         const halo = new THREE.Mesh(new THREE.PlaneGeometry(.26, .34), glow); halo.position.set(0, .14, .004); halo.userData.noAudit = true; g.add(halo);
         shelf.add(g); return { book, g, mesh: m, point: { x: 0, z: 0, y: 0 } }; });
     const held = new THREE.Group(); held.name = 'held-carusel-book'; held.visible = false; const parking = new THREE.Group(); parking.name = 'carusel-held-props'; parking.add(held); ctx.add(parking);
-    k.hand(held, 0, -.105, .03); const inHand = CLASSICS.map((book) => { const m = bookMesh(book, k); m.visible = false; held.add(m); return m; });
+    const inHandBook = new THREE.Group(), bookHands = makeHeldHands(); held.add(inHandBook, bookHands.mesh); // (the book, and the player's own hand on its edge)
+    const inHand = CLASSICS.map((book) => { const m = bookMesh(book, k); m.visible = false; inHandBook.add(m); return m; });
     (ctx.extras.sceneCleanups ||= []).push(() => { chip?.remove(); if (held.parent !== parking) { held.removeFromParent(); disposeTree(held); } });
     /** three neighbouring bays of the long wall on one side of a gallery, clear of the stair end */
     function bays(level, side) {
@@ -300,7 +305,7 @@ export function buildCaruselErrand(ctx, carusel) {
         if (queue.length) { queueT -= dt; if (queueT <= 0) { const line = queue.shift(); says(s, line); seller.say('talk', readTime(line)); queueT = readTime(line) + .2; } }
         if (errand) {
             if (Math.hypot(p.x - ox, p.z - oz) > 60) { reset(s); s.ui.toast('The book went back to its shelf', 'The bookseller is still by the door of Cărturești Carusel.'); return; }
-            if (errand.held) { const narrow = s.camera.aspect < .75 ? .6 : 1; held.position.set(.24 * narrow, -.3 + Math.sin(s.t * 1.7) * .004, -.56); held.rotation.set(.18, -.42, .05); }
+            if (errand.held) { const narrow = s.camera.aspect < .75 ? .6 : 1; inHandBook.position.set(.24 * narrow, -.3 + Math.sin(s.t * 1.7) * .004, -.56); inHandBook.rotation.set(.18, -.42, .05); bookHands.hold(1, inHandBook, BOOK_GRIP); bookHands.rest(0); bookHands.write(); }
             const t = .5 + .5 * Math.sin(s.t * 3); glow.opacity = .25 + .35 * t;
         }
     });

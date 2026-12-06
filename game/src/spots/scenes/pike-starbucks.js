@@ -11,14 +11,16 @@ import { activityFlow } from '../participation.js';
 import { seaActivity } from './sea-common.js';
 import { offerNames, wrongName, overhear, queueBatches } from '../coffee-queue.js';
 import { castPeople, yawToward } from '../spot-cast.js';
+import { makeHeldHands } from '../../first-person-hands.js';
 
+/** where the right hand closes round the cup's sleeve (makeHeldHands.hold) */
+const CUP_GRIP = { y: .03, r: .046, turn: .8 };
 const SPACING = 0.85, SHUFFLE = 0.9; // metres between people in the line; how fast it shuffles, m/s
 
 function cupProp() {
     const root = new THREE.Group(); root.name = 'held-starbucks-cup'; root.visible = false;
-    const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, ...o }), add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.frustumCulled = false; root.add(o); return o; };
-    const arm = add(new THREE.CylinderGeometry(.048, .065, .28, 12), M('#a87555'), .02, -.2, .1); arm.rotation.x = -.6;
-    add(new THREE.SphereGeometry(.066, 10, 6), M('#c38d68'), .0, -.04, 0).scale.set(.9, 1.1, .7);
+    const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .7, ...o }), add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.frustumCulled = false; cup.add(o); return o; };
+    const cup = new THREE.Group(), hands = makeHeldHands(); root.add(cup, hands.mesh); // (the player's own hand round the cup: first-person-hands.js)
     add(new THREE.CylinderGeometry(.045, .034, .14, 20), M('#f2eee6'), 0, .03, 0);                      // the paper cup
     add(new THREE.CylinderGeometry(.0465, .044, .045, 20), M('#7a5230', { roughness: .85 }), 0, .03, 0); // the brown sleeve
     add(new THREE.CylinderGeometry(.049, .047, .016, 20), M('#ece9e2', { roughness: .4 }), 0, .107, 0);  // lid
@@ -29,7 +31,7 @@ function cupProp() {
         let px = 84; do { c.font = `italic 700 ${px}px "Comic Sans MS", "Segoe Print", cursive`; px -= 4; } while (c.measureText(name).width > 240 && px > 20);
         c.save(); c.translate(128, 58); c.rotate(-.05); c.fillText(name, 0, 0); c.restore(); tex.needsUpdate = true; };
     const steam = [0, 1, 2].map(() => add(new THREE.SphereGeometry(.012, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false }), 0, .13, 0));
-    return { root, steam, write };
+    return { root, cup, hands, steam, write };
 }
 
 /** (x, z): the storefront (buildStarbucks); (fx, fz): unit vector from the shop out to Pike Place; line: the queue, front first */
@@ -84,8 +86,8 @@ export function addStarbucksCoffee(ctx, { x, z, fx, fz, line }) {
         };
         const pose = (r, u) => {
             const lift = Math.sin(Math.min(1, u) * Math.PI), sip = r.phase === 'sip' && r.anim, show = r.phase === 'call' ? Math.min(1, r.t / .5) : 1;
-            prop.root.position.set(.16 - (sip ? .12 * lift : 0) - (r.phase === 'call' ? .16 * show : 0), -.34 + (sip ? .22 * lift : 0) + (r.phase === 'call' ? .2 * show : 0), -.62 + (sip ? .2 * lift : 0) + (r.phase === 'call' ? .2 * show : 0));
-            prop.root.rotation.set(sip ? .9 * lift : 0, 0, sip ? -.15 * lift : 0);
+            prop.cup.position.set(.16 - (sip ? .12 * lift : 0) - (r.phase === 'call' ? .16 * show : 0), -.34 + (sip ? .22 * lift : 0) + (r.phase === 'call' ? .2 * show : 0), -.62 + (sip ? .2 * lift : 0) + (r.phase === 'call' ? .2 * show : 0));
+            prop.cup.rotation.set(sip ? .9 * lift : 0, 0, sip ? -.15 * lift : 0); prop.hands.hold(1, prop.cup, CUP_GRIP); prop.hands.rest(0); prop.hands.write();
             prop.root.visible = r.phase === 'call' || r.phase === 'sip';
             prop.steam.forEach((p, i) => { const t = ((r.clock || 0) * .6 + i / 3) % 1; p.position.set(Math.sin(t * 9 + i) * .012, .13 + t * .1, 0); p.material.opacity = r.sips < 2 ? .3 * (1 - t) : 0; });
         };

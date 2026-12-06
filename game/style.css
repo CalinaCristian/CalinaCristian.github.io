@@ -135,6 +135,8 @@ body.touch #navlist .nav-item button.nav-action { flex-basis: 44px; width: 44px;
 .small-btn { background: rgba(255,255,255,.12); margin-left: 10px; }
 .map-hint { margin-top: 12px; color: var(--muted); font-size: 13px; }
 @media (max-width: 900px) { .map-row { flex-direction: column; } #navpanel { width: auto; max-height: 42vh; } }
+/* beside the map the panel is exactly as tall as the map: opening a section scrolls inside it instead of stretching the row */
+@media (min-width: 901px) { body:not(.touch) #navpanel { contain: size; } }
 
 /* ---------- panel ---------- */
 #panel { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(2, 6, 23, .6); backdrop-filter: blur(6px); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 40; padding: 16px; }

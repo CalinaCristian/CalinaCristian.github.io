@@ -339,7 +339,7 @@ export class Crowd {
             const dP = player ? Math.hypot(p.x - player.x, p.z - player.z) : 1e9;
             if (p.hidden) { p.sayCd = 1e9; continue; }
             if (p.driven) continue; // moved by its owner (the tour guide): position, yaw, speed, phase set from outside
-            if (p.talkT > 0) { p.talkT -= dt; p.speed = 0; if (player && dP < 6) p.tyaw = Math.atan2(player.x - p.x, player.z - p.z); } // in a conversation with the player
+            if (p.talkT > 0) { p.talkT -= dt; p.speed = 0; if (player && dP < 6) { const to = Math.atan2(player.x - p.x, player.z - p.z); if (p.seated || p.groundSit || p.act === 'sit') p.headTo = to; else p.tyaw = to; } if (p.talkT <= 0) p.headTo = null; } // in a conversation with the player (someone sitting turns the head, not the chair)
             else if (p.act === 'walk') this._walk(p, dt, player, dP);
             else {
                 p.speed = 0;
@@ -534,7 +534,7 @@ export class Crowd {
      */
     talkTo(p, player, culture = []) {
         p.talkN = (p.talkN || 0) + 1; p.cd = Math.max(p.cd, 6); p.speed = 0; p.talkT = 5;
-        p.tyaw = p.yaw = Math.atan2(player.x - p.x, player.z - p.z);
+        { const to = Math.atan2(player.x - p.x, player.z - p.z); if (p.seated || p.groundSit || p.act === 'sit') p.headTo = to; else p.tyaw = p.yaw = to; }
         const order = p.talkN === 1 ? ['greeting', 'spot', 'idle'] : p.talkN === 2 ? ['spot', 'idle', 'greeting'] : ['idle', 'spot', 'greeting'];
         // only this persona's voice (then its family: tourist_* / local_*, then lines for anyone) — never a vendor's call from a tourist
         const me = p.persona || '', fresh = (l) => !this.recent.includes(l);
@@ -587,7 +587,9 @@ export class Crowd {
                 // (2026-11-12 render review) nobody holds an open umbrella under a roof: people inside a declared interior
                 // (ctx.extras.interiors: Carusel, Freddo, the sports room, the Chihuly Glasshouse) close it
                 const indoor = insideInterior(this.interiors, p.x, p.y + 1, p.z);
-                cr.set(i, { x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI, phase: p.phase, amp: walking ? clamp(p.speed / 1.4, 0.2, 1) : 0, scale: s, pose, prop, indoor });
+                // the head eases toward whoever they are answering, as far as a neck goes
+                { let want = 0; if (p.headTo != null) { want = p.headTo - p.yaw; want = Math.atan2(Math.sin(want), Math.cos(want)); want = clamp(want, -1.2, 1.2); } p.headYaw = (p.headYaw || 0) + (want - (p.headYaw || 0)) * 0.12; if (Math.abs(p.headYaw) < 0.005 && !want) p.headYaw = 0; }
+                cr.set(i, { x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI, phase: p.phase, amp: walking ? clamp(p.speed / 1.4, 0.2, 1) : 0, scale: s, pose, prop, indoor, head: p.headYaw });
                 if (this._legacyHidden) continue;
             }
             const sw = walking ? Math.sin(p.phase) * clamp(p.speed / 1.4, 0, 1.2) : 0;

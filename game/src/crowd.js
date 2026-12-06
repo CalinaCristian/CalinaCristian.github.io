@@ -252,6 +252,9 @@ const GLSL_HEAD = `
         } else tw = crowdTwist();
         // walking: the shoulders turn against the hips (not under an umbrella: its shaft stays in the fist)
         if (tw * aAnim.y > 0.001) { mat3 Rt = rotY(-0.1 * sin(aAnim.x) * aAnim.y * tw * (1.0 - max(flagOn(aAnim.z, 2.0), cIs(aAnim.w, 9.0)))); p = Rt * p; n = Rt * n; }
+        // head turn (crowd.set head): the fraction of the pose value, ±0.4 = ±1.2 rad; the neck takes it up over a few centimetres
+        float hy = (aAnim.w - floor(aAnim.w + 0.5)) * 3.0;
+        if (aLimb < 0.5 && abs(hy) > 0.01) { mat3 Rhd = rotY(hy * smoothstep(1.46, 1.54, p.y)); p = Rhd * p; n = Rhd * n; }
         return p;
     }
     // clothes stand off the body: sleeves and trouser legs a little, a jacket or coat more (bare arms and legs not at all)
@@ -451,7 +454,7 @@ const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sp = new THREE.Sphe
 /**
  * Instanced crowd. makeCrowd({ max, city, season?, weather?, rng?, castShadow? }) → crowd:
  *   crowd.object (Group to add to the scene), crowd.count (live instances 0..max),
- *   crowd.set(i, { x, y, z, yaw, phase, amp (0 standing … 1 walking), scale, down?, fallDir? }) per frame,
+ *   crowd.set(i, { x, y, z, yaw, phase, amp (0 standing … 1 walking), scale, down?, fallDir?, head? (rad, the head turned from the body, ≤ 1.2) }) per frame,
  *   crowd.dress(i, outfit | null) (null = a random dressFor(city, season, weather)), crowd.setWeather(kind) (re-rolls umbrellas),
  *   crowd.stats { near, far, culled, ms }, crowd.dispose().
  */
@@ -476,7 +479,7 @@ export function makeCrowd({ max = 256, city = 'bucharest', season = seasonOf(), 
     near.mesh.name = 'crowd-near'; far.mesh.name = 'crowd-far';
     const crowd = {
         object, max: N, count: 0, city, season, weather, stats: { near: 0, far: 0, culled: 0, ms: 0 },
-        set(i, { x = 0, y = 0, z = 0, yaw = 0, phase = 0, amp = 0, scale = 1, down = false, fallDir = 0, pose = 0, prop, indoor } = {}) {
+        set(i, { x = 0, y = 0, z = 0, yaw = 0, phase = 0, amp = 0, scale = 1, down = false, fallDir = 0, pose = 0, prop, indoor, head = 0 } = {}) {
             if (i >= N) return;
             // (2026-11-12) indoor (under a declared roof): the umbrella is closed; outside again it opens if the weather gave one
             if (indoor !== undefined) flags[i] = (flags[i] & ~CROWD_FLAGS.umbrella) | (wantUmb[i] && !indoor ? CROWD_FLAGS.umbrella : 0);
@@ -484,7 +487,7 @@ export function makeCrowd({ max = 256, city = 'bucharest', season = seasonOf(), 
             if (down) _m4.compose(_p.set(x, y + 0.12 * scale, z), _q.setFromEuler(_e.set(-Math.PI / 2, fallDir, 0, 'YXZ')), _s);
             else _m4.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(0, yaw, 0)), _s);
             _m4.toArray(mats, i * 16); anim[i * 2] = phase; anim[i * 2 + 1] = down ? 0 : amp; live[i] = 1; rad[i] = 1.2 * scale;
-            poses[i] = down ? 0 : (typeof pose === 'number' ? pose : (CROWD_POSES[pose] ?? 0));
+            poses[i] = down ? 0 : (typeof pose === 'number' ? pose : (CROWD_POSES[pose] ?? 0)) + Math.max(-1.2, Math.min(1.2, head || 0)) / 3; // (head: radians the head is turned from the body, + = to their left)
             if (prop !== undefined) flags[i] = (flags[i] & ~PROP_MASK) | (prop ? (PROP_BITS[prop] || 0) : 0);
         },
         hide(i) { if (i < N) live[i] = 0; },

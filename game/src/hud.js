@@ -1,6 +1,6 @@
 import {inspectionEnabled} from './inspection.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { PHRASES, ACHIEVEMENTS } from './data.js';
+import { ACHIEVEMENTS } from './data.js';
 import { clamp } from './util.js';
 
 const $ = (s) => document.querySelector(s);
@@ -95,17 +95,6 @@ export class HUD {
         this.el.tickerText.textContent = '📻 ' + text;
         this.el.ticker.classList.remove('show'); void this.el.ticker.offsetWidth; this.el.ticker.classList.add('show');
         this.tickerTimer = 14; this.lastTickerNow = text;
-    }
-    bubble(v, kind, cityId) {
-        const list = (PHRASES[cityId] || PHRASES.bucharest)[kind] || PHRASES.bucharest[kind];
-        const it = list[Math.floor(Math.random() * list.length)], line = typeof it === 'string' ? { t: it } : (it || { t: '' }); // (PHRASES: plain strings or {t, en})
-        const el = document.createElement('div');
-        el.className = 'bubble ' + (kind === 'bumped' ? 'angry' : kind === 'honkedAt' ? 'mad' : '');
-        el.textContent = line.t ?? '';
-        if (line.en && line.en !== line.t) { const s = document.createElement('small'); s.textContent = line.en; s.style.cssText = 'display:block;opacity:.75;font-size:.85em;margin-top:2px'; el.appendChild(s); }
-        this.el.bubbles.appendChild(el);
-        this.bubbles.push({ v, el, until: performance.now() + 2600 + Math.random() * 1200 });
-        if (this.bubbles.length > 14) { const b = this.bubbles.shift(); b.el.remove(); }
     }
     /** a chat bubble with a given line over anything with {x, z} (roadworks crew, pedestrians); `sub` = translation */
     say(target, text, sub = '', cls = '') {

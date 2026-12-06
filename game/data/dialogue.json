@@ -1180,24 +1180,24 @@
 {
 "p": "local_elder",
 "ctx": "idle",
-"text": "Traffic on the boulevard again.",
-"orig": "Iar e trafic pe bulevard.",
+"text": "All these cars, and just one person in each.",
+"orig": "Atâtea mașini, și în fiecare câte un singur om.",
 "lang": "ro",
 "src": "spots"
 },
 {
 "p": "local_elder",
 "ctx": "idle",
-"text": "The metro is faster, trust me.",
-"orig": "Metroul e mai rapid, crede-mă.",
+"text": "In my day the tram came on time. Or so I remember.",
+"orig": "Pe vremea mea, tramvaiul venea la timp. Sau așa țin eu minte.",
 "lang": "ro",
 "src": "spots"
 },
 {
 "p": "local_elder",
 "ctx": "idle",
-"text": "Is the 41 coming? I've been waiting ten minutes.",
-"orig": "Vine 41? De zece minute aștept.",
+"text": "I wait for the 41. It never waits for me.",
+"orig": "Aștept 41-ul. El nu mă așteaptă niciodată.",
 "lang": "ro",
 "src": "spots"
 },
@@ -1227,7 +1227,7 @@
 "src": "spots"
 },
 {
-"p": "local_elder",
+"p": "local",
 "ctx": "idle",
 "text": "Friday, almost weekend, we'll survive.",
 "orig": "Vineri e weekend, rezistăm.",
@@ -1241,6 +1241,192 @@
 "orig": "Las' că merge și-așa.",
 "lang": "ro",
 "src": "spots"
+},
+{
+"p": "local",
+"ctx": "street",
+"text": "“Just five minutes on the hazard lights”, every one of them says.",
+"orig": "Stau pe avarii doar cinci minute, zice fiecare.",
+"lang": "ro"
+},
+{
+"p": "local",
+"ctx": "street",
+"text": "This used to be a pavement. Now it’s parking with a view.",
+"orig": "Aici era trotuar. Acum e parcare cu vedere.",
+"lang": "ro"
+},
+{
+"p": "local",
+"ctx": "street",
+"text": "They’re replacing the kerbs again. The old ones were already a year old.",
+"orig": "Iar schimbă bordurile. Cele vechi aveau deja un an.",
+"lang": "ro"
+},
+{
+"p": "local",
+"ctx": "street",
+"text": "That scooter went past me like a bad thought.",
+"orig": "Trotineta aia a trecut pe lângă mine ca un gând rău.",
+"lang": "ro"
+},
+{
+"p": "local",
+"ctx": "idle",
+"text": "How am I? Fine, thanks. Well… it goes.",
+"orig": "Ce mai fac? Bine, mersi. Adică… merge.",
+"lang": "ro"
+},
+{
+"p": "local",
+"ctx": "idle",
+"text": "I said the diet starts on Monday. I didn’t say which Monday.",
+"orig": "Am zis că țin regim de luni. N-am zis care luni.",
+"lang": "ro"
+},
+{
+"p": "local",
+"ctx": "idle",
+"text": "Here it can also be done like this. Especially like this.",
+"orig": "La noi se poate și așa. Mai ales așa.",
+"lang": "ro"
+},
+{
+"p": "local",
+"ctx": "idle",
+"text": "Two drops of rain and there’s a lake at the crossing.",
+"orig": "Două picături și s-a făcut lac la trecerea de pietoni.",
+"lang": "ro",
+"wx": "rain"
+},
+{
+"p": "local",
+"ctx": "idle",
+"text": "A finger’s depth of snow and the whole city has stopped.",
+"orig": "A nins de-un deget și s-a blocat tot orașul.",
+"lang": "ro",
+"wx": "snow"
+},
+{
+"p": "local",
+"ctx": "idle",
+"text": "In this heat, even the shade is sitting in the shade.",
+"orig": "Pe căldura asta, și umbra stă la umbră.",
+"lang": "ro",
+"wx": "hot"
+},
+{
+"p": "local_young",
+"ctx": "idle",
+"text": "My rent is the size of a mortgage, but at least I’m next to the metro.",
+"orig": "Chiria e cât o rată la bancă, dar măcar sunt lângă metrou.",
+"lang": "ro"
+},
+{
+"p": "local_young",
+"ctx": "idle",
+"text": "I say I’ll be there in five. I’ve only just left the house.",
+"orig": "Zic că ajung în cinci minute. Abia am ieșit din casă.",
+"lang": "ro"
+},
+{
+"p": "local_young",
+"ctx": "idle",
+"text": "Specialty coffee costs as much as lunch. I’m having it anyway.",
+"orig": "Cafeaua de specialitate costă cât prânzul. O iau oricum.",
+"lang": "ro"
+},
+{
+"p": "local_young",
+"ctx": "idle",
+"text": "We’re going out for just one beer. You know how “just one beer” ends.",
+"orig": "Ieșim doar la o bere. Știi cum se termină „doar o bere”.",
+"lang": "ro",
+"when": "evening"
+},
+{
+"p": "local_elder",
+"ctx": "idle",
+"text": "Shut the window, dear, the draught will get you!",
+"orig": "Închide geamul, mamă, că te trage curentul!",
+"lang": "ro"
+},
+{
+"p": "local_elder",
+"ctx": "idle",
+"text": "Don’t go out with wet hair, you’ll catch cold!",
+"orig": "Nu ieși cu părul ud, că răcești!",
+"lang": "ro"
+},
+{
+"p": "local_elder",
+"ctx": "idle",
+"text": "Have you eaten? You look thinner.",
+"orig": "Ai mâncat? Parcă ai slăbit.",
+"lang": "ro"
+},
+{
+"p": "local_elder",
+"ctx": "idle",
+"text": "Another queue at the counter. I brought the regulation folder.",
+"orig": "Iar e coadă la ghișeu. Am venit cu dosar cu șină.",
+"lang": "ro"
+},
+{
+"p": "local_elder",
+"ctx": "idle",
+"text": "Was it better before? No. But we were younger.",
+"orig": "Era mai bine înainte? Nu. Dar eram mai tineri.",
+"lang": "ro"
+},
+{
+"p": "local_elder",
+"ctx": "idle",
+"text": "The neighbour on the third floor knows everything. The news comes after her.",
+"orig": "Vecina de la trei știe tot. Știrile vin după ea.",
+"lang": "ro"
+},
+{
+"p": "tech",
+"ctx": "idle",
+"text": "I’ve got a “quick call”. An hour long.",
+"orig": "Am un „quick call”. De o oră.",
+"lang": "ro"
+},
+{
+"p": "tech",
+"ctx": "idle",
+"text": "Office day today. Two hours there, two hours back.",
+"orig": "Azi lucrez de la birou. Două ore dus, două întors.",
+"lang": "ro"
+},
+{
+"p": "tech",
+"ctx": "idle",
+"text": "The deadline was yesterday. We deliver “as soon as possible”.",
+"orig": "Deadline-ul era ieri. Livrăm „cât de curând”.",
+"lang": "ro"
+},
+{
+"p": "local_parent",
+"ctx": "idle",
+"text": "Put your hat on! I don’t care that it’s May.",
+"orig": "Pune-ți căciula! Nu mă interesează că e mai.",
+"lang": "ro"
+},
+{
+"p": "local_parent",
+"ctx": "idle",
+"text": "Don’t drink cold water, you’re all sweaty!",
+"orig": "Nu bea apă rece, că ești transpirat!",
+"lang": "ro"
+},
+{
+"p": "kid",
+"ctx": "idle",
+"text": "Grandma says the draught will get me. What’s a draught?",
+"orig": "Bunica zice că mă trage curentul. Ce e curentul?",
+"lang": "ro"
 },
 {
 "spot": "old-town-lipscani",

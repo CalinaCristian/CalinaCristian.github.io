@@ -49,7 +49,6 @@ export class Traffic {
         this.onBand = opts.onBand || (() => { });
         this.pool = [];           // inactive vehicles (hidden) — the live count follows the hour of day
         this.profile = { density: 1, parked: 1, aggression: 1, band: 'normal', hour: null };
-        this.onBubble = opts.onBubble || (() => { });
         this.onSay = opts.onSay || null; // (target, text, sub, cls): free-text bubbles (parking reactions); falls back to game.hud.say
         this.park = null; this.parking = null; // illegal-parking watch (note 8)
         this.onHonk = opts.onHonk || (() => { });

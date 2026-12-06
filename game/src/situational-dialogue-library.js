@@ -1,6 +1,7 @@
 // Original game dialogue. Culture/place references are conversational observations,
 // never a claim about an actual person's identity or a current business/event.
 // Stable IDs are group + row number: append rows; do not reorder published rows.
+// Bucharest tone, themes and sources: game/research/bucharest-street-humour.md.
 export const SITUATIONAL_DIALOGUE_VERSION = 1;
 const lines = [];
 function group(id, rule, rows) {
@@ -20,66 +21,66 @@ const witness={kinds:['collision'],roles:['driver','pedestrian','staff'],relatio
 const waiting={kinds:['waiting'],roles:['driver'],relations:['source'],facts:{queued:true}};
 
 group('buc.player.driver',{locale:'bucharest',kinds:['player-honk'],roles:['driver'],relations:['witness','recipient']},[
- ['Claxonul nu are buton de derulare rapidă.','The horn has no fast-forward button.'],
+ ['Ce claxonezi, șefu’? Nici Waze nu știe pe unde s-o iau.','Why the horn, boss? Even Waze doesn’t know which way I should go.'],
  ['Te-am auzit. Și gândurile mele te-au auzit.','I heard you. So did my thoughts.'],
- ['Un claxon, două cafele de care am nevoie acum.','One honk, two coffees I now need.'],
- ['Dacă pornește traficul din sunet, îți cer playlistul.','If sound gets traffic moving, I want your playlist.'],
- ['Ai dat semnalul de început pentru o zi foarte lungă.','That sounded like the opening note of a very long day.'],
- ['Bună și ție! Varianta cu claxon, am înțeles.','Hello to you too! The horn version, got it.'],
- ['Claxonul merge. Restul conversației, mai încet.','The horn works. Let’s take the rest of this conversation slowly.'],
- ['Am primit notificarea. Nu era nevoie de sonerie nouă.','Notification received. No new ringtone needed.'],
- ['Asta a fost salut sau probă de orchestră?','Was that hello, or an orchestra rehearsal?'],
- ['Dacă aveai o întrebare, era una foarte sonoră.','If that was a question, it was a loud one.'],
+ ['Claxonează mai tare, poate se face verde!','Honk louder, maybe it’ll turn green!'],
+ ['Unde te grăbești, boss? Se răcesc sarmalele?','What’s the rush, boss? Are the cabbage rolls getting cold?'],
+ ['Stai liniștit, tot la același semafor ne vedem.','Relax, we’ll meet again at the very same light.'],
+ ['Am văzut verdele, n-am apucat să clipesc!','I saw the green, I just didn’t get to blink!'],
+ ['Zbor imediat, stai să-mi desfac aripile.','I’ll fly in a second, let me unfold my wings.'],
+ ['Ai claxon de BMW și răbdare de taximetrist.','A BMW’s horn and a cabbie’s patience.'],
+ ['Lasă, că și eu claxonam la vârsta ta.','Never mind, I used to honk too at your age.'],
+ ['Dacă mergea cu claxonul, ajungea Bucureștiul la mare.','If honking worked, Bucharest would have reached the seaside by now.'],
 ]);
 group('buc.player.ped',{locale:'bucharest',kinds:['player-honk'],roles:['pedestrian','staff'],relations:['witness','recipient']},[
- ['Te-am auzit. Bucureștiul n-are nevoie de volum maxim.','I heard you. Bucharest doesn’t need maximum volume.'],
- ['Pașii mei n-au mod turbo.','My feet don’t have turbo mode.'],
- ['Bună ziua se poate spune și fără baterie.','You can say hello without a car battery.'],
- ['M-ai scos din gânduri. Era un episod bun.','You interrupted my thoughts. It was a good episode.'],
- ['Asta intră la muzică sau la corespondență?','Does that count as music or correspondence?'],
- ['Claxonul tău are mai multă energie decât mine.','Your horn has more energy than I do.'],
- ['Am tresărit. Acum suntem amândoi treji.','That startled me. Now we’re both awake.'],
- ['Mi-ai pus semn de exclamare la plimbare.','You added an exclamation mark to my walk.'],
- ['Gata, am auzit anunțul. Nu trebuie bis.','I heard the announcement. No encore needed.'],
- ['O conversație întreagă într-o singură notă. Impresionant.','A whole conversation in one note. Impressive.'],
+ ['Pe zebră sunt, șefu’, nu pe pistă!','I’m on a zebra crossing, boss, not a runway!'],
+ ['Claxonezi degeaba, n-am marșarier.','Honk all you like, I don’t have reverse.'],
+ ['Ușurel, că nu pleacă Bucureștiul nicăieri.','Easy, Bucharest isn’t going anywhere.'],
+ ['M-ai speriat de mi-a sărit covrigul din mână!','You scared the pretzel right out of my hand!'],
+ ['Trec acum, că la anul iar schimbă bordurile.','I’m crossing now; next year they’ll be replacing the kerbs again.'],
+ ['Pe vremea mea se claxona doar la nunți.','In my day you only honked at weddings.'],
+ ['Dă-mi o clipă, am sacoșele pline.','Give me a second, my shopping bags are full.'],
+ ['Ce-i, s-a dat verde la nervi?','What, did the light turn green for tempers?'],
+ ['Mai încet, că trezești tot blocul!','Keep it down, you’ll wake the whole block!'],
+ ['Te văd, te aud, tot pe jos merg.','I see you, I hear you, I’m still on foot.'],
 ]);
 group('buc.npc.source',{locale:'bucharest',kinds:['npc-honk'],roles:['driver'],relations:['source']},[
- ['A fost o notă, nu un discurs.','One note, not a speech.'],
- ['Atât a avut de spus claxonul.','That’s all the horn had to say.'],
- ['Claxon scurt. Monologul rămâne în mașină.','Short honk. The monologue stays in the car.'],
- ['Am cântat doar refrenul.','I only played the chorus.'],
- ['Bine, mi-am auzit și eu ideea.','All right, I’ve heard my own point now.'],
- ['Claxonul are o singură silabă disponibilă.','The horn only has one syllable available.'],
- ['Acum și un pic de liniște.','Now for a little quiet.'],
- ['Am trimis mesajul. Fără atașamente.','Message sent. No attachments.'],
+ ['Verde, dom’le! Verde!','Green, sir! Green!'],
+ ['Hai, că se face iar roșu și ne prinde Paștele aici!','Come on, it’ll go red again and Easter will find us still here!'],
+ ['Ăsta a fost claxonul scurt. Cel lung vine cu faruri.','That was the short honk. The long one comes with flashing headlights.'],
+ ['N-am nimic cu tine, am ceva cu ziua de luni.','Nothing against you, it’s Monday I have a problem with.'],
+ ['Scuze, mi-a scăpat mâna pe claxon. A treia oară.','Sorry, my hand slipped onto the horn. For the third time.'],
+ ['Hai, șefu’, că verdele ăsta nu ține cât postul!','Come on, boss, this green doesn’t last as long as Lent!'],
+ ['La noi, claxonul e „bună ziua”.','Round here, the horn means “good day”.'],
+ ['Atât am avut de zis. Restul îl zic în mașină.','That’s all I had to say. The rest I’ll say inside the car.'],
 ]);
 group('buc.horn.witness',{locale:'bucharest',...heard},[
- ['Orchestra de stradă are azi doar suflători.','The street orchestra is all horns today.'],
- ['Asta sigur nu era soneria de la bicicletă.','That definitely wasn’t a bicycle bell.'],
- ['Fiecare claxon vine cu propriul semn de exclamare.','Every horn comes with its own exclamation mark.'],
- ['Un pic mai puțin volum și ne auzim ideile.','A little less volume and we can hear ourselves think.'],
- ['N-am partituri pentru conversația asta.','I don’t have sheet music for this conversation.'],
- ['Claxonul n-a lăsat loc de subtitrări.','That horn didn’t leave room for subtitles.'],
+ ['Ăsta-i Bucureștiul: întâi claxonul, apoi „bună ziua”.','That’s Bucharest: the horn first, “good day” second.'],
+ ['Cine claxonează așa are ori nuntă, ori nervi.','Anyone honking like that has either a wedding or a temper.'],
+ ['Claxoane ca după meci. Cine a dat gol?','Honking like after a match. Who scored?'],
+ ['Mai tare, că nu s-a auzit și la Ploiești!','Louder, they didn’t quite hear it in Ploiești!'],
+ ['Mai încet, că iese administratorul de bloc!','Keep it down, or the building administrator will come out!'],
+ ['Simț enorm și claxon monstruos.','“Enormous feeling and a monstrous horn”, as Caragiale almost wrote.'],
 ]);
 group('buc.crash.driver',{locale:'bucharest',...vehicle},[
- ['Întâi oprim. Replicile pot aștepta.','Let’s stop first. The commentary can wait.'],
- ['Hai să verificăm, pe rând.','Let’s check things one at a time.'],
- ['Oprim aici și vedem ce s-a întâmplat.','Let’s stop here and see what happened.'],
- ['Bara de protecție nu voia o conversație.','The bumper wasn’t asking for a conversation.'],
- ['Punem pauză la grabă.','Let’s put the hurry on pause.'],
- ['Cred că trebuie să schimbăm planul, nu doar direcția.','We may need a new plan, not just a new direction.'],
- ['Să ne uităm întâi. Concluziile după.','Let’s look first. Conclusions afterward.'],
- ['Avem un motiv foarte concret să încetinim.','We have a very concrete reason to slow down.'],
- ['Hai cu răbdare. Tabla nu răspunde la ceartă.','Easy now. Bodywork doesn’t respond to arguments.'],
- ['Un pas înapoi, apoi vedem ce e de făcut.','Let’s take a breath, then work out what to do.'],
+ ['Gata, facem amiabilă. Ai pix?','Right, we fill in the accident form. Got a pen?'],
+ ['Nu-i nimic, se rezolvă. La noi totul se rezolvă.','It’s nothing, it’ll get sorted. Here everything gets sorted.'],
+ ['Stai să pun avariile, că așa se face.','Hang on, hazard lights on, that’s how it’s done.'],
+ ['Eu am asigurare. Sper că și tu.','I’ve got insurance. I hope you have too.'],
+ ['Era zgâriată și înainte, dar acum are poveste.','It was scratched before, but now it has a story.'],
+ ['Hai pe dreapta, că se strânge lumea ca la spectacol.','Let’s pull over, a crowd is gathering as if it’s a show.'],
+ ['Merge și așa… dar hai să întrebăm un tinichigiu.','“It’ll do”… but let’s ask a panel beater.'],
+ ['Te uitai în oglindă sau în telefon?','Were you looking in the mirror or at your phone?'],
+ ['Cu calm, șefu’. Tabla se îndreaptă, nervii mai greu.','Easy, boss. Metal straightens out; nerves take longer.'],
+ ['Știu eu un băiat care știe un băiat. Rezolvăm.','I know a guy who knows a guy. We’ll sort it.'],
 ]);
 group('buc.crash.witness',{locale:'bucharest',...witness},[
- ['Lăsați-le loc să oprească.','Give them room to stop.'],
- ['Întâi se verifică oamenii, apoi vehiculele.','Check the people first, then the vehicles.'],
- ['Nu mai adăugăm și claxoane la ecuație.','Let’s not add horns to the equation.'],
- ['Cu calm. Intersecția nu cere un cor.','Easy. The intersection doesn’t need a choir.'],
- ['Aici merită o pauză de la comentarii.','This is a good moment to pause the commentary.'],
- ['Puțin spațiu ajută mai mult decât zece păreri.','A little space helps more than ten opinions.'],
+ ['Am văzut tot. Dar nu mă puneți martor!','I saw everything. Just don’t make me a witness!'],
+ ['Lăsați-i, că se înțeleg ei. Românul se descurcă.','Leave them, they’ll work it out. A Romanian always manages.'],
+ ['Asta-i de amiabilă, nu de ceartă.','That’s one for the accident form, not for a row.'],
+ ['S-a strâns lumea ca la urs.','A crowd has gathered as if for a show.'],
+ ['Sunt toți bine? Atunci restul e tablă.','Is everyone all right? Then the rest is only metal.'],
+ ['Uite, de-aia merg eu cu metroul.','See, that’s why I take the metro.'],
 ]);
 group('buc.crash.bobita',{locale:'bucharest',kinds:['collision'],roles:['driver','pedestrian'],relations:['participant','witness'],facts:{contact:true,collisionType:'vehicle'}},[
  ['Ce-ai făcut, Bobiță?','What have you done, Bobiță?'],
@@ -89,7 +90,7 @@ group('buc.crash.local',{locale:'bucharest',...vehicle},[
  ['Ușor, nea Gică! Nu se termină Bucureștiul la semaforul ăsta.','Easy, nea Gică! Bucharest doesn’t end at this traffic light.'],
  ['Ai venit cu tot cu mașină la îmbrățișat?','Did you bring the whole car in for a hug?'],
  ['N-am comandat tamponare la pachet!','I didn’t order a takeaway fender-bender!'],
- ['Boss, distanța de siguranță nu e opțională, ca pătrunjelul!','Boss, a safe gap isn’t optional like parsley!'],
+ ['Boss, stăteai în spatele meu ca la coadă la covrigi!','Boss, you were as close behind me as in the queue for pretzels!'],
  ['Bine că n-aveam ciorba pe bord.','Good thing I didn’t have soup on the dashboard.'],
  ['Oprim, verificăm, respirăm. După aia ne certăm politicos.','Stop, check, breathe. Then we can argue politely.'],
  ['M-ai apropiat de centru, dar nu așa voiam.','You got me closer to the centre, but that’s not how I meant it.'],
@@ -109,110 +110,150 @@ group('buc.crash.person',{locale:'bucharest',kinds:['collision'],roles:['driver'
  ['Poate cineva să ceară ajutor dacă este nevoie?','Can someone call for help if needed?'],
 ]);
 group('buc.crash.static',{locale:'bucharest',kinds:['collision'],roles:['driver','pedestrian'],relations:['participant','witness'],facts:{contact:true,collisionType:'static'}},[
- ['Întâi o pauză. Apoi verificăm.','Pause first. Then we check.'],
- ['Obstacolul a rămas la programul lui.','The obstacle kept to its own schedule.'],
- ['Hai să vedem ce s-a întâmplat, fără grabă.','Let’s see what happened, without rushing.'],
- ['Aici oprim puțin povestea.','Let’s pause the story here.'],
+ ['Stâlpul avea prioritate.','The pole had right of way.'],
+ ['Ieri nu era acolo. Jur!','That wasn’t there yesterday. I swear!'],
+ ['Cine a pus bordura asta nouă fix aici?','Who put this new kerb right here?'],
+ ['Lasă, merge și așa. Puțin mai strâmb.','Never mind, it’ll do. Just a bit more crooked.'],
 ]);
 group('buc.wait',{locale:'bucharest',...waiting},[
- ['Cafeaua imaginară e deja la a doua ceașcă.','My imaginary coffee is already on its second cup.'],
- ['Avem timp să redenumim toate fișierele din cap.','Enough time to rename every file in my head.'],
- ['Răbdarea mea cere scaun ergonomic.','My patience is requesting an ergonomic chair.'],
- ['Cine a pus buton de pauză pe ziua asta?','Who put a pause button on this day?'],
- ['Dacă așteptarea era sport, făceam încălzirea acum.','If waiting were a sport, this would be the warm-up.'],
- ['Mi-am terminat gândul. Acum îl recitesc.','Finished my thought. Now I’m rereading it.'],
+ ['Coadă ca pe vremuri, doar că acum avem aer condiționat.','A queue like the old days, only now with air conditioning.'],
+ ['Până trecem noi de aici, termină ăștia și Centura.','By the time we get through, they’ll have finished the ring road too.'],
+ ['Pe jos ajungeam mai repede, dar am plătit benzina.','Walking would be faster, but I’ve paid for the petrol.'],
+ ['„Zece minute”, a zis Waze. Acum o oră.','“Ten minutes”, Waze said. An hour ago.'],
+ ['Stăm. Că doar n-o să mergem.','We sit. It’s not as if we were going to move.'],
+ ['Trei benzi și un singur gând: cine blochează intersecția?','Three lanes and one thought: who’s blocking the junction?'],
 ]);
 group('buc.signal.green',{locale:'bucharest',...waiting,facts:{queued:true,speakerSignal:'green'}},[
- ['Verde. Cu răbdare, nu cu artificii.','Green. Patience, not fireworks.'],
- ['Semaforul a schimbat capitolul. Noi, pe rând.','The light changed chapters. We’ll go one at a time.'],
+ ['Verde! Hai, că ăsta ține cât o reclamă.','Green! Come on, this one lasts as long as an advert.'],
+ ['S-a făcut verde. Aștept claxonul din spate, ca de obicei.','It’s green. Waiting for the horn behind me, as usual.'],
 ]);
 group('buc.signal.red',{locale:'bucharest',...waiting,facts:{queued:true,speakerSignal:'red'}},[
- ['Roșu: ședința scurtă cu bordul.','Red: a short meeting with the dashboard.'],
- ['Pauză de semafor. Îmi ajung din urmă gândurile.','Red-light pause. My thoughts can catch up.'],
+ ['Roșu. Nu galben, nu „auriu”. Roșu.','Red. Not amber, not “golden”. Red.'],
+ ['Iar roșu. Semaforul ăsta mă cunoaște deja.','Red again. This light knows me by now.'],
 ]);
 group('buc.walk.signal',{locale:'bucharest',...heard,roles:['pedestrian'],facts:{speakerWalkSignal:'walk'}},[
- ['Semnalul meu e de trecere. Pas cu pas.','I have the walk signal. One step at a time.'],
- ['Trec pe semnalul meu, nu pe ritmul claxonului.','I’m crossing on my signal, not to the rhythm of a horn.'],
+ ['Am verde la pietoni, șefu’! Uită-te la semafor!','I’ve got the green man, boss! Look at the light!'],
+ ['Verdele meu, zebra mea, răbdarea ta.','My green, my crossing, your patience.'],
+ ['Am verde, frate!','I’ve got the green, mate!'],
 ]);
 group('buc.ambient',{locale:'bucharest',...ambient},[
- ['Planul meu are o cafea și mult spațiu pentru improvizație.','My plan includes coffee and plenty of room to improvise.'],
- ['Mai întâi salutul, apoi toate poveștile.','Hello first, then all the stories.'],
- ['Am ieșit la plimbare, fără listă de obiective.','I came out for a walk, with no objectives list.'],
- ['O zi bună încape și între două opriri.','A good day can fit between two stops.'],
- ['Am venit după o poveste. Bucureștiul are rezerve.','I came for a story. Bucharest has plenty in reserve.'],
- ['Covrigul e cercul meu preferat de discuții.','A covrig is my favourite discussion circle.'],
- ['Să nu confundăm programul cu aventura.','Let’s not confuse the schedule with the adventure.'],
- ['Până și lista mea de cumpărături are o paranteză despre cafea.','Even my shopping list has a parenthesis about coffee.'],
+ ['Un covrig cald rezolvă jumate din probleme.','A warm pretzel solves half your problems.'],
+ ['Ce fac? Bine, nu mă plâng… deși aș avea de ce.','How am I? Fine, can’t complain… though I could.'],
+ ['Am ieșit cinci minute. Acum o oră.','I popped out for five minutes. An hour ago.'],
+ ['Iar au spart strada. Anul ăsta se poartă borduri noi.','They’ve dug up the street again. New kerbs are in fashion this year.'],
+ ['Închide geamul, că te trage curentul!','Shut the window, the draught will get you!'],
+ ['Vorba aia: merge și așa.','As the saying goes: it’ll do.'],
+ ['Bucureștiul e frumos. Mai ales când găsești loc de parcare.','Bucharest is lovely. Especially when you find a parking space.'],
+ ['Am lăsat mașina pe avarii. Cinci minute, promit.','I left the car on its hazard lights. Five minutes, I promise.'],
 ]);
 group('buc.oldtown',{locale:'bucharest',...ambient,places:['old-town','lipscani']},[
- ['Pe Lipscani și o plimbare scurtă cere un capitol în plus.','On Lipscani, even a short walk asks for another chapter.'],
- ['Am zis o tură prin Centrul Vechi. N-am precizat câte povești.','I said one lap of Old Town. I didn’t specify how many stories.'],
- ['Aici planul meu de seară are note de subsol.','My evening plan comes with footnotes here.'],
- ['Centrul Vechi: unde „încă cinci minute” are multă imaginație.','Old Town: where “five more minutes” has quite an imagination.'],
+ ['În Centrul Vechi intri pentru o bere și ieși cu trei prieteni noi.','You go into Old Town for one beer and leave with three new friends.'],
+ ['Pe Lipscani, tocurile și piatra cubică nu s-au împăcat niciodată.','On Lipscani, high heels and cobblestones have never made peace.'],
+ ['„Încă cinci minute” în Centrul Vechi înseamnă „până dimineață”.','“Five more minutes” in Old Town means “until morning”.'],
+ ['Caragiale ar fi găsit aici material pentru încă zece schițe.','Caragiale would have found material here for ten more sketches.'],
 ]);
 group('buc.carusel',{locale:'bucharest',...ambient,places:['carusel']},[
- ['La Carusel, și lista de cumpărături vrea copertă tare.','At Carusel, even a shopping list wants a hardback cover.'],
- ['Eu intru pentru o carte. Rucsacul negociază pentru trei.','I go in for one book. My backpack negotiates for three.'],
- ['Mi-am pus semn de carte în programul zilei.','I put a bookmark in my day’s schedule.'],
- ['O librărie e locul unde mă rătăcesc cu intenție.','A bookshop is where I get lost on purpose.'],
+ ['Am intrat pentru o carte. Am ieșit cu cinci și fără salariu.','I went in for one book. I came out with five and no salary.'],
+ ['Aici vii pentru cărți și rămâi pentru poze.','You come here for the books and stay for the photos.'],
+ ['Cititul e sănătos. Portofelul meu are altă părere.','Reading is healthy. My wallet disagrees.'],
+ ['Zic că doar răsfoiesc. Așa am zis și data trecută.','I say I’m only browsing. That’s what I said last time.'],
 ]);
 group('buc.freddo',{locale:'bucharest',...ambient,places:['freddo']},[
- ['Mi-am lăsat mișcările serioase pentru ring.','I’m saving my serious moves for the dance floor.'],
- ['Pentru dans am două picioare și prea multe idei.','For dancing I have two feet and far too many ideas.'],
- ['Un pas bun valorează mai mult decât un plan complicat.','One good step beats an elaborate plan.'],
- ['Azi țin ritmul. Mâine țin minte pașii.','Today I’ll keep the beat. Tomorrow I’ll remember the steps.'],
+ ['Dansez ca la nuntă: cu suflet și fără tehnică.','I dance like at a wedding: all heart, no technique.'],
+ ['Încă o melodie și plec. A treia oară zic asta.','One more song and I’m off. Third time I’ve said that.'],
+ ['Dacă pun „Dragostea din tei”, nu mai răspund de mine.','If they play “Dragostea din tei”, I’m not responsible for what happens.'],
+ ['Mâine am treabă. Dar mâine e mâine.','I’ve got work tomorrow. But tomorrow is tomorrow.'],
 ]);
 group('buc.arc',{locale:'bucharest',...ambient,places:['arc-de-triumf']},[
- ['Arcul de Triumf merită o privire în sus și un pic de răgaz.','The Arch of Triumph deserves a look up and a little time.'],
- ['Un pic de Paris în discuție, Bucureștiul în jur.','A little Paris in the conversation, Bucharest all around.'],
- ['Dacă plimbarea avea copertă, Arcul intra pe ea.','If this walk had a cover, the Arch would be on it.'],
- ['Aici și sandvișul meu pare să ceară o baghetă.','Even my sandwich seems to be asking for a baguette here.'],
+ ['„Micul Paris”, zic unii. Parisul n-are atâtea mașini pe avarii.','“Little Paris”, some say. Paris doesn’t have this many cars on hazard lights.'],
+ ['Ca la Paris, doar că în sensul giratoriu intri cu emoții.','Just like Paris, only you enter the roundabout with your heart in your mouth.'],
+ ['Arcul e al nostru. Traficul din jur, tot al nostru, din păcate.','The Arch is ours. So is the traffic around it, sadly.'],
+ ['De 1 Decembrie aici e parada. În rest, parada mașinilor.','On 1 December the parade is here. The rest of the year, it’s a parade of cars.'],
 ]);
 group('buc.cismigiu',{locale:'bucharest',...ambient,places:['cismigiu']},[
- ['Cișmigiul nu are inbox. O alegere foarte bună.','Cișmigiu has no inbox. Excellent design choice.'],
- ['Am lăsat graba la intrarea în parc. Să mă aștepte.','I left the hurry at the park entrance. It can wait.'],
- ['Aici și pauza mea ia o pauză.','Even my break takes a break here.'],
- ['O bancă și o conversație. Plan suficient.','A bench and a conversation. That’s enough of a plan.'],
+ ['În Cișmigiu, pensionarii joacă table și comentează guvernul. Simultan.','In Cișmigiu, pensioners play backgammon and review the government. At the same time.'],
+ ['O bancă, un covrig și un porumbel care vrea jumate.','A bench, a pretzel and a pigeon who wants half.'],
+ ['Aici vin să nu fac nimic. Și mă pricep.','I come here to do nothing. And I’m good at it.'],
+ ['Barca pe lac: romantism cu vâsle și ceartă pe direcție.','A boat on the lake: romance with oars and an argument about the steering.'],
 ]);
 group('buc.pipera',{locale:'bucharest',...ambient,places:['pipera','hermes','bob-tower']},[
- ['Azi vreau o pauză fără invitație în calendar.','Today I’d like a break without a calendar invite.'],
- ['În cap am închis laptopul. Mai durează puțin.','I’ve closed the laptop in my head. It takes a moment.'],
+ ['Corporatist în Pipera: două ore în trafic, opt în ședințe.','Office life in Pipera: two hours in traffic, eight in meetings.'],
+ ['Zic „call”, „deadline” și „meeting”. Bunica zice să vorbesc românește.','I say “call”, “deadline” and “meeting”. Grandma says to speak Romanian.'],
 ]);
 group('buc.romana',{locale:'bucharest',...ambient,places:['romana']},[
- ['La Romană, planul meu încape într-un bilet de metrou.','At Romană, my plan fits on a metro ticket.'],
- ['Încă o plimbare și poate îmi termin ideea.','One more walk and I might finish my thought.'],
+ ['Ne vedem la Romană. Toată lumea se vede la Romană.','Meet you at Romană. Everybody meets at Romană.'],
+ ['La Romană, peronul de metrou e mai îngust decât răbdarea mea.','At Romană, the metro platform is narrower than my patience.'],
 ]);
 group('buc.morning',{locale:'bucharest',...ambient,hours:[5,11]},[
- ['Bună dimineața. Ideile vin după prima cafea.','Good morning. The ideas arrive after the first coffee.'],
- ['Dimineața asta merită pornită încet.','This morning deserves a gentle start.'],
+ ['Bună dimineața! Fără cafea nu vorbesc nici cu semaforul.','Good morning! Without coffee I don’t even talk to the traffic light.'],
+ ['Cine se scoală de dimineață… stă mai mult în trafic.','The early riser… sits longer in traffic. (A twist on the proverb.)'],
 ]);
 group('buc.night',{locale:'bucharest',...ambient,hours:[22,5]},[
- ['Noapte bună pentru o poveste scurtă. Sau două.','A good night for a short story. Or two.'],
- ['La ora asta, agenda mea scrie doar „vedem”.','At this hour, my diary just says “we’ll see.”'],
+ ['La ora asta mai circulă doar taxiurile și gândurile.','At this hour only taxis and thoughts are still on the move.'],
+ ['Noapte bună! Mâine o luăm de la capăt, tot pe aici.','Good night! Tomorrow we start all over, right here.'],
 ]);
 group('buc.rain',{locale:'bucharest',...ambient,weather:'rain'},[
- ['Ploaia mi-a adăugat o virgulă la plimbare.','The rain added a comma to my walk.'],
- ['Ploaie. Cafeaua rămâne în plan.','Rain. Coffee stays in the plan.'],
+ ['Plouă cu găleata. Fix azi am spălat mașina.','It’s bucketing down. Of course I washed the car today.'],
+ ['Două picături și tot Bucureștiul merge cu zece la oră.','Two drops of rain and all of Bucharest drives at ten an hour.'],
 ]);
 group('buc.snow',{locale:'bucharest',...ambient,weather:'snow'},[
- ['Ninge. Azi pașii merită mai multă atenție.','It’s snowing. Our steps deserve more attention today.'],
- ['Fulgii au început fără să mă invite în calendar.','The snowflakes started without sending a calendar invite.'],
+ ['A nins. Iarna i-a luat iar prin surprindere pe ăștia.','It snowed. Winter has caught the authorities by surprise again.'],
+ ['Iarna nu-i ca vara, vorba aia.','“Winter isn’t like summer”, as the saying goes.'],
 ]);
 group('buc.hot',{locale:'bucharest',...ambient,minTemperatureC:28},[
- ['Pe căldura asta, apa e partea importantă din plan.','In this heat, water is the important part of the plan.'],
- ['E cald. Îmi programez entuziasmul la umbră.','It’s hot. I’m scheduling my enthusiasm in the shade.'],
+ ['Căldură mare, monșer!','“Terrible heat, mon cher!” (Caragiale)'],
+ ['E așa de cald că se topește asfaltul. Și răbdarea.','It’s so hot the asphalt is melting. So is my patience.'],
 ]);
 group('buc.cold',{locale:'bucharest',...ambient,maxTemperatureC:2},[
- ['Frigul a venit fără programare.','The cold arrived without an appointment.'],
- ['E frig. Conversația poate fi caldă.','It’s cold. The conversation can still be warm.'],
+ ['E un frig de crapă pietrele.','It’s cold enough to crack stones.'],
+ ['Pune-ți căciula, că răcești! Așa zicea bunica.','Put your hat on or you’ll catch cold! As grandma used to say.'],
 ]);
 group('buc.martisor',{locale:'bucharest',...ambient,calendar:{month:3,day:1}},[
- ['Un mărțișor și o primăvară cu răbdare.','A mărțișor and a spring with a little patience.'],
- ['La mulți ani de Mărțișor! Firul e mic, gândul e bun.','Happy Mărțișor! A small thread, a kind thought.'],
+ ['Un mărțișor! Se poartă până înflorește primul pom.','A mărțișor! You wear it until the first tree blossoms.'],
+ ['O primăvară frumoasă! Și un mărțișor, să poarte noroc.','A lovely spring to you! And a mărțișor for luck.'],
 ]);
 group('buc.december',{locale:'bucharest',...ambient,calendar:{month:12,day:1}},[
  ['La mulți ani de 1 Decembrie!','Happy Romanian National Day!'],
- ['De Ziua Națională, urarea mea e simplă: drumuri bune.','For National Day, my wish is simple: safe travels.'],
+ ['De 1 Decembrie: fasole cu cârnați și drumuri bune.','For 1 December: beans with sausages and safe travels.'],
+]);
+
+group('buc.classic.honked',{locale:'bucharest',kinds:['player-honk'],roles:['driver'],relations:['witness','recipient']},[
+ ['Claxonezi la mine?!','You’re honking at me?!'],
+ ['Băi, nene!','Hey, mister!'],
+ ['Ai luat carnetul la tombolă?','Did you win your licence in a raffle?'],
+ ['Hai, că nu e Formula 1!','Easy, this isn’t Formula 1!'],
+]);
+group('buc.classic.npc',{locale:'bucharest',kinds:['npc-honk'],roles:['driver'],relations:['source']},[
+ ['Hai, mișcă!','Come on, move!'],
+ ['Ce faci, dormi?!','What are you doing, sleeping?!'],
+ ['Mută căruța!','Move that cart!'],
+ ['Dă-te, că întârzii!','Out of the way, I’m late!'],
+ ['De ce nu merge?!','Why isn’t it moving?!'],
+ ['Haaaai odată!','Come ooon already!'],
+ ['Claxonez eu, poate pornește.','I’ll honk, maybe that gets it going.'],
+ ['Încă 10 minute și ajung la birou… mâine.','Ten more minutes and I’m at the office… tomorrow.'],
+]);
+group('buc.classic.crash',{locale:'bucharest',...vehicle},[
+ ['Unde ți-ai luat carnetul, la Obor?!','Where did you get your licence, at the Obor market?!'],
+ ['Ce, ai cumpărat carnetul?!','What, did you buy your licence?!'],
+ ['Chem poliția, să știi!','I’m calling the police, just so you know!'],
+ ['Mașina e nouă, băi!','The car is new, man!'],
+ ['Facem amiabila sau ce facem?','Do we fill in the accident form or what?'],
+ ['Doamne ferește, ce șofer!','God help us, what a driver!'],
+ ['Vezi că plătești tu, eu nu dau un leu!','You’re paying, I’m not giving a single leu!'],
+ ['Te-a lovit soarele în cap?!','Did the sun get to your head?!'],
+ ['Ce-ai făcut, mă?!','What have you done, man?!'],
+ ['Scoate asigurarea!','Get your insurance papers out!'],
+ ['Dă-te jos să vezi ce-ai făcut!','Get out and look at what you did!'],
+ ['Mă, tu vezi pe unde mergi?!','Do you even look where you’re going?!'],
+]);
+group('buc.classic.ped',{locale:'bucharest',kinds:['player-honk'],roles:['pedestrian','staff'],relations:['witness','recipient']},[
+ ['Ce claxonezi, mă?!','What are you honking for?!'],
+ ['Las-o mai moale, șefu’!','Take it easy, boss!'],
+ ['Vezi că trec, nu zbor!','I’m crossing, I can’t fly!'],
+ ['Nebunul de la volan…','The lunatic behind the wheel…'],
+ ['Și ce, să mă urc în copac?','So what, should I climb a tree?'],
+ ['Doamne, ce grabă pe ei…','Lord, what a rush they’re all in…'],
 ]);
 
 group('sea.player.driver',{locale:'seattle',kinds:['player-honk'],roles:['driver'],relations:['witness','recipient']},[
@@ -505,6 +546,88 @@ group('bel.cold',{locale:'bellevue',...ambient,maxTemperatureC:2},[
 group('bel.july',{locale:'bellevue',...ambient,calendar:{month:7,day:4}},[
  'Happy Fourth. Hope the day gives you time for a good walk.',
  'Fourth of July plan: good company and an unhurried afternoon.',
+]);
+group('sea.classic.honked',{locale:'seattle',kinds:['player-honk'],roles:['driver'],relations:['witness','recipient']},[
+ 'Oh, sorry!',
+ 'Go ahead 🙂',
+ 'You okay?',
+ 'No worries!',
+ 'Whoa, out-of-towner?',
+]);
+group('sea.classic.npc',{locale:'seattle',kinds:['npc-honk'],roles:['driver'],relations:['source']},[
+ 'Traffic, huh.',
+ 'Should’ve taken the Link.',
+ 'Ah, 405.',
+ 'After you!',
+]);
+group('sea.classic.crash',{locale:'seattle',...vehicle},[
+ 'Oh no… are you okay?',
+ 'Let’s exchange insurance, no rush.',
+ 'Hope your day gets better!',
+ 'I’m not mad. Just… disappointed.',
+ 'Wow. Okay. Cool cool cool.',
+ 'Is this a Tesla thing?',
+ 'Sir, this is a Subaru.',
+ 'I’ll just leave a strongly worded note.',
+ 'That’s going on Nextdoor.',
+ 'No worries! (there are worries)',
+ 'Rain, right? Happens.',
+ 'California plates, I bet.',
+ 'I literally just washed it.',
+ 'Okay, deep breath. Namaste.',
+ 'My insurance guy is going to love this.',
+ 'Did you even see me?! …sorry, hi.',
+]);
+group('sea.classic.ped',{locale:'seattle',kinds:['player-honk'],roles:['pedestrian','staff'],relations:['witness','recipient']},[
+ 'Whoa, okay! Sorry!',
+ 'Was that… for me?',
+ 'Rude.',
+ 'Easy there.',
+ 'Someone’s in a hurry.',
+ 'Did I do something?',
+ 'Wow. Just wow.',
+ 'Okay, okay, I’m going.',
+]);
+group('bel.classic.honked',{locale:'bellevue',kinds:['player-honk'],roles:['driver'],relations:['witness','recipient']},[
+ 'Oh, sorry!',
+ 'Go ahead 🙂',
+ 'You okay?',
+ 'No worries!',
+ 'Whoa, out-of-towner?',
+]);
+group('bel.classic.npc',{locale:'bellevue',kinds:['npc-honk'],roles:['driver'],relations:['source']},[
+ 'Traffic, huh.',
+ 'Should’ve taken the Link.',
+ 'Ah, 405.',
+ 'After you!',
+]);
+group('bel.classic.crash',{locale:'bellevue',...vehicle},[
+ 'Oh no… are you okay?',
+ 'Let’s exchange insurance, no rush.',
+ 'Hope your day gets better!',
+ 'I’m not mad. Just… disappointed.',
+ 'Wow. Okay. Cool cool cool.',
+ 'Is this a Tesla thing?',
+ 'Sir, this is a Subaru.',
+ 'I’ll just leave a strongly worded note.',
+ 'That’s going on Nextdoor.',
+ 'No worries! (there are worries)',
+ 'Rain, right? Happens.',
+ 'California plates, I bet.',
+ 'I literally just washed it.',
+ 'Okay, deep breath. Namaste.',
+ 'My insurance guy is going to love this.',
+ 'Did you even see me?! …sorry, hi.',
+]);
+group('bel.classic.ped',{locale:'bellevue',kinds:['player-honk'],roles:['pedestrian','staff'],relations:['witness','recipient']},[
+ 'Whoa, okay! Sorry!',
+ 'Was that… for me?',
+ 'Rude.',
+ 'Easy there.',
+ 'Someone’s in a hurry.',
+ 'Did I do something?',
+ 'Wow. Just wow.',
+ 'Okay, okay, I’m going.',
 ]);
 
 export const SITUATIONAL_DIALOGUE = Object.freeze(lines);

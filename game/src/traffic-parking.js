@@ -2,7 +2,6 @@
 // illegal-parking flow (assessment, fines, officer and tow truck), with the local remark lines.
 import * as THREE from '../vendor/three.module.min.js';
 import * as VEH from './vehicles.js';
-import { PHRASES } from './data.js';
 import { clamp } from './util.js';
 import { dressFor } from './crowd.js';
 import { canTravel, lanesDir, roadLateral, roadSideWidth } from './nav.js';
@@ -63,6 +62,8 @@ const PARK_US = {
     tow: [RL('Hooking it up — it\'ll be at the impound lot.')],
 };
 
+const SLOT_GLOSSED = Object.freeze({ t: '…', en: '·' }), SLOT_PLAIN = Object.freeze({ t: '…' });
+
 export class TrafficParking {
 
     honk(v, reason) {
@@ -92,14 +93,13 @@ export class TrafficParking {
             if (v.speed < 0.2 && !v.parked && this.rng.chance(0.25)) v.speed = 1.5;
         }
         this.peds.scare(px, pz, 20);
-        // (round 6 note 49) the nearest pedestrians answer back — city-specific lines (data.js PHRASES.<city>.pedHonked)
-        { const now = performance.now(); if (!(this._pedHonkT > now)) {
-            const L = (PHRASES[this.city.id] || PHRASES.bucharest)?.pedHonked;
+        // the nearest pedestrians answer back (lines: situational-dialogue-library.js)
+        { const now = performance.now(); if (this._situational && !(this._pedHonkT > now)) {
             const peds = (this.peds.near(px, pz, 18) || []).filter(p => p.state !== 'down').sort((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz));
             let said = 0;
-            for (const p of peds) { if (said >= 2 || !L?.length) break; if (this.rng.chance(0.55)) continue;
-                const it = L[Math.floor(this.rng() * L.length)], line = typeof it === 'string' ? { t: it } : it;
-                if (this.say(p, line, 'mad', 1,{situational:true,event:dialogueEvent,role:'pedestrian',simulation:true})) { said++; reacted++; } }
+            for (const p of peds) { if (said >= 2) break; if (this.rng.chance(0.55)) continue;
+                this.rng(); // (keeps the traffic random stream where the old line pick left it)
+                if (this.say(p, this._bubbleSlot(), 'mad', 1,{situational:true,event:dialogueEvent,role:'pedestrian',simulation:true})) { said++; reacted++; } }
             if (said) this._pedHonkT = now + 2500;
         } }
         return reacted;
@@ -143,18 +143,13 @@ export class TrafficParking {
         for (const cb of (this._parkCbs || []).slice()) { try { cb(ev); } catch (e) { console.warn('[traffic] parking event handler', e); } }
         return ev;
     }
-    /** a driver's chat bubble of a kind (honkedAt, bumped, stuck, green, redLight) from data.js PHRASES: Romanian lines
-     *  are {t, en} and show the English gloss underneath (plain strings still work); falls back to opts.onBubble */
+    /** a driver's reaction bubble (honkedAt, bumped, stuck); the text comes from situational-dialogue-library.js */
     bubble(v, kind,dialogueEvent=null) {
-        const L = (PHRASES[this.city.id] || PHRASES.bucharest)?.[kind] || PHRASES.bucharest?.[kind];
-        const canSay = !!(this.onSay || globalThis.game?.hud?.say);
-        if (!L?.length || !canSay) { if(!this._situational)this.onBubble(v, kind); return; }
-        const last = (this._lastLine || (this._lastLine = {}))[kind]; let k = Math.floor(Math.random() * L.length);
-        if (L.length > 1 && k === last) k = (k + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length; // (never the same line twice in a row)
-        this._lastLine[kind] = k;
-        const it = L[k], line = typeof it === 'string' ? { t: it } : it;
-        this.say(v, line, kind === 'bumped' ? 'angry' : kind === 'honkedAt' ? 'mad' : '', kind === 'bumped' ? 2 : 1,{situational:true,event:dialogueEvent,role:'driver'});
+        if (!this._situational) return;
+        this.say(v, this._bubbleSlot(), kind === 'bumped' ? 'angry' : kind === 'honkedAt' ? 'mad' : '', kind === 'bumped' ? 2 : 1,{situational:true,event:dialogueEvent,role:'driver'});
     }
+    /** the size of the bubble a reaction reserves on screen: two lines where the lines carry an English gloss */
+    _bubbleSlot() { return this.city.id === 'bucharest' ? SLOT_GLOSSED : SLOT_PLAIN; }
     /** a chat bubble over anything with {x, z}: opts.onSay(target, text, sub, cls) when gameplay wires it, else hud.say */
     say(target, line, cls = '', pri = 2,options=null) {
         if(this._situational&&!options?.actual&&!options?.legacyAdmission){

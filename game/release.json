@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-47d578122230913b",
-  "sourceCommit": "a121817d8a29b7882c94cce11f99786927b317e9",
-  "fingerprint": "47d578122230913be894f5130150fb0ac293e29dde72490718a2dc3f638da6ab",
+  "releaseId": "game-9d1cc1a10f95059c",
+  "sourceCommit": "687601996a4243e45ec1de956beb49eea30efe19",
+  "fingerprint": "9d1cc1a10f95059c0e02f7f0e3984ec82f43576a66b74c07bbdbbd1610e3b193",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -334,7 +334,7 @@
     },
     {
       "path": "game/src/building-surface-cache.js",
-      "sha256": "b9dd32b283a4df8ff50ba0d59935a61b74f6052f846e1986064eabfae321b9be"
+      "sha256": "8449dd1f4ce94cea0c8b3e02124909ffcdd1e8bff6fa434aa34eaa916f35dfec"
     },
     {
       "path": "game/src/buildings.js",
@@ -1218,7 +1218,7 @@
     },
     {
       "path": "game/src/spots/people.js",
-      "sha256": "404c5aaaa6ebffae321140cb53562e9f15df2330df566b454d8d2d1fd6623c94"
+      "sha256": "e24f5f71c0ee24f35174141124cf9ef6e943008cb6aef806e0f630b6d2fdd467"
     },
     {
       "path": "game/src/spots/petanque.js",
@@ -1462,7 +1462,7 @@
     },
     {
       "path": "game/src/spots/session.js",
-      "sha256": "8cdeddb4f5170ae541604f1801706fb9262afb3715041f5818a6839f9fb70187"
+      "sha256": "1a664030986ba13da318166266cee63b7bf7b929e399b362782d7c10da83484f"
     },
     {
       "path": "game/src/spots/sound.js",
@@ -1742,7 +1742,7 @@
     },
     {
       "path": "game/src/world-buildings.js",
-      "sha256": "ccf0f8285ca4cfe3ada52c880315ff05a7ed676f6ad85386894c1c9c3ce78b39"
+      "sha256": "ac04d517cb1fca944171d9481ad89d5ec9b3029ead15330ad667d9a96a9ebd79"
     },
     {
       "path": "game/src/world-collide.js",
@@ -1782,7 +1782,7 @@
     },
     {
       "path": "game/src/world-landmark-grounds.js",
-      "sha256": "d982db5d90480d4f142a2ae541817547fb716604df9c9b1a00694084dfb7e9db"
+      "sha256": "0ac6856b70bead2cf7529c137bc8547bfbac784e0d60024308ab05e47676d113"
     },
     {
       "path": "game/src/world-levels-gore.js",

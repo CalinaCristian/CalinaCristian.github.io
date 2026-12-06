@@ -53,7 +53,7 @@ assert.equal(bearingArrow(0, 0, 0, 0, 10), '↑'); assert.equal(bearingArrow(0, 
 // ---- achievements follow the offer: retired ones do not count, the new ones do and are listed
 for (const key of ['old-town-lipscani:lipscani-photo-walk', 'arcul-de-triumf:arcul-baguette', 'arcul-de-triumf:arcul-race', 'arcul-de-triumf:arcul-petanque', 'space-needle:loupe', 'cismigiu:rotunda'])
     assert(!activityAvailable(ACHIEVEMENTS.find((a) => a.activity === key)), key);
-for (const key of ['arcul-de-triumf:arcul-crossing', 'arcul-de-triumf:arc-terrace-view', 'pike-place:starbucks-coffee', 'old-town-lipscani:wcp-halba', 'cismigiu:rowboat', 'cismigiu:skating', 'cismigiu:chess-problem']) {
+for (const key of ['arcul-de-triumf:arcul-crossing', 'arcul-de-triumf:arc-terrace-view', 'pike-place:starbucks-coffee', 'old-town-lipscani:wcp-halba', 'cismigiu:rowboat', 'cismigiu:skating', 'cismigiu:chess-problem', 'cismigiu:chess-game']) {
     const a = ACHIEVEMENTS.find((x) => x.activity === key); assert(a && a.live && activityAvailable(a), key);
     assert(ACTIVITIES.some((x) => `${x.spot}:${x.id}` === key), 'listed ' + key);
 }

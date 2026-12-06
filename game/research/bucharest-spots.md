@@ -410,6 +410,9 @@ of a beer or a coffee; where the boards are made.
   way the difficulty follows the player are the game's own. The set is an estimate, not a survey: a wooden tournament board laid on the
   mapped concrete table (the other tables keep their painted squares), Staunton pieces, and a park lantern beside the
   table so the board can be read at night (no lamp is mapped at the tables).
+- **A whole game at the same table.** Written for the game: the regular as an opponent, his three strengths and all
+  his lines. The engine (`game/src/spots/chess-engine.js`) is original code for this game, with no opening book and
+  no external engine; its piece values and placement tables are the game's own estimates, not a published set.
 - **Lines** (Romanian with the English shown below; written for the game in the polite register of the table game,
-  none is a quotation): `CHESS_LINES` in `chess-puzzle.js`, `BOAT_LINES` in `scenes/cismigiu.js`, `SKATE_LINES` in
+  none is a quotation): `CHESS_LINES` in `chess-puzzle.js`, `GAME_LINES` in `chess-game.js`, `BOAT_LINES` in `scenes/cismigiu.js`, `SKATE_LINES` in
   `skate-rink.js`.

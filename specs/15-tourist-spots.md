@@ -132,6 +132,22 @@ R15.11 **Visit content**:
   lean, snow-plough stop), hitting the boards at speed or a skater is a fall that restarts the lap, and three laps the
   way the others skate complete it. Rink, skaters and attendant exist only in winter; boats and boatman only outside
   it. No prices, hours or rental hut are shown (none is sourced or mapped).
+- **Cișmigiu — a whole game at La Șahiști.** At the table of the bet the card offers "Play a game": a full game of
+  chess against the regular. The player chooses a colour (the board is turned to it) and one of three strengths: he
+  goes easy (shallow search, picks among several good moves, sometimes a weaker one, and lets moves be taken back),
+  plays properly, or plays as if for the bet (the deepest search, always his best move). He plays with the game's own
+  engine (`chess-engine.js`, written for this game: iterative deepening alpha-beta with a capture quiescence and a
+  piece-square evaluation), which thinks a few milliseconds per frame up to a time budget per move, so the picture
+  does not wait for him on a phone or a desktop. All rules apply (`chess-rules.js`, `chess-match.js`): castling, en
+  passant, promotion with a choice of piece, check, checkmate, stalemate, a draw when the same position stands a
+  third time, after fifty moves without a capture or a pawn move, and when neither side has material to mate. The
+  player may resign (asked twice), offer a draw (he accepts after the opening when he stands worse, or in a long level
+  game) and, on the easy strength, take back their last move, also after the game has ended. The card lists the moves
+  in algebraic notation. A game left unfinished is kept in the browser and offered again ("Resume the game") at the
+  next sitting. The regular's short lines at captures, checks, castling, promotion and the end are written for the
+  game. A game that is won or drawn completes the activity `chess-game`. Unit tests: move generation against known
+  perft counts, the engine finding mates in one to three, every ending, taking back and saving
+  (`game/dev/chess-rules.test.mjs`, `chess-engine.test.mjs`, `chess-match.test.mjs`).
 - **Cișmigiu — mat în două at La Șahiști.** A regular (fictional) at a mapped chess table bets the player cannot solve
   his problem before his clock runs out. The problems are a set of a few hundred puzzles from the Lichess puzzle
   database (`chess-puzzle-set.js`, built by `tools/chess/build-puzzles.mjs`; none is written by hand): mates in one,

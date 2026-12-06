@@ -450,6 +450,20 @@
      }
     },
     {
+     "name": "A game of chess at the tables",
+     "real": "Concrete chess tables mapped in the park (OSM sport=chess, 3 tables around 44.4363, 26.0896) where regulars play.",
+     "when": "All year.",
+     "sources": [
+      "OSM nodes 10877390595–10877390597"
+     ],
+     "confidence": "medium",
+     "interaction": "Play the regular a whole game of chess and win or draw it (the regular and his three strengths are written for the game; the engine is the game's own).",
+     "achievement": {
+      "id": "lm-cismigiu-chess-game",
+      "title": "O partidă"
+     }
+    },
+    {
      "name": "Chess problem at the tables",
      "real": "Concrete chess tables mapped in the park (OSM sport=chess, 3 tables around 44.4363, 26.0896) where regulars play.",
      "when": "All year.",

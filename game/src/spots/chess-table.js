@@ -2,7 +2,8 @@
 // in the card (chess-diagram.js), the regular opposite and an onlooker, the seated camera, and how a move is entered:
 // a tap or a click on a piece then on a marked square (on the board or on the diagram), or the arrows / WASD and
 // E / Enter; a pawn that reaches the last rank asks which piece it becomes (four buttons in the card, or Q / R / B / N).
-// What may move and what a move does is the business of whoever plays at the table (the problems: chess-puzzle.js).
+// What may move and what a move does is the business of whoever plays at the table (the problems: chess-puzzle.js;
+// a whole game: chess-game.js).
 //
 //   chessTable(ctx, { x, y, z }) (x, z: the table; y: its top) → the table (see the returned object)
 //   a player of the table: { live() → moves are taken now, movable() → squares, targets(from) → squares,
@@ -17,10 +18,11 @@ import { castPeople, createVoice, panelLine, yawToward } from './spot-cast.js';
 // The card on a phone: the long help makes way for the board, the diagram sits beside the text, and the corner map and
 // camera button (either would end the sitting) are put away while the player is seated.
 const CSS = `.sp-participation.sp-chess [data-status]{font-variant-numeric:tabular-nums}
+.sp-chess-moves{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;max-height:4.6em;overflow:auto;margin:4px 0;color:#d8dee6}.sp-chess-moves[hidden]{display:none}
 .sp-chess-promo{display:flex;gap:8px;margin:6px 0}.sp-chess-promo[hidden]{display:none}
 .sp-chess-promo button{min-width:46px;min-height:46px;padding:0 6px;font:400 28px/1 "DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols2","Apple Symbols",sans-serif;border-radius:10px;border:2px solid #ffb81f;background:#e3c995;color:#15110f;cursor:pointer}
 .sp-participation.sp-chess nav button[hidden]{display:none}.sp-participation.sp-chess nav button[data-chess]{background:#2f4a63;color:#fff}
-@media(max-width:600px),(max-height:500px){.sp-participation.sp-chess{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:start;padding:9px 12px}.sp-participation.sp-chess>*{grid-column:1/-1;min-width:0}.sp-participation.sp-chess [data-help]{display:none}.sp-participation.sp-chess h2{font-size:15px;margin:0 0 2px}.sp-participation.sp-chess [data-status],.sp-participation.sp-chess [data-line]{grid-column:1;margin:2px 0;font-size:13px}.sp-participation.sp-chess .sp-chess-diagram{grid-column:2;grid-row:2/span 2}.sp-participation.sp-chess nav{margin-top:4px}
+@media(max-width:600px),(max-height:500px){.sp-participation.sp-chess{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:start;padding:9px 12px}.sp-participation.sp-chess>*{grid-column:1/-1;min-width:0}.sp-participation.sp-chess [data-help]{display:none}.sp-participation.sp-chess h2{font-size:15px;margin:0 0 2px}.sp-participation.sp-chess [data-status],.sp-participation.sp-chess [data-line]{grid-column:1;margin:2px 0;font-size:13px}.sp-participation.sp-chess .sp-chess-diagram{grid-column:2;grid-row:2/span 2}.sp-participation.sp-chess nav{margin-top:4px}.sp-participation.sp-chess .sp-chess-moves{max-height:1.5em;white-space:nowrap;overflow:hidden;margin:2px 0}.sp-participation.sp-chess nav button{min-height:40px;padding:7px 11px}
 body.sp-chess-seated #spot-ui .sp-mini,body.sp-chess-seated .photo-open{display:none!important}}`;
 const PROMO = { q: ['♛', 'Queen'], r: ['♜', 'Rook'], b: ['♝', 'Bishop'], n: ['♞', 'Knight'] };
 
@@ -153,6 +155,8 @@ export function chessTable(ctx, { x, y, z }) {
         listening?.(); if (view.lens) { view.lens = ''; s.camera.clearViewOffset(); if (view.from) s.camera.fov = view.from.fov; s.camera.updateProjectionMatrix(); }
         document.body.classList.remove('sp-chess-seated'); diagram = null; promoEl = null; asking = null; view.set = false; panel = null; player = null; view.sit = 0; view.from = null; selected = -1; cursor = -1; cast.set(0, { pose: 'sit' }); write(); s.ctl.place?.();
     }
+    /** another player of the table takes over (the problems, a game) */
+    const use = (who) => { player = who; selected = -1; cursor = -1; ask(null); write(); };
     /** once a frame while seated */
     function update(dt, s, r) {
         s.input?.takeLook?.(); placeCamera(s, dt, r); voice.update(dt, s);
@@ -162,14 +166,14 @@ export function chessTable(ctx, { x, y, z }) {
     function buttons(r, list) {
         const nav = r.ui.querySelector('nav'); r.extra ||= {};
         for (const b of list) { let el = r.extra[b.id]; if (!el) { el = r.extra[b.id] = document.createElement('button'); el.type = 'button'; el.dataset.chess = b.id; nav.append(el); }
-            if (el.textContent !== b.label) el.textContent = b.label; if (el.hidden !== !!b.hidden) el.hidden = !!b.hidden; el.onclick = () => { if (panel === r && !activityBlocked(s0)) b.onClick(s0); }; }
+            if (el.textContent !== b.label) el.textContent = b.label; if (el.hidden !== !!b.hidden) el.hidden = !!b.hidden; el.onclick = () => { el.blur(); if (panel === r && !activityBlocked(s0)) b.onClick(s0); }; } // (blur: Enter goes back to the board, not to this button again)
         for (const id of Object.keys(r.extra)) if (!list.some((b) => b.id === id)) r.extra[id].hidden = true;
     }
     // pieces finish their slide and the last line is read whether or not the visitor is still seated
     ctx.onUpdate((dt, s) => { if (stepPieces(dt)) write(); if (!panel) voice.update(dt, s); });
 
     return {
-        x, y, z, board, cast, voice, regular, onlooker, compact, show, shown, animate, moving, turn, write, marks, checked, tap, main, key, promote, seat, stand, update, buttons, squareAt, inWords,
+        x, y, z, board, cast, voice, regular, onlooker, compact, show, shown, animate, moving, turn, write, marks, checked, tap, main, key, promote, seat, use, stand, update, buttons, squareAt, inWords,
         get root() { return board.root; }, get panel() { return panel; }, get session() { return s0; }, get asking() { return asking; }, get selected() { return selected; }, get cursor() { return cursor; },
         get pieces() { return pieces.filter((q) => !q.gone).map((q) => q.p + sqName(q.sq)); }, view: () => board.fit(s0, panel?.ui), screenOf: (s, i, h, far) => board.screenOf(s, i, h, far),
     };

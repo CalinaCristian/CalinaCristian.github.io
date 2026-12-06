@@ -56,7 +56,8 @@ that chapter tells its part of the CV.
   music's beat: A / S / W / D or the arrows, four pads on a phone; your own arms and feet dance, a regular leads, and
   the floor forms a circle around you as the crowd meter rises); table (Romanian
   backgammon) against a park regular, a regular's chess bet (a few hundred Lichess puzzles: mates in one to three and tactics,
-  harder as you win, played on the board or on the diagram in its card), the boatman's errand by rowing boat (skating
+  harder as you win, played on the board or on the diagram in its card) and a whole game of chess against him (three
+  strengths, either colour, take-back on the easy one, saved when you stand up), the boatman's errand by rowing boat (skating
   laps on the lake's rink in winter) and bike rental in Cișmigiu; crossing to the Arc on its signalised footway with
   the locals, and binoculars on its terrace; at the Palace of the Parliament a guessing game with a tour group
   ("Ghici cât?"), the marathon's finishing straight against two runners and, from 27 November to 27 December, a mulled

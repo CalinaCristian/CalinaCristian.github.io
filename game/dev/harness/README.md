@@ -140,6 +140,21 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   bike stand (pictures in `<out>/crowd`). Starts its own server, exits nonzero on a finding, writes `results.json`.
   `node game/dev/harness/tourist-invisible-walls-check.cjs [--spots=<ids> | --spots=all] [--hours=12,23] [--ride] [--streets] [--crowd=10] --out=<dir>`
   (default: the menu visits).
+- `time-change-cost.cjs` — cost of changing the time of day (spec 18 R18.8). Opens the conditions panel with `K` in a
+  visit or a free-roam district and uses the real control: slider clicks, the Night / Noon chips, a continuous 24 h
+  drag, a drag across dusk both ways, and closing the panel at night. Per scenario it reports the JS time of every frame
+  and input handler, shader compiles / program links, environment bakes, GPU objects created, buffer and texture
+  uploads, light-set changes and DOM writes, and fails when a settled change compiles a shader, a drag starts more than
+  one bake per 2 s or creates more than a few GPU objects per event, or a slider event takes more than 4 ms of JS.
+  Software GL: the milliseconds compare two runs, they are not hardware frame times. `--profile` adds a CPU profile,
+  `--shots` / `--shots-only` fixed-camera pictures at 06:00, 12:00, 18:30, 21:00 and 02:00 for a look comparison,
+  `--repo=<checkout>` measures another checkout.
+  `node game/dev/harness/time-change-cost.cjs [--place=spot:old-town-lipscani,spot:pike-place,roam:grozavesti] --out=<dir>`.
+- `jump-cost.cjs` — cost of a jump in a visit (spec 15 R15.12). Stands, walks (`W`) and jumps (`Space`) at places
+  taken from the visit itself (spawn, a plaque, the Carusel stairs, Freddo) and compares airborne frames with ground
+  frames: JS time, draw calls, triangles, meshes shown or hidden, shader compiles, GPU objects and uploads. Fails when
+  the air costs more than the ground at the same place. `--profile` adds a CPU profile per run.
+  `node game/dev/harness/jump-cost.cjs [--spot=old-town-lipscani] [--places=street,carusel-top] [--tod=h21] --out=<dir>`.
 - `viewpoints.js` — renders a district from real poses beside Google Street View (or an aerial mosaic for top-down
   poses). Street View is for visual comparison only: nothing from it enters the game data, and images are cached in the
   output folder, never committed. Key: `$GOOGLE_MAPS_KEY`. Images cost money: `--max` caps the poses (default 400) and

@@ -3,7 +3,7 @@
 //  (moved out of world.js' buildWorld, spec 22: the same statements, run as one step of the build)
 // ============================================================================
 import { distPointSeg, pointInPolygon } from './util.js';
-import { assemblySignature, footprintCells, geometryRing, geometrySurface } from './building-parts.js';
+import { assemblySignature, bakeSurfaces, footprintCells, geometryRing, geometrySurface } from './building-parts.js';
 import { validRoofProfile } from './building-roofs.js';
 import { signatureMatches } from './district-pack.js';
 import { rgb } from './geobuild.js';
@@ -475,10 +475,26 @@ export async function buildBuildingsLandmarks(ctx) {
             const ring = geometryRing(source.ring, data.buildingGeometryPoints), x0 = Math.min(...ring.map(p => p[0])), x1 = Math.max(...ring.map(p => p[0])), z0 = Math.min(...ring.map(p => p[1])), z1 = Math.max(...ring.map(p => p[1]));
             return { ...base, i: bRecs.length + n, ring, holes: [], c: centroid(ring), x0, x1, z0, z1, area: Math.abs(signedArea(ring)), h: source.h, minH: 0, roof: 'flat', roofProfile: null, levels: 0, flags: base.flags & 32, name: '', derivedFrom: base.i };
         });
-        base.skip = !keepOutline; base.assemblyParts = indices;
-        const volumes = keepOutline ? [base, ...parts] : [...parts, ...residuals];
+        // ---- parts enclosed by their kept outline (owner, Basarab bridge: "buildings that are into bigger ones? or color
+        // randomly changes"): a union keeps the outline at its full height, so a part that ends at or below the outline's
+        // eaves and stands inside its footprint adds no volume. Drawn, it only showed through the outline's faces along
+        // the shared edges as a patch in its own colour and window style. Such a part draws nothing (the outline's
+        // walls and collider cover it); its source record stays in bRecs and in the audit. Parts that rise above the
+        // outline are drawn as before, re-baked against the outline without the enclosed ones.
+        const baseTop = base.roofProfile?.eavesM ?? base.h;
+        const inBase = ([x, z]) => pointInPolygon(x, z, base.ring) || base.ring.some((q, k) => { const r = base.ring[(k + 1) % base.ring.length]; return distPointSeg(x, z, q[0], q[1], r[0], r[1]).d <= .05; });
+        const enclosed = keepOutline ? parts.filter(p => p.h <= baseTop + 1e-6 && p.ring.every(inBase)) : [];
+        for (const p of enclosed) {
+            p.skip = true; p.enclosedBy = base.i;
+            if (!base.name && p.name) { base.name = p.name; base.flags |= p.flags & (2 | 8); }
+            if (p.minH === 0) base.flags |= p.flags & 1; // a sourced ground-floor tenant stays on the building
+        }
+        const shown = enclosed.length ? parts.filter(p => !enclosed.includes(p)) : parts;
+        base.skip = !keepOutline; if (shown.length) base.assemblyParts = indices.filter(i => !enclosed.includes(bRecs[i]));
+        const volumes = !shown.length ? [] : keepOutline ? [base, ...shown] : [...parts, ...residuals];
+        const rebaked = enclosed.length && shown.length ? bakeSurfaces(volumes.map(p => ({ i: p.i, ring: p.ring, holes: [], h: p.roofProfile?.eavesM ?? p.h, minH: p.minH }))) : null;
         for (const [ordinal, p] of volumes.entries()) {
-            p.assemblySurface = geometrySurface(cached.surfaces[ordinal], data.buildingGeometryPoints);
+            p.assemblySurface = rebaked ? rebaked[ordinal] : geometrySurface(cached.surfaces[ordinal], data.buildingGeometryPoints);
             p.assembly = volumes; p.roof = p.roofProfile ? p.roofProfile.shape : (p.flags & 16) ? p.roof : 'flat';
             if (!p.type || p.type === 'yes') { p.type = base.type; if (p.style === 'plain' && p.area > 40 && !/glass/.test(p.material || '')) p.style = base.style; }
             for (const field of ['year', 'material']) if (!p[field]) p[field] = base[field];
@@ -488,7 +504,7 @@ export async function buildBuildingsLandmarks(ctx) {
         if (!primary.name) { primary.name = base.name; primary.flags |= base.flags & (1 | 2 | 8); }
         base.assemblyPrimary = primary.i;
         bRecs.push(...residuals);
-        assemblyAudit.push({ mode: spec.mode, outline: data.buildingIds?.[base.i] || base.i, parts: indices.map(i => data.buildingIds?.[i] || i), residualArea: residuals.reduce((sum, p) => sum + p.area, 0), residualHeight: residualH, residualHeightSource: spec.residualHeightSource, residualHeights: [...new Set(residuals.map(p => p.h))].sort((a, b) => a - b), cells: residuals.length });
+        assemblyAudit.push({ mode: spec.mode, outline: data.buildingIds?.[base.i] || base.i, parts: indices.map(i => data.buildingIds?.[i] || i), residualArea: residuals.reduce((sum, p) => sum + p.area, 0), residualHeight: residualH, residualHeightSource: spec.residualHeightSource, residualHeights: [...new Set(residuals.map(p => p.h))].sort((a, b) => a - b), cells: residuals.length, ...(enclosed.length ? { enclosedParts: enclosed.map(p => data.buildingIds?.[p.i] || p.i) } : {}) });
     }
     // ---- unpaired 3-D outlines (owner, 2026-11-12, Unirii bus stop: "WAT are those") OSM maps a detailed building as an
     // outline plus building:part volumes; the outline is then only an envelope. Where the prepared data did not pair them

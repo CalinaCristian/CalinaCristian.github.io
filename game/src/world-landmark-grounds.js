@@ -7,7 +7,7 @@ import { distPointSeg, landmarkHelpers, makeRng, pointInPolygon } from './util.j
 import { geometrySurface } from './building-parts.js';
 import { roofMesh } from './building-roofs.js';
 import { triangulate } from './triangulate.js';
-import { sourceSurfaceEligible, validateSourceSurface } from './building-surface-cache.js';
+import { bakeLiveSourceSurface, sourceSurfaceEligible, validateSourceSurface } from './building-surface-cache.js';
 import { clipBuildingDetailRange } from './building-detail-range.js';
 import { rgb } from './geobuild.js';
 import { scenerySourceProfile } from './scenery-source.js';
@@ -243,9 +243,13 @@ export function buildLandmarkGrounds(ctx) {
     const unionSources = new Map((data.buildingUnions?.sources || []).map(s => [s.i, s]));
     const unionChecks = new Map(); // (this loop only sets b.sourceSurface, which no check reads)
     for (const spec of data.buildingUnions?.surfaces || []) {
-        const b = bRecs[spec.i], reason = validateSourceSurface(spec, unionSources, bRecs, { requireAuthority: data.buildingUnions.version >= 2, points: data.buildingGeometryPoints, memo: unionChecks });
+        const b = bRecs[spec.i]; if (b?.enclosedBy !== undefined) continue; // (a part enclosed by its kept outline draws nothing)
+        // a neighbour that draws nothing owns no wall: the surface is baked again from the neighbours that remain
+        const live = spec.neighbours.some(i => bRecs[i]?.enclosedBy !== undefined) ? { ...spec, neighbours: spec.neighbours.filter(i => bRecs[i]?.enclosedBy === undefined) } : spec;
+        const reason = validateSourceSurface(live, unionSources, bRecs, { requireAuthority: data.buildingUnions.version >= 2, points: data.buildingGeometryPoints, memo: unionChecks });
         if (reason) { physicalUnionRejected.push({ source: data.buildingIds?.[b?.derivedFrom ?? spec.i] || spec.i, reason }); continue; }
-        b.sourceSurface = geometrySurface(spec.surface, data.buildingGeometryPoints);
+        if (live !== spec && !live.neighbours.length) continue;
+        b.sourceSurface = live === spec ? geometrySurface(spec.surface, data.buildingGeometryPoints) : bakeLiveSourceSurface(live, bRecs);
         physicalUnionAudit.push({ source: data.buildingIds?.[b.derivedFrom ?? b.i] || b.i, neighbours: spec.neighbours.length });
     }
     const inferredDetailAudit = { ranges: 0, clippedAreaM2: 0, issues: [] }, detailRoofs = new Map();

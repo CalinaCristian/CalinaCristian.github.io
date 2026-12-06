@@ -36,6 +36,14 @@ function buildSourceSurfaceCache(physical) {
         surfaces: bodies.map(b => ({ i: b.i, neighbours: neighbours.get(b.i).map(p => p.i).sort((a, b) => a - b), surface: bakeSourceSolidSurface(b, [b, ...neighbours.get(b.i)]) })) };
 }
 
+/** The surface of the source solid `spec.i` against the neighbours `spec` lists, baked from the live records: used when
+ *  a prepared neighbour draws nothing (a part enclosed by its kept outline) and the prepared wall cuts would leave holes */
+export function bakeLiveSourceSurface(spec, records) {
+    const solid = b => ({ i: b.i, ring: b.ring, holes: b.holes || [], h: b.roofProfile?.eavesM ?? b.h, minH: b.minH, surfacePriority: sourceSurfaceAuthority(b).priority });
+    const owner = solid(records[spec.i]);
+    return bakeSourceSolidSurface(owner, [owner, ...spec.neighbours.map(i => solid(records[i]))]);
+}
+
 /** `memo` (optional Map): the per-source answers of earlier calls with the same cache, records and options, while the
  *  records do not change (one validation pass): a source shared by several surfaces is checked once */
 export function validateSourceSurface(spec, cache, records, { eligible = sourceSurfaceEligible, requireAuthority = cache.version >= 2, points, memo = null } = {}) {

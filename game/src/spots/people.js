@@ -440,7 +440,9 @@ export class Crowd {
         if (!free) { p.speed = 0; return; }
         const ny = this._floor(nx, nz, p.y + 0.45);
         p.x = nx; p.z = nz; p.y = ny;
-        p.tyaw = Math.atan2(dx, dz);
+        // the body faces where the walker has been going over the last third of a second, not this frame's step: a
+        // sidestep round someone or along a wall edge turns the body once, it does not shake it
+        { const k = Math.min(1, dt * 3.2); p.hx = (p.hx ?? dx) + (dx - (p.hx ?? dx)) * k; p.hz = (p.hz ?? dz) + (dz - (p.hz ?? dz)) * k; if (p.hx * p.hx + p.hz * p.hz > 0.04) p.tyaw = Math.atan2(p.hx, p.hz); }
         p.phase += dt * p.speed * 4.6;
     }
     _nextLine(p) {

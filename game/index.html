@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="game-release" content="game-06bc382e91dedb7f">
-    <meta name="game-source" content="d20fc39e2e0e7a8b76e01feda14f9306bf55a246">
+    <meta name="game-release" content="game-a8e8a1ce03b549de">
+    <meta name="game-source" content="8426179e3979ee38f90069fab0db74f9730da7d2">
     <script>try { if (sessionStorage.getItem('dmcv.travel.v1')) document.documentElement.classList.add('travel-boot'); } catch (e) { /* storage unavailable */ }</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
     <meta name="description" content="Drive through Bucharest and Seattle to discover Cristian-Florin Călina's CV — an interactive résumé game.">
@@ -20,7 +20,9 @@
             <div class="eyebrow">An interactive résumé</div>
             <h1>Drive My CV</h1>
             <p class="lead">Get behind the wheel in <b>Bucharest</b>, survive the traffic, visit every office where Cristian worked, then fly to <b>Seattle</b> and drive to Bellevue.</p>
+            <div id="achv-menu" data-achv-open title="Achievements &amp; completion"></div><!-- filled by achievements.js; in the page so the menu does not grow while it loads -->
             <details class="controls-wrap"><summary>Controls</summary>
+            <script>if (matchMedia('(min-height: 900px) and (min-width: 900px)').matches) document.currentScript.parentElement.open = true; // tall screens: open before the first paint (main.js loads later)</script>
             <div class="touch-instructions">Drag the left side to steer or walk, and the right side to look. Use the gas / brake pedals while driving. Tap Use to interact, 🚶 to get out or in, 🧭 for navigation, and ⏸ for fast travel, position reset and settings. On foot, tap Run or push the movement stick to its edge to run.</div>
             <div class="controls">
                 <div><kbd>W</kbd><kbd>S</kbd> drive · <kbd>A</kbd><kbd>D</kbd> steer</div>
@@ -38,6 +40,7 @@
                 <a class="btn ghost" href="../">Skip the game → classic CV</a>
             </div>
             <script>try { if (localStorage.getItem('dmcv.save.session')) document.getElementById('continue').hidden = false; } catch (e) { /* storage unavailable: save.js decides */ }</script>
+            <details id="spot-select"><summary>🏛️ Bonus: Tourist spots <small>(on foot)</small></summary></details><!-- filled by game-spots.js -->
             <div class="row small">
                 <label>Quality <select id="quality"><option value="auto">Auto (recommended)</option><option value="ultra">Ultra</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (mobile)</option></select></label>
                 <label>Time of day <select id="timeofday"><option value="real">Real time (default)</option><option value="dawn">Dawn</option><option value="rush">Rush 08:30</option><option value="noon">Noon</option><option value="day">Day</option><option value="sunset">Golden hour</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>

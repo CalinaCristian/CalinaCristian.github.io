@@ -7,13 +7,18 @@
 //
 //   chessPuzzle(ctx, { x, y, z, source, onDone }) (x, z: the table; y: its top) → the board group
 import * as THREE from '../../vendor/three.module.min.js';
-import { GeoBatch, M } from './kit.js';
 import { activityFlow, activityBlocked } from './participation.js';
-import { PROBLEMS, createAttempt, position, sqName } from './chess-problem.js';
+import { PROBLEMS, createAttempt, position, sqName, inCheck } from './chess-problem.js';
+import { chessBoard } from './chess-board.js';
+import { chessDiagram } from './chess-diagram.js';
 import { castPeople, createVoice, panelLine, yawToward } from './spot-cast.js';
 
-const SQ = 0.075, LIMIT = 60;
-const KIND = { P: 'pawn', R: 'rook', N: 'knight', B: 'bishop', Q: 'queen', K: 'king' };
+const LIMIT = 60;
+// The card on a phone: the long help makes way for the board, the diagram sits beside the text, and the corner map and
+// camera button (either would end the bet) are put away while the player is seated.
+const CSS = `.sp-participation.sp-chess [data-status]{font-variant-numeric:tabular-nums}
+@media(max-width:600px),(max-height:500px){.sp-participation.sp-chess{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:start;padding:9px 12px}.sp-participation.sp-chess>*{grid-column:1/-1;min-width:0}.sp-participation.sp-chess [data-help]{display:none}.sp-participation.sp-chess h2{font-size:15px;margin:0 0 2px}.sp-participation.sp-chess [data-status],.sp-participation.sp-chess [data-line]{grid-column:1;margin:2px 0;font-size:13px}.sp-participation.sp-chess .sp-chess-diagram{grid-column:2;grid-row:2/span 2}.sp-participation.sp-chess nav{margin-top:4px}
+body.sp-chess-seated #spot-ui .sp-mini,body.sp-chess-seated .photo-open{display:none!important}}`;
 
 // What the regular and the onlooker say. [Romanian, English]; reviewed list: game/research/bucharest-spots.md.
 export const CHESS_LINES = {
@@ -35,30 +40,10 @@ export const CHESS_LINES = {
     kibitzKey: [['A văzut-o!', 'He saw it!']],
 };
 
-/** the six piece shapes, one white geometry each (coloured per instance) */
-function pieceGeometry(kind) {
-    const b = new GeoBatch(); b.cyl(0, 0, 0, .025, .012, '#fff', 'paint', 10); b.cyl(0, .012, 0, .013, kind === 'pawn' ? .035 : .05, '#fff', 'paint', 8);
-    if (kind === 'rook') b.cyl(0, .06, 0, .023, .018, '#fff', 'paint', 8);
-    else if (kind === 'knight') { b.box(.006, .055, 0, .026, .04, .024, '#fff', 'paint', 0, 0, -.35); b.box(.014, .084, 0, .035, .018, .024, '#fff', 'paint'); }
-    else { const h = kind === 'pawn' ? .06 : kind === 'bishop' ? .08 : .095; b.sphere(0, h, 0, .02, .022, .02, '#fff', 'paint', 8, 6);
-        if (kind === 'king') { b.box(0, h + .018, 0, .008, .025, .008, '#fff', 'paint'); b.box(0, h + .029, 0, .023, .007, .008, '#fff', 'paint'); }
-        if (kind === 'queen') b.cyl(0, h + .016, 0, .016, .008, '#fff', 'paint', 8); }
-    return b.build('chess-piece').children[0];
-}
-
 export function chessPuzzle(ctx, { x, y, z, source, onDone }) {
-    const flow = activityFlow(ctx), root = new THREE.Group(); root.name = 'cismigiu-chess-problem'; root.userData.noFloor = true; ctx.add(root);
+    const flow = activityFlow(ctx);
     // the visitor sits on the east seat and plays White: rank 1 nearest, the a-file on the left (south)
-    const at = (i) => ({ x: x + (3.5 - (i >> 3)) * SQ, z: z + (3.5 - (i & 7)) * SQ }), top = y + .006;
-    { const b = new GeoBatch(); b.box(x, y + .001, z, .62, .004, .62, '#3a3a3a', 'paint');
-        for (let i = 0; i < 64; i++) if (((i >> 3) + (i & 7)) % 2 === 1) { const p = at(i); b.box(p.x, y + .0052, p.z, SQ, .0008, SQ, '#e8e4d8', 'paint'); }
-        root.add(b.build('chess-problem-board', { castShadow: false })); }
-    const pools = {}, tint = { true: new THREE.Color('#f1e6cd'), false: new THREE.Color('#332e2a') };
-    for (const kind of Object.values(KIND)) { const g = pieceGeometry(kind), im = new THREE.InstancedMesh(g.geometry, g.material, 10); im.name = 'chess-' + kind; im.castShadow = true; im.count = 0; im.frustumCulled = false; root.add(im); pools[kind] = im; }
-    const glow = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false, fog: false });
-    const ring = new THREE.TorusGeometry(.031, .0035, 6, 24); ring.rotateX(Math.PI / 2);
-    const marker = (geo, mat, n, name) => { const m = new THREE.InstancedMesh(geo, mat, n); m.name = name; m.count = 0; m.frustumCulled = false; m.userData.noAudit = true; m.renderOrder = 3; root.add(m); return m; };
-    const selRing = marker(ring, glow('#ffd34d', 1), 1, 'chess-selected'), curRing = marker(ring, glow('#ffffff', .9), 1, 'chess-cursor'), dots = marker(new THREE.CylinderGeometry(.014, .014, .002, 14), glow('#4ade80', .9), 28, 'chess-targets');
+    const board = chessBoard(ctx, { x, y, z, lamp: { x: x + 0.2, z: z - 1.8 } }), at = board.at, root = board.root;
     // ---- the regular (seated opposite) and an onlooker; both fictional
     const cast = castPeople(ctx, [
         { x: x - .95, y: y - .8, z, yaw: -Math.PI / 2, pose: 'sit', phase: .7, scale: .97, dress: { top: '#5a4a3c', bottom: '#3b3a36', skin: '#d0aa88', hair: '#b9b6ae', acc: '#6b5a48' } },
@@ -66,24 +51,30 @@ export function chessPuzzle(ctx, { x, y, z, source, onDone }) {
     ], { name: 'chess-regular-and-onlooker-fictional' });
     const voice = createVoice(), REG = { el: null }, KIB = { el: null }, mouth = [{ x: x - .93, y: y + .62, z }, { x: x - 1.15, y: y + .7, z: z - 1.05 }];
     const pickLine = (list, n = Math.floor(Math.random() * list.length)) => list[Math.min(list.length - 1, n)];
-    const regular = (s, line, o) => voice.say(s, REG, mouth[0], line, o), onlooker = (s, line) => voice.say(s, KIB, mouth[1], line);
+    // (on a phone the seated view is all board: a bubble over the regular would cover the far ranks, so the line is read in the card)
+    const compact = () => !!panel && typeof matchMedia === 'function' && matchMedia('(max-width:600px),(max-height:500px)').matches;
+    const regular = (s, line, o) => voice.say(s, REG, mouth[0], line, { ...o, quiet: compact() }), onlooker = (s, line) => voice.say(s, KIB, mouth[1], line, { quiet: compact() });
 
     // ---- state
-    let index = 0, attempt = null, pieces = [], selected = -1, cursor = -1, left = LIMIT, phase = 'idle', hold = 0, solvedHere = 0, awarded = false, saidQuarter = false, wrongN = 0, afterHold = null, panel = null;
+    let index = 0, attempt = null, pieces = [], selected = -1, cursor = -1, lastMove = null, diagram = null, left = LIMIT, phase = 'idle', hold = 0, solvedHere = 0, awarded = false, saidQuarter = false, wrongN = 0, afterHold = null, panel = null;
     const events = [], record = (action, data = {}) => { events.push({ action, problem: PROBLEMS[index]?.id, ...data }); if (events.length > 200) events.shift(); };
     const layout = (pos) => { pieces = []; pos.b.forEach((p, i) => { if (p) pieces.push({ p, sq: i, ...at(i), from: null, t: 1, lift: 0, gone: false }); }); };
-    const write = () => {
-        const n = {}; for (const im of Object.values(pools)) im.count = 0;
-        for (const q of pieces) { if (q.gone) continue; const kind = KIND[q.p.toUpperCase()], im = pools[kind], k = (n[kind] = (n[kind] || 0) + 1) - 1; if (k >= 10) continue;
-            const white = q.p === q.p.toUpperCase(); im.setMatrixAt(k, M(q.x, top + q.lift, q.z, 0, white ? Math.PI : 0)); im.setColorAt(k, tint[white]); im.count = k + 1; }
-        for (const im of Object.values(pools)) { im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }
-        const put = (m, list) => { m.count = list.length; list.forEach((i, k) => { const p = at(i); m.setMatrixAt(k, M(p.x, top + .003, p.z)); }); m.instanceMatrix.needsUpdate = true; };
-        const live = phase === 'play'; put(selRing, live && selected >= 0 ? [selected] : []); put(curRing, live && cursor >= 0 ? [cursor] : []); put(dots, live && selected >= 0 ? attempt.targets(selected) : []);
+    /** the square of a king that stands in check, or -1 */
+    /** the position as it stands on the table (a reply the regular has not played yet is not in it) */
+    const shown = () => { const b = new Array(64).fill(null); for (const q of pieces) if (!q.gone && !pieces.some((m) => m !== q && m.takes === q)) b[q.sq] = q.p; for (const q of pieces) if (q.takes) b[q.sq] = q.p; return b; };
+    const checked = (b = shown()) => { for (const white of [true, false]) { const k = b.indexOf(white ? 'K' : 'k'); if (k >= 0 && b.includes(white ? 'k' : 'K') && inCheck({ b, white }, white)) return k; } return -1; };
+    const marks = () => {
+        const live = phase === 'play', all = live && selected >= 0 ? attempt.targets(selected) : [], b = shown();
+        return { cursor: live ? cursor : -1, selected: live ? selected : -1, targets: all.filter((i) => !b[i]), captures: all.filter((i) => b[i]), last: lastMove, check: checked(b), board: b };
     };
-    const setUp = () => { attempt = createAttempt(PROBLEMS[index], Math.random); layout(attempt.position); selected = -1; cursor = -1; write(); };
+    const write = () => {
+        const mk = marks(); for (const q of pieces) if (q.t >= 1) q.lift = mk.selected === q.sq && !q.gone ? 0.014 : 0; // (a picked-up piece is held just off the board)
+        board.draw(pieces, mk); diagram?.update({ whiteNear: board.whiteNear, ...mk, label: inWords() });
+    };
+    const setUp = () => { attempt = createAttempt(PROBLEMS[index], Math.random); layout(attempt.position); selected = -1; cursor = -1; lastMove = null; write(); };
     /** slide a piece from square a to b (a capture disappears when it lands) */
     const slide = (m) => { const mover = pieces.find((q) => q.sq === m.from && !q.gone), taken = pieces.find((q) => q.sq === m.to && !q.gone); if (!mover) return;
-        mover.from = { x: mover.x, z: mover.z }; mover.to = at(m.to); mover.t = 0; mover.sq = m.to; mover.takes = taken || null; if (m.promo) mover.p = mover.p === 'P' ? m.promo.toUpperCase() : m.promo; };
+        mover.from = { x: mover.x, z: mover.z }; mover.to = at(m.to); mover.t = 0; mover.sq = m.to; mover.takes = taken || null; lastMove = [m.from, m.to]; if (m.promo) mover.p = mover.p === 'P' ? m.promo.toUpperCase() : m.promo; };
     const moving = () => pieces.some((q) => q.t < 1);
     const stepPieces = (dt) => { let any = false; for (const q of pieces) { if (q.t >= 1) continue; any = true; q.t = Math.min(1, q.t + dt / .45); const k = q.t * q.t * (3 - 2 * q.t); q.x = q.from.x + (q.to.x - q.from.x) * k; q.z = q.from.z + (q.to.z - q.from.z) * k; q.lift = Math.sin(q.t * Math.PI) * .03;
         if (q.t === 1 && q.takes) { q.takes.gone = true; q.takes = null; } } return any; };
@@ -94,10 +85,9 @@ export function chessPuzzle(ctx, { x, y, z, source, onDone }) {
     const inWords = () => { const order = 'KQRBNP', list = (white) => pieces.filter((q) => !q.gone && (q.p === q.p.toUpperCase()) === white).sort((a, b) => order.indexOf(a.p.toUpperCase()) - order.indexOf(b.p.toUpperCase()) || a.sq - b.sq).map((q) => (q.p.toUpperCase() === 'P' ? '' : q.p.toUpperCase()) + sqName(q.sq)).join(' '); return `White: ${list(true)} · Black: ${list(false)}`; };
     function refresh() {
         const r = panel; if (!r) return; const E = touch() ? '' : ' (E)';
-        if (r.diagram) { const t = inWords(); if (r.diagram.textContent !== t) r.diagram.textContent = t; }
         r.progress.value = phase === 'play' || phase === 'reply' || phase === 'undo' ? left / LIMIT : phase === 'solved' ? 1 : 0;
         if (phase === 'play') { r.button.textContent = selected >= 0 ? `Put it down${E}` : `Pick up${E}`; r.busy = false;
-            r.status.textContent = `Problem ${index + 1} of ${PROBLEMS.length} · ${fmt(left)} · White mates in two. ${attempt.phase === 'second' ? 'Now the mating move.' : touch() ? 'Tap a white piece, then a green square.' : 'Click a white piece, then a green square (or arrows + E).'}`; }
+            r.status.textContent = `Problem ${index + 1} of ${PROBLEMS.length} · ${fmt(left)} · White mates in two. ${attempt.phase === 'second' ? 'Now the mating move.' : touch() ? 'Tap a white piece, then a marked square.' : 'Click a white piece, then a marked square (or arrows + E).'}${checked() >= 0 ? ' Check!' : ''}`; }
         else if (phase === 'solved') { r.busy = false; r.button.textContent = index < PROBLEMS.length - 1 ? `Next problem${E}` : `Stand up${E}`; r.status.textContent = `Solved with ${fmt(left)} left. ${index < PROBLEMS.length - 1 ? 'Stay for a harder one, or stand up.' : 'That was all three.'}`; }
         else if (phase === 'timeout') { r.busy = false; r.button.textContent = `Try again${E}`; r.status.textContent = 'The minute is up. Try the same problem again, or stand up.'; }
         else { r.busy = true; r.status.textContent = `Problem ${index + 1} of ${PROBLEMS.length} · ${fmt(left)}`; }
@@ -138,48 +128,55 @@ export function chessPuzzle(ctx, { x, y, z, source, onDone }) {
     let s0 = null;
 
     // ---- the seat: the camera sits over the east side of the board
-    const view = { from: null, sit: 0 }, v3 = new THREE.Vector3();
-    const placeCamera = (s, dt) => {
-        const rig = s.ctl.rig; if (!rig) return; view.sit = Math.min(1, view.sit + dt / .8); const k = view.sit * view.sit * (3 - 2 * view.sit), tall = s.camera.aspect < .8;
-        // (landscape: the panel sits bottom left, so the board is framed right of centre; portrait: the panel is at the top)
-        const P = v3.set(x + (tall ? .62 : .5), y + (tall ? 1.0 : .62), z + (tall ? 0 : .12)), A = new THREE.Vector3(x - (tall ? .24 : .06), y, z + (tall ? 0 : .2)), dx = A.x - P.x, dy = A.y - P.y, dz = A.z - P.z, yaw = Math.atan2(-dx, -dz), pitch = Math.atan2(dy, Math.hypot(dx, dz));
-        if (k < 1 && view.from) { let dyaw = yaw - view.from.yaw; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw)); rig.position.lerpVectors(view.from.pos, P, k); rig.rotation.set(view.from.pitch + (pitch - view.from.pitch) * k, view.from.yaw + dyaw * k, 0, 'YXZ'); }
-        else { rig.position.copy(P); rig.rotation.set(pitch, yaw, 0, 'YXZ'); }
+    const view = { from: null, sit: 0, pos: new THREE.Vector3(), pitch: 0, set: false, lens: '' };
+    const placeCamera = (s, dt, r) => {
+        const rig = s.ctl.rig; if (!rig) return; view.sit = Math.min(1, view.sit + dt / .8); const k = view.sit * view.sit * (3 - 2 * view.sit);
+        // (the board is framed in the part of the screen the panel leaves free; a resized window or a taller panel eases over)
+        const f = board.fit(s, r?.ui), ease = view.set ? Math.min(1, dt * 4) : 1; view.pos.lerp(f.pos, ease); view.pitch += (f.pitch - view.pitch) * ease; view.set = true;
+        if (k < 1 && view.from) { let dyaw = f.yaw - view.from.yaw; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw)); rig.position.lerpVectors(view.from.pos, view.pos, k); rig.rotation.set(view.from.pitch + (view.pitch - view.from.pitch) * k, view.from.yaw + dyaw * k, 0, 'YXZ'); }
+        else { rig.position.copy(view.pos); rig.rotation.set(view.pitch, f.yaw, 0, 'YXZ'); }
+        const cam = s.camera, fov = view.from ? view.from.fov + (f.fov - view.from.fov) * k : f.fov, shift = Math.round(f.shift * k), lens = [fov.toFixed(2), shift, f.W, f.H].join();
+        if (lens !== view.lens) { view.lens = lens; cam.fov = fov; if (shift) cam.setViewOffset(f.W, f.H, shift, 0, f.W, f.H); else cam.clearViewOffset(); cam.updateProjectionMatrix(); }
     };
-    const canvasOf = (s) => s.r3d?.renderer?.domElement || document.querySelector('canvas');
-    /** the square under a screen position (nearest square centre within about a square's width), or -1 */
+    const canvasOf = board.canvasOf;
+    /**
+     * The square meant by a click or a tap: what is seen there. A piece is drawn over part of the square behind it, so
+     * a tap on a piece's body means that piece when it can be picked up or taken, and the square of the board if not.
+     */
     const squareAt = (s, cx, cy) => {
-        const cam = s.camera, rect = canvasOf(s).getBoundingClientRect(); s.ctl.rig?.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert();
-        const scr = (p) => { v3.set(p.x, top, p.z).project(cam); return [rect.left + (v3.x + 1) / 2 * rect.width, rect.top + (1 - v3.y) / 2 * rect.height]; };
-        let best = -1, bd = Infinity; for (let i = 0; i < 64; i++) { const [sx, sy] = scr(at(i)), d = Math.hypot(sx - cx, sy - cy); if (d < bd) { bd = d; best = i; } }
-        const [ax, ay] = scr(at(27)), [bx, by] = scr(at(28)); return bd < Math.max(18, Math.hypot(ax - bx, ay - by) * .75) ? best : -1;
+        const hit = board.pick(s, cx, cy, pieces); if (hit.piece < 0 || hit.piece === hit.square) return hit.square;
+        const targets = selected >= 0 ? attempt.targets(selected) : [], useful = (i) => i >= 0 && (targets.includes(i) || attempt.movable().includes(i));
+        return useful(hit.piece) || !useful(hit.square) ? hit.piece : hit.square;
     };
-    const screenOf = (s, i) => { const cam = s.camera, rect = canvasOf(s).getBoundingClientRect(), p = at(i); s.ctl.rig?.updateMatrixWorld(true); cam.updateMatrixWorld(true); cam.matrixWorldInverse.copy(cam.matrixWorld).invert(); v3.set(p.x, top, p.z).project(cam); return { x: rect.left + (v3.x + 1) / 2 * rect.width, y: rect.top + (1 - v3.y) / 2 * rect.height }; };
+    const screenOf = (s, i) => board.screenOf(s, i);
     let listening = null;
     const listen = (s, r) => {
         const canvas = canvasOf(s), mine = (e) => e.target === canvas && panel === r && !activityBlocked(s); let ptr = null;
         const mousedown = (e) => { if (mine(e) && e.button === 0) e.stopPropagation(); }; // (a click on the board must not capture the mouse)
         const down = (e) => { if (!mine(e) || (e.pointerType === 'mouse' && e.button !== 0) || ptr) return; ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false }; };
-        const moveP = (e) => { if (ptr && e.pointerId === ptr.id && Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) > 9) ptr.moved = true; };
+        const moveP = (e) => { if (ptr && e.pointerId === ptr.id && Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y) > 9) ptr.moved = true;
+            if (e.pointerType === 'mouse' && mine(e) && phase === 'play' && !moving()) { const i = squareAt(s, e.clientX, e.clientY); if (i >= 0 && i !== cursor) { cursor = i; write(); } } }; // (the marker follows the mouse)
         const up = (e) => { if (!ptr || e.pointerId !== ptr.id) return; const p = ptr; ptr = null; if (!p.moved && e.type === 'pointerup' && panel === r && !activityBlocked(s)) { const i = squareAt(s, e.clientX, e.clientY); if (i >= 0) tapSquare(i, s); } };
         const old = canvas.style.touchAction; canvas.style.touchAction = 'none';
         window.addEventListener('mousedown', mousedown, true); window.addEventListener('pointerdown', down, true); window.addEventListener('pointermove', moveP, true); window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
         listening = () => { window.removeEventListener('mousedown', mousedown, true); window.removeEventListener('pointerdown', down, true); window.removeEventListener('pointermove', moveP, true); window.removeEventListener('pointerup', up, true); window.removeEventListener('pointercancel', up, true); canvas.style.touchAction = old; listening = null; };
     };
     (ctx.extras.sceneCleanups ||= []).push(() => listening?.());
-    const stand = (s) => { listening?.(); panel = null; phase = 'idle'; view.sit = 0; view.from = null; cast.set(0, { pose: 'sit' }); setUp(); s.ctl.place?.(); };
+    const stand = (s) => { listening?.(); if (view.lens) { view.lens = ''; s.camera.clearViewOffset(); if (view.from) s.camera.fov = view.from.fov; s.camera.updateProjectionMatrix(); } document.body.classList.remove('sp-chess-seated'); diagram = null; view.set = false; panel = null; phase = 'idle'; view.sit = 0; view.from = null; cast.set(0, { pose: 'sit' }); setUp(); s.ctl.place?.(); };
 
     ctx.interactables.push({ kind: 'chess-problem', source, x: x + .95, z, r: 1.8, label: 'Take the bet: mate in two at La Șahiști', tourActivityIds: ['chess-problem'], cond: () => !flow.active, use: (s) => flow.begin(s, {
         title: 'Mat în două · La Șahiști', action: 'Pick up', cameraRide: true,
         help: 'You play White: mate in two moves, inside a minute. A wrong try is answered on the board and the pieces go back; the clock keeps running.',
-        started(s, r) { s0 = s; panel = r; solvedHere = 0; wrongN = 0; const p = s.ctl.rig; view.from = p ? { pos: p.position.clone(), pitch: p.rotation.x, yaw: p.rotation.y } : null; view.sit = 0;
+        started(s, r) { s0 = s; panel = r; solvedHere = 0; wrongN = 0; const p = s.ctl.rig; view.from = p ? { pos: p.position.clone(), pitch: p.rotation.x, yaw: p.rotation.y, fov: s.camera.fov } : null; view.sit = 0;
             r.leave = r.ui.querySelector('[data-leave]'); r.leave.textContent = 'Stand up'; r.leave.onclick = () => leave();
-            voice.onLine = panelLine(r); r.diagram = document.createElement('p'); r.diagram.style.cssText = 'font-size:12.5px;opacity:.85'; r.ui.insertBefore(r.diagram, r.progress);
+            if (!document.getElementById('sp-chess-css')) { const st = document.createElement('style'); st.id = 'sp-chess-css'; st.textContent = CSS; document.head.append(st); }
+            r.ui.classList.add('sp-chess'); document.body.classList.add('sp-chess-seated'); view.set = false;
+            voice.onLine = panelLine(r); diagram = chessDiagram({ onTap: (i) => { if (panel === r && !activityBlocked(s)) tapSquare(i, s); } }); r.ui.insertBefore(diagram.el, r.progress);
             listen(s, r); index = Math.min(index, PROBLEMS.length - 1); begin(s, CHESS_LINES.bet[0]); },
         actioned(s) { mainAction(s); },
         key,
         update(dt, s, r) {
-            s.input?.takeLook?.(); placeCamera(s, dt); voice.update(dt, s);
+            s.input?.takeLook?.(); placeCamera(s, dt, r); voice.update(dt, s);
             const crowd = s.spot?.crowd; if (crowd) { crowd.chatT = Math.max(crowd.chatT ?? 0, 2); crowd.idleT = 0; } // (only the two at the table talk over the problem)
             if (['play', 'reply', 'undo'].includes(phase)) { left -= dt;
                 if (!saidQuarter && left <= 15 && phase === 'play') { saidQuarter = true; regular(s, CHESS_LINES.quarter[0]); }
@@ -196,6 +193,6 @@ export function chessPuzzle(ctx, { x, y, z, source, onDone }) {
 
     ctx.extras.chessProblem = { source, table: { x, y, z }, problems: PROBLEMS, regular: { fictional: true, x: x - .95, z }, onlooker: { fictional: true, x: x - 1.15, z: z - 1.05 },
         debug: { state: () => ({ index, phase, left, selected, cursor, solvedHere, awarded, attempt: attempt.phase, board: attempt.position.b.map((p) => p || '.').join(''), pieces: pieces.filter((q) => !q.gone).map((q) => q.p + sqName(q.sq)) }),
-            tap: (i, s) => tapSquare(i, s), screen: (s, name) => screenOf(s, typeof name === 'string' ? (name.charCodeAt(0) - 97) + 8 * (+name[1] - 1) : name), events: () => events.map((e) => ({ ...e })), setLeft: (t) => { left = t; }, start: position(PROBLEMS[0].fen) } };
+            tap: (i, s) => tapSquare(i, s), board, marks: () => marks(), view: () => board.fit(s0, panel?.ui), setIndex: (n) => { index = Math.max(0, Math.min(PROBLEMS.length - 1, n)); if (panel) begin(s0, CHESS_LINES.bet[0]); else setUp(); }, squareAt: (s, cx, cy) => squareAt(s, cx, cy), screen: (s, name) => screenOf(s, typeof name === 'string' ? (name.charCodeAt(0) - 97) + 8 * (+name[1] - 1) : name), events: () => events.map((e) => ({ ...e })), setLeft: (t) => { left = t; }, start: position(PROBLEMS[0].fen) } };
     return root;
 }

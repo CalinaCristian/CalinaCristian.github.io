@@ -138,6 +138,19 @@ R15.11 **Visit content**:
   refutation, the pieces go back and the clock keeps running; a timeout offers the same problem again. Solving the
   first problem completes the activity; two harder ones follow for those who stay. Every problem has exactly one key
   move, proven by the rules engine in `game/dev/chess-problem.test.mjs`. No stake is named.
+  The position must read at a glance on a desktop and on a phone (portrait and landscape), by day, at dusk, at night
+  and in rain or snow (`chess-board.js`): a wooden board with mid-tone light and dark squares and a frame lettered
+  a–h / 1–8 for the seated player; Staunton pieces with their own silhouettes (king's cross, queen's coronet, rook's
+  battlements, bishop's mitre and cut, knight's head in profile, pawn), ivory and near-black, each with an outline
+  (dark round White, pale round Black) and a contact shadow; the seated view looks down steeply through a long lens
+  and frames the whole board in the part of the screen the card leaves free. Markers differ in shape as well as
+  colour and are unlit, so they read the same at noon and at night: corner brackets (cursor), a frame and a lifted
+  piece with an amber outline (selected), dots (legal squares), corner wedges (captures), a hatched tint (last move,
+  both squares) and a red star under a king in check. The card shows the same position as a figurine diagram with
+  the same markers (`chess-diagram.js`); a click or tap on it plays like one on the board. A tap on a piece's body
+  means that piece, not the square its head covers. On a phone the card drops its help text, shows the diagram
+  beside the status, reads the regular's lines in the card instead of a bubble over the board, and the corner map
+  and camera button are put away while seated. A lantern by the table lights the board at night.
 - **Cișmigiu — bike.** The
   bike station by the arrival alley is an estimate (none is mapped); a bike stays where the rider got off and E beside it
   gets back on. On the bike the rider sees their own forearms and hands on the grips; the bar, stem, fork and front

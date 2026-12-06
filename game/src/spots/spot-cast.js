@@ -29,12 +29,12 @@ export function createVoice({ onLine = null } = {}) {
     const queue = []; let wait = 0, last = null;
     const show = (s, q) => {
         const layer = s.ui?.bubbles; last = q; onLine?.(q);
-        if (layer?.say) { if (q.who.el) { const old = layer.list.find((b) => b.el === q.who.el); if (old) old.until = 0; } q.who.el = layer.say(q.at, q.ro, q.en, q.cls || 'friendly', 'ro'); q.who.el.dataset.prio = '1'; }
+        if (layer?.say && !q.quiet) { if (q.who.el) { const old = layer.list.find((b) => b.el === q.who.el); if (old) old.until = 0; } q.who.el = layer.say(q.at, q.ro, q.en, q.cls || 'friendly', 'ro'); q.who.el.dataset.prio = '1'; }
         wait = Math.min(3, 1 + (q.ro.length + q.en.length) * 0.014);
     };
     return {
-        /** who: any stable object per speaker (its last bubble is replaced); at: {x, y, z}; line: [ro, en] */
-        say(s, who, at, line, { now = false, cls } = {}) { if (!line) return; const q = { who, at, ro: line[0], en: line[1], cls }; if (now) { queue.length = 0; show(s, q); } else { if (queue.length > 2) queue.shift(); queue.push(q); if (wait <= 0) show(s, queue.shift()); } },
+        /** who: any stable object per speaker (its last bubble is replaced); at: {x, y, z}; line: [ro, en]; quiet: no bubble, the line goes to `onLine` only */
+        say(s, who, at, line, { now = false, cls, quiet = false } = {}) { if (!line) return; const q = { who, at, ro: line[0], en: line[1], cls, quiet }; if (now) { queue.length = 0; show(s, q); } else { if (queue.length > 2) queue.shift(); queue.push(q); if (wait <= 0) show(s, queue.shift()); } },
         update(dt, s) { if (wait > 0) wait -= dt; if (wait <= 0 && queue.length) show(s, queue.shift()); },
         get last() { return last; }, get busy() { return wait > 0 || queue.length > 0; },
         set onLine(f) { onLine = f; },

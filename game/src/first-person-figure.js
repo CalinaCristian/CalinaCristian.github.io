@@ -1,8 +1,9 @@
 // The player's own body outside the car, seen in first person: a torso without a head (the camera is the head), two
 // legs that bend at the knee, shoes (with blades on the ice). One mesh, one draw call, placed on the CPU each frame from
 // a pose: where the hips and the neck are and where each sole stands. Same clothes as the driver in the car
-// (first-person-body.js: PLAYER_BODY). The rider on a rented bike (spots/bike.js) poses it; the arms are the shared
-// first-person hands (first-person-hands.js) and join `shoulder`. The material keeps the near plane from cutting the body open (handsDepthPatch), the torso is closed on
+// (first-person-body.js: PLAYER_BODY). The rider on a rented bike (spots/bike.js) and the walker on foot or on skates
+// (first-person-walk.js) pose it; the arms are the shared first-person hands (first-person-hands.js) and join
+// `shoulder`. The material keeps the near plane from cutting the body open (handsDepthPatch), the torso is closed on
 // top, it casts no shadow and has no collider.
 import * as THREE from '../vendor/three.module.min.js';
 import { handsDepthPatch } from './first-person-hands.js';

@@ -14,6 +14,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { collideBuildings } from './world-collide.js';
 import { clamp, damp } from './util.js';
+import { makeWalkBody } from './first-person-walk.js';
 
 const EYE = 1.65, R = 0.3, WALK = 1.7, RUN = 4.6, JUMP_V = 4.4, G = 9.8, STEP = 0.7; // (after round 6: hills / kerbs / canal copings no longer stop you dead; a jump clears ≈ 1 m)
 
@@ -22,6 +23,7 @@ export class OnFootController {
         this.scene = scene; this.camera = camera; this.input = input; this.colliders = colliders; this.world = world;
         this.traffic = traffic; this.audio = audio; this.obstacles = obstacles; this.groundAtFn = groundAt;
         this.rig = new THREE.Object3D(); this.rig.rotation.order = 'YXZ'; this.rig.name = 'onfoot';
+        this.body = makeWalkBody(); // the player's own body under the camera (first-person-walk.js)
         this.x = 0; this.z = 0; this.y = 0; this.heading = 0; this.pitch = 0;
         this.vx = 0; this.vz = 0; this.vy = 0; this.jumpY = 0; this.vel = 0; this.t = 0; this.stepT = 0;
         this.active = false; this.bumped = 0;
@@ -35,10 +37,11 @@ export class OnFootController {
         this.x = x; this.z = z; this.heading = heading; this.pitch = 0; this.vx = this.vz = this.vy = 0; this.jumpY = 0;
         this.y = y ?? this.groundAt(x, z, 0);
         if (!this.rig.parent) this.scene.add(this.rig);
+        if (this.body.group.parent !== this.scene) this.scene.add(this.body.group);
         this.rig.add(this.camera); this.camera.position.set(0, 0, 0); this.camera.rotation.set(0, 0, 0);
         this.active = true; this.place();
     }
-    exit() { this.active = false; if (this.camera.parent === this.rig) this.rig.remove(this.camera); if (this.rig.parent) this.rig.parent.remove(this.rig); }
+    exit() { this.active = false; this.body.group.removeFromParent(); if (this.camera.parent === this.rig) this.rig.remove(this.camera); if (this.rig.parent) this.rig.parent.remove(this.rig); }
     teleport(x, z, heading = this.heading) { this.x = x; this.z = z; this.heading = heading; this.vx = this.vz = 0; this.y = this.groundAt(x, z, this.y); this.place(); }
     groundAt(x, z, y) {
         if (this.groundAtFn) return this.groundAtFn(x, z, y);
@@ -47,7 +50,7 @@ export class OnFootController {
         return 0;
     }
     update(dt) {
-        if (!this.active) return;
+        if (!this.active) { this.body.idle(); return; }
         dt = Math.min(dt, 0.05); this.t += dt;
         const inp = this.input;
         const lk = inp.takeLook();
@@ -90,7 +93,7 @@ export class OnFootController {
         if (this.vy !== 0 || this.jumpY > 0) { this.vy -= G * dt; this.jumpY += this.vy * dt; if (this.jumpY <= 0) { this.jumpY = 0; this.vy = 0; } }
         // footsteps
         if (this.jumpY <= 0 && this.vel > 0.5) { this.stepT += dt * this.vel; if (this.stepT > (this.vel > 3 ? 1.6 : 1.3)) { this.stepT = 0; this.audio?.blip?.(this.vel > 3 ? 170 : 140, 0.025, 0.015); } }
-        this.place();
+        this.place(); this.body.step(dt, this);
     }
     place() {
         const bob = this.jumpY > 0 ? 0 : Math.sin(this.t * 7.5 * (this.vel > 3 ? 1.35 : 1)) * 0.025 * Math.min(1.6, this.vel / 2);

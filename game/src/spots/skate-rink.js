@@ -213,7 +213,7 @@ export function skateRink(ctx, { ring, y, stand, shore = null, winter, source, o
                     if (st.down <= 0) skateFeet(st.x, st.z, st.yaw, st.stroke, st.stride, st.plough, (f, x, z, on) => marks.mark(1000 + f, x, z, on && sk.speed > .3, .25)); else { marks.mark(1000, 0, 0, false); marks.mark(1001, 0, 0, false); }
                     // the fall: a tumble forward onto the ice, a moment down, up again
                     const down = st.down > 0 ? Math.min(1, (SKATE.down - st.down) / .35, st.down / .5) : 0; ride.tumble += (down - ride.tumble) * Math.min(1, dt * 10);
-                    const lk = inp.takeLook?.() || { dx: 0, dy: 0 }; ride.look = Math.max(-2.4, Math.min(2.4, ride.look - lk.dx * .0024)); ride.pitch = Math.max(-.9, Math.min(.8, ride.pitch - lk.dy * .0024));
+                    const lk = inp.takeLook?.() || { dx: 0, dy: 0 }; ride.look = Math.max(-2.4, Math.min(2.4, ride.look - lk.dx * .0024)); ride.pitch = Math.max(-1.3, Math.min(.8, ride.pitch - lk.dy * .0024)); // (down to the skater's own boots)
                     if (Math.abs(lk.dx) < .01 && sk.speed > .5) ride.look *= Math.max(0, 1 - dt * .6);
                     // the head rides the stroke: over the carrying leg (away from the pushing one), down a little in each push,
                     // rolling into a turn and with the stroke, a touch forward at speed
@@ -221,6 +221,7 @@ export function skateRink(ctx, { ring, y, stand, shore = null, winter, source, o
                     ride.sway += (sway - ride.sway) * Math.min(1, dt * 12);
                     s.ctl.rig.position.set(st.x - Math.cos(st.yaw) * ride.sway, iceY + 1.62 - dip - 1.15 * k, st.z + Math.sin(st.yaw) * ride.sway);
                     s.ctl.rig.rotation.set((ride.pitch - .03 * sp * st.stride) * (1 - k) - .95 * k, st.yaw + Math.PI + ride.look * (1 - k), (-st.lean * .15 * sp - .028 * st.stride * sn) * (1 - k) + .5 * k, 'YXZ');
+                    s.ctl.body?.skate(dt, { x: st.x, y: iceY, z: st.z, heading: st.yaw + Math.PI, speed: sk.speed, push: inp.throttle || 0, pitch: ride.pitch, down: k, rig: s.ctl.rig }); // the skater's own legs, boots and blades (first-person-walk.js)
                     s.ctl.x = st.x; s.ctl.z = st.z;
                     r.progress.value = Math.min(1, (st.laps + Math.max(0, st.lapAngle) / (Math.PI * 2)) / SKATE.laps);
                     r.status.textContent = st.down > 0 ? 'Down on the ice… that lap starts again.' : st.done ? `Three laps done · ${sk.speed.toFixed(1)} m/s · skate on, or leave the ice` : `Lap ${Math.min(SKATE.laps, st.laps + 1)} of ${SKATE.laps} · ${sk.speed.toFixed(1)} m/s${st.wrongWay > 1.5 ? ' · the others skate the other way' : ''}`;

@@ -145,6 +145,11 @@ R15.11 **Visit content**:
     fade, a hard stop or turn throws ice spray. Hitting the boards at speed or a skater is a fall that restarts the
     lap. `skating.js` publishes the visitor's stroke phase, stride, lean, speed, slip and plough (`body`) for a
     first-person body.
+  - *The skater's own body.* On the ice the skater sees their own body (the walker's body of
+    `game/src/first-person-walk.js` on blades): knees bent, boots with steel blades ahead of the knees, each push
+    taking one foot out to the side and back with its toe turned out before it comes in and glides, both feet gliding
+    while the skater coasts, toes turned in for the snow-plough, the arms out a little for balance; the look reaches
+    down to the boots (pitch −1.3 rad) and the body is hidden during a fall.
   - *The other skaters* (`rink-skaters.js`, the crowd's `skate` pose) skate, never walk: knees bent, trunk forward,
     the pushing leg out to the side and back, a glide between strokes, arms swinging or behind the back, a lean into
     the bend, a snow-plough to slow down, boots with blades; speed comes only from strokes. A cast with variety:

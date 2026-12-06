@@ -7,6 +7,7 @@
 // ============================================================================
 import * as THREE from '../../vendor/three.module.min.js';
 import { clamp, inPoly, distSeg } from './kit.js';
+import { makeWalkBody } from '../first-person-walk.js';
 
 /** spatial hash over colliders: array with .query(x, z, r, cb) (OnFootController uses it) */
 export function colliderIndex(list, cell = 16) {
@@ -72,7 +73,7 @@ const EYE = 1.65, R = 0.3, WALK = 1.7, RUN = 4.6, JUMP_V = 4.0, G = 9.8, STEP = 
 export class LocalWalker {
     constructor({ scene, camera, input, colliders = null, obstacles = null, groundAt = null, audio = null } = {}) {
         Object.assign(this, { scene, camera, input, colliders, obstacles, groundAtFn: groundAt, audio });
-        this.rig = new THREE.Object3D(); this.rig.rotation.order = 'YXZ'; this.rig.name = 'spot-walker';
+        this.rig = new THREE.Object3D(); this.rig.rotation.order = 'YXZ'; this.rig.name = 'spot-walker'; this.body = makeWalkBody(); // (the player's own body under the camera: first-person-walk.js)
         this.x = 0; this.z = 0; this.y = 0; this.heading = 0; this.pitch = 0; this.vx = 0; this.vz = 0; this.vy = 0; this.jumpY = 0; this.vel = 0; this.t = 0; this.active = false; this.local = true;
     }
     get position() { return { x: this.x, z: this.z, y: this.y + this.jumpY, heading: this.heading }; }
@@ -80,11 +81,11 @@ export class LocalWalker {
     get fz() { return -Math.cos(this.heading); }
     get speed() { return this.vel; }
     groundAt(x, z, y) { return this.groundAtFn ? this.groundAtFn(x, z, y) : 0; }
-    enter(x, z, heading = 0, y = null) { this.x = x; this.z = z; this.heading = heading; this.pitch = 0; this.y = y ?? this.groundAt(x, z, 0); if (!this.rig.parent) this.scene.add(this.rig); this.rig.add(this.camera); this.camera.position.set(0, 0, 0); this.camera.rotation.set(0, 0, 0); this.active = true; this.place(); }
-    exit() { this.active = false; this.rig.remove(this.camera); this.rig.removeFromParent(); }
+    enter(x, z, heading = 0, y = null) { this.x = x; this.z = z; this.heading = heading; this.pitch = 0; this.y = y ?? this.groundAt(x, z, 0); if (!this.rig.parent) this.scene.add(this.rig); if (this.body.group.parent !== this.scene) this.scene.add(this.body.group); this.rig.add(this.camera); this.camera.position.set(0, 0, 0); this.camera.rotation.set(0, 0, 0); this.active = true; this.place(); }
+    exit() { this.active = false; this.body.group.removeFromParent(); this.rig.remove(this.camera); this.rig.removeFromParent(); }
     teleport(x, z, heading = this.heading) { this.x = x; this.z = z; this.heading = heading; this.vx = this.vz = 0; this.y = this.groundAt(x, z, this.y); this.place(); }
     update(dt) {
-        if (!this.active) return; dt = Math.min(dt, 0.05); this.t += dt;
+        if (!this.active) { this.body.idle(); return; } dt = Math.min(dt, 0.05); this.t += dt;
         const inp = this.input, lk = inp.takeLook?.() || { dx: 0, dy: 0 };
         this.heading -= lk.dx * 0.0024; this.pitch = clamp(this.pitch - lk.dy * 0.0024, -1.3, 1.3);
         const K = inp.keys || new Set(), mouse = inp.lookHeld || inp.locked;
@@ -120,7 +121,7 @@ export class LocalWalker {
         this.vel = Math.hypot(this.x - ox, this.z - oz) / Math.max(dt, 1e-4);
         if ((inp.take?.('Space') || this.auto?.jump) && this.jumpY <= 0) { this.vy = JUMP_V; if (this.auto) this.auto.jump = false; }
         if (this.vy !== 0 || this.jumpY > 0) { this.vy -= G * dt; this.jumpY += this.vy * dt; if (this.jumpY <= 0) { this.jumpY = 0; this.vy = 0; } }
-        this.place();
+        this.place(); this.body.step(dt, this);
     }
     place() {
         const bob = this.jumpY > 0 ? 0 : Math.sin(this.t * 7.5 * (this.vel > 3 ? 1.35 : 1)) * 0.025 * Math.min(1.6, this.vel / 2);

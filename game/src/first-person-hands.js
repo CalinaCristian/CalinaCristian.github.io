@@ -7,7 +7,8 @@
 // (rim, grip), so a hand lies on it without a gap and never cuts into it; the forearm runs from the wrist toward an
 // elbow point fixed in the vehicle, the upper arm from there to a point just under and behind the camera. That end is
 // behind the camera plane at every look angle, so no shoulder or arm end can ever come into view, and the vertex shader
-// keeps the arm from being cut open by the near plane (handsDepthPatch).
+// keeps the arm from being cut open by the near plane (handsDepthPatch). In the car the driver has a body
+// (first-person-body.js): there the upper arm joins its shoulder instead, over an elbow at fixed arm lengths.
 import * as THREE from '../vendor/three.module.min.js';
 
 /** the player's arm: skin as the hand that holds a glass in the visits, a slate sleeve that reads against a dark dash */
@@ -24,8 +25,8 @@ const CUFF_Z = 0.112, CUFF_Y = 0.016;          // where the sleeve starts on the
 const FOREARM = 0.25;
 // arm skin: [distance along the forearm from the cuff | −1 elbow | −2 past the elbow | −3 shoulder end, radius, cuff colour]
 const ARM_RINGS = [[0, 0.0315, 1], [0.022, 0.033, 1], [0.03, 0.031, 0], [0.13, 0.037, 0], [FOREARM - 0.055, 0.041, 0], [-1, 0.043, 0], [-2, 0.044, 0], [-3, 0.052, 0]];
-const ELBOW_OUT = 0.065;
-const HAND_VERTS = HAND_RINGS.length * SEG + 2, THUMB_VERTS = THUMB_R.length * TSEG + 2, ARM_VERTS = ARM_RINGS.length * SEG + 1;
+const ELBOW_OUT = 0.065, SHOULDER_CAP = 0.045; // (the cap: how far the rounded end of the shoulder stands out)
+const HAND_VERTS = HAND_RINGS.length * SEG + 2, THUMB_VERTS = THUMB_R.length * TSEG + 2, ARM_VERTS = ARM_RINGS.length * SEG + 2;
 const SIDE_VERTS = HAND_VERTS + THUMB_VERTS + ARM_VERTS;
 
 /** the hand skin in its flat rest pose → { pos, nor } (right hand), smooth normals */
@@ -77,11 +78,11 @@ export class FirstPersonHands {
             const tb = HAND_VERTS; // thumb: rings base → tip, then the base point and the tip point
             for (let k = 0; k < THUMB_R.length - 1; k++) for (let i = 0; i < TSEG; i++) { const a = tb + k * TSEG + i, b = tb + k * TSEG + (i + 1) % TSEG; tri(a, b, a + TSEG); tri(b, b + TSEG, a + TSEG); }
             for (let i = 0; i < TSEG; i++) { const o = tb + (THUMB_R.length - 1) * TSEG; tri(tb + THUMB_VERTS - 1, o + i, o + (i + 1) % TSEG); tri(tb + THUMB_VERTS - 2, tb + (i + 1) % TSEG, tb + i); }
-            const ab = HAND_VERTS + THUMB_VERTS; // arm: the cuff's face point, then the rings wrist → shoulder
-            for (let i = 0; i < SEG; i++) armTri(ab, ab + 1 + (i + 1) % SEG, ab + 1 + i);
+            const ab = HAND_VERTS + THUMB_VERTS, last = ab + 1 + (ARM_RINGS.length - 1) * SEG, capV = ab + ARM_VERTS - 1; // arm: the cuff's face point, the rings wrist → shoulder, the point that closes the shoulder
+            for (let i = 0; i < SEG; i++) { armTri(ab, ab + 1 + (i + 1) % SEG, ab + 1 + i); armTri(capV, last + i, last + (i + 1) % SEG); }
             for (let k = 0; k < ARM_RINGS.length - 1; k++) for (let i = 0; i < SEG; i++) { const a = ab + 1 + k * SEG + i, b = ab + 1 + k * SEG + (i + 1) % SEG; armTri(a, b, a + SEG); armTri(b, b + SEG, a + SEG); }
             for (let v = 0; v < SIDE_VERTS; v++) {
-                const arm = v >= ab, ring = arm && v > ab ? Math.floor((v - ab - 1) / SEG) : 0;
+                const arm = v >= ab, ring = arm && v > ab ? Math.min(ARM_RINGS.length - 1, Math.floor((v - ab - 1) / SEG)) : 0;
                 const c = !arm ? skin : (v === ab || ARM_RINGS[ring][2]) ? cuff : sleeve, o = (base + v) * 3;
                 const k = v === ab ? 0.55 : 1; // (the cuff's opening is in its own shade)
                 col[o] = c.r * k; col[o + 1] = c.g * k; col[o + 2] = c.b * k;
@@ -163,7 +164,11 @@ export class FirstPersonHands {
                 N[o] = nx; N[o + 1] = ny; N[o + 2] = nz;
             }
         }
+        o = (ab + ARM_VERTS - 1) * 3; // the shoulder's rounded end
+        P[o] = q.shoulder.x + _u.x * SHOULDER_CAP; P[o + 1] = q.shoulder.y + _u.y * SHOULDER_CAP; P[o + 2] = q.shoulder.z + _u.z * SHOULDER_CAP; N[o] = _u.x; N[o + 1] = _u.y; N[o + 2] = _u.z;
     }
+    /** where a pose's sleeve starts on the wrist → out */
+    wrist(q, out) { return out.copy(q.o).addScaledVector(q.y, CUFF_Y).addScaledVector(q.z, CUFF_Z); }
 }
 
 /** Material patch: the arms run back to the camera, so the near plane must not cut them open. Chain after any other
@@ -188,22 +193,24 @@ const smooth = (v) => { const t = Math.max(0, Math.min(1, v)); return t * t * (3
 
 /**
  * The driver's hands on the steering wheel (vehicle-cockpit.js). Coordinates = the cockpit's; `wheel` = { pos, tilt, r,
- * tube } of the cockpit's wheel, `rest` = where a hand lies on the centre console (the gear selector).
+ * tube } of the cockpit's wheel, `rest` = where a hand lies on the centre console (the gear selector), `body` = the
+ * driver's body (first-person-body.js): the arms then join its shoulders and bend at an elbow of their own.
  * setStyle(name): 'ten-two' = both hands on the rim at ten and two; 'one-hand' = the left hand over the top of the rim
  * at twelve, the right one lying on the gear selector (DRIVER_HOLD picks one per city).
- * update(dt, wheelAngle, head): wheelAngle = the wheel group's rotation.z; head = the camera holder (position +
- * quaternion in cockpit space). The hands turn with the rim up to ±40° and then let it slide through, so they stay on
+ * update(dt, wheelAngle, head, pedal): wheelAngle = the wheel group's rotation.z; head = the camera holder (position +
+ * rotation in cockpit space); pedal −1 … 1 = brake … accelerator for the body's right foot. The hands turn with the rim up to ±40° and then let it slide through, so they stay on
  * their own side of the wheel at full lock. honk(): the right palm goes to the hub pad and back.
  */
 export const DRIVER_HOLD = { bucharest: 'one-hand', seattle: 'ten-two' };
 const DRAPE = 0.03;                             // m the knuckles of a hand draped over the rim lie beyond it
 const TEN_TWO = Math.PI / 6;                    // rad above the wheel's horizontal: ten and two on a clock face
-export function makeDriverHands(material, wheel, { rest = null } = {}) {
+const UPPER_ARM = 0.31, REACH = 0.06;           // m shoulder → elbow; how far a shoulder comes forward for a far hand
+export function makeDriverHands(material, wheel, { rest = null, body = null } = {}) {
     const hands = new FirstPersonHands(material, { aMat: true, name: 'driver-hands' });
     const C = wheel.pos, R = wheel.r, tube = wheel.tube + 0.0012;
     const ax = new THREE.Vector3(0, -Math.sin(wheel.tilt), Math.cos(wheel.tilt)), up = new THREE.Vector3(0, Math.cos(wheel.tilt), Math.sin(wheel.tilt)), ex = new THREE.Vector3(1, 0, 0);
     const rad = new THREE.Vector3(), restO = [new THREE.Vector3(), new THREE.Vector3()], elbow0 = [new THREE.Vector3(), new THREE.Vector3()];
-    const hO = new THREE.Vector3(), hX = new THREE.Vector3(), hY = new THREE.Vector3(), hZ = new THREE.Vector3();
+    const hO = new THREE.Vector3(), hX = new THREE.Vector3(), hY = new THREE.Vector3(), hZ = new THREE.Vector3(), wr = new THREE.Vector3(), dir = new THREE.Vector3(), pole = new THREE.Vector3();
     const TURN = 0.7, SLIDE = 1.15, ROLL = 0.4; // rad: the hands follow the rim this far, the furthest they go, how far the back of the hand faces the driver
     const follow = (a) => { const m = Math.abs(a); return m <= TURN ? a : Math.sign(a) * (TURN + (SLIDE - TURN) * Math.tanh((m - TURN) / (SLIDE - TURN))); };
     const restZ = new THREE.Vector3(0.3, 0.1, 0.95).normalize(); // the resting hand's wrist: back and a little outboard
@@ -229,13 +236,14 @@ export function makeDriverHands(material, wheel, { rest = null } = {}) {
         const one = name === 'one-hand' && !!rest; if (style === (one ? 'one-hand' : 'ten-two')) return;
         style = one ? 'one-hand' : 'ten-two'; lying = one;
         at = one ? [Math.PI / 2, TEN_TWO] : [Math.PI - TEN_TWO, TEN_TWO];
-        elbow0[0].set(C.x - (one ? 0.2 : 0.27), C.y + (one ? 0.07 : 0.03), C.z + 0.36);
+        elbow0[0].set(C.x - (one ? 0.2 : 0.27), C.y + (one ? (body ? -0.12 : 0.07) : 0.03), C.z + 0.36);
         if (one) elbow0[1].copy(rest).addScaledVector(restZ, 0.36).setY(rest.y + 0.09); else elbow0[1].set(C.x + 0.27, C.y + 0.03, C.z + 0.36);
         for (const side of [0, 1]) { grip(side, 0, hands.pose[side]); restO[side].copy(hands.pose[side].o); }
     };
     setStyle('ten-two');
-    const update = (dt, wheelAngle, head) => {
+    const update = (dt, wheelAngle, head, pedal) => {
         const turn = follow(wheelAngle);
+        body?.update(dt, head, pedal);
         hornT = Math.max(0, hornT - dt); horn += ((hornT > 0 ? 1 : 0) - horn) * (1 - Math.exp(-14 * dt)); if (horn < 1e-3 && hornT <= 0) horn = 0;
         for (let side = 0; side < 2; side++) {
             const q = hands.pose[side];
@@ -248,13 +256,23 @@ export function makeDriverHands(material, wheel, { rest = null } = {}) {
                 q.y.lerp(hY, h).normalize(); q.z.lerp(hZ, h).addScaledVector(q.y, -q.z.dot(q.y)).normalize(); q.x.crossVectors(q.y, q.z);
                 q.curl = c0 + (0.12 - c0) * h; q.tube = tube;
             }
-            // the elbow goes half the way with the hand; the upper arm ends under the camera
+            // the elbow goes half the way with the hand
             q.elbow.copy(elbow0[side]); q.elbow.x += (q.o.x - restO[side].x) * 0.5; q.elbow.y += (q.o.y - restO[side].y) * 0.7;
-            q.shoulder.set(side ? SHOULDER.x : -SHOULDER.x, SHOULDER.y, SHOULDER.z).applyQuaternion(head.quaternion).add(head.position);
+            if (!body) { q.shoulder.set(side ? SHOULDER.x : -SHOULDER.x, SHOULDER.y, SHOULDER.z).applyQuaternion(head.quaternion).add(head.position); continue; } // (no body: the upper arm ends under the camera)
+            // with a body: the upper arm starts at its shoulder, which comes forward a little for a hand that is far away;
+            // the elbow lies where a forearm and an upper arm of fixed length meet, on the side of the point above
+            hands.wrist(q, wr); q.shoulder.copy(body.shoulder[side]); dir.subVectors(q.shoulder, wr);
+            let far = dir.length(); const over = far - (FOREARM + UPPER_ARM - 0.012);
+            if (over > 0) { const k = Math.min(REACH, over); q.shoulder.addScaledVector(dir, -k / far); far -= k; }
+            dir.multiplyScalar(1 / dir.length());
+            const span = Math.min(FOREARM + UPPER_ARM - 0.002, far), along = (FOREARM * FOREARM - UPPER_ARM * UPPER_ARM + span * span) / (2 * span), out = Math.sqrt(Math.max(0, FOREARM * FOREARM - along * along));
+            pole.subVectors(q.elbow, wr); pole.addScaledVector(dir, -pole.dot(dir)); if (pole.lengthSq() < 1e-8) pole.set(0, -1, 0); pole.normalize();
+            q.elbow.copy(wr).addScaledVector(dir, along).addScaledVector(pole, out);
         }
         hands.write(); ready = true;
     };
-    return { mesh: hands.mesh, hands, update, setStyle, get style() { return style; }, honk(seconds = 0.42) { hornT = seconds; }, get ready() { return ready; }, get triangles() { return hands.triangles; } };
+    return { mesh: hands.mesh, meshes: body ? [hands.mesh, body.mesh] : [hands.mesh], hands, body, update, setStyle, get style() { return style; }, honk(seconds = 0.42) { hornT = seconds; }, get ready() { return ready; },
+        get triangles() { return hands.triangles + (body ? body.triangles : 0); } };
 }
 
 /**

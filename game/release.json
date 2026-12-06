@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-9d1cc1a10f95059c",
-  "sourceCommit": "687601996a4243e45ec1de956beb49eea30efe19",
-  "fingerprint": "9d1cc1a10f95059c0e02f7f0e3984ec82f43576a66b74c07bbdbbd1610e3b193",
+  "releaseId": "game-e4648a2f686139c2",
+  "sourceCommit": "464b38975275c0830e30dccdb9f57b3e3198828e",
+  "fingerprint": "e4648a2f686139c2828b0582ae67b620632bcc82b2c789c8d2c9b2169544dadc",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -390,7 +390,7 @@
     },
     {
       "path": "game/src/crowd.js",
-      "sha256": "1920cc68be2345957ee5f7a277f241836bae82702ce04f4b57e02f80bf4396ba"
+      "sha256": "add55daa6187665abe129533e8ce9cd0cd9259aaac8e64aa3ca07228497c77dd"
     },
     {
       "path": "game/src/data.js",
@@ -918,7 +918,7 @@
     },
     {
       "path": "game/src/pedestrians.js",
-      "sha256": "606a842b1b4cfe327d562f82e7b38c6223cde2e6211c1756118d531eefdbf3e8"
+      "sha256": "7300b622d5e74fccdccbe43cd61651511ef28687ce4fedf909982f12faf67846"
     },
     {
       "path": "game/src/photo.js",
@@ -966,7 +966,7 @@
     },
     {
       "path": "game/src/render.js",
-      "sha256": "553ed6783c326f1ffa814b20980f2262187e91ac11eb3993918742d496c49ca2"
+      "sha256": "f7c814825556de1e8f39ee98e910d681793e8ee49efbcaa44ff8d7aa47d4e89b"
     },
     {
       "path": "game/src/retaining-banks.js",

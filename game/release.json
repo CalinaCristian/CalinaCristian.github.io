@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-948c64a4d0440087",
-  "sourceCommit": "28f8544357ad69723329554f244d1d34ea680f52",
-  "fingerprint": "948c64a4d0440087fafceeceddb0de9275db6666484be0c616aa685402e13c67",
+  "releaseId": "game-bb6a293239939ab0",
+  "sourceCommit": "895dfbe16207990d66af0091726ab639e896bd70",
+  "fingerprint": "bb6a293239939ab0d84c35a417e398d2723471804de633108da983fafd5b24c2",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -230,7 +230,7 @@
     },
     {
       "path": "game/src/build-pool.js",
-      "sha256": "d2aa54a330f6d95f1b8af9d3f86ed0bf27810f06cbe9d514c0a7ffbb61a80fec"
+      "sha256": "1f9a2fda0f2ff89f624955a3a54bc36fed555915e39ad444f81af0924ed89e3f"
     },
     {
       "path": "game/src/build-worker.js",
@@ -358,7 +358,7 @@
     },
     {
       "path": "game/src/cockpit-displays.js",
-      "sha256": "27b748de131baa24e1ea9089e9e836a49e25c32472d92aa35130ef188e5aed53"
+      "sha256": "30664769ca00306b704c15a4a3beaa0189522331e0728fde2311ed0a51afdf31"
     },
     {
       "path": "game/src/contraflow-bus.js",
@@ -470,7 +470,7 @@
     },
     {
       "path": "game/src/fresh-page-travel.js",
-      "sha256": "50b034c36169b75b837a5bf3b7e182a0bae102b5118a732f3e740be82462c77d"
+      "sha256": "a6bb393514b4206508789a0e30c84cd0483e3d07873a8d27131981de6ec25842"
     },
     {
       "path": "game/src/fuel-canopy-review.js",
@@ -506,7 +506,7 @@
     },
     {
       "path": "game/src/game-menus.js",
-      "sha256": "bb3da76efbc3254ed3da05d3b0beca6ae807e2877e1f60e8cf08b8e9ad19ced0"
+      "sha256": "bd54747a1c900121e220cb118c8c35df9ef864b98d0e29e737087da609a2ec4d"
     },
     {
       "path": "game/src/game-road.js",
@@ -530,7 +530,7 @@
     },
     {
       "path": "game/src/geobuild.js",
-      "sha256": "b7810ff940ec6c02bb3725a1eba0dff35ec52056578aaa6799748831fb4c3012"
+      "sha256": "ce7c400bd4c6fd3e2c0449da75b55b01cb0a0216132d8ae2d1ec84aabd419e97"
     },
     {
       "path": "game/src/globe.js",
@@ -718,7 +718,7 @@
     },
     {
       "path": "game/src/main.js",
-      "sha256": "719018e8c60ff932e93156bf1853d432bfad7ad382fcb27464d561af68050a3d"
+      "sha256": "a854d19752509360df33243a49aab6d48cfc53479e077a89010117c31bc7626b"
     },
     {
       "path": "game/src/map-place-actions.js",
@@ -942,7 +942,7 @@
     },
     {
       "path": "game/src/render-lighting.js",
-      "sha256": "f9ee2eaaf771b9c8b5bbcdf1f03f19f622226d465a6d62507360088eff18a318"
+      "sha256": "4a1b1f218c89ba9821732e1e593c305be9cad13e29ef50a104354a7597904493"
     },
     {
       "path": "game/src/render-shaders.js",
@@ -954,7 +954,7 @@
     },
     {
       "path": "game/src/render.js",
-      "sha256": "998c70296abda0c942f067e077d4682ad7d0b0a857d211900b975aac3d276786"
+      "sha256": "abbf5266eac869c49843e2e706b4f4cf80a6a75d7348081a754c69956a911274"
     },
     {
       "path": "game/src/retaining-banks.js",
@@ -982,11 +982,11 @@
     },
     {
       "path": "game/src/save.js",
-      "sha256": "9e075547f71bc156dfe46f0ff4ef6e1af40a28f4a58c5e1044b029ebbf1340d2"
+      "sha256": "3d26f7370c1f2a5d4777b8afddadd89ab040dea3cdb0e0929a52d7e42a8a65a4"
     },
     {
       "path": "game/src/sceneResources.js",
-      "sha256": "7f1cf9c55cbfbfa9cf9df4438de27a49ece7b765bb34ba478757024183f5c809"
+      "sha256": "f9f259bf1cf59d4533be68cafdee0a95c2b84ab72771a44e61e34942f5ea19b9"
     },
     {
       "path": "game/src/scenery-bridges.js",
@@ -1614,11 +1614,11 @@
     },
     {
       "path": "game/src/telemetry-game.js",
-      "sha256": "3bc86f36371e52bee621b4e29f8394b75c251f34f516be3c850dc3ab3beb9419"
+      "sha256": "f9e40ce3b5e0626101d36dc84c358a0fc3f148c39bc0c76f491fe106bca9f297"
     },
     {
       "path": "game/src/telemetry-health.js",
-      "sha256": "05805123b81c5aa14649512c551a1a4d3eca76746e95d0c5b63c89362734c0f1"
+      "sha256": "d2a2bbe74a50d068ab0626467bcf740c0611fbb7eb81fd9451c983e932b89d1e"
     },
     {
       "path": "game/src/traffic-boxes.js",
@@ -1750,7 +1750,7 @@
     },
     {
       "path": "game/src/vehicles.js",
-      "sha256": "730db31b94bac9246a310d3487deda78b2909b353e1b047eb2d71d38a45230f6"
+      "sha256": "b8f10d25e04f7ac3a9f02097b6da5422dfa2c8332309a1dad4a4dc777c558998"
     },
     {
       "path": "game/src/water-batch.js",
@@ -1834,7 +1834,7 @@
     },
     {
       "path": "game/src/world-final-meshes.js",
-      "sha256": "4b73b77543c875badf52fb41558cf56010afb414ac9f6b32697d2b467f5901f3"
+      "sha256": "48698501e1f246377d6e1d90b280ac7bf148471065f0fdceda5c11103fe14d56"
     },
     {
       "path": "game/src/world-finish.js",
@@ -1926,7 +1926,7 @@
     },
     {
       "path": "game/src/world.js",
-      "sha256": "d8aa135601bee177f4a1b7a8a33a5ad4b2be6f0fb19997e1673e7ddbde973ea7"
+      "sha256": "e59df6d9dd058eea5a9e8b553df8f6dc9a62ca8b0a148535507abf5cde7fa069"
     },
     {
       "path": "game/src/worldmap.js",

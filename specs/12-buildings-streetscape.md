@@ -30,6 +30,8 @@ UiPath's tower.
 R12.6c Shading without extra geometry, draw calls or textures: window glass mirrors the sky more the shallower the view
   and shows its room square-on; fleet paint has a clear coat (same rule) and road film on the sills; pedestrians carry
   contact shade on inner limbs and down-facing faces and a cloth weave up close.
+  Street lamps and headlights leave a soft, steady highlight on vehicle glass, mirror glass, chrome and clear coat: it
+  never burns out to white or blooms, whatever the size of the part on screen; the sun's highlight is unaffected.
 R12.6d Detail that reads up close: every window shows its joinery (frame, mullions about every 0.75 m, a transom on tall
   openings; unlit at night) and a sill with its shadow, drawn in the wall shader with no extra triangles. Near-LOD cars
   have rounded shoulders and roof edges, smooth-shaded panels, corners rounded and bumpers bowed in plan, lamps lying in

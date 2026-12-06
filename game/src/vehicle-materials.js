@@ -23,6 +23,24 @@ const EMIS_GLSL = `
 const LAYER_GLSL = `
     { float dl = floor(aMat.w * 0.5 + 0.01);
       if (dl > 0.0) { mvPosition.xyz -= normalize(mvPosition.xyz) * dl * 0.015; gl_Position = projectionMatrix * mvPosition; } }`;
+/** Street lamps and headlights are point / spot lights, but a lamp is a lit surface, not a point. On mirror glass,
+ *  window glass, chrome and the clear coat at a shallow angle (roughness 0.04–0.15) a point's highlight is a fraction of
+ *  a degree wide and thousands of times white: a door mirror a few pixels across went from grey to burnt-out white with
+ *  a bloom halo, whose size followed how many pixels the mirror happened to cover that frame. So for these lights only
+ *  (the sun keeps the material's own roughness) a vehicle surface is no smoother than LAMP_ROUGH once a pixel spans
+ *  2 cm or more of it (a far or small part: the highlight then covers whole pixels and holds still), sharper up close
+ *  (LAMP_ROUGH_NEAR at 4 mm a pixel), and their summed highlight eases toward LAMP_MAX, below the night bloom
+ *  threshold: glass picks up a steady sheen, never a spark. */
+const LAMP_ROUGH = '0.3', LAMP_ROUGH_NEAR = '0.12', LAMP_MAX = '0.4';
+function softLamps(sh) {
+    const src = THREE.ShaderChunk.lights_fragment_begin, lamps = '#if ( NUM_POINT_LIGHTS > 0 ) && defined( RE_Direct )', sun = '#if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )';
+    const i = src.indexOf(lamps), j = src.indexOf(sun);
+    if (i < 0 || j < i || !sh.fragmentShader.includes('#include <lights_fragment_begin>')) return; // (another three.js: lamps stay as they were)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_begin>', src.slice(0, i)
+        + `float vehRough = material.roughness; material.roughness = max( vehRough, mix( ${LAMP_ROUGH_NEAR}, ${LAMP_ROUGH}, smoothstep( 0.004, 0.02, length( fwidth( vViewPosition ) ) ) ) );\n` + src.slice(i, j)
+        + `{ vec3 lampSpec = reflectedLight.directSpecular; float lampPeak = max( lampSpec.r, max( lampSpec.g, lampSpec.b ) );
+            reflectedLight.directSpecular = lampSpec * ( ${LAMP_MAX} / ( ${LAMP_MAX} + lampPeak ) ); material.roughness = vehRough; }\n` + src.slice(j));
+}
 /** classic (per-mesh) parts material: uLB = (lights, brake) uniform */
 function partsMaterial(lights) {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1 });
@@ -42,8 +60,9 @@ function partsMaterial(lights) {
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vMat.y;')
             .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vMat.z;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + EMIS_GLSL);
+        softLamps(sh);
     };
-    m.customProgramCacheKey = () => 'vehicleParts3';
+    m.customProgramCacheKey = () => 'vehicleParts5';
     return track(m);
 }
 /** instanced fleet material: one draw call per kind × LOD; per instance aPaint (linear rgb) + aLB (lights, brake) */
@@ -68,8 +87,9 @@ function newFleetMaterial(envI) {
                 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), ccF * 0.6);
                 metalnessFactor = mix(metalnessFactor, 0.95, ccF * 0.85); roughnessFactor = mix(roughnessFactor, 0.06, ccF);`)
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + EMIS_GLSL);
+        softLamps(sh);
     };
-    m.customProgramCacheKey = () => 'vehicleFleet3';
+    m.customProgramCacheKey = () => 'vehicleFleet5';
     m.userData.envScale = envI;
     return track(m);
 }

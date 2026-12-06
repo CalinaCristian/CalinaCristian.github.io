@@ -125,7 +125,8 @@ export function freddoDance(o) {
         const q = (now - spin.from) / spin.beats, spinning = q > 0 && q < 1, eS = spinning ? Math.sin(q * Math.PI) ** .6 : swing((now - moveAt[1]) * 1.4) * .7, turn = calm ? 0 : (q <= 0 ? 0 : q >= 1 ? 0 : smoother(q) * Math.PI * 2);
         const toSide = Math.atan((L.frame.x - L.w / 2) / focal), eyeDrop = Math.atan2(.05, leadFar), basePitch = -Math.atan((L.h / 2 - L.frame.headY) / focal) - eyeDrop;
         // idle hands sit low in the view whatever the camera's pitch (a phone held upright looks further down)
-        const idleY = clamp(BODY.eye - .44 * Math.tan(-basePitch + .3), 1.08, 1.4);
+        // (on a narrow portrait screen lower still and out of the note highway: the arms show on the moves, not between them)
+        const idleY = clamp(BODY.eye - .44 * Math.tan(-basePitch + .3), 1.08, 1.4) - (cam.aspect < .75 ? .16 : 0);
         const close = bump(tc, -.01, .04, .14, .3), up = bump(tc, .12, .36, .62, 1), hop = bump(tc, 0, .12, .16, .42), jack = Math.min(eL, eR);
         const down = smooth((-viewPitch - .7) / .4), sx = clamp(.44 * half * cam.aspect * .8, .13, .27), groove = stage === 'grade' ? (cheering ? 1 : .3) : 1;
         for (let i = 0; i < 2; i++) { const side = i ? 1 : -1, own = i ? eR : eL, other = i ? eL : eR, h = hands[i], f = feet[i], t = i ? tr : tl;

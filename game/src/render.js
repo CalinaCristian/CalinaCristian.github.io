@@ -261,7 +261,7 @@ export class Renderer3D {
         level = THREE.MathUtils.clamp(level, 0, QUALITY_LADDER.length - 1);
         this.level = level;
         const t = this.tier = QUALITY_LADDER[level];
-        this._treeU.broad.uLeaf.value = this._treeU.con.uLeaf.value = level >= 4 ? 0.5 : 1; // (patchCrowns: one noise octave on the low tiers)
+        this._treeU.broad.uLeaf.value = this._treeU.con.uLeaf.value = level >= 4 || touch ? 0.5 : 1; // (patchCrowns: one noise octave and no outline cut-out on the low tiers and on phones)
         const r = this._renderer;
         const pr = Math.min(typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1, t.pr);
         this._worldPixelRatio = pr;

@@ -1,16 +1,6 @@
 {
-  "comparisonLocations": [
-    "romana",
-    "floreasca",
-    "grozavesti",
-    "unirii",
-    "otopeni",
-    "pipera",
-    "seatac",
-    "bellevue"
-  ],
-  "sourceSha": "762f702ba0c2c740f8030f73c7a406dc9dfe4a0c",
-  "reviewedOn": "2026-11-13",
+  "sourceSha": "c7ef7b8f8daf0d9730f834ed8054faf047233eec",
+  "reviewedOn": "2026-12-06",
   "repository": "https://github.com/CalinaCristian/CalinaCristian.github.io",
   "counts": {
     "districts": 8,
@@ -3342,11 +3332,11 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "6722a196a70d160b667f3b777dca192a0c3579504ec9d26b5645f06dc68e61d9"
+      "sha256": "30efcf0655bff5fc2744fb07cfc45e221a12fb9d601fc0ff06a68f95065c42b0"
     },
     {
       "path": "README.md",
-      "sha256": "ac1507b7db130aace7b798d301a6c8a7ae8df765c7cb5667f99b033497a0e2fd"
+      "sha256": "dec1b620e40e2757a91c980cf23ab86d11d1e7f01ada98c91aeae2b036434691"
     },
     {
       "path": "specs/README.md",
@@ -3382,7 +3372,7 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "dd306ec59306c87a89354ae1d73b7ed47ce0b6cdb61eb87776424e713e09bf15"
+      "sha256": "812cc76d868d662ddd7807d270f678f84ff2cbe644c42df83ec5b755a678d0c8"
     },
     {
       "path": "game/data/README.md",
@@ -3486,7 +3476,7 @@
     },
     {
       "path": "game/src/save.js",
-      "sha256": "ee2ab7198742a6bade6ebc18e720dfd75431d73373c760e62d8b0c4fb2bd3407"
+      "sha256": "9e075547f71bc156dfe46f0ff4ef6e1af40a28f4a58c5e1044b029ebbf1340d2"
     },
     {
       "path": "game/src/achievements.js",
@@ -5121,6 +5111,10 @@
       "sha256": "48367459b41a1e2178c31d86a3a4a8ded95b81ea59c26f50ffeaa91f2d131e51"
     },
     {
+      "path": "game/overview/aerial.js",
+      "sha256": "f546e42d764d4ec57c17a9e5d578761dece51fe4688bed48ee4259be5517706a"
+    },
+    {
       "path": "game/overview/assets/landmarks/skytower/native-20261110/summary.json",
       "sha256": "87681db148e41a246feef390d951d99ceeecb659aab5f59e6bbcdd2955ddc046"
     },
@@ -5129,48 +5123,16 @@
       "sha256": "edba5fb8d1513f86ead63ba26368e1cdab02bff80fd88b4f3fe77b79f060a170"
     },
     {
-      "path": "game/overview/assets/spots/arcul-de-triumf/ground-346f7986/manifest.json",
-      "sha256": "429b83fc71c4ea014f3d645266e04925bb0fae65bb993ffcaea0787f361e93f5"
-    },
-    {
-      "path": "game/overview/assets/spots/arcul-de-triumf/ground-dc93023f/manifest.json",
-      "sha256": "ff23007acfa56164d14eccc597074502274a074dccfec0be98d8611fa430b534"
-    },
-    {
       "path": "game/overview/assets/spots/ballard-locks/visit-2b1a2511/capture.json",
       "sha256": "9887b4a428b4dc65068629330e0fa3a034723ce60add18d8d38f5969a86cb9c7"
-    },
-    {
-      "path": "game/overview/assets/spots/ballard-locks/visit-346f7986/capture.json",
-      "sha256": "b51cdc6674f6522ab1dc1630252798c4eb117b3ac3458fee35ae888e33fb4f93"
     },
     {
       "path": "game/overview/assets/spots/chihuly/visit-2b1a2511/capture.json",
       "sha256": "4e20b055941704523f69bdc1d2c59fca3ecb413780276754397497f0acc72b6c"
     },
     {
-      "path": "game/overview/assets/spots/chihuly/visit-346f7986/capture.json",
-      "sha256": "0feb2969ca2a76ac27fd410b43550a70268f2afe3ff7e083375c839237a16539"
-    },
-    {
-      "path": "game/overview/assets/spots/chihuly/visit-9824fd56/capture.json",
-      "sha256": "87ae13c955e93f996165fce81e88a00c598dcd1d68bacdf4eb7485f00b3eb057"
-    },
-    {
       "path": "game/overview/assets/spots/cismigiu/ground-2b1a2511/manifest.json",
       "sha256": "504ee8fb8c377c08e5644f3b3dbf471cb6d14fffd028f7799add22038666168d"
-    },
-    {
-      "path": "game/overview/assets/spots/cismigiu/ground-346f7986/manifest.json",
-      "sha256": "775f601e389ddc774dfde110cf1154bd02747e21867ccaba9135d4fc8c3998d5"
-    },
-    {
-      "path": "game/overview/assets/spots/cismigiu/ground-9824fd56/manifest.json",
-      "sha256": "e703ee710fb58ea7db5562765f0c74e907f42ed5e693840cf1538b4a75642c35"
-    },
-    {
-      "path": "game/overview/assets/spots/cismigiu/ground-dc93023f/manifest.json",
-      "sha256": "80697b03e94a7464e12c80ffd402c0064b58517334fc857869ba4b26c0d91bca"
     },
     {
       "path": "game/overview/assets/spots/fremont-troll/visit-346f7986/capture.json",
@@ -5181,2404 +5143,44 @@
       "sha256": "4f6e10e7e87c46d5deafe8673686f8779149826eb959f361815478fa69180d90"
     },
     {
-      "path": "game/overview/assets/spots/gas-works/visit-346f7986/capture.json",
-      "sha256": "203c9f0750ba9cf942d4d0d634ca53e1bde85fee694ad00c589b7ecdedda01f1"
-    },
-    {
       "path": "game/overview/assets/spots/herastrau-park/visit-2b1a2511/capture.json",
       "sha256": "60b11b3dffbe2eeeeb02737aaed0f279ab177ec79a94dce7760f79fef2cbcab4"
-    },
-    {
-      "path": "game/overview/assets/spots/herastrau-park/visit-346f7986/capture.json",
-      "sha256": "b17c08675604a05f5d1ee72138a9b1be342ba9ae40eb3ed1689f9daba24467b6"
-    },
-    {
-      "path": "game/overview/assets/spots/herastrau-park/visit-9824fd56/capture.json",
-      "sha256": "297d2e4cfd1a24929d0885c2f13054b26d2332403a65fa86f5c9d8a1f7639512"
     },
     {
       "path": "game/overview/assets/spots/mopop/visit-2b1a2511/capture.json",
       "sha256": "e8dacd1870d82990218a01842cbded4ba971dca25f1075da79c684e8f87043c7"
     },
     {
-      "path": "game/overview/assets/spots/mopop/visit-346f7986/capture.json",
-      "sha256": "dfd32c0ec9644f5c1bba04cf71a1e00c462e8c107c23b76a8b23b4665ac7fd5e"
-    },
-    {
-      "path": "game/overview/assets/spots/mopop/visit-9824fd56/capture.json",
-      "sha256": "b4ffbbaefaac7e4669cd24bad703cc827cbe3777556336e43113022e0db8d983"
-    },
-    {
       "path": "game/overview/assets/spots/old-town-lipscani/ground-2b1a2511/manifest.json",
       "sha256": "1af18d05f6dc14728d2539f19dc6ec7bf9911ce4dee6f9c92f2ef6e32b83c408"
-    },
-    {
-      "path": "game/overview/assets/spots/old-town-lipscani/ground-346f7986/manifest.json",
-      "sha256": "2f129be1273833d10db9382faa2b122d45bc3c6c99bc82a032e60f8df21657ad"
-    },
-    {
-      "path": "game/overview/assets/spots/old-town-lipscani/ground-9824fd56/manifest.json",
-      "sha256": "55f8c820cd11ac7b9e6ec275f09406895b53a2e1797a66cff5e756ccd9ed5ae8"
-    },
-    {
-      "path": "game/overview/assets/spots/old-town-lipscani/ground-dc93023f/manifest.json",
-      "sha256": "87f52f8d24f66d68f06d0bc6079962274a3396bf9daab130b4c0c3f09580734d"
     },
     {
       "path": "game/overview/assets/spots/palace-parliament/visit-2b1a2511/capture.json",
       "sha256": "af13613d1f21264c446154fe59cbcd225075ccffccbaaa9055dafc4a8c9ca8b5"
     },
     {
-      "path": "game/overview/assets/spots/palace-parliament/visit-346f7986/capture.json",
-      "sha256": "af1f2de9610c08623bae0cd11e355e7deaaeadc7757bc60a036cc06a119856b1"
-    },
-    {
-      "path": "game/overview/assets/spots/palace-parliament/visit-9824fd56/capture.json",
-      "sha256": "3502d9a41acc2fee5cfacc9ed31b1821f8abc43f172b9373929112847ada896c"
-    },
-    {
       "path": "game/overview/assets/spots/peoples-salvation-cathedral/visit-2b1a2511/capture.json",
       "sha256": "74edfcb6a5d5c1930eaba958ed0c173267b338116940068a1289c73bbc5345e6"
-    },
-    {
-      "path": "game/overview/assets/spots/peoples-salvation-cathedral/visit-346f7986/capture.json",
-      "sha256": "88cd5c918828a3887464a8f806f80c341a65bc54ee6233868061c24c13d7bd79"
-    },
-    {
-      "path": "game/overview/assets/spots/peoples-salvation-cathedral/visit-9824fd56/capture.json",
-      "sha256": "25eedae6a91e06391b44af7f4b4985d948c3dc7d4fed78766037d00ad8dc8dc5"
     },
     {
       "path": "game/overview/assets/spots/pike-place/ground-2b1a2511/manifest.json",
       "sha256": "e3ca4f5e0aa83902123b84579543b881bac2a8bb74ece5704c26738d25c8c448"
     },
     {
-      "path": "game/overview/assets/spots/pike-place/ground-346f7986/manifest.json",
-      "sha256": "f30bef3a63e13277b0a3a22582e208a40d135be3ee4a3609c6ac826a0efdd88c"
-    },
-    {
-      "path": "game/overview/assets/spots/pike-place/ground-9824fd56/manifest.json",
-      "sha256": "70a2da81c6a8fc51d5893a728a26694986f0265f3b7684286f28665e9259ae80"
-    },
-    {
-      "path": "game/overview/assets/spots/pike-place/ground-d91aadd8/manifest.json",
-      "sha256": "298a2d16f54d3e3a6bc136e75b807d10f76ec90fb57a8fb25c5d7b4be43cf1e8"
-    },
-    {
-      "path": "game/overview/assets/spots/pike-place/ground-dc93023f/manifest.json",
-      "sha256": "48ce536753f1fb4a211953df65137662b26e440bcc05f8c27297cb75a9501e2c"
-    },
-    {
-      "path": "game/overview/assets/spots/pike-place/latest-c4b8b9d7/manifest.json",
-      "sha256": "d331028ebc7da1d1636318ba35752f40b62972ef7b99ca31d67c8a5bb3e25d89"
-    },
-    {
       "path": "game/overview/assets/spots/space-needle/ground-2b1a2511/manifest.json",
       "sha256": "1aff3e2117bd714437df9d9eff95fc9d64b5beea92001b891f53d86581eb402d"
-    },
-    {
-      "path": "game/overview/assets/spots/space-needle/ground-346f7986/manifest.json",
-      "sha256": "df2c17951bc97272a1355035be7531954319754ec8444e6eb9ff8b9c75f1913d"
-    },
-    {
-      "path": "game/overview/assets/spots/space-needle/ground-9824fd56/manifest.json",
-      "sha256": "96fdd5dcbf46f86e4c8d249809468fadcdca315be37a019502f7c921aa1eeb16"
-    },
-    {
-      "path": "game/overview/assets/spots/space-needle/ground-dc93023f/manifest.json",
-      "sha256": "0832a2e9f3654e07e0aeee566b8f367167066e5cfcbff8def7cf541c83584b9a"
     },
     {
       "path": "game/overview/assets/spots/stavropoleos-cec/visit-2b1a2511/capture.json",
       "sha256": "fbaa7b1d8d73d9e810906a73e206ab59e10c95339ea546d5a518c703cb8d0e5f"
     },
     {
-      "path": "game/overview/assets/spots/stavropoleos-cec/visit-346f7986/capture.json",
-      "sha256": "77e48da0e095b1886c3f2b5c534685ef9800279b260023ad7372f59ce3d2e6e1"
-    },
-    {
-      "path": "game/overview/assets/spots/stavropoleos-cec/visit-9824fd56/capture.json",
-      "sha256": "c02e8855fee0ba85d0e5b9b87d6929ed4b72dd358dad834e25985c479e400c22"
-    },
-    {
       "path": "game/overview/assets/spots/village-museum/visit-2b1a2511/capture.json",
       "sha256": "268218b22c44dbf36ee64d93d2054d526c6d51808cec3b4eb06e05a0675b8359"
     },
     {
-      "path": "game/overview/assets/spots/village-museum/visit-346f7986/capture.json",
-      "sha256": "8463a99816c00a6ed7420b9c13091987d4c837a4b21f46fccc302847a4226fec"
-    },
-    {
-      "path": "game/overview/assets/spots/village-museum/visit-9824fd56/capture.json",
-      "sha256": "bee4cbb379dc38dc965bcda4731c0fd210c2b6234fc79a7a6b8640d514281eb7"
-    },
-    {
       "path": "game/overview/assets/spots/waterfront/visit-2b1a2511/capture.json",
       "sha256": "2cbb2214f84e5b9dac193d8aaec31cdffb5ad593c08faf4ff568cd68ef1e6361"
-    },
-    {
-      "path": "game/overview/assets/spots/waterfront/visit-346f7986/capture.json",
-      "sha256": "2016ae82d5e41d8cb4e18e15f658b598b7b39175c9af69d4742d4fae85e6ba28"
-    },
-    {
-      "path": "game/overview/assets/spots/waterfront/visit-9824fd56/capture.json",
-      "sha256": "1c5dc5f75711e22543f887572df15f4f685a114f3e5f419cc407e52468bef628"
-    },
-    {
-      "path": "game/overview/assets/validation/inspection-dc930/summary.json",
-      "sha256": "435b0a91d8faa8ec7a97be1fdc8b448783187d3901541bfd4182f746081b18d7"
-    },
-    {
-      "path": "game/overview/assets/validation/office-floor-8abd/summary.json",
-      "sha256": "18ed7f7d3032f16efa9460575f4e84ff11914e972ed72c96479d7c286099c28f"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/boundary-source.json",
-      "sha256": "0caae36707217d6f29d54b276cc3de80ba918d9fe8030ab257cd546b82fd1ac8"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/capture-manifest.json",
-      "sha256": "bf80567b5e7fd5895e7e01d359bf34e94142b10687c5fc010733fe55e4c069e0"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/capture-report.json",
-      "sha256": "6bd8ab0ad524837ea5363ab8f18f2323235a2f9c53a1545a3ace4266db61f97b"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/context/ground-dc93023f/manifest.json",
-      "sha256": "6bc7851985fc1e1f39ebebd3e6747a9594e4d7b1956cd7dd1d8e674cc2c4307d"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/context/ground-mall-7593b636/manifest.json",
-      "sha256": "2dbb0b28a3c1b7a196b5703a8764ac46ab24bba8e9ed694c5659ae01ba537b54"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/context/ground-signs-8add95f3/manifest.json",
-      "sha256": "16457937f4aca7d48b9a84007582e921adf169eaa477949707a64db85b0b18b5"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/grid-plan.json",
-      "sha256": "9a544b9c6660ba730629c8f2fcfd2d26047855d8146797c85fd57ea7c67b0f03"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/manifest.json",
-      "sha256": "acaac99f9a96b69ec28e57261aa1b0041bda414add890bba6543936aa857efc2"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/boundary-source.json",
-      "sha256": "0caae36707217d6f29d54b276cc3de80ba918d9fe8030ab257cd546b82fd1ac8"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-progress.json",
-      "sha256": "7884f7f98882a5081dbfe0f715912553e12091ed868e8f4f7f95557c67efc089"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-report.json",
-      "sha256": "735ad571f18e37369dc54852e431e2e5f4e25304f6ac0cf1304f0dd7ec70ee76"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/grid-plan.json",
-      "sha256": "7ee569a4340f363f38bbea8ddc0922981ba9ea8b4618e476d1acfd947c53d84e"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/manifest.json",
-      "sha256": "350f0e645203323bc4c5a3258612774a2ba53d302bf5d94bdb42174a29eeceb3"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/paired-review.json",
-      "sha256": "7838385e49e5bf73521d62e72db586ae53721b2449a0b8e8ca85e7e08a4e9e76"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/poses.json",
-      "sha256": "d3bc2bf7a8d5b1845b18c4bc797dc35229a499f33f0b5ab26aa3f4555d30fd39"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/publication-validation.json",
-      "sha256": "87c9741a0b03bd11d901279f2f11e1d3381234a8ed94fbf82b6a105e1dd6c246"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/recapture-mask.json",
-      "sha256": "b5a7430ed5e472de79b3af9100fdb876f27f410addaf0c4040a5d618b019072a"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/source-provenance.json",
-      "sha256": "2dbf8cccf115f2480bceb9900813fc92bff9e09747d189106613557df19422c3"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/validation.json",
-      "sha256": "cbe957f49ced12a13d0ad66f868e25b6e1fa73b4279c7cda5f54d9cf13eeced0"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/world-stats.json",
-      "sha256": "e9b12ace059ede7e53170b706e6f714220ece6370d05508bde8425f67cfae2b8"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/capture-report.json",
-      "sha256": "4c7a8f55af1f5d4bdf388efd54b3539506094a8a36108346ab57279c4476390a"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/grid-plan.json",
-      "sha256": "fb62ac9d56b96fe030ccd83cb1a4c7282e79e3d2050a878ccef88b61d2df33c2"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/manifest.json",
-      "sha256": "05a3c1bb66388c0bbfbd16ac19bd2e59ea909cb2e2cf34ac1bf44f4f9be91030"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/paired-review.json",
-      "sha256": "52cded489ce820a3c2b861cfe3406b6b74578aac551852161ce32b0bf136904c"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/poses.json",
-      "sha256": "c23dd733b69d0c4c219cf01b31d6e5d68f20455a9d7ba5e5d1d805d72685f97f"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/publication-validation.json",
-      "sha256": "75b5e80c625584cff03328407d6d472e3a9c6fdff3b397a12240192aebd3e0c3"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/recapture-mask.json",
-      "sha256": "ff191dc270099fe4d8cb59dda077c90eec72815bb0d0dae6ac7b3289c16cddc4"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/source-provenance.json",
-      "sha256": "ded825b46df601ef23bcabc110f65d2116d77929dc3a461a1434d4e738117ab6"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/338300a9/capture-report.json",
-      "sha256": "69f09c10cca22726f5617e985158219b8b648bda7d8ead77b0f5436184939917"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/338300a9/grid-plan.json",
-      "sha256": "6501ba6e6e6e4393522cec5b9113a206ed721bbd1cb8a88796467fd9582a3cb9"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/338300a9/manifest.json",
-      "sha256": "a2036091fa5b218f7a4d562120b5329e6904de3fee658d9442e20c8922108eed"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/338300a9/paired-review.json",
-      "sha256": "9f838c0b5cdbaa6113897af722d59c7e83c3e92505cf2f632606ef56019e8f53"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/338300a9/poses.json",
-      "sha256": "09baa9f79adfa8e9189b1aa67d6458fc2b67da78be7a3b2ac735614e33c5347f"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/338300a9/publication-validation.json",
-      "sha256": "c468865c68a665a3c7075399f539df2addd1c7e54669317d39e11eccbc9a5184"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/338300a9/source-provenance.json",
-      "sha256": "2b4afe8b5a7fd23e838fa94e5eb24af7b8751da5ee60f8b4d0ddffd54aa3666a"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/338300a9/world-stats.json",
-      "sha256": "ff47d25f5027afcf9ac815cfe087e489fd45630a004746a7e02b7a06f6d4aacb"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/9824fd56de3f0e420821e871436906186a80e493/capture-report.json",
-      "sha256": "1a5508711bc27904396a19e07dd287566c085f78b91e2f4ac3869998ef652ed0"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/9824fd56de3f0e420821e871436906186a80e493/grid-plan.json",
-      "sha256": "b8b77eed0be05eb28ceacf8d2de969ce685595c364a1f79c0d478243fc6d9e6f"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/9824fd56de3f0e420821e871436906186a80e493/manifest.json",
-      "sha256": "5064143fa6de7ea0fcf3c5c3d29bbf508aa6437b242942ad4b00e7369c880a05"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/9824fd56de3f0e420821e871436906186a80e493/paired-review.json",
-      "sha256": "e0f55eb9b5abf0dcdf14f8a411a451977ea8ca443129d1685f1247d7ebaf8454"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/9824fd56de3f0e420821e871436906186a80e493/poses.json",
-      "sha256": "5ed182a95eb8779fed088bce73361c69e866da4f77a5c504c07831019e421866"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/9824fd56de3f0e420821e871436906186a80e493/publication-validation.json",
-      "sha256": "9e2011cf37b3b280f8a8baa49444cd2908b85775f51f22056b2f3c313b8be723"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/9824fd56de3f0e420821e871436906186a80e493/recapture-mask.json",
-      "sha256": "7b3878a6bd20016dc9a73063f5baa2eb72cea36eb24e2b0dde4a14f0fd448aa9"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/9824fd56de3f0e420821e871436906186a80e493/source-provenance.json",
-      "sha256": "97546c0f739451c080fb256480562790b3336cdb87392026dfbc5aea7473185b"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/mall-7593b636/atlas-capture.json",
-      "sha256": "12dd5641a9b8d5587b083d9dcafe2b427f3aad0941bc7308bbd3cc2f447eaf80"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/mall-7593b636/historical-atlas.json",
-      "sha256": "c5dcc8a862aef4b446a60d8486a2707bdc2f352ffc78b503fab78545a4c46dc4"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/signs-8add95f3/atlas-capture.json",
-      "sha256": "008bb1d932b433dbf12eaec17b9d3b10b41ad8770cc709283e93eb8c73e966d7"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/retakes/signs-8add95f3/historical-atlas.json",
-      "sha256": "7bf6c3423532d69741f085488c22f3bb10a1b66e6b6b0b0984627fbe1615393b"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/source-provenance.json",
-      "sha256": "cc073a7491b28f7a7764b542fdc48da7ab5151b3c3b904149c32a1b22016733e"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/street-walk/manifest.json",
-      "sha256": "7f51a0632a216d45e7f25899ac7a950b00dac6fe60ae322e14a4b379d43767a7"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/street-walk/retakes/aabd17ad/capture-manifest.json",
-      "sha256": "ededaa58aeebbd6f110e41e7f36662e08a8ade65bb3d2771585cef35d6044a88"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/street-walk/retakes/aabd17ad/manifest.json",
-      "sha256": "d662818d0e7162052fbb4de2f9174c7c05e302b6a756c20161242e6ead541620"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/street-walk/retakes/aabd17ad/source-provenance.json",
-      "sha256": "8390781076161bc99f321a587ae0cce866e6e13e6bc1cd75a66da94ce478e725"
-    },
-    {
-      "path": "game/overview/comparison-data/bellevue/validation.json",
-      "sha256": "87c9741a0b03bd11d901279f2f11e1d3381234a8ed94fbf82b6a105e1dd6c246"
-    },
-    {
-      "path": "game/overview/comparison-data/catalog.json",
-      "sha256": "ded169e522ad97e829cb16f99dd2bfdf8087237415d3100e4db3ec7084aa7f17"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/boundary-source.json",
-      "sha256": "bd83acc9c271d3f56889b7e6f1c30072107282c7debe02a5d778707f73ea8b33"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/capture-manifest.json",
-      "sha256": "54451888ab12df421795de60c2224ebb87289a6e01bfdb5e823c6e849d7daf88"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/capture-report.json",
-      "sha256": "a23d62216b354303a7cf5a51b3f8f43b750f5ae02ac451e9318802d400e3785c"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/ground-dc93023f/manifest.json",
-      "sha256": "2a0ee73bd26d7ddd8de330441933a4df95da9fa5a51abc5b7784800041e8f5a5"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/ground-signs-8add95f3/manifest.json",
-      "sha256": "6bf5d977c30f7d2e61e4219dd32261e259286bcc5cfa01c8ae2c90530ab06c67"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/capture-manifest.json",
-      "sha256": "24c6691cddf1dad799d0fa955808cd198489b2eb667b35d8277b29072bfc0ccf"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/capture-validation.json",
-      "sha256": "ba825575e5a8ed219530ccd37a515430edc1c95a47b3985c3dd83744512d2cde"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/manifest.json",
-      "sha256": "257c4a9182f355550cdd8cebf4a95e0b9578d128f38cf78e8efe01dbf13f8bbe"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/capture-validation.json",
-      "sha256": "088549e6c1638cc8f4315f41ca6b4f41a2134d68b34789df47243a76f0c79e64"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/manifest.json",
-      "sha256": "0bd4dc277693951fb03f0295d091f1a113bd5799e11c7371cca64827404dee8a"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/review.json",
-      "sha256": "2350ea1f8eac096da4c4c55d2718ce2b917571b2b1d717e07b917d09630d4142"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/runtime-integrity.json",
-      "sha256": "5b95d5f16917b38600bba4108d6eb69dbe146ccb07e45b7df914ec015be7e0c6"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/source-contact-probe.json",
-      "sha256": "e4becfe571e896754344d772f9d59a283f93c5a6be70ed3854dcab6996d698c1"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/world-stats.json",
-      "sha256": "d3da36b7c4df3f7aa1f7341696c5ba0686a0afcbe737a2355a3d3f89dda51de9"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/capture-validation.json",
-      "sha256": "766a4f46d2a359a8fa32670c26173d8ba1bc7631ba4b03c6ce58c0ec60368b20"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/manifest.json",
-      "sha256": "3abba632908eeae77e4cf7ab340b18c5f2249ee915a6b1ea958229e899e09bfc"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/review.json",
-      "sha256": "228388b676c375c042929988a89ae6b1349d637d974ecde51d6b8b0343a19874"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/runtime-integrity.json",
-      "sha256": "833be5e6c8674a8ac8e8e36989ed4726766f55d84a0319d86ede8547ce267a30"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/source-contact-probe.json",
-      "sha256": "d6abfddb5952a0de8850e92f7c499cfa61066eed8d8fa2d5b58f943f8bf22971"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/source-provenance.json",
-      "sha256": "50ebd384f16ca78942d341b0c6413335e8ac32d804d23a5f9170fe4396ea0df4"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/world-stats.json",
-      "sha256": "421da9a397872aba6b6159a3153de60cbf110cbe2f888800659b63f32fe6b1e8"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/runtime-integrity.json",
-      "sha256": "5b95d5f16917b38600bba4108d6eb69dbe146ccb07e45b7df914ec015be7e0c6"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/signs-8add95f3/historical-items.json",
-      "sha256": "a361a161186694cf000d964786dc9d998c1ba58d1e9e1bd3f695a9b06bc9d68a"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/source-contact-probe.json",
-      "sha256": "e4becfe571e896754344d772f9d59a283f93c5a6be70ed3854dcab6996d698c1"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/source-provenance.json",
-      "sha256": "0b718b0db6b7a87f571bd8b8683c36886ff43ee00b0ba9c832363d818388867d"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-day/world-stats.json",
-      "sha256": "d3da36b7c4df3f7aa1f7341696c5ba0686a0afcbe737a2355a3d3f89dda51de9"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-night/capture-manifest.json",
-      "sha256": "1325750e42092c3299be8e70af779bf0cbab140921e15080d30dc4de1a9af9b0"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-night/capture-validation.json",
-      "sha256": "32779a38a95891451e41fdcef8f8e9a634708cff3c1486915a05043e4fb4345d"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-night/manifest.json",
-      "sha256": "c972976195695ad2dd059069e1cd7498aba96863e485737adaeec3d0d585e97f"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-night/runtime-integrity.json",
-      "sha256": "5b95d5f16917b38600bba4108d6eb69dbe146ccb07e45b7df914ec015be7e0c6"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-night/signs-8add95f3/historical-items.json",
-      "sha256": "e5a1a26a8ba839586796c0e2d5c2377f32e9bad4eed0f8d90319f8607cfcb43e"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-night/source-contact-probe.json",
-      "sha256": "e4becfe571e896754344d772f9d59a283f93c5a6be70ed3854dcab6996d698c1"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-night/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/summer-clear-night/world-stats.json",
-      "sha256": "431ad2561b31060ddce805c91789cc5727f8bc6e401dbf0700c86e2b77d91e1b"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/capture-manifest.json",
-      "sha256": "50f6296d128c1b86a73d4db3252c8f2932f1c30e8873822a4530d66b90700892"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/capture-validation.json",
-      "sha256": "52ba3717754fc616de253adc52560fce74732c021b11c0250ca7883f21a88441"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/manifest.json",
-      "sha256": "e7d5a3f2987742b52408dc59012628dd4a654275674056659e336bf76b752598"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/capture-validation.json",
-      "sha256": "76129c74af62f2dda50255184076c5f7b5d37d2884c11aa90a73fdb651a80330"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/manifest.json",
-      "sha256": "e0a8bd9f44376d9a0a3aa77beb3ebc3ddcb715524b64bd34e15be9ee540dbf73"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/review.json",
-      "sha256": "278e960d24575142a1f4c187b4baed069827c9490177b14bfb941fc8442005ee"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/runtime-integrity.json",
-      "sha256": "5b95d5f16917b38600bba4108d6eb69dbe146ccb07e45b7df914ec015be7e0c6"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/source-contact-probe.json",
-      "sha256": "e4becfe571e896754344d772f9d59a283f93c5a6be70ed3854dcab6996d698c1"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/world-stats.json",
-      "sha256": "3b0209cdf9d1697803bf9c2ee4e4c41cd8147bcbc748937d069e833e5369e325"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/capture-validation.json",
-      "sha256": "ff2dffa4e512cca4aed1d591ea43588576c32664ba41c6148c1f3a4854e733ea"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/manifest.json",
-      "sha256": "99d081a8fc31f850f65a52772ac587088f2c18d072da9d01728f4569235589cf"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/review.json",
-      "sha256": "a69540c72131ebc33383bea9dc6807d7744190f3c98322d3f38fc9c87b7b6ced"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/runtime-integrity.json",
-      "sha256": "833be5e6c8674a8ac8e8e36989ed4726766f55d84a0319d86ede8547ce267a30"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/source-contact-probe.json",
-      "sha256": "d6abfddb5952a0de8850e92f7c499cfa61066eed8d8fa2d5b58f943f8bf22971"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/source-provenance.json",
-      "sha256": "50ebd384f16ca78942d341b0c6413335e8ac32d804d23a5f9170fe4396ea0df4"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/provenance/d5795e20c85e8122a62fc503f33a182d05eceaf0/world-stats.json",
-      "sha256": "9a4c9791e9f5feeb59bd355f7bfad949ffe47aa919fb521446505e9f896edb9d"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/runtime-integrity.json",
-      "sha256": "5b95d5f16917b38600bba4108d6eb69dbe146ccb07e45b7df914ec015be7e0c6"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/signs-8add95f3/historical-items.json",
-      "sha256": "5705eeb176483ba3152a5741371346d69df235547fe1a41a1af43644d29ee01f"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/source-contact-probe.json",
-      "sha256": "e4becfe571e896754344d772f9d59a283f93c5a6be70ed3854dcab6996d698c1"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/source-provenance.json",
-      "sha256": "394a5d8f1333a948e9aab80e2caad63a67082a44504a43b65459205f7811d6c7"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/context/winter-snow-day/world-stats.json",
-      "sha256": "3b0209cdf9d1697803bf9c2ee4e4c41cd8147bcbc748937d069e833e5369e325"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/grid-plan.json",
-      "sha256": "c259877858b2eeb44f2215c0ff25cffc34320b45ad98bec7fb51a208ea0edc69"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/manifest.json",
-      "sha256": "c7c8b439b90976b2e0e9c127d4602ca513ccd1316fed69972547aa65f374602b"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/poses.json",
-      "sha256": "0bd049f6844fad3f3f5b2e77c001b13c9f7bd92ca3edc0538b935b3a4c23a367"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/capture-report.json",
-      "sha256": "967290a248ff3ff803acb3c6b2b7dbb8e863b7be970a030d40e354a64003f73a"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/grid-plan.json",
-      "sha256": "696c0ed30efba5b99c95cd685950d47a33684bcc8efd69121e3875c4549a703c"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/manifest.json",
-      "sha256": "24381f85b46d3e632bc29297841a8bca3098778e7d3a071b309f0e41ec036402"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/poses.json",
-      "sha256": "6f0236833b3a41da4476a8225636392b0b9713517c9e0c16bcebca7fc4792173"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/validation.json",
-      "sha256": "59c16fcf77eb20152ca4dcd83e8ba04c080b03ef58c203fd2d2423e175551db4"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/capture-report.json",
-      "sha256": "e3b0122074089342742da129f614c05d6296960b33b9c5b6b90ceac4ac335650"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/grid-plan.json",
-      "sha256": "d69129ba47911c929ecff491feaee296303b19022a2adcc9ccd64f5c2abf365e"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/manifest.json",
-      "sha256": "d73932484aeac2f13321a8498300fd407010532b3e6bbe80191c0e4375b0adc8"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/poses.json",
-      "sha256": "32bf15f2483d0010f608eaccf3a19157743d3c1dbd6a6c8795b104be4b338fcf"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/source-provenance.json",
-      "sha256": "bf13670d198da808f838b07fe3e6649e793db251ef9b4e49f2d4b79d8add9d59"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/validation.json",
-      "sha256": "8cb70e71faeed88a0cf03331fe694e737327d8471d5bb5e7b9ad3c006ab1d20d"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/capture-report.json",
-      "sha256": "d8b7d87b2a8e521faf99af63b159b886677492c8c79fc3dcd4ef80f2408c398e"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/grid-plan.json",
-      "sha256": "dc5f62cf136fe689f7cf50ea2913774c9e89cbc5d7b1f9ab4ded84b9ec57edb1"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/manifest.json",
-      "sha256": "a86c37e40a3f5c771438098e24d6315b060109f06cc4874b4ac78ade9218452c"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/paired-review.json",
-      "sha256": "a9161f3cf2d52ea4e6a009846cdf6eb950205ca084282d50005ac56f6de5f94b"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/poses.json",
-      "sha256": "001efc1d9b610103746989c1453839a415da1a8a45572ff2c4c3b79f055df19f"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/publication-validation.json",
-      "sha256": "c75a73a570b0bed8ed97a88bfbea1a44f40eb1b05172ecee91deefd5add6dc94"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/recapture-mask.json",
-      "sha256": "53f389ed22a9e42e676a9c6ff35c1bd1a92b48598f9594fdbc86858c59f37a50"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/source-provenance.json",
-      "sha256": "ded825b46df601ef23bcabc110f65d2116d77929dc3a461a1434d4e738117ab6"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/capture-report.json",
-      "sha256": "f025701157cf1f684225656d3fd69a5891c18d6a0ae088666db2c02a2fee4e25"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/grid-plan.json",
-      "sha256": "82812cf18fbea45bf77c3eafd9914cee72324174cf9b4c397155872d470be36d"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/manifest.json",
-      "sha256": "82a2827d2d7d936f927ee3fa26d7ec8ef0a9cc376fb8f88979b0d611252fdeef"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/paired-review.json",
-      "sha256": "521f55130ade8a5bfd907e9e94b31dcb6ba001d4e343b74dc31fabf832095c1c"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/poses.json",
-      "sha256": "de7ee368fc1b809f58f63b8074f1b93a69f8432e3a5bdba8664a4ebdd1aa33c2"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/publication-validation.json",
-      "sha256": "fee4944f292a61f6a79a4346d46e9ac1ef9839b33c69d6071952a4e6cffce22f"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/recapture-mask.json",
-      "sha256": "6924c61e25b36006456930c57bcaf786970efc0c0d79c68926d19a1b46d00e35"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/source-provenance.json",
-      "sha256": "82bdb82e7611dae001426e5418f75fdb03d033b4c2afc107d6cb4d95114f0e47"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/9824fd56de3f0e420821e871436906186a80e493/capture-report.json",
-      "sha256": "a3f30be25ef52bd067994be8b8e798633b7f45aa058563d29c141dd9be0c4843"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/9824fd56de3f0e420821e871436906186a80e493/grid-plan.json",
-      "sha256": "b9b979a8db2250557c4d9435280a58041e4af7f4b044fff9c3c781915db97cd2"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/9824fd56de3f0e420821e871436906186a80e493/manifest.json",
-      "sha256": "51a0d818d1f01efd44d3b3c17b68c82a9e2c9d47ec234b7044bae3a4dd1c3d9b"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/9824fd56de3f0e420821e871436906186a80e493/paired-review.json",
-      "sha256": "856372f4d887806dc3f50a8a00409f0120099eb741fa61cb4e8a6c8262341c37"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/9824fd56de3f0e420821e871436906186a80e493/poses.json",
-      "sha256": "3dc9f30a6c49c1cdc29ec49680a6924925a8e1d98679f054f8b4ecface9446c5"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/9824fd56de3f0e420821e871436906186a80e493/publication-validation.json",
-      "sha256": "1193f5b96fe1684aee2e2f9507525b62bc0fd22062f04f3aa05d32bde5979eb7"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/9824fd56de3f0e420821e871436906186a80e493/recapture-mask.json",
-      "sha256": "96b41b59e04a1d00ba33f0e93d8d10267cf0a6ca8414e9f18e1d54df4fcc5276"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/9824fd56de3f0e420821e871436906186a80e493/source-provenance.json",
-      "sha256": "97546c0f739451c080fb256480562790b3336cdb87392026dfbc5aea7473185b"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/boundary-source.json",
-      "sha256": "bd83acc9c271d3f56889b7e6f1c30072107282c7debe02a5d778707f73ea8b33"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/capture-progress.json",
-      "sha256": "b80d705a5fb217016c8f45a8150e3622686ad645772cbad32c8b2fdc802954dc"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/capture-report.json",
-      "sha256": "dca4333e795a29a7d7b1d56307a967d11c77328f03cfaac421c8157805d11626"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/grid-plan.json",
-      "sha256": "ca35625dd7b4cb78efcaca75fd32e5472722944ad7dff61004334c6145a2ff2a"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/manifest.json",
-      "sha256": "6d4c222603986ac43aeb06d871304b1e028cd0d6f42a3cb1f64611efbff1bef0"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/paired-review.json",
-      "sha256": "858bcbd5d224dde56ce79d665f2d79378173e140f807f7d9b91f7557c5d756ab"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/poses.json",
-      "sha256": "05a790af7e52a53b7cb486868dd407995cd9909e978e6db196d3a642c61ab121"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/publication-validation.json",
-      "sha256": "2f6556b720fada173cb297652b84b8c4c8fc39f38bd4af4ac3936c3e5f086a65"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/recapture-mask.json",
-      "sha256": "cb0d22e3003c105aba5d4c18fc163f7d5f2be1bc519044655de7ced24ba015c2"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/source-provenance.json",
-      "sha256": "f05664c4657ca87bf793d3d9ff188af55049ec4cb6790cf10c6b45efb39b5bc1"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/validation.json",
-      "sha256": "72017d88cc53fb55aab345433cb75ce6f0fc94f4d4a7746bbf483b70f39fb1e1"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/world-stats.json",
-      "sha256": "4c962224a6292963a30fbac82d8ab92841516b4dcfbf273d1e6fa91c1f6dcb74"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/signs-8add95f3/atlas-capture.json",
-      "sha256": "fc781a1549df8fe66d74672ca10e48fc2f3dcf3f228d96abf3c815548106fca6"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/retakes/signs-8add95f3/historical-atlas.json",
-      "sha256": "054fad2ef7bf17f2b9528da371e214e323922e071ec11cfab790908f0e631f73"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/source-provenance.json",
-      "sha256": "94d1d4dd72f5f11fa5fffc2e1d0fd5256d89fc0e7c70ee8cceb33d68ddc573ed"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/validation.json",
-      "sha256": "2f6556b720fada173cb297652b84b8c4c8fc39f38bd4af4ac3936c3e5f086a65"
-    },
-    {
-      "path": "game/overview/comparison-data/floreasca/water-mask.json",
-      "sha256": "ef406d3988751acaea3cd10ccc97918955d0ed02e9f8b268d8291fc9c6713c70"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/boundary-source.json",
-      "sha256": "088acda5d3a4133d1f7614a33dc13d6e9f12cbec98fa52ea0bbdf1647913d8ff"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/capture-manifest.json",
-      "sha256": "00f5d11901a1e086b4769fcfcca3a6e1653bc5a0b436cc56b18e63ad9c5d078f"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/capture-report.json",
-      "sha256": "d7631b6954112e740a646c49f5f4df2a055ea0b5807958e584093e32ddc66f67"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/ground-dc93023f/manifest.json",
-      "sha256": "623acec692c8d82c882d0619ff4677f295a21b68b44168295ce67170159cde52"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/ground-signs-8add95f3/manifest.json",
-      "sha256": "fae62316b2ab70d9025a213e71a9b49533ca7883d9239706bb1661d79918732d"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-day/capture-manifest.json",
-      "sha256": "0b9b64b5b28015afcf2577c0eb1df852e97df42521c0c404561dec2b7e7810d7"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-day/manifest.json",
-      "sha256": "956c8129316669dbe153058075006bc091d0b9f451baea10dad5a3d2b7d79072"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-day/runtime-integrity.json",
-      "sha256": "e6a3770b957cea00af113e78c180ff8a695b5d70af65eef9d11105f046e6508d"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-day/signs-8add95f3/historical-items.json",
-      "sha256": "d61295da5f0e30ae68a80e19caf4e47d0a35e26b38bbbef29dc6a48c37788ebb"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-day/source-contact-probe.json",
-      "sha256": "c442f53d8d3da0655e7a67171a8882c73ebf0004a45faadae7018abe01df59ac"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-day/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-day/world-stats.json",
-      "sha256": "606c986c178ebe91db6806556506e768f6e51d9ef8682c048c25d70574752625"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-night/capture-manifest.json",
-      "sha256": "6266e90cc965887695c9ffd450aadd879cfdf38a006948c033f85e498eedb059"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-night/capture-validation.json",
-      "sha256": "87dd76446135dc445fea3b5688bdd149c36264658b9c56e9ac11eb5bf89cd01a"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-night/manifest.json",
-      "sha256": "a43facf78713f640dad54e6f5fc1deae3322e89a40e9c5bb8eaa3d3172321ff3"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-night/runtime-integrity.json",
-      "sha256": "e6a3770b957cea00af113e78c180ff8a695b5d70af65eef9d11105f046e6508d"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-night/signs-8add95f3/historical-items.json",
-      "sha256": "c94cab4a9aa5ca03671021d10742686593431d126bda6018dd6651a6beef92a1"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-night/source-contact-probe.json",
-      "sha256": "c442f53d8d3da0655e7a67171a8882c73ebf0004a45faadae7018abe01df59ac"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-night/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/summer-clear-night/world-stats.json",
-      "sha256": "37309f9382ddc6eb8a1b97fa8c53f1d85e7add2ab43897889cc8a4aff5d635d9"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/winter-snow-day/capture-manifest.json",
-      "sha256": "2c252b6d720cd5799faa1aff9c3fffe41c05ca1975db5cdcbb2d9da098e7c101"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/winter-snow-day/capture-validation.json",
-      "sha256": "43225890621c1a510e7ed2b28d3d761cb358a7dd938045fe835e2c03793bf50a"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/winter-snow-day/manifest.json",
-      "sha256": "873c6637f13662e102a97d13d2892995b37e451469c141020fbf979bba7ffab4"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/winter-snow-day/runtime-integrity.json",
-      "sha256": "e6a3770b957cea00af113e78c180ff8a695b5d70af65eef9d11105f046e6508d"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/winter-snow-day/signs-8add95f3/historical-items.json",
-      "sha256": "de6689cbbefdff456d0244382c91944e58891cb4cd74eb74ad188de55ecdef72"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/winter-snow-day/source-contact-probe.json",
-      "sha256": "c442f53d8d3da0655e7a67171a8882c73ebf0004a45faadae7018abe01df59ac"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/winter-snow-day/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/context/winter-snow-day/world-stats.json",
-      "sha256": "290cded588d109b0ba6b39fa3bf04ff221d25b652f278e59d2a2e12d63451e0d"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/grid-plan.json",
-      "sha256": "6ddb7c71211b9b52446bc3cf75870635cd7fb5849146e17d2ef28fa4f7f92fd9"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/manifest.json",
-      "sha256": "acf94504017deb657fdd7549db62486505ff7369623e046bf32521962813fb92"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/poses.json",
-      "sha256": "36accc6ad3b28dc27976f35e65d5be5111c1ec6f3fd5730bb064ac463fdae2d0"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/capture-report.json",
-      "sha256": "06c64e75be49452bbf106cd1ce82ef28ab7ae54a76b1057ceffa5dec2527e8fc"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/grid-plan.json",
-      "sha256": "38f318f5b859d68dcca7c5f92405c8366971efa573246164c6a840d0d31e8e1d"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/manifest.json",
-      "sha256": "2ec17090452c2a61241a46b0c585667fe3f8389f3c5b455db091210c31b5a92a"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/poses.json",
-      "sha256": "9495bc5c4621e04dbdf1caf958f3a85318519f6cf3076ca0b03135d41d448498"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/validation.json",
-      "sha256": "a191d259f1cf2562d5593e79a942e66de1a49c1758c857cd72434a6b5e4b753b"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/capture-report.json",
-      "sha256": "77c38c660f22ac0704a91ddc23463fcc60e3fdbd13ad47a43c60161efa6294bc"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/grid-plan.json",
-      "sha256": "e140b564bd3c29acdaaa9992ce44a3366c64398acc10a905f373cdc969ee4348"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/manifest.json",
-      "sha256": "fed96a2d9376961fe566b752e869f2cdf9337aa870a87b2f2eba5eef03008dda"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/poses.json",
-      "sha256": "e3b0eec438f518e55a2d14fde4368d468968079e887d34378025e7105e516208"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/source-provenance.json",
-      "sha256": "bf13670d198da808f838b07fe3e6649e793db251ef9b4e49f2d4b79d8add9d59"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/validation.json",
-      "sha256": "b741ecef9639237a4ff2bff884d5478f8d58524b6512f4b24caf01abf5a3096b"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/boundary-source.json",
-      "sha256": "088acda5d3a4133d1f7614a33dc13d6e9f12cbec98fa52ea0bbdf1647913d8ff"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-progress.json",
-      "sha256": "22cf2c84d02249b820fe664d40c4fa828eaf8948ccc19be65ba0bc2c12f28baa"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-report.json",
-      "sha256": "bb3b48f275b254a044ca7aa5068e8a9a11e0db3fb206b15b3213d955e3a27f93"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/grid-plan.json",
-      "sha256": "c77d51c73d3ceb120b88a4ade5bb8de1f1cf016815860e9102610d9dad44fe90"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/manifest.json",
-      "sha256": "5fa1d9da0824024c7008aa5393e7f1d520e7d0516f855043efad5b88a660f438"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/paired-review.json",
-      "sha256": "906573c75a7c21c7f117e0ed3aec2eabe5b7df123447eb6eb9255dd212b6de83"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/poses.json",
-      "sha256": "3ba5f8358ec3e26d8b54e3dd2d03bc412777512c9e95a660f10ec661b4a1271e"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/publication-validation.json",
-      "sha256": "aa146cc7fb5e9b1e419e4a3715cd736b63cb4f6788a5625d974848f1ca2288a1"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/recapture-mask.json",
-      "sha256": "c837f2f559960547ce5cfb0214f3fd21914c32a39c9ef16b03f75fc87b5b3033"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/source-provenance.json",
-      "sha256": "2dbf8cccf115f2480bceb9900813fc92bff9e09747d189106613557df19422c3"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/validation.json",
-      "sha256": "590f9ce7d73d274a28cda1735631fb07d0d00fd516aa93e3988a6a9f8e413d40"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/world-stats.json",
-      "sha256": "dd1943013b49074325edf8a3a2905c888ede026ad9e4af0edb21761e51f12136"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/capture-report.json",
-      "sha256": "e194439d7e60cc9b803b57a4cce13923485351ad0fcd510b5cc32e70f3cf4bf5"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/grid-plan.json",
-      "sha256": "0054f893b7e331a1997f64a97ea9095a0a5e0a90862333f1a224c5781dc73851"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/manifest.json",
-      "sha256": "66f864be3edf0cda3de73aa12e33368a40ecc93cff338268c769e508bec06c2a"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/paired-review.json",
-      "sha256": "65a73359f1fdf1bc8b35a752163e24665e6f2c0b14daccdfff4c0f4b6fe813d1"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/poses.json",
-      "sha256": "f1c2afbbc3eaaad4be30fa148bdf36484444b23c15f3c47180289003f14cb63d"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/publication-validation.json",
-      "sha256": "fa3c1e56d896e18cf6e51ec018c058bf9b771d14428813117e60d4faa138b9ef"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/recapture-mask.json",
-      "sha256": "c08b64feaa788bf57e82856343d48f1bb4e9cf77d89323bd58e77362fa761ade"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/source-provenance.json",
-      "sha256": "ded825b46df601ef23bcabc110f65d2116d77929dc3a461a1434d4e738117ab6"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/capture-report.json",
-      "sha256": "3575156a9d3c30f3b23dab3a1a3a07773f224b75a13a1b9d6d0746419cf38323"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/grid-plan.json",
-      "sha256": "78ef2432a82490d978a245a8dba9e46e73c47ee8891c16a5c0012ad6decb51c8"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/manifest.json",
-      "sha256": "9ccca3c166ab98423acf8654ca5466cc1b741f3bf6ebd1357d397804ceae65f8"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/paired-review.json",
-      "sha256": "c0bbddba59d5d8b57945838e11cc0a9c2c491c18a874c0296b4c9343f356cfa9"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/poses.json",
-      "sha256": "12b11439ded2cb0e05a3d56a28710445fbba01a956a4f01459d0bbe89077f7a3"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/publication-validation.json",
-      "sha256": "95427beba7001edaabe41ad9e00484d53971db73d2b8b5f1e3de5849aaa93dc3"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/recapture-mask.json",
-      "sha256": "3f7f80ee8e37aa3104b323c2644c16dff13a84eaed8e1a47ffc7173eb13a7aab"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/source-provenance.json",
-      "sha256": "82bdb82e7611dae001426e5418f75fdb03d033b4c2afc107d6cb4d95114f0e47"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/9824fd56de3f0e420821e871436906186a80e493/capture-report.json",
-      "sha256": "5d91bb4bf4bd125728867d56298378862553694b13805f372ccb55013c69ef72"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/9824fd56de3f0e420821e871436906186a80e493/grid-plan.json",
-      "sha256": "f4d3be429693895f4751fe683d92b9d0d79692c4f12d1d94fd0b7c2591178924"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/9824fd56de3f0e420821e871436906186a80e493/manifest.json",
-      "sha256": "baa7edd4ae80e2347bb4a6d75209cb558c2cdd4def9300bf3a9e8b6a89cdccd0"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/9824fd56de3f0e420821e871436906186a80e493/paired-review.json",
-      "sha256": "62aa2b4bfd95c4dd2182f7af7b367f0714c2f72894b8b8147338c88ee9ad5af2"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/9824fd56de3f0e420821e871436906186a80e493/poses.json",
-      "sha256": "13f3cbd74eacbdfa3115f9317f5a80c728231a625c50d33685039b9c8e112884"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/9824fd56de3f0e420821e871436906186a80e493/publication-validation.json",
-      "sha256": "c8e1279d706103425a6301701c62afdb2206cee91166604f7b965e827a30d933"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/9824fd56de3f0e420821e871436906186a80e493/recapture-mask.json",
-      "sha256": "17a6c05bb2e73fea3fe72320e98cfb96d5fe6ee29d823d7381d4b67402e7e2b5"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/9824fd56de3f0e420821e871436906186a80e493/source-provenance.json",
-      "sha256": "97546c0f739451c080fb256480562790b3336cdb87392026dfbc5aea7473185b"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/boundary-source.json",
-      "sha256": "088acda5d3a4133d1f7614a33dc13d6e9f12cbec98fa52ea0bbdf1647913d8ff"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/capture-progress.json",
-      "sha256": "3f07f127e6885f2a5c6f93f387680b64de78acb7ea06db96c4c7ef84edc10344"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/capture-report.json",
-      "sha256": "3e4fdbfea133b4c501c1664a190b9180463e9f0a66a4d6977fc079e1b7d09fcd"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/grid-plan.json",
-      "sha256": "e1984066e73a2f3d89a5ea39cd910160ac7065e8e0dee9edc86fda35404b3b51"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/manifest.json",
-      "sha256": "3d058be0be137130ceb6d41058b25bfa81e8563a8cd9c251205c8405b72b7b1e"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/paired-review.json",
-      "sha256": "4a4ba41aac8cfc4350518c8621ad02cc2f6024870522970fa91bbb4c22781367"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/poses.json",
-      "sha256": "ee5fc75bcf0a409d508a71b0530f1487212ca61d4a52d7a614e9ae72aeed2366"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/publication-validation.json",
-      "sha256": "74d2ae17a5e38e2105b34a282a49fd8b9957ff72febd9adb25e19bf63bee0cfe"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/recapture-mask.json",
-      "sha256": "47135ff7784d66f259938282412f4b4722b0d666c2b6e30b8368e157a2814f77"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/source-provenance.json",
-      "sha256": "f05664c4657ca87bf793d3d9ff188af55049ec4cb6790cf10c6b45efb39b5bc1"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/validation.json",
-      "sha256": "6746dfc05a35ec384ff3f819d49d787f88e8d7cbdbf68383a97d72f568000837"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/bbaffc0d6cdccb6246edeb9478c58590852980d9/world-stats.json",
-      "sha256": "4baf2ea8717b8e4b640fe9663acd36e1abef06480a8ac4018350121b82bce809"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/signs-8add95f3/atlas-capture.json",
-      "sha256": "0e8f4234e5f5cfd6673daef72b0a025f18bcb554ce9c4bbd15b03e3e7a1add70"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/retakes/signs-8add95f3/historical-atlas.json",
-      "sha256": "2e8f559e5db46ad27aedfd075de52843c90275eca1bfaed07837b6dd85b9fda2"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/source-provenance.json",
-      "sha256": "31589bee1093a0aa72a79ede738bf02580f018ad955b0d84adea212ba8d9e86d"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/validation.json",
-      "sha256": "aa146cc7fb5e9b1e419e4a3715cd736b63cb4f6788a5625d974848f1ca2288a1"
-    },
-    {
-      "path": "game/overview/comparison-data/grozavesti/water-mask.json",
-      "sha256": "2bc61f911dd0ea674b1d31d03e684f4a2e626534aa8bb77cce7251abd9300ad8"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/boundary-source.json",
-      "sha256": "6f4e36d82326967bc4d62bd2449a48d013f6fdbb293b2716bdc9d5049cda54cd"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/capture-manifest.json",
-      "sha256": "edc8bb7521c333d915d17e2ffb02dc41bd21f9409b6ddb634439def5c95cda3e"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/capture-report.json",
-      "sha256": "0e311c1ca17d400afdfd2b2de92834dd37f8f28cf6efa15c2e09926c23457569"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/context/ground-b1e33eee/manifest.json",
-      "sha256": "1958d12e5a1b7a1b96f16f255dc092095d44fb26004b715f4034f59701199d56"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/context/ground-dc93023f/manifest.json",
-      "sha256": "43242a8a094a4a55c417c457c426ab1a2cd8011965fce0a9de927a6821910b69"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/grid-plan.json",
-      "sha256": "7f55180185492d9824e88368715fd286ef2da5af7b700d12680b50a6e4b0ee5f"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/manifest.json",
-      "sha256": "ee6c3f3c31b6e453916e76d028fad4129338cca3a6d7e642522a23b6bfe0bdaf"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/poses.json",
-      "sha256": "f1e55e62cefdacf4303613969e7cc727ef52eb6698aed70d42c7e7b236ecf354"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/capture-report.json",
-      "sha256": "d77967456a287d790909803e2ca10f0366f97b9e6f91703f5f9c493d7de16b23"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/grid-plan.json",
-      "sha256": "5ffe9eb22c76ceafa3bea12334942578de82132a0cc144c5e65ebca1560ad60b"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/manifest.json",
-      "sha256": "eda8fae484dbcbdeb15f61e5cc298b943114c685068c12ae1d8b7fe108640c22"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/paired-review.json",
-      "sha256": "74c1f9857fa80fd99bdb11c86d4ae89667155fda260765ca24c23fcb21569f4a"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/poses.json",
-      "sha256": "bf65def452ffaf2c0b5df1217cec81f365578366cae3664533209ca6dc8bb617"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/publication-validation.json",
-      "sha256": "f367970dc0d6dbe26c429b3512d3df7c6166c075fddeb7bcde89a36b140691c5"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/recapture-mask.json",
-      "sha256": "a849ca8c8f35e302c60329d19f8c9ebb2442ece381e9a6c6f421ac7c9e67021a"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/source-provenance.json",
-      "sha256": "ded825b46df601ef23bcabc110f65d2116d77929dc3a461a1434d4e738117ab6"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/capture-report.json",
-      "sha256": "e53521efd82840bf20792531e49b5cf12799f6f45a95cc2705fa2370ad7c61bf"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/grid-plan.json",
-      "sha256": "3f32d8c189aec3d1b00fc696c9352899534a6cab8de32f79e55290dae5ac9b60"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/manifest.json",
-      "sha256": "229abe5b77a67a4d92a0f7460a95f7d60eb9c52015fb8a64c9f134a75f1a54c6"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/paired-review.json",
-      "sha256": "38572592420fd05c5c6eeeda0d41a3fbd9e95ead05f6aefb31be019035f1b56a"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/poses.json",
-      "sha256": "84f0b0fa6aecc7eef813ea66beada4fd48f78d758dfb5eb882ca4a51254902aa"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/publication-validation.json",
-      "sha256": "c1e5e98ca84caac2b8dda03661e822d28d5156fdbf79a64799b3d4ccdec01086"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/recapture-mask.json",
-      "sha256": "247e3420f33a56d3ef062000735885df240779899659ee1527f89b8244d80784"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/source-provenance.json",
-      "sha256": "82bdb82e7611dae001426e5418f75fdb03d033b4c2afc107d6cb4d95114f0e47"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/9824fd56de3f0e420821e871436906186a80e493/capture-report.json",
-      "sha256": "a4a69a5b08f6bc7c8e37e0200958676d55ac319190a390ee3e25c4999a6f1f8e"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/9824fd56de3f0e420821e871436906186a80e493/grid-plan.json",
-      "sha256": "444c96871d50152ecee8656f2d1caebaecbdb492387cb405d06761723d362357"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/9824fd56de3f0e420821e871436906186a80e493/manifest.json",
-      "sha256": "ccb86c62c8447b91063c3f556be01809354c5583cb88c6eb49caf1c356a206d9"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/9824fd56de3f0e420821e871436906186a80e493/paired-review.json",
-      "sha256": "9aab5d8d7dea402f531d0ecc8bd4905493ab1950c50d79891f643574b990be91"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/9824fd56de3f0e420821e871436906186a80e493/poses.json",
-      "sha256": "527fbcfc7655f27f252acab16d4fc7e4f0978a7f8733cf7ed2840f6fbe984ec2"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/9824fd56de3f0e420821e871436906186a80e493/publication-validation.json",
-      "sha256": "bd98ce6ce2fc2aec4e69a3d8c57ec95ad53c6df1252aa487a58622ccd9bbf690"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/9824fd56de3f0e420821e871436906186a80e493/recapture-mask.json",
-      "sha256": "8b9182b615efecbee4b7ef69deb7a3cd9597245fea3113a43a72aa5d74d7b489"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/9824fd56de3f0e420821e871436906186a80e493/source-provenance.json",
-      "sha256": "97546c0f739451c080fb256480562790b3336cdb87392026dfbc5aea7473185b"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/b1e33eee/capture-report.json",
-      "sha256": "19386d48e13241832b5f10a40d9f295293d296f8d456534f0083b5b88eaad7d4"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/b1e33eee/source-provenance.json",
-      "sha256": "5938213bf5ad957c7d803055059c0d49d086a958df440e011aff9f7f986fa7d9"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/b1e33eee/superseded-frames.json",
-      "sha256": "def3d7bb130f7aaaa60018f3f8b20ca6ecc7cedfd98f2115fa15596540afa7a7"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/capture-report.json",
-      "sha256": "4edb3282d9966dd332b90aa13e186922f60811109361c419d36d7dddb4c1e67e"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/grid-plan.json",
-      "sha256": "be9fb06a000ed32ca333c0cea8bb36c17b08e4e89c5db1be51ce38ed6f372037"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/manifest.json",
-      "sha256": "61ad693705baa928ff4409d7fbdbd0dc8d9deadb62d4d897852337cec333332c"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/paired-review.json",
-      "sha256": "9e00953d42af96a143aa2821856fd3be90e47a419ecf5775cc4887105061adb8"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/poses.json",
-      "sha256": "4f10c716f5951396cbd9270d48226670a1a2caa3c8f0938a6a883a9bc87c99dc"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/recapture-mask.json",
-      "sha256": "9b2188e141b57333e942be26dbfcdade2c218c97e65b28ef4014a26a0d1606ab"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/source-provenance.json",
-      "sha256": "13a3cabe8d68b3e2fd277abc40094239917b07f2332012cde80abb87f394a034"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/source-provenance.json",
-      "sha256": "71fc32a05fdb356f4cebb11bf1228594f34ee52267e174598dbd8d46be3e2398"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/validation.json",
-      "sha256": "3379dda33c0eaeb60b5944df81a81e227807375e443efdf8f6cd63759f627278"
-    },
-    {
-      "path": "game/overview/comparison-data/otopeni/world-stats.json",
-      "sha256": "dffb3a1e9af0d702bb6c67f4b93946664c3972523bb5e1f41f9a8cb4c639ee18"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/boundary-source.json",
-      "sha256": "0eab74111ca1fb114369cc119b8509eb5c7a764446ab601f07d931c4e6b19129"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/capture-manifest.json",
-      "sha256": "1d685d3712c3e76f957729e64e83e764dc142333ea45fef920a5bc4a4228004c"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/capture-report.json",
-      "sha256": "f5f1386ad9ec70f1013e63890479661dc7035918ef5c0eb7fa0f1e4e7c204f68"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/context/ground-dc93023f/manifest.json",
-      "sha256": "ab7cd6fe08699efd66cff655e55b47322f7bf1ac91ab577f0744659bb0e9ded0"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/context/ground-signs-8add95f3/manifest.json",
-      "sha256": "c1a0b2aa6b6c9ed6a82cd65b69ba91f49824d22296fb508ef6a4b2792bdb703a"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/grid-plan.json",
-      "sha256": "c2677d59070c221a9a8567f33dae49efd61f7ea1930f2040886540e13663ea60"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/manifest.json",
-      "sha256": "4ccd41f21537bcd555797ca78dd2e403023d5a0c64326e020037364769a5bc85"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/poses.json",
-      "sha256": "47ccffa8ae5346a1b45ac30926ebd542ffa13d1fded4d739b8834c491965568d"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/boundary-source.json",
-      "sha256": "0eab74111ca1fb114369cc119b8509eb5c7a764446ab601f07d931c4e6b19129"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-progress.json",
-      "sha256": "01424034f4321ab5b35493de15817a73dbfed7aa309b4e82ef2297a29c7be3ab"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-report.json",
-      "sha256": "5a024a25adf11bd59737a3720f5fd72d2cb688800f2486632fd36171021c8972"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/grid-plan.json",
-      "sha256": "9118b1887389160622d1f36de8d4f3f6f0dc873daf89aa55f315abf5809ebd48"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/manifest.json",
-      "sha256": "c18ff6ae5f4813a1b56dd6a7eea2e8a803651ec6fc2bb1c49186bc371aa34cd9"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/paired-review.json",
-      "sha256": "37986f513c270c7e81678521956e53f510c9e9c3fd131b7054e163042c7e167b"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/poses.json",
-      "sha256": "36668c7f010c9b80a5713f5e26dcde1ca71e613491c05edb368858aca334d8e9"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/publication-validation.json",
-      "sha256": "7d26a458e97e3c058bbb5dc0a8a2f45ca386171c8d49bcf9d499328b0a34a011"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/recapture-mask.json",
-      "sha256": "afff7b095b0e96381af55e6e7001e524b80e2ebccb2c062b2cb4d502b57d188c"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/source-provenance.json",
-      "sha256": "2dbf8cccf115f2480bceb9900813fc92bff9e09747d189106613557df19422c3"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/validation.json",
-      "sha256": "2e54e4f7ef7ff64dfd86b8af9f8cff112d8197bacab559a125a53247a08969e7"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/world-stats.json",
-      "sha256": "00b584640c89989550c5dd6c8116dce2a420f2f218d9d3cf54d7ae008b241bd3"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/capture-report.json",
-      "sha256": "3dfc6e2a143e1bf396516cf607e6447d8437d0270a176711347ec1110685df47"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/grid-plan.json",
-      "sha256": "bf5e81e7d20a807c4204545f4db6a05987bc4e65feb84be393216bf4b6ef5d61"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/manifest.json",
-      "sha256": "f1745f0e354d0e661bec663120d3a9c5f84047efbddda6824a47508bd3120faa"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/paired-review.json",
-      "sha256": "8de291381abdef50b5690dfa17932c776464d286a96e98d24797c6b0a58b0830"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/poses.json",
-      "sha256": "ef16d499d882fd9f1b6d76a239ee4318c21edb41a61bd55e216e2ab16e1edc65"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/publication-validation.json",
-      "sha256": "086828204267ce03d8874e890d0e6dd0464a9e8bd947e7aa6891405853671999"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/recapture-mask.json",
-      "sha256": "a1f9c754d4937e0f0f913d3e4690f55bcf9adc33358317d022ccd092386d76bb"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/source-provenance.json",
-      "sha256": "ded825b46df601ef23bcabc110f65d2116d77929dc3a461a1434d4e738117ab6"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/capture-report.json",
-      "sha256": "f970066781f254557a892a8a44a47e90e5ba6dd736ba654e8cf484e7b64ca208"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/grid-plan.json",
-      "sha256": "f02824beb80a7cc7dcf015d679d4c93709607afefe309ec9d46a652769733b74"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/manifest.json",
-      "sha256": "f44bf382c923bbdbf72600c61c9555302e81002ca22a05790b8fa870b4abdf76"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/paired-review.json",
-      "sha256": "da90d1654fa0196427abee7ad0221acfce64c445bb29a13a416a4e72eb70af0a"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/poses.json",
-      "sha256": "2d41fc15ec12625dcf641b3813c0e8573b5a68164ea651e9508ec8916fb1b000"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/publication-validation.json",
-      "sha256": "df9e1cbdf7c0b4ac904575b0378e84e41af394ebbba4a262aa3627ca115bfda1"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/recapture-mask.json",
-      "sha256": "d6f593e070851e0219cedf0e5f623f36f2f227807744284411c7bd0ce5e24d51"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/source-provenance.json",
-      "sha256": "82bdb82e7611dae001426e5418f75fdb03d033b4c2afc107d6cb4d95114f0e47"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/9824fd56de3f0e420821e871436906186a80e493/capture-report.json",
-      "sha256": "e4ba7b206cec0afde29cb4a81852a6a85301b0ae145e01d839241d6dfc8e8a64"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/9824fd56de3f0e420821e871436906186a80e493/grid-plan.json",
-      "sha256": "c17d72e5d4f4416185f33fb571b2ee2ba9047b1b8f08206ab1c547a2f9efb382"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/9824fd56de3f0e420821e871436906186a80e493/manifest.json",
-      "sha256": "0557082c77102a6fa3273ec01cf891eb0fdeb781433a4b63c7a5a4b6699d62f0"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/9824fd56de3f0e420821e871436906186a80e493/paired-review.json",
-      "sha256": "c690ba3799b6c7e84924ecc57381580778d004c65d7ab343ef33283051a6f41b"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/9824fd56de3f0e420821e871436906186a80e493/poses.json",
-      "sha256": "bace7bac335f6415bc1a9e4ef08e6e92cb1d84c0e7b54ee3181583cddc11db1c"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/9824fd56de3f0e420821e871436906186a80e493/publication-validation.json",
-      "sha256": "04623bce959230bdb6691fa4efe16238b403d239e086005795d105e189698d1a"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/9824fd56de3f0e420821e871436906186a80e493/recapture-mask.json",
-      "sha256": "c8ee10927f22afc3f9f31fc284fc25513766456035f5ea9b0650a1a98a21fd40"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/9824fd56de3f0e420821e871436906186a80e493/source-provenance.json",
-      "sha256": "97546c0f739451c080fb256480562790b3336cdb87392026dfbc5aea7473185b"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/boundary-source.json",
-      "sha256": "0eab74111ca1fb114369cc119b8509eb5c7a764446ab601f07d931c4e6b19129"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/capture-report.json",
-      "sha256": "47028b74968b1a4f948098a75bcf826c88a238594e42c77a787d8a7ea887ef3f"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/grid-plan.json",
-      "sha256": "36ac96cddfa0f7a165b40e5feea370664dc19f59f9cc87fb4f454f74ad395c21"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/manifest.json",
-      "sha256": "85245cb4df7a9b626117254380c15baea205bfb7496cb0373f2b499c5ebdbb13"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/original-archive-hashes.json",
-      "sha256": "9187f5387d42234933520ee609cd76608d58f19c447927df7eced5b64fd1dd58"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/paired-review.json",
-      "sha256": "7126aa8d288a034764775fd59832aeca54adb62baa722195b892b7843add8a4c"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/poses.json",
-      "sha256": "2805f9314ed4b1ba4f96cc66d5f4aac608f1bdaf6649ee38c9eb5825265248cf"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/publication-validation.json",
-      "sha256": "b58af989c2ffde0ee80e5a7a96362b4cb54a0715e8687ca3d0f4a05cf15cdbda"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/retake-impact-mask.json",
-      "sha256": "405b3b611c8f3e53f2561ff2692d6a382639f13f23822428b32e7066a24b2ddd"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/source-equivalence.json",
-      "sha256": "e9035d9787471e13b942518b28cf0393dd4dfbe0dcbecdc183343a16e9f8d092"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/source-provenance.json",
-      "sha256": "8903d3205876f09e9a2f7f8eb380658ac4bf83e8c48e797db425039e7c60db3b"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/triplet-source-ledger.json",
-      "sha256": "630965c1002f932167bb39c3d31b2a7706494e18587b31a5e8a775fd28cbf396"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/validation.json",
-      "sha256": "608f1588c831f6dafd1b51cad4df3a14e46750c96b2edc01135e31c27836dff0"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/bc9a3ff3/world-stats.json",
-      "sha256": "e496158174031312dd923f2fba21e0ade3075d90bc1995f3ab11de97352e168a"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/signs-8add95f3/atlas-capture.json",
-      "sha256": "d6eef816de20ad5622ad8fdf4fcdee37d2f42a22fb334e89a61bfd342d1a8c42"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/retakes/signs-8add95f3/historical-atlas.json",
-      "sha256": "5cf3d35777059366ba31c5ce19eb057ac14942e0ffdeabe9d29700f22e97081a"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/review.json",
-      "sha256": "ff90aaf10dc15e4531cfed79dafc866c8463ecca79fdd0cf63daafd5450702ea"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/source-provenance.json",
-      "sha256": "121ab5cfcc661a2c82afcc57003648bc81a4cb5c2f47835197fd2c6afad8ea69"
-    },
-    {
-      "path": "game/overview/comparison-data/pipera/validation.json",
-      "sha256": "7d26a458e97e3c058bbb5dc0a8a2f45ca386171c8d49bcf9d499328b0a34a011"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/boundary-source.json",
-      "sha256": "07c3b94d4d5eb72aea7fc5e5718751b7b3b4a581af134e0dc5d857bbe49a3513"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/capture-manifest.json",
-      "sha256": "da0e2aade81b4fae64ce00ba81f85c74746f0b5ee6f969f495c04a4bb24bcd03"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/capture-report.json",
-      "sha256": "1e1f2e6ffdc1d4d3445c1252d18da45c8d8317104234594b63733754f358f04a"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/ground-dc93023f/manifest.json",
-      "sha256": "e477d1d6ec2fa7311ed64e89e1a4d82412401b4085123b1ee8ea6745cb3ecea5"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/ground-signs-8add95f3/manifest.json",
-      "sha256": "d3e16fbfc59c0784c8f57deeeb539d3e1a4c424b20d8a1dab715e4338336e81c"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-day/capture-manifest.json",
-      "sha256": "298a2d9b12f1a4c69cf44b414cefe3af72c85e42cc2d1764548a05850180448d"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-day/capture-validation.json",
-      "sha256": "54b1ec920bfdccdf5f846becef2cf12818c8eaa907c9f9141eee5096cb1f857a"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-day/manifest.json",
-      "sha256": "bfef51aee0df140185069579691cff796423b96199575fe502b5aebef01a10a0"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-day/runtime-integrity.json",
-      "sha256": "237a63ada30b07c651d8e3cebcdf37488c3bbcf5a20ac65203c2f1b6bcbbd560"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-day/signs-8add95f3/historical-items.json",
-      "sha256": "f9f742f70db6a7beecb8fde97843f79c9dd4c273b4fffbf42bb23353a3568096"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-day/source-contact-probe.json",
-      "sha256": "6ee9a5c27e26ca195b96a9a88e964d8b0218edb1f8a8d77ccee05654f015f9f9"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-day/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-day/world-stats.json",
-      "sha256": "46525cbe2c50997e16f32c178d3e355e11490b0e2e500256ceae857e4610a10e"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-night/capture-manifest.json",
-      "sha256": "c0478eecbaba8267c2c26ab45cf813defc84df0258b872f95fce40af8ae4b7a8"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-night/capture-validation.json",
-      "sha256": "545d073f276cb43cfa78fb3c0dd9ea5d7611520369b915c3d412b9152c2bb12f"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-night/manifest.json",
-      "sha256": "726488930ff4a3a7907d17c1fc2b22a1ed8800b36e6444b63490fedb9594ebbd"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-night/runtime-integrity.json",
-      "sha256": "237a63ada30b07c651d8e3cebcdf37488c3bbcf5a20ac65203c2f1b6bcbbd560"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-night/signs-8add95f3/historical-items.json",
-      "sha256": "9ce446370c52e83c9aad296fa876cbe192505d67e1b7ea1e7746f53d3cac9f3d"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-night/source-contact-probe.json",
-      "sha256": "6ee9a5c27e26ca195b96a9a88e964d8b0218edb1f8a8d77ccee05654f015f9f9"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-night/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/summer-clear-night/world-stats.json",
-      "sha256": "60c6a315990ce0dbc895b38587955367d1fdf05c993122f1358fc15c4ccb8b3b"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/winter-snow-day/capture-manifest.json",
-      "sha256": "17c5bd910d3be1461c2d196f8a52673a4fa171721ccda2544ae93666c8c6b075"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/winter-snow-day/capture-validation.json",
-      "sha256": "5c11c672109b52637a5f65f2d16c48edfed4c363f3e0df36bcb05c39256b7846"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/winter-snow-day/manifest.json",
-      "sha256": "619151e18892d459762fea5daf0b460c7fb63ea9fca89a459bba2e8a19158848"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/winter-snow-day/runtime-integrity.json",
-      "sha256": "237a63ada30b07c651d8e3cebcdf37488c3bbcf5a20ac65203c2f1b6bcbbd560"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/winter-snow-day/signs-8add95f3/historical-items.json",
-      "sha256": "985f0fb3df9846ba3671cb2114a9c2bd35970353c244c6ff7980ffea146454ef"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/winter-snow-day/source-contact-probe.json",
-      "sha256": "6ee9a5c27e26ca195b96a9a88e964d8b0218edb1f8a8d77ccee05654f015f9f9"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/winter-snow-day/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/context/winter-snow-day/world-stats.json",
-      "sha256": "258e80a82cffb44927861de1ff9e6d9c9575d53b3865b32c77101c314fad49fa"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/grid-plan.json",
-      "sha256": "9827b2825fe1ed36692ddc2c54e2eb2f4c33bcb909be9668b20ed3b240497db5"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/manifest.json",
-      "sha256": "d711ed73b3a956329f864e65042f8768f2a34bef91092dfda8700368dbb02ed0"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/poses.json",
-      "sha256": "c51d3797099000cdd22088de2771b706fbb212872ac7f32341552da0b50595cd"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/capture-report.json",
-      "sha256": "802195e3656271f6decf275920d862bc8065908a44b7f54d8e05a1d9bff288f9"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/grid-plan.json",
-      "sha256": "00b79dc38209a48e50f09eb8ea9308d11d677e7d70be3a378185306ff04209f1"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/manifest.json",
-      "sha256": "32dd981b0621737209218e149e8fdff23560ed730919814d5cddc9a46083d126"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/poses.json",
-      "sha256": "6a18cdd3931dd7347d94f339478b36231cf87528d532b44b2a7b07478ac85c48"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/source-provenance.json",
-      "sha256": "b816bb415585065c5b22b707a296e5daa543125943142049e5ec15ad7a3a0429"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/0775fdaf15442a46c3fe98f4e6875c9c09046a99/validation.json",
-      "sha256": "118514357d5cbf3ab6f2c204d2b4caa40d5b2d59b18b9cd5e3028f9d4881c70c"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/capture-report.json",
-      "sha256": "6d085a5c4f52ddc36dcd67a2f31ebbb6852394f7dd36095fb88556fff2e38926"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/grid-plan.json",
-      "sha256": "4e67d2ab45d160042f67c672a04db535e024cbb59068ab6a07bf724b6b327305"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/manifest.json",
-      "sha256": "0fa9d10879d00ae5647440b5a041ec09fa73e46dc0a5051ff1c892a459fe0d87"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/poses.json",
-      "sha256": "04f8c0a86f8c612545b09eb7c5136dba25ac767c8c012ec18de10b55d50c1c77"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/source-provenance.json",
-      "sha256": "bf13670d198da808f838b07fe3e6649e793db251ef9b4e49f2d4b79d8add9d59"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/provenance/4378317f3fcdccc886d6c7c1ed092ee15d95db8a/validation.json",
-      "sha256": "b1c0af573745eb9abaf7daefd1d1d76edd3ef2400d9423aaa8fdcc318e7e92ad"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/capture-report.json",
-      "sha256": "30baaa2279b183b7b67cda7e9da3a000338a68d746d553c9fd5d5d1864fbccb0"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/grid-plan.json",
-      "sha256": "b3e7e78153b8fd7d5e565da353c030d8d8aba6cc62485e0ceb0f30f91920f5fd"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/manifest.json",
-      "sha256": "39250805969b9a66e90d7ab9b2049f798c3dd0b8dc4c3d8ad11412616ca2190f"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/paired-review.json",
-      "sha256": "6ef7d226f2aff5351887baec57f1832397a501cf1a3391baa5cd00cddf976ad4"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/poses.json",
-      "sha256": "36b70e1563f76c1563ae720f8e2e90d2a32bf160ab860cc5b9da48c1ced0b09d"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/publication-validation.json",
-      "sha256": "ed01b66eef4440b10245aa872bb5755c5215c5e4dd065a90d820390d04795f7e"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/recapture-mask.json",
-      "sha256": "4bf662b9864fb55f7929c1803bff337fbd0f55fa98097ed2dcaa1eaa8f12a0e0"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/source-provenance.json",
-      "sha256": "ded825b46df601ef23bcabc110f65d2116d77929dc3a461a1434d4e738117ab6"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/capture-report.json",
-      "sha256": "2d4b44d382858f6e8afe1bfb89f698bbf303b4cfe5995365d571eedfd2710f37"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/grid-plan.json",
-      "sha256": "b49fc6872a77aeff27000abbfd7c560715e42709acf16c3cc60517e25b218566"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/manifest.json",
-      "sha256": "89161bb947feb923c2722de823951ba637f822086e06fe6e53b5113cf11eba0f"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/paired-review.json",
-      "sha256": "14e1b3de042f3df6164bdf66fad39881166911c80a75a020b826a24f5d7f7629"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/poses.json",
-      "sha256": "9034efab6228807a2f5764ef9d6d233fade4e876cfa8d02766a3450c21965a41"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/publication-validation.json",
-      "sha256": "64c07d5ec1d980db64cc3a3aa529d7da73128c8ae689aa8e171460395e987856"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/recapture-mask.json",
-      "sha256": "9c0263e9783b41dd25c9daa9b39389ef3c5f516fb71688d99da9838de7ccd64b"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/source-provenance.json",
-      "sha256": "82bdb82e7611dae001426e5418f75fdb03d033b4c2afc107d6cb4d95114f0e47"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/9824fd56de3f0e420821e871436906186a80e493/capture-report.json",
-      "sha256": "93fc443da92ce7ecf8e1995eb8ba16243a59cb17009641a9239eea86ea880e32"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/9824fd56de3f0e420821e871436906186a80e493/grid-plan.json",
-      "sha256": "b34750f32edaf314ea6035cb8d40118a0d4196a20232a49bb44e579debef26dd"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/9824fd56de3f0e420821e871436906186a80e493/manifest.json",
-      "sha256": "b4ae8b7a2f290c895a26097c06bc73bb9aa1d55cdc50d44a9391b8dc65ccf42e"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/9824fd56de3f0e420821e871436906186a80e493/paired-review.json",
-      "sha256": "d05ec19dd373e4fd5c73e56b1720e5c291befe8ecdd8b9b0b6ae2689e4dea5c9"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/9824fd56de3f0e420821e871436906186a80e493/poses.json",
-      "sha256": "0e85fc235019b0320c3bacab962f5690af3f2ad9418da2a69e3347448915d245"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/9824fd56de3f0e420821e871436906186a80e493/publication-validation.json",
-      "sha256": "940f2e66c513af7e0afe0f237072f6edc70c957cf38f609d9302764af23e39b4"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/9824fd56de3f0e420821e871436906186a80e493/recapture-mask.json",
-      "sha256": "8ad46f332102624a443d89bc6a2a9888a54051a3958973c8790ce954e4a4704f"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/9824fd56de3f0e420821e871436906186a80e493/source-provenance.json",
-      "sha256": "97546c0f739451c080fb256480562790b3336cdb87392026dfbc5aea7473185b"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/capture-report.json",
-      "sha256": "209bbad1aad4599adb97bd032c4b395b52905bd6c02e70b4f9c8adc37f30dfe9"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/grid-plan.json",
-      "sha256": "6cc9d59018ef67b7e76d62108fc3d321e0a5e6e8d00ac67bb8f3d069a52fc97e"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/manifest.json",
-      "sha256": "748ec2ebbfee9fc5f4a5305ba2423481269f69535ca514dd864be481f60921ec"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/paired-review.json",
-      "sha256": "89583aad7f86f97b169398b3c51bbc0014591fedc76a32e20b73392abc5370f6"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/poses.json",
-      "sha256": "4502ccb231536adfaf2df35835a8ede0d839a0b7db77ea1185b10ed636bbf5a9"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/recapture-mask.json",
-      "sha256": "41e55a1937a8cd433c35277bf3c8ce3cf4a63578fd28033e1ca4b2220ed3601e"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/d8e7d119ba8dcc29fce289e8c9f988092507fc10/source-provenance.json",
-      "sha256": "13a3cabe8d68b3e2fd277abc40094239917b07f2332012cde80abb87f394a034"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/signs-8add95f3/atlas-capture.json",
-      "sha256": "fa7a49cf99908af6cedc434717e7939dc9608b325ad0a3b708bd4af3d3e1905b"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/retakes/signs-8add95f3/historical-atlas.json",
-      "sha256": "2b7c1ece912f57f3d9f8f617507cdd2fdd9e96b906fa9872482bff068e2f4060"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/source-provenance.json",
-      "sha256": "4b12342d61f4956496bee9673aad6e21bf9641322b6fb48e753261be28b17076"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/validation.json",
-      "sha256": "facecf04d4e00a26c08a36bf0ec80c4927cf02b1e450dae5eec2cc0eb5f3331a"
-    },
-    {
-      "path": "game/overview/comparison-data/romana/water-mask.json",
-      "sha256": "1aef742fee1a8758b0931b160062da758eb8316b4175bb1cd7378154c64f38b1"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/boundary-source.json",
-      "sha256": "4fffa03c553d9aafb034367cfdd8cb19f42c7d65552e51ee6e49a2dffade3afc"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/capture-manifest.json",
-      "sha256": "8d7ce7efbe84c8c8b0e5f0b1aad7f9e200476f7a2e79d64c26cc4f4aafab7cd6"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/capture-report.json",
-      "sha256": "2d5e79bb3fef5852799694508c286f54366fa57a0c7de88c96521089d0e4a048"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/context/ground-dc93023f/manifest.json",
-      "sha256": "b1c0511220d986ba12abaaa957439d5d9e5f7264e92965a26f2a24f47813b23e"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/context/structure-2b2b970/manifest.json",
-      "sha256": "e0f6a2199d422f7927a3733e22ea9b24ec6334e341188473a3814881890218d8"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/grid-plan.json",
-      "sha256": "6ac783932b7da257ecfb0048170f4ddae7fdfdeb5b7858acefc13d23062a8c09"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/manifest.json",
-      "sha256": "3567a82c392257d2fce801df638ee96d8962026ba373a7f056a748f2459b4cc7"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/boundary-source.json",
-      "sha256": "4fffa03c553d9aafb034367cfdd8cb19f42c7d65552e51ee6e49a2dffade3afc"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-progress.json",
-      "sha256": "1d79bb11e0a97f27cd2e2c8a2f7a2be201b32850f55563c499956c3a21854f20"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-report.json",
-      "sha256": "1c917e87748eab0f69dfea611879c924b4ebe518bc9b93d7b96e32d6c6edb4dc"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/grid-plan.json",
-      "sha256": "2b84d77337c2c71bdfe69e6cc919d70ea129f316c3e7e7c89060e8f3d667e2f2"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/manifest.json",
-      "sha256": "bb73a1278b01f0e1dfd3dd3b0f2c1a5bff3d92a73dbf757fd2285e92f32c3a57"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/paired-review.json",
-      "sha256": "2a16c6b5363d64c88d6b7eaf5342c873b80f39f3ab107bc2571f87ddfe9ffb79"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/poses.json",
-      "sha256": "a61ae513357a48546e7ca0a6d0c556fc980b66c0f9c601096ca867983831551e"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/publication-validation.json",
-      "sha256": "c54ff2a73c3bf637efd568100e2a72124bf95d149f548eaa9e6fe1a0a8ac92a1"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/recapture-mask.json",
-      "sha256": "d1af9424e3f545a1b4cda35f84b6ff2acdbf841a07b7456c9a3627105ad56b79"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/source-provenance.json",
-      "sha256": "2dbf8cccf115f2480bceb9900813fc92bff9e09747d189106613557df19422c3"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/validation.json",
-      "sha256": "414776f86f84322131d667886a83241279a871eabb33b1592f6d2bdcd46ab705"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/world-stats.json",
-      "sha256": "8f83f15aa6581d1bebb31b6a610a067a75e2a81eb90041c9f665c3692aba88fb"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/capture-report.json",
-      "sha256": "c6a7cd3ec342b45507bc8d90a4f4d3a18db617042518a049c3948457679086b7"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/grid-plan.json",
-      "sha256": "191c9071f2f78ab292500b199b1ed744dd35023c068159a71e9ee06361b57a8b"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/manifest.json",
-      "sha256": "3fcaa42cae90dae2045d6b1348f56b22511d721daaf1dc98f762f3d75c0f0c2a"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/paired-review.json",
-      "sha256": "fa6b0e5daef3d14b42852b00de3977d906412555cf5cfb7b1fd039b1d22afdc9"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/poses.json",
-      "sha256": "73bca324c655b864f4fdd4e6a104b0dddbf4c28b2c832e366431335f7a819c70"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/publication-validation.json",
-      "sha256": "32e252fdc4d2ef2569a885ef1ba4619c9456f0032a3c83bc8e1defe9163c3bad"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/recapture-mask.json",
-      "sha256": "1419137bfcc229cd4aaf8f29b582d398474c3c6750ee1fee0cae7591072e40d4"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/source-provenance.json",
-      "sha256": "ded825b46df601ef23bcabc110f65d2116d77929dc3a461a1434d4e738117ab6"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/capture-report.json",
-      "sha256": "302eb2d24b3d9f1cd30accb597190b8cae65982da39ac13954995faa638128f9"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/grid-plan.json",
-      "sha256": "8f68527570c34ec77151a71897c5200be00f7b793de8891c6cc5db0698e11146"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/manifest.json",
-      "sha256": "9cd49578c9e997281c59140a683976643b8a80cf5c8f9b211f8b572f82e04d46"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/paired-review.json",
-      "sha256": "abf59d7667323eaefa95cb3bfcab8dc53ae7f1f1d3a6d45c05105d5aa3aec25d"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/poses.json",
-      "sha256": "9e983d4108ffbce9f698e552c5dcfb44814af72382be8b26d03982ff6659ed43"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/publication-validation.json",
-      "sha256": "e58124d20b73992e61c7a31580c829a358bcde1f0822259195081a2cb0864797"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/recapture-mask.json",
-      "sha256": "065d4fdacdd508dd59ceccbe4f69caa33d08af5f4493d58ba6881878b63d153f"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/source-provenance.json",
-      "sha256": "82bdb82e7611dae001426e5418f75fdb03d033b4c2afc107d6cb4d95114f0e47"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/9824fd56de3f0e420821e871436906186a80e493/capture-report.json",
-      "sha256": "8e09d394969efb2349b1c4a7cf562f46a71b74b56e1e239d93c90031d846b03b"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/9824fd56de3f0e420821e871436906186a80e493/grid-plan.json",
-      "sha256": "f8e8c8682c77024b725b6e6c39ec47831d21660321247ac2108aaed440c361d2"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/9824fd56de3f0e420821e871436906186a80e493/manifest.json",
-      "sha256": "d5a1bd12f73f3bd6bd6ac80012e7737f769c78c841ab140b08b8e1e21bc02ce4"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/9824fd56de3f0e420821e871436906186a80e493/paired-review.json",
-      "sha256": "f367a4263c2b628ffa523de4e4b591ce6c7ecb3ab692bd5713938cabd67e9b36"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/9824fd56de3f0e420821e871436906186a80e493/poses.json",
-      "sha256": "82b19788cfa9c7f4c1a7e470f3499c27e09982aea3c41d56fe957ef1b15f1ae1"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/9824fd56de3f0e420821e871436906186a80e493/publication-validation.json",
-      "sha256": "bf38c063e4312543add0b5badea9b94a8e9cc536c24455df89de836d4c924462"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/9824fd56de3f0e420821e871436906186a80e493/recapture-mask.json",
-      "sha256": "4931415b34cdf4222d000e8273bbfdf5df513d45ed8cfce4ba94694d35b61a05"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/retakes/9824fd56de3f0e420821e871436906186a80e493/source-provenance.json",
-      "sha256": "97546c0f739451c080fb256480562790b3336cdb87392026dfbc5aea7473185b"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/source-provenance.json",
-      "sha256": "30a8636628c9647cda5c2b96622d8a2707685c5ffe52589fc756256c144d018b"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/street-walk/manifest.json",
-      "sha256": "ad7088ca996d55a67f5215ab82bedd0d1401ccf3fb02162f427de904dbe30d04"
-    },
-    {
-      "path": "game/overview/comparison-data/seatac/validation.json",
-      "sha256": "c54ff2a73c3bf637efd568100e2a72124bf95d149f548eaa9e6fe1a0a8ac92a1"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/boundary-source.json",
-      "sha256": "f74efa18ed961f6e3180c6f1507186ede2fb482bf092809a100dbe4ad1b69f61"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/capture-manifest.json",
-      "sha256": "ffd63f8bb89e341fd738ff67900258e69ab3d12262d5d60533d15f5446512e41"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/capture-report.json",
-      "sha256": "e30cfc8dce081178871d9c044c7709e28935a398193da6171e90459f8d451a86"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/context/ground-0a60128f/manifest.json",
-      "sha256": "fca1b0e11fbc45cf29e5fdef07a6e97477dd848acd46d48c6473f5c666e47709"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/context/ground-dc93023f/manifest.json",
-      "sha256": "8d8fbdd289623daa746d3d7818d886afac8db2455513eed1f20eb363dbbd0ab1"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/context/ground-signs-8add95f3/manifest.json",
-      "sha256": "105bf8ee58c9591273560e037cbbd9ce63b334e704fb489767eac6e5a674ff7d"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/grid-plan.json",
-      "sha256": "dd63df15186a73c5232c3fedda9b2ad69cf31ff9841532559582b5236dabccd4"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/manifest.json",
-      "sha256": "6af3642c46b7195eba82dd2d2a343b5a7a978c107a4f6fe8e18f9e661d42e48d"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/poses.json",
-      "sha256": "54733956f367228f0c608532ca178d4edc6e6a6d6989f2669f83915bada84504"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/boundary-source.json",
-      "sha256": "f74efa18ed961f6e3180c6f1507186ede2fb482bf092809a100dbe4ad1b69f61"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-progress.json",
-      "sha256": "4d0fe1452e303285163fee6f099c3a7782645ed690c062affc891d04ccbd4640"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/capture-report.json",
-      "sha256": "7469f4cb4891a1403ed62b3cebcd920708ba23d22f7110cb30e0ecccb2e26c67"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/grid-plan.json",
-      "sha256": "ed089e76bf2621faa3137fe64ccabd973afe7fd7670c7e632ea48792887288d8"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/manifest.json",
-      "sha256": "59b2f9f28e88cef042e91dad2bcc190f987a72aa754442ea5b4b0f8c57dbc9b0"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/paired-review.json",
-      "sha256": "0ffe7227cad088981a7807835c52099add0b1169c994f38cab7fde1373a91583"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/poses.json",
-      "sha256": "33a05593d23f96ecf564979007c8533b029ce49365e34e1eda2b49162fb7dde8"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/publication-validation.json",
-      "sha256": "a10340b42a56ee962a469de571e77e6766d96f9eb4a21694e8b8c9a90ce4be30"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/recapture-mask.json",
-      "sha256": "76452a133fce352a1051e7e18c4cd3c0f1df9add16c1f76b36afaccca4e0fb49"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/source-provenance.json",
-      "sha256": "2dbf8cccf115f2480bceb9900813fc92bff9e09747d189106613557df19422c3"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/validation.json",
-      "sha256": "cfbf827a4dcd227b184d88971175526e310a190da35db1730e568de2b846fb5d"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/07cc3d6bcefe90967c5bde3af2237dab4b972705/world-stats.json",
-      "sha256": "3d3d047e1e4e6858341d00d13ddc9fc694e5d2542d458044e6f8c3f6e8a8cfa8"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/capture-report.json",
-      "sha256": "072757259d6d8358819bf1c1782bcbad27a4d88a20a0748e29119861556df725"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/grid-plan.json",
-      "sha256": "617f7baf85b40fbb528d34af1875058904ebf2cffdc621752bcbc4f09598ad5a"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/manifest.json",
-      "sha256": "43f34aeaec29384626abb103ef25e7d3e5bc7a57305e12895858790862ce02ef"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/paired-review.json",
-      "sha256": "29f40f298993dc6eebd6c5f66a6c8ab76f2c716b9044fe827156634785c499c6"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/poses.json",
-      "sha256": "2872beb9ed23f18ca0c7e35be038886f6d2b01627dcf0826f096ea896b886364"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/publication-validation.json",
-      "sha256": "a2d69013d3e34269e8e93dff0fcd67d8bfbf149c70e88b4413022bdce1975b60"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/recapture-mask.json",
-      "sha256": "5aabf24c207abdeebd119b1d20cdef9a5d08b5b7617baa6f7ba0aec289f61f10"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/2b1a2511d6b8b521b409d55415b2eca9906cc305/source-provenance.json",
-      "sha256": "ded825b46df601ef23bcabc110f65d2116d77929dc3a461a1434d4e738117ab6"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/capture-report.json",
-      "sha256": "6235f69f4860739c8f620a0d86e4b52490718101cc497dd77d070061d6fb08ea"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/grid-plan.json",
-      "sha256": "86d7cbc0c8c3fadffabac859b6cb003db23808e2156c87aea7d9650098b40eda"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/manifest.json",
-      "sha256": "6d9e6ad62df10a2257673a3d625b82985308bf66ba9ed4e8c94472ba31bd5831"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/paired-review.json",
-      "sha256": "90183e272a28d49abecfadf09fcfec0c3334272155a8200c4fbf19773eedadef"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/poses.json",
-      "sha256": "fb9ea15be2a1b9a476897ce18e2cc463fc58ba3529e2fcf1a28242493da09bd1"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/publication-validation.json",
-      "sha256": "163092557e27733952f9b65291b9b1ccb6f992355b34b4798efcc0c1a705291d"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/recapture-mask.json",
-      "sha256": "fddfd229ea0eaf98e4902c791d03df2a70eed928cde5d1055998b348c94b14b1"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/346f798681d891de6cebfc9e1d094996b1ace2e3/source-provenance.json",
-      "sha256": "82bdb82e7611dae001426e5418f75fdb03d033b4c2afc107d6cb4d95114f0e47"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/9824fd56de3f0e420821e871436906186a80e493/capture-report.json",
-      "sha256": "08faffbcad042973311430472af3d74f2c7e26ec8f8e616b7e940b7d5a54c719"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/9824fd56de3f0e420821e871436906186a80e493/grid-plan.json",
-      "sha256": "62b30d098cbce789436b17510383e82babd10089ac0b867b09dedccf7688f8eb"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/9824fd56de3f0e420821e871436906186a80e493/manifest.json",
-      "sha256": "467917f829597aa94a701d2d3b8190bc8266f42d403d5658e9543284bc427246"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/9824fd56de3f0e420821e871436906186a80e493/paired-review.json",
-      "sha256": "f8787b2090742cab481e2d31904dbc56cca6d6d936cf86730aa1b5c6d21cf84b"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/9824fd56de3f0e420821e871436906186a80e493/poses.json",
-      "sha256": "c064cef991f4bec80cac1ee5781f4b6287c0e956f4748ed23ef72cee9e9525a8"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/9824fd56de3f0e420821e871436906186a80e493/publication-validation.json",
-      "sha256": "21a4b7021dcf7c5fce8afcd38b7adefae495cb3562a3a6b2ab41538ce68429ac"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/9824fd56de3f0e420821e871436906186a80e493/recapture-mask.json",
-      "sha256": "6c4a1cb08194476a290540e21855d9cf72ea0b964a915f0dac3f395ff980bc3c"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/9824fd56de3f0e420821e871436906186a80e493/source-provenance.json",
-      "sha256": "97546c0f739451c080fb256480562790b3336cdb87392026dfbc5aea7473185b"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/b2c4ea4a/capture-report.json",
-      "sha256": "65be80bd26d58d9f3c3507bade417185b34a7e075a5167814907beef50e83ea2"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/b2c4ea4a/physical-exclusions.json",
-      "sha256": "a3f38a40a8177daf4ac136b0ab8ab018e96943415875397edb7c03b1d2b7e6e8"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/b2c4ea4a/source-provenance.json",
-      "sha256": "5fc36125eb97077da2e4b8a6b681673a75d5ccc868e3d8553fb7a1225157b04c"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/b2c4ea4a/superseded-frames.json",
-      "sha256": "4bfa97eb885478364b0cc8343f58103a972c69df1c7589308253b7cc50c37228"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/bbaffc0d/capture-report.json",
-      "sha256": "2819cd9966732c02cc9faaee2bd0fdc2fc5ec7ee060a16bcbcde2f0699446e57"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/bbaffc0d/grid-plan.json",
-      "sha256": "d697054219f5ca8cc61a035f6a7e2015c7edaddde2c34591dbc6ba55d26a8214"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/bbaffc0d/manifest.json",
-      "sha256": "eb249401c87853a4a3e8c1f50a95af5538942a84ca716f8f5fb77b0f4073699d"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/bbaffc0d/paired-review.json",
-      "sha256": "110305c334d33e68eb86243a35d07bf33471f618073e24cd3b25149482c46ebc"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/bbaffc0d/poses.json",
-      "sha256": "a910cb5553c65285062e3133e1b45619d0f4c41974f44437a9253d5a2ec1dcd2"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/bbaffc0d/publication-validation.json",
-      "sha256": "45f43a026de3345af75c28290b35ad445959ccdfd05ce7680f06c4f17a04ed42"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/bbaffc0d/source-provenance.json",
-      "sha256": "3e8d7220269393ffc24dfdb25dc83bdfd07f0c9acbd718daa84850455271c76a"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/bbaffc0d/world-stats.json",
-      "sha256": "2d954b59b13a5dd0f38c217917ab3b5fe68d888875f11a025ed7795e7c0f6913"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/signs-8add95f3/atlas-capture.json",
-      "sha256": "e8d29e83fef07e98e1e2dd93e2e5f0d78a31a3573aae53f82213bd40505a7c42"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/retakes/signs-8add95f3/historical-atlas.json",
-      "sha256": "c5802fc0061410d183484c52233b35892a8e90934e8350d42e03c00db83e43e9"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/source-provenance.json",
-      "sha256": "a0b50266aab5b3e04a95fb8a946d5077470830b36053c85ebcd6ba207f9bea75"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/validation.json",
-      "sha256": "a10340b42a56ee962a469de571e77e6766d96f9eb4a21694e8b8c9a90ce4be30"
-    },
-    {
-      "path": "game/overview/comparison-data/unirii/world-stats.json",
-      "sha256": "072b7885b1742735de160fb9f79b97f24e7dc42ab213012a0d84cd156fad2440"
-    },
-    {
-      "path": "game/overview/comparison-viewer.css",
-      "sha256": "de7ac8da561f88b142f880ddd8a6c404fd6c5de3c518b421dc74c4263fbbbecc"
-    },
-    {
-      "path": "game/overview/comparison-viewer.js",
-      "sha256": "ee43aa20c31675651c411c3d1812588d7e673c0d44abf452bbac6209095d662b"
     },
     {
       "path": "game/overview/condition-gallery.js",
@@ -7586,7 +5188,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/ambasador.json",
-      "sha256": "e0221042dca2c24763303efa7ac6db4a09a8f3bc15e551c638810903a09ba9ab"
+      "sha256": "b36f766aa9dc15c9372bfe1cd9f6a9b4378b00e9f840bf0e1e2c0ddf5054faeb"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/antipa.json",
@@ -7598,7 +5200,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/aro.json",
-      "sha256": "1a535168f9474a76a91e9b2a96c718f7ff1035077e13dd7be8ad38a9ea9d5a6f"
+      "sha256": "36d44f5d14775de8a6e889d941e98fccc4e1d2c9e026e70eb201d44dc040bd3a"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/ase.json",
@@ -7626,7 +5228,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/bob.json",
-      "sha256": "c29d1389d854bd23899ee94bcec7b3f9d68e3a073fed13cdd30f561d7e35d73b"
+      "sha256": "e0a0855eb353fc94196a34aed15d3890f22c50de6090694fb23d206756e52fd4"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/casapresei.json",
@@ -7634,7 +5236,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/catargiu.json",
-      "sha256": "ed14aa5753fff4d81a2217c363373a41118d55906a80d811c554c91b629c78dc"
+      "sha256": "c5d4672071d7e5f02e48ea5b60a4d8f510b057495ca007f7a987a8a95a8b80c7"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/cathedral.json",
@@ -7642,7 +5244,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/cec.json",
-      "sha256": "288d436a4b510f11cea45ada5199da96a791d69a096299c2605c241aeca5c840"
+      "sha256": "334ddf435cec8dc49de39c7614e08211888c7de06486f243d43f2e063e347dc4"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/cetgrozavesti.json",
@@ -7650,7 +5252,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/dinamo.json",
-      "sha256": "6dbe82adacb5de1a30a0fa96893a184ad00043fdd6ec99fa6a6394b37468e155"
+      "sha256": "53d2af66603c26a6c46ca68004630dddd70f4ce1f48227724587774a7e007623"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/enescu.json",
@@ -7658,11 +5260,11 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/europehouse.json",
-      "sha256": "c57f9d1522eefae4dc3dbde10800f7c30999abab98e0f858c8118bbde3755ea4"
+      "sha256": "aec72f885f00e45d5d9d897d52d26f6df5771ff1a0d0aaa44eb309a74d6f3037"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/fountains.json",
-      "sha256": "947d1746b2fd8b761093aef9689b2c3fd5cc9b64a95b30e754513199033b0666"
+      "sha256": "ad82525ae4731439e9d96ef53aceb3dd3b369feac14101b6bf834547f1bc88fc"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/gara.json",
@@ -7670,7 +5272,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/globalworth.json",
-      "sha256": "c6c0adc91823041b0795be10686617f696f54abf3d46e01d35fcb5351a994771"
+      "sha256": "8e0428333f3a7daee2f3c446082c473eb4623261db8d94e4394369cf6b9eacbf"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/grandhotel.json",
@@ -7690,7 +5292,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/hermes.json",
-      "sha256": "c82e759bfe8f0ef3921973e9f7e0dd29cb3342358f6cdbe9842f233b996e43d2"
+      "sha256": "a1354ed685144e9122cd5d68fe0b07fc5ba7a22d8f3148fd079ede15299a193b"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/marriott.json",
@@ -7698,7 +5300,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/mnir.json",
-      "sha256": "d81f2314a926608a91c123aca38c24919de4e49a98a94594e06b0b7f0e3ff7b6"
+      "sha256": "24e9ccb844e2d8ab878b313a2dae61569253ce415ec08dd5a0cfc61cb4a24741"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/nobildac.json",
@@ -7710,11 +5312,11 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/orhideeasign.json",
-      "sha256": "fad823d41e15e90ce3d768b90bff37e5a75f95c448f1283f39367d84927dbeed"
+      "sha256": "a3a986815d0f9b926851e02e634edfd52aa39a7863f1f06b7503d14b7e26a3fa"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/otp.json",
-      "sha256": "755565c106a3f1e29a140d65ca885369ed4512b9efd3b48c236a184b2255dfd3"
+      "sha256": "82224ee7809dac0061d156174956ab3fb1e706cb252a0611617c4220b129ed41"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/otpgara.json",
@@ -7730,11 +5332,11 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/promenada.json",
-      "sha256": "28a53b53c383a8f5477e4f7b2fc304466a45636d80b2505d715e138858626286"
+      "sha256": "c0bda222da3a21b05be5eebc9d4393ebf09ce8ecf2c5082f9f83484c0f8690b6"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/regal.json",
-      "sha256": "e8573c93cbb24798aaa2bebb6d2681af126d33492ccf5dba3feb3d2ce2444261"
+      "sha256": "34fbb6ee48a2fbfa1a0c525b89fb8bb2a6d73e4d6f459db319fe46b1fe67cd8d"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/romexpo.json",
@@ -7754,7 +5356,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/thelandmark.json",
-      "sha256": "4eb997194afc24b8db7cd37f90fb0b6f67400ae5af980cb6291433a204ee667a"
+      "sha256": "e92bc41f4ed802cd86bbfec75642d6a02b648a51653837927985b5d233b873b4"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/tnb.json",
@@ -7766,7 +5368,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/unirea.json",
-      "sha256": "703827e5ef1a975abfd2955ec2e325b32f03046d7eb38e9478e43a4dbfb098a1"
+      "sha256": "808fe7bfacc2e9296b1e0578dc2e419e388d409921f4305d25f197fc17137f7e"
     },
     {
       "path": "game/overview/evidence/landmarks/bucharest/univ.json",
@@ -7790,11 +5392,11 @@
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/bellevuesq.json",
-      "sha256": "368e1ea8a2c599244d65519da50b004b4cd481e23ff11df61d7cc54b03697946"
+      "sha256": "e86346e0c26c90a2d96a8c5f529f33d471ef55e3dd4364e6612aa110377ae6b2"
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/bellevuetowers.json",
-      "sha256": "7287d94e2971204ae806a45b0bd08507502214a2b7987021133f3e5b7e06731e"
+      "sha256": "5f97ffd2163ed56fb75af34f83fe3c832b0e6cc6772c488714ebded5170ba166"
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/columbia.json",
@@ -7806,11 +5408,11 @@
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/lincoln.json",
-      "sha256": "53c514e8b8276c8a56f5f644b34ba732c3e148c9acdd3f13eb20e097af97ed29"
+      "sha256": "80c796ecfd7c1e5ea3778125fc8697574c7242c2988e738789918034761d77ad"
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/lincolnsouth.json",
-      "sha256": "2bc29531d628bb2f26d1d117c8f380118f822017278737a4be9c93c5c413fe12"
+      "sha256": "d76d6c1674667a5dfce3e585a8482b1dc77662ca778c8b0513c334f2a6f16e1e"
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/lumen.json",
@@ -7834,7 +5436,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/onelincoln.json",
-      "sha256": "82f0d91a177bf7a29f20331db465107aca741b116312183a92c3a4df71c80403"
+      "sha256": "eaa5016848be90aebf39adfe9228f53e55b5a7035a081ecdb7577154319f19cc"
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/plazacenter.json",
@@ -7850,7 +5452,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/sealink.json",
-      "sha256": "ba21d1b9cb3eb2cbd8e0fc7f5ae41ac034a2b48a79461aa3ad0390926d065aa5"
+      "sha256": "563486a7827b828c9a235f6f5b461806f84ce20ea9650fe992102c78f4062dd3"
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/seatac.json",
@@ -7870,7 +5472,7 @@
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/spaceneedle.json",
-      "sha256": "8b1557bda2f6cc210bebfaacfc69d5c94a8e850cca3e3364f9159e3c984e04f4"
+      "sha256": "7d3b59019d7c42382abd8e04199162dcaf073021a73ad29194a2b88af409ed3b"
     },
     {
       "path": "game/overview/evidence/landmarks/seattle/spheres.json",
@@ -7881,204 +5483,88 @@
       "sha256": "0b9e35cbf47b7996dac60dd582aa061448a1fc39afda12501a8aa80cf9022191"
     },
     {
-      "path": "game/overview/evidence/road-office-batch-20261110/manifest.json",
-      "sha256": "c867090a0f48e90638680419c0b1de94a81dade1ec0034bfc671dbdcadf1b008"
-    },
-    {
-      "path": "game/overview/evidence/road-office-batch-20261110/selected-report.json",
-      "sha256": "b17bdfb7651957f64ad5cd02aab3a85e2e1614d8dd150cc97226fb1237ee7bb3"
-    },
-    {
-      "path": "game/overview/evidence/softer-horns-20261110/summary.json",
-      "sha256": "da917e7a2338e77a91210bcf64604dc7760d3273c9b83a8c8342e8366a928f5e"
-    },
-    {
       "path": "game/overview/evidence/spots/arcul-de-triumf.json",
-      "sha256": "a23eb1d1038e96deb677e5756dcc63d30325b821d30b27a1d93babbf4182cc40"
+      "sha256": "fcd72a0c136acd41ad3b911678b86c20244b858e92cdd4c1b2a036e41613bfe3"
     },
     {
       "path": "game/overview/evidence/spots/ballard-locks.json",
-      "sha256": "5c22e8a57a76e8880336d674449a04e0effad5a630ca63fdc216fee147c2f607"
+      "sha256": "dd777fe89f7df61c784db15a243416f3634a23da636b26d88a224d1289a620b0"
     },
     {
       "path": "game/overview/evidence/spots/chihuly.json",
-      "sha256": "5a39ae431daaf1340ea34cbae00c3d1c55b36f9d74fdbbce6fd2795ec01a1923"
+      "sha256": "059654e8d29df7696babc519b97822edacc538d4cf9750b18e35c258d8560e37"
     },
     {
       "path": "game/overview/evidence/spots/cismigiu.json",
-      "sha256": "716302d7afd074d26368c723b5eb512a8c9baaad3ab72824a4144769cd9fe5db"
+      "sha256": "1a0d681f8e1fe65c3fcc684d1d4a3b9682564bc61ef2d818d9cd6da940ee5f9c"
     },
     {
       "path": "game/overview/evidence/spots/fremont-troll.json",
-      "sha256": "b3bffd35f05373b598f0dfb463c24fb19b5e622323d10594b8c4097107670ef0"
+      "sha256": "5facc523f8ec68846eb19a255fbc223157279b0378cedcb68c1a40f26f14c015"
     },
     {
       "path": "game/overview/evidence/spots/gas-works.json",
-      "sha256": "eee680dbed6d92505eb91436a94868ac5b37f1d67416f0a80dfca8a883e5664d"
+      "sha256": "49e71586df28f32c38493bb55822c5743e48a3787392d970af050198593665d3"
     },
     {
       "path": "game/overview/evidence/spots/herastrau-park.json",
-      "sha256": "82a4307be45109847b882a35ea4c290ed40782d0e48f0477ad7b9157237de300"
+      "sha256": "15a1b6a15f35cb880d8715793c02526a1a7db4195b5e5a0b1e24e475c4814d28"
     },
     {
       "path": "game/overview/evidence/spots/mopop.json",
-      "sha256": "2c9e5904a4c9a734bc6f4bbf1e17e2f4974c7c3199b5c5dae1168ff6f785ae27"
+      "sha256": "07d6f597a861e88340369fc080788a6619c60cf5924014ea736ce292dbe3031d"
     },
     {
       "path": "game/overview/evidence/spots/old-town-lipscani.json",
-      "sha256": "e62c26d5b32d6e3ba2d23b501916acfcffa86d7f04b859901d9f3faf9683ac6e"
+      "sha256": "ae4503e4f4b5ae1f893273e3c5c8f96fbe557ef45ad5a235f63c1bdc7a18241c"
     },
     {
       "path": "game/overview/evidence/spots/palace-parliament.json",
-      "sha256": "645922dfabbeb324455b9ae37320ad8ee0539277810aee69000b0990c3aca098"
+      "sha256": "52cf1c5345b6fcc16cfa479fda12421cf94841c4bd512e5e210fb9858ff29b18"
     },
     {
       "path": "game/overview/evidence/spots/peoples-salvation-cathedral.json",
-      "sha256": "d7e83b7198e728e9eb6be50bc95db6d6c9673d0261b62de1420a08e658e44d7c"
+      "sha256": "c79146d2cc05b1e0693b15741c58b8d5f9615bea30922bad8ae828e67f91325a"
     },
     {
       "path": "game/overview/evidence/spots/pike-place.json",
-      "sha256": "33819a32a0a0afa030f61d8104e82a2c185f866595fd8e8de5c40204f6be3957"
+      "sha256": "61b2e75719ec894b63a4d92f100627127ca490b7583ce846a999e714146ae350"
     },
     {
       "path": "game/overview/evidence/spots/space-needle.json",
-      "sha256": "7cf56bced40706e7eb70e807e13591d093e163ccb7b65c98c366f11c3f05ea0b"
+      "sha256": "1c96b1441918a83dd7942f43d78a1ff1420ba4b6278af3ca425033a2e84918a2"
     },
     {
       "path": "game/overview/evidence/spots/stavropoleos-cec.json",
-      "sha256": "b031cbd1b5f6a4892692a1904f43e3d28957c9f9965b6dd4f2a8375467fc8a8a"
+      "sha256": "447013540c80ed93afa527b3c02513c2e081aa354bfbcbe5647e973c08de8df9"
     },
     {
       "path": "game/overview/evidence/spots/village-museum.json",
-      "sha256": "28077e8d8893c6796e4cc5467cc2ee7a68391dcf4fc478b62b2acf1d5f507308"
+      "sha256": "3f6e3567529211e450963bfeee5871c5a171fe588b5031b9dc2ec538516686eb"
     },
     {
       "path": "game/overview/evidence/spots/waterfront.json",
-      "sha256": "39caa15577a097ae284d6e6259a9cb8ed9a6f3e3ec67b9bd323bac248c86a6c2"
+      "sha256": "e1ce1367b81ef64ce8f97fc23a6ac1d3d38086c77a18cec52793b28cbc393b01"
     },
     {
       "path": "game/overview/evidence-paths.js",
-      "sha256": "132b02512ba5ea80bc28bc4205b9b49dba353fe3025539f1c7aaf1a7b17dda9a"
+      "sha256": "96a4bcc90847fb6d13ae761509878549167501c6ba6f7f30896d996ba25e4745"
     },
     {
       "path": "game/overview/evidence-picker.js",
-      "sha256": "bcbdce232300fd8b91f1d376ef664eba9fe8f5901df29c4d75c459576f5ed29b"
-    },
-    {
-      "path": "game/overview/fix-bellevue-square/review.json",
-      "sha256": "1db136917939c441f6d4b9da3734f0f751ed3da010dbc109c7dbc43d7b8f9534"
-    },
-    {
-      "path": "game/overview/fix-bellevue-square/summary.json",
-      "sha256": "8156af2d29779d323d79d4f7c96eecff313e97d44e66ce694c6a00cb9a60667a"
-    },
-    {
-      "path": "game/overview/fix-church-windows/summary.json",
-      "sha256": "632f5801b086c31edf633b6ee8da8418fe5b8260321b944938566d54782eed1c"
-    },
-    {
-      "path": "game/overview/fix-fidelity-pass/summary.json",
-      "sha256": "33c7c7fb11cf81c043c67753c3ad21feacbe1da248c68d9350af30210bd9f2f4"
-    },
-    {
-      "path": "game/overview/fix-fidelity-pass-2/summary.json",
-      "sha256": "701b7e822957a71cf05ca3bc3ce2cfed79a2139b3e779d6ed7d2a4a1461b7c3e"
-    },
-    {
-      "path": "game/overview/fix-fidelity-pass-3/summary.json",
-      "sha256": "0f79944662e744038ac07a9a71f49449854b3ad27ae8c3819958de5b67aab1c2"
-    },
-    {
-      "path": "game/overview/fix-floreasca-facades/summary.json",
-      "sha256": "ce626883b64918f3723e2257a9dc5552a011030aa488cca3072a5fb24c2b129c"
-    },
-    {
-      "path": "game/overview/fix-fountain-trees/summary.json",
-      "sha256": "653db233e58582368f8cf1a1d32e617adc376f377c292f436fc58ba1f8515728"
-    },
-    {
-      "path": "game/overview/fix-gts-host/summary.json",
-      "sha256": "53cd34ffd43ffa9f602d7b8150c6d12bb13d3bdeac51ff5c83f56aa97f7f22f7"
-    },
-    {
-      "path": "game/overview/fix-otopeni-driver/summary.json",
-      "sha256": "657b739e9fe57175a11f4ed1f155701f01ef186b1f27d029f3956351263c428a"
-    },
-    {
-      "path": "game/overview/fix-otp-terminal/summary.json",
-      "sha256": "dc7ed401c051ced7bdbe3e03c1f5d0d515960ee67a7bd61fa86b641e21a6a9ca"
-    },
-    {
-      "path": "game/overview/fix-pipera-facades/summary.json",
-      "sha256": "91fd6619c8036c2d23ea5000d3f960599faa7e3c45e4545a207eb13c23293889"
-    },
-    {
-      "path": "game/overview/fix-road-guards/summary.json",
-      "sha256": "bb76d0a89a0b9fb7d5d87e000170ef3d70224993d1c75ea5e84508261e75eb10"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/capture-tools/atlas-8add/full-size-review.json",
-      "sha256": "052242d3fa70c2c5262c1ee28aedcf6c30b8a4c33b23a57a21fd3fc3e1a01fc1"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/capture-tools/atlas-extra-8add/full-size-review.json",
-      "sha256": "6427adc286ee77f3f6703249e5e739cda62c1ca1e6b38888d76d23236b83d553"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/capture-tools/context-8add-r2/full-size-review.json",
-      "sha256": "56d688194f28809356c9869e0b3b6d9c7decb54e393a8f85b9952a148168ec22"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/capture-tools/context-retake-8add/full-size-review.json",
-      "sha256": "34b394c3878881431c264e4aeb36ab8aa1fbb997e09941e5b38e597c476c0cb6"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/capture-tools/ground-8add/full-size-review.json",
-      "sha256": "259d6822e39f93aa5f8a2da59582aa353db147d77001e05b4671a105adc8f799"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/capture-tools/ground-retake-8add/full-size-review.json",
-      "sha256": "c7f64e62c4482368fd9b205d9f306ddf4413f377629f2fbfae34f52489aea708"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/overview-delivery-checks.json",
-      "sha256": "13500afda3d798352bc4741fbea48e0eddf715f11b3d0685e3da344f67db2afa"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/refresh-coverage.json",
-      "sha256": "2be17af59b25058599aa524f31718b73f3efdde898af12a8800e0b99858b1895"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/source-preservation.json",
-      "sha256": "832cc7045799c1f1089546794f431762ff60eff8d75403891ad8f38ea7ed178d"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/summary.json",
-      "sha256": "e0e8bcd7d9e93c4181149a361fdb7cae58c279b620db72f7b4a71e1ab8ac6dd3"
-    },
-    {
-      "path": "game/overview/fix-shop-signs/supplemental-review.json",
-      "sha256": "5beaf699f92fb26e502e0e3c3c481f78d5f051f020f9e18455d8bda7c8f5c7de"
-    },
-    {
-      "path": "game/overview/fix-upb-sign/summary.json",
-      "sha256": "4ecd54dce219616cb55d3b00a1811d2f46cff418775c86c963f5c9d7d18deada"
-    },
-    {
-      "path": "game/overview/fix-white-ground/summary.json",
-      "sha256": "ba1c72c12a462bcc74cdf78e20121450b1deaf6b5bbe4771dc3cbda4b78a19e6"
+      "sha256": "1dbab25df37bbbee7c5757255f077bb2649502b9e14f209070cd9a9ca8d61302"
     },
     {
       "path": "game/overview/generate.mjs",
-      "sha256": "65aa857e9db7868bab4265b2380c3b5f62f7dcc2a565b90615cc0e23823403f0"
+      "sha256": "da33dc3436eb823d2f2c1ee55db6337ac81307d3dd96826b34031a8bcdfc7704"
     },
     {
       "path": "game/overview/index.html",
-      "sha256": "89f6cf5f97de0ee84cbe5a330c647407f0695c6a49e9418e404b81bcb2fcd0a4"
+      "sha256": "4bf85f48ace6e8182c1c0cc4a2b0d8fb54dc0c0494600b0812fed7ea93dbe9a3"
     },
     {
       "path": "game/overview/landmark-evidence.js",
-      "sha256": "d1ca32a95f4b7ddd0860ffe927fda852a27c83e1b4efa918d1415200d6040d90"
+      "sha256": "f7758e83997ba84b83d3d5cae813c6de8e590fb604c5f4d58a25fb872b2b5e79"
     },
     {
       "path": "game/overview/landmark-ranges.js",
@@ -8086,11 +5572,7 @@
     },
     {
       "path": "game/overview/overview.js",
-      "sha256": "85e0bd17363a6fa1bfe086fcb452ba05f3bfd557f01864f3c90613e0d251a784"
-    },
-    {
-      "path": "game/overview/perspective-viewer.js",
-      "sha256": "1c69b973e8012c4122e7830e29c0cd2d22c495a805bdf1283d60cef621177366"
+      "sha256": "3ece5a26729ece5b914e0fc9f0e849bcc8eb523912c4876ddabf3b5b92b04d0d"
     },
     {
       "path": "game/overview/search-highlights.js",
@@ -8098,17 +5580,7 @@
     },
     {
       "path": "game/overview/style.css",
-      "sha256": "b2282ae53da184b187c879293c09ce4c3b086749f79997b1107014ab63679374"
-    }
-  ],
-  "stagingEvidence": [
-    {
-      "id": "road-office-batch-20261110",
-      "sourceSha": "277d7723b77efec2efad4c3a59a7e68fca9edea6",
-      "capturedOn": "2026-11-10",
-      "manifest": "evidence/road-office-batch-20261110/manifest.json",
-      "frames": 3,
-      "scope": "Bridge, covered tunnel and live office-window checkpoints; incomplete final acceptance."
+      "sha256": "12d1f63544ee4a908ba22ef62ce44bd782b0de72c36151cc6b64e07c7b33434b"
     }
   ],
   "landmarkRanges": {

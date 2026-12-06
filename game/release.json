@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-b2582416b24ca7f7",
-  "sourceCommit": "9cbd8dd3f45944b5fac4b57f945c7fa07ec9651f",
-  "fingerprint": "b2582416b24ca7f75a331deea72dda5ec706f80b7d115038ec518bf23267236d",
+  "releaseId": "game-a8e8a1ce03b549de",
+  "sourceCommit": "8426179e3979ee38f90069fab0db74f9730da7d2",
+  "fingerprint": "a8e8a1ce03b549de5395b55770aab92f667a4d5f8b2fb7c705e7e0884aa5f8be",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -154,11 +154,11 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "5b264c7516509aaf68e78a01ac866702a54eeb82c9c99ba524c2bf06af51c207"
+      "sha256": "88ef0f70f198943cee1ae000715e4d5bd3e223fb2edf6db9fc4e5c84f69221ee"
     },
     {
       "path": "game/src/achievements.js",
-      "sha256": "651b7ff3a11a7e6e666ccce490e44caf6ab1991259cb3421c4d0ee1496bf5f5a"
+      "sha256": "bc583801865b45273093ed17dd5dc843f62213c0250ad438068224f891500693"
     },
     {
       "path": "game/src/airport-forecourt.js",
@@ -734,7 +734,7 @@
     },
     {
       "path": "game/src/main.js",
-      "sha256": "774bc5d6b3c6fd76b000e6abef0f02e708a213a8c02aa4ee6b12799c2e4e6474"
+      "sha256": "719018e8c60ff932e93156bf1853d432bfad7ad382fcb27464d561af68050a3d"
     },
     {
       "path": "game/src/map-place-actions.js",
@@ -1278,7 +1278,7 @@
     },
     {
       "path": "game/src/spots/people.js",
-      "sha256": "09a4ecca0928761aa91b3774254de1e0f8b10f3517f17f16f8f0b755fa54fbcc"
+      "sha256": "82a15419ac3909f7a5cad4d5b33eb4927bbfa82dfcbf239414afa499d90d53dd"
     },
     {
       "path": "game/src/spots/photo-hunt.js",
@@ -1986,7 +1986,7 @@
     },
     {
       "path": "game/style.css",
-      "sha256": "e660e6ecff6468cef244e9c852edf498fd1786481796ec98fe6e20b05e5d2eaa"
+      "sha256": "d9c61d7bb38277b0dda1a6f2e36b7fb7d4c9aa46b863bad210ca87ab63d2eb05"
     },
     {
       "path": "game/vendor/addons/CopyShader.js",

@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-ec959ec5b25b566f",
-  "sourceCommit": "5e95b0aca6f2e6878165162ca7408c94e2509bc5",
-  "fingerprint": "ec959ec5b25b566f0928695e55a517cbf2e15bf592b21f493c3d1d310b298ef5",
+  "releaseId": "game-dc2aead00672dd54",
+  "sourceCommit": "fa6805b31367e5960e9c0d65b45065e0c642a8db",
+  "fingerprint": "dc2aead00672dd54c0a108635d307fe8db23330a0b9c5d831a80fff7654bac60",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -1154,7 +1154,7 @@
     },
     {
       "path": "game/src/spots/caru-order.js",
-      "sha256": "a72e61c5087934b658b341c54a6046a7499888824d3aec6441b8b27de9aea5b8"
+      "sha256": "44ce6bc5cb4565d2cdf8b97d9617fb62be6c34b65f83cedf7f33327f76be2466"
     },
     {
       "path": "game/src/spots/carusel-errand.js",
@@ -1195,6 +1195,10 @@
     {
       "path": "game/src/spots/dance-hud.js",
       "sha256": "571f4c603c660e6b2150bcc4eaae3cf5ed3e6f4fc1e5ec0bb680a7aea57b65b9"
+    },
+    {
+      "path": "game/src/spots/eat-drink.js",
+      "sha256": "28e81fa35aff49364ed2cb9bea3213ea202c2456704bddc58752010454e99d27"
     },
     {
       "path": "game/src/spots/facade-finish.js",
@@ -1414,7 +1418,7 @@
     },
     {
       "path": "game/src/spots/scenes/old-town-activities.js",
-      "sha256": "a943ce66ada22874b72b7733992f2c8f9560e99028c5b7a4a3898df8732ebdae"
+      "sha256": "7a581cdf7a2afe7723dd74a0642c3f3cd1119c7bf0c89c1795b3b1efbb45867f"
     },
     {
       "path": "game/src/spots/scenes/old-town-daylife.js",
@@ -1438,7 +1442,7 @@
     },
     {
       "path": "game/src/spots/scenes/palace-xmas.js",
-      "sha256": "af484d5eaed37118b928d6e02a01347f52daae90dfc7ba8bcce849da374a2740"
+      "sha256": "d42611fcc1e007768b059435b05994ac5fd0cde81557564eccf29d0a9b8b48b8"
     },
     {
       "path": "game/src/spots/scenes/pike-fish-catch.js",
@@ -1494,7 +1498,7 @@
     },
     {
       "path": "game/src/spots/scenes/pike-starbucks.js",
-      "sha256": "31ec17e2c4e7d181e1b7a47441fb58f868eb74bf9813d30ea10447fc711228f1"
+      "sha256": "e1184527b585de35cc0478728c6e8841991223314ba95489ae5c39ac3832acf2"
     },
     {
       "path": "game/src/spots/scenes/sea-common.js",
@@ -1530,7 +1534,7 @@
     },
     {
       "path": "game/src/spots/scenes/seattle-center.js",
-      "sha256": "e187fb43fa359c07ff18f832efe8fad88ee2a22a21dce7c2aeab90273dcdec6c"
+      "sha256": "de4b953b2b99250b0990678ad04e4e2bb8d0b8827949d0776365d23fc6b2784a"
     },
     {
       "path": "game/src/spots/scenes/waterfront-pier-rings.js",
@@ -1642,7 +1646,7 @@
     },
     {
       "path": "game/src/spots/venue-activities.js",
-      "sha256": "814cbf198a51daf57af3e7b915446ef3001eda7d1e74a39808376fb72ec4dbde"
+      "sha256": "6fa57c313567fd1dc4eac43967a1068d52ef9785fa51dc11da89a3bccea1b9dc"
     },
     {
       "path": "game/src/spots/walk-boundary.js",

@@ -23,13 +23,14 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
         page.on('pageerror', error => result.errors.push(error.message));
         await page.route(/api\.open-meteo\.com/, route => route.fulfill({ json: { error: true } }));
         await page.addInitScript(() => requestAnimationFrame = () => 0);
-        await page.goto(`http://127.0.0.1:${port}/game/?q=high`, { waitUntil: 'domcontentloaded' });
+        const boot = async () => { await page.goto(`http://127.0.0.1:${port}/game/?q=high`, { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => window.game?.achievements);
         await page.evaluate(() => {
             window.step = (n = 1) => { for (let i = 0; i < n; i++) { game.syncModalControls(); game.spot.update(.05); } };
             window.flow = () => game.spot.spot.ctx.extras.participation;
             game.setRoamHour(12); game.setRoamSeason('summer'); game.setRoamWeather('clear');
-        });
+        }); };
+        await boot();
         const tap = async selector => {
             if (!touch) return page.locator(selector).click();
             // Verify the actual current DOM hit, then send a real touchscreen
@@ -42,14 +43,18 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
             await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ ...point, id: 1 }] });
             await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
         };
-        const enter = async (id, key, title) => {
-            await page.evaluate(async ({ id, key, title }) => {
+        const enter = async (id, key, title, walkUp = false) => {
+            await page.evaluate(async ({ id, key, title, walkUp }) => {
                 await game.enterSpot(id);
                 window.hunt = () => game.spot.spot.ctx.extras[key];
                 const s = game.spot, it = s.spot.interactables.find(it => it.label === title);
                 if (!it) throw Error(`Missing interaction: ${title}`);
+                if (walkUp) { // from the arrival side, inside the prompt's reach, facing it
+                    const sp = s.spot.spawns[s.spot.id], dx = sp.x - it.x, dz = sp.z - it.z, L = Math.hypot(dx, dz) || 1, k = (it.r || 2) * .7;
+                    s.ctl.enter(it.x + dx / L * k, it.z + dz / L * k, Math.atan2(dx, dz), it.y); s.input.flush(); step(20); game.drawFrame(); return;
+                }
                 s.ctl.enter(it.x, it.z, Math.PI, it.y); s.input.flush(); step(); game.drawFrame();
-            }, { id, key, title });
+            }, { id, key, title, walkUp });
         };
         const start = async () => {
             if (touch) await tap('[data-btn=act]'); else await page.keyboard.press('e');
@@ -70,45 +75,7 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
             assert.ok(f.triangles <= 1.5e6 && f.calls <= 400, JSON.stringify(f));
             return { file: `${label}.webp`, ...f };
         };
-        const aim = async moving => {
-            const waits = [];
-            for (let n = 0; n < 120; n++) {
-                const a = await page.evaluate(() => {
-                    const s = game.spot, t = hunt().targets[flow().run.step], v = s.camera.position.clone(); s.camera.getWorldPosition(v);
-                    const desired = Math.atan2(-(t.x - v.x), -(t.z - v.z)), pitch = Math.atan2(t.y - v.y, Math.hypot(t.x - v.x, t.z - v.z));
-                    return { dx: (((s.ctl.heading - desired + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI) / .0024, dy: (s.ctl.pitch - pitch) / .0024, busy: flow().run.busy, permitted: !t.available || t.available(s), visibility: hunt().visibility };
-                });
-                if (!a.busy) return { looks: n, waits };
-                // A moving train can leave during the native drags. Keep the
-                // failed sight, wait for the next actual scene pass, then track
-                // again. Never freeze the train or bypass its sight gate.
-                if (moving && !a.permitted) {
-                    const wait = await page.evaluate(() => {
-                        const t = hunt().targets[flow().run.step]; let frames = 0;
-                        while (!(t.available(game.spot) && t.x < 68) && frames++ < 6000) step();
-                        return { frames, visibility: hunt().visibility };
-                    });
-                    waits.push({ before: a.visibility, ...wait });
-                    assert.ok(wait.frames < 6000); continue;
-                }
-                if (touch) {
-                    const dx = Math.max(-100, Math.min(65, a.dx / 1.6)), dy = Math.max(-160, Math.min(160, a.dy / 1.6));
-                    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 285, y: 580, id: 1 }] });
-                    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 285 + dx, y: 580 + dy, id: 1 }] });
-                    await page.evaluate(() => step());
-                    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-                } else {
-                    await page.evaluate(() => game.input.setLookMode('hold'));
-                    await page.mouse.move(800, 520); await page.mouse.down({ button: 'right' });
-                    await page.mouse.move(800 + Math.max(-600, Math.min(400, a.dx)), 520 + Math.max(-450, Math.min(150, a.dy)));
-                    await page.evaluate(() => step()); await page.mouse.up({ button: 'right' });
-                }
-                await page.evaluate(() => step(2));
-            }
-            throw Error('Native aiming did not obtain a clear, steady feature view');
-        };
-
-        if (process.env.ELEVATOR === '1') {
+        if (!process.env.ONLY_SPOTS || process.env.ONLY_SPOTS.split(',').includes('space-needle')) {
             await enter('space-needle', 'needleElevator', 'Up the Needle: ride the elevator (41 s)');
             const elevator = result.elevator = { cancels: [] }, origin = await page.evaluate(() => ({ ...game.spot.position }));
             for (const mode of ['leave', 'escape', 'pause', 'conditions', 'photo', 'map', 'hidden']) {
@@ -140,38 +107,28 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
             elevator.arrival = await frame('elevator-loupe-arrival'); save();
         }
 
-        for (const [id, key, title, award] of [
-            ['chihuly', 'chihulyFraming', 'Frame the suspended sculpture', 'lm-chihuly-glasshouse'],
-            ['space-needle', 'loupeLook', 'Look down through the glass floor', 'lm-needle-loupe'],
-            ['mopop', 'monorailFraming', 'Frame the Monorail passing MoPOP', 'lm-mopop-monorail'],
+        // The offered Seattle activities that open a panel: started by a real E press / tap from the walk-up spot, their
+        // controls fit the screen, and waiting or leaving awards nothing. (The photo walks at Chihuly, on the Loupe and at
+        // MoPOP are retired: photo-hunt.js PHOTO_WALKS_OFFERED. The Gum Wall mark is played by tourist-shore-market-check.cjs.)
+        let lastSpot = result.elevator ? 'space-needle' : null;
+        for (const [id, title, award, walkUp] of [
+            ['space-needle', 'Play Sonic Bloom', 'lm-sonic-bloom', true], // (walked up to: its centre is among the flowers' stems)
+            ['pike-place', 'Join the line at the first Starbucks', 'lm-pike-starbucks'],
         ].filter(([id]) => !process.env.ONLY_SPOTS || process.env.ONLY_SPOTS.split(',').includes(id))) {
-            await enter(id, key, title);
-            const rec = { id, key, title, controls: await start(), frames: [], nativeLooks: [] }; result.cases.push(rec); save();
-            const before = await page.evaluate(() => ({ ...game.spot.position }));
+            if (id !== lastSpot) { if (lastSpot) await boot(); lastSpot = id; } // (a fresh page per visit: one scene at a time)
+            await enter(id, 'participation', title, !!walkUp);
+            const rec = { id, title, controls: await start() }; result.cases.push(rec); save();
             await page.evaluate(() => step(100));
-            assert.ok(!await page.evaluate(id => game.achievements.isUnlocked(id), award));
-            await tap('.sp-participation [data-leave]');
-            assert.ok(!await page.evaluate(() => flow().active));
-            rec.idleAward = false; rec.cancelAward = false;
-            assert.ok(Math.hypot((await page.evaluate(() => game.spot.position.x)) - before.x, (await page.evaluate(() => game.spot.position.z)) - before.z) < .5);
-            await start();
-            const count = await page.evaluate(() => hunt().targets.length);
-            for (let i = 0; i < count; i++) {
-                if (id === 'mopop') {
-                    rec.waitFrames = await page.evaluate(() => { let n = 0; while (!(hunt().targets[0].available(game.spot) && hunt().targets[0].x < 68) && n++ < 6000) step(); return n; });
-                    assert.ok(rec.waitFrames < 6000);
-                }
-                rec.nativeLooks.push(await aim(id === 'mopop')); rec.frames.push(await frame(`${id}-${i + 1}`));
-                await tap('.sp-participation [data-action]'); await page.evaluate(() => step(9));
-                if (i < count - 1) assert.ok(!await page.evaluate(id => game.achievements.isUnlocked(id), award));
-                save();
-            }
-            assert.ok(await page.evaluate(id => game.achievements.isUnlocked(id), award));
-            assert.ok(!await page.evaluate(() => flow().active));
-            rec.complete = true; rec.captures = await page.evaluate(() => hunt().captures); save();
+            rec.frame = await frame(`${id}-${award}`);
+            assert.ok(!await page.evaluate(id => game.achievements.isUnlocked(id), award), `${title}: waiting awarded it`);
+            await tap('.sp-participation [data-leave]'); await page.evaluate(() => step(2));
+            assert.ok(!await page.evaluate(() => flow().active), `${title}: Leave did not close it`);
+            assert.ok(!await page.evaluate(id => game.achievements.isUnlocked(id), award), `${title}: leaving awarded it`);
+            rec.cancelAward = false; save();
         }
         await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.game?.achievements);
-        result.persisted = await page.evaluate(() => ['lm-chihuly-glasshouse', 'lm-needle-loupe', 'lm-mopop-monorail'].map(id => ({ id, unlocked: game.achievements.isUnlocked(id) })));
+        result.persisted = await page.evaluate(() => ['lm-sonic-bloom', 'lm-pike-starbucks', 'lm-needle-nerve'].map(id => ({ id, unlocked: game.achievements.isUnlocked(id) })));
+        assert.ok(result.persisted.every(a => !a.unlocked), JSON.stringify(result.persisted));
         assert.deepEqual(result.errors, []); result.passed = true; save(); await context.close();
     } catch (error) {
         result.failure = { message: error.message, stack: error.stack };

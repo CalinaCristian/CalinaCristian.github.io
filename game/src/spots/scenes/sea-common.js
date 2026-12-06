@@ -581,6 +581,7 @@ export function seaActivity(s, lmId, spot, title = null, text = '') {
     try { localStorage.setItem('dmcv.spots.v1', JSON.stringify(s.progress)); } catch { /* private mode */ }
     if (title) s.ui?.toast?.(title, text);
     const detail = { spot, id, first };
+    s.recordTourActivity?.(spot, id); // (a guided tour's stop is done the moment its award is given, however the player leaves it)
     try { s.host?.onActivity?.(detail); } catch (e) { console.warn('[sea] onActivity', e); }
     try { if (window.game?.emit) window.game.emit('activity', { spot, id }); else window.dispatchEvent(new CustomEvent('dmcv:activity', { detail })); } catch { /* no window */ }
     return first;

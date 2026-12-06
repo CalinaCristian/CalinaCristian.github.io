@@ -158,9 +158,14 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   check steps the game itself, so the rhythm is exact. Fails on a page error, a state that stops changing for 25
   simulated seconds, a missing award, a walker not handed back, a key named in the phone's wording, a control off
   screen or under 44 px, a frame over 1.5 M triangles / 400 draw calls, a hand further than 0.72 m from its shoulder
-  or an upper arm off its length, or a lit hold's ring outside the picture. Starts its own server, writes
-  `results.json`; `--shots` saves a picture of every stage.
-  `node game/dev/harness/fremont-troll-check.cjs [--modes=keys,phone,landscape] [--hour=13] [--shots] --out=<dir>`
+  or an upper arm off its length, or a lit hold's ring outside the picture. `tour` (in the default modes) starts the
+  guided tour at the arrival and plays both activities as its stops, once per way out (Climb down / Stand up, Leave,
+  Esc, staying at the eye until the ride down starts by itself; the last run first leaves each activity half-way): it
+  fails when a stop is not done at its award, when the guide has not left for the next stop 6 s after the player is
+  back on foot, when a half-played activity moves the tour on, or when the tour does not end after the second award.
+  The tour runs draw nothing unless `--shots` is given. Starts its own server, writes
+  `results.json`; `--shots` saves a picture of every stage. Rules of the tour stop: `spot-tour-award.test.mjs`.
+  `node game/dev/harness/fremont-troll-check.cjs [--modes=keys,phone,landscape,tour] [--tour=tour-down|tour-leave|tour-esc|tour-stay] [--hour=13] [--shots] --out=<dir>`
 - `time-change-cost.cjs` — cost of changing the time of day (spec 18 R18.8). Opens the conditions panel with `K` in a
   visit or a free-roam district and uses the real control: slider clicks, the Night / Noon chips, a continuous 24 h
   drag, a drag across dusk both ways, and closing the panel at night. Per scenario it reports the JS time of every frame

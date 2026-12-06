@@ -1,7 +1,8 @@
 // The Fremont Troll's two activities (spec 15 → "Fremont Troll"), played to their awards with the real inputs:
 // keys on a desktop page, taps on a phone held upright (390×844) and on its side (844×390).
 //
-//   node game/dev/harness/fremont-troll-check.cjs [--modes=keys,phone,landscape] [--hour=13] [--shots] [--out=<dir>]
+//   node game/dev/harness/fremont-troll-check.cjs [--modes=keys,phone,landscape,tour] [--hour=13] [--shots] [--out=<dir>]
+//        [--tour=tour-down|tour-leave|tour-esc|tour-stay] (one guided-tour run)
 //        [--only=climb|beetle] (one activity, while working on it; a pass needs both)
 //
 // "Up the Troll": every hold with the hand it asks for, one wrong hand on purpose (it must slide back exactly one hold
@@ -12,15 +13,21 @@
 // Fails (exit code 1) on a page error, a state that stops changing for 25 simulated seconds, a missing award, a walker
 // that is not handed back, key names in the phone's wording, a control outside the screen, or a frame over
 // 1.5 M triangles / 400 draw calls, a hand further from its shoulder than an arm, or a lit hold's ring outside the
-// picture. Writes <out>/results.json; with --shots a picture of every stage per mode.
+// picture. "tour": the guided tour from the arrival with both activities as its stops, once per way out of them
+// (Climb down / Stand up, Leave, Esc, staying until the ride down starts by itself; the last run first leaves each
+// activity half-way, which must keep the tour on its stop): a stop must be done at its award and the guide must have
+// left for the next stop within 6 s of the visitor being back on foot; after the second award the tour ends.
+// Writes <out>/results.json; with --shots a picture of every stage per mode.
 // Serves the repo itself. Software-GL timings say nothing about hardware frame rates.
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 const { chromium } = require('playwright');
 const arg = (k, d) => { const a = process.argv.find((q) => q === `--${k}` || q.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(k.length + 3) : true) : d; };
 const root = path.resolve(arg('root', path.join(__dirname, '../../..'))), out = path.resolve(arg('out', '/tmp/fremont-troll-check'));
-const MODES = String(arg('modes', 'keys,phone,landscape')).split(','), HOUR = arg('hour', '13'), SHOTS = !!arg('shots', false), EXTRA = String(arg('query', ''));
+const MODES = String(arg('modes', 'keys,phone,landscape,tour')).split(','), HOUR = arg('hour', '13'), SHOTS = !!arg('shots', false), EXTRA = String(arg('query', ''));
 const VIEW = { keys: { width: 1280, height: 720 }, phone: { width: 390, height: 844 }, landscape: { width: 844, height: 390 } };
-const BUDGET = { triangles: 1.5e6, drawCalls: 400 }, STALL = 25, DT = 1 / 30;
+const BUDGET = { triangles: 1.5e6, drawCalls: 400 }, STALL = 25, DT = 1 / 30, DEPART = 6;
+// the guided tour, once per way out of the two activities ("tour" in --modes; --tour=<name> plays one)
+const TOURS = [{ name: 'tour-down', climb: 'down', beetle: 'stand' }, { name: 'tour-leave', climb: 'leave', beetle: 'leave' }, { name: 'tour-esc', climb: 'esc', beetle: 'esc' }, { name: 'tour-stay', climb: 'stay', beetle: 'stand', quit: true }];
 fs.mkdirSync(out, { recursive: true });
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.gz': 'application/gzip', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const server = http.createServer((req, res) => {
@@ -29,7 +36,7 @@ const server = http.createServer((req, res) => {
     fs.readFile(f, (e, b) => { if (e) { res.writeHead(404).end(); return; } res.writeHead(200, { 'content-type': mime[path.extname(f)] || 'application/octet-stream' }); res.end(b); });
 });
 
-async function playMode(browser, port, mode) {
+async function playMode(browser, port, mode, TOUR = null) {
     const touch = mode !== 'keys', fails = [], log = [], peak = { triangles: 0, drawCalls: 0 };
     const ctx = await browser.newContext({ viewport: VIEW[mode], hasTouch: touch, isMobile: touch, deviceScaleFactor: 1 });
     const page = await ctx.newPage(); page.setDefaultTimeout(300000);
@@ -41,10 +48,11 @@ async function playMode(browser, port, mode) {
     let clock = 0, shotN = 0;
     const step = async (seconds) => { const n = Math.max(1, Math.round(seconds / DT)); clock += n * DT;
         // (only the last frame of a step is drawn: software GL draws about one frame a second)
-        const st = await page.evaluate(([n, dt]) => { const R = spotDev.r3d.renderer, draw = R.render; if (n > 1) { R.render = () => { }; try { spotDev.step(n - 1, dt); } finally { R.render = draw; } } const st = spotDev.step(1, dt); return { triangles: st.triangles, drawCalls: st.drawCalls }; }, [n, DT]);
+        const st = await page.evaluate(([n, dt, blind]) => { const R = spotDev.r3d.renderer, draw = R.render; if (n > 1 || blind) { R.render = () => { }; try { spotDev.step(blind ? n : n - 1, dt); } finally { R.render = draw; } } if (blind) return { triangles: 0, drawCalls: 0 }; const st = spotDev.step(1, dt); return { triangles: st.triangles, drawCalls: st.drawCalls }; }, [n, DT, !!TOUR && !SHOTS]);
         peak.triangles = Math.max(peak.triangles, st.triangles); peak.drawCalls = Math.max(peak.drawCalls, st.drawCalls); };
     const dbg = () => page.evaluate(() => { const d = troll.debug(), s = spotDev.session; return { ...(d || { kind: null, phase: null }), active: s.ctl.active, panel: !!document.querySelector('.sp-participation'), status: document.querySelector('.sp-participation [data-status]')?.textContent || '', help: document.querySelector('.sp-participation [data-help]')?.textContent || '', x: s.ctl.x, y: s.ctl.y, z: s.ctl.z }; });
-    const shot = async (name) => { if (!SHOTS) return; await page.screenshot({ path: path.join(out, `${mode}-${String(++shotN).padStart(2, '0')}-${name}.png`) }); };
+    const NAME = TOUR ? TOUR.name : mode;
+    const shot = async (name) => { if (!SHOTS) return; await page.screenshot({ path: path.join(out, `${NAME}-${String(++shotN).padStart(2, '0')}-${name}.png`) }); };
     const key = async (code) => { await page.keyboard.down(code); await page.keyboard.up(code); };
     /** tap one of the activity's own controls (they act on pointerdown, as a thumb does) */
     const tap = async (sel) => { const b = page.locator(sel); const box = await b.boundingBox(); if (!box) { fails.push(`${mode}: control ${sel} is not on screen`); return; }
@@ -54,6 +62,14 @@ async function playMode(browser, port, mode) {
     const hand = (side) => touch ? tap(`.troll-hud [data-pad="${side}"]`) : key(side ? 'KeyD' : 'KeyA');
     const main = (code = 'Space') => touch ? tap('.troll-hud [data-main]') : key(code);
     const side = () => touch ? tap('.troll-hud [data-side]') : key('KeyB');
+    const leave = () => page.locator('.sp-participation [data-leave]').dispatchEvent('click');
+    // ---- the guided tour (TOUR): the stop is done at the award, and the guide leads on once the visitor is back on the ground
+    const tourState = () => page.evaluate(() => { const s = spotDev.session, T = s.tour, G = s.guide; if (!T) return null; const st = T.stops[T.i]; return { i: T.i, n: T.stops.length, state: T.state, said: T.said, narr: T.narr || '', kind: st?.kind, ids: st?.interaction?.tourActivityIds || [], speed: G.speed, far: Math.hypot(s.ctl.x - G.x, s.ctl.z - G.z) }; });
+    let quitNow = false, awardAt = null, stopI = -1;
+    const onAward = async (id) => { if (!TOUR || awardAt != null) return; if (!await award(id)) return; awardAt = clock; const ts = await tourState();
+        if (!ts || (ts.state !== 'done' && ts.i <= stopI)) fails.push(`${NAME}: the tour's stop "${id}" was not done at its award (stop ${ts?.i}, ${ts?.state})`);
+        else if (ts.state !== 'done' && !/stop is done/i.test(ts.narr)) fails.push(`${NAME}: at the award of "${id}" the guide does not say the stop is done ("${ts.narr}")`); };
+    const award = (id) => page.evaluate((id) => !!spotDev.session.progress.activities?.[`fremont-troll:${id}`], id);
     const use = async () => { if (touch) { const b = page.locator('[data-spot-use]'); if (!await b.count()) { fails.push(`${mode}: no Use button at the activity`); return; } await b.tap(); } else await key('KeyE'); await step(0.1); };
     const wording = async (where) => { if (!touch) return; const t = await page.evaluate(() => [...document.querySelectorAll('.sp-participation [data-help], .sp-participation button, .troll-hud button, .troll-pop, .troll-beats b')].filter((n) => n.offsetParent !== null).map((n) => [...n.childNodes].filter((c) => !(c.nodeType === 1 && c.tagName === 'KBD')).map((c) => c.textContent).join('')).join(' | '));
         const m = /\b(Space|Esc|Enter)\b|\((E|B)\)|\b[AD] \/ [←→]|\bpress [A-Z]\b/.exec(t); if (m) fails.push(`${mode}: the phone's wording names a key at ${where}: "${m[0]}" in "${t.slice(0, 160)}"`); };
@@ -74,14 +90,45 @@ async function playMode(browser, port, mode) {
     await step(0.3); await shot('arrival');
     const ONLY = String(arg('only', ''));
 
+    /** the guided tour from the arrival, as a visitor plays it: behind the flag to every stop, both activities to their
+     *  awards and out by TOUR's exits; with TOUR.quit each activity is first left half-way (the tour must stay on it) */
+    async function playTour() {
+        const acts = { 'up-the-troll': playClimb, 'troll-beetle': playBeetle }, exits = { 'up-the-troll': TOUR.climb, 'troll-beetle': TOUR.beetle }, quit = {}, t0 = clock;
+        await page.evaluate(() => spotDev.session.startTour()); let ts = await tourState();
+        if (!ts) { fails.push(`${NAME}: the guided tour did not start`); return; }
+        const stops = ts.n;
+        while (ts && ts.state !== 'done') {
+            if (clock - t0 > 1500) { fails.push(`${NAME}: the tour did not end in 1500 s (stop ${ts.i + 1} of ${ts.n}, ${ts.state}, "${ts.narr}")`); break; }
+            if (ts.state === 'blocked') { fails.push(`${NAME}: the tour is blocked at stop ${ts.i + 1}`); break; }
+            const id = ts.ids.find((q) => acts[q]);
+            if (ts.state === 'arrive' && ts.said && ts.kind === 'activity' && id) {
+                stopI = ts.i;
+                if (TOUR.quit && !quit[id]) { quit[id] = true; quitNow = true; await acts[id](); quitNow = false; await step(DEPART + 4); ts = await tourState(); d = await dbg();
+                    if (d.kind || !d.active) fails.push(`${NAME}: after leaving "${id}" half-way the walker was not handed back`);
+                    if (ts.i !== stopI || ts.state !== 'arrive') fails.push(`${NAME}: after leaving "${id}" half-way the tour did not stay on its stop (stop ${ts.i + 1}, ${ts.state})`);
+                    else if (!/skip/i.test(ts.narr)) fails.push(`${NAME}: after leaving "${id}" half-way the guide offers no way on ("${ts.narr}")`); }
+                awardAt = null; await acts[id](); const back = clock; d = await dbg();
+                if (awardAt == null) { fails.push(`${NAME}: "${id}" gave no award during the tour`); break; }
+                if (d.kind || !d.active || d.panel) fails.push(`${NAME}: after "${id}" (${exits[id]}) the walker was not handed back`);
+                let gone = null; for (let k = 0; k <= DEPART / 0.25; k++) { ts = await tourState(); if (ts.state === 'done' || (ts.i > stopI && ts.state === 'walk' && ts.speed > 0)) { gone = clock - back; break; } await step(0.25); }
+                if (gone == null) fails.push(`${NAME}: ${DEPART} s after "${id}" (${exits[id]}) the guide has not left for the next stop (stop ${ts.i + 1} of ${ts.n}, ${ts.state}, "${ts.narr}")`);
+                log.push({ activity: id, exit: exits[id], quitFirst: !!TOUR.quit, awardToGround: +(back - awardAt).toFixed(1), guideLeftAfter: gone == null ? null : +gone.toFixed(2), tourEnded: ts.state === 'done' });
+                if (gone == null) break; continue; }
+            if (ts.far > 3.5) await page.evaluate(() => { const s = spotDev.session, G = s.guide; spotDev.walkTo(G.x + 1.1, G.z + 1.1, 0, 0); });
+            await step(0.5); ts = await tourState(); }
+        if (ts && ts.state === 'done' && log.filter((l) => l.exit).length !== 2) fails.push(`${NAME}: the tour ended after ${log.filter((l) => l.exit).length} of the two activities`);
+        log.push({ activity: 'tour', stops, seconds: +(clock - t0).toFixed(1), ended: ts?.state === 'done' });
+    }
+
     // ------------------------------------------------------------------------------------------- Up the Troll
-    let d = { kind: null };
-    if (ONLY !== 'beetle') { await page.evaluate(() => { const a = troll.start; spotDev.walkTo(a.x, a.z + 0.4, 0, 0); }); await step(0.3); await use();
-    d = await dbg(); } if (ONLY !== 'beetle' && d.kind !== 'climb') fails.push(`${mode}: "Up the Troll" did not start`);
-    let slipTested = false, seen = new Set(), reactions = [];
+    let d = { kind: null }, slipTested = false, seen = new Set(), reactions = [];
     const snap = async (name) => { if (!seen.has(name)) { seen.add(name); await shot(name); } };
+    const playClimb = async () => {
+    await page.evaluate(() => { const a = troll.start; spotDev.walkTo(a.x, a.z + 0.4, 0, 0); }); await step(0.3); await use();
+    d = await dbg(); if (d.kind !== 'climb') fails.push(`${NAME}: "Up the Troll" did not start`);
     if (d.kind === 'climb') await until('Up the Troll', async (d) => {
         if (d.kind !== 'climb') return true;
+        if (quitNow && d.phase === 'climb' && d.step === 'hang' && d.index === 2) { quitNow = false; await leave(); await step(0.3); return false; }
         if (d.phase === 'climb' && d.step === 'hang' && d.want >= 0) {
             await snap(`climb-hold-${String(d.index + 1).padStart(2, '0')}`);
             if (d.index === 0) await wording('the climb');
@@ -98,13 +145,14 @@ async function playMode(browser, port, mode) {
         if (d.phase === 'slide') { await step(0.5); await snap('slide-1'); await step(0.9); await snap('slide-2'); await step(0.9); await snap('slide-3'); await step(0.6); return false; }
         if (d.phase === 'palm') { await step(0.6); await snap('in-the-palm'); await wording('the palm'); await main('KeyE'); await step(0.3); return false; }
         if (d.phase === 'spin') { await wording('the spin'); if (!d.awarded) { await main(); await step(0.35); await snap('spin-1'); await main(); await step(0.5); await snap('spin-2'); return false; }
-            await step(1.0); await snap('spin-award'); await side(); await step(0.3); return false; }
+            await step(1.0); await snap('spin-award'); await onAward('up-the-troll');
+            if (!TOUR) await side(); else if (TOUR.climb === 'down') await (touch ? side() : key('KeyE')); else if (TOUR.climb === 'leave') await leave(); else if (TOUR.climb === 'esc') await key('Escape'); /* ('stay': he takes you down after a while) */
+            await step(0.3); return false; }
         if (d.phase === 'down') { await step(1.2); await snap('climb-down'); await step(0.8); return false; }
         await step(0.25); return false;
     });
-    await step(0.5); d = await dbg(); await shot('after-climb');
-    const award = (id) => page.evaluate((id) => !!spotDev.session.progress.activities?.[`fremont-troll:${id}`], id);
-    if (ONLY !== 'beetle') { if (!await award('up-the-troll')) fails.push(`${mode}: "Up the Troll" gave no award`);
+    await step(0.5); d = await dbg(); await shot('after-climb'); };
+    if (ONLY !== 'beetle' && !TOUR) { await playClimb(); if (!await award('up-the-troll')) fails.push(`${mode}: "Up the Troll" gave no award`);
     if (d.kind || !d.active || d.panel) fails.push(`${mode}: after "Up the Troll" the walker was not handed back (${JSON.stringify({ kind: d.kind, active: d.active, panel: d.panel })})`);
     if (reactions.length !== 3) fails.push(`${mode}: the eye reacted ${reactions.length} times, not 3`);
     if (!armSeen.n) fails.push(`${mode}: no arm was checked during "Up the Troll"`);
@@ -112,12 +160,14 @@ async function playMode(browser, port, mode) {
     if (ONLY === 'climb') { await ctx.close(); return { mode, viewport: VIEW[mode], fails, log, peak }; }
 
     // ------------------------------------------------------------------------------------ The Troll's Beetle
-    const t1 = clock;
+    let t1 = clock, shortTested = false, slowSeen = false, gloveTested = false; const rounds = new Set();
+    const playBeetle = async () => { t1 = clock;
     await page.evaluate(() => { const a = troll.door; spotDev.walkTo(a.x, a.z, -a.heading * 180 / Math.PI, 0); }); await step(0.3); await use();
-    d = await dbg(); if (d.kind !== 'beetle') fails.push(`${mode}: "The Troll's Beetle" did not start`);
-    seen = new Set(); let shortTested = false, slowSeen = false, gloveTested = false; const rounds = new Set();
+    d = await dbg(); if (d.kind !== 'beetle') fails.push(`${NAME}: "The Troll's Beetle" did not start`);
+    seen = new Set();
     if (d.kind === 'beetle') await until('The Troll\'s Beetle', async (d) => {
         if (d.kind !== 'beetle') return true;
+        if (quitNow && d.phase === 'seat') { quitNow = false; await step(0.4); await leave(); await step(0.5); return false; }
         if (d.phase === 'seat') { await step(0.4); await snap('seat'); await wording('the seat');
             if (!gloveTested) { gloveTested = true; await side(); await step(1.2); await snap('glovebox'); const t = await page.evaluate(() => document.querySelector('.troll-pop')?.textContent || ''); if (!/legend/i.test(t)) fails.push(`${mode}: the glovebox line does not say it is a legend ("${t}")`); await side(); await step(0.6); }
             await main(); await step(0.15); await snap('horn'); return false; }
@@ -135,7 +185,7 @@ async function playMode(browser, port, mode) {
         if (d.phase === 'out') { await step(0.5); return false; }
         if (d.phase === 'walk') { await snap('walk'); // on foot round his beard to the open hand: the walker's own forward input
             const goTo = async (tx, tz, r) => { let best = Infinity, since = 0; for (let i = 0; i < 300; i++) { const far = await page.evaluate(([tx, tz, touch]) => { const s = spotDev.session, c = s.ctl; c.heading = Math.atan2(-(tx - c.x), -(tz - c.z)); c.pitch = -0.25; if (touch) s.input.touch.throttle = 1; return Math.hypot(tx - c.x, tz - c.z); }, [tx, tz, touch]);
-                if (far < r || (await dbg()).phase !== 'walk') break; if (far < best - 0.05) { best = far; since = 0; } else if (++since > 25) { fails.push(`${mode}: the walk to his hand is blocked ${far.toFixed(1)} m from (${tx.toFixed(1)}, ${tz.toFixed(1)})`); break; } await step(0.2); } };
+                if (far < r || (await dbg()).phase !== 'walk') break; if (far < best - 0.05) { best = far; since = 0; } else if (++since > 25) { fails.push(`${NAME}: the walk to his hand is blocked ${far.toFixed(1)} m from (${tx.toFixed(1)}, ${tz.toFixed(1)}) ${await page.evaluate(() => { const s = spotDev.session, c = s.ctl, G = s.guide; return JSON.stringify({ at: [c.x, c.z].map((n) => +n.toFixed(2)), active: c.active, guide: G ? [G.x, G.z].map((n) => +n.toFixed(2)) : null, tour: s.tour?.state, keys: [...(s.input?.keys || [])] }); })}`); break; } await step(0.2); } };
             if (!touch) await page.keyboard.down('KeyW');
             const w = await page.evaluate(() => ({ p: troll.palm, a: troll.start }));
             const dr = await page.evaluate(() => troll.door); // clear of the car's nose, across the plaza, then up his fingers
@@ -143,10 +193,14 @@ async function playMode(browser, port, mode) {
             if (!touch) await page.keyboard.up('KeyW'); else await page.evaluate(() => { spotDev.session.input.touch.throttle = 0; });
             await step(0.2); return false; }
         if (d.phase === 'sit') { await step(0.4); return false; }
-        if (d.phase === 'pose') { await step(0.75); await snap('photo-flash'); await step(1.6); await snap('photo-pose'); await wording('the pose'); await main('KeyE'); await step(0.3); return false; }
+        if (d.phase === 'pose') { await step(0.75); await snap('photo-flash'); await step(1.6); await snap('photo-pose'); await wording('the pose'); await onAward('troll-beetle');
+            if (TOUR?.beetle === 'leave') await leave(); else if (TOUR?.beetle === 'esc') await key('Escape'); else await main('KeyE');
+            await step(0.3); return false; }
         await step(0.25); return false;
     }, 300);
-    await step(0.6); d = await dbg(); await shot('after-beetle');
+    await step(0.6); d = await dbg(); await shot('after-beetle'); };
+    if (TOUR) { await playTour(); await ctx.close(); return { mode: NAME, viewport: VIEW[mode], fails, log, peak }; }
+    await playBeetle();
     if (!await award('troll-beetle')) fails.push(`${mode}: "The Troll's Beetle" gave no award`);
     if (d.kind || !d.active || d.panel) fails.push(`${mode}: after "The Troll's Beetle" the walker was not handed back (${JSON.stringify({ kind: d.kind, active: d.active, panel: d.panel })})`);
     if (!slowSeen) fails.push(`${mode}: after a short answer he did not drum the round again slower`);
@@ -160,9 +214,10 @@ async function playMode(browser, port, mode) {
     await new Promise((r) => server.listen(0, '127.0.0.1', r)); const port = server.address().port;
     const browser = await chromium.launch({ headless: true, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
     const results = [];
-    for (const mode of MODES) { if (!VIEW[mode]) { console.error(`unknown mode ${mode}`); process.exitCode = 1; continue; }
-        const r = await playMode(browser, port, mode); results.push(r);
-        console.log(`${r.fails.length ? 'FAIL' : 'ok  '} ${mode.padEnd(9)} ${r.log.map((l) => `${l.activity} ${l.seconds} s`).join(' · ')} · peak ${r.peak.triangles.toLocaleString('en')} triangles / ${r.peak.drawCalls} draw calls`);
+    const runs = MODES.flatMap((m) => m === 'tour' ? TOURS.filter((t) => !arg('tour', '') || t.name === arg('tour', '')).map((t) => ['keys', t]) : [[m, null]]);
+    for (const [mode, tour] of runs) { if (!VIEW[mode]) { console.error(`unknown mode ${mode}`); process.exitCode = 1; continue; }
+        const r = await playMode(browser, port, mode, tour); results.push(r);
+        console.log(`${r.fails.length ? 'FAIL' : 'ok  '} ${r.mode.padEnd(10)} ${r.log.map((l) => l.exit ? `${l.activity} (${l.exit}${l.quitFirst ? ', left half-way first' : ''}): guide left ${l.guideLeftAfter} s after the ground${l.tourEnded ? ', tour ended' : ''}` : `${l.activity} ${l.seconds} s`).join(' · ')} · peak ${r.peak.triangles.toLocaleString('en')} triangles / ${r.peak.drawCalls} draw calls`);
         for (const f of r.fails) console.log('     ' + f); }
     await browser.close(); server.close();
     fs.writeFileSync(path.join(out, 'results.json'), JSON.stringify({ hour: HOUR, results }, null, 1));

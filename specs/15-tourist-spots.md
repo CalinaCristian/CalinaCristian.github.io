@@ -80,7 +80,10 @@ objectives and photo metadata and cancels the previous tour without teleporting 
 
 R15.9 **Activities**: an activity completes only through its real play and its visible animations; cancelling, leaving
 or an idle timer awards nothing and keeps the tour stop unfinished. Opening an activity does not end the tour; its
-completion advances the current stop once. Hosts cancel activities before pause, photo, drone and map takeovers. While an
+completion advances the current stop once. A stop is done the moment its activity gives its award, however the
+player then leaves it (the activity's own way out, Leave, Esc, or staying): while the activity still holds the player
+the guide says the stop is done and waits, and it leads on as soon as the player is back on foot. A waiting guide
+steps aside, at a walk, for a player pressed against it. Hosts cancel activities before pause, photo, drone and map takeovers. While an
 activity is open at phone widths or short landscape heights, the title card compacts to the current step with 44 px
 Skip / End, the activity panel sits below it and scrolls within the remaining viewport, notifications never cover
 Skip / End, and map / drone / pause / movement launchers are hidden; everything is restored on close. Keyboard alone can
@@ -308,7 +311,9 @@ R15.11 **Visit content**:
     closes over the hubcap, the shoulder lifts and the visitor slides down the arm into the open hand, from where
     the next climb starts two holds up. Second: the lid shuts and he puffs dust from his nostrils. Third: he rolls
     the eye, lets go, and the hubcap spins like a wheel (flicks add speed, it runs on and slows, it glints); two
-    turns complete the activity, and "Climb down" rides back to the start.
+    turns complete the activity. From then on "Climb down" (E, B or the button) is offered on the panel, the pad
+    and in a line on screen and rides back to the start; Space still spins, and 9 s after the last spin the ride
+    down starts by itself.
   - `troll-beetle`: the visitor gets into what is left of the driver's seat, both hands on the broken wheel (the
     cabin is a guess at a wreck), and presses the horn: a feeble toot. He wakes: dust falls from the deck, his
     fingers tighten on the roof, the arm lifts the car a few centimetres with the visitor in it. Call and answer,
@@ -330,7 +335,8 @@ R15.11 **Visit content**:
     exception in the dossier.
   - Controls: the panel's help names the keys on a keyboard and only the on-screen controls on touch; the two hand
     pads, Horn, Pull, Spin and Glovebox are at least 44 px and stay on screen at 390 × 844 and 844 × 390. Check:
-    `game/dev/harness/fremont-troll-check.cjs` (it also measures every arm and the lit ring); rules: `game/dev/troll-play.test.mjs`.
+    `game/dev/harness/fremont-troll-check.cjs` (it also measures every arm and the lit ring, and plays the guided
+    tour through both activities by every way out); rules: `game/dev/troll-play.test.mjs`.
 - **Seattle Center.** One builder, `spots/space-needle.js`, serves the visit, every backdrop and the driving-world
   proportions (OSM parts of way 12903132, Street View, licensed reference photos). Both public levels are walkable and
   fitted out — 500 ft The Loupe (glass floor turning at its real rate, The Loupe Lounge) and 520 ft (Atmos Cafe, Atmos

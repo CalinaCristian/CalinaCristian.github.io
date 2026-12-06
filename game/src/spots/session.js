@@ -19,6 +19,7 @@ import { spotById, ACTIVITIES } from './index.js';
 export const TALK_YIELD_M = 1.6;
 
 const STORE = 'dmcv.spots.v1';
+const GUIDE_ROOM = 0.95; // m between the player and a waiting guide: nearer than this the guide steps aside
 export function spotProgress() { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } }
 function saveProgress(p) { try { localStorage.setItem(STORE, JSON.stringify(p)); } catch { /* private mode */ } }
 
@@ -309,7 +310,11 @@ export class SpotSession {
     }
     recordTourActivity(spot, id) {
         const st = this.tour?.stops[this.tour.i];
-        if (spot === this.spot.id && st?.interaction?.tourActivityIds?.includes(id)) this.completeTourActivity(st);
+        if (spot !== this.spot.id || !st?.interaction?.tourActivityIds?.includes(id)) return;
+        this.completeTourActivity(st);
+        // (the award came while the activity still holds the walker: the guide says so and waits until the player is back)
+        const T = this.tour;
+        if (T && T.stops[T.i - 1] === st && T.state === 'walk' && this._tourHeldByActivity()) { T.narr = 'That stop is done. Your guide waits for you: finish here, then follow the flag.'; T.waitedLine = true; this._tourUI(); }
     }
     completeTourActivity(st) {
         if (!st || this.tour?.state === 'done' || this.tour?.stops[this.tour.i] !== st) return;
@@ -337,6 +342,7 @@ export class SpotSession {
     _tourHeldByActivity() { return this.ctl.active === false && !this.riding; }
     _updateTour(dt, p) {
         const T = this.tour, G = this.guide; if (!T || !G || T.state === 'done' || dt <= 0) return;
+        if (T.waitedLine) { T.waitedLine = false; if (T.state === 'walk') { T.narr = 'Follow the flag to the next stop.'; this._tourUI(); } } // (the player is back on foot)
         // The bike stop is the rental itself: a bike is a vehicle, so once the player is on one the stop is done and the
         // tour carries on with the player riding along. (The 30 m park ride stays the bike's own activity.)
         // (owner, 2026-12-06: "whenever I do the first step of renting the bike in a guided tour, the tour is blocked
@@ -394,6 +400,9 @@ export class SpotSession {
         }
         if (T.state === 'arrive') {
             if (!GB?.onBike) { G.speed = 0; G.yaw = Math.atan2(st.x - G.x, st.z - G.z); } T.wait += dt;
+            // a player pressed against the waiting guide (it stands where a car door opens, or on the way on) is given
+            // room: a step aside at a walk, never a snap
+            if (!GB?.onBike && !this.riding && dP < GUIDE_ROOM) { const k = 1 / (dP || 1), ax = (G.x - p.x) * k, az = (G.z - p.z) * k, r = this._guideStep(G.x + (ax * 0.5 - az * 0.87) * 1.5, G.z + (az * 0.5 + ax * 0.87) * 1.5, 1.1, dt); if (r?.moved) G.speed = 1.1; }
             if (pS < 6 && !T.said) { // narration: the guide's bubble + the full line in a toast (also when you hang back)
                 T.said = true; const text = st.kind === 'hero' ? (st.blurb || st.label) : st.kind === 'plaque' ? (st.text || st.label) : st.kind === 'postcard' ? 'Best photo of the day from right here — ' + (st.text || 'the classic view') : st.label;
                 this._guideBubble?.remove(); // at most one guide bubble at a time

@@ -288,6 +288,7 @@ export function addTrollPlay(ctx, rig, at) {
     // just taken a hand's width up the route from the eye (the gripping hand is in the picture, at arm's length), the
     // lit hold one move further. A move is a lunge: the body goes up with the reaching hand, so the hand arrives on
     // its hold as the hold comes within the arm's length.
+    const SPIN_LINGER = 9; // s at the spinning eye without a spin, after the award, before the climb down starts on its own
     const EYE_OFF = 0.52, GRIP_AHEAD = 0.2, EYE_LEAD = 0;
     /** the eye (metres along the route) of a climber with `a` holds behind */
     const sigAt = (a) => holdArc[0] + (clampN(a, 0, HOLDS) - 1) * HOLD_GAP - GRIP_AHEAD;
@@ -309,13 +310,13 @@ export function addTrollPlay(ctx, rig, at) {
     function startClimb(s) {
         if (ride) return false;
         const climb = createClimb(), pry = createPry(), spin = createSpin();
-        const R = { kind: 'climb', t: 0, phase: 'approach', glide: null, climb, pry, spin, camU: 0, shake: 0, recoil: 0, awarded: false, tries: 0, detached: false,
+        const R = { kind: 'climb', t: 0, phase: 'approach', glide: null, climb, pry, spin, camU: 0, shake: 0, recoil: 0, awarded: false, idle: 0, tries: 0, detached: false,
             exit: { x: START.x, z: START.z, heading: headingTo(START.x, START.z, at.x + RP[2][0], at.z + RP[2][2]), y: at.y + 0.3 },
             hand: [{ p: V(), n: V(), b: V(), hold: -1, curl: 0.4, from: V() }, { p: V(), n: V(), b: V(), hold: -1, curl: 0.4, from: V() }], reaching: -1, pull: 0, flick: 0, sig: sigAt(0), lookP: V(), lookSet: false };
         let panel = null;
         const ok = flow.begin(s, { title: TROLL_TEXT.climbTitle, action: 'Climbing…', cameraRide: true, help: '',
             started(_s, r) { panel = r; run = r; r.busy = true; openHud(s, r); },
-            actioned() { R.press('main', true); R.press('main', false); },
+            actioned() { if (R.phase === 'spin' && R.awarded) { R.press('side', true); return; } R.press('main', true); R.press('main', false); },
             key(e) { return R.key(e); },
             update() { if (ride === R) R.words(panel); },
             complete() { run = null; },
@@ -334,12 +335,12 @@ export function addTrollPlay(ctx, rig, at) {
         R.press = (what, on) => {
             if (R.phase === 'climb' && on && (what === 'pad0' || what === 'pad1')) reach(what === 'pad1' ? 1 : 0);
             else if (R.phase === 'pry' && what === 'main') { if (on) pry.press(); pry.hold(on); }
-            else if (R.phase === 'spin' && what === 'main' && on) { spin.flick(1); R.flick = 1; play(s, 'whoosh', 0.35); }
+            else if (R.phase === 'spin' && what === 'main' && on) { spin.flick(1); R.flick = 1; R.idle = 0; play(s, 'whoosh', 0.35); }
             else if (R.phase === 'palm' && what === 'main' && on) { climb.reset(PALM_HOLD); R.sig = sigAt(PALM_HOLD); R.lookSet = false; for (const h of R.hand) h.hold = -1; climbPose(PALM_HOLD, to.pos, to.quat); startGlide(R, 1.5, () => { R.phase = 'climb'; }); R.phase = 'approach'; }
             else if (R.phase === 'spin' && what === 'side' && on && R.awarded) { R.done = true; R.descend(3.4); }
         };
         R.key = (e) => {
-            const left = e.code === 'KeyA' || e.code === 'ArrowLeft', right = e.code === 'KeyD' || e.code === 'ArrowRight', main = e.code === 'Space' || e.code === 'KeyE', side = e.code === 'KeyB';
+            const left = e.code === 'KeyA' || e.code === 'ArrowLeft', right = e.code === 'KeyD' || e.code === 'ArrowRight', down = R.phase === 'spin' && R.awarded && e.code === 'KeyE' /* (the award is in: E climbs down, Space still spins) */, main = !down && (e.code === 'Space' || e.code === 'KeyE'), side = e.code === 'KeyB' || down;
             if (!left && !right && !main && !side) return false;
             if (e.repeat) return true;
             if (left || right) { if (e.type === 'keydown') R.press(right ? 'pad1' : 'pad0', true); }
@@ -398,7 +399,9 @@ export function addTrollPlay(ctx, rig, at) {
             else if (R.phase === 'spin') {
                 W(PRY_EYE, view.pos); W(TROLL.eye, _a); lookQuat(view.pos, _a, UP, view.quat);
                 const done = spin.tick(dt); rig.spin = -spin.state.angle; rig.sparkle = Math.min(1, Math.abs(spin.state.omega) / 9);
-                if (done && !R.awarded) { R.awarded = true; seaActivity(s, 'up-the-troll', 'fremont-troll', ...TROLL_TEXT.eyeToast); play(s, 'chime', 0.5); }
+                if (done && !R.awarded) { R.awarded = true; R.idle = 0; seaActivity(s, 'up-the-troll', 'fremont-troll', ...TROLL_TEXT.eyeToast); play(s, 'chime', 0.5); pop('You got the eye!', isTouch() ? 'Tap Climb down when you have had enough' : 'E or B climbs down when you have had enough', 2.6); }
+                /* (nobody is left hanging at the eye: a while after the last spin the climb down starts by itself) */
+                else if (R.awarded && (R.idle += dt) > SPIN_LINGER) { R.done = true; R.descend(3.4); }
             }
             else if (R.phase === 'down') { // back the way you came, sitting, at an unhurried pace
                 if (stepGlide(R, dt)) return;
@@ -454,7 +457,7 @@ export function addTrollPlay(ctx, rig, at) {
             else if (R.phase === 'slide' || R.phase === 'stand') { setHelp(r, ''); showPads(false); showMain(''); setStatus(r, 'Down his arm you go…'); setButton(r, '…', true); }
             else if (R.phase === 'palm') { setHelp(r, TROLL_TEXT.palmHelp); showMain('Climb again', 'E', true); setStatus(r, 'In his open hand. He has one eye on you. Two more pulls.'); r.progress.value = 0; setButton(r, 'Climb again (E)'); }
             else if (R.phase === 'spin') { setHelp(r, touch ? TROLL_TEXT.spinHelpTouch : TROLL_TEXT.spinHelp); showMain('Spin', 'Space', true); showSide(R.awarded ? 'Climb down' : '', 'B');
-                { const k = (R.awarded ? 7000000 : 6000000) + Math.floor(spin.turns * 10); if (R.wk !== k) { R.wk = k; R.wtext = R.awarded ? `The hubcap spins: ${spin.turns.toFixed(1)} turns. Climb down when you have had enough.` : `Spin it twice round · ${spin.turns.toFixed(1)} turns`; } } setStatus(r, R.wtext); r.progress.value = Math.min(1, spin.turns / 2); setButton(r, 'Spin (E)'); }
+                { const k = (R.awarded ? 7000000 : 6000000) + Math.floor(spin.turns * 10); if (R.wk !== k) { R.wk = k; R.wtext = R.awarded ? `The hubcap spins: ${spin.turns.toFixed(1)} turns. Climb down when you have had enough (you are taken down after a while).` : `Spin it twice round · ${spin.turns.toFixed(1)} turns`; } } setStatus(r, R.wtext); r.progress.value = Math.min(1, spin.turns / 2); setButton(r, R.awarded ? 'Climb down (E)' : 'Spin (E)'); }
             else { showPads(false); showMain(''); showSide(''); setStatus(r, 'Climbing back down…'); setButton(r, '…', true); }
         };
         return true;

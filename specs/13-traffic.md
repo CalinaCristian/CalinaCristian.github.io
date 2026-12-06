@@ -80,6 +80,15 @@ box claims keep the cars that get its green off the occupied paths).
 R13.24 With a GPS destination set, the R reset puts the car on the nearest free lane pose from which a route to that
 destination exists (a nearer pose with no route is skipped); a pose keeping the driving direction (within 60°) wins over
 a nearer one facing the other way, and one whose route starts on its own road over one whose route starts elsewhere.
+R13.25 Cars, vans and pickups, moving and parked, read as real unbranded cars at street distance: one smooth body
+surface with crowned bonnet and roof, rounded shoulders and corners, tumblehome, wheel-arch openings and glazing set in
+the cabin; round wheels with tyres, rims and spokes; shaped head and tail lamps with daytime, indicator, brake and
+reverse sections, grille and intakes, bumpers, door mirrors, door handles, shut lines and number plates of the country.
+All of it is procedural geometry (no model or texture files, no badges). Each kind has four models from one spec:
+standard, far, parked and close-up. The standard, far and parked models never exceed 2 940 / 168 / 284 triangles (a
+parked car at most 280 unless its kind is lighter); the close-up model (cars within 24 m) and the standard model for
+parked cars (within 36 m) are drawn in the main view only, from the medium quality tier up and never on touch devices,
+through the shared per-kind instanced pools (no per-car draw call).
 
 ## Acceptance
 - Harness: vehicle-overlap ≤ 5, ped-in-vehicle 0, vehicle-overlaps-player 0, scenario `i` passes.

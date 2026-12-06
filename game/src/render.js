@@ -13,6 +13,7 @@ import { CockpitDisplays, displayPixelRatio } from './cockpit-displays.js';
 // Renderer3D methods by concern (prototype mixins, installed right after the class below)
 import { FinalShader, makeSkyMaterial, makeSurfU, makeTreeU } from './render-shaders.js';
 import { mixin } from './mixin.js';
+import { setFleetDetail } from './vehicles.js';
 import { LightingMethods, OVERRIDES } from './render-lighting.js';
 import { WeatherMethods } from './render-weather.js';
 import { LAMP_RANGE, LampMethods } from './render-lamps.js';
@@ -263,6 +264,8 @@ export class Renderer3D {
         const t = this.tier = QUALITY_LADDER[level];
         this._treeU.broad.uLeaf.value = this._treeU.con.uLeaf.value = level >= 4 || touch ? 0.5 : 1; // (patchCrowns: one noise octave and no outline cut-out on the low tiers and on phones)
         const r = this._renderer;
+        // close-up car models and detailed parked cars: medium and up, never on touch devices (their frame stays as light as it was)
+        setFleetDetail(level <= 3 && !(typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches));
         const pr = Math.min(typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1, t.pr);
         this._worldPixelRatio = pr;
         const outputPR = displayPixelRatio(pr, globalThis.devicePixelRatio, this.width, this.height, this.cockpitDisplays.active);

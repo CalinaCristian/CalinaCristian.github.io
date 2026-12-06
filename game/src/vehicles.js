@@ -6,9 +6,9 @@ export { setVehicleSnow, setVehicleEnvMap } from './vehicle-materials.js';
 export { makeCockpit } from './vehicle-cockpit.js';
 
 // ============================================================================
-//  VEHICLES — country-specific fleet of unbranded silhouettes with real L/W/H,
-//  built from extruded side profiles. One geometry per kind (+ a ~150-tri far
-//  LOD) with per-vertex aMat = (emissive code, roughness, metalness, painted).
+//  VEHICLES — country-specific fleet of unbranded models with real L/W/H (cars: vehicle-body.js; trucks, buses and
+//  trams: vehicle-models.js). Each kind has a standard model, a ~150-triangle far model, a parked model and, for
+//  cars, a detailed close-up model; per-vertex aMat = (emissive code, roughness, metalness, painted + 2 × depth layer).
 //  Traffic uses the instanced path (one draw call per kind × LOD for all cars);
 //  the classic path = painted body mesh (per-colour material) + parts mesh.
 //  forward = -z, ground at y = 0.
@@ -127,13 +127,13 @@ function splitGeo(g) {
     const body = new Batch(), parts = new Batch(), map = [new Map(), new Map()];
     for (let i = 0; i < idx.count; i += 3) {
         const tri = [idx.getX(i), idx.getX(i + 1), idx.getX(i + 2)];
-        const painted = a.getW(tri[0]) > 0.5, tgt = painted ? body : parts, mp = map[painted ? 0 : 1];
+        const w = a.getW(tri[0]), painted = w % 2 > 0.5, tgt = painted ? body : parts, mp = map[painted ? 0 : 1]; // (aMat.w = painted + 2 × depth layer)
         for (const v of tri) {
             let j = mp.get(v);
             if (j === undefined) {
                 j = tgt.n++; mp.set(v, j);
                 tgt.pos.push(p.getX(v), p.getY(v), p.getZ(v)); tgt.nor.push(n.getX(v), n.getY(v), n.getZ(v));
-                tgt.col.push(c.getX(v), c.getY(v), c.getZ(v)); tgt.mat.push(a.getX(v), a.getY(v), a.getZ(v), 0);
+                tgt.col.push(c.getX(v), c.getY(v), c.getZ(v)); tgt.mat.push(a.getX(v), a.getY(v), a.getZ(v), w - (painted ? 1 : 0));
             }
             tgt.idx.push(j);
         }
@@ -163,10 +163,17 @@ function policeLamps(grp, bar) {
 const LIVE = new Set();            // WeakRef<Group> of instanced vehicles
 const SCENE_POOLS = new WeakMap(); // Scene → Map<key, Pool>
 const TAXI_SIGN_POOLS = new WeakMap(); // Scene → shared-template signs, owned instance buffers
-const FLEET_OPTS = { near: 70, nearBig: 140, far: 1200, margin: 8 };
-export const fleetStats = { instances: 0, near: 0, far: 0, culled: 0, pools: 0, ms: 0 };
+const FLEET_OPTS = { near: 70, nearBig: 140, far: 1200, margin: 8, hi: 0, parkedNear: 0, parkedHi: 0 };
+export const fleetStats = { instances: 0, near: 0, far: 0, hi: 0, parkedNear: 0, culled: 0, pools: 0, ms: 0 };
+const PARKED = new Set();          // parked-car meshes (makeParkedCars) whose cars near the camera are drawn in more detail
+const idle = (fn) => (globalThis.requestIdleCallback ? globalThis.requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 0));
+/** the close-up model of m once it is built (built in idle time on the first request; null until then / when it has none) */
+function hiModel(m) {
+    if (m._hi === undefined) { m._hi = null; idle(() => { const g = m.hi; m._hi = g && g !== m.geo ? g : false; }); }
+    return m._hi || null;
+}
 class Pool {
-    constructor(geo, cast) { this.base = geo; this.cast = cast; this.cap = 0; this.n = 0; this.mesh = null; this.grow(32); }
+    constructor(geo, cast, mat = fleetMaterial()) { this.base = geo; this.cast = cast; this.mat = mat; this.cap = 0; this.n = 0; this.mesh = null; this.grow(32); }
     grow(cap) {
         const old = this.mesh;
         const g = new THREE.BufferGeometry();
@@ -175,7 +182,7 @@ class Pool {
         this.paint = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); this.paint.setUsage(THREE.DynamicDrawUsage);
         this.lb = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2); this.lb.setUsage(THREE.DynamicDrawUsage);
         g.setAttribute('aPaint', this.paint); g.setAttribute('aLB', this.lb);
-        const mesh = new THREE.InstancedMesh(g, fleetMaterial(), cap);
+        const mesh = new THREE.InstancedMesh(g, this.mat, cap);
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         mesh.frustumCulled = false; mesh.castShadow = this.cast; mesh.receiveShadow = true; mesh.count = 0;
         mesh.name = 'fleet'; mesh.userData.shared = true; mesh.userData.fleet = true;
@@ -201,10 +208,10 @@ class TaxiSignPool {
     finish() { this.mesh.count = this.n; this.mesh.visible = this.n > 0; if (this.n) this.mesh.instanceMatrix.needsUpdate = true; }
 }
 const _extraMatrix = new THREE.Matrix4(), _extraSphere = new THREE.Sphere();
-const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sp = new THREE.Sphere(), _cp = new THREE.Vector3(), _col = new THREE.Color();
+const _fr = new THREE.Frustum(), _pm = new THREE.Matrix4(), _sp = new THREE.Sphere(), _cp = new THREE.Vector3(), _pv = new THREE.Vector3(), _col = new THREE.Color();
 function fleetBeforeRender(renderer, scene, camera) {
-    if (!LIVE.size || !camera) return;
-    const t0 = performance.now();
+    if ((!LIVE.size && !PARKED.size) || !camera) return;
+    const t0 = performance.now(), main = (camera.layers.mask & 4) !== 0; // (layer 2 = the main view: close-up detail is its alone)
     let pools = SCENE_POOLS.get(scene);
     if (!pools) SCENE_POOLS.set(scene, pools = new Map());
     for (const p of pools.values()) p.n = 0;
@@ -212,7 +219,7 @@ function fleetBeforeRender(renderer, scene, camera) {
     _pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); _fr.setFromProjectionMatrix(_pm);
     _cp.setFromMatrixPosition(camera.matrixWorld);
     const now = t0 / 1000;
-    let nNear = 0, nFar = 0, nCull = 0;
+    let nNear = 0, nFar = 0, nCull = 0, nHi = 0, nPark = 0;
     for (const ref of LIVE) {
         const g = ref.deref();
         if (!g) { LIVE.delete(ref); continue; }
@@ -245,15 +252,62 @@ function fleetBeforeRender(renderer, scene, camera) {
                 signs.add(_extraMatrix);
             }
         }
-        const key = m.key + (near ? '' : '|far');
+        const hi = near && main && d < FLEET_OPTS.hi ? hiModel(m) : null;
+        const key = m.key + (hi ? '|hi' : near ? '' : '|far');
         let p = pools.get(key);
-        if (!p) { p = new Pool(near ? m.geo : m.far, near || m.length > 7); pools.set(key, p); }
+        if (!p) { p = new Pool(hi || (near ? m.geo : m.far), near || m.length > 7); pools.set(key, p); }
         if (p.n >= p.cap) p.grow(p.cap * 2);
         const i = p.n++;
         p.mesh.instanceMatrix.array.set(e, i * 16);
         p.paint.array[i * 3] = u._paint.r; p.paint.array[i * 3 + 1] = u._paint.g; p.paint.array[i * 3 + 2] = u._paint.b;
         p.lb.array[i * 2] = u._lights ? 1 : 0; p.lb.array[i * 2 + 1] = u._brake ?? u._brakeK;
         if (near) nNear++; else nFar++;
+        if (hi) nHi++;
+    }
+    // parked cars near the main camera: hidden in their static mesh (scale 0) and drawn with the standard / close-up model
+    for (const pk of PARKED) {
+        const mesh = pk.mesh, R = FLEET_OPTS.parkedNear;
+        if (!R && !pk.any) continue;
+        let o = mesh, vis = true;
+        while (o.parent) { if (!o.visible) { vis = false; break; } o = o.parent; }
+        if (o !== scene || !vis || !camera.layers.test(mesh.layers)) continue;
+        const b = pk.base, mw = mesh.matrixWorld, m = pk.m;
+        if (main) {
+            _sp.copy(mesh.boundingSphere).applyMatrix4(mw);
+            const inRange = R > 0 && _sp.center.distanceTo(_cp) < _sp.radius + R + 6;
+            if (inRange || pk.any) {
+                const a = mesh.instanceMatrix.array; let changed = false, any = false;
+                for (let i = 0; i < pk.n; i++) {
+                    let want = 0;
+                    if (inRange) { _pv.set(b[i * 16 + 12], b[i * 16 + 13], b[i * 16 + 14]).applyMatrix4(mw); want = _pv.distanceTo(_cp) < (pk.on[i] ? R + 4 : R) ? 1 : 0; }
+                    if (want !== pk.on[i]) {
+                        pk.on[i] = want; changed = true;
+                        if (want) { a.fill(0, i * 16, i * 16 + 15); a[i * 16 + 15] = 1; } else a.set(b.subarray(i * 16, i * 16 + 16), i * 16);
+                    }
+                    if (want) any = true;
+                }
+                pk.any = any; if (changed) mesh.instanceMatrix.needsUpdate = true;
+            }
+        }
+        if (!pk.any) continue;
+        const paint = mesh.geometry.attributes.aPaint.array;
+        for (let i = 0; i < pk.n; i++) {
+            if (!pk.on[i]) continue;
+            _extraMatrix.fromArray(b, i * 16).premultiply(mw);
+            const e = _extraMatrix.elements;
+            _sp.center.set(e[12], e[13] + 1, e[14]); _sp.radius = m.radius + (mesh.castShadow ? FLEET_OPTS.margin : 0);
+            if (!_fr.intersectsSphere(_sp)) continue;
+            const hi = main && _sp.center.distanceTo(_cp) < FLEET_OPTS.parkedHi ? hiModel(m) : null;
+            const key = m.key + (hi ? '|pkhi' : '|pk') + (mesh.castShadow ? 's' : '');
+            let p = pools.get(key);
+            if (!p) { p = new Pool(hi || m.geo, mesh.castShadow, parkedMaterial()); p.mesh.receiveShadow = mesh.receiveShadow; pools.set(key, p); }
+            if (p.n >= p.cap) { p.grow(p.cap * 2); p.mesh.receiveShadow = mesh.receiveShadow; }
+            const j = p.n++;
+            p.mesh.instanceMatrix.array.set(e, j * 16);
+            p.paint.array[j * 3] = paint[i * 3]; p.paint.array[j * 3 + 1] = paint[i * 3 + 1]; p.paint.array[j * 3 + 2] = paint[i * 3 + 2];
+            p.lb.array[j * 2] = 0; p.lb.array[j * 2 + 1] = 0;
+            nPark++;
+        }
     }
     for (const p of pools.values()) {
         const mesh = p.mesh;
@@ -262,7 +316,7 @@ function fleetBeforeRender(renderer, scene, camera) {
         if (p.n) { mesh.instanceMatrix.needsUpdate = true; p.paint.needsUpdate = true; p.lb.needsUpdate = true; }
     }
     signs?.finish();
-    Object.assign(fleetStats, { instances: nNear + nFar, near: nNear, far: nFar, culled: nCull, pools: pools.size, ms: Math.round((performance.now() - t0) * 100) / 100 });
+    Object.assign(fleetStats, { instances: nNear + nFar, near: nNear, far: nFar, hi: nHi, parkedNear: nPark, culled: nCull, pools: pools.size, ms: Math.round((performance.now() - t0) * 100) / 100 });
 }
 // other instanced renderers (crowd.js) that cull / fill per render call: fn(renderer, scene, camera)
 const PRE_HOOKS = new Set();
@@ -280,8 +334,13 @@ if (!THREE.Scene.prototype.__fleetHook) {
     };
     THREE.Scene.prototype.__fleetHook = true;
 }
-/** LOD / culling tuning: { near (m), nearBig (m, vehicles > 7 m), far (m), margin (m, frustum sphere padding for shadows) } */
-function setFleetOptions(o = {}) { Object.assign(FLEET_OPTS, o); }
+/** LOD / culling tuning: { near (m), nearBig (m, vehicles > 7 m), far (m), margin (m, frustum sphere padding for shadows),
+ *  hi (m, close-up car model), parkedNear (m, parked cars drawn with the standard model), parkedHi (m, … the close-up one) } */
+export function setFleetOptions(o = {}) { Object.assign(FLEET_OPTS, o); }
+/** Close-up detail in the main view (render.js turns it on from the medium quality tier up, never on touch devices):
+ *  cars within 24 m use the close-up model, parked cars within 36 m the standard model (within 12 m the close-up one).
+ *  Off, every car draws what it drew before: standard model near, far model beyond, parked model for parked cars. */
+export function setFleetDetail(on) { setFleetOptions(on ? { hi: 24, parkedNear: 36, parkedHi: 12 } : { hi: 0, parkedNear: 0, parkedHi: 0 }); }
 
 /**
  * Create a vehicle. forward = −z, ground at y = 0. userData: length, width, height, kind, setLights(on), setBrake(on|null),
@@ -344,8 +403,9 @@ export function makeVehicle(kind, color, opts = {}) {
     return grp;
 }
 /**
- * Static parked cars as instanced meshes: one InstancedMesh per kind (the ~100–170-tri low model: closed tinted glass,
- * no interior / underside, lights off), per-instance body colour. cars: [{ kind, color?, x, y?, z, yaw }] (yaw = rotation.y,
+ * Static parked cars as instanced meshes: one InstancedMesh per kind (the parked model: at most 280 triangles, closed
+ * tinted glass, no underside, lights off), per-instance body colour; with setFleetDetail on, the cars nearest the main
+ * camera are drawn through the shared fleet pools in more detail instead. cars: [{ kind, color?, x, y?, z, yaw }] (yaw = rotation.y,
  * forward −z; colour default = fleetColor). Returns a Group to add to the scene (call it per world cell to keep frustum
  * culling useful); group.userData = { count, triangles, drawCalls }. Not part of the per-frame fleet hook (zero CPU per frame).
  * group.userData.dispose() frees the per-group instance buffers (the shared model geometry stays).
@@ -358,7 +418,7 @@ export function makeParkedCars(cars, { city, castShadow = true, receiveShadow = 
         e.list.push(car);
     }
     const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _y = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-    let tris = 0, n = 0; const owned = [];
+    let tris = 0, n = 0; const owned = [], regs = [];
     for (const { m, list } of byKey.values()) {
         const g = new THREE.BufferGeometry();
         const pg = m.parked || m.far;
@@ -376,12 +436,13 @@ export function makeParkedCars(cars, { city, castShadow = true, receiveShadow = 
         mesh.instanceMatrix.needsUpdate = true; mesh.computeBoundingSphere();
         mesh.castShadow = castShadow; mesh.receiveShadow = receiveShadow; mesh.name = 'parked-cars ' + m.kind; mesh.userData.parkedFleet = true;
         grp.add(mesh); owned.push(g);
+        if (m.parked && m.geo !== pg) { const pk = { mesh, m, n: list.length, base: mesh.instanceMatrix.array.slice(), on: new Uint8Array(list.length), any: false }; PARKED.add(pk); regs.push(pk); }
         tris += list.length * pg.index.count / 3; n += list.length;
     }
-    grp.userData = { count: n, triangles: tris, drawCalls: byKey.size, dispose: () => { for (const g of owned) { g.deleteAttribute('aPaint'); g.deleteAttribute('aLB'); g.dispose(); } } };
+    grp.userData = { count: n, triangles: tris, drawCalls: byKey.size, dispose: () => { for (const pk of regs) PARKED.delete(pk); for (const g of owned) { g.deleteAttribute('aPaint'); g.deleteAttribute('aLB'); g.dispose(); } } };
     return grp;
 }
-/** triangle count of a kind's near / far model (diagnostics) */
-export function vehicleTriangles(kind, lod = 'near', city) { const m = vehicleModel(kind, city); const g = lod === 'far' ? m.far : lod === 'parked' ? (m.parked || m.far) : m.geo; return g.index.count / 3; }
+/** triangle count of a kind's model (diagnostics): 'near' (standard), 'far', 'parked', 'hi' (close-up; the standard model where a kind has none) */
+export function vehicleTriangles(kind, lod = 'near', city) { const m = vehicleModel(kind, city); const g = lod === 'far' ? m.far : lod === 'parked' ? (m.parked || m.far) : lod === 'hi' ? (m.hi || m.geo) : m.geo; return g.index.count / 3; }
 /** model dimensions without building a mesh: { length, width, height, transit } */
 export function vehicleSize(kind, city) { const m = vehicleModel(kind, city); return { length: m.length, width: m.width, height: m.height, transit: m.transit || null }; }

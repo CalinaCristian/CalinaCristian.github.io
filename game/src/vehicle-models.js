@@ -1,198 +1,18 @@
-// Vehicle geometry builders (split from vehicles.js, spec 22): extruded side profiles of every kind (cars, vans,
-// trucks, police, taxi, buses, trolleybuses, trams) with per-vertex aMat = (emissive code, roughness, metalness, painted),
-// plus the far / parked LOD boxes. forward = -z, ground at y = 0. vehicles.js keeps the public API.
+// Vehicle kinds (split from vehicles.js, spec 22): the car table (real dimensions, unbranded side profiles; bodies built
+// by vehicle-body.js), the player's own lofted car, vans, trucks, police, taxi, buses, trolleybuses and trams, with
+// per-vertex aMat = (emissive code, roughness, metalness, painted). forward = -z, ground at y = 0. vehicles.js keeps
+// the public API.
 import * as THREE from '../vendor/three.module.min.js';
+import { BOX, Batch, C, DRL, GLASS, HEAD, IDENT, M, PAINT, SIGN, TAIL, TYREM, beamM, extrude, lightPair, mergeGeos, plate, profileZ, smoothNormals, spanY, wheel, wheels } from './vehicle-geom.js';
+import { buildCar, farCar, parkedCar } from './vehicle-body.js';
+export { BOX, Batch, IDENT, M, beamM, extrude, shell, smoothNormals } from './vehicle-geom.js';
 
 export const CAR_COLORS = ['#c9ccd1', '#f5f5f5', '#1f2937', '#9ca3af', '#7f1d1d', '#1e3a8a', '#374151', '#b91c1c', '#e5e7eb', '#0f172a', '#4b5563', '#065f46', '#d1d5db', '#78350f'];
 
-export const BOX = new THREE.BoxGeometry(1, 1, 1);
-const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _q = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
-export const M = (x, y, z, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) =>
-    new THREE.Matrix4().compose(_v.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
-export const IDENT = new THREE.Matrix4();
-
-// ---------------------------------------------------------------------------
-//  Batch builder with per-vertex material params
-// ---------------------------------------------------------------------------
-export class Batch {
-    constructor() { this.pos = []; this.nor = []; this.col = []; this.mat = []; this.idx = []; this.n = 0; }
-    /** opts: e = emissive, r = roughness, m = metalness, p = painted (takes the vehicle's body colour) */
-    add(geo, matrix = IDENT, color = '#ffffff', { e = 0, r = 0.6, m = 0, p = 0 } = {}) {
-        const pa = geo.attributes.position, nr = geo.attributes.normal;
-        const nm = new THREE.Matrix3().getNormalMatrix(matrix);
-        const c = color instanceof THREE.Color ? color : new THREE.Color(color);
-        for (let i = 0; i < pa.count; i++) {
-            _v.fromBufferAttribute(pa, i).applyMatrix4(matrix); this.pos.push(_v.x, _v.y, _v.z);
-            _n.fromBufferAttribute(nr, i).applyMatrix3(nm).normalize(); this.nor.push(_n.x, _n.y, _n.z);
-            this.col.push(c.r, c.g, c.b); this.mat.push(e, r, m, p);
-        }
-        if (geo.index) for (let i = 0; i < geo.index.count; i++) this.idx.push(geo.index.getX(i) + this.n);
-        else for (let i = 0; i < pa.count; i++) this.idx.push(i + this.n);
-        this.n += pa.count;
-        return this;
-    }
-    build(withMat = true) {
-        // repair degenerate normals (zero-area slivers from clipped / extruded profiles give 0-length normals → NaN after
-        // normalize() in the shader → NaN pixels that the bloom pass smears into a full-screen grey veil)
-        for (let i = 0; i < this.nor.length; i += 3) {
-            const l = Math.hypot(this.nor[i], this.nor[i + 1], this.nor[i + 2]);
-            if (!(l > 1e-6)) { this.nor[i] = 0; this.nor[i + 1] = 1; this.nor[i + 2] = 0; }
-        }
-        const g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-        g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
-        g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
-        if (withMat) g.setAttribute('aMat', new THREE.Float32BufferAttribute(this.mat, 4));
-        g.setIndex(this.n > 65535 ? new THREE.Uint32BufferAttribute(this.idx, 1) : new THREE.Uint16BufferAttribute(this.idx, 1));
-        g.computeBoundingSphere(); g.computeBoundingBox();
-        return g;
-    }
-}
-
-/** Extrude a side profile [[z,y],...] across x from x0 to x1. taper(x,y,z) => x scale (optional). Flat-shaded. */
-export function extrude(points, x0, x1, taper = null) {
-    const shape = new THREE.Shape(points.map(([z, y]) => new THREE.Vector2(z, y)));
-    const g = new THREE.ExtrudeGeometry(shape, { depth: x1 - x0, bevelEnabled: false, curveSegments: 1 });
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-        const sx = p.getX(i), sy = p.getY(i), sz = p.getZ(i);
-        let x = x1 - sz; const y = sy, z = sx;
-        if (taper) x *= taper(x, y, z);
-        p.setXYZ(i, x, y, z);
-    }
-    g.deleteAttribute('uv');
-    g.computeVertexNormals();
-    return g;
-}
-/** Average the normals of faces that meet at a vertex within `crease` degrees (non-indexed geometry): curved runs
- *  shade smooth, real edges stay hard. Coplanar triangles count once so big caps do not outweigh thin strips. */
-export function smoothNormals(g, crease = 40) {
-    const p = g.attributes.position, n = g.attributes.normal, cos = Math.cos(crease * Math.PI / 180), map = new Map();
-    const key = i => Math.round(p.getX(i) * 2000) + '_' + Math.round(p.getY(i) * 2000) + '_' + Math.round(p.getZ(i) * 2000);
-    for (let i = 0; i < p.count; i++) {
-        const k = key(i), x = n.getX(i), y = n.getY(i), z = n.getZ(i);
-        if (!(x * x + y * y + z * z > 0.5)) continue;
-        let l = map.get(k); if (!l) map.set(k, l = []);
-        if (!l.some(q => q[0] * x + q[1] * y + q[2] * z > 0.9995)) l.push([x, y, z]);
-    }
-    const out = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) {
-        const x = n.getX(i), y = n.getY(i), z = n.getZ(i); let sx = 0, sy = 0, sz = 0;
-        for (const q of map.get(key(i)) || []) if (q[0] * x + q[1] * y + q[2] * z >= cos) { sx += q[0]; sy += q[1]; sz += q[2]; }
-        const l = Math.hypot(sx, sy, sz);
-        if (l > 1e-6) { out[i * 3] = sx / l; out[i * 3 + 1] = sy / l; out[i * 3 + 2] = sz / l; } else { out[i * 3] = x; out[i * 3 + 1] = y; out[i * 3 + 2] = z; }
-    }
-    n.array.set(out); n.needsUpdate = true;
-    return g;
-}
-/** Body shell: a side profile [[z,y],...] extruded across x with its two long edges rounded (`size` m down the
- *  profile, `thick` m in from each side) and smooth shading across gentle bends. warp(x,y,z) => [x,y,z] (optional). */
-export function shell(points, x0, x1, warp = null, { size = 0.05, thick = 0.06, segs = 2, crease = 50 } = {}) {
-    const shape = new THREE.Shape(points.map(([z, y]) => new THREE.Vector2(z, y)));
-    const g = new THREE.ExtrudeGeometry(shape, { depth: x1 - x0 - 2 * thick, bevelEnabled: true, bevelSize: size, bevelOffset: -size, bevelThickness: thick, bevelSegments: segs, curveSegments: 1 });
-    const p = g.attributes.position;
-    for (let i = 0; i < p.count; i++) {
-        const x = x1 - thick - p.getZ(i), y = p.getY(i), z = p.getX(i);
-        if (warp) { const w = warp(x, y, z); p.setXYZ(i, w[0], w[1], w[2]); } else p.setXYZ(i, x, y, z);
-    }
-    g.deleteAttribute('uv');
-    g.computeVertexNormals();
-    return smoothNormals(g, crease);
-}
-/** front-most (side=-1) or rear-most (side=1) z of a profile polygon at height y */
-function profileZ(points, y, side) {
-    let best = side < 0 ? Infinity : -Infinity;
-    for (let i = 0; i < points.length; i++) {
-        const [z0, y0] = points[i], [z1, y1] = points[(i + 1) % points.length];
-        if ((y0 - y) * (y1 - y) > 0 || y0 === y1) continue;
-        const z = z0 + (z1 - z0) * (y - y0) / (y1 - y0);
-        best = side < 0 ? Math.min(best, z) : Math.max(best, z);
-    }
-    if (!Number.isFinite(best)) best = side < 0 ? Math.min(...points.map(p => p[0])) : Math.max(...points.map(p => p[0])); // y outside the profile
-    return best;
-}
-/** a thin strip glued on a profile segment (windshield / rear window), offset outward */
-function glassStrip(p0, p1, inset = 0.05, off = 0.006, thick = 0.018) {
-    const dz = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dz, dy);
-    const d = [dz / l, dy / l], n = [-d[1], d[0]];
-    const a = [p0[0] + d[0] * inset, p0[1] + d[1] * inset], b = [p1[0] - d[0] * inset, p1[1] - d[1] * inset];
-    const P = (q, o) => [q[0] + n[0] * o, q[1] + n[1] * o];
-    return [P(a, off), P(b, off), P(b, off + thick), P(a, off + thick)];
-}
-/** box between two points (beam) */
-export function beamM(a, b, w, h) {
-    const d = new THREE.Vector3().subVectors(b, a); const len = d.length();
-    const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), d.normalize());
-    return new THREE.Matrix4().compose(new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5), q, new THREE.Vector3(w, h, len));
-}
-
-// ---------------------------------------------------------------------------
-//  Shared geometries + palette
-// ---------------------------------------------------------------------------
-// unit wheel parts (radius 1, width 1 across x): tyre with rounded shoulders, dished rim barrel + face, hub cap
-const lathe = (pts, segs) => { const g = new THREE.LatheGeometry(pts.map(([r, x]) => new THREE.Vector2(r, x)), segs); g.rotateZ(Math.PI / 2); return g; };
-const TYRE = lathe([[0.64, -0.5], [0.92, -0.5], [1, -0.3], [1, 0.3], [0.92, 0.5], [0.64, 0.5]], 16);
-const RIM = lathe([[0.001, -0.3], [0.95, -0.5], [0.95, 0.5], [0.001, 0.3]], 12);
-const LIP = lathe([[0.8, -0.5], [1, -0.5], [1, 0.5], [0.8, 0.5]], 12);
-const HUB = new THREE.CylinderGeometry(1, 1, 1, 8, 1); HUB.rotateZ(Math.PI / 2);
 const ARCH = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true, 0, Math.PI); ARCH.rotateZ(Math.PI / 2); // (the upper half: over the wheel)
 const POLE = new THREE.CylinderGeometry(1, 1, 1, 5, 1);
+const TYRE = (() => { const g = new THREE.LatheGeometry([[0.64, -0.5], [0.92, -0.5], [1, -0.3], [1, 0.3], [0.92, 0.5], [0.64, 0.5]].map(([r, x]) => new THREE.Vector2(r, x)), 12); g.rotateZ(Math.PI / 2); return g; })(); // (tram bogie wheels)
 
-const C = {
-    glass: '#1b242c', glassDark: '#11171c', tyre: '#141517', rim: '#a3a8ae', rimDark: '#3a3d42', trim: '#18191c', plastic: '#232529', head: '#f4f1e6',
-    drl: '#fffaf0', tail: '#b0121a', tailDark: '#5a0a0e', amber: '#ff8a1c', reverse: '#e8e8e8', chrome: '#c9ced4', grille: '#0d0e10',
-    plate: '#f2f2f2', euBlue: '#1f3d99', plateText: '#2a2d33', waText: '#26407a', seal: '#0b0c0e',
-};
-// aMat = (emissive, roughness, metalness, paint). Emissive codes: < 10 = plain (headlights/markers, ×light),
-// 10..19 = tail lamp (base e − 10; brighter when braking), 20..29 = always-lit sign (base e − 20, not affected by lights)
-const GLASS = { r: 0.04, m: 0.6 }, HEAD = { e: 0.5, r: 0.12 }, DRL = { e: 0.8, r: 0.2 }, TAIL = { e: 10.42, r: 0.18 }, TYREM = { r: 0.92 }, RIMM = { r: 0.32, m: 0.85 };
-const PAINT = { r: 0.32, m: 0.3, p: 1 }, PAINT_MATTE = { r: 0.5, m: 0.15, p: 1 };
-const SIGN = (e = 0.9) => ({ e: 20 + e, r: 0.3 });
-
-function wheels(b, { W, wr, wz, tw = 0.22, inset = 0.04, arch = true, rim = C.rim, archPaint = false, archLip = 0.07, spokes = 5, twin = false }) {
-    for (const z of wz) for (const s of [-1, 1]) {
-        const x = s * (W / 2 - tw / 2 - inset), rr = wr * 0.66;
-        b.add(TYRE, M(x, wr, z, tw, wr, wr), C.tyre, TYREM);
-        b.add(RIM, M(x, wr, z, tw * 1.02, rr, rr), C.rimDark, { r: 0.45, m: 0.7 });                      // dished barrel (dark well)
-        b.add(LIP, M(x + s * tw * 0.5, wr, z, 0.03, rr, rr), rim, RIMM);                                 // bright outer lip
-        for (let i = 0; i < spokes; i++) for (const d of twin ? [-0.17, 0.17] : [0]) {                 // spokes from the hub to the lip (twin: two slim blades each)
-            const a = (i / spokes) * Math.PI * 2 + (s > 0 ? 0 : Math.PI / spokes) + d;
-            b.add(BOX, M(x + s * tw * 0.4, wr + Math.cos(a) * rr * 0.55, z + Math.sin(a) * rr * 0.55, 0.035, rr * 0.86, rr * (twin ? 0.11 : 0.2), a), rim, RIMM);
-        }
-        b.add(HUB, M(x + s * tw * 0.43, wr, z, 0.05, rr * 0.26, rr * 0.26), rim, RIMM);
-        if (arch) {
-            b.add(ARCH, M(s * (W / 2 - 0.12), wr, z, 0.22, wr + 0.065, wr + 0.065), C.seal, { r: 0.95 }); // dark wheel-well liner
-            if (archLip > 0.08) b.add(ARCH, M(s * (W / 2 + 0.005), wr, z, 0.03, wr + archLip, wr + archLip), archPaint ? '#ffffff' : C.plastic, archPaint ? PAINT : { r: 0.75 }); // cladding lip (SUVs)
-        }
-    }
-}
-function lightPair(b, z, y, x, w, h, color, opts, dz = 0.08, rx = 0) {
-    for (const s of [-1, 1]) b.add(BOX, M(s * x, y, z, w, h, dz, rx), color, opts);
-}
-/** number plate: 'eu' = 520×110 mm, blue strip; 'us' = 305×152 mm (Washington: white, dark-blue characters) */
-function plate(b, z, y, dir, style = 'eu', yellow = false) {
-    if (style === 'us') {
-        b.add(BOX, M(0, y, z, 0.31, 0.155, 0.02), C.plate, { r: 0.45 });
-        b.add(BOX, M(0, y - 0.01, z + dir * 0.006, 0.24, 0.06, 0.012), C.waText, { r: 0.5 });
-        b.add(BOX, M(0, y + 0.058, z + dir * 0.006, 0.2, 0.012, 0.012), '#8aa0c8', { r: 0.5 });
-        return;
-    }
-    b.add(BOX, M(0, y, z, 0.52, 0.115, 0.02), yellow ? '#f4e9b8' : C.plate, { r: 0.45 });
-    b.add(BOX, M(-0.235 * dir, y, z + dir * 0.004, 0.05, 0.115, 0.02), C.euBlue, { r: 0.45 }); // blue strip on the viewer's left
-    b.add(BOX, M(0.025 * dir, y, z + dir * 0.006, 0.4, 0.065, 0.012), C.plateText, { r: 0.5 }); // characters (unreadable at game distance)
-}
-
-/** [min, max] y of a side profile [[z,y]] on the vertical line at z, or null outside it */
-function spanY(poly, z) {
-    let lo = Infinity, hi = -Infinity;
-    for (let i = 0; i < poly.length; i++) {
-        const a = poly[i], c = poly[(i + 1) % poly.length];
-        if ((a[0] - z) * (c[0] - z) > 0 || a[0] === c[0]) continue;
-        const y = a[1] + (c[1] - a[1]) * (z - a[0]) / (c[0] - a[0]);
-        lo = Math.min(lo, y); hi = Math.max(hi, y);
-    }
-    return hi > lo ? [lo, hi] : null;
-}
 /** Lofted body (the player's car): cross-sections along z carry a crowned bonnet / roof, rounded shoulders, a side that
  *  tucks in at the sill and leans in above the shoulder, and wheel-arch openings; the cabin is a second loft whose side
  *  and sloping end facets are the glass. plan(z) = plan-view width factor. */
@@ -273,76 +93,23 @@ function loftCar(b, o, plan, paint) {
 }
 
 const CH_Z = 0.6;
-/** clip a side profile [[z,y]] into the parts z ≤ zA, zA..zB, z ≥ zB (Sutherland–Hodgman on half-planes) */
-function clipZ(poly, z0, keepBelow) {
-    const out = [], inside = (p) => (keepBelow ? p[0] <= z0 : p[0] >= z0);
-    for (let i = 0; i < poly.length; i++) {
-        const a = poly[i], c = poly[(i + 1) % poly.length], ia = inside(a), ic = inside(c);
-        if (ia) out.push(a);
-        if (ia !== ic) { const t = (z0 - a[0]) / (c[0] - a[0]); out.push([z0, a[1] + (c[1] - a[1]) * t]); }
-    }
-    return out;
-}
-function planPieces(poly, zA, zB) {
-    const area = (p) => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], c = p[(i + 1) % p.length]; s += a[0] * c[1] - c[0] * a[1]; } return Math.abs(s / 2); };
-    return [clipZ(poly, zA, true), clipZ(clipZ(poly, zA, false), zB, true), clipZ(poly, zB, false)].filter(p => p.length >= 3 && area(p) > 1e-4);
-}
-// ---------------------------------------------------------------------------
-//  Passenger-car builder from side profiles (near LOD, ≤ ~3k triangles)
-// ---------------------------------------------------------------------------
-/**
- * o: { L, W, H, wr, wz, low (lower-body side profile [[z,y]]), gh (greenhouse profile) or null, belt, top, taper (greenhouse
- *      tumblehome), chamfer (plan-view corner rounding, m), ws/rw windshield / rear window segments, side: side windows,
- *      pillars: [z, ...] dark pillar z (B/C) between side windows, headY, tailY, headW, tailW, lightH, handles, seams, mirror,
- *      plate: 'eu'|'us', bumperY, extra(b), roofRails, wheel/rim options }
- */
-function buildCar(o) {
+/** The player's car: the lofted body (loftCar) with box fittings placed for that one model. */
+function buildLoftCar(o) {
     const b = new Batch();
     const { L, W, belt, top } = o;
     const gW = o.gW || W - 0.08;
     const ch = o.chamfer ?? 0.09;
-    const zf = profileZ(o.low, belt - 0.05, -1), zr = profileZ(o.low, belt - 0.05, 1);
     // plan-view rounding: the body narrows linearly over the last CH_Z m toward both bumpers. The side profile is cut at
     // the two zone boundaries and each piece extruded on its own, so every side panel stays planar (no creases)
     const zA = -L / 2 + CH_Z, zB = L / 2 - CH_Z, k = ch * 1.5 / (W / 2);
     const plan = (x, y, z) => { const t = THREE.MathUtils.clamp(Math.max((zA - z) / CH_Z, (z - zB) / CH_Z), 0, 1); return 1 - k * t * t; };
-    const tumble = (y) => 1 - o.taper * THREE.MathUtils.clamp((y - belt) / (top - belt), 0, 1);
-    const taper = (x, y, z) => tumble(y) * plan(x, y, z);
-    // wheel-arch cut-outs along the bottom edge of the side profile (closing edge = rear bottom → front bottom)
-    const low = o.low.slice(), yb = Math.min(low[0][1], low[low.length - 1][1]), ra = o.wr + 0.075;
-    for (const wz of [...o.wz].sort((p, q) => q - p)) {
-        const t0 = Math.asin(THREE.MathUtils.clamp((yb - o.wr) / ra, -1, 1));
-        for (let i = 0; i <= 8; i++) { const t = t0 + (Math.PI - 2 * t0) * i / 8; low.push([wz + ra * Math.cos(t), o.wr + ra * Math.sin(t)]); }
+    loftCar(b, o, (z) => plan(0, 0, z), o.paintOpts || PAINT);
+    const wW = W * plan(0, 0, o.wz[0]);
+    wheels(b, { W: wW, wr: o.wr, wz: o.wz, tw: o.tw, rim: o.rim, twin: o.twin });
+    for (const z of o.wz) for (const s of [-1, 1]) {
+        b.add(ARCH, M(s * (wW / 2 - 0.12), o.wr, z, 0.22, o.wr + 0.065, o.wr + 0.065), C.seal, { r: 0.95 });               // dark wheel-well liner
+        b.add(ARCH, M(s * (wW / 2 + 0.005), o.wr, z, 0.03, o.wr + o.archLip, o.wr + o.archLip), C.plastic, { r: 0.75 });  // cladding lip
     }
-    // body shells: rounded shoulders / roof edges and smooth panels; the long runs get extra profile points so the
-    // plan-view rounding has vertices to follow
-    const dense = (pts) => pts.flatMap((p, i) => {
-        const q = pts[(i + 1) % pts.length], n = Math.min(4, Math.floor(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.7));
-        return [p, ...Array.from({ length: n }, (_, j) => [p[0] + (q[0] - p[0]) * (j + 1) / (n + 1), p[1] + (q[1] - p[1]) * (j + 1) / (n + 1)])];
-    });
-    if (o.loft) loftCar(b, o, (z) => plan(0, 0, z), o.paintOpts || PAINT);
-    else b.add(shell(dense(low), -W / 2, W / 2, (x, y, z) => [x * plan(x, y, z), y, z], { size: 0.055, thick: 0.075 }), IDENT, '#ffffff', PAINT);
-    if (o.gh && !o.loft) { // greenhouse sunk into the lower body (no coplanar faces at the belt line)
-        const g = o.gh, f = g[0], r = g[g.length - 1];
-        b.add(shell(dense([...g, [r[0], r[1] - 0.08], [f[0], f[1] - 0.08]]), -gW / 2, gW / 2, (x, y, z) => [x * taper(x, y, z), y, z], { size: 0.03, thick: 0.045 }), IDENT, '#ffffff', PAINT);
-    }
-    // glass (tinted, glossy)
-    const gx = gW / 2 - 0.055;
-    if (!o.loft) {
-    if (o.ws) b.add(extrude(glassStrip(o.ws[0], o.ws[1]), -gx, gx, taper), IDENT, C.glass, GLASS);
-    if (o.rw) b.add(extrude(glassStrip(o.rw[0], o.rw[1]), -gx, gx, taper), IDENT, o.rearTint || C.glassDark, GLASS);
-    for (const poly of o.side || []) {
-        b.add(extrude(poly, gW / 2 - 0.008, gW / 2 + 0.012, taper), IDENT, poly.tint || C.glass, GLASS);
-        b.add(extrude(poly, -gW / 2 - 0.012, -gW / 2 + 0.008, taper), IDENT, poly.tint || C.glass, GLASS);
-    }
-    // black B/C pillar appliqués between the side windows
-    for (const pz of o.pillars || []) for (const s of [-1, 1]) {
-        const yb = belt + 0.04, yt = top - 0.1;
-        const t = (y) => (1 - o.taper * THREE.MathUtils.clamp((y - belt) / (top - belt), 0, 1));
-        b.add(BOX, beamM(new THREE.Vector3(s * (gW / 2 * t(yb) + 0.012), yb, pz), new THREE.Vector3(s * (gW / 2 * t(yt) + 0.012), yt, pz + (o.pillarLean || 0)), 0.012, 0.09), C.seal, { r: 0.25, m: 0.2 });
-    }
-    }
-    wheels(b, { ...o, W: W * plan(0, 0, o.wz[0]) });
     // lights: headlamp cluster (lens + DRL strip + indicator), wrap-around tail lamps
     const hy = o.headY, ty = o.tailY;
     const fz = profileZ(o.low, hy, -1), rz = profileZ(o.low, ty, 1);
@@ -400,61 +167,7 @@ function buildCar(o) {
         b.nor[i] = mx / l; b.nor[i + 1] /= l; b.nor[i + 2] = mz / l;
     }
     const g = b.build();
-    return { geo: g, length: L, width: W, height: o.H || top, far: farCar(o, plan), parked: parkedCar(o) };
-}
-
-const TYRE8 = new THREE.CylinderGeometry(1, 1, 1, 8, 1); TYRE8.rotateZ(Math.PI / 2);
-/** parked-car model (~250–300 triangles): real side profile + greenhouse, glass, 4 tyres, lamps; no interior, no underside
- *  detail, no seams / handles / plates — for static lots seen from the street (world `makeParkedCars`) */
-function parkedCar(o) {
-    const b = new Batch();
-    const { W, belt, top } = o, gW = o.gW || W - 0.08;
-    b.add(extrude(o.low, -W / 2, W / 2), IDENT, '#ffffff', PAINT);
-    const taper = (x, y) => 1 - o.taper * THREE.MathUtils.clamp((y - belt) / (top - belt), 0, 1);
-    if (o.gh) {
-        const g = o.gh, f = g[0], r = g[g.length - 1];
-        b.add(extrude([...g, [r[0], r[1] - 0.08], [f[0], f[1] - 0.08]], -gW / 2, gW / 2, taper), IDENT, '#ffffff', PAINT);
-        // one dark glass band per side (greenhouse inset) + windshield / rear window
-        const inset = g.map(([z, y], i) => [z + (i === 0 ? 0.12 : i === g.length - 1 ? -0.1 : 0), Math.min(y, top - 0.05)]).filter(([, y]) => y > belt);
-        const band = [[g[0][0] + 0.16, belt + 0.05], ...inset.map(([z, y]) => [z, y - 0.04]), [r[0] - 0.14, belt + 0.05]];
-        b.add(extrude(band, gW / 2 - 0.01, gW / 2 + 0.012, taper), IDENT, C.glass, GLASS);
-        b.add(extrude(band, -gW / 2 - 0.012, -gW / 2 + 0.01, taper), IDENT, C.glass, GLASS);
-        const gx = gW / 2 - 0.06;
-        if (o.ws) b.add(extrude(glassStrip(o.ws[0], o.ws[1]), -gx, gx, taper), IDENT, C.glass, GLASS);
-        if (o.rw) b.add(extrude(glassStrip(o.rw[0], o.rw[1]), -gx, gx, taper), IDENT, C.glassDark, GLASS);
-    } else if (o.ws) b.add(extrude(glassStrip(o.ws[0], o.ws[1]), -(gW / 2 - 0.06), gW / 2 - 0.06), IDENT, C.glass, GLASS);
-    const tw = o.tw || 0.22;
-    for (const z of o.wz) for (const s of [-1, 1]) b.add(TYRE8, M(s * (W / 2 - tw / 2 + 0.012), o.wr, z, tw, o.wr, o.wr), C.tyre, TYREM);
-    const hw = o.headW || 0.36, tlw = o.tailW || 0.32, fz = profileZ(o.low, o.headY, -1), rz = profileZ(o.low, o.tailY, 1);
-    lightPair(b, fz + 0.03, o.headY, W / 2 - hw / 2 - 0.07, hw, o.lightH || 0.13, C.head, { r: 0.15 }, 0.08);
-    lightPair(b, rz - 0.03, o.tailY, W / 2 - tlw / 2 - 0.05, tlw, (o.lightH || 0.13) + 0.03, C.tail, { r: 0.2 }, 0.08);
-    return b.build();
-}
-/** far LOD (~150 triangles): painted lower box + tinted greenhouse + roof, wheels, light blocks */
-function farCar(o, plan = () => 1) {
-    const b = new Batch();
-    const { L, W, belt, top } = o, gW = (o.gW || W - 0.08) * (1 - o.taper * 0.5);
-    const zf = profileZ(o.low, belt - 0.05, -1), zr = profileZ(o.low, belt - 0.05, 1);
-    const lowTop = belt, lowBot = o.wr * 0.55;
-    b.add(BOX, M(0, (lowTop + lowBot) / 2, (zf + zr) / 2, W - 0.04, lowTop - lowBot, zr - zf), '#ffffff', PAINT);
-    const nose = profileZ(o.low, o.headY, -1), tail = profileZ(o.low, o.tailY, 1);
-    b.add(BOX, M(0, (o.headY + lowBot) / 2 + 0.02, (nose + zf) / 2, W - 0.14, o.headY - lowBot + 0.1, Math.max(0.05, zf - nose)), '#ffffff', PAINT);
-    b.add(BOX, M(0, (o.tailY + lowBot) / 2 + 0.02, (tail + zr) / 2, W - 0.14, o.tailY - lowBot + 0.1, Math.max(0.05, tail - zr)), '#ffffff', PAINT);
-    if (o.gh || o.farCabin) {
-        const g = o.farCabin || [o.gh[0][0], o.gh[o.gh.length - 1][0]];
-        const zs = (o.gh || []).map(p => p[0]); const rz0 = o.gh ? Math.min(...o.gh.filter(p => p[1] > top - 0.05).map(p => p[0])) : g[0] + 0.5;
-        const rz1 = o.gh ? Math.max(...o.gh.filter(p => p[1] > top - 0.05).map(p => p[0])) : g[1] - 0.3;
-        b.add(BOX, M(0, (belt + top) / 2 - 0.02, (rz0 + rz1) / 2, gW, top - belt - 0.04, rz1 - rz0), C.glass, GLASS);
-        b.add(BOX, M(0, (belt + top) / 2 - 0.03, (g[0] + rz0) / 2 + 0.05, gW - 0.1, (top - belt) * 0.8, rz0 - g[0] - 0.1), C.glass, GLASS);
-        if (g[1] - rz1 > 0.15) b.add(BOX, M(0, (belt + top) / 2 - 0.03, (rz1 + g[1]) / 2 - 0.05, gW - 0.1, (top - belt) * 0.8, g[1] - rz1 - 0.1), C.glassDark, GLASS);
-        b.add(BOX, M(0, top - 0.01, (rz0 + rz1) / 2, gW - 0.06, 0.04, rz1 - rz0 + 0.04), '#ffffff', PAINT);
-        void zs;
-    }
-    for (const z of o.wz) b.add(BOX, M(0, o.wr, z, W - 0.02, o.wr * 1.8, o.wr * 1.8), C.tyre, TYREM);
-    const hw = o.headW || 0.36, tw = o.tailW || 0.32;
-    lightPair(b, nose + 0.03, o.headY, W / 2 - hw / 2 - 0.08, hw, o.lightH || 0.13, C.head, HEAD, 0.08);
-    lightPair(b, tail - 0.03, o.tailY, W / 2 - tw / 2 - 0.06, tw, (o.lightH || 0.13) + 0.03, C.tail, TAIL, 0.08);
-    return b.build();
+    return { geo: g, hi: g, length: L, width: W, height: o.H || top, far: farCar(o), parked: parkedCar({ ...o, extra: null }) };
 }
 
 /** far LOD for a box-shaped vehicle (bus, tram section, truck) */
@@ -472,16 +185,16 @@ function farBox(L, W, H, { z0 = -L / 2, wz = [], wr = 0.5, winY = [1.2, 2.6], en
     return b.build();
 }
 
+
 // ---------------------------------------------------------------------------
 //  Car kinds (real dimensions, unbranded silhouettes). L × W × H in metres.
 // ---------------------------------------------------------------------------
 /** The player's own car: a 2022 compact SUV in Amazon Gray (dark green-grey metallic). Body 4.50 × 1.865 × 1.65 m,
  *  wheelbase 2.68 m, 19-inch wheels: the cockpit (vehicle-cockpit.js) and the parked exterior share these numbers. */
 export const PLAYER_CAR = { kind: 'tucson', paint: '#353d38', L: 4.5, W: 1.865, H: 1.65, wheelbase: 2.68, front: 2.64, rear: 1.86 };
-export const CARS = {
     // the player's car (see PLAYER_CAR): blunt nose with a full-width dark grille whose outer cells are the daytime
     // lights, main lamps low in the bumper, rising belt line, cladded arches, tail light bar with two fangs per side
-    tucson: (pl) => buildCar({
+const TUCSON = (pl) => buildLoftCar({
         L: 4.5, W: 1.865, H: 1.65, wr: 0.36, wz: [-1.355, 1.325], belt: 1.07, top: 1.61, taper: 0.15, chamfer: 0.09, plate: pl, archLip: 0.11, tw: 0.235,
         rim: '#b4b9bf', twin: true, loft: true, noTail: true, paintOpts: { r: 0.26, m: 0.62, p: 1 }, seamY: 0.56,
         // side profile: upright nose, bonnet rising in a slow curve, belt line climbing to the tail, tailgate leaning in
@@ -520,146 +233,179 @@ export const CARS = {
             b.add(BOX, M(0, 1.47, 1.93, 1.2, 0.03, 0.22, -0.32), C.trim, { r: 0.4 });                       // roof spoiler
             b.add(BOX, M(0, 1.16, 2.155, 0.5, 0.02, 0.02), C.trim, { r: 0.4 });                             // tailgate handle recess
         },
-    }),
+    });
+/** every ordinary car kind: (plate) → spec for buildCar. Real dimensions, unbranded side profiles (the centre line). */
+const SPECS = {
     // compact three-box saloon (Logan-like proportions): 4.36 × 1.73 × 1.52
-    'compact-sedan': (pl) => buildCar({
-        L: 4.36, W: 1.73, H: 1.52, wr: 0.31, wz: [-1.31, 1.29], belt: 0.98, top: 1.51, taper: 0.17, plate: pl,
-        low: [[-2.15, 0.28], [-2.18, 0.58], [-2.1, 0.76], [-1.75, 0.86], [-0.95, 0.97], [1.42, 0.99], [2.08, 0.97], [2.17, 0.78], [2.15, 0.28]],
+    'compact-sedan': (pl) => ({
+        L: 4.36, W: 1.73, H: 1.52, wr: 0.31, wz: [-1.31, 1.29], belt: 0.98, top: 1.51, taper: 0.17, plate: pl, parkedMax: 276,
+        low: [[-2.14, 0.27], [-2.18, 0.46], [-2.17, 0.7], [-2.06, 0.8], [-1.7, 0.88], [-0.95, 0.97], [1.42, 0.99], [2.08, 0.97], [2.17, 0.84], [2.18, 0.5], [2.14, 0.27]],
         gh: [[-0.95, 0.96], [-0.14, 1.49], [0.88, 1.51], [1.5, 0.98]],
         ws: [[-0.95, 0.96], [-0.14, 1.49]], rw: [[0.88, 1.51], [1.5, 0.98]],
         side: [[[-0.8, 1.02], [-0.18, 1.44], [0.32, 1.45], [0.32, 1.02]], [[0.42, 1.02], [0.42, 1.45], [0.86, 1.45], [1.36, 1.02]]],
-        pillars: [0.37], seams: [-1.02, 0.36, 1.33], handles: [0.12, 1.02], headY: 0.72, tailY: 0.84, headW: 0.38, mirror: [-0.8, 1.0], antenna: 0.85,
+        seams: [-1.02, 0.36, 1.33], handles: [0.12, 1.02], headY: 0.72, tailY: 0.84, headW: 0.38, mirror: [-0.8, 1.0], antenna: 0.85,
     }),
     // mid-size saloon (Passat / Camry-like): 4.85 × 1.84 × 1.45
-    sedan: (pl) => buildCar({
-        L: 4.85, W: 1.84, H: 1.45, wr: 0.33, wz: [-1.43, 1.4], belt: 0.97, top: 1.45, taper: 0.2, chamfer: 0.1, plate: pl,
-        low: [[-2.4, 0.27], [-2.43, 0.56], [-2.32, 0.74], [-1.9, 0.85], [-1.05, 0.96], [1.55, 0.99], [2.33, 0.95], [2.43, 0.74], [2.4, 0.27]],
+    sedan: (pl) => ({
+        L: 4.85, W: 1.84, H: 1.45, wr: 0.33, wz: [-1.43, 1.4], belt: 0.97, top: 1.45, taper: 0.2, chamfer: 0.1, plate: pl, spokes: 7,
+        low: [[-2.39, 0.26], [-2.43, 0.45], [-2.42, 0.68], [-2.31, 0.78], [-1.9, 0.87], [-1.05, 0.96], [1.55, 0.99], [2.33, 0.95], [2.42, 0.82], [2.43, 0.5], [2.39, 0.26]],
         gh: [[-1.05, 0.95], [-0.08, 1.44], [0.95, 1.45], [1.75, 0.98]],
         ws: [[-1.05, 0.95], [-0.08, 1.44]], rw: [[0.95, 1.45], [1.75, 0.98]],
         side: [[[-0.9, 1.01], [-0.13, 1.39], [0.42, 1.4], [0.42, 1.01]], [[0.52, 1.01], [0.52, 1.4], [0.93, 1.4], [1.5, 1.01]]],
-        pillars: [0.47], seams: [-1.1, 0.46, 1.5], handles: [0.22, 1.18], headY: 0.72, tailY: 0.86, headW: 0.42, tailW: 0.38, lightH: 0.11, mirror: [-0.88, 0.99], antenna: 0.9,
+        seams: [-1.1, 0.46, 1.5], handles: [0.22, 1.18], headY: 0.72, tailY: 0.86, headW: 0.42, tailW: 0.38, lightH: 0.11, headShape: 'slim', mirror: [-0.88, 0.99], antenna: 0.9,
     }),
     // compact hatchback (Golf-like): 4.28 × 1.79 × 1.46
-    hatch: (pl) => buildCar({
+    hatch: (pl) => ({
         L: 4.28, W: 1.79, H: 1.46, wr: 0.32, wz: [-1.33, 1.3], belt: 0.98, top: 1.46, taper: 0.18, plate: pl,
-        low: [[-2.11, 0.28], [-2.14, 0.58], [-2.04, 0.76], [-1.7, 0.86], [-0.88, 0.98], [1.88, 1.0], [2.12, 0.96], [2.14, 0.58], [2.1, 0.28]],
+        low: [[-2.1, 0.27], [-2.14, 0.46], [-2.13, 0.7], [-2.02, 0.8], [-1.65, 0.89], [-0.88, 0.98], [1.88, 1.0], [2.12, 0.96], [2.14, 0.58], [2.1, 0.27]],
         gh: [[-0.88, 0.97], [-0.06, 1.45], [1.55, 1.44], [2.02, 0.99]],
         ws: [[-0.88, 0.97], [-0.06, 1.45]], rw: [[1.62, 1.41], [2.02, 1.0]],
         side: [[[-0.74, 1.02], [-0.11, 1.4], [0.42, 1.4], [0.42, 1.02]], [[0.52, 1.02], [0.52, 1.4], [1.22, 1.4], [1.4, 1.02]]],
-        pillars: [0.47], seams: [-0.98, 0.46, 1.42], handles: [0.18, 1.05], headY: 0.74, tailY: 0.88, tailW: 0.3, lightH: 0.12, mirror: [-0.74, 1.01], antenna: 1.3,
-        cpillar: true,
+        seams: [-0.98, 0.46, 1.42], handles: [0.18, 1.05], headY: 0.74, tailY: 0.88, tailW: 0.3, lightH: 0.12, mirror: [-0.74, 1.01], antenna: 1.3,
     }),
     // estate / wagon (Octavia-combi-like): 4.69 × 1.83 × 1.47, roof rails
-    estate: (pl) => buildCar({
-        L: 4.69, W: 1.83, H: 1.47, wr: 0.32, wz: [-1.47, 1.22], belt: 0.98, top: 1.47, taper: 0.17, plate: pl,
-        low: [[-2.31, 0.28], [-2.34, 0.57], [-2.24, 0.75], [-1.85, 0.86], [-0.98, 0.97], [2.1, 1.0], [2.33, 0.96], [2.35, 0.56], [2.31, 0.28]],
+    estate: (pl) => ({
+        L: 4.69, W: 1.83, H: 1.47, wr: 0.32, wz: [-1.47, 1.22], belt: 0.98, top: 1.47, taper: 0.17, plate: pl, spokes: 7,
+        low: [[-2.3, 0.27], [-2.34, 0.46], [-2.33, 0.69], [-2.22, 0.79], [-1.85, 0.88], [-0.98, 0.97], [2.1, 1.0], [2.33, 0.96], [2.35, 0.56], [2.31, 0.27]],
         gh: [[-0.98, 0.96], [-0.1, 1.46], [1.95, 1.43], [2.26, 0.99]],
         ws: [[-0.98, 0.96], [-0.1, 1.46]], rw: [[1.98, 1.4], [2.26, 1.0]],
         side: [[[-0.84, 1.02], [-0.15, 1.41], [0.38, 1.41], [0.38, 1.02]], [[0.48, 1.02], [0.48, 1.41], [1.22, 1.41], [1.22, 1.02]], [[1.32, 1.04], [1.32, 1.39], [1.88, 1.37], [2.08, 1.04]]],
-        pillars: [0.43, 1.27], seams: [-1.06, 0.42, 1.3], handles: [0.15, 1.08], headY: 0.73, tailY: 0.9, tailW: 0.3, mirror: [-0.83, 1.0], roofRails: [-0.05, 1.85],
+        seams: [-1.06, 0.42, 1.3], handles: [0.15, 1.08], headY: 0.73, tailY: 0.9, tailW: 0.3, mirror: [-0.83, 1.0], roofRails: [-0.05, 1.85],
     }),
     // small SUV (Duster-like): 4.34 × 1.80 × 1.69, plastic cladding
-    'small-suv': (pl) => buildCar({
-        L: 4.34, W: 1.8, H: 1.69, wr: 0.36, wz: [-1.33, 1.34], belt: 1.08, top: 1.66, taper: 0.13, plate: pl, archPaint: false, archLip: 0.1,
-        low: [[-2.13, 0.4], [-2.17, 0.78], [-2.05, 0.95], [-1.62, 1.02], [-0.95, 1.07], [1.86, 1.1], [2.15, 1.06], [2.17, 0.42]],
+    'small-suv': (pl) => ({
+        L: 4.34, W: 1.8, H: 1.69, wr: 0.36, wz: [-1.33, 1.34], belt: 1.08, top: 1.66, taper: 0.13, plate: pl, clad: true, cladH: 0.1, parkedMax: 272,
+        low: [[-2.12, 0.38], [-2.17, 0.56], [-2.17, 0.86], [-2.07, 0.98], [-1.62, 1.04], [-0.95, 1.07], [1.86, 1.1], [2.15, 1.06], [2.17, 0.42]],
         gh: [[-0.95, 1.06], [-0.2, 1.64], [1.72, 1.65], [2.05, 1.08]],
         ws: [[-0.95, 1.06], [-0.2, 1.64]], rw: [[1.74, 1.6], [2.05, 1.1]],
         side: [[[-0.81, 1.12], [-0.24, 1.58], [0.4, 1.58], [0.4, 1.12]], [[0.5, 1.12], [0.5, 1.58], [1.32, 1.59], [1.32, 1.12]], [[1.42, 1.14], [1.42, 1.56], [1.7, 1.57], [1.88, 1.14]]],
-        pillars: [0.45, 1.37], seams: [-0.96, 0.45, 1.36], handles: [0.15, 1.1], headY: 0.88, tailY: 1.0, headW: 0.4, bumperY: 0.5, mirror: [-0.85, 1.12], roofRails: [-0.15, 1.75],
-        extra: (b) => { for (const s of [-1, 1]) b.add(BOX, M(s * 0.905, 0.5, 0, 0.02, 0.2, 2.7), C.plastic, { r: 0.8 }); b.add(BOX, M(0, 0.45, -2.17, 1.1, 0.06, 0.05), '#9aa0a6', { r: 0.4, m: 0.5 }); },
+        seams: [-0.96, 0.45, 1.36], handles: [0.15, 1.1], headY: 0.88, tailY: 1.0, headW: 0.4, bumperY: 0.5, mirror: [-0.85, 1.12], roofRails: [-0.15, 1.75], tailShape: 'block',
+        extra: (b, o, T) => { if (T.d) T.zBand(-1, -0.5, 0.5, T.K(0.5), T.K(0.44), 4, 1, 2, '#9aa0a6', { r: 0.4, m: 0.5 }); }, // skid plate
     }),
     // compact crossover (RAV4 / CR-V-like): 4.60 × 1.86 × 1.69
-    crossover: (pl) => buildCar({
-        L: 4.6, W: 1.86, H: 1.69, wr: 0.37, wz: [-1.41, 1.28], belt: 1.08, top: 1.68, taper: 0.15, chamfer: 0.11, plate: pl, archLip: 0.1,
-        low: [[-2.27, 0.38], [-2.3, 0.72], [-2.18, 0.92], [-1.7, 1.02], [-1.0, 1.07], [1.98, 1.1], [2.28, 1.04], [2.3, 0.4]],
+    crossover: (pl) => ({
+        L: 4.6, W: 1.86, H: 1.69, wr: 0.37, wz: [-1.41, 1.28], belt: 1.08, top: 1.68, taper: 0.15, chamfer: 0.11, plate: pl, clad: true, twin: true, parkedMax: 276,
+        low: [[-2.26, 0.36], [-2.3, 0.54], [-2.3, 0.84], [-2.2, 0.96], [-1.7, 1.03], [-1.0, 1.07], [1.98, 1.1], [2.28, 1.04], [2.3, 0.4]],
         gh: [[-1.0, 1.06], [-0.18, 1.66], [1.8, 1.65], [2.2, 1.09]],
         ws: [[-1.0, 1.06], [-0.18, 1.66]], rw: [[1.85, 1.6], [2.2, 1.1]],
-        side: [[[-0.86, 1.12], [-0.23, 1.6], [0.42, 1.6], [0.42, 1.12]], [[0.52, 1.12], [0.52, 1.6], [1.3, 1.6], [1.3, 1.12]], [[1.4, 1.14], [1.4, 1.57], [1.72, 1.58], [2.0, 1.14]]],
-        pillars: [0.47, 1.35], seams: [-1.02, 0.47, 1.35], handles: [0.18, 1.1], headY: 0.92, tailY: 1.04, headW: 0.42, lightH: 0.11, bumperY: 0.48, mirror: [-0.88, 1.12], roofRails: [-0.1, 1.8], antenna: 1.55,
-        extra: (b) => { for (const s of [-1, 1]) b.add(BOX, M(s * 0.935, 0.52, 0, 0.02, 0.18, 2.6), C.plastic, { r: 0.8 }); },
+        side: [[[-0.86, 1.12], [-0.23, 1.6], [0.42, 1.6], [0.42, 1.12]], [[0.52, 1.12], [0.52, 1.6], [1.3, 1.6], [1.3, 1.12]], Object.assign([[1.4, 1.14], [1.4, 1.57], [1.72, 1.58], [2.0, 1.14]], { tint: true })],
+        seams: [-1.02, 0.47, 1.35], handles: [0.18, 1.1], headY: 0.92, tailY: 1.04, headW: 0.42, lightH: 0.11, headShape: 'slim', bumperY: 0.48, mirror: [-0.88, 1.12], roofRails: [-0.1, 1.8], antenna: 1.55,
     }),
     // mid-size 3-row SUV (Explorer-like): 5.05 × 2.00 × 1.78
-    suv: (pl) => buildCar({
-        L: 5.05, W: 2.0, H: 1.78, wr: 0.39, wz: [-1.6, 1.42], belt: 1.15, top: 1.78, taper: 0.12, chamfer: 0.1, plate: pl, archLip: 0.1, tw: 0.25,
-        low: [[-2.49, 0.42], [-2.53, 0.85], [-2.4, 1.04], [-1.85, 1.11], [-1.1, 1.14], [2.2, 1.17], [2.5, 1.12], [2.53, 0.44]],
+    suv: (pl) => ({
+        L: 5.05, W: 2.0, H: 1.78, wr: 0.39, wz: [-1.6, 1.42], belt: 1.15, top: 1.78, taper: 0.12, chamfer: 0.1, plate: pl, clad: true, tw: 0.25, twin: true,
+        low: [[-2.48, 0.4], [-2.53, 0.58], [-2.53, 0.92], [-2.42, 1.05], [-1.85, 1.12], [-1.1, 1.14], [2.2, 1.17], [2.5, 1.12], [2.53, 0.44]],
         gh: [[-1.1, 1.13], [-0.25, 1.76], [2.15, 1.76], [2.42, 1.16]],
         ws: [[-1.1, 1.13], [-0.25, 1.76]], rw: [[2.18, 1.72], [2.42, 1.17]],
-        side: [[[-0.95, 1.19], [-0.3, 1.7], [0.42, 1.71], [0.42, 1.19]], [[0.52, 1.19], [0.52, 1.71], [1.4, 1.71], [1.4, 1.19]], [[1.5, 1.2], [1.5, 1.7], [2.12, 1.7], [2.25, 1.2]]],
-        pillars: [0.47, 1.45], seams: [-1.12, 0.47, 1.44], handles: [0.18, 1.2], headY: 0.98, tailY: 1.12, headW: 0.42, tailW: 0.24, lightH: 0.12, bumperY: 0.52, mirror: [-0.95, 1.2], roofRails: [-0.2, 2.0],
+        side: [[[-0.95, 1.19], [-0.3, 1.7], [0.42, 1.71], [0.42, 1.19]], [[0.52, 1.19], [0.52, 1.71], [1.4, 1.71], [1.4, 1.19]], Object.assign([[1.5, 1.2], [1.5, 1.7], [2.12, 1.7], [2.25, 1.2]], { tint: true })],
+        seams: [-1.12, 0.47, 1.44], handles: [0.18, 1.2], headY: 0.98, tailY: 1.12, headW: 0.42, tailW: 0.24, lightH: 0.12, bumperY: 0.52, mirror: [-0.95, 1.2], roofRails: [-0.2, 2.0], tailShape: 'block',
     }),
     // EV fastback saloon (smooth nose, no grille, glass roof, light bar): 4.72 × 1.85 × 1.44
-    'ev-sedan': (pl) => buildCar({
-        L: 4.72, W: 1.85, H: 1.44, wr: 0.34, wz: [-1.44, 1.43], belt: 0.95, top: 1.44, taper: 0.22, chamfer: 0.13, plate: pl, grille: false, rim: '#3d4147',
-        low: [[-2.33, 0.26], [-2.36, 0.5], [-2.28, 0.66], [-2.0, 0.78], [-1.0, 0.93], [1.75, 0.98], [2.3, 0.96], [2.36, 0.74], [2.34, 0.27]],
+    'ev-sedan': (pl) => ({
+        L: 4.72, W: 1.85, H: 1.44, wr: 0.34, wz: [-1.44, 1.43], belt: 0.95, top: 1.44, taper: 0.22, chamfer: 0.13, plate: pl, grille: false, rim: '#3d4147', spokes: 9,
+        low: [[-2.32, 0.25], [-2.36, 0.42], [-2.34, 0.6], [-2.2, 0.72], [-1.9, 0.8], [-1.0, 0.93], [1.75, 0.98], [2.3, 0.96], [2.36, 0.74], [2.34, 0.27]],
         gh: [[-1.0, 0.92], [0.0, 1.43], [0.72, 1.44], [2.05, 0.98]],
         ws: [[-1.0, 0.92], [0.0, 1.43]], rw: [[0.72, 1.44], [2.05, 0.99]],
         side: [[[-0.86, 0.99], [-0.05, 1.38], [0.42, 1.39], [0.42, 0.99]], [[0.52, 0.99], [0.52, 1.39], [0.75, 1.39], [1.6, 0.99]]],
-        pillars: [0.47], seams: [-1.08, 0.47, 1.45], handles: [0.15, 1.05], handleColor: '#1a1b1e', headY: 0.7, tailY: 0.85, headW: 0.4, tailW: 0.36, lightH: 0.07, mirror: [-0.85, 0.98],
-        extra: (b) => b.add(extrude(glassStrip([0.0, 1.43], [0.72, 1.44], 0.02), -0.62, 0.62), IDENT, C.glassDark, GLASS), // glass roof
+        seams: [-1.08, 0.47, 1.45], handles: [0.15, 1.05], handleColor: '#1a1b1e', headY: 0.7, tailY: 0.85, headW: 0.4, tailW: 0.36, lightH: 0.07, headShape: 'slim', tailShape: 'slim', lightBar: true, mirror: [-0.85, 0.98],
+        roofGlass: [-0.02, 0.8],
     }),
     // minivan (Sienna / Odyssey-like): 5.17 × 2.00 × 1.78, sliding-door rail
-    minivan: (pl) => buildCar({
-        L: 5.17, W: 1.99, H: 1.78, wr: 0.36, wz: [-1.62, 1.4], belt: 1.07, top: 1.77, taper: 0.11, chamfer: 0.12, plate: pl,
-        low: [[-2.55, 0.34], [-2.58, 0.66], [-2.45, 0.86], [-1.95, 0.98], [-1.25, 1.06], [2.3, 1.1], [2.55, 1.04], [2.58, 0.36]],
+    minivan: (pl) => ({
+        L: 5.17, W: 1.99, H: 1.78, wr: 0.36, wz: [-1.62, 1.4], belt: 1.07, top: 1.77, taper: 0.11, chamfer: 0.12, plate: pl, spokes: 7,
+        low: [[-2.54, 0.32], [-2.58, 0.5], [-2.57, 0.76], [-2.45, 0.89], [-1.95, 0.99], [-1.25, 1.06], [2.3, 1.1], [2.55, 1.04], [2.58, 0.36]],
         gh: [[-1.25, 1.05], [-0.25, 1.75], [2.2, 1.74], [2.5, 1.09]],
         ws: [[-1.25, 1.05], [-0.25, 1.75]], rw: [[2.25, 1.7], [2.5, 1.1]],
-        side: [[[-1.1, 1.12], [-0.3, 1.69], [0.28, 1.69], [0.28, 1.12]], [[0.38, 1.12], [0.38, 1.69], [1.42, 1.69], [1.42, 1.12]], [[1.52, 1.13], [1.52, 1.68], [2.2, 1.68], [2.36, 1.13]]],
-        pillars: [0.33, 1.47], seams: [-1.2, 0.33, 1.47], handles: [0.05, 0.55], headY: 0.9, tailY: 0.98, headW: 0.42, tailW: 0.22, lightH: 0.12, bumperY: 0.46, mirror: [-1.1, 1.12], roofRails: [-0.2, 2.0],
-        extra: (b) => { for (const s of [-1, 1]) b.add(BOX, M(s * 0.997, 1.06, 1.25, 0.008, 0.02, 1.4), C.seal, { r: 0.4 }); },
+        side: [[[-1.1, 1.12], [-0.3, 1.69], [0.28, 1.69], [0.28, 1.12]], Object.assign([[0.38, 1.12], [0.38, 1.69], [1.42, 1.69], [1.42, 1.12]], { tint: true }), Object.assign([[1.52, 1.13], [1.52, 1.68], [2.2, 1.68], [2.36, 1.13]], { tint: true })],
+        seams: [-1.2, 0.33, 1.47], handles: [0.05, 0.55], headY: 0.9, tailY: 0.98, headW: 0.42, tailW: 0.22, lightH: 0.12, bumperY: 0.46, mirror: [-1.1, 1.12], roofRails: [-0.2, 2.0], tailShape: 'block',
+        extra: (b, o, T) => { if (T.d) T.xPair(0.55, 1.95, T.K(1.0), T.K(0.985), 6, 1, 1, C.seal, { r: 0.4 }); }, // sliding-door rail
     }),
-    // full-size crew-cab pickup (F-150-like): 5.89 × 2.03 × 1.96, open bed
-    pickup: (pl) => buildCar({
-        L: 5.89, W: 2.03, H: 1.96, wr: 0.42, wz: [-1.95, 1.72], belt: 1.3, top: 1.95, taper: 0.09, chamfer: 0.06, plate: pl, tw: 0.27, archLip: 0.12, chromeGrille: true,
+    // full-size crew-cab pickup (F-150-like): 5.89 × 2.03 × 1.96, covered bed
+    pickup: (pl) => ({
+        L: 5.89, W: 2.03, H: 1.96, wr: 0.42, wz: [-1.95, 1.72], belt: 1.3, top: 1.95, taper: 0.09, chamfer: 0.06, plate: pl, tw: 0.27, clad: true, cladH: 0.07, chromeGrille: true, spokes: 6, parkedMax: 264,
         low: [[-2.92, 0.46], [-2.95, 1.0], [-2.85, 1.22], [-1.6, 1.3], [2.92, 1.3], [2.95, 0.46]],
         gh: [[-1.6, 1.29], [-0.85, 1.94], [0.72, 1.95], [0.8, 1.3]],
-        ws: [[-1.6, 1.29], [-0.85, 1.94]], rw: [[0.72, 1.95], [0.8, 1.31]],
+        ws: [[-1.6, 1.29], [-0.85, 1.94]], rw: [[0.72, 1.95], [0.8, 1.31]], rwBow: 0, noseR: 0.07, roofRound: 0.12,
         side: [[[-1.44, 1.35], [-0.88, 1.88], [-0.25, 1.89], [-0.25, 1.35]], [[-0.15, 1.35], [-0.15, 1.89], [0.66, 1.9], [0.7, 1.35]]],
-        pillars: [-0.2], seams: [-1.5, -0.2, 0.84], handles: [-0.55, 0.3], handleColor: '#c9ced4', headY: 1.08, tailY: 1.05, headW: 0.4, tailW: 0.14, lightH: 0.2, bumperY: 0.6, mirror: [-1.42, 1.38], grilleH: 1.6, cHMSL: false,
-        extra: (b) => {
-            b.add(BOX, M(0, 1.0, 1.9, 1.72, 0.03, 2.0), '#18191b', { r: 0.95 });                         // bed floor
-            for (const s of [-1, 1]) b.add(BOX, M(s * 0.88, 1.15, 1.9, 0.03, 0.32, 2.0), '#1d1e21', { r: 0.9 }); // bed inner walls
-            b.add(BOX, M(0, 1.15, 2.92, 1.8, 0.3, 0.02), '#1d1e21', { r: 0.9 });                         // tailgate inner
-            b.add(BOX, M(0, 0.55, -2.97, 2.0, 0.18, 0.1), C.chrome, { r: 0.2, m: 1 });                   // chrome bumpers
-            b.add(BOX, M(0, 0.6, 2.97, 2.0, 0.16, 0.1), C.chrome, { r: 0.2, m: 1 });
+        seams: [-1.5, -0.2, 0.84], handles: [-0.55, 0.3], handleColor: '#c9ced4', headY: 1.08, tailY: 1.05, headW: 0.4, tailW: 0.14, lightH: 0.2, bumperY: 0.6, mirror: [-1.42, 1.38], grilleH: 1.6, cHMSL: false,
+        headShape: 'block', tailShape: 'block', topDark: [0.9, 2.86], plateY: 0.62,
+        extra: (b, o, T) => { // chrome bumpers
+            if (!T.d) return;
+            T.zBand(-1, -0.96, 0.96, T.K(0.66), T.K(0.5), 8, 1, 3, C.chrome, { r: 0.2, m: 1 });
+            T.zBand(1, -0.96, 0.96, T.K(0.7), T.K(0.54), 8, 1, 3, C.chrome, { r: 0.2, m: 1 });
         },
     }),
     // small van (Dokker / Kangoo-like): 4.36 × 1.75 × 1.81
-    van: (pl) => buildCar({
-        L: 4.36, W: 1.75, H: 1.81, wr: 0.32, wz: [-1.36, 1.4], belt: 1.05, top: 1.81, taper: 0.05, chamfer: 0.08, plate: pl,
-        low: [[-2.15, 0.3], [-2.18, 0.62], [-2.02, 0.86], [-1.3, 1.02], [-0.65, 1.79], [2.1, 1.81], [2.18, 1.72], [2.18, 0.3]],
-        gh: null, ws: [[-1.3, 1.02], [-0.65, 1.79]],
-        side: [[[-1.15, 1.1], [-0.68, 1.68], [-0.08, 1.69], [-0.08, 1.1]]],
-        seams: [-1.2, -0.02, 1.0], handles: [-0.25, 0.55], headY: 0.78, tailY: 0.98, headW: 0.34, tailW: 0.14, lightH: 0.3, mirror: [-1.12, 1.12], cHMSL: false,
-        extra: (b) => {
-            b.add(BOX, M(0, 1.45, 2.185, 1.3, 0.4, 0.02), C.glassDark, GLASS);
-            b.add(BOX, M(0, 1.45, 2.19, 0.04, 0.4, 0.02), C.trim);
-            for (const s of [-1, 1]) b.add(BOX, M(s * 0.88, 1.0, 0.75, 0.01, 0.02, 0.9), C.trim);
+    van: (pl) => ({
+        L: 4.36, W: 1.75, H: 1.81, wr: 0.32, wz: [-1.36, 1.4], belt: 1.08, top: 1.81, taper: 0.05, chamfer: 0.08, plate: pl, spokes: 6, rim: '#8d9299',
+        low: [[-2.15, 0.3], [-2.18, 0.6], [-2.15, 0.88], [-2.0, 0.98], [-1.3, 1.06], [-0.65, 1.79], [2.1, 1.81], [2.18, 1.72], [2.18, 0.3]],
+        gh: null, ws: [[-1.3, 1.06], [-0.65, 1.79]], wsBow: 0.07, parkedMax: 216,
+        side: [[[-1.15, 1.14], [-0.68, 1.68], [-0.08, 1.69], [-0.08, 1.14]]],
+        seams: [-1.2, -0.02, 1.0], handles: [-0.25, 0.55], headY: 0.76, tailY: 0.98, headW: 0.34, tailW: 0.14, lightH: 0.22, mirror: [-1.12, 1.12], cHMSL: false, headShape: 'block', tailShape: 'block',
+        extra: (b, o, T) => {
+            if (!T.d) return;
+            for (const s of [-1, 1]) T.zBand(1, s * 0.04, s * 0.66, T.K(1.63), T.K(1.25), 2, 1, 1, C.glassDark, GLASS); // rear door glass
+            T.zBand(1, -0.008, 0.008, T.K(1.72), T.K(0.5), 1, 4, 1, C.seal, { r: 0.6 });                                // door split
+            T.xPair(0.3, 1.2, T.K(1.01), T.K(0.99), 4, 1, 1, C.trim, { r: 0.5 });                                       // sliding-door rail
         },
     }),
 };
+export const CARS = { tucson: TUCSON };
+for (const k in SPECS) CARS[k] = (pl, over = null) => buildCar(over ? { ...SPECS[k](pl), ...over } : SPECS[k](pl));
 
 // tall panel van (Sprinter-like, high roof): 5.93 × 2.02 × 2.6 — white delivery fleet
 export function deliveryVan(pl) {
     const o = {
-        L: 5.93, W: 2.02, H: 2.6, wr: 0.36, wz: [-1.95, 1.72], belt: 1.25, top: 2.6, taper: 0.03, chamfer: 0.1, plate: pl, tw: 0.24,
-        low: [[-2.94, 0.34], [-2.97, 0.72], [-2.82, 1.02], [-2.3, 1.18], [-1.62, 1.3], [-1.05, 2.45], [-0.85, 2.6], [2.9, 2.6], [2.97, 2.5], [2.97, 0.34]],
-        gh: null, ws: [[-1.62, 1.3], [-1.05, 2.42]],
+        L: 5.93, W: 2.02, H: 2.6, wr: 0.36, wz: [-1.95, 1.72], belt: 1.25, top: 2.6, taper: 0.03, chamfer: 0.1, plate: pl, tw: 0.24, spokes: 6, rim: '#8d9299',
+        low: [[-2.94, 0.34], [-2.97, 0.72], [-2.94, 1.06], [-2.78, 1.17], [-2.3, 1.23], [-1.62, 1.3], [-1.05, 2.45], [-0.85, 2.6], [2.9, 2.6], [2.97, 2.5], [2.97, 0.34]],
+        gh: null, ws: [[-1.62, 1.3], [-1.05, 2.42]], wsBow: 0.07, crownR: 0.05,
         side: [[[-1.45, 1.36], [-1.08, 2.18], [-0.62, 2.2], [-0.62, 1.36]]],
-        seams: [-1.55, -0.55, 0.85, 2.92], handles: [-0.75, 0.2], headY: 0.95, tailY: 0.95, headW: 0.38, tailW: 0.14, lightH: 0.32, bumperY: 0.46, mirror: [-1.45, 1.45], cHMSL: false,
+        seams: [-1.55, -0.55, 0.85], handles: [-0.75, 0.2], headY: 0.92, tailY: 0.95, headW: 0.38, tailW: 0.14, lightH: 0.26, bumperY: 0.46, parkedMax: 224, mirror: [-1.45, 1.45], cHMSL: false, headShape: 'block', tailShape: 'block',
         farCabin: [-1.6, -0.6],
-        extra: (b) => {
-            for (const s of [-1, 1]) b.add(BOX, M(s * 1.016, 1.3, 1.05, 0.01, 0.02, 1.0), C.trim); // sliding-door rail
-            b.add(BOX, M(0, 1.35, 2.975, 0.01, 1.9, 0.01), C.seal);                                 // barn doors split
-            b.add(BOX, M(0, 2.62, -0.2, 0.25, 0.03, 0.08), C.tail, TAIL);                            // high brake lamp
-            for (const s of [-1, 1]) b.add(BOX, M(s * 0.98, 1.25, -2.0, 0.08, 0.04, 1.6), '#2a2c30', { r: 0.8 });
+        extra: (b, o2, T) => {
+            if (!T.d) return;
+            T.xPair(0.55, 1.55, T.K(1.31), T.K(1.29), 4, 1, 1, C.trim, { r: 0.5 });                // sliding-door rail
+            T.zBand(1, -0.008, 0.008, T.K(2.45), T.K(0.5), 1, 6, 1, C.seal, { r: 0.6 });          // barn doors split
+            T.zBand(1, -0.13, 0.13, T.K(2.5), T.K(2.47), 2, 1, 2, C.tail, TAIL);                  // high brake lamp
         },
     };
     const r = buildCar(o);
-    r.far = farCar({ ...o, gh: null }, () => 1);
+    r.far = farCar({ ...o, gh: null });
     { // far: add the windshield as dark glass
         const b = new Batch(); b.add(BOX, M(0, 1.85, -1.4, 1.84, 0.95, 0.5, -0.5), C.glass, GLASS);
         r.far = mergeGeos(r.far, b.build());
     }
+    return r;
+}
+
+// police: city-specific base car + livery
+export function policeCar(pl, city) {
+    if (city === 'seattle') { // US interceptor SUV: black with white front doors, lightbar
+        const r = CARS.suv('us', { livery: (b, o, T) => {
+            if (T.d) T.xPair(-1.075, 0.375, T.K(1.1), T.K(0.5), 4, 2, 1, '#f4f5f7', { r: 0.35, m: 0.2 });
+            b.add(BOX, M(0, 0.62, -2.6, 1.6, 0.16, 0.12), '#111214', { r: 0.6 }); // push bar
+            b.add(BOX, M(0, 1.83, 0.1, 1.25, 0.1, 0.3), '#1a1b1e', { r: 0.4 });  // lightbar base
+        } });
+        r.bar = { y: 1.93, z: 0.1, w: 1.2 }; r.paint = '#121316';
+        return r;
+    }
+    // Romanian police: white saloon, blue side band with a thin yellow line
+    const r = CARS['compact-sedan']('eu', { livery: (b, o, T) => {
+        if (T.d) { T.xPair(-1.72, 1.72, T.K(0.845), T.K(0.675), 10, 1, 1, '#1d3f9a', { r: 0.35 }); T.xPair(-1.72, 1.72, T.K(0.675), T.K(0.645), 10, 1, 1, '#e8d215', { e: 0.05, r: 0.4 }); }
+        b.add(BOX, M(0, 1.555, 0.35, 1.1, 0.08, 0.26), '#222', { r: 0.5 });
+    } });
+    r.bar = { y: 1.62, z: 0.35, w: 1.1 }; r.paint = '#f4f5f7';
+    return r;
+}
+
+// Bucharest taxi: yellow Logan-like with the roof sign (own textured mesh near) + checker band
+export function taxiCar(pl) {
+    const r = CARS['compact-sedan'](pl, { livery: (b, o, T) => {
+        if (T.d) for (let i = 0; i < 14; i++) T.xPair(-1.13 + i * 0.16, -0.97 + i * 0.16, T.K(0.8225 + (i % 2) * 0.045), T.K(0.7775 + (i % 2) * 0.045), 1, 1, 1, i % 2 ? '#111' : '#f4f4f4', { r: 0.5 });
+        b.add(BOX, M(0, 1.53, 0.35, 0.82, 0.04, 0.28), '#111', { r: 0.5 });                       // sign base
+    } });
+    const f = new Batch(); f.add(BOX, M(0, 1.63, 0.35, 0.8, 0.22, 0.24), '#ffd400', SIGN(0.6)); r.far = mergeGeos(r.far, f.build());
+    r.taxiSign = true; r.paint = '#f2c200';
     return r;
 }
 
@@ -682,38 +428,6 @@ export function boxTruck(pl) {
     plate(b, -4.64, 0.6, -1, pl); plate(b, 4.46, 0.75, 1, pl, pl !== 'us');
     for (const s of [-1, 1]) b.add(BOX, M(s * (W / 2 + 0.15), 2.3, -4.2, 0.06, 0.4, 0.1), C.seal);
     return { geo: b.build(), length: L, width: W, height: 3.45, far: farBox(L, W, 3.4, { wz: [-3.3, 2.0, 3.2], winY: [1.7, 2.5] }) };
-}
-
-// police: city-specific base car + livery
-export function policeCar(pl, city) {
-    if (city === 'seattle') { // US interceptor SUV: black with white front doors, lightbar
-        const r = CARS.suv('us'); const b = new Batch();
-        for (const s of [-1, 1]) b.add(BOX, M(s * 1.003, 0.8, -0.35, 0.008, 0.62, 1.45), '#f4f5f7', { r: 0.35, m: 0.2 });
-        b.add(BOX, M(0, 0.62, -2.6, 1.6, 0.16, 0.12), '#111214', { r: 0.6 }); // push bar
-        b.add(BOX, M(0, 1.83, 0.1, 1.25, 0.1, 0.3), '#1a1b1e', { r: 0.4 });  // lightbar base
-        r.geo = mergeGeos(r.geo, b.build()); r.bar = { y: 1.93, z: 0.1, w: 1.2 }; r.paint = '#121316';
-        return r;
-    }
-    // Romanian police: white saloon, blue side band with a thin yellow line
-    const r = CARS['compact-sedan']('eu'); const b = new Batch();
-    for (const s of [-1, 1]) {
-        b.add(BOX, M(s * 0.871, 0.76, -0.05, 0.008, 0.17, 3.7), '#1d3f9a', { r: 0.35 });
-        b.add(BOX, M(s * 0.872, 0.66, -0.05, 0.008, 0.03, 3.7), '#e8d215', { e: 0.05, r: 0.4 });
-    }
-    b.add(BOX, M(0, 1.555, 0.35, 1.1, 0.08, 0.26), '#222', { r: 0.5 });
-    r.geo = mergeGeos(r.geo, b.build()); r.bar = { y: 1.62, z: 0.35, w: 1.1 }; r.paint = '#f4f5f7';
-    return r;
-}
-
-// Bucharest taxi: yellow Logan-like with the roof sign (own textured mesh near) + checker band
-export function taxiCar(pl) {
-    const r = CARS['compact-sedan'](pl); const b = new Batch();
-    for (const s of [-1, 1]) for (let i = 0; i < 14; i++) b.add(BOX, M(s * 0.869, 0.8 + (i % 2) * 0.045, -1.05 + i * 0.16, 0.008, 0.045, 0.16), i % 2 ? '#111' : '#f4f4f4', { r: 0.5 });
-    b.add(BOX, M(0, 1.53, 0.35, 0.82, 0.04, 0.28), '#111', { r: 0.5 });                       // sign base
-    r.geo = mergeGeos(r.geo, b.build());
-    const f = new Batch(); f.add(BOX, M(0, 1.63, 0.35, 0.8, 0.22, 0.24), '#ffd400', SIGN(0.6)); r.far = mergeGeos(r.far, f.build());
-    r.taxiSign = true; r.paint = '#f2c200';
-    return r;
 }
 
 // ---------------------------------------------------------------------------
@@ -873,16 +587,3 @@ export function stbTram(kind = 'v3a') {
     return { geo: b.build(), length: L, width: W, height: H, paint: imperio ? '#f4c300' : '#f2c230', far, transit: 'tram', sections: secs.map(([z0, z1]) => ({ z0, z1 })) };
 }
 
-function mergeGeos(a, b) {
-    const out = new Batch();
-    for (const g of [a, b]) {
-        const p = g.attributes.position, n = g.attributes.normal, c = g.attributes.color, m = g.attributes.aMat;
-        for (let i = 0; i < p.count; i++) {
-            out.pos.push(p.getX(i), p.getY(i), p.getZ(i)); out.nor.push(n.getX(i), n.getY(i), n.getZ(i));
-            out.col.push(c.getX(i), c.getY(i), c.getZ(i)); out.mat.push(m.getX(i), m.getY(i), m.getZ(i), m.getW(i));
-        }
-        for (let i = 0; i < g.index.count; i++) out.idx.push(g.index.getX(i) + out.n);
-        out.n += p.count;
-    }
-    return out.build();
-}

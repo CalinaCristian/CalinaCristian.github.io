@@ -47,8 +47,8 @@ exports plus focused modules; importers never import the parts.
 - **Traffic and crowd**: `traffic.js` (the `Traffic` core, re-exports) with method modules `traffic-lanes.js`,
   `traffic-step.js`, `traffic-parking.js` and helpers `traffic-shared.js`; `pedestrians.js` with `pedestrians-walk.js`
   and `pedestrians-road.js`; `pedestrian-fronts.js` / `pedestrian-plazas.js` index per-district data folders.
-- **Fleet**: `vehicles.js` (registry, pools, `makeVehicle`) with `vehicle-models.js`, `vehicle-materials.js`,
-  `vehicle-cockpit.js`.
+- **Fleet**: `vehicles.js` (registry, pools, `makeVehicle`) with `vehicle-models.js` (kinds), `vehicle-body.js` (car
+  bodies and their fittings), `vehicle-geom.js` (batch builder, wheels), `vehicle-materials.js`, `vehicle-cockpit.js`.
 - **Game**: `main.js` (the `Game` core: options, menu, start, city load, loop) with method groups `game-drive.js`,
   `game-story.js`, `game-foot.js`, `game-menus.js`, `game-conditions.js`, `game-road.js`, `game-spots.js`,
   `game-debug.js`, shared `game-common.js`.
@@ -248,10 +248,11 @@ exports plus focused modules; importers never import the parts.
   setLights, flash, setBrake(on|null)}`. `opts.city` `'bucharest'|'seattle'` (default `setFleetCity(cityId)`);
   `opts.instanced: true` draws every vehicle of a kind through shared `InstancedMesh`es filled in a chained
   `THREE.Scene.prototype.onBeforeRender` hook (do not replace `scene.onBeforeRender` on such scenes); `opts.lod: 'parked'`
-  gives the cheap two-mesh model. Brake lights are automatic from motion (`userData.parked = true` disables).
+  gives the parked model as two meshes. Brake lights are automatic from motion (`userData.parked = true` disables).
 - Kinds: `VEHICLE_KINDS` (cars, `taxi`, `police`, `stb-bus`, `trolleybus`, `tram-v3a`, `tram-imperio`, `kcm-bus`,
   `kcm-artic`, `bus` city alias). Helpers `fleetMix(cityId)`, `pickFleetKind`, `pickTransitKind`, `fleetColor`,
-  `vehicleSize`, `vehicleTriangles(kind, 'near'|'far'|'parked')`, `setFleetOptions`, `fleetStats`,
+  `vehicleSize`, `vehicleTriangles(kind, 'near'|'far'|'parked'|'hi')`, `setFleetOptions`, `setFleetDetail(on)` (close-up
+  car models and detailed nearby parked cars in the main view; `render.js` sets it per quality tier), `fleetStats`,
   `makeParkedCars(cars, opts)` (one static `InstancedMesh` per kind; build one group per cell), `addPreRenderHook(fn)`,
   `getVehicleEnvMap()`. `sourceVehicleDimensions(actor)` measures emitted upright geometry for clearance checks.
 - `makeCrowd({ max, city, season, weather, rng, castShadow })` → instanced pedestrians in 2 draw calls: `crowd.object`,

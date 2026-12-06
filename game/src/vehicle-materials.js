@@ -17,6 +17,12 @@ const EMIS_GLSL = `
     float eBase = eRaw - 10.0 * isTail - 20.0 * isSign;
     float eK = mix(mix(1.0, 4.5, vLB.x), 2.2, isSign) + isTail * vLB.y * 2.6;
     totalEmissiveRadiance += diffuseColor.rgb * eBase * eK;`;
+/** depth layers (aMat.w = painted + 2 × layer): lamps, grilles, plates and shut lines are patches lying on the body.
+ *  Each layer is drawn 1.5 cm nearer the eye along its own view ray, so it stays where it is on screen, never sinks
+ *  into the curved body under it, and the layers stack without fighting. */
+const LAYER_GLSL = `
+    { float dl = floor(aMat.w * 0.5 + 0.01);
+      if (dl > 0.0) { mvPosition.xyz -= normalize(mvPosition.xyz) * dl * 0.015; gl_Position = projectionMatrix * mvPosition; } }`;
 /** classic (per-mesh) parts material: uLB = (lights, brake) uniform */
 function partsMaterial(lights) {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1 });
@@ -25,7 +31,8 @@ function partsMaterial(lights) {
     m.onBeforeCompile = (sh) => {
         sh.uniforms.uLB = m.userData.uLB; sh.uniforms.uDirect = m.userData.uDirect;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMat;\nvarying vec4 vMat;')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat;');
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = vec4(aMat.xyz, mod(aMat.w, 2.0));')
+            .replace('#include <project_vertex>', '#include <project_vertex>\n' + LAYER_GLSL);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMat;\nuniform vec2 uLB;\nuniform float uDirect;\n#define vLB uLB')
             .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
                 reflectedLight.directDiffuse *= uDirect; reflectedLight.directSpecular *= uDirect;
@@ -36,7 +43,7 @@ function partsMaterial(lights) {
             .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vMat.z;')
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + EMIS_GLSL);
     };
-    m.customProgramCacheKey = () => 'vehicleParts2';
+    m.customProgramCacheKey = () => 'vehicleParts3';
     return track(m);
 }
 /** instanced fleet material: one draw call per kind × LOD; per instance aPaint (linear rgb) + aLB (lights, brake) */
@@ -48,8 +55,9 @@ function newFleetMaterial(envI) {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: envI });
     m.onBeforeCompile = (sh) => {
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMat;\nattribute vec3 aPaint;\nattribute vec2 aLB;\nvarying vec4 vMat;\nvarying vec2 vLB;\nvarying float vCarY;')
-            .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = mix(color.rgb, aPaint, aMat.w);')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat; vLB = aLB; vCarY = position.y;');
+            .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = mix(color.rgb, aPaint, mod(aMat.w, 2.0));')
+            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = vec4(aMat.xyz, mod(aMat.w, 2.0)); vLB = aLB; vCarY = position.y;')
+            .replace('#include <project_vertex>', '#include <project_vertex>\n' + LAYER_GLSL);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMat;\nvarying vec2 vLB;\nvarying float vCarY;')
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vMat.y;')
             // clear coat on the paint (aMat.w): the shallower the view, the more of the sky it mirrors; road film on the
@@ -61,7 +69,7 @@ function newFleetMaterial(envI) {
                 metalnessFactor = mix(metalnessFactor, 0.95, ccF * 0.85); roughnessFactor = mix(roughnessFactor, 0.06, ccF);`)
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + EMIS_GLSL);
     };
-    m.customProgramCacheKey = () => 'vehicleFleet2';
+    m.customProgramCacheKey = () => 'vehicleFleet3';
     m.userData.envScale = envI;
     return track(m);
 }

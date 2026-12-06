@@ -51,7 +51,8 @@ that chapter tells its part of the CV.
   Place. Activities need participation; pausing or leaving cancels them. Visits and achievements from removed spots
   stay in old saves and do not count.
 - **A living city.** Country-specific traffic (taxis, vans, police; STB trams, trolleybuses and buses; King County
-  Metro) on real lanes, one-ways, turn lanes, signals and speed limits; density by hour and rush-hour standstills at
+  Metro; unbranded cars with rounded bodies, real wheels, lamps, grilles and plates, parked ones included) on real
+  lanes, one-ways, turn lanes, signals and speed limits; density by hour and rush-hour standstills at
   real hotspots (Piața Victoriei, Piața Unirii, Bd. Dimitrie Pompeiu, I-405); trams on their mapped rails and stops;
   honking and NPC dialogue (Romanian lines with an English gloss, gated by place, time and weather); pedestrians
   dressed for the season; fuel at the stations mapped in OSM; speed / red-light cameras; turn-by-turn navigation on the

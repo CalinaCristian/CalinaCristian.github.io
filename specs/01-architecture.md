@@ -258,7 +258,13 @@ exports plus focused modules; importers never import the parts.
   `crowd.dress(i, outfit|null)`, `crowd.setWeather(kind)`, `crowd.stats`, `crowd.dispose()`. `dressFor(cityId, season,
   weather, rng, kind)`, `CROWD_FLAGS`, `CROWD_POSES` (incl. `sit`, `phone`, `photo`, `wave`, `point`, `flag`, `talk`,
   `guitar`, `umbrella`, `cheer`, activity-owned `throw` / `catch`), `seasonOf(date)`, `setCrowdOptions`,
-  `crowdTriangles()`. `pose` and `prop` persist until the next `set` with that key.
+  `crowdTriangles()`. `pose` and `prop` persist until the next `set` with that key. An outfit is `{ top, bottom, skin,
+  hair, acc, flags, build? }`: `flags` (`CROWD_FLAGS`) choose the garments (jacket / long coat, short sleeves, skirt,
+  shorts, tights, scarf, hat), the hair (long, tied, buzz cut) and the accessories; `build` is `[width, depth]` of the
+  body, height is the caller's `scale`. The person is procedural geometry and shader code only (no model or texture
+  files): one near model of at most 2 500 triangles and one far model of at most 126, the same on every quality tier;
+  garments recolour and offset the body's own skin in the vertex shader, the face is drawn in the fragment shader, and
+  the walk cycle (hips, knees, shoulders, elbows) runs in the vertex shader with no per-person CPU work.
 
 ### Canvas text (`canvasText.js`)
 - `fitText(ctx, text, maxWidth, {maxSize, minSize, maxLines, maxHeight, lineHeight, font(size), label})` → `{size, font,

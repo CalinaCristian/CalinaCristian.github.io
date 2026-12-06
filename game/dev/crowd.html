@@ -1,16 +1,39 @@
 <!doctype html><html><head><meta charset="utf-8"><title>Crowd model check</title><style>html,body{margin:0;background:#556}canvas{display:block}</style></head><body>
 <script type="module">
-// dev: close-up of the crowd person model (outfits, coats, props) — ?n=6&coat=1&night=0
+// dev: close-up of the crowd person model.
+//   ?n=6&season=winter&city=bucharest&coat=1   random outfits          ?show=outfits   one of every garment / accessory
+//   ?show=walk    one walker at 8 phases of the stride                 ?show=poses     every idle pose with its prop
+//   &yaw=1.57 (turn everyone)  &dist=4.2 (camera distance)  &h=1.4 (camera height)  &far=1 (the far model)  &night=1
 import * as THREE from '../vendor/three.module.min.js';
-import { makeCrowd, dressFor, CROWD_FLAGS } from '../src/crowd.js';
-const q = new URLSearchParams(location.search), N = +(q.get('n') || 6);
+import { makeCrowd, dressFor, setCrowdOptions, crowdTriangles, CROWD_FLAGS as F } from '../src/crowd.js';
+const q = new URLSearchParams(location.search), show = q.get('show'), city = q.get('city') || 'bucharest', season = q.get('season') || 'winter';
 const r = new THREE.WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.setPixelRatio(1); document.body.appendChild(r.domElement);
-const scene = new THREE.Scene(); scene.background = new THREE.Color('#8fa3b8');
-scene.add(new THREE.HemisphereLight('#dfe8f5', '#4a4038', 1.2)); const sun = new THREE.DirectionalLight('#fff4e0', 2.2); sun.position.set(3, 6, 4); scene.add(sun);
+const night = q.get('night') === '1';
+const scene = new THREE.Scene(); scene.background = new THREE.Color(night ? '#141a26' : '#8fa3b8');
+scene.add(new THREE.HemisphereLight('#dfe8f5', '#4a4038', night ? 0.25 : 1.2)); const sun = new THREE.DirectionalLight('#fff4e0', night ? 0.5 : 2.2); sun.position.set(3, 6, 4); scene.add(sun);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial({ color: '#6b6560' })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
-const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100); cam.position.set(0, 1.4, 4.2); cam.lookAt(0, 1.0, 0);
+const dist = +(q.get('dist') || 4.2), cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 100); cam.position.set(0, +(q.get('h') || 1.4), dist); cam.lookAt(0, 1.0, 0);
+if (q.get('far') === '1') setCrowdOptions({ near: 0 });
 let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const crowd = makeCrowd({ max: N, city: q.get('city') || 'bucharest', season: q.get('season') || 'winter', rng, castShadow: false }); scene.add(crowd.object);
-for (let i = 0; i < N; i++) { const o = dressFor(q.get('city') || 'bucharest', q.get('season') || 'winter', null, rng); if (q.get('coat') === '1') o.flags |= CROWD_FLAGS.coat; crowd.dress(i, o); crowd.set(i, { x: (i - (N - 1) / 2) * 0.9, z: 0, yaw: Math.PI + (+(q.get('yaw') || 0)), pose: q.get('pose') || 0, prop: q.get('prop') || undefined }); }
-const tick = () => { crowd.update?.(1 / 60, cam); r.render(scene, cam); }; for (let k = 0; k < 3; k++) tick(); window.ready = true;
+const base = { top: '#3a5a8a', bottom: '#2c3e5c', skin: '#e8bc9a', hair: '#3b2a1e', acc: '#7a1f2b', flags: 0 };
+const OUTFITS = [
+    { ...base, top: '#f2f2ef', flags: F.shortSleeves }, { ...base, top: '#b3262b', bottom: '#6b5d4a', skin: '#a8704d', hair: '#1a1410', flags: F.shortSleeves | F.shorts | F.buzzCut },
+    { ...base, top: '#e9c46a', bottom: '#1c1d21', hair: '#8a6a48', flags: F.shortSleeves | F.skirt | F.longHair, build: [0.92, 0.95] }, { ...base, top: '#6b6e72', skin: '#7a4a30', hair: '#1a1410', flags: F.tiedHair | F.bag },
+    { ...base, top: '#1f2a44', flags: F.coat }, { ...base, top: '#9a7652', bottom: '#1c1d21', hair: '#9a9a96', flags: F.coat | F.longCoat | F.scarf | F.hat },
+    { ...base, top: '#5a1f2b', skin: '#f1cfb4', hair: '#b8a07a', flags: F.coat | F.skirt | F.tights | F.longHair, build: [0.93, 1] }, { ...base, top: '#18191c', flags: F.coat | F.umbrella | F.bag, build: [1.08, 1.1] },
+    dressFor(city, season, null, rng, 'worker'), dressFor(city, 'summer', null, rng, 'fan'),
+];
+const POSES = [['stand'], ['sit'], ['phone', 'phone'], ['photo', 'phone'], ['photo', 'camera'], ['wave'], ['point'], ['flag', 'flag'], ['talk'], ['guitar', 'guitar'], ['umbrella'], ['cheer'], ['play'], ['sitground']];
+const N = show === 'outfits' ? OUTFITS.length : show === 'walk' ? 8 : show === 'poses' ? POSES.length : +(q.get('n') || 6);
+const crowd = makeCrowd({ max: N, city, season, rng, castShadow: false }); crowd.count = N; scene.add(crowd.object);
+const yaw = Math.PI + (+(q.get('yaw') || 0)), gap = +(q.get('gap') || 0.9);
+for (let i = 0; i < N; i++) {
+    const o = show === 'outfits' ? OUTFITS[i] : dressFor(city, season, null, rng); if (q.get('coat') === '1') o.flags |= F.coat; crowd.dress(i, o);
+    const at = { x: (i - (N - 1) / 2) * gap, z: 0, yaw };
+    if (show === 'walk') crowd.set(i, { ...at, phase: i * Math.PI / 4, amp: 1 });
+    else if (show === 'poses') crowd.set(i, { ...at, pose: POSES[i][0], prop: POSES[i][1] || null });
+    else crowd.set(i, { ...at, pose: q.get('pose') || 0, prop: q.get('prop') || undefined, phase: +(q.get('phase') || 0), amp: +(q.get('amp') || 0) });
+}
+window.crowdTriangles = crowdTriangles();
+for (let k = 0; k < 3; k++) r.render(scene, cam); window.ready = true;
 </script></body></html>

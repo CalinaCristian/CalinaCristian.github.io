@@ -59,7 +59,8 @@ that chapter tells its part of the CV.
   the locals, and binoculars on its terrace; at the Palace of the Parliament a guessing game with a tour group
   ("Ghici cât?"), the marathon's finishing straight against two runners and, from 27 November to 27 December, a mulled
   wine at the Christmas market on the square; up the Space Needle (elevator, a Skyriser bench, the turning glass
-  floor), dodging the International Fountain's jets and playing the Sonic Bloom flowers at Seattle Center; at Pike
+  floor), dodging the International Fountain's jets, playing the Sonic Bloom flowers and walking into the Chihuly
+  Glasshouse through its sliding doors (south gable from the garden path, west wall from the Art Plaza) at Seattle Center; at Pike
   Place the fish crew throwing salmon to one another all day and five thrown at you (hands under the closing ring,
   clamp, throw it back), the line at the first Starbucks and a heart or an initial in gum on the Gum Wall. Food and drink are
   eaten and drunk by your own hands: a fork spears a mic, draws it through the mustard and brings it back from the

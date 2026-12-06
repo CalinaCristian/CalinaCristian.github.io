@@ -411,6 +411,7 @@ export default {
         seattleCenterPlanting(ctx, { needle: { x: NEEDLE.x, z: NEEDLE.z, pavR: NL.pavR } }); // live OSM trees, the Armory's woods, the pavilion's beds
         const P = ctx.painter;
         P.circle(NEEDLE.x, NEEDLE.z, 30, '#b4afa6', 'slab'); P.circle(NEEDLE.x, NEEDLE.z, NL.pavR + 0.4, '#8d8a84', 'slab');
+        chi.paint(P); // the Glasshouse floor and the paving to its doors, over the mapped garden areas
         buildFountain(ctx);
         // the International Fountain (OSM w35352476), west of the spot extract: the native ground grows to take it
         const intl = internationalFountain(ctx);
@@ -440,7 +441,7 @@ export default {
         // are temporary game aids, not invented museum hardware.
         ctx.extras.chihulyFraming = photoHunt(ctx, { x: chi.cx + 3, z: chi.cz, title: 'Frame the Chihuly suspended sculpture',
             unavailable: 'Dale Chihuly’s suspended forms are modelled from public descriptions.',
-            targets: [.2, .5, .8].map((t, i) => ({ label: ['North hanging forms', 'Central hanging forms', 'South hanging forms'][i], x: chi.cx - 1, y: chi.y0 + chi.H - 4.6, z: lerp(chi.bb.z0 + 3, chi.bb.z1 - 3, t), radius: .65, surfaceTolerance: 1.2, holdSeconds: .35 })),
+            targets: [.2, .5, .8].map((t, i) => ({ label: ['North hanging forms', 'Central hanging forms', 'South hanging forms'][i], ...chi.glasshouse.axis(lerp(0.1, 0.9, t), chi.H - 4.6), radius: .65, surfaceTolerance: 1.2, holdSeconds: .35 })),
             onDone: s => seaActivity(s, 'lm-chihuly-glasshouse', 'space-needle', '🌺 Glasshouse details framed', 'You framed three parts of Dale Chihuly’s suspended sculpture using your own camera view.') });
         // ---- spawn
         // Arrive on the mapped public approach, 8.3 m from the entrance;
@@ -450,16 +451,16 @@ export default {
         ctx.crowdCfg = {
             personas: { tourist_us: 5, local: 2, tech: 1.5, tourist_cn: 2, tourist_kr: 1.5, tourist_jp: 1.5, tourist_de: 1, tourist_es: 1, tourist_ca: 1.5, tourist_in: 1.5, kid: 2, photographer: 1 },
             walkers: 40,
-            paths: d.ways.filter((w) => (w.k === 'pedestrian' || w.k === 'footway') && w.pts.length > 1 && !w.layer && w.indoor !== 'yes').map((w) => w.pts),
+            paths: [...d.ways.filter((w) => (w.k === 'pedestrian' || w.k === 'footway') && w.pts.length > 1 && !w.layer && w.indoor !== 'yes').map((w) => w.pts), ...chi.crowdPaths],
             groups: [
                 { line: [[NEEDLE.x + 1.6, NEEDLE.z + 20.6], [NEEDLE.x + 6.5, NEEDLE.z + 21.6], [NEEDLE.x + 10.5, NEEDLE.z + 24.6]], n: 10, act: 'queue', personas: ['tourist_us', 'tourist_cn', 'tourist_in', 'tourist_kr', 'kid', 'tourist_es'] },
                 ...(bloomAt ? [{ x: bloomAt.x + 9, z: bloomAt.z - 8, r: 2.5, n: 4, act: 'photo', look: [bloomAt.x, bloomAt.z], personas: ['tourist_us', 'kid', 'tourist_jp', 'local'] }] : []),
                 { x: NEEDLE.x - 2, z: NEEDLE.z + 34, r: 3, n: 7, act: 'photo', look: [NEEDLE.x, NEEDLE.z], personas: ['tourist_us', 'tourist_cn', 'tourist_jp', 'photographer'] },
                 { x: NEEDLE.x + 8, z: NEEDLE.z + 44, r: 4, n: 5, act: 'watch', look: [NEEDLE.x, NEEDLE.z], personas: ['tourist_de', 'tourist_ca', 'local'] },
                 { x: NEEDLE.x - 12, z: NEEDLE.z + 40, r: 0.5, n: 1, act: 'perform', look: [NEEDLE.x, NEEDLE.z + 34], personas: ['busker'], prop: 'guitar' },
-                { x: chi.cx, z: chi.cz, r: 6, n: 8, act: 'photo', look: [chi.cx, chi.cz], y: chi.y0, personas: ['tourist_us', 'tourist_kr', 'tourist_jp', 'tourist_cn', 'photographer'] },
+                { ...chi.glasshouse.axis(0.3), r: 5, n: 8, act: 'photo', look: [chi.cx, chi.cz], y: chi.y0, personas: ['tourist_us', 'tourist_kr', 'tourist_jp', 'tourist_cn', 'photographer'] },
                 { x: chi.sunC.x + 7, z: chi.sunC.z + 2, r: 2, n: 4, act: 'watch', look: [chi.sunC.x, chi.sunC.z], personas: ['tourist_us', 'tourist_de', 'kid'] },
-                { x: chi.bb.x1 + 4, z: chi.cz + 12, r: 0.3, n: 1, act: 'watch', look: [chi.bb.x1 + 10, chi.cz + 12], personas: ['staff'] },
+                { x: chi.staff.x, z: chi.staff.z, r: 0.3, n: 1, act: 'watch', look: chi.staff.look, personas: ['staff'] }, // beside the garden door
                 { x: 111.3, z: -73.5, r: 1.2, n: 3, act: 'watch', look: [111.3, -76], personas: ['local', 'tourist_us'] },
                 { x: -20, z: -78, r: 3, n: 6, act: 'watch', look: [-40, -86], personas: ['tourist_us', 'local', 'tech', 'kid'] },
                 ...needle.groups,

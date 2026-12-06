@@ -289,6 +289,12 @@ R15.12 **Technical contracts**:
   walker stands on. A glass floor reads as a floor by day and by night: besides the sky it mirrors its own lit room,
   most at a glancing angle (the Loupe: `FLOOR_GLASS` in `spots/space-needle.js`), so nobody seems to hang above the
   structure under it. Check: `game/dev/harness/tourist-floor-seen-check.cjs`.
+- Glass walls and their doors: a hall drawn in glass stands on its mapped footprint, not on the footprint's bounding
+  box. A pane a walker can reach reads as glass by day and by night from 3 m head-on: a gasket round every pane, a tint,
+  a reflection that grows at a glancing angle, a sill, and two bands of safety dots at 1.0 and 1.5 m. A doorway in the
+  colliders is exactly the drawn opening, its door leaves stand open and its frame is heavier than the glazing bars;
+  the door is lit at night. Crowd routes pass through the doorways and cross no glass (the Chihuly Glasshouse:
+  `spots/scenes/seattle-center-glasshouse.js`).
 - No invisible obstacles: whatever stops the walker or a rented bike is drawn there. Colliders cover what is drawn
   (each table, sofa, planter or stand, not a box over their group); a person who is not drawn (`hidden`) is not an
   obstacle; a slab or wall end no higher than a kerb (0.35 m above the feet) is stepped over; every open stretch of a

@@ -1,9 +1,8 @@
 // Chihuly Garden and Glass for scenes/seattle-center.js (split out by spec 22): the Glasshouse with its suspended
 // sculpture and the garden glass.
-import { declareInterior } from '../precip-shelter.js';
 import * as THREE from '../../../vendor/three.module.min.js';
-import { GeoBatch, rng, clamp, lerp, polyBox, compactTriangles } from '../kit.js';
-import { signBoard } from '../props.js';
+import { GeoBatch, rng, clamp, lerp, polyBox, inPoly, compactTriangles } from '../kit.js';
+import { buildGlasshouse } from './seattle-center-glasshouse.js';
 
 // ---------------------------------------------------------------------------- Chihuly Glasshouse + suspended sculpture + garden glass
 /** a Chihuly "Persian"-like form: a shallow ruffled bowl / trumpet with a wavy rim (lathe + rim displacement) */
@@ -36,50 +35,31 @@ function buildChihuly(ctx) {
     const d = ctx.data, g = ctx.ground;
     const gh = d.buildings.find((b) => b.id === 'w329416207');
     ctx.skipBuildings.add('w329416207');
-    const bb = polyBox(gh.poly), cx = (bb.x0 + bb.x1) / 2, cz = (bb.z0 + bb.z1) / 2, W = bb.x1 - bb.x0, D = bb.z1 - bb.z0, y0 = g.heightAt(cx, cz);
-    // Glasshouse: steel frame, clear glass walls, gambrel roof (ridge along z, the long side), 12.2 m tall
-    const H = 12.2, eave = 7.4, kneeH = 10.4, b = new GeoBatch(), steel = '#5a6166';
-    const glass = new THREE.MeshStandardMaterial({ color: '#dceff4', transparent: true, opacity: 0.22, roughness: 0.02, metalness: 0.0, envMapIntensity: 2.2, depthWrite: false, side: THREE.DoubleSide, emissive: new THREE.Color('#ffe3b8'), emissiveIntensity: 0 }); glass.userData.nightEmissive = 0.08; glass.name = 'spot-glasshouse'; glass.forceSinglePass = true;
-    const prof = (u) => { const a = Math.abs(u) / (W / 2); return a > 0.72 ? eave + (1 - a) / 0.28 * (kneeH - eave) : kneeH + (0.72 - a) / 0.72 * (H - kneeH); }; // gambrel section height at offset u
-    const gGeo = new THREE.BufferGeometry(), pos = [];
-    const us = [-W / 2, -W / 2 * 0.72, 0, W / 2 * 0.72, W / 2];
-    for (let i = 0; i < us.length - 1; i++) { const ua = us[i], ub = us[i + 1], ya = prof(ua), yb = prof(ub); pos.push(cx + ua, y0 + ya, bb.z0, cx + ub, y0 + yb, bb.z0, cx + ub, y0 + yb, bb.z1, cx + ua, y0 + ya, bb.z0, cx + ub, y0 + yb, bb.z1, cx + ua, y0 + ya, bb.z1); }
-    for (const z of [bb.z0, bb.z1]) for (let i = 0; i < us.length - 1; i++) { const ua = us[i], ub = us[i + 1]; pos.push(cx + ua, y0, z, cx + ub, y0, z, cx + ub, y0 + prof(ub), z, cx + ua, y0, z, cx + ub, y0 + prof(ub), z, cx + ua, y0 + prof(ua), z); }
-    for (const x of [bb.x0, bb.x1]) pos.push(x, y0, bb.z0, x, y0, bb.z1, x, y0 + eave, bb.z1, x, y0, bb.z0, x, y0 + eave, bb.z1, x, y0 + eave, bb.z0);
-    gGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gGeo.computeVertexNormals();
-    const glassMesh = new THREE.Mesh(gGeo, glass); glassMesh.name = 'glasshouse-glass'; glassMesh.renderOrder = 3; ctx.add(glassMesh);
-    declareInterior(ctx, { box: bb, y0: y0 - 1, y1: y0 + H, name: 'chihuly-glasshouse' }); // glazed roof: no rain or snow inside
-    // frame: portal frames every 3 m along z + mullions
-    for (let z = bb.z0; z <= bb.z1 + 0.01; z += D / Math.round(D / 3)) {
-        for (let i = 0; i < us.length - 1; i++) b.rod([cx + us[i], y0 + prof(us[i]), z], [cx + us[i + 1], y0 + prof(us[i + 1]), z], 0.09, steel, 'metal', 5);
-        for (const x of [bb.x0, bb.x1]) b.rod([x, y0, z], [x, y0 + eave, z], 0.1, steel, 'metal', 5);
-    }
-    for (const u of us) b.rod([cx + u, y0 + prof(u), bb.z0], [cx + u, y0 + prof(u), bb.z1], 0.08, steel, 'metal', 5);
-    for (let y = 2.5; y < eave; y += 2.5) for (const x of [bb.x0, bb.x1]) b.rod([x, y0 + y, bb.z0], [x, y0 + y, bb.z1], 0.05, steel, 'metal', 4);
-    for (const z of [bb.z0, bb.z1]) for (let u = -W / 2; u <= W / 2 + 0.01; u += W / 8) b.rod([cx + u, y0, z], [cx + u, y0 + prof(u), z], 0.06, steel, 'metal', 4);
-    b.box(cx, y0 - 0.05, cz, W, 0.12, D, '#6f6a62', 'stone'); // dark radiant floor
-    ctx.add(b.build('glasshouse-frame'));
-    // walls on three sides; the east side (Art Plaza, sliding doors) stays open so you can walk in under the sculpture
-    for (const [ax, az, bx2, bz] of [[bb.x0, bb.z0, bb.x1, bb.z0], [bb.x0, bb.z1, bb.x1, bb.z1], [bb.x0, bb.z0, bb.x0, bb.z1]]) ctx.collider({ wall: true, ax, az, bx: bx2, bz, y0a: y0 - 1, y1a: y0 + 8, y0b: y0 - 1, y1b: y0 + 8, nx: 0, nz: 1, intended: true }); // Glasshouse glass
+    // (bb: the footprint's bounding box, kept for the garden layout west of the hall; the hall itself stands on the mapped
+    // rectangle, see seattle-center-glasshouse.js)
+    const bb = polyBox(gh.poly), D = bb.z1 - bb.z0;
+    const G = buildGlasshouse(ctx, gh), { cx, cz, y0, H, HL } = G;
+    /** the node of a mapped way nearest a point (the crowd's route network joins lines at shared nodes) */
+    const nearest = (id, [px, pz], ok = () => true) => { let best = null, bd = 12; for (const [x, z] of d.ways.find((w) => w.id === id)?.pts || []) { const dd = Math.hypot(x - px, z - pz); if (dd < bd && ok(x, z)) { bd = dd; best = [x, z]; } } return best; };
     // the suspended sculpture: ≈ 30 m of red / orange / yellow / amber forms hanging under the ridge
     // ≈ 30 m long mass of ruffled red / orange / amber / yellow "Persian" forms layered under the ridge, opening outward
     const S = glassForms(1300, ['#c8161d', '#d7261e', '#e8541c', '#f07a1a', '#f6a21f', '#f9c63a', '#b8340f', '#e03a24', '#ff8c2a'], { seed: 7, shape: 'persian' });
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), r = S.r, up = new THREE.Vector3(0, 1, 0), dir = new THREE.Vector3();
-    const axisY = y0 + H - 3.4, L0 = bb.z0 + 3, L1 = bb.z1 - 3;
+    const axisY = y0 + H - 3.4, L0 = -HL + 3, L1 = HL - 3; // along the hall's own axis
     for (let i = 0; i < 1300; i++) {
-        const t = r(), z = lerp(L0, L1, t), env = Math.sin(Math.PI * clamp(t * 1.08 - 0.04, 0, 1)) ** 0.5; // tapered ends
+        const t = r(), la = lerp(L0, L1, t), env = Math.sin(Math.PI * clamp(t * 1.08 - 0.04, 0, 1)) ** 0.5; // tapered ends
         const a = -Math.PI * (0.05 + 0.9 * r()) - Math.PI * 0 , rad = (1.6 + 1.3 * env) * (0.75 + 0.3 * r());          // lower half of the section (hangs)
-        const x = cx + Math.cos(a) * rad * 1.25, y = axisY + Math.sin(a) * rad * 0.9 + 0.8;
-        dir.set(Math.cos(a) * 1.25, Math.sin(a) * 0.9, (r() - 0.5) * 0.6).normalize(); q.setFromUnitVectors(up, dir);
+        const [x, z] = G.at(la, Math.cos(a) * rad * 1.25), y = axisY + Math.sin(a) * rad * 0.9 + 0.8;
+        { const [ex, ez] = G.at((r() - 0.5) * 0.6, Math.cos(a) * 1.25); dir.set(ex - cx, Math.sin(a) * 0.9, ez - cz).normalize(); } q.setFromUnitVectors(up, dir);
         q.multiply(new THREE.Quaternion().setFromEuler(e.set(0, r() * 6.28, 0)));
         const sc = (0.9 + r() * 1.5) * (0.7 + 0.5 * env); m4.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sc, sc * (0.8 + r() * 0.5), sc)); S.im.setMatrixAt(i, m4);
     }
     // the hanging steel armature + cables to the ridge
-    { const ab = new GeoBatch(); ab.rod([cx, axisY + 0.6, L0], [cx, axisY + 0.6, L1], 0.08, '#2c3236', 'metal', 6); for (let z = L0; z <= L1; z += 3) ab.rod([cx, axisY + 0.6, z], [cx, y0 + H - 0.3, z], 0.015, '#9aa0a4', 'steel', 3); ctx.add(ab.build('chihuly-armature')); }
+    { const ab = new GeoBatch(), A = (la, y) => { const [x, z] = G.at(la, 0); return [x, y, z]; }; ab.rod(A(L0, axisY + 0.6), A(L1, axisY + 0.6), 0.08, '#2c3236', 'metal', 6); for (let la = L0; la <= L1 + 0.01; la += G.bay) ab.rod(A(la, axisY + 0.6), A(la, y0 + H - 0.3), 0.015, '#9aa0a4', 'steel', 3); ctx.add(ab.build('chihuly-armature')); }
     S.im.name = 'chihuly-suspended'; ctx.add(S.im);
     ctx.onNight((k) => ctx.scene.traverse((o) => { const u = o.material?.userData?.glassNight; if (u) u.value = k; }));
     // interior lighting at night: warm downlights in the Glasshouse (render lamp points, no posts)
-    for (let z = bb.z0 + 4; z < bb.z1 - 2; z += 8) ctx.lampPoints.push({ x: cx, z, y: y0 + 0.02, h: H - 1, noPost: true });
+    for (let la = -HL + 4; la < HL - 2; la += 8) { const [x, z] = G.at(la, 0); ctx.lampPoints.push({ x, z, y: y0 + 0.02, h: H - 1, noPost: true }); }
     // garden glass (outside, west of the Glasshouse): the yellow "sun", blue floats, red reeds, purple / white forms in the beds
     const sunC = { x: bb.x0 - 16, z: cz - 2 };
     const sun = glassForms(260, ['#f7d21d', '#f9e04a', '#f2b80f', '#ffe066'], { seed: 3 });
@@ -95,12 +75,15 @@ function buildChihuly(ctx) {
     const P = ctx.painter;
     P.circle(sunC.x, sunC.z, 6.5, '#2d6a2a', 'grass'); P.circle(sunC.x, sunC.z, 5.6, '#1d1a17', 'dirt');
     P.custom((x, T, k, isMask) => { if (isMask) return; x.strokeStyle = '#b9b5ab'; x.lineWidth = 3.2 * k; x.lineCap = 'round'; x.beginPath(); const [a1, a2] = T(bb.x0 - 4, bb.z0 - 6), [b1, b2] = T(sunC.x - 9, sunC.z - 14), [c1, c2] = T(sunC.x - 14, sunC.z + 8), [d1, d2] = T(bb.x0 - 4, bb.z1 + 4); x.moveTo(a1, a2); x.bezierCurveTo(b1, b2, c1, c2, d1, d2); x.stroke(); });
-    const rr = rng(21);
-    for (let i = 0; i < 160; i++) { const x = bb.x0 - 40 + rr() * 38, z = bb.z0 - 14 + rr() * (D + 26); if (Math.hypot(x - sunC.x, z - sunC.z) < 7) continue; ctx.trees.push({ x, z, kind: 'broad', s: rr() < 0.18 ? 0.45 + rr() * 0.3 : 0.22 + rr() * 0.15, c: rr() < 0.3 ? '#5a3a4a' : undefined }); }
-    // entrance sign on the Needle plaza side
-    const sg = signBoard('CHIHULY GARDEN AND GLASS', 6.8, 0.7, { bg: '#1d1d1f', fg: '#f4f1ea', font: (s) => `600 ${s}px "Gill Sans", "Helvetica Neue", sans-serif` });
-    sg.position.set(bb.x1 + 3.5, y0 + 1.25, cz + 10); sg.rotation.y = Math.PI / 2; ctx.add(sg);
-    { const wb = new GeoBatch(); wb.box(bb.x1 + 3.4, y0, cz + 10, 0.5, 0.85, 7.4, '#3a3a3c', 'stone', Math.PI / 2 * 0); ctx.add(wb.build('chihuly-sign-wall')); ctx.box(bb.x1 + 3.4, cz + 10, 0.3, 3.7, 0, { prop: true, h: 1.6 }); }
-    return { cx, cz, bb, sunC, y0, H };
+    const rr = rng(21), plaza = d.ways.find((w) => w.id === 'w329416215')?.pts; // (no shrub on the mapped Art Plaza paving or in the hall)
+    for (let i = 0; i < 160; i++) { const x = bb.x0 - 40 + rr() * 38, z = bb.z0 - 14 + rr() * (D + 26); if (Math.hypot(x - sunC.x, z - sunC.z) < 7 || G.inside(x, z, 1.5) || (plaza && inPoly(x, z, plaza))) continue; ctx.trees.push({ x, z, kind: 'broad', s: rr() < 0.18 ? 0.45 + rr() * 0.3 : 0.22 + rr() * 0.15, c: rr() < 0.3 ? '#5a3a4a' : undefined }); }
+    const staff = (() => { const [x, z] = G.at(HL + 1.3, G.doors[0].half + 0.9); return { x, z, look: G.at(HL + 9, G.doors[0].half + 0.9) }; })();
+    return { cx, cz, bb, sunC, y0, H, glasshouse: G, staff,
+        /** ground paint that has to go on after the mapped areas: the hall's floor and the paving from the mapped paths to its doors */
+        paint(P) { const [dS, dW] = G.doors;
+            P.poly(G.rect, '#77726a', 'slab');
+            P.line([G.at(HL + 2.4, 0), [dS.x, dS.z]], 2.6, '#c7c2b6', 'slab', { cap: 'butt' }); P.line([G.at(dW.c, -G.HW - 2.4), [dW.x, dW.z]], 2.6, '#c7c2b6', 'slab', { cap: 'butt' }); },
+        /** crowd routes: through the hall door to door, joined to the mapped ring path (w329416212) and the Art Plaza (w329416215) */
+        crowdPaths: [[nearest('w329416212', G.sOut), ...G.route, nearest('w329416215', G.wOut, (x, z) => !G.inside(x, z, 1.5))].filter(Boolean)] };
 }
 export { buildChihuly };

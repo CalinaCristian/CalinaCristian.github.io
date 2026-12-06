@@ -59,7 +59,7 @@ exports plus focused modules; importers never import the parts.
   `index.js`: the overview generator, the visual harness and tests read it as text. Kits with parts: `buc.js`
   (+ `buc-terraces.js`), `space-needle.js` (+ `space-needle-frame.js`), `scenes/sea-common.js`
   (+ `scenes/sea-models.js`); scene parts `scenes/old-town-landmarks.js`,
-  `scenes/seattle-center-chihuly.js`.
+  `scenes/seattle-center-chihuly.js` (+ `scenes/seattle-center-glasshouse.js`).
 - **Dinamo pitch paint**: `landmark-pitch-paint-coverage.js` joins the two generated halves
   `landmark-pitch-paint-coverage-a.js` / `-b.js` (`tools/landmarks/generate-pitch-paint.py`).
 - Method groups are plain classes copied onto the prototype by `mixin.js` (same descriptors as a class body; a name

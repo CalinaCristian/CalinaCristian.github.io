@@ -128,8 +128,15 @@ Ground ≈ 40 m (OSM `ele=40` at the Needle).
   to 181.1 m, SkyLine ring 30.5–36.6 m, mid ring 61.0–64.0 m. Six legs in three pairs, white / light roof today (Galaxy Gold
   only in 1962, 2012, 2022–23), exterior glass elevators. Base pavilion: curved glass with a white soffit band, stone ball
   bollards (matched).
-- Chihuly Glasshouse (w329416207; 12.2 m, 418 m², 30.5 m red / orange / yellow suspended sculpture), Exhibition Hall
-  (w329416198); the garden glass sits in dense planting, fenced and ticketed.
+- Chihuly Glasshouse (`scenes/seattle-center-glasshouse.js`): on the mapped footprint w329416207, a 31.4 × 14.5 m
+  rectangle with its long axis 18° west of north, whose north gable is the shared wall with the Galleries (w329416198).
+  OSM tags: `building:material=glass`, `roof:shape=gambrel`, `height=10`, `roof:height=10`. Operator (cgg_glasshouse):
+  40 ft tall, 4,500 sq ft, a 100 ft suspended sculpture in red, orange, yellow and amber, a building that reflects
+  Chihuly's "lifelong appreciation for conservatories"; the rental includes the Art Plaza. Published descriptions: "a
+  minimum of steel framing" and clear Guardian SunGuard SN 62 glass (glassonweb, "Guardian Has This Glasshouse
+  Covered"); the sculpture hangs on cables from "steel arched frames" (a project write-up found by web search, page not
+  recorded). Sliding doors (natural ventilation, the operator's LEED note). Exhibition Hall (w329416198); the garden
+  glass sits in dense planting, fenced and ticketed.
 - MoPOP (w161587742, `building:material=steel`; Sky Church w1092469435, 22 m; 21,000 shingles on 3,000 panels): the seven
   OSM lobes are drawn in their tagged colours (maroon, silver, #6495ED, red, gold); the outline and Sky Church have no
   colour tag. The monorail passes through the building. Grass Blades (w1362384591; 44 m × 9.1 m, 110 blades),
@@ -166,6 +173,20 @@ Ground ≈ 40 m (OSM `ele=40` at the Needle).
   the mapped bed w394259987 by the pavilion.
 - Howard S. Wright fountain (w241876412), Armory (w231764919), Pacific Science Center (w394955903) at their mapped places.
 
+**Documented exception to OSM**: the Glasshouse ridge is 12.2 m (the operator's 40 ft), not the tagged `height=10`.
+
+**Estimates** (Glasshouse; no open drawing, photo or panorama of the hall was found, and none was traced): the section
+(walls to 7.4 m, then one curve per side through a knee at 10.4 m to the ridge: the arched frames of the description on
+the tagged gambrel); ten 3.14 m bays with a glazing bar at each half bay, transoms at 2.6 and 5.0 m, eight gable columns;
+the grey steel and the dark door portals; a 0.25 m concrete sill; the two bands of frosted safety dots at 1.0 and 1.5 m
+on the panes within reach. Entrances: both are four-panel sliding doors with the middle two panels slid open (the
+sources say only "sliding doors"). One is in the south gable, centred, where the mapped footway ring w329416212 comes
+within 1.6 m of the wall (clear opening 1.8 m); one is in the west wall, in the bay south of the middle, onto the
+mapped pedestrian area w329416215, taken to be the Art Plaza (clear opening 1.6 m). Their exact places, the entrance
+mats, the lit strip under each door head and the 2.4 m of paving from the mapped paths to the thresholds are estimates.
+The east wall (Space Needle side) has no door. The crowd walks door to door through the hall on a route joined to
+w329416212 and w329416215.
+
 **Estimates**: MoPOP's bulge (≤ 6 %), crown profile, 1.6 m lean, shingle size, metal sheen / iridescence and the 18 %
 toning of the tagged colours toward polished metal; the A-frames' inner end (copied from the east part); the lettering's
 face, its dark green colour and 26 m width; wood fill density
@@ -175,7 +196,9 @@ spacing; MoPOP height at the highest lobes ≈ 26–30 m; monorail beam ≈ 6–
 height tag (generic volume) and its arches have no OSM object.
 
 **Not modelled**: the Acrobat Constellation (n3211770205: three figures 21–25 ft on poles, mapped as one node, pole
-positions unknown); Chihuly's EXHIBITION ENTRANCE / bookstore signs and planted wall.
+positions unknown); Chihuly's EXHIBITION ENTRANCE / bookstore signs and planted wall, and any CHIHULY GARDEN AND GLASS
+name sign (no open source places one; none is drawn at the Glasshouse); the doorway from the Galleries into the
+Glasshouse's north gable (the Galleries have no interior).
 
 **Source gaps**: the Pacific Science Center arches (no OSM object, no panorama found shows them); the Needle pavilion's
 deeper soffit band (no measurement recorded).

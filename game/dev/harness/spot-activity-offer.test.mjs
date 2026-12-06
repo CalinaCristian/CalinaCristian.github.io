@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { offered, availability, offerName } from '../../src/spots/activity-offer.js';
 import { compileRaceCourse, createRace } from '../../src/spots/race-course.js';
 import { meter, reach } from '../../src/spots/petanque.js';
-import { waterTest, placeBuoys } from '../../src/spots/free-boat.js';
+import { waterTest, placeBuoys, reachableWater, bearingArrow } from '../../src/spots/free-boat.js';
 import { ACHIEVEMENTS } from '../../src/data.js';
 import { activityAvailable } from '../../src/spot-availability.js';
 import { ACTIVITIES } from '../../src/spots/index.js';
@@ -47,11 +47,17 @@ assert(water(10, 10) && !water(60, 40) && !water(0.5, 10) && !water(100, 60) && 
 const buoys = placeBuoys(water, { x: 10, z: 10 }, { reach: 200 });
 assert.equal(buoys.length, 3); for (const b of buoys) assert(water(b.x, b.z));
 for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) assert(Math.hypot(buoys[i].x - buoys[j].x, buoys[i].z - buoys[j].z) > 25);
+// an errand goal: only water that can be rowed to counts (not the island, not past the reach), with the rowed distance
+const cells = reachableWater(water, { x: 10, z: 10 }, { reach: 60 });
+assert(cells.length > 50 && cells.every(([x, z, d]) => water(x, z) && Math.hypot(x - 10, z - 10) <= 60 && d >= Math.hypot(x - 10, z - 10) - 1e-6));
+assert.deepEqual(reachableWater(water, { x: 60, z: 40 }), [], 'no water under the start: nothing to reach');
+// the panel arrow: forward = (sin yaw, cos yaw); heading south (+z), a goal to the west (-x) is to the right
+assert.equal(bearingArrow(0, 0, 0, 0, 10), '↑'); assert.equal(bearingArrow(0, 0, 0, 0, -10), '↓'); assert.equal(bearingArrow(0, 0, 0, -10, 0), '→'); assert.equal(bearingArrow(0, 0, Math.PI / 2, 10, 10), '↗');
 
 // ---- achievements follow the offer: retired ones do not count, the new ones do and are listed
 for (const key of ['old-town-lipscani:lipscani-photo-walk', 'arcul-de-triumf:arcul-baguette', 'space-needle:loupe', 'cismigiu:rotunda'])
     assert(!activityAvailable(ACHIEVEMENTS.find((a) => a.activity === key)), key);
-for (const key of ['arcul-de-triumf:arcul-petanque', 'pike-place:starbucks-coffee', 'old-town-lipscani:wcp-halba', 'cismigiu:rowboat']) {
+for (const key of ['arcul-de-triumf:arcul-petanque', 'pike-place:starbucks-coffee', 'old-town-lipscani:wcp-halba', 'cismigiu:rowboat', 'cismigiu:skating', 'cismigiu:chess-problem']) {
     const a = ACHIEVEMENTS.find((x) => x.activity === key); assert(a && a.live && activityAvailable(a), key);
     assert(ACTIVITIES.some((x) => `${x.spot}:${x.id}` === key), 'listed ' + key);
 }

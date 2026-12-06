@@ -76,8 +76,12 @@ backgammon)" there.
   Wikipedia (en, ro).
 
 ### Cișmigiu Gardens (`cismigiu`)
-- **Rowing boat / rink** (`lm-cismigiu-boat`): oldest central public park (1847); rowing in summer, skating since 1883
-  (rink, OSM seasonal=winter); hours not confirmed. Sources: Wikipedia (en, ro).
+- **Rowing boat** (`lm-cismigiu-boat`) and **rink** (`lm-cismigiu-skate`): oldest central public park (1847); rowing
+  in summer, skating since 1883 (rink, OSM w1508293151 `leisure=ice_rink`, seasonal=winter); hours and prices not
+  confirmed, none shown. Sources: Wikipedia (en, ro).
+- **Chess problem at the tables** (`lm-cismigiu-chess-problem`): mapped chess tables (OSM sport=chess) where regulars
+  play; the bet and the regular are written for the game ([bucharest-spots.md](bucharest-spots.md), "Cișmigiu
+  activities").
 
 ### People's Salvation Cathedral (`peoples-salvation-cathedral`)
 - **Nave and a candle** (`lm-cathedral-dome`): consecrated 2018; mosaics consecrated 26 October 2025, when it opened

@@ -48,7 +48,7 @@ export const SPOTS_ALL = [
     { id: 'arcul-de-triumf', city: 'bucharest', name: 'Arcul de Triumf', lat: 44.46632, lon: 26.07850, kind: 'walk', scene: 'arcul-de-triumf', blurb: 'Bucharest\'s 27 m granite triumphal arch (1936) for the First World War and the 1918 union, in a busy roundabout on Șoseaua Kiseleff.' },
     { id: 'village-museum', city: 'bucharest', name: 'Dimitrie Gusti National Village Museum', lat: 44.47085, lon: 26.07800, kind: 'walk', scene: 'buc-herastrau', blurb: 'A whole Romanian village of real wooden houses, wells and churches moved to the shore of Lake Herăstrău in 1936, with the 1722 church from Dragomirești.' },
     { id: 'herastrau-park', city: 'bucharest', name: 'King Michael I (Herăstrău) Park', lat: 44.46985, lon: 26.08310, kind: 'walk', scene: 'buc-herastrau', blurb: 'Bucharest\'s biggest park: an alley of stone busts of writers and composers, the Sleeping Nymph, a Japanese garden and the south tip of Lake Herăstrău.' },
-    { id: 'cismigiu', city: 'bucharest', name: 'Cișmigiu Gardens', lat: 44.43700, lon: 26.09120, kind: 'walk', scene: 'cismigiu', blurb: 'Bucharest\'s oldest public garden (1847–54): row on the winding lake and play table — backgammon — against a park regular.' },
+    { id: 'cismigiu', city: 'bucharest', name: 'Cișmigiu Gardens', lat: 44.43700, lon: 26.09120, kind: 'walk', scene: 'cismigiu', blurb: 'Bucharest\'s oldest public garden (1847–54): row on the winding lake (skate on it in winter), take a chess bet and play table — backgammon — against a park regular.' },
 ];
 /** spots still being built: loadable by id (dev page) but not listed in SPOTS / the game menu until verified */
 export const DEV_SPOTS = [
@@ -60,7 +60,7 @@ export const DEV_SPOTS = [
 export const ACTIVITIES = [
     // (owner, 2026-11-15) only interactive activities: the photo walks / framing rings, look-outs and walk-to goals are
     // retired (spot-availability.js RETIRED_ACTIVITIES); the Arc's baguette catch became pétanque
-    ['cismigiu', 'rowboat', 'Row a boat on the lake'], ['cismigiu', 'backgammon', 'Beat Doru at backgammon'],
+    ['cismigiu', 'rowboat', 'Row the boatman\'s errand'], ['cismigiu', 'skating', 'Skate three laps (winter)'], ['cismigiu', 'chess-problem', 'Mate in two at La Șahiști'], ['cismigiu', 'backgammon', 'Beat Doru at backgammon'],
     ['herastrau-park', 'boat', 'Boat on Lake Herăstrău'], ['village-museum', 'farmhouse', 'Collect a virtual household passport'],
     ['old-town-lipscani', 'wcp-bar', 'Hidden project'], ['old-town-lipscani', 'romanian-style', 'Romanian style'], ['old-town-lipscani', 'wcp-halba', 'A halbă at the hidden bar'],
     ['old-town-lipscani', 'caru-mici', 'Patru mici și o halbă at Caru’ cu Bere'], ['old-town-lipscani', 'carusel-book', 'Find the classic in Cărturești Carusel'],

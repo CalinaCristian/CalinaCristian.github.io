@@ -86,8 +86,22 @@ R15.11 **Visit content**:
   can talk back and ask for advice, shown on the board. Standing up mid-turn returns the turn to its roll and keeps the
   game for the next visit. Only a won game completes the activity; the tour step completes when the player then gets
   up.
-- **Cișmigiu — boat and bike.** Rowing needs repeated strokes that visibly move both oars, from the mapped Debarcader
-  (dry-bank approach) around a course inside the lake clear of the bridges; the full return course completes it. The
+- **Cișmigiu — the lake.** One lake activity per season (the game's season; the other is listed as later). Warm
+  seasons: the boatman at the mapped Debarcader (a fictional person) sends the player by rowing boat to Podul Mare and
+  back; the boat is steered freely (keys or touch stick) on the lake clear of the bridges, the panel shows the next
+  goal with distance and direction, the boatman shouts when the boat rams the bank or another boat, and only the
+  return to the landing completes it. Winter: Patinoarul Cișmigiu on its mapped outline (OSM w1508293151) with boards,
+  other skaters circling anticlockwise and an attendant (fictional) who has only size 42; skating has momentum (push,
+  lean, snow-plough stop), hitting the boards at speed or a skater is a fall that restarts the lap, and three laps the
+  way the others skate complete it. Rink, skaters and attendant exist only in winter; boats and boatman only outside
+  it. No prices, hours or rental hut are shown (none is sourced or mapped).
+- **Cișmigiu — mat în două at La Șahiști.** A regular (fictional) at a mapped chess table bets the player cannot solve
+  his problem inside a minute. The player is White and moves by tapping / clicking a piece then a marked square, or
+  with arrows / WASD and E; only legal moves are offered. A wrong first move is answered on the board with Black's
+  refutation, the pieces go back and the clock keeps running; a timeout offers the same problem again. Solving the
+  first problem completes the activity; two harder ones follow for those who stay. Every problem has exactly one key
+  move, proven by the rules engine in `game/dev/chess-problem.test.mjs`. No stake is named.
+- **Cișmigiu — bike.** The
   bike station by the arrival alley is an estimate (none is mapped); a bike stays where the rider got off and E beside it
   gets back on.
 - **Old Town.** Three offered activities (`scenes/old-town-activities.js`, `scenes/old-town-nightlife.js`; rules in

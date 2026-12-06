@@ -540,24 +540,39 @@
       "https://en.wikipedia.org/wiki/Cișmigiu_Gardens"
      ],
      "confidence": "medium",
-     "interaction": "Row round the island (summer) / skate (winter).",
+     "interaction": "Row the boatman's errand to Podul Mare and back (warm seasons).",
      "achievement": {
       "id": "lm-cismigiu-boat",
       "title": "Rowed in Cișmigiu"
      }
     },
     {
-     "name": "Watch the chess players",
+     "name": "Skating on Patinoarul Cișmigiu",
+     "real": "Skating on the frozen lake has been a tradition since 1883; a rink is set up on the lake in winter (OSM way 1508293151, leisure=ice_rink, seasonal=winter).",
+     "when": "Winter (OSM seasonal=winter); hours and prices not confirmed.",
+     "sources": [
+      "https://ro.wikipedia.org/wiki/Parcul_Cișmigiu",
+      "OSM way 1508293151"
+     ],
+     "confidence": "medium",
+     "interaction": "Skate three laps with the others (winter).",
+     "achievement": {
+      "id": "lm-cismigiu-skate",
+      "title": "Three laps in 42s"
+     }
+    },
+    {
+     "name": "Chess problem at the tables",
      "real": "Concrete chess tables mapped in the park (OSM sport=chess, 3 tables around 44.4363, 26.0896) where regulars play.",
-     "when": "All year, daytime.",
+     "when": "All year.",
      "sources": [
       "OSM nodes 10877390595–10877390597"
      ],
      "confidence": "medium",
-     "interaction": "Watch a game; the regulars comment if you play a move.",
+     "interaction": "Take a regular's bet: solve his mate in two inside a minute (the regular and the bet are written for the game).",
      "achievement": {
-      "id": "lm-cismigiu-chess",
-      "title": "Kibitzer"
+      "id": "lm-cismigiu-chess-problem",
+      "title": "Mat în două"
      }
     },
     {

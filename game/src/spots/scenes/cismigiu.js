@@ -5,11 +5,17 @@
 //  the Writers' Rotunda (12 busts round a ring), the chess players "La
 //  Șahiști", the French Heroes monument, the 4-faced "Cișmigiu" pole clock at
 //  the Regina Elisabeta gate, wooden benches everywhere.
+//  Activities: table (backgammon) with Doru and the "Mat în două" chess bet at
+//  La Șahiști; on the lake the boatman's errand to Podul Mare (spring to
+//  autumn) or three laps on Patinoarul Cișmigiu (winter).
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, M, rng, headingFromBearing, centroid, polyBox, inPoly, polyArea, offsetPolyline, distPolyline } from '../kit.js';
 import { bucBackdrop, osmPoly, cityFiller, signAtlas, bucActivity, palisade } from '../buc.js';
-import { freeBoat } from '../free-boat.js';
+import { freeBoat, reachableWater } from '../free-boat.js';
+import { chessPuzzle } from '../chess-puzzle.js';
+import { skateRink } from '../skate-rink.js';
+import { castPeople, createVoice, panelLine, yawToward } from '../spot-cast.js';
 import { bench } from '../osm.js';
 import { clockFace, railing } from '../props.js';
 import { shortWaterRoute, dryLanding } from '../water-route.js';
@@ -52,6 +58,14 @@ function ringOffset(ring, d) {
 
 // `bridge:structure` of the garden's mapped bridge outlines (live OSM 2026-11-12; the spot extract drops the tag)
 const BRIDGE_STRUCTURE = { w1447243273: 'arch', w1478446295: 'beam' };
+// What the boatman at the Debarcader says ([Romanian, English]; reviewed list: game/research/bucharest-spots.md)
+export const BOAT_LINES = {
+    errand: ['Un tur până la Podul Mare și înapoi. Și barca o vreau întreagă!', 'One round to the Big Bridge and back. And I want the boat back in one piece!'],
+    bridge: ['Ăla-i Podul Mare! Acum înapoi la debarcader!', "That's the Big Bridge! Now back to the landing!"],
+    bank: ['Ușor cu malul, că nu-i al dumitale!', "Easy on the bank, it isn't yours!"],
+    boat: ['Hei! Lacul e mare, e loc pentru toată lumea!', "Hey! The lake is big, there's room for everyone!"],
+    done: ['V-ați descurcat. Mai rar, pe-aici.', "You managed. That's rarer than you'd think."],
+};
 const WRITERS = ['Mihai Eminescu', 'Ion Creangă', 'Ion Luca Caragiale', 'Vasile Alecsandri', 'George Coșbuc', 'Alexandru Vlahuță', 'Bogdan Petriceicu Hasdeu', 'Duiliu Zamfirescu', 'Titu Maiorescu', 'Nicolae Bălcescu', 'Alexandru Odobescu', 'Ștefan Octavian Iosif'];
 
 export default {
@@ -202,7 +216,7 @@ export default {
         if (lake) { const bb = polyBox(lake); for (let i = 0; i < 9; i++) { let x = 0, z = 0; for (let k = 0; k < 40; k++) { x = bb.x0 + r() * (bb.x1 - bb.x0); z = bb.z0 + r() * (bb.z1 - bb.z0); if (inPoly(x, z, lake) && distPolyline(x, z, [...lake, lake[0]]).d > 6) break; } const m = new THREE.Group(); const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: r.pick(['#e8e2d2', '#2f5a7a', '#c8323a', '#e8e2d2']), roughness: 0.6 })); hull.scale.set(0.75, 0.42, 2.0); hull.rotation.x = Math.PI; hull.position.y = 0.05; hull.rotation.x = 0; m.add(hull); const seat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.06, 0.3), new THREE.MeshStandardMaterial({ color: '#7a5a3c' })); seat.position.y = -0.05; m.add(seat); m.position.set(x, level + 0.02, z); m.rotation.y = r() * 6.28; ctx.add(m); boats.push({ m, a: r() * 6.28, cx: x, cz: z }); }
             ctx.onUpdate((dt, s) => { const winter = winterSeason(s); for (const q of boats) { q.m.visible = !winter; if (winter) continue; q.a += dt * 0.05; const nx = q.cx + Math.cos(q.a) * 5, nz = q.cz + Math.sin(q.a) * 5; if (inPoly(nx, nz, lake)) { q.m.position.x = nx; q.m.position.z = nz; q.m.rotation.y = -q.a; } q.m.position.y = level + 0.02 + Math.sin(s.t * 1.3 + q.a * 3) * 0.03; } }); }
         const rink = osmPoly(d, 'w1508293151');
-        if (rink) { const yy = g.heightAt(...centroid(rink)), ice = new GeoBatch(); ice.flat(rink, yy + .08, '#dfe9ee', 'glass'); const rinkMesh = ice.build('winter-rink'); rinkMesh.visible = false; ctx.add(rinkMesh); ctx.onUpdate((dt,s) => { rinkMesh.visible = winterSeason(s); }); }
+        // (the rink itself, its boards, skaters and attendant: skate-rink.js, built below once its plaque has a place)
         // the Writers' Rotunda: 12 busts on plinths round a paved circle
         const rot = d.pois.find((p) => p.id === 'n473428600') || { x: -162.6, z: 27.1 };
         // (fidelity pass 2026-11-12) OSM maps the twelve busts one by one (nodes 10877381995–10877399406): they stand on a ring
@@ -224,7 +238,8 @@ export default {
                 b.cyl(x,y,z,.22,.72,'#b8b3a8','concrete',8);b.box(x,y+.72,z,.95,.08,.95,'#cfcac0','concrete');
                 // Table2 keeps its source concrete base and two seats; the
                 // scene-owned full backgammon board replaces its chess paint.
-                if(i!==2){b.box(x,y+.805,z,.6,.01,.6,'#3a3a3a','paint');for(let rank=0;rank<8;rank++)for(let file=0;file<8;file++)if((rank+file)%2===0)b.box(x+(file-3.5)*.075,y+.816,z+(rank-3.5)*.075,.075,.003,.075,'#e8e4d8','paint');}
+                // Table 5 (index 4) is set for the chess problem: chess-puzzle.js paints its board with a1 at the visitor's left.
+                if(i!==2&&i!==4){b.box(x,y+.805,z,.6,.01,.6,'#3a3a3a','paint');for(let rank=0;rank<8;rank++)for(let file=0;file<8;file++)if((rank+file)%2===0)b.box(x+(file-3.5)*.075,y+.816,z+(rank-3.5)*.075,.075,.003,.075,'#e8e4d8','paint');}
                 for(const s of [-1,1])b.box(x+s*.95,y,z,.4,.45,.4,'#b8b3a8','concrete');
                 ctx.box(x,z,.55,.55,0,{prop:true,h:.8});chessTables.push([x,z]);
             }
@@ -316,12 +331,20 @@ export default {
         // off the kerb, facing the rink.
         if (rink) { const [rx, rz] = centroid(rink); let best = null;
             for (const w of shorePaths) { if (!['footway', 'path', 'pedestrian'].includes(w.k) || w.layer) continue; for (let i = 1; i < w.pts.length; i++) { const [ax, az] = w.pts[i - 1], [bx, bz] = w.pts[i], L = Math.hypot(bx - ax, bz - az); for (let t = 0; t <= L; t += 1) { const x = ax + (bx - ax) * t / L, z = az + (bz - az) * t / L; if (lakeD && lakeD(x, z) < 3.5) continue; const dd = Math.hypot(x - rx, z - rz); if (!best || dd < best.d) best = { d: dd, x, z }; } } }
-            const px = best ? best.x : rx - 18, pz = best ? best.z : rz; ctx.plaque(PL[2], px, pz, Math.atan2(rx - px, rz - pz) + Math.PI, { style: 'park' }); ctx.extras.rinkPlaque = { x: +px.toFixed(1), z: +pz.toFixed(1), onAlley: !!best }; }
+            const px = best ? best.x : rx - 18, pz = best ? best.z : rz; ctx.plaque(PL[2], px, pz, Math.atan2(rx - px, rz - pz) + Math.PI, { style: 'park' }); ctx.extras.rinkPlaque = { x: +px.toFixed(1), z: +pz.toFixed(1), onAlley: !!best };
+            // winter: skating on the mapped rink (laid on the frozen lake, a little above the water sheet). The attendant
+            // stands on the same alley, 2.4 m along it from the plaque.
+            if (best && lakeD) { const dl = Math.hypot(rx - px, rz - pz) || 1, sx = -(rz - pz) / dl, sz = (rx - px) / dl, cand = [[px + sx * 2.4, pz + sz * 2.4], [px - sx * 2.4, pz - sz * 2.4]].sort((m, n) => lakeD(n[0], n[1]) - lakeD(m[0], m[1]))[0];
+                const rinkApi = skateRink(ctx, { ring: rink, y: level + .07, stand: { x: cand[0], z: cand[1] }, winter: winterSeason, source: 'w1508293151',
+                    onDone: s => bucActivity(s, 'cismigiu', 'skating', '⛸ Three laps on Patinoarul Cișmigiu', 'Three clean laps with the other skaters, in a pair of 42s.') });
+                ctx.extras.skating = rinkApi;
+                ctx.interactables.push({ kind: 'skating', x: cand[0], z: cand[1], source: 'w1508293151', r: 2.4, label: 'Skate on Patinoarul Cișmigiu (winter)', tourActivityIds: ['skating'], tourAvailable: winterSeason, cond: () => !rinkApi.active(), use: s => rinkApi.start(s) }); } }
         ctx.plaque(PL[3], rot.x + rotR + 4.5, rot.z + 2, Math.PI / 2, { style: 'bronze', credit: 'Writers\' Rotunda (1943); busts by several sculptors.' });
         ctx.plaque(PL[4], -40, 40, Math.PI / 2, { style: 'park' });
+        { const [x,z]=chessTables[4];chessPuzzle(ctx,{x,z,y:g.heightAt(ch.x,ch.z)+.8,source:ch.id,onDone:s=>bucActivity(s,'cismigiu','chess-problem','♟️ Mat în două','You saw the mate in two inside the minute and won the regular\'s bet at La Șahiști.')}); }
         { const [x,z]=chessTables[2];backgammonGame(ctx,{x,z,y:g.heightAt(ch.x,ch.z)+.8,source:ch.id,onDone:s=>bucActivity(s,'cismigiu','backgammon','🎲 A match at La Șahiști','You bore off all fifteen checkers and beat Doru, a park regular.')}); }
         if (bikeDock) { ctx.extras.bikeRental = addBikeRental(ctx, { x: bikeDock.x, z: bikeDock.z, heading: bikeDock.heading, n: bikeDock.n, name: 'Cișmigiu bike stand', colour: '#2f8f46' }); ctx.extras.bikeRentalSource = { sourced: false, estimatedLayout: true, x: bikeDock.x, z: bikeDock.z, displayedBikes: bikeDock.n }; }
-        // activity (note 57): row round the lake from the landing (boats April–October; the rink replaces them in winter)
+        // activity: the boatman's errand from the landing to Podul Mare and back (the rink replaces the boats in winter)
         if (lake) {
             const loop = landing && shortWaterRoute(lake, landing, { avoid: (x, z) => bridges.some(w => distPolyline(x, z, w.pts).d < 4) });
             const rb = new THREE.Group(); { const hull = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#e8e2d2', roughness: 0.6 })); hull.scale.set(0.75, 0.42, 2.0); rb.add(hull); const seat = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.06, 0.3), new THREE.MeshStandardMaterial({ color: '#7a5a3c' })); seat.position.y = -0.05; rb.add(seat); }
@@ -331,21 +354,38 @@ export default {
                 // near this landing is used; all of the lake remains scenery.
                 ctx.add(rb);
                 // (owner, 2026-11-15: "the boat rowing is dumb", "wasd to control, go anywhere, exit anytime") a boat you steer
-                // over the whole lake (free-boat.js), clear of the bridges; three buoys as the optional goal, E to go ashore
-                const ride = freeBoat(ctx, rb, { poly: lake, y: level + .02, home: { x: loop[0][0], z: loop[0][1] }, approach: dryLanding(lake, landing), reach: 220, speed: 2,
-                    avoid: (x, z) => bridges.some(w => distPolyline(x, z, w.pts).d < 4), title: '🚣 Row on Lake Cișmigiu',
-                    onDone: s => bucActivity(s, 'cismigiu', 'rowboat', '🚣 Three buoys', 'You rowed out to all three buoys of Lake Cișmigiu. Row on, or E to go ashore.') });
+                // over the whole lake (free-boat.js), clear of the bridges, E to go ashore. The goal is the boatman's errand:
+                // row to the mapped Podul Mare (way 80943960, outline 1447243273) and back to the Debarcader. Nothing marks
+                // the two places on the water: the panel names the next one, how far it is and which way it lies.
+                const approach = dryLanding(lake, landing), bigBridge = bridges.find((w) => bridgeInfo.some((q) => q.way === w.id && q.name === 'Podul Mare'));
+                // the boatman (fictional) stands on the bank beside the landing, facing whoever walks up
+                const man = (() => { const q = distPolyline(approach.x, approach.z, [...lake, lake[0]]), [ax, az] = lake[q.i], [bx, bz] = lake[(q.i + 1) % lake.length], l = Math.hypot(bx - ax, bz - az) || 1; let best = null;
+                    for (const sd of [1, -1]) for (const u of [1.7, 2.3, 3]) { const x = approach.x + (bx - ax) / l * u * sd, z = approach.z + (bz - az) / l * u * sd; if (!best && lakeD(x, z) > 1.2) best = { x, z }; }
+                    return best || { x: approach.x + 1.7, z: approach.z }; })();
+                const boatman = castPeople(ctx, [{ x: man.x, y: g.heightAt(man.x, man.z), z: man.z, yaw: yawToward(man, approach), pose: 'stand', dress: { top: '#2f4f6a', bottom: '#3a3a36', skin: '#c99f7d', hair: '#8d8a84', acc: '#e8e2d2', flags: 4 } }], { name: 'cismigiu-boatman-fictional' });
+                const voice = createVoice(), MAN = {}, mouth = boatman.mouth(0), shout = (s, line) => { voice.onLine = panelLine(ctx.extras.participation?.run); voice.say(s, MAN, mouth, line, { now: true }); };
+                ctx.onUpdate((dt, s) => { voice.update(dt, s); const on = !winterSeason(s); if (boatman.object.visible !== on) boatman.object.visible = on; });
+                const ride = freeBoat(ctx, rb, { poly: lake, y: level + .02, home: { x: loop[0][0], z: loop[0][1] }, approach, reach: 220, speed: 2,
+                    avoid: (x, z) => bridges.some(w => distPolyline(x, z, w.pts).d < 4), title: '🚣 The boatman\'s errand',
+                    errand: {
+                        help: 'The errand: row to Podul Mare and back to the landing; the panel says how far and which way. Mind the bank and the other boats. ',
+                        gates(water, start) { const cells = reachableWater(water, start, { reach: 220 }); let best = null; if (!bigBridge) return [];
+                            for (const [x, z] of cells) { const dd = distPolyline(x, z, bigBridge.pts).d; if (!best || dd < best.d) best = { d: dd, x, z }; }
+                            return best ? [{ x: best.x, z: best.z, r: 7, name: 'Podul Mare' }, { x: start.x, z: start.z, r: 5, name: 'Debarcader' }] : []; },
+                        hazards: () => boats.filter((q) => q.m.visible).map((q) => ({ x: q.m.position.x, z: q.m.position.z, r: 1.3 })),
+                        onStart: (s) => shout(s, BOAT_LINES.errand),
+                        onGate: (s, i, last) => shout(s, last ? BOAT_LINES.done : BOAT_LINES.bridge),
+                        onBump: (s, kind) => shout(s, BOAT_LINES[kind]),
+                    },
+                    onDone: s => bucActivity(s, 'cismigiu', 'rowboat', '🚣 To Podul Mare and back', 'You rowed the boatman\'s errand on Lake Cișmigiu and brought the boat back whole. Row on, or E to go ashore.') });
                 // (owner, 2026-11-12: "row a boat seems to never work") The gate used to need a calendar month of April to
                 // October as well, so from November to March the landing only ever answered "Boats are seasonal". Like the
                 // Herăstrău and Meydenbauer courses it now follows the season the game shows: closed only in winter.
-                const inSeason = s => s.r3d?.weather?.season !== 'winter';
-                const approach = dryLanding(lake, landing);
-                ctx.extras.rowboat = { ride, path: loop, source: landing.id, landing, approach };
-                ctx.interactables.push({ kind: 'rowboat', x: approach.x, z: approach.z, source: landing.id, r: 3, label: 'Take a rowing boat out (warm season)', tourActivityIds: ['rowboat'], tourAvailable: inSeason, cond: () => !ride.active(), use: s => { if (!inSeason(s)) { s.ui.toast('🚣 No boats in winter', 'The boats are put away for the winter. Choose another season to row.'); return; } ride.start(s); } });
+                const inSeason = s => !winterSeason(s);
+                ctx.extras.rowboat = { ride, path: loop, source: landing.id, landing, approach, boatman: { fictional: true, ...man }, bridge: bigBridge?.id || null };
+                ctx.interactables.push({ kind: 'rowboat', x: approach.x, z: approach.z, source: landing.id, r: 3, label: 'Row the boatman\'s errand to Podul Mare (warm season)', tourActivityIds: ['rowboat'], tourAvailable: inSeason, cond: () => !ride.active(), use: s => { if (!inSeason(s)) { s.ui.toast('🚣 No boats in winter', 'The boats are put away for the winter: the rink is up on the lake instead.'); return; } ride.start(s); } });
             }
         }
-        // the Writers' Rotunda: read all twelve names (walk past each bust)
-        { const seen = new Set(); ctx.onUpdate((dt, s) => { const p = s.position; if (Math.hypot(p.x - rot.x, p.z - rot.z) > rotR + 6 || seen.size >= 12) return; rotBusts.forEach(({ name: nm, x: bx, z: bz }) => { const k = 1 - 1.5 / rotR; if (Math.hypot(p.x - (rot.x + (bx - rot.x) * k), p.z - (rot.z + (bz - rot.z) * k)) < 1.9 && !seen.has(nm)) { seen.add(nm); if (seen.size === 12) bucActivity(s, 'cismigiu', 'rotunda', '📖 Twelve writers', 'You stood before every bust in the Rotunda — Eminescu to Iosif.'); } }); }); }
         ctx.challenge('cismigiu', { x: ctx.extras.shore.x, z: ctx.extras.shore.z, r: 12, tol: 30 });
         // crowd
         // (round 4) the mapped walls, fences and hedges this scene does not draw itself (buc-barriers.js)

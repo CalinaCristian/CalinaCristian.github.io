@@ -262,6 +262,7 @@ export class Renderer3D {
         level = THREE.MathUtils.clamp(level, 0, QUALITY_LADDER.length - 1);
         this.level = level;
         const t = this.tier = QUALITY_LADDER[level];
+        const touch = typeof window !== 'undefined' && (('ontouchstart' in window) || navigator.maxTouchPoints > 0);
         this._treeU.broad.uLeaf.value = this._treeU.con.uLeaf.value = level >= 4 || touch ? 0.5 : 1; // (patchCrowns: one noise octave and no outline cut-out on the low tiers and on phones)
         const r = this._renderer;
         // close-up car models and detailed parked cars: medium and up, never on touch devices (their frame stays as light as it was)

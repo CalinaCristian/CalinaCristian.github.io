@@ -42,10 +42,12 @@ the edge of the screen on his side. Lines come from
 cultural research per city and spot (Romanian with an English line below in Bucharest; English plus tourist languages in
 Seattle), fit the local time, weather and season, and avoid stereotypes and slurs. Bubbles use the driving reaction
 system (spec 13). Walkers give way to the player by stepping to the side the player is not on; within a metre they
-shuffle round, never stop dead, so nobody piles up in front of a standing player or a rider on a rented bike. Nobody
-stands inside somebody else: people a scene places in a circle keep 0.55 m apart, walkers start spread along the streets
-in proportion to their length, and a walker a wall holds from its waypoint moves on to the next one or turns back
-instead of pushing at the wall (walkers passing each other may still overlap for a moment).
+shuffle round, never stop dead, so nobody piles up in front of a standing player or a rider on a rented bike.
+Walkers walk round walls and props (0.4 m clear), keep personal space from everyone else and never walk in place: one
+that has not moved 0.4 m in 1.5 s, or cannot reach its next point, goes on to the next point or back the other way, at
+walking pace. A crowd route ends where it would lead through a wall. Nobody
+is placed inside somebody else (people a scene places in a circle keep 0.55 m apart; walkers start spread along the
+streets in proportion to their length, not on a street's first point), and a bike stand keeps off the crowd's routes.
 
 R15.7 **Copyrighted public art and buildings**: artworks (Fremont Troll, Chihuly glass, Rachel the pig, sculptures) are
 modelled in 3D from researched descriptions and dimensions, never with photo textures, and the artist is credited on a
@@ -220,6 +222,13 @@ R15.12 **Technical contracts**:
   walker stands on. A glass floor reads as a floor by day and by night: besides the sky it mirrors its own lit room,
   most at a glancing angle (the Loupe: `FLOOR_GLASS` in `spots/space-needle.js`), so nobody seems to hang above the
   structure under it. Check: `game/dev/harness/tourist-floor-seen-check.cjs`.
+- No invisible obstacles: whatever stops the walker or a rented bike is drawn there. Colliders cover what is drawn
+  (each table, sofa, planter or stand, not a box over their group); a person who is not drawn (`hidden`) is not an
+  obstacle; a slab or wall end no higher than a kerb (0.35 m above the feet) is stepped over; every open stretch of a
+  visit boundary has the edge line drawn on the ground. A rented bike keeps the free part of its move on contact and
+  slides along a wall, a person or the visit edge; only a head-on meeting holds it. Check:
+  `game/dev/harness/tourist-invisible-walls-check.cjs` (with `--crowd` also the people who walk in place, stand inside
+  one another or in a wall).
 - `placeLandmark` translates the landmark's rotated colliders (polygons, holes, height bands), never full-height boxes
   for every volume.
 - A source building that a scene model replaces (`ctx.skipBuildings`) is drawn once: the generic building pass leaves

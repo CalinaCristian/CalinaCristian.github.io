@@ -106,6 +106,7 @@ export class OnFootController {
             if (C) {
                 const test = (b) => {
                     if (b.y0a === undefined && b.prop && (b.h ?? 3) + (b.y ?? 0) < feet + 0.3) return; // jumped onto / over a low prop
+                    if (!b.wall && b.y1 !== undefined && b.y1 < feet + 0.35) return; // a slab or wall end no higher than a kerb is stepped over, not a wall
                     const one = this._one || (this._one = [null]); one[0] = b;
                     const r = collideBuildings(one, this.x, this.z, R, feet + 0.2);
                     if (r) { this.x += r.px * 1.01; this.z += r.pz * 1.01; any = true; }

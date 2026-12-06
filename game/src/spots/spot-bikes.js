@@ -6,6 +6,7 @@
 // is not one of a visit's counted activities, and a guided tour's bike stop comes on top of its three activities.
 import { addBikeRental } from './bike.js';
 import { collide } from './walker.js';
+import { distPolyline } from './kit.js';
 
 /** the large spots that get a stand: not the Arc's island, the Seattle Center / Space Needle visit or the Fremont
  *  Troll's underpass */
@@ -17,10 +18,13 @@ export function addSpotBikes(ctx, spotId, city) {
     const g = ctx.ground, sp = ctx.spawns[spotId] || ctx.data.spots?.[spotId]?.spawn; if (!sp) return null;
     const boundary = ctx.extras.walkBoundary, box = ctx.extras.terrainBox, n = 5;
     const taken = ctx.interactables.filter((it) => Number.isFinite(it.x) && Math.abs(it.x) < 4000);
+    // the stand keeps off the lines the crowd walks (a stand on a route dams the walkers up at its ends)
+    const routes = ctx.crowdCfg?.paths || [], onRoute = (x, z) => routes.some((pts) => distPolyline(x, z, pts).d < 1.8);
     const free = (x, z, y0) => {
         const y = g.groundAt(x, z, y0 + 1); if (!Number.isFinite(y) || Math.abs(y - y0) > .22) return false;
         if (g.waterY != null && y < g.waterY - .2) return false;
         if (ctx.onRoad?.(x, z, .8) || (boundary && !boundary.inside(x, z)) || (box && (x < box.x0 + 10 || x > box.x1 - 10 || z < box.z0 + 10 || z > box.z1 - 10))) return false;
+        if (onRoute(x, z)) return false;
         return !collide(ctx.colliders, x, z, .45, y + .3);
     };
     for (let r = 5; r <= 35; r += 1.5) for (let k = 0; k < 24; k++) {

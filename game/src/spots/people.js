@@ -126,7 +126,9 @@ export class Crowd {
         this.colliders = o.colliders || null;
         /** current conditions for tagged lines (set by SpotSession): { hour, month, day, tempC, kind, snowCm } */
         this.cond = null;
-        this.net = pathNetwork(o.paths || []);
+        // a route never leads through a wall: a path is cut where one of its points lies inside a solid (walkers round props)
+        const open = (pts) => { const out = [[]]; for (const q of pts) { const h = this.colliders && collide(this.colliders, q[0], q[1], 0.05, this._floor(q[0], q[1], null) + 0.25, true); if (h && !h.hit.prop && !globalThis.__spotsLegacy) out.push([]); else out.at(-1).push(q); } return out; };
+        this.net = pathNetwork((o.paths || []).flatMap(open));
         const weights = Object.entries(o.personas || { local: 1, tourist_us: 1 });
         const total = weights.reduce((s, [, w]) => s + w, 0);
         this.pickPersona = (list) => {
@@ -136,13 +138,14 @@ export class Crowd {
         this.seats = this._findSeats();
         for (const g of o.groups || []) this._spawnGroup(g);
         for (let i = 0; i < (o.walkers || 0) && this.net.length; i++) this._spawnWalker();
-        // final pass (note 27): nobody stands inside a collider at the height they were placed (explicit y, lifted onto
-        // steps…), and whoever is moved out of one does not land inside somebody else
-        if (this.colliders && !globalThis.__spotsLegacy) for (const p of this.peds) {
-            if (p.act === 'sit' || !this._blocked(p.x, p.z, p.y, 0.22)) continue;
+        // final pass (note 27): nobody stands inside a collider at the height they were placed (explicit y, lifted onto steps…)
+        // and nobody stands inside somebody else (bystanders moved out of the same wall landed on the same free spot)
+        const taken = (p, x, z) => p.act !== 'walk' && !p.group?.line && this.peds.some((q) => q !== p && q.id < p.id && q.act !== 'walk' && Math.abs(q.y - p.y) < 1 && Math.hypot(q.x - x, q.z - z) < 0.45);
+        if (!globalThis.__spotsLegacy) for (const p of this.peds) {
+            if (p.act === 'sit' || !((this.colliders && this._blocked(p.x, p.z, p.y, 0.22)) || taken(p, p.x, p.z))) continue;
             let done = false;
             for (let rr = 0.4; rr <= 6 && !done; rr += 0.4) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + rr, x = p.x + Math.cos(a) * rr, z = p.z + Math.sin(a) * rr, y = p.group?.y !== undefined ? p.y : this._floor(x, z, p.y + 0.45);
-                if (!this._blocked(x, z, y, 0.22) && !this.peds.some((q) => q !== p && q.act !== 'walk' && !q.hidden && Math.abs((q.y ?? y) - y) < 1.6 && Math.hypot(q.x - x, q.z - z) < PERSON_SPACE_M)) { p.x = x; p.z = z; p.y = y; if (p.home) { p.home.x = x; p.home.z = z; } done = true; break; } }
+                if (!(this.colliders && this._blocked(x, z, y, 0.22)) && !taken(p, x, z)) { p.x = x; p.z = z; p.y = y; if (p.home) { p.home.x = x; p.home.z = z; } done = true; break; } }
             if (!done) p.hidden = true; // no free spot nearby: leave this one out rather than inside a wall
         }
         this._buildMeshes();
@@ -292,6 +295,8 @@ export class Crowd {
         for (let tries = 0; tries < 12; tries++) {
             const line = this._pickLine(), i = r.int(0, line.pts.length - 1), [x, z] = line.pts[i];
             if (avoid && Math.hypot(x - avoid.x, z - avoid.z) < 25) continue;
+            // (not at a point inside a wall, where everyone is moved to the same free spot, nor on top of another walker)
+            if (tries < 9 && ((this.colliders && this._blocked(x, z, this._floor(x, z, null), 0.4)) || this.peds.some((q) => Math.hypot(q.x - x, q.z - z) < 0.7))) continue;
             const dir = i === 0 ? 1 : i === line.pts.length - 1 ? -1 : r() < 0.5 ? 1 : -1;
             // (somewhere along the first stretch, not on its first point: a street is a line of a few points, and walkers
             // that all start on them stand inside each other when the visit opens)
@@ -392,27 +397,23 @@ export class Crowd {
     _walk(p, dt, player, dP) {
         const line = p.line; let tgt = line.pts[p.i];
         if (!tgt) { this._nextLine(p); return; }
-        // lateral offset (keep right)
+        // lateral offset (keep right); the centre line where the offset point is in or against a wall (a narrow passage)
         const prev = line.pts[p.i - p.dir] || tgt, sx = tgt[0] - prev[0], sz = tgt[1] - prev[1], sl = Math.hypot(sx, sz) || 1;
-        const tx = tgt[0] - sz / sl * p.off, tz = tgt[1] + sx / sl * p.off;
+        const hitAt = (x, z, rad) => !!this.colliders && !!collide(this.colliders, x, z, rad, this._floor(x, z, p.y + 0.45) + 0.25, true);
+        if (p.aim !== tgt || p.aimDir !== p.dir) { p.aim = tgt; p.aimDir = p.dir; p.best = 1e9; p.stall = 0; p.stillT = 0; p.stillX = p.x; p.stillZ = p.z; p.lat0 = Math.abs((p.x - prev[0]) * sz - (p.z - prev[1]) * sx) / sl; p.offK = hitAt(tgt[0] - sz / sl * p.off, tgt[1] + sx / sl * p.off, 0.5) ? 0 : 1; p.shut = hitAt(tgt[0], tgt[1], 0.4); }
+        const tx = tgt[0] - sz / sl * p.off * p.offK, tz = tgt[1] + sx / sl * p.off * p.offK;
         let dx = tx - p.x, dz = tz - p.z; const d = Math.hypot(dx, dz);
-        // a waypoint is reached within 0.6 m of it or level with it along the way there: its keep-right point can lie
-        // inside a façade, and walkers that pushed at one for ever collected there, one inside the other
-        if (d < 0.6 || (prev !== tgt && (dx * sx + dz * sz) / sl < 0.3)) { p.i += p.dir; if (p.i < 0 || p.i >= line.pts.length) this._nextLine(p); return; }
-        // ... and a walker that a wall has held within half a metre for two seconds (not one waiting for the player to
-        // pass) tries the next waypoint, then the way back; one still held far out of sight starts again on its line
-        p.stallT = (p.stallT || 0) + dt;
-        if (p.stallT > 2) {
-            const moved = Math.hypot(p.x - (p.stallX ?? 1e9), p.z - (p.stallZ ?? 1e9)); p.stallT = 0; p.stallX = p.x; p.stallZ = p.z;
-            if (moved >= 0.5 || dP < 3) p.stalls = 0;
-            else {
-                p.stalls = (p.stalls || 0) + 1;
-                if (p.stalls >= 3 && dP > 80) { const q = line.pts[clamp(p.i, 0, line.pts.length - 1)]; p.x = q[0]; p.z = q[1]; p.y = this._floor(q[0], q[1], null); p.stalls = 0; }
-                else if (p.stalls % 2) { p.i += p.dir; if (p.i < 0 || p.i >= line.pts.length) this._nextLine(p); }
-                else { p.dir = -p.dir; p.i = clamp(p.i + p.dir, 0, line.pts.length - 1); }
-                return;
-            }
-        }
+        if (d < 0.6) { p.i += p.dir; if (p.i < 0 || p.i >= line.pts.length) this._nextLine(p); return; }
+        // Never in place against an obstacle, always at walking pace: a walker that has not moved 0.4 m in 1.5 s, gets no
+        // nearer its point for 1.5 s when that point is inside an obstacle (8 s otherwise: the time to walk round a prop on
+        // the route) or has strayed 6 m further off the route goes on to the next point (once, past a blocked one) or turns back.
+        if (d < p.best - 0.05) { p.best = d; p.stall = 0; } else p.stall += dt;
+        let turn = p.stall > (p.shut ? 1.5 : 8) || Math.abs((p.x - prev[0]) * sz - (p.z - prev[1]) * sx) / sl > p.lat0 + 6;
+        if ((p.stillT = (p.stillT || 0) + dt) > 1.5) { turn ||= Math.hypot(p.x - p.stillX, p.z - p.stillZ) < 0.4; p.stillT = 0; p.stillX = p.x; p.stillZ = p.z; p.lat0 = Math.abs((p.x - prev[0]) * sz - (p.z - prev[1]) * sx) / sl; }
+        if (turn) { p.side = -(p.side || 1);
+            if (!p.skipped && p.shut) { p.skipped = true; p.i += p.dir; if (p.i < 0 || p.i >= line.pts.length) this._nextLine(p); }
+            else { p.skipped = false; p.dir = -p.dir; p.i = clamp(p.i + p.dir, 0, line.pts.length - 1); }
+            return; }
         dx /= d; dz /= d;
         // give way to the player: step aside / slow
         let v = p.vmax;
@@ -420,12 +421,24 @@ export class Crowd {
         // froze in front of a standing player or a rider on a rented bike piled up there and walled the bike in)
         if (player && dP < 2.2) { const ax = player.x - p.x, az = player.z - p.z; if (ax * dx + az * dz > 0) { const near = dP < 1, side = (ax * dz - az * dx) > 0 ? 1 : -1, k = near ? 1.6 : 0.6, ox = dx; v *= near ? 0.4 : 0.5; dx += -dz * side * k; dz += ox * side * k; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; } }
         p.speed += (v - p.speed) * Math.min(1, dt * 3);
-        let nx = p.x + dx * p.speed * dt, nz = p.z + dz * p.speed * dt, ny = this._floor(nx, nz, p.y + 0.45);
-        if (this.colliders && p.speed > 0.05) { // walkers keep 0.4 m off walls: slide along a façade, turn back at a real obstacle
-            const h = collide(this.colliders, nx, nz, 0.4, ny + 0.25, true);
-            if (h && Math.hypot(h.px, h.pz) < 0.2) { nx += h.px; nz += h.pz; ny = this._floor(nx, nz, p.y + 0.45); if (this._blocked(nx, nz, ny)) { p.dir = -p.dir; p.i = clamp(p.i + p.dir, 0, line.pts.length - 1); p.speed = 0; return; } } // the slid point must be free, else turn back
-            else if (h && !this._blocked(p.x, p.z, p.y)) { p.dir = -p.dir; p.i = clamp(p.i + p.dir, 0, line.pts.length - 1); p.speed = 0; return; }
+        // personal space: eased apart from anyone within 0.55 m (walkers, bystanders, sitters), so bodies never stack
+        let ax = 0, az = 0;
+        for (const q of this.peds) { if (q === p || q.hidden) continue; const ex = p.x - q.x, ez = p.z - q.z; if (ex > 0.55 || ex < -0.55 || ez > 0.55 || ez < -0.55 || Math.abs(q.y - p.y) > 1) continue;
+            const e = Math.hypot(ex, ez); if (e >= 0.55) continue; if (e > 1e-3) { ax += ex / e * (0.55 - e) * 4; az += ez / e * (0.55 - e) * 4; } else { ax += Math.cos(p.id * 2.4) * 0.9; az += Math.sin(p.id * 2.4) * 0.9; } }
+        { const a = Math.hypot(ax, az); if (a > 0.9) { ax *= 0.9 / a; az *= 0.9 / a; } }
+        // walkers keep 0.4 m off walls and props and walk round them: the heading nearest the wanted one whose next step and
+        // the half metre beyond are free (the side last taken first); shut in on every side, they stand until the rule above
+        const rad = !this.colliders || p.speed <= 0.05 ? 0 : !hitAt(p.x, p.z, 0.4) ? 0.4 : !hitAt(p.x, p.z, 0.28) ? 0.28 : 0, sd = p.side || 1;
+        let nx = p.x, nz = p.z, free = false;
+        for (const a of [0, 0.35 * sd, 0.75 * sd, 1.2 * sd, 1.6 * sd, 2.1 * sd, -0.35 * sd, -0.75 * sd, -1.2 * sd, -1.6 * sd, -2.1 * sd]) {
+            const c = Math.cos(a), sn = Math.sin(a), ux = dx * c - dz * sn, uz = dx * sn + dz * c;
+            nx = p.x + (ux * p.speed + ax) * dt; nz = p.z + (uz * p.speed + az) * dt;
+            if (rad && (hitAt(nx, nz, rad) || hitAt(p.x + ux * 0.5, p.z + uz * 0.5, rad))) continue;
+            if (a) { p.side = a > 0 ? 1 : -1; p.best = d; } // (round an obstacle: progress counts from here on)
+            dx = ux; dz = uz; free = true; break;
         }
+        if (!free) { p.speed = 0; return; }
+        const ny = this._floor(nx, nz, p.y + 0.45);
         p.x = nx; p.z = nz; p.y = ny;
         p.tyaw = Math.atan2(dx, dz);
         p.phase += dt * p.speed * 4.6;
@@ -595,10 +608,10 @@ export class Crowd {
         return { line, tip };
     }
     _headRef(p) { return { get x() { return p.x; }, get z() { return p.z; }, get y() { return p.y + 1.95 * p.look.scale + (p.act === 'sit' ? (p.groundSit ? -0.82 : -0.45) : 0); } }; }
-    /** obstacles for the walker (nearby peds as small boxes) */
+    /** obstacles for the walker (nearby peds as small boxes); someone who is not drawn (`hidden`) is not in the way */
     obstacles(x, z, R = 3) {
         const out = [];
-        for (const p of this.peds) { if (Math.abs(p.x - x) > R || Math.abs(p.z - z) > R) continue; out.push({ x: p.x, z: p.z, fx: Math.sin(p.yaw), fz: Math.cos(p.yaw), length: 0.34, width: 0.5, ped: p, y: p.y }); }
+        for (const p of this.peds) { if (p.hidden || Math.abs(p.x - x) > R || Math.abs(p.z - z) > R) continue; out.push({ x: p.x, z: p.z, fx: Math.sin(p.yaw), fz: Math.cos(p.yaw), length: 0.34, width: 0.5, ped: p, y: p.y }); }
         return out;
     }
 

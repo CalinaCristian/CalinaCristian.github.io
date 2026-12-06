@@ -1,6 +1,7 @@
 // A game visit boundary, independent of real source buildings/streets.
 // The host calls constrain immediately after native walking/crowd collision.
 import { inPoly, distPolyline, GeoBatch } from './kit.js';
+import { collide } from './walker.js';
 
 export function walkBoundary(regions, { radius = .31 } = {}) {
     let lastHint = -100;
@@ -23,15 +24,26 @@ export function walkBoundary(regions, { radius = .31 } = {}) {
     };
 }
 
-/** Subtle, explicitly game-coloured dashed line only where a source public way exits. */
+/**
+ * The visit's edge drawn on the ground: a game-coloured dashed line along every stretch of the boundary polygon that is
+ * open ground (not inside a wall or a prop), so the place where the walker and the bike are held is never unmarked.
+ * Returns the points where a source public way leaves the visit.
+ */
 export function markVisitExits(ctx, polygon) {
-    const batch=new GeoBatch(), exits=[];
+    const batch=new GeoBatch(), exits=[], g=ctx.ground;
+    // only the colliders near the edge are tested (the scene's list is not indexed yet)
+    const near=ctx.colliders.filter(c=>Number.isFinite(c.x)&&distPolyline(c.x,c.z,[...polygon,polygon[0]]).d<(c.r||1)+1);
+    for(let j=0;j<polygon.length;j++){const c=polygon[j],d=polygon[(j+1)%polygon.length],ex=d[0]-c[0],ez=d[1]-c[1],L=Math.hypot(ex,ez);if(!L)continue;
+        for(let u=.4;u<L;u+=.8){const x=c[0]+ex/L*u,z=c[1]+ez/L*u,y=g.heightAt(x,z);
+            // (as the walker meets them: a slab no higher than a kerb is walked over, a volume that starts above the feet is not met)
+            const gy=g.groundAt(x,z,y+.5);if(!Number.isFinite(y)||near.some(k=>!(k.y1<gy+.35)&&!(k.y0>gy+.2)&&collide([k],x,z,.3,gy+.2)))continue;
+            batch.box(x,gy+.02,z,.42,.012,.07,'#d4b359','paint',Math.atan2(-ez,ex));}}
     for(const way of ctx.data.ways.filter(w=>['pedestrian','footway','living_street'].includes(w.k)))for(let i=1;i<way.pts.length;i++){
         const a=way.pts[i-1],b=way.pts[i],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);if(!L)continue;
         for(let j=0;j<polygon.length;j++){const c=polygon[j],d=polygon[(j+1)%polygon.length],ex=d[0]-c[0],ez=d[1]-c[1],den=dx*ez-dz*ex;if(Math.abs(den)<1e-8)continue;
             const t=((c[0]-a[0])*ez-(c[1]-a[1])*ex)/den,u=((c[0]-a[0])*dz-(c[1]-a[1])*dx)/den;if(t<0||t>1||u<0||u>1)continue;
             const x=a[0]+dx*t,z=a[1]+dz*t;if(exits.some(p=>Math.hypot(p.x-x,p.z-z)<2))continue;
-            exits.push({x,z,source:way.id});for(let k=-3;k<=3;k++){const px=x+dz/L*k*.7,pz=z-dx/L*k*.7;batch.box(px,ctx.ground.heightAt(px,pz)+.025,pz,.32,.012,.055,'#d4b359','paint',Math.atan2(dz,-dx));}
+            exits.push({x,z,source:way.id});
         }
     }
     ctx.add(batch.build('game-visit-edge-marks',{castShadow:false}));return exits;

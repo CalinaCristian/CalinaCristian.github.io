@@ -90,7 +90,7 @@ test('a bike ride is not one of the counted activities', () => {
 import { Crowd } from '../../src/spots/people.js';
 
 test('a walker shuffles round a standing player on the far side and carries on', () => {
-    const crowd = Object.assign(Object.create(Crowd.prototype), { colliders: null, _floor: () => 0, _nextLine() {} });
+    const crowd = Object.assign(Object.create(Crowd.prototype), { colliders: null, peds: [], _floor: () => 0, _nextLine() {} });
     const player = { x: .15, z: 3 }, pts = []; for (let z = 0; z <= 12; z += 1) pts.push([0, z]);
     const p = { x: 0, z: 0, y: 0, line: { pts, links: [[], []] }, i: 1, dir: 1, off: 0, vmax: 1.3, speed: 1.3, phase: 0 };
     let closest = Infinity, minX = 0;
@@ -101,4 +101,45 @@ test('a walker shuffles round a standing player on the far side and carries on',
     assert.ok(p.z >= 6, `the walker gets past the player (z = ${p.z.toFixed(2)})`);
     assert.ok(minX < -.3, `it steps to the side the player is not on (x down to ${minX.toFixed(2)})`);
     assert.ok(closest > .35, `without walking through the player (closest ${closest.toFixed(2)} m)`);
+});
+
+// ---- walkers and what stands on their route: round it, never in place against it, never inside one another
+import { colliderIndex } from '../../src/spots/walker.js';
+const lane = (n = 20) => { const pts = []; for (let z = 0; z <= n; z += 2) pts.push([0, z]); return { id: 0, pts, links: [[], []] }; };
+const crowdWith = (colliders, peds = []) => Object.assign(Object.create(Crowd.prototype), { colliders: colliderIndex(colliders), peds, _floor: () => 0, _nextLine(p) { p.dir = -p.dir; p.i += p.dir * 2; p.turned = true; } });
+const walkerOn = (line, extra = {}) => ({ id: 1, x: 0, z: 0, y: 0, line, i: 1, dir: 1, off: 0, vmax: 1.3, speed: 1.3, phase: 0, ...extra });
+
+test('a walker walks round a stand placed on its route and carries on', () => {
+    // a bike stand across the lane (4.4 x 1.8 m, like bike.js) with its terminal post at one end
+    const crowd = crowdWith([{ x: 0.4, z: 9, hw: 2.2, hd: 0.9, angle: 0, r: 2.4, prop: true, h: 1.1, y: 0 }, { x: 3, z: 9, r: 0.3, hw: 0.3, prop: true, h: 1.7, y: 0 }]);
+    const p = walkerOn(lane()); crowd.peds.push(p);
+    let still = 0, worst = 0, last = [p.x, p.z];
+    for (let k = 0; k < 1200 && p.z < 16 && !p.turned; k++) { crowd._walk(p, .05, null, 1e9); if (k % 40 === 39) { const d = Math.hypot(p.x - last[0], p.z - last[1]); still = d < .35 && p.speed > .3 ? still + 2 : 0; worst = Math.max(worst, still); last = [p.x, p.z]; } }
+    assert.ok(p.z >= 16, `the walker gets past the stand (z = ${p.z.toFixed(2)}, x = ${p.x.toFixed(2)})`);
+    assert.ok(worst < 2, `without walking in place (${worst} s)`);
+});
+
+test('a walker whose way is shut turns back instead of walking in place', () => {
+    const crowd = crowdWith([{ x: 0, z: 9, hw: 30, hd: 0.5, angle: 0, r: 30 }]); // a wall across the lane
+    const p = walkerOn(lane()); crowd.peds.push(p);
+    let pressed = 0, worst = 0, back = false;
+    for (let k = 0; k < 600; k++) { const z0 = p.z, x0 = p.x; crowd._walk(p, .05, null, 1e9); const moved = Math.hypot(p.x - x0, p.z - z0);
+        pressed = p.speed > .3 && moved < .01 ? pressed + .05 : 0; worst = Math.max(worst, pressed); if (p.z < 4) back = true; }
+    assert.ok(p.z < 9 - .5 - .35, 'it never enters the wall');
+    assert.ok(worst < 1.6, `it does not walk in place against it (${worst.toFixed(2)} s)`);
+    assert.ok(back, 'it walks back the way it came');
+});
+
+test('walkers ease apart instead of stacking on one spot', () => {
+    const line = lane(), a = walkerOn(line, { id: 1 }), b = walkerOn(line, { id: 2, vmax: 1.31, speed: 1.31 }), stand = { id: 3, x: 0.1, z: 7, y: 0, act: 'watch' };
+    const crowd = crowdWith([], [a, b, stand]);
+    let jump = 0;
+    for (let k = 0; k < 200; k++) for (const p of [a, b]) { const x0 = p.x, z0 = p.z; crowd._walk(p, .05, null, 1e9); if (k > 0) jump = Math.max(jump, Math.hypot(p.x - x0, p.z - z0)); }
+    assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > .4, `two walkers that started on one spot are apart (${Math.hypot(a.x - b.x, a.z - b.z).toFixed(2)} m)`);
+    assert.ok(jump < .13, `moved at walking pace, no snap (${jump.toFixed(3)} m in a frame)`);
+});
+
+test('a person who is not drawn is not an obstacle', () => {
+    const crowd = Object.assign(Object.create(Crowd.prototype), { peds: [{ x: 1, z: 1, y: 0, yaw: 0, hidden: true }, { x: 2, z: 1, y: 0, yaw: 0 }] });
+    assert.deepEqual(crowd.obstacles(1, 1, 3).map((o) => o.x), [2]);
 });

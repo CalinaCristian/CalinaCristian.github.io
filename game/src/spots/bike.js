@@ -15,6 +15,7 @@ import { GeoBatch } from './kit.js';
 import { collide } from './walker.js';
 import { activityFlow } from './participation.js';
 import { makeRiderHands } from '../first-person-hands.js';
+import { makeRider } from '../first-person-figure.js';
 
 // the head tube: the steered front (fork, front wheel, stem, handlebar, basket) turns about HEAD_AXIS through HEAD
 const HEAD = [0, 0.95, -0.4], HEAD_AXIS = new THREE.Vector3(0, 0.61, 0.12).normalize();
@@ -67,6 +68,8 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
     // the steered front turns under the rider's hands (first-person-hands.js): one mesh about the head tube, and the two arms
     const fb = new GeoBatch(); bikeBatch(fb, 0, -HEAD[1], -HEAD[2], 0, colour, true, 2); const front = fb.build('bike-front'); front.position.set(...HEAD); ride.add(front);
     const hands = makeRiderHands({ grip: { x: 0.225, y: 1.08 - HEAD[1], z: 0 }, elbow: { x: 0.31, y: 1.2, z: -0.06 }, tube: 0.017 }); hands.mesh.visible = false; ride.add(hands.mesh);
+    // the rider's own body under the camera: hips on the saddle, feet on the pedals (first-person-figure.js)
+    const body = makeRider({ crank: CRANK, crankR: CRANK_R, saddle: [0.955, 0.22] }); body.mesh.visible = false; ride.add(body.mesh); const eyeAt = new THREE.Vector3(), _qi = new THREE.Quaternion();
     const wheels = [-.52,.52].map(z => { const b = new GeoBatch(); b.rod([0,-.3,0],[0,.3,0],.006,'#aaa','steel',4); b.rod([0,0,-.3],[0,0,.3],.006,'#aaa','steel',4); const m=b.build('bike-wheel-spokes');m.position.set(0,.34,z);ride.add(m);return m; });
     front.add(wheels[0]); wheels[0].position.set(0, 0.34 - HEAD[1], -0.52 - HEAD[2]);
     const pb = new GeoBatch(); pedalBatch(pb); const pedals = pb.build('bike-pedals'); pedals.position.set(0, ...CRANK); ride.add(pedals);
@@ -93,7 +96,7 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
         update(dt,s,r){update(dt,s,r);},
     });
     const stop = (s) => {
-        if (!st) return; s.riding = false; hands.mesh.visible = false; front.quaternion.identity();
+        if (!st) return; s.riding = false; hands.mesh.visible = body.mesh.visible = false; front.quaternion.identity();
         // the bike stands where the rider got off, half a metre to their right (or left; on the spot when both sides are
         // blocked or the ground falls away, as at the lake kerb)
         { const rx = Math.cos(st.yaw), rz = -Math.sin(st.yaw); let bx = st.x, bz = st.z, by = st.y;
@@ -143,13 +146,20 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
         // the walker follows (crowd reactions, interactions, sound) without moving the camera
         const c = s.ctl; c.x = st.x; c.z = st.z; c.y = st.y; c.heading = st.yaw; if ('vel' in c) c.vel = st.v; else if (!Object.getOwnPropertyDescriptor(Object.getPrototypeOf(c), 'speed')?.get) c.speed = st.v;
         ride.position.set(st.x, st.y, st.z); ride.rotation.set(0, st.yaw, st.lean, 'YXZ');
-        const lk = inp.takeLook?.() || { dx: 0, dy: 0 }; st.look = Math.max(-2.2, Math.min(2.2, st.look - lk.dx * 0.0024)); st.pitch = Math.max(-0.9, Math.min(0.7, st.pitch - lk.dy * 0.0024));
+        const lk = inp.takeLook?.() || { dx: 0, dy: 0 }; st.look = Math.max(-2.2, Math.min(2.2, st.look - lk.dx * 0.0024)); st.pitch = Math.max(-1.5, Math.min(0.7, st.pitch - lk.dy * 0.0024));
         if (Math.abs(lk.dx) < 0.01) st.look *= Math.max(0, 1 - dt * 0.6); // the view drifts back to the road
         const bob = Math.sin(s.t * 7) * 0.012 * Math.min(1, st.v / 3);
-        if (c.rig) { c.rig.position.set(st.x - dfx * 0.12, st.y + 1.62 + bob, st.z - dfz * 0.12); c.rig.rotation.set(st.pitch, st.yaw + st.look, st.lean * 0.5, 'YXZ');
+        // looking down at the legs: the rider leans over the bars, and out to the side they look to (a foot on its pedal is under the thigh from straight above)
+        const over = Math.max(0, Math.min(1, (-st.pitch - 0.45) / 0.8)), bend = over * over * (3 - 2 * over), aside = -Math.sin(Math.max(-1.2, Math.min(1.2, st.look * 1.6))) * 0.24 * bend;
+        if (c.rig) { c.rig.position.set(aside, 1.62 + bob - 0.05 * bend - 0.04 * Math.abs(aside), 0.12 - 0.2 * bend).applyQuaternion(ride.quaternion).add(ride.position); // (the head leans with the bike)
+            c.rig.rotation.set(st.pitch, st.yaw + st.look, st.lean * 0.5, 'YXZ');
             // the handlebar turns with the steering (less at speed) and rocks a little with each pedal stroke; the hands hold it
             const stroke = thr > 0 && !brk ? Math.sin(pedals.rotation.x) : 0; st.bar = (st.bar || 0) + (-steer * 0.5 / (1 + av * 0.2) - (st.bar || 0)) * Math.min(1, dt * 8);
-            front.quaternion.setFromAxisAngle(HEAD_AXIS, st.bar + stroke * 0.02); hands.update(dt, ride, c.rig, front, !!brk, stroke * 0.012); hands.mesh.visible = true; }
+            front.quaternion.setFromAxisAngle(HEAD_AXIS, st.bar + stroke * 0.02);
+            // the body: legs that turn the cranks (a foot down when the bike stands), the arms from its shoulders to the grips
+            eyeAt.copy(c.rig.position).sub(ride.position).applyQuaternion(_qi.copy(ride.quaternion).invert());
+            body.update(dt, pedals.rotation.x, eyeAt, !(thr > 0) && av < 0.3, bend); body.mesh.visible = true;
+            hands.update(dt, ride, c.rig, front, !!brk, stroke * 0.012, body.shoulder); hands.mesh.visible = true; }
     };
     return { station: dock, rides: () => rides, riding: () => !!st, parked: () => parked && { ...parked }, slots, spare, colour, debug: () => st && ({x:st.x,y:st.y,z:st.z,distance:st.distance,pedalSeconds:st.pedalSeconds,speed:st.v,wheelAngle:wheels[0].rotation.x,pedalAngle:pedals.rotation.x}) };
 }

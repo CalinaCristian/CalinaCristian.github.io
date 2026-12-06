@@ -609,6 +609,18 @@ export function makeDriverHands(material, wheel, { rest = null, body = null } = 
  * it is held between the thumb and the index fingertip, its +y running out past the fingertips (a fork).
  * rest(side): that hand is down, out of view. Then write().
  */
+/** q.elbow ← where a forearm and an upper arm of fixed length meet between the wrist `wr` and q.shoulder, on the side
+ *  of the q.elbow given (the shoulder comes forward for a wrist too far away) */
+const _jd = new THREE.Vector3(), _jp = new THREE.Vector3();
+export function jointElbow(q, wr, reach = REACH) {
+    _jd.subVectors(q.shoulder, wr); let far = _jd.length() || 1e-4; const over = far - (FOREARM + UPPER_ARM - 0.012);
+    if (over > 0) { const k = Math.min(reach, over); q.shoulder.addScaledVector(_jd, -k / far); far -= k; }
+    _jd.normalize();
+    const span = Math.min(FOREARM + UPPER_ARM - 0.002, far), along = (FOREARM * FOREARM - UPPER_ARM * UPPER_ARM + span * span) / (2 * span), out = Math.sqrt(Math.max(0, FOREARM * FOREARM - along * along));
+    _jp.subVectors(q.elbow, wr); _jp.addScaledVector(_jd, -_jp.dot(_jd)); if (_jp.lengthSq() < 1e-8) _jp.set(0, -1, 0); _jp.normalize();
+    q.elbow.copy(wr).addScaledVector(_jd, along).addScaledVector(_jp, out);
+}
+
 export function makeHeldHands() {
     const hands = new FirstPersonHands(handsMaterial(), { name: 'held-hands' });
     const clear = (q) => { q.grip = -1; q.spread = -1; q.bend = null; q.fingers = null; q.tuck = 0; q.along = 0; q.bowY = 0; q.bowZ = 0; q.thumb = -1; q.pinch = -1; q.pinchAt = 0; q.point = 0; };
@@ -646,13 +658,14 @@ export function makeHeldHands() {
  * ground y = 0), `tube` = the grip radius, `tilt` = how far the back of the hand faces forward (rad).
  * update(dt, bike, rig, bars, braking, sway): bike = the ridden bike's group, rig = the camera rig (both in the scene),
  * bars = the object that carries the handlebar (a child of bike), braking = the brake is on (the fingers reach out),
- * sway = the shoulders' rock with the pedal stroke (m).
+ * sway = the shoulders' rock with the pedal stroke (m), shoulders = [left, right] of the rider's body in the bike's space
+ * (first-person-figure.js): the arms then end there, on an elbow of their own.
  */
 export function makeRiderHands({ grip, elbow, tube = 0.017, tilt = 0.4 }) {
     const hands = new FirstPersonHands(handsMaterial(), { name: 'rider-hands' });
     const qi = new THREE.Quaternion(), cy = Math.cos(tilt), sy = Math.sin(tilt), reach = [1, 1, 1, 1];
     let brake = 0;
-    const update = (dt, bike, rig, bars, braking = false, sway = 0) => {
+    const update = (dt, bike, rig, bars, braking = false, sway = 0, shoulders = null) => {
         brake += ((braking ? 1 : 0) - brake) * (1 - Math.exp(-10 * dt));
         qi.copy(bike.quaternion).invert();
         bars.updateMatrix(); const m = bars.matrix;
@@ -663,8 +676,9 @@ export function makeRiderHands({ grip, elbow, tube = 0.017, tilt = 0.4 }) {
             q.x.set(1, 0, 0).transformDirection(m); q.y.set(0, cy, -sy).transformDirection(m); q.z.set(0, sy, cy).transformDirection(m);
             q.o.set(sx * grip.x, grip.y, grip.z).applyMatrix4(m).addScaledVector(q.y, tube + 0.001);
             q.tube = tube; q.curl = 1; q.fingers = reach;
-            q.shoulder.set(sx * SHOULDER.x + sway * 0.5, SHOULDER.y, SHOULDER.z).applyQuaternion(rig.quaternion).add(rig.position).sub(bike.position).applyQuaternion(qi);
             q.elbow.set(sx * elbow.x + sway, elbow.y, elbow.z);
+            if (shoulders) { q.shoulder.copy(shoulders[side]); hands.wrist(q, _w, side); jointElbow(q, _w, 0.03); } // the rider's body: the arms join its shoulders
+            else q.shoulder.set(sx * SHOULDER.x + sway * 0.5, SHOULDER.y, SHOULDER.z).applyQuaternion(rig.quaternion).add(rig.position).sub(bike.position).applyQuaternion(qi);
         }
         hands.write();
     };

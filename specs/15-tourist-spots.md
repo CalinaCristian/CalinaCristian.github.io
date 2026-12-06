@@ -133,11 +133,23 @@ R15.11 **Visit content**:
   way the others skate complete it. Rink, skaters and attendant exist only in winter; boats and boatman only outside
   it. No prices, hours or rental hut are shown (none is sourced or mapped).
 - **Cișmigiu — mat în două at La Șahiști.** A regular (fictional) at a mapped chess table bets the player cannot solve
-  his problem inside a minute. The player is White and moves by tapping / clicking a piece then a marked square, or
-  with arrows / WASD and E; only legal moves are offered. A wrong first move is answered on the board with Black's
-  refutation, the pieces go back and the clock keeps running; a timeout offers the same problem again. Solving the
-  first problem completes the activity; two harder ones follow for those who stay. Every problem has exactly one key
-  move, proven by the rules engine in `game/dev/chess-problem.test.mjs`. No stake is named.
+  his problem before his clock runs out. The problems are a set of a few hundred puzzles from the Lichess puzzle
+  database (`chess-puzzle-set.js`, built by `tools/chess/build-puzzles.mjs`; none is written by hand): mates in one,
+  two and three, and tactics that win material (fork, pin, skewer, discovered attack, sacrifice), in three bands of
+  difficulty by Lichess rating. He sets the position up, plays the last move of the game it comes from, then the
+  player finds the line for the side to move, which sits on the player's side of the board: a minute for a line of one
+  or two moves, two minutes for three. Moves are entered by tapping / clicking a piece then a marked square, or with
+  arrows / WASD and E; only legal moves are offered, with castling, en passant and a choice of piece when a pawn
+  promotes. A mate accepts every move that still forces mate in the moves that are left; a tactic accepts the move of
+  its line, or any mate. A wrong try at a mate is answered on the board with a defence that gets away, a wrong try at
+  a tactic is named as such, the pieces go back and the clock keeps running; a timeout offers the same problem again
+  or another one. Solving one problem completes the activity, and the very first problem a player meets is an easy
+  mate in two. He sets up a new problem for whoever stays: themes take turns, three wins in a row move up a band, two
+  misses move down one, and a problem already solved does not come back while unsolved ones are left in the band.
+  The band and the solved problems are kept in the browser (`dmcv.chess.v1`). Every shipped puzzle is replayed by
+  `game/dev/chess-puzzles.test.mjs` with the game's rules (`chess-rules.js`, checked against known perft counts in
+  `chess-rules.test.mjs`): the line is legal, a mate has exactly one first move that forces it and none shorter, a
+  tactic wins at least a pawn and a half. The card names the Lichess puzzle and its rating. No stake is named.
   The position must read at a glance on a desktop and on a phone (portrait and landscape), by day, at dusk, at night
   and in rain or snow (`chess-board.js`): a wooden board with mid-tone light and dark squares and a frame lettered
   a–h / 1–8 for the seated player; Staunton pieces with their own silhouettes (king's cross, queen's coronet, rook's

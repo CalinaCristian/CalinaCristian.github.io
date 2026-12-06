@@ -457,7 +457,7 @@
       "OSM nodes 10877390595–10877390597"
      ],
      "confidence": "medium",
-     "interaction": "Take a regular's bet: solve his mate in two inside a minute (the regular and the bet are written for the game).",
+     "interaction": "Take a regular's bet: solve the chess problem he sets up before his clock runs out (problems from the Lichess puzzle database; the regular and the bet are written for the game).",
      "achievement": {
       "id": "lm-cismigiu-chess-problem",
       "title": "Mat în două"

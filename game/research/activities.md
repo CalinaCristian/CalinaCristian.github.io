@@ -98,7 +98,7 @@ backgammon)" there.
   in summer, skating since 1883 (rink, OSM w1508293151 `leisure=ice_rink`, seasonal=winter); hours and prices not
   confirmed, none shown. Sources: Wikipedia (en, ro).
 - **Chess problem at the tables** (`lm-cismigiu-chess-problem`): mapped chess tables (OSM sport=chess) where regulars
-  play; the bet and the regular are written for the game ([bucharest-spots.md](bucharest-spots.md), "Cișmigiu
+  play; the problems come from the Lichess puzzle database (CC0), the bet and the regular are written for the game ([bucharest-spots.md](bucharest-spots.md), "Cișmigiu
   activities").
 
 ### Palace of the Parliament and Piața Constituției (`palace-parliament`)

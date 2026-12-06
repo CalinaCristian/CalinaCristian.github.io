@@ -1,7 +1,7 @@
 // The chess set on the table at La Șahiști (Cișmigiu): a wooden board with a lettered frame laid on the concrete
 // table, Staunton pieces, the markers of a move (cursor, selected piece, legal targets, captures, last move, check),
 // the seated view that frames the board clear of the activity panel, and the square under a click or a tap.
-// Squares are numbered as in chess-problem.js (a1 = 0, h8 = 63). The board draws what it is given; the rules and the
+// Squares are numbered as in chess-rules.js (a1 = 0, h8 = 63). The board draws what it is given; the rules and the
 // flow of an activity live with the caller (chess-puzzle.js).
 //
 //   chessBoard(ctx, { x, y, z, lamp? }) (x, z: the table; y: its top; lamp: { x, z } a lantern post beside it)
@@ -104,7 +104,7 @@ export function chessBoard(ctx, { x, y, z, lamp = null }) {
     const line = new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false }); line.name = 'chess-piece-outline';
     const pools = {}, tint = { true: new THREE.Color(BOARD_COLORS.white), false: new THREE.Color(BOARD_COLORS.black) }, edge = { true: new THREE.Color('#2b1c10'), false: new THREE.Color('#d9c8a0'), sel: new THREE.Color('#ffb81f') };
     for (const kind of Object.values(KIND)) {
-        const geo = pieceGeometry(kind), im = new THREE.InstancedMesh(geo, wood, 10), out = new THREE.InstancedMesh(hullGeometry(geo, 0.0021), line, 10);
+        const geo = pieceGeometry(kind), room = kind === KIND.P ? 16 : 10, im = new THREE.InstancedMesh(geo, wood, room), out = new THREE.InstancedMesh(hullGeometry(geo, 0.0021), line, room); // (a full set, and promoted pieces)
         im.name = 'chess-' + kind; out.name = 'chess-' + kind + '-outline'; out.instanceMatrix = im.instanceMatrix; out.userData.noAudit = true; out.userData.skipNormalPrepass = true;
         for (const m of [im, out]) { m.count = 0; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = m === im; root.add(m); }
         pools[kind] = { im, out };
@@ -123,7 +123,7 @@ export function chessBoard(ctx, { x, y, z, lamp = null }) {
     function draw(pieces, mk = {}) {
         const n = {}; for (const { im, out } of Object.values(pools)) im.count = out.count = 0;
         const blobs = [];
-        for (const q of pieces) { if (q.gone) continue; const kind = KIND[q.p.toUpperCase()], { im, out } = pools[kind], k = (n[kind] = (n[kind] || 0) + 1) - 1; if (k >= 10) continue;
+        for (const q of pieces) { if (q.gone) continue; const kind = KIND[q.p.toUpperCase()], { im, out } = pools[kind], k = (n[kind] = (n[kind] || 0) + 1) - 1; if (k >= im.instanceMatrix.count) continue;
             const white = q.p === q.p.toUpperCase(); im.setMatrixAt(k, mx.makeTranslation(q.x, THICK + (q.lift || 0), q.z)); im.setColorAt(k, tint[white]); out.setColorAt(k, mk.selected === q.sq && mk.selected >= 0 ? edge.sel : edge[white]); im.count = out.count = k + 1; blobs.push(q); }
         for (const { im, out } of Object.values(pools)) { im.instanceMatrix.needsUpdate = true; for (const m of [im, out]) if (m.instanceColor) m.instanceColor.needsUpdate = true; }
         put(marks.shadow, blobs, R * 3.1);

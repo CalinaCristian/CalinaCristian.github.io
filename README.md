@@ -55,8 +55,8 @@ that chapter tells its part of the CV.
   from the galleries, and at night a rhythm game on Freddo's dance floor (moves scroll to a hit line on the club
   music's beat: A / S / W / D or the arrows, four pads on a phone; your own arms and feet dance, a regular leads, and
   the floor forms a circle around you as the crowd meter rises); table (Romanian
-  backgammon) against a park regular, a regular's mate-in-two chess bet (played on the board or on the diagram in its
-  card), the boatman's errand by rowing boat (skating
+  backgammon) against a park regular, a regular's chess bet (a few hundred Lichess puzzles: mates in one to three and tactics,
+  harder as you win, played on the board or on the diagram in its card), the boatman's errand by rowing boat (skating
   laps on the lake's rink in winter) and bike rental in Cișmigiu; crossing to the Arc on its signalised footway with
   the locals, and binoculars on its terrace; at the Palace of the Parliament a guessing game with a tour group
   ("Ghici cât?"), the marathon's finishing straight against two runners and, from 27 November to 27 December, a mulled
@@ -160,6 +160,8 @@ evidence folders stay in Git but are excluded from the deploy in `_config.yml`.
 - Aerial roof, tree-crown and vegetation measurements: Esri World Imagery (Esri, Maxar, Earthstar Geographics and the
   GIS User Community). Only measurements are stored in the game. Google Street View is used only for visual comparison,
   never as a source of game data or committed imagery.
+- Chess problems at the Cișmigiu table: the [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0),
+  picked and checked by [`tools/chess/`](tools/chess/README.md).
 - Weather by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Coastlines and borders on the globe from
   [Natural Earth](https://www.naturalearthdata.com/) (public domain); night-side city lights from NASA Earth
   Observatory's Black Marble 2016 (public domain).

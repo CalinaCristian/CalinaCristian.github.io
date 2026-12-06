@@ -25,7 +25,7 @@ const CSS = `.sp-participation.ot-talk{width:min(430px,calc(100vw - 32px));max-h
 const readTime = (line) => Math.min(4.2, 1.3 + (line[0].length + line[1].length) * .018);
 const touch = () => document.body.classList.contains('touch');
 /** where the right hand holds the halbă (the outer bar of its handle) and the book (its right edge): makeHeldHands.hold */
-const MUG_GRIP = HALBA.grip, BOOK_GRIP = { x: .068, y: -.05, r: .016, turn: .8 };
+const MUG_GRIP = HALBA.grip, BOOK_GRIP = { x: .05, y: -.03, kind: 'flat', thick: .028, turn: -Math.PI / 2, lean: .5 };
 /** where the fist of a seated guest in the crowd's 'toast' pose is: metres forward, to their right and above their seat's ground */
 const TOAST_HAND = { f: .28, r: .2, up: 1.47 };
 function css() { if (document.getElementById('ot-activities-css')) return; const st = document.createElement('style'); st.id = 'ot-activities-css'; st.textContent = CSS; document.head.append(st); }
@@ -72,7 +72,7 @@ function speaker(mouth) {
 const SERVED = { eaten: 0, beer: 1 };
 const MIC = { len: .085, left: .05, r: .0135 }, SLICE = { w: .084, d: .07 };
 /** the fork in the left hand, a slice of bread by its near edge in the right (makeHeldHands.hold) */
-const FORK_GRIP = { y: -.06, r: .007, turn: 0 }, BREAD_GRIP = { z: SLICE.d / 2 - .004, r: .011, turn: 0 };
+const FORK_GRIP = { y: -.035, kind: 'pen', thick: .009, turn: 0 }, BREAD_GRIP = { z: SLICE.d / 2 - .03, kind: 'flat', thick: .013, turn: 0 };
 /** where a mic's near end is on the fork: the tines go through its middle, the mic lies across them */
 const ON_FORK = new THREE.Vector3(-MIC.len / 2, .07, .003);
 function mealProps() {

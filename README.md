@@ -36,10 +36,12 @@ that chapter tells its part of the CV.
   local clock. The choices follow travel and Continue.
 - **Your hands and body in view.** In the car you sit in the seat: look down or around and you see your jacket, the
   seat belt, your arms up to the shoulders, your legs under the wheel and your shoes on the pedals (the right foot
-  moves between accelerator and brake as you drive). You hold the wheel the way people drive there (Bucharest: one hand
-  over the top of the wheel, the other resting on the gear selector; Seattle: ten and two), your hands follow it
-  through every turn and press the hub when you honk; on a rented bike they hold the grips of a handlebar that turns with the front wheel; in Old Town
-  they hold the food, the glass and the mug.
+  moves between accelerator and brake as you drive). Your hands have real fingers: you hold the wheel the way people
+  drive there (Bucharest: a loose fist over the top of the wheel, the other hand resting on the gear selector; Seattle:
+  ten and two, the thumbs wrapped round the rim), at a big turn they go hand over hand (in Bucharest the other hand leaves the gear selector to help) and press the hub when
+  you honk; on a rented bike they hold the grips of a handlebar that turns with the front wheel and two fingers reach
+  for the brake; in the visits they hold each thing the way it is held (a glass or a mug's handle in the fist, the
+  fork between thumb and fingertip, the bread and the book between thumb and fingers).
 - **On foot and photo mode.** Get out anywhere, walk / run / jump, enter offices on foot, find or call your car. Take
   pictures with filters; they stay in the in-game gallery until you save or share them. Park illegally and you get
   reactions, a ticket, a clamp or the tow truck.

@@ -22,13 +22,34 @@ R17.0a Its cabin follows that car's layout: a hoodless digital instrument panel 
   skid plates, twin-blade wheels, two pressed lines along the doors, a bright strip over the windows that widens down
   the rear pillar, a roof spoiler, and a tail light bar with two fangs per side.
 R17.0b The driver is in the seat, seen in first person: hands, sleeved arms, and the body they belong to. The hands
-  are on the wheel: two sleeved arms with hands (mitten, thumb, closed fingers; colours
-  `PLAYER_ARM` in `game/src/first-person-hands.js`, the one first-person hand style of the game) hold the wheel the way
-  drivers do in that city (`DRIVER_HOLD`): in Bucharest the left hand is draped over the top of the rim at twelve (palm on the rim, fingers loose down its far
-  side, the thumb beside them, not wrapped round the rim) and the
-  right one rests on the gear selector; in Seattle both hands grip the rim at ten and two. A hand on the rim turns with
-  it for small angles and lets the rim slide through the grip beyond that, so the arms never cross or twist; the horn
-  puts the right palm on the hub pad. The body (`game/src/first-person-body.js`) is a torso in the sleeves' jacket with
+  are on the wheel: two sleeved arms with hands. The hand is the one first-person hand of the game
+  (`game/src/first-person-hands.js`, skin in `game/src/hand-skin.js`, colours `PLAYER_ARM`): a single continuous,
+  smooth-shaded skin for the palm, four fingers, the thumb and the wrist (rounded fingertips, knuckles, webs between
+  the fingers, nails and creases as tones), carried by sixteen bones; every phalanx bends until it lies on what the
+  hand holds and never passes through it. The hands hold the wheel the way drivers do in that city (`DRIVER_HOLD`): in
+  Bucharest the left hand is a loose fist over the top of the rim at twelve (the rim under the palm, the fingers
+  together curled down its far side, the thumb in beside the index finger, never out sideways) and the right one rests
+  palm down on the gear selector (the heel of the hand on its housing, the index finger on a button, the other fingers
+  loosely curled onto the housing, the thumb in beside them); in Seattle both hands grip the rim at ten and two from
+  outside. A hand on the rim holds it in a power grip: the rim runs diagonally across the palm from the base of the
+  index finger to the heel of the hand, the fingers round it and the thumb wrapped round it the other way on the
+  driver's side (a thumb of normal length, not lying out along the rim). Every joint bends only the way a hand's does: no
+  thumb or finger bent backwards or standing off what it holds. The hands turn the wheel the way drivers do
+  (`rimGrips`): a hand on the rim rides with it, the grip turning with the rim, the back of each hand toward the driver
+  (never the palm turned up to the eye), the wrist bending only within its range and the forearm following; small
+  corrections move no grip. At a big turn the hands go hand over hand: a hand carried past what its wrist and arm
+  reach (down past about four o'clock on its own side, or over the top past about half past one) lets go, lifts off
+  the rim with its fingers open and travels on a short eased arc (about 0.15–0.3 s) to grip again upstream, crossing
+  over the other arm toward the top; once it holds, the hand under it lets go and goes back to its own side. The other
+  hand always keeps holding and turning the wheel: never are both hands off the rim, and a hand that cannot let go yet
+  lets the rim slide through its grip at the edge of its reach. While the wheel unwinds a hand grips again at its own
+  home point of the rim, and back at straight ahead with the wheel still the hands go home one at a time. In
+  Bucharest the right hand leaves the gear selector to help at a big turn (crossing over to the top, or pushing up
+  from its own side) and goes back to it once the left hand manages alone again; the loose left fist slides back to
+  twelve. The elbow of an arm that crosses over the wheel lifts out and up (the forearm comes in along the top, not
+  across the hub). The grips follow only the steering history, the same at any frame rate
+  (`game/dev/rim-grips.test.mjs`). The horn puts the right palm flat on the hub
+  pad. The body (`game/src/first-person-body.js`) is a torso in the sleeves' jacket with
   a collar and a seat belt from the B-pillar across the chest to the buckle, hips on the seat cushion, thighs, knees and
   shins that pass under the rim, and shoes: the left foot rests on the dead pedal, the right foot pivots on its heel
   between the accelerator and the brake and presses the pedal the player's input asks for (both pedals move with it).
@@ -36,7 +57,8 @@ R17.0b The driver is in the seat, seen in first person: hands, sleeved arms, and
   forward for a far hand, so no arm end, sleeve opening or gap shows at any look angle (±150° / ±40°, look-back).
   Nothing is drawn above the collar (the camera is the head) and no part of the body is in view when looking straight
   ahead. Body and hands are lit like the cabin (not glowing at night), are hidden with the cockpit, cast no shadow,
-  never enter the collision body or the mirror, and cost two draw calls and under 1,400 triangles without per-frame
+  never enter the collision body or the mirror, and cost two draw calls (about 14,000 triangles per hand skin, 612 for
+  the body) without per-frame
   allocation.
 R17.1 Centre nav screen in a proper housing on the console: fully visible and unoccluded at FOV 72–86 and aspect 16:9,
 16:10, 21:9, phone landscape; tilted to the driver; instrument cluster readable behind the wheel.

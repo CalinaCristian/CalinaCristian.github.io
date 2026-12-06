@@ -204,7 +204,7 @@ R15.11 **Visit content**:
   bike station by the arrival alley is an estimate (none is mapped); a bike stays where the rider got off and E beside it
   gets back on. On the bike the rider sees their own forearms and hands on the grips; the bar, stem, fork and front
   wheel turn about the head tube with the steering and the hands stay on the grips, the bar sways slightly with each
-  pedal stroke and the fingers open towards the levers while braking (`makeRiderHands`, one draw call). The rowing boat
+  pedal stroke and the index and middle fingers reach out to the levers while braking (`makeRiderHands`, one draw call). The rowing boat
   and the kayak show no hands (their oar handles and paddle are out of arm's reach of the eye).
 - **Old Town.** Three offered activities (`scenes/old-town-activities.js`, `scenes/old-town-nightlife.js`; rules in
   `caru-order.js`, `carusel-errand.js`, `dance-circle.js`; sources in `game/research/bucharest-spots.md` "Things to do by
@@ -250,8 +250,9 @@ R15.11 **Visit content**:
   The waiter, the bookseller and the regular are fictional and marked so in the scene. The hidden-bar secrets, the
   Freddo shot that leads to one of them and the Mojo karaoke door stay playable and are not offered or counted.
   Nothing is added to buildings or streets; props stand on the table or are held in the player's own hands (the
-  hand style of `game/src/first-person-hands.js`: `makeHeldHands`, fingers and thumb closed round the item, the forearm
-  running back out of view). Terrace furniture needs
+  hand style of `game/src/first-person-hands.js`: `makeHeldHands`: the fist round a glass, a bottle, a microphone or a mug's handle; the fork between thumb and index
+  fingertip; the slice of bread and the book between the thumb and the flat of the fingers; no finger passes through
+  the item; the forearm running back out of view). Terrace furniture needs
   OSM `outdoor_seating=yes`; a name alone gives a sign only. The visit boundary is enforced after walker movement and
   crowd push-out; the source streets beyond stay as scenery.
 - **Arcul de Triumf — the crossing.** The visit starts on the park side, where the mapped footway to the island (OSM

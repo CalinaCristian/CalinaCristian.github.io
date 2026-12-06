@@ -1,7 +1,7 @@
 // ============================================================================
 //  The player's own two hands for the Pike Place Fish catch: sleeved forearms and open palms held out under a sheet of
 //  white butcher paper (the wrapper's catch). The arms are the game's shared first-person hands
-//  (../first-person-hands.js: mitten hand with a thumb, wrist, cuff, sleeve, PLAYER_ARM colours), posed here palms up.
+//  (../first-person-hands.js: the fingered hand skin, wrist, cuff, sleeve, PLAYER_ARM colours), posed here palms up.
 //  Camera space: add `group` to the camera. pose({ x, reach, clamp, toss, slip, t }) moves them; nothing here knows
 //  about the game.
 // ============================================================================

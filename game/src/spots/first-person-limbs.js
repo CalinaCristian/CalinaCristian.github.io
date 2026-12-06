@@ -1,13 +1,13 @@
 // The player's own body in first person: two arms with hands, a torso, two legs with shoes. The caller gives hand and
 // foot targets in body space each frame (x right, y up from the floor, z back; the eyes look along -z), two-bone IK
 // bends the elbows and knees. The arms and hands are the game's shared first-person hands (../first-person-hands.js:
-// the mitten hand with a thumb, wrist, cuff and sleeve of PLAYER_ARM, one mesh for both), placed from this IK; the
+// the fingered hand skin with its wrist, cuff and sleeve of PLAYER_ARM, one mesh for both), placed from this IK; the
 // torso, legs and shoes are 8 meshes. Nothing is allocated per frame.
 import * as THREE from '../../vendor/three.module.min.js';
 import { FirstPersonHands, handsMaterial, PLAYER_ARM } from '../first-person-hands.js';
 
-/** the wrist's distance behind the knuckle line of the shared hand; how far the open dance hand is curled */
-const WRIST_Z = 0.128, OPEN_CURL = 0.22;
+/** the wrist's distance behind the palm's middle of the shared hand; how far the open dance hand is curled */
+const WRIST_Z = 0.096, OPEN_CURL = 0.22;
 
 const UP = new THREE.Vector3(0, 1, 0);
 export const BODY = { eye: 1.65, eyeForward: .08, shoulder: [.2, 1.42, .03], hip: [.1, .9, .08], upperArm: .29, foreArm: .26, thigh: .43, shin: .43, ankle: .09 };

@@ -395,6 +395,7 @@ export function makeCockpit() {
     // below). Not a child of the cockpit: the player's rig carries the mesh, so the collision body (the cockpit's own
     // triangles, player-body-interval.js) never includes arms that move every frame.
     const handsMat = handsDepthPatch(cockpitMaterial(), 'cockpitHands1');
+    handsMat.userData.envScale = handsMat.envMapIntensity = 0.2; // (skin and cloth: the sky's sheen would lay a grey veil over them)
     // The driver's body (first-person-body.js) is drawn with the same material and carried by the rig the same way.
     const body = makeDriverBody(handsMat, { seat: SEAT_AT, floor: 0.445, ...PEDALS, anchor: new THREE.Vector3(-0.735, 1.56, B_Z + 0.06), buckle: new THREE.Vector3(-0.13, 0.63, -0.16) });
     g.userData.hands = makeDriverHands(handsMat, WHEEL, { rest: new THREE.Vector3(0.045, 0.612, -0.885), body }); // rest: on the gear selector bezel

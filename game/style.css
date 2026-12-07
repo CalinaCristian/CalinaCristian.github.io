@@ -723,9 +723,17 @@ body:not(.touch).drone-mode #explore-bar { bottom: 40px; } /* (after round 6) ab
 body.drone-mode #hud > :not(#toasts):not(.bottom-left) { display: none !important; }
 /* the minimap stays in drone mode (round 6 note 43), top-left under the REC / GPS chips (the touch stick is bottom-left) */
 body.drone-mode #hud > .bottom-left { top: 64px; bottom: auto; transform: scale(.82); transform-origin: top left; }
-body.drone-mode #spot-ui > :not(.sp-toasts):not(.sp-toast) { visibility: hidden; }
-body.drone-mode #spot-ui .sp-mini { visibility: visible; top: 64px; bottom: auto; left: 12px; right: auto; }
-body.drone-mode #touch, body.drone-mode #cond-btn { display: none !important; }
+/* a visit's map takes the same place and size as the district minimap (it follows the drone: session.js); it only shows */
+body.drone-mode #spot-ui > :not(.sp-toasts):not(.sp-toast):not(.sp-mini) { visibility: hidden; }
+body.drone-mode #spot-ui .sp-mini { top: 64px; bottom: auto; left: 12px; right: auto; width: 90px; height: 90px; border-radius: 10px; pointer-events: none; }
+body.drone-mode #spot-ui .sp-mini b, body.no-minimap.drone-mode #spot-ui .sp-mini { display: none; }
+body.drone-mode #cond-btn, body:not(.touch).drone-mode #touch { display: none !important; }
+/* a phone: the walk buttons step aside; a thumb that lands off the drone's ring gets the same floating stick as on foot */
+body.touch.drone-mode #hud > #touch { display: block !important; }
+body.touch.drone-mode #touch > :not(.tstick) { display: none !important; }
+/* iOS: a held thumb (stick, look, drone stick) never starts a text selection, the loupe or a long-press callout */
+body.touch:is(.in-spot, .drone-mode) { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+body.touch:is(.in-spot, .drone-mode) :is(input, textarea) { -webkit-user-select: text; user-select: text; }
 #drone-hud { display: none; position: fixed; inset: 0; z-index: 12; pointer-events: none; color: #fff; font: 600 13px/1.2 ui-monospace, "SF Mono", Menlo, Consolas, monospace; text-shadow: 0 1px 2px rgba(0,0,0,.7); opacity: 0; transition: opacity .5s; }
 #drone-hud.show { display: block; }
 body.drone-mode:not(.drone-lift):not(.drone-dock) #drone-hud.show { opacity: 1; }
@@ -844,9 +852,9 @@ body.touch, body.touch canvas { touch-action: none; overscroll-behavior: none; }
 body.touch #navpanel, body.touch .panel-inner, body.touch .pv-gallery, body.touch #cond-panel, body.touch #menu.overlay,
 body.touch #pause-menu, body.touch #pause-menu .pm-list, body.touch #achv-panel .achv-inner, body.touch #save-gallery .gal-inner,
 body.touch .dlg, body.touch #finale .fn-wrap, body.touch #world-map .wm-list, body.touch .sp-panel { touch-action: pan-y; }
-/* (note 43) with the minimap top-left, the drone's ALT box moves down (above the touch stick on phones) */
+/* (note 43) with the minimap top-left, the drone's ALT box moves down (just under the minimap on phones) */
 body.drone-mode:not(.no-minimap) #drone-hud .dr-left { top: auto; bottom: 70px; transform: none; }
-body.touch.drone-mode:not(.no-minimap) #drone-hud .dr-left { bottom: 172px; }
+body.touch.drone-mode:not(.no-minimap) #drone-hud .dr-left { top: 160px; bottom: auto; } /* a phone: under the 90 px minimap, clear of the stick and the action row */
 
 /* (round 6 note 36) touch controls follow the mode: driving = horn · E · get out · map; on foot = jump · E · get in · map
    · camera · drone; spots = jump · E · camera; no camera from the driver's seat */
@@ -1091,4 +1099,26 @@ body.touch #touch :is([data-btn=jump],[data-btn=horn],[data-btn=lookback]){font:
     body.touch.playing:not(.on-foot):not(.in-spot):not(.tmode-foot) #touch [data-btn=lookback] { grid-row: 2; grid-column: 1; }
     body.touch.playing:not(.on-foot):not(.in-spot):not(.tmode-foot) #touch [data-btn=horn] { grid-row: 2; grid-column: 2; }
     body.touch.playing:not(.on-foot):not(.in-spot):not(.tmode-foot) #touch .pad.right button:is([data-btn=lookback], [data-btn=horn]) { width: 50px; height: 50px; }
+}
+
+/* The drone on a phone (a visit and a district alike): ☰ and Map stay where they are on foot, and no HUD part covers
+   another (game/dev/harness/drone-hud-layout-check.cjs). The drone's own 📷 replaces the camera button. */
+body.touch.playing.drone-mode #explore-bar { left: auto; transform: none; bottom: auto; }
+@media (max-height: 520px) and (orientation: landscape) {
+    body.touch.playing.drone-mode #explore-bar { top: 56px; right: calc(env(safe-area-inset-right) + 160px); }
+    /* ALT beside the mini-map: under it the stick needs the room */
+    body.touch.drone-mode:not(.no-minimap) #drone-hud .dr-left { top: 64px; left: 112px; }
+    body.touch.drone-mode #drone-hud .dr-gimbal { top: -44px; height: 100px; } /* (its label clear of Map) */
+}
+@media (max-width: 600px) and (orientation: portrait) {
+    body.touch.playing.drone-mode #pause-btn { top: calc(env(safe-area-inset-top) + 10px); right: 10px; width: 46px; height: 46px; }
+    body.touch.playing.drone-mode #explore-bar { top: calc(env(safe-area-inset-top) + 10px); right: 66px; }
+    body.touch.playing.drone-mode #explore-bar button { width: 46px; height: 46px; }
+    body.touch.drone-mode .photo-open { display: none !important; }
+    /* status chips left of ☰ / Map (two rows when they need them); mini-map, ALT below; compass and notices beside the map */
+    body.touch.drone-mode #drone-hud .dr-top { top: calc(env(safe-area-inset-top) + 12px); right: 122px; row-gap: 4px; }
+    body.touch.drone-mode #hud > .bottom-left, body.touch.drone-mode #spot-ui .sp-mini { top: calc(env(safe-area-inset-top) + 74px); }
+    body.touch.drone-mode:not(.no-minimap) #drone-hud .dr-left { top: calc(env(safe-area-inset-top) + 172px); }
+    body.touch.drone-mode #drone-hud .dr-compass { top: calc(env(safe-area-inset-top) + 74px); left: 112px; width: calc(100vw - 124px); max-width: none; transform: none; } /* (a canvas: width, not right) */
+    body.touch.drone-mode #drone-hud .dr-warn { top: calc(env(safe-area-inset-top) + 114px); left: 112px; right: 12px; max-width: none; transform: none; white-space: normal; text-align: center; font-size: 12px; line-height: 1.35; padding: 5px 8px; }
 }

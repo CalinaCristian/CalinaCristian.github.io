@@ -132,7 +132,7 @@ that chapter tells its part of the CV.
 | Car | `L` headlights · `E` enter office / refuel · `R` reset to the road · `F` fast travel · `U` U-turn at a closure | buttons |
 | Map | `M` or the Map button (top right) map & navigation (click to drop a waypoint; in free roam: the world map; its 🌍 button: the world map) · `N` mini-map | Map (top right, next to ☰) · tap the mini-map to fold it |
 | On foot | `Enter` get out / back in · `W`/`A`/`S`/`D` walk · `Shift` run · `Space` jump · `V` back in the car · `T` call the car | 🚶 + thumbstick |
-| Drone | `G` deploy / land · mouse look + `WASD` fly (W/S follow pitch, A/D strafe) · `1` `2` `3` speed · `T` go here · `H` home | 🚁 + stick |
+| Drone | `G` deploy / land · mouse look + `WASD` fly (W/S follow pitch, A/D strafe) · `1` `2` `3` speed · `T` go here · `H` home | 🚁 + the ring or wherever the left thumb lands, drag the right half to look (look up / down + forward climbs / descends); the same in a district and a visit |
 | Spots | `E` read / interact · `M` or the Map button spot map (pick a place: a line on the ground leads there; Clear removes it) · `J` skip a tour step | Map (top right) · buttons (an activity's how-to sits under its **?**) |
 | Rented bike | `W`/`↑` pedal · `S`/`↓` brake · `A`/`D` steer · `Shift` faster · `E` dismount | hold PEDAL / BRAKE (right thumb) + stick (left thumb) |
 | Camera | `P` photo mode | 📷 |

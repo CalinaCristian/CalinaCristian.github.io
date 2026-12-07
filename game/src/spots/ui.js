@@ -23,7 +23,7 @@ const CSS = `
 #spot-ui .sp-cross.show{opacity:1}
 #spot-ui .sp-panel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);pointer-events:auto}
 #spot-ui .sp-panel.show{display:flex}
-#spot-ui .sp-plaque{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;background:linear-gradient(160deg,#4a3b23,#2f2616);border:3px solid #a8894f;border-radius:10px;padding:20px 22px;color:#f3e7c9;box-shadow:0 20px 60px rgba(0,0,0,.55);font-family:Georgia,"Times New Roman",serif}
+#spot-ui .sp-plaque{width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow:auto;background:linear-gradient(160deg,#4a3b23,#2f2616);border:3px solid #a8894f;border-radius:10px;padding:20px 22px;color:#f3e7c9;box-shadow:0 20px 60px rgba(0,0,0,.55);font-family:Georgia,"Times New Roman",serif}
 #spot-ui .sp-plaque h3{margin:0 0 4px;font-size:22px;letter-spacing:.5px;color:#ffe6a8}
 #spot-ui .sp-plaque .sp-place{font:600 11px/1.4 system-ui;text-transform:uppercase;letter-spacing:1.2px;opacity:.7;margin-bottom:10px}
 #spot-ui .sp-plaque p{margin:0 0 12px;font-size:16px;line-height:1.5}
@@ -49,7 +49,7 @@ const CSS = `
 #spot-ui .sp-mini{position:absolute;right:12px;bottom:12px;width:168px;height:168px;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.75);pointer-events:auto;cursor:pointer;background:#1c2125}
 #spot-ui .sp-mini canvas{width:100%;height:100%;display:block}
 #spot-ui .sp-mini b{position:absolute;left:6px;top:4px;font:700 10px system-ui;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.5px}
-#spot-ui .sp-map{position:relative;width:min(1100px,calc(100vw - 16px));height:min(760px,calc(100vh - 16px));background:#15191d;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
+#spot-ui .sp-map{position:relative;width:min(1100px,calc(100vw - 16px));height:min(760px,calc(100vh - 16px));height:min(760px,calc(100dvh - 16px));background:#15191d;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55)}
 #spot-ui .sp-map canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #spot-ui .sp-map .sp-side{position:absolute;top:10px;right:10px;width:min(260px,calc(100% - 20px));max-height:calc(100% - 20px);overflow:auto;background:rgba(18,21,25,.96);border-radius:12px;padding:10px 12px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.4)}
 #spot-ui .sp-map h3{margin:0 0 6px;font-size:15px}
@@ -114,6 +114,14 @@ export class SpotUI {
         this._prompt = null;
         // (touch: one map launcher, the HUD Map button at the top right; the mini-map only shows the place and lets the
         // look drag through. Mouse: a click on it still opens the map, like M)
+        // a phone: Use and the tour buttons answer the finger lifting on them, like the pad buttons answer a
+        // touch (input.js), so they work while the other thumb holds the stick (iOS sends no click while a second finger is
+        // down); the click the browser would add after it is cancelled
+        el.addEventListener('touchend', (e) => {
+            const t = e.changedTouches[0], b = e.target.closest?.('[data-spot-use], .sp-tour button');
+            if (!b || !t || e.changedTouches.length > 1 || !b.contains(document.elementFromPoint(t.clientX, t.clientY))) return;
+            e.preventDefault(); b.click();
+        }, { passive: false });
         const card=this.$('.sp-card'),toasts=this.$('.sp-toasts');
         this._layoutToasts=()=>{
             if(toasts.parentElement!==el)return;

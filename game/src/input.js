@@ -135,7 +135,7 @@ export class Input {
     _initTouch() {
         this.touch.stick = { x: 0, y: 0, mag: 0, active: false };
         this._tL = null; // left control {id, ox, oy, mode}
-        const skip = (t) => t && t.closest && t.closest('button, a, select, input, label, .sp-card, #minimap, #bigmap-wrap, #panel, #menu, .pad, .tpedal, .photo-open, #finale, #chapter-transition, .overlay.show');
+        const skip = (t) => t && t.closest && t.closest('button, a, select, input, label, .sp-card, #minimap, #bigmap-wrap, #panel, #menu, .pad, .tpedal, .dr-stick, .photo-open, #finale, #chapter-transition, .overlay.show');
         const R = () => Math.max(46, Math.min(70, Math.min(innerWidth, innerHeight) * 0.11)); // stick radius (px)
         window.addEventListener('touchstart', (e) => {
             if (!this.enabled || document.body.classList.contains('ui-modal')) return;

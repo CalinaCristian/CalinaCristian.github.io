@@ -163,6 +163,22 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   under 30 m or the activity does not complete. Saves the pictures and a contact strip of the ride per phone.
   `PORT=8188 [SPOT=old-town-lipscani] [ONLY=844,390] OUT=<dir> node game/dev/harness/bike-touch-check.cjs` (serve the repo
   root on PORT first).
+- `visit-touch-check.cjs` — every menu visit played by touch only on three phones (844 × 390 iOS Edge, 932 × 430 iOS
+  Safari, 390 × 844 Edge), entered through the title menu: every visible button is on top and at least 40 px, the
+  floating stick shows under the thumb, walks 20 m and stops on release, a look drag turns and tilts (also with the
+  stick held; lifting the look finger keeps the stick), Run, Jump, Use on the guide starts the tour (Skip step, End
+  tour), the drone deploys (🚁, or ☰ on a portrait phone), flies with its ring and with the floating stick, turns,
+  climbs looking up, shows the visit map where the district minimap is with no HUD part covering another and lands with Land,
+  Map opens and closes the visit map, the camera opens and closes, ☰ → Leave returns to the menu, and no held thumb can select text.
+  `SOFT=1` records every failed check and plays on (a before / after table). Saves pictures per visit and phone.
+  `PORT=8188 [SPOTS=<ids>] [ONLY=landscape-844,portrait] [SOFT=1] OUT=<dir> node game/dev/harness/visit-touch-check.cjs`
+  (serve the repo root on PORT first).
+- `drone-hud-layout-check.cjs` — the drone's touch HUD in a visit (Old Town) and a district on foot (Romana) at
+  844 × 390, 932 × 430, 844 × 312, 390 × 844, 430 × 932 and 390 × 664 (the last two sizes are Safari with its bars):
+  no part (status chips, compass, gimbal, ALT, DIST, the flight notice, speed modes, actions, stick ring, minimap, ☰,
+  Map, 📷) covers another or leaves the screen, with the notice showing and after it fades (`drone-hud-overlaps.cjs`,
+  shared with `visit-touch-check.cjs`). Saves a picture per place and size.
+  `PORT=8188 [ONLY=844x312,390x664] [PLACES=visit,district] OUT=<dir> node game/dev/harness/drone-hud-layout-check.cjs`
 - `fremont-troll-check.cjs` — the Fremont Troll's two activities (spec 15 → Fremont Troll), played to their awards on
   the dev page with the real inputs: keys at 1280 × 720, taps at 390 × 844 and 844 × 390. "Up the Troll": every hold,
   one wrong hand on purpose (it must slide back one hold and carry on), the three pulls and their reactions, the ride

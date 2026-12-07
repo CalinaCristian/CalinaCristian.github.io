@@ -91,7 +91,7 @@ controls nor the centre of the view, scrolls within the remaining viewport, noti
 map / drone / pause / movement launchers are hidden (a ride keeps them); everything is restored on close. On a touch
 screen the rented bike is ridden with both thumbs: the right holds the analog **PEDAL** (and **BRAKE**) pedal, the
 left steers with the floating stick, and no keyboard help line is shown. A browser that hides its touch screen from
-the touch checks switches to the touch controls on its first touch. Keyboard alone can
+the touch checks switches to the touch controls on its first touch. The drone in a visit is the district's drone: the same HUD and touch controls (the stick ring, or the floating stick wherever the left thumb lands, a look drag on the right half, speed modes, Go here, Home, Land), and while it flies the visit map stays where the district minimap does (top left, following the drone). On a phone the drone keeps ☰ and Map where they are on foot (top right), and no drone HUD part covers another in landscape or portrait, Safari's smaller viewports included. On a phone a held thumb never selects text or opens a callout, and Use and the tour buttons answer a tap while the other thumb holds the stick. Keyboard alone can
 complete every activity; on a touch device no button or help line names a key. **E answers the activity, not small
 talk**: with an activity on offer now, E (or the tap prompt) in front of anyone standing within 1.6 m of its reach
 starts the activity from up to 3.2 m beyond that reach; "Talk to …" is offered for people further from it, and for

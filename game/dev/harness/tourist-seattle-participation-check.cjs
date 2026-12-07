@@ -57,7 +57,7 @@ fs.copyFileSync(__filename, `${out}/runner.cjs`);
             }, { id, key, title, walkUp });
         };
         const start = async () => {
-            if (touch) await tap('[data-btn=act]'); else await page.keyboard.press('e');
+            if (touch) await tap('#spot-ui [data-spot-use]'); else await page.keyboard.press('e');
             await page.evaluate(() => step());
             assert.ok(await page.evaluate(() => flow().active));
             const controls = await page.locator('.sp-participation').evaluate(el => ({ panel: el.getBoundingClientRect().toJSON(), buttons: [...el.querySelectorAll('button')].map(b => b.getBoundingClientRect().toJSON()) }));

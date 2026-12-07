@@ -406,7 +406,7 @@ export class Drone {
     _fly(dt) {
         // Looking upward/downward uses the full mode speed too. Sweep physical
         // collision at short intervals, including a boosted climb through a roof.
-        const maxSpeed = Math.max(this.vel.length(), this.rth ? Math.hypot(16, 6) : MODES[this.mode].h * (this.g.input.shift ? BOOST : 1));
+        const maxSpeed = Math.max(this.vel.length(), this.rth ? Math.hypot(16, 6) : MODES[this.mode].h * (this.g.input.shift || this.stickBoost ? BOOST : 1));
         const steps = Math.max(1, Math.ceil(dt * maxSpeed / COLLISION_STEP));
         if (steps > 1) { for (let i = 0; i < steps && this.phase === 'fly'; i++) this._fly(dt / steps); return; }
         const g = this.g, c = this.c, inp = g.input, cam = g.camera, h = this.home;
@@ -420,7 +420,7 @@ export class Drone {
             const k = inp.keys;
             fwd = (k.has('KeyW') ? 1 : 0) - (k.has('KeyS') ? 1 : 0);
             side = (k.has('KeyD') ? 1 : 0) - (k.has('KeyA') ? 1 : 0);
-            boost = inp.shift;
+            boost = inp.shift || !!this.stickBoost; // (the touch ring pushed to its edge boosts, as the walk stick runs there)
             if (this.stick.x || this.stick.y) { fwd = -this.stick.y; side = this.stick.x; }
             else if (inp.touch?.stick?.active) {
                 const stick = inp.touch.stick, mag = Math.hypot(stick.x, stick.y), response = mag > 0.12 ? (Math.min(1, mag) - 0.12) / (0.88 * mag) : 0;
@@ -581,8 +581,8 @@ export class Drone {
         // virtual stick (touch / mouse drag): forward/back + strafe
         const st = this.q.stick; let pid = null, cx = 0, cy = 0;
         st.addEventListener('pointerdown', (e) => { pid = e.pointerId; const r = st.getBoundingClientRect(); cx = r.left + r.width / 2; cy = r.top + r.height / 2; st.setPointerCapture?.(pid); move(e); e.preventDefault(); });
-        const move = (e) => { if (e.pointerId !== pid) return; const R = st.clientWidth / 2 || 60; let x = (e.clientX - cx) / R, y = (e.clientY - cy) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } this.stick.x = Math.abs(x) < 0.12 ? 0 : x; this.stick.y = Math.abs(y) < 0.12 ? 0 : y; this.q.knob.style.transform = `translate(${x * R * 0.6}px, ${y * R * 0.6}px)`; };
-        const up = (e) => { if (e.pointerId !== pid) return; pid = null; this.stick.x = this.stick.y = 0; this.q.knob.style.transform = ''; };
+        const move = (e) => { if (e.pointerId !== pid) return; const R = st.clientWidth / 2 || 60; let x = (e.clientX - cx) / R, y = (e.clientY - cy) / R; const l = Math.hypot(x, y); this.stickBoost = l > 0.95; if (l > 1) { x /= l; y /= l; } this.stick.x = Math.abs(x) < 0.12 ? 0 : x; this.stick.y = Math.abs(y) < 0.12 ? 0 : y; this.q.knob.style.transform = `translate(${x * R * 0.6}px, ${y * R * 0.6}px)`; };
+        const up = (e) => { if (e.pointerId !== pid) return; pid = null; this.stick.x = this.stick.y = 0; this.stickBoost = false; this.q.knob.style.transform = ''; };
         st.addEventListener('pointermove', move); st.addEventListener('pointerup', up); st.addEventListener('pointercancel', up);
         el.classList.add('show'); this._hudSync();
     }
@@ -590,7 +590,7 @@ export class Drone {
     cycleMode(d) { this.setMode((this.mode + d + MODES.length) % MODES.length); }
     _hudSync() {
         if (!this.q) return;
-        this.q.mode.textContent = `⚡ ${MODES[this.mode].name} · ${this._fmtSpeed(MODES[this.mode].h)} (wheel / 1 2 3)`; this.q.mode.title = MODES[this.mode].name + ' mode'; // (after round 6: the bare 'N' chip didn't say it was the speed)
+        this.q.mode.textContent = `⚡ ${MODES[this.mode].name} · ${this._fmtSpeed(MODES[this.mode].h)}${document.body.classList.contains('touch') ? '' : ' (wheel / 1 2 3)'}`; this.q.mode.title = MODES[this.mode].name + ' mode'; // (after round 6: the bare 'N' chip didn't say it was the speed)
         for (const b of this.hudEl.querySelectorAll('[data-dr^=mode]')) b.classList.toggle('on', +b.dataset.dr.split(':')[1] === this.mode);
     }
     _fmtDist(m) { if(!Number.isFinite(m))return 'unlimited'; return this.imperial ? (m >= 1609 ? `${(m / 1609.34).toFixed(1)} mi` : `${Math.round(m * 3.281)} ft`) : (m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.round(m)} m`); }

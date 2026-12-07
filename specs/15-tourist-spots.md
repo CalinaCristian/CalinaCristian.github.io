@@ -179,6 +179,14 @@ R15.11 **Visit content**:
   game. A game that is won or drawn completes the activity `chess-game`. Unit tests: move generation against known
   perft counts, the engine finding mates in one to three, every ending, taking back and saving
   (`game/dev/chess-rules.test.mjs`, `chess-engine.test.mjs`, `chess-match.test.mjs`).
+- **Cișmigiu — hands at the board (chess and table).** The player's right hand (`spots/board-hands.js`) pinches and
+  carries each piece or checker the player moves, sets captured pieces beside the board, and rolls the dice: the fist
+  closes on them, shakes them hidden for three up-and-down beats and throws them low into the thrower's right half,
+  where they land on the faces the engine rolled (`spots/dice-throw.js`, `game/dev/dice-throw.test.mjs`; sources and
+  estimates in `game/research/backgammon-dice-throw.md`). A move still completes in the same time as without hands
+  (chess 0.45 s; a roll at most 0.9 s); acting mid-animation never waits. The opponent reaches with one right arm
+  from his own shoulder (his crowd arm folds away, pose `reach`; he leans or half-rises for far squares;
+  `game/dev/crowd-arm.test.mjs`) and sits still with his hands resting while the player moves (pose `play`).
 - **Cișmigiu — mat în două at La Șahiști.** A regular (fictional) at a mapped chess table bets the player cannot solve
   his problem before his clock runs out. The problems are a set of a few hundred puzzles from the Lichess puzzle
   database (`chess-puzzle-set.js`, built by `tools/chess/build-puzzles.mjs`; none is written by hand): mates in one,

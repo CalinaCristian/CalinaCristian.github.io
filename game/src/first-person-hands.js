@@ -103,11 +103,13 @@ function closeOn(cy, cz, need, jy, jz, L, from, to) {
  * per-vertex (emissive, roughness, metalness, layer). Set the two poses (hands.pose[0] left, [1] right), then write().
  */
 export class FirstPersonHands {
-    constructor(material, { aMat = false, name = 'first-person-hands' } = {}) {
+    constructor(material, { aMat = false, name = 'first-person-hands', arm = PLAYER_ARM } = {}) {
         const S = handSkin(), NV = S.pos.length / 3, SIDE = NV + ARM_VERTS, nv = SIDE * 2;
         this.skin = S; this.NV = NV; this.SIDE = SIDE;
         this.pos = new Float32Array(nv * 3); this.nor = new Float32Array(nv * 3); this.M = new Float32Array(BONES * 12); this.at = [0, 0, 0]; this.tip = [0, 0, 0];
-        const col = new Float32Array(nv * 3), idx = [], sleeve = new THREE.Color(PLAYER_ARM.sleeve), cuff = new THREE.Color(PLAYER_ARM.cuff), tone = new THREE.Color();
+        const col = new Float32Array(nv * 3), idx = [], sleeve = new THREE.Color(arm.sleeve), cuff = new THREE.Color(arm.cuff), tone = new THREE.Color();
+        // (another person's arm: the skin's tones scaled by their skin over the player's)
+        const own = new THREE.Color(PLAYER_ARM.skin), tint = new THREE.Color(arm.skin || PLAYER_ARM.skin), tr = tint.r / own.r, tg = tint.g / own.g, tb = tint.b / own.b;
         const am = aMat ? new Float32Array(nv * 4) : null;
         for (let side = 0; side < 2; side++) {
             const base = side * SIDE, flip = side === 0; // (the left hand is the mirrored skin: its triangles turn the other way)
@@ -118,7 +120,7 @@ export class FirstPersonHands {
             for (let k = 0; k < ARM_RINGS.length - 1; k++) for (let i = 0; i < SEG; i++) { const a = ab + 1 + k * SEG + i, b = ab + 1 + k * SEG + (i + 1) % SEG; armTri(a, b, a + SEG); armTri(b, b + SEG, a + SEG); }
             for (let v = 0; v < SIDE; v++) {
                 const o = (base + v) * 3;
-                if (v < NV) { tone.setRGB(S.col[v * 3], S.col[v * 3 + 1], S.col[v * 3 + 2], THREE.SRGBColorSpace); col[o] = tone.r; col[o + 1] = tone.g; col[o + 2] = tone.b; if (am) am[(base + v) * 4 + 1] = 0.62; continue; }
+                if (v < NV) { tone.setRGB(S.col[v * 3], S.col[v * 3 + 1], S.col[v * 3 + 2], THREE.SRGBColorSpace); col[o] = tone.r * tr; col[o + 1] = tone.g * tg; col[o + 2] = tone.b * tb; if (am) am[(base + v) * 4 + 1] = 0.62; continue; }
                 const ring = v > ab ? Math.min(ARM_RINGS.length - 1, Math.floor((v - ab - 1) / SEG)) : 0, c = (v === ab || ARM_RINGS[ring][2]) ? cuff : sleeve;
                 const k = v === ab ? 0.5 : 1; // (the cuff's opening is in its own shade)
                 col[o] = c.r * k; col[o + 1] = c.g * k; col[o + 2] = c.b * k;

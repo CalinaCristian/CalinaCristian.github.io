@@ -49,7 +49,8 @@ export function chessGame(ctx, table, { onDone, toProblems }) {
     const keep = () => { chessStore.save({ game: match ? match.toJSON() : null, gamePrefs: prefs }); waiting = !!match && !match.result; };
     const lastMarks = () => (match.last ? [match.last.move.from, match.last.move.to] : null);
     const stand = () => { table.turn(match ? match.white : prefs.white); table.show(match ? match.position : createMatch().position, match ? lastMarks() : null); };
-    const think = () => { thinker = createThinker(match.position, { level: match.level, seen: match.seen }); thinkT = 0; };
+    const think = () => { thinker = createThinker(match.position, { level: match.level, seen: match.seen }); thinkT = 0; told = false; };
+    let told = false; // (his hand has been sent for the piece)
 
     /** what a move brought: the regular's word on it, the end of the game */
     function after(s, res, mine) {
@@ -132,8 +133,9 @@ export function chessGame(ctx, table, { onDone, toProblems }) {
             chat -= dt; if (sure > 0) sure -= dt;
             if (hold > 0 && !table.moving()) { hold -= dt; if (hold <= 0 && afterHold) { const f = afterHold; afterHold = null; f(); table.write(); } }
             if (thinker && stage === 'play' && !table.moving()) { thinkT += dt; thinker.step(4);
+                if (thinker.done && !told && thinker.move) { told = true; table.prepare(thinker.move, .6 - thinkT); } // (his hand goes for the piece while he still looks)
                 if (thinker.done && thinkT >= .6) { const m = thinker.move; hisScore = thinker.score; thinker = null; if (m) { const res = match.play(m.from, m.to, m.promo || null); if (res.move) { table.animate(res.move); after(s, res, false); } } } }
-            table.cast.set(0, { pose: thinker || (stage === 'play' && !match.mine) ? 'play' : 'sit' });
+            table.pose(!!thinker || (stage === 'play' && !match.mine));
             refresh();
         },
     };

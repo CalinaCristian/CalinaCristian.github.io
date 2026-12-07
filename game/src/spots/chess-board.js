@@ -14,6 +14,8 @@ const R = SQ * 0.33, FRAME = 0.034, HALF = 4 * SQ + FRAME, THICK = 0.012;
 const KIND = { P: 'pawn', R: 'rook', N: 'knight', B: 'bishop', Q: 'queen', K: 'king' };
 /** piece heights in metres (the tap test and the view fit use them) */
 const HEIGHT = { pawn: 2.4 * R, rook: 2.85 * R, knight: 3.3 * R, bishop: 3.8 * R, queen: 3.8 * R, king: 4.6 * R };
+/** how tall a piece is ('K', 'p', …), m */
+export const pieceHeight = (p) => HEIGHT[KIND[p.toUpperCase()]];
 export const BOARD_COLORS = { light: '#e3c995', dark: '#94603c', frame: '#4b3223', label: '#f1e3bf', white: '#efe6d0', black: '#231f1d' };
 
 const BASE = [[0, 0], [1, 0], [1, 0.14], [0.88, 0.22], [0.92, 0.34], [0.7, 0.46]];

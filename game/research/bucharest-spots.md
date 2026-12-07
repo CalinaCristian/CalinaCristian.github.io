@@ -380,6 +380,7 @@ n473428599 with three concrete tables n10877390595–97; board, checker and dice
 - No touch-move: a move may be tried and taken back (Liviu Radu). High. **Game: Take back.**
 - Both dice must be played when possible, otherwise the higher (translated rules in Romanian guides). Medium.
 - Not verified: restrictions on hitting in your own home board.
+- How the dice are shaken and thrown by hand (grip, beats, sound, landing, invalid rolls): [`backgammon-dice-throw.md`](backgammon-dice-throw.md).
 
 **Words:** pul / puluri (checkers; [dexonline](https://dexonline.ro/text/joc%20de%20table)), poartă (a made point; "a avea
 poartă-n casă"), pul descoperit (blot), casă / bară / a scoate (home, bar, bear off), zar / a da cu zarul / dublă

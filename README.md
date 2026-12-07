@@ -68,7 +68,8 @@ that chapter tells its part of the CV.
   the floor forms a circle around you as the crowd meter rises); table (Romanian
   backgammon) against a park regular, a regular's chess bet (a few hundred Lichess puzzles: mates in one to three and tactics,
   harder as you win, played on the board or on the diagram in its card) and a whole game of chess against him (three
-  strengths, either colour, take-back on the easy one, saved when you stand up), the boatman's errand by rowing boat (in winter
+  strengths, either colour, take-back on the easy one, saved when you stand up), with your own hand moving the pieces and checkers and
+  throwing the dice (shaken in the fist, thrown into your right half) and the opponent reaching with his own arm, the boatman's errand by rowing boat (in winter
   skating laps on the lake's rink: boards, a rental hut with a gangway to the gate, floodlights and strings of bulbs
   after dark, skaters who stroke, glide and keep clear of each other and of you, blade marks and ice spray) and bike
   rental in Cișmigiu; crossing to the Arc on its signalised footway with

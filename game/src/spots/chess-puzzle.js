@@ -77,7 +77,7 @@ export function chessPuzzle(ctx, { x, y, z, source, onDone, onGame }) {
     }
     /** he sets the position up, plays the last move, names the bet; the clock starts when his piece lands */
     function begin(s, intro = null) {
-        lay(); saidQuarter = false; wrongN = 0; missed = false; phase = 'lead'; hold = .9; if (intro) regular(s, intro, { now: true }); record('start', { theme: puzzle.themes[0], band: puzzle.band });
+        lay(); saidQuarter = false; wrongN = 0; missed = false; phase = 'lead'; hold = .9; table.prepare(attempt.lead, hold); if (intro) regular(s, intro, { now: true }); record('start', { theme: puzzle.themes[0], band: puzzle.band });
         afterHold = () => { table.animate(attempt.lead); regular(s, CHESS_LINES.bet(SIDE[attempt.white], attempt.mate, limit / 60), { now: !intro }); phase = 'play'; }; refresh();
     }
     function result(solved) { const before = bandOf(progress); progress = recordResult(progress, puzzle, solved); keep(); return Math.sign(bandOf(progress) - before); }
@@ -86,8 +86,8 @@ export function chessPuzzle(ctx, { x, y, z, source, onDone, onGame }) {
         table.animate(res.move); record('move', { text: res.text, uci: uci(res.move), result: res.solved ? 'solved' : res.right ? 'key' : 'wrong' });
         const piece = res.move.piece.toUpperCase(), defender = SIDE[!attempt.white];
         if (res.solved) { phase = 'solved'; hold = .6; const n = solvedHere++, step = result(true); afterHold = () => { regular(s, (attempt.mate ? CHESS_LINES.solved : CHESS_LINES.solvedTactic)[Math.min(n, 2)], { now: true }); nextLine = step > 0 ? 'harder' : 'next'; if (!awarded) { awarded = true; onDone?.(s); } }; }
-        else if (res.right) { phase = 'reply'; hold = .7; afterHold = () => { table.animate(res.reply); regular(s, CHESS_LINES.key[0]); if (first && !solvedHere) onlooker(s, CHESS_LINES.kibitzKey[0]); record('reply', { text: res.replyText }); phase = 'play'; }; }
-        else { phase = 'reply'; hold = .7; wrongN++;
+        else if (res.right) { phase = 'reply'; hold = .7; table.prepare(res.reply, hold); afterHold = () => { table.animate(res.reply); regular(s, CHESS_LINES.key[0]); if (first && !solvedHere) onlooker(s, CHESS_LINES.kibitzKey[0]); record('reply', { text: res.replyText }); phase = 'play'; }; }
+        else { phase = 'reply'; hold = .7; wrongN++; if (res.reply) table.prepare(res.reply, hold);
             afterHold = () => { if (res.reply) table.animate(res.reply);
                 regular(s, res.stalemate ? CHESS_LINES.stalemate(defender) : attempt.mate ? pickLine(CHESS_LINES.wrong(defender), (wrongN - 1) % 3) : pickLine(CHESS_LINES.wrongTactic, (wrongN - 1) % 2), { now: true }); if (first && !res.stalemate) onlooker(s, CHESS_LINES.kibitz[piece]);
                 record('refuted', { text: res.replyText || null }); phase = 'undo'; hold = 2.6; afterHold = () => { reset(); phase = 'play'; }; }; }
@@ -127,7 +127,7 @@ export function chessPuzzle(ctx, { x, y, z, source, onDone, onGame }) {
                 if (!saidQuarter && left <= 15 && phase === 'play') { saidQuarter = true; regular(s, CHESS_LINES.quarter[0]); }
                 if (left <= 0 && phase === 'play' && !table.moving()) { phase = 'timeout'; table.write(); record('timeout'); nextLine = 'other'; if (!missed) { missed = true; if (result(false) < 0) nextLine = 'easier'; } regular(s, CHESS_LINES.timeout[0], { now: true }); regular(s, CHESS_LINES.retry[0]); } }
             if (hold > 0 && !table.moving()) { hold -= dt; if (hold <= 0 && afterHold) { const f = afterHold; afterHold = null; f(); table.write(); } }
-            table.cast.set(0, { pose: ['lead', 'reply', 'undo'].includes(phase) ? 'play' : 'sit' });
+            table.pose(['lead', 'reply', 'undo'].includes(phase));
             refresh();
         },
         cancel(s, reason) { if (mode === 'game') game.exit(s, { line: reason === 'leave' }); else if (reason === 'leave') regular(s, CHESS_LINES.leave[0], { now: true }); record('cancel', { reason }); stand(s); },

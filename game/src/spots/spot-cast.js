@@ -19,7 +19,7 @@ export function castPeople(ctx, people, { name = 'activity-people' } = {}) {
         set(i, patch) { Object.assign(state[i], patch); write(i); },
         at: (i) => state[i],
         /** where this person's bubble hangs */
-        mouth: (i) => ({ get x() { return state[i].x; }, get y() { return state[i].y + (state[i].pose === 'sit' || state[i].pose === 'play' ? 1.42 : 1.95) * state[i].scale; }, get z() { return state[i].z; } }),
+        mouth: (i) => ({ get x() { return state[i].x; }, get y() { return state[i].y + (['sit', 'play', 'reach'].includes(state[i].pose) ? 1.42 : 1.95) * state[i].scale; }, get z() { return state[i].z; } }),
         dispose: () => crowd.dispose(),
     };
 }

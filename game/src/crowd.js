@@ -25,7 +25,7 @@ const HIP_X = 0.09, HIP_Y = 0.9, KNEE_Y = 0.5, SHOULDER_X = 0.185, SHOULDER_Y = 
 export const CROWD_FLAGS = { coat: 1, umbrella: 2, hat: 4, bag: 8, worker: 16, shortSleeves: 32, phone: 64, camera: 128, flag: 256, guitar: 512, fan: 1024,
     longCoat: 2048, skirt: 4096, shorts: 8192, longHair: 16384, tiedHair: 32768, buzzCut: 65536, scarf: 131072, tights: 262144 };
 /** idle poses (crowd.set(i, { pose })): shader-driven, 'walk' = the walk cycle (amp), others hold / loop on their own */
-const CROWD_POSES = { walk: 0, stand: 0, sit: 1, phone: 2, photo: 3, wave: 4, point: 5, flag: 6, talk: 7, guitar: 8, umbrella: 9, cheer: 10, play: 11, sitground: 12, toast: 13, ride: 14, skate: 15 }; // play: seated, the right hand out over a table (a board game); sitground: on the ground / a blanket, knees up, leaning on the hands; toast: seated, the right fist raised with a mug in it
+const CROWD_POSES = { walk: 0, stand: 0, sit: 1, phone: 2, photo: 3, wave: 4, point: 5, flag: 6, talk: 7, guitar: 8, umbrella: 9, cheer: 10, play: 11, sitground: 12, toast: 13, ride: 14, skate: 15, reach: 16 }; // play: seated at a board game, the palms on the thighs, the head bowed over the board (thinking); reach: the same, leaning and rising as far as uCrowdReach says (crowdReachBody), the right arm folded away while the board arm (spots/board-hands.js crowdSeat) reaches from its shoulder; sitground: on the ground / a blanket, knees up, leaning on the hands; toast: seated, the right fist raised with a mug in it
 /** hand-held props (crowd.set(i, { prop })) → flag bits */
 /** the 'ride' pose against the rental bike of spots/bike.js (its frame: forward −z, ground y = 0; all in metres at
  *  scale 1): where the hips sit over the saddle, the crank (the pedal mesh turns about CRANK_Y / CRANK_Z, `phase` is its
@@ -192,18 +192,18 @@ function personGeometry() {
 //  Material: MeshStandard + per-instance colours / anim / flags; skeleton-free poses in the vertex shader
 // ---------------------------------------------------------------------------
 let MAT = null, DEPTH = null;
-const UTIME = { value: 0 };
+const UTIME = { value: 0 }, UREACH = { value: new THREE.Vector4(0, 1.5, 0.45, 0) }; // (the figure in pose 'reach': lean, hip angle, hip drop, slide; crowdReachBody)
 const GLSL_HEAD = `
 ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v) ? `vec3(${v.map((n) => n.toFixed(3)).join(', ')})` : v.toFixed(3)}`).join('\n')}
     attribute float aPart; attribute float aLimb; attribute vec4 aAnim;
-    uniform float uCrowdTime;
+    uniform float uCrowdTime; uniform vec4 uCrowdReach;
     float flagOn(float flags, float bit) { return mod(floor(flags / bit), 2.0); }
     mat3 rotX(float a) { float c = cos(a), s = sin(a); return mat3(1.0, 0.0, 0.0, 0.0, c, s, 0.0, -s, c); }
     mat3 rotY(float a) { float c = cos(a), s = sin(a); return mat3(c, 0.0, -s, 0.0, 1.0, 0.0, s, 0.0, c); }
     mat3 rotZ(float a) { float c = cos(a), s = sin(a); return mat3(c, s, 0.0, -s, c, 0.0, 0.0, 0.0, 1.0); }
     // joints: arm = (shoulder pitch [+ forward], shoulder roll [+ outward], elbow [+ forearm forward]); leg = (hip pitch, knee)
     float cIs(float p, float id) { return 1.0 - step(0.5, abs(p - id)); }
-    float cSit(float p) { return max(max(cIs(p, 1.0), cIs(p, 11.0)), cIs(p, 13.0)); }
+    float cSit(float p) { return max(max(max(cIs(p, 1.0), cIs(p, 11.0)), cIs(p, 13.0)), cIs(p, 16.0)); }
     float cGround(float p) { return cIs(p, 12.0); }
     // ride (pose 14): on a bike's saddle, hands on the grips, feet on the pedals. Its amplitude is not a walk: 0 → 1 eases
     // from standing beside the bike into the riding pose (mounting / dismounting), 1 → 2 puts the left foot down (stopped);
@@ -239,7 +239,7 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
     float crRead() { float pose = aAnim.w; return max(cIs(pose, 2.0), crPhone() * max(cIs(pose, 0.0), cIs(pose, 1.0))); }
     float crFlag() { return max(cIs(aAnim.w, 6.0), flagOn(aAnim.z, 256.0) * cIs(aAnim.w, 0.0)); }
     // the head bows to what the hands are doing (rad): a phone being read, a board game, the strings
-    float crHeadPitch() { float pose = aAnim.w; return -RIDE_HEAD * crRide() - 0.8 * skLean() + crRead() * (0.3 + 0.12 * cIs(pose, 2.0)) + 0.2 * cIs(pose, 3.0) * crPhone() + 0.3 * cIs(pose, 11.0) + 0.14 * cIs(pose, 8.0); }
+    float crHeadPitch() { float pose = aAnim.w; return -RIDE_HEAD * crRide() - 0.8 * skLean() + crRead() * (0.3 + 0.12 * cIs(pose, 2.0)) + 0.2 * cIs(pose, 3.0) * crPhone() + 0.3 * (cIs(pose, 11.0) + cIs(pose, 16.0)) + 0.14 * cIs(pose, 8.0); }
     // arm = shoulder (pitch [+ forward], roll [+ outward], yaw [+ inward, about the hanging arm]), elbow [+ forearm forward],
     // wrist wr = (tilt toward the thumb side [same sense as the elbow], supination [+ palm up / forward], flexion [+ toward the palm]),
     // grip = how far the fingers are curled (0 flat … 2.8 a fist)
@@ -253,7 +253,8 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
         if (crUmb() > 0.5 && R > 0.5) { pitch = -0.15; roll = 0.0; elbow = 2.0; yaw = 0.3; wr = vec3(-0.17, 0.0, 0.0); grip = 2.8; } // umbrella: the fist at the chest, the shaft upright in it, leaning a little to the shoulder (pitch + elbow + tilt = 90° upright)
         if (cIs(pose, 1.0) > 0.5) { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } // sit: the palms on the thighs
         if (cGround(pose) > 0.5) { pitch = -0.62; roll = 0.12; elbow = 0.05; yaw = 0.0; }                       // sit on the ground: leaning back on the hands
-        if (cIs(pose, 11.0) > 0.5) { if (R > 0.5) { pitch = 1.02 + sin(t * 5.0) * 0.05; roll = 0.0; elbow = 0.32; yaw = -0.22; wr = vec3(0.0, -1.3, 0.1); grip = 0.7; } else { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } } // play: the right hand, palm down, over the board
+        if (cIs(pose, 11.0) > 0.5) { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } // play: the palms on the thighs, as sitting (a hand out over the board went into the tabletop)
+        if (cIs(pose, 16.0) > 0.5) { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } // reach: the left palm stays on the thigh (the right arm is folded away below)
         if (cIs(pose, 13.0) > 0.5) { if (R > 0.5) { pitch = 2.4 + sin(t * 2.2) * 0.03; roll = 0.1; elbow = 0.5; yaw = 0.0; wr = vec3(0.0); grip = 2.6; } else { pitch = -0.05; roll = 0.0; elbow = 1.2; yaw = 0.25; wr = vec3(0.0, -1.2, 0.0); grip = 0.6; } } // toast: the right fist raised above the head, a mug in it
         if (crRead() > 0.5 && R > 0.5) {                                                                        // reading a phone: the forearm up across the chest, the palm and the screen turned to the eyes
             if (cIs(pose, 2.0) > 0.5) { pitch = 0.18; elbow = 1.86; yaw = 0.44; wr = vec3(0.44, 1.37, -0.14); } else { pitch = 0.15 + sw * 0.03; elbow = 1.69; yaw = 0.4; wr = vec3(0.5, 1.41, -0.06); }
@@ -288,6 +289,7 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
         float ph = aAnim.x + (side < 0.0 ? 3.14159265 : 0.0), kf = max(0.0, cos(ph + 0.45)); ankle = 0.0;
         hip = crAmp() * (0.04 + 0.36 * sin(ph)) * (1.0 - 0.3 * hem); knee = -crAmp() * (0.07 + 0.85 * kf * sqrt(kf)) * (1.0 - 0.3 * hem);
         if (cSit(pose) > 0.5) { hip = 1.5; knee = -1.5; }                                                       // sit
+        if (cIs(pose, 16.0) > 0.5) { hip = uCrowdReach.y; knee = -uCrowdReach.y; }                              // reach: rising off the seat over planted feet (the shins upright)
         if (cGround(pose) > 0.5) { hip = 2.2; knee = -1.6; }                                                     // sit on the ground: knees up, feet flat in front
         if (cIs(pose, 14.0) > 0.5) {                                                                            // ride: the ball of the foot on its pedal (a two-bone reach from the hip to the ankle), or the left foot down on the ground
             float k = crRide(), fd = crFootDown() * step(side, 0.0);
@@ -338,6 +340,7 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
                 mat3 Rs = rotZ(side * roll) * rotY(side * yaw) * rotX(pitch);
                 mat3 Re = rotX(elbow * (lb > 4.5 ? 1.0 : 1.0 - smoothstep(${(ELBOW_Y - 0.06).toFixed(2)}, ${(ELBOW_Y + 0.06).toFixed(2)}, p.y))); p = Re * (p - E) + E; n = Re * n;   // (a hand and what it holds are all below the elbow, however far the thing reaches)
                 p = Rs * (p - S) + S; n = Rs * n;
+                if (cIs(aAnim.w, 16.0) > 0.5 && side > 0.0) p = S - vec3(0.06, 0.03, 0.0);   // reach: his right arm is the board hand (spots/board-hands.js), drawn from this shoulder; his own folds away under the deltoid
                 tw = 1.0;
             }
         } else tw = crowdTwist();
@@ -353,6 +356,8 @@ ${Object.entries(RIDE).map(([k, v]) => `    #define RIDE_${k} ${Array.isArray(v)
         // ride: the trunk, the head and the arms lean forward over the hips to the handlebar
         float rk = crRide();
         if (rk > 0.001 && !(lb > 0.5 && (lb < 2.5 || lb > 6.5))) { vec3 Hp = vec3(0.0, ${HIP_Y.toFixed(2)}, 0.0); mat3 Rl = rotX(-RIDE_LEAN * rk); p = Rl * (p - Hp) + Hp; n = Rl * n; }
+        float rl = cIs(aAnim.w, 16.0) * uCrowdReach.x;   // reach: the trunk, the head and the arms lean over the table from the hips
+        if (rl > 0.001 && !(lb > 0.5 && (lb < 2.5 || lb > 6.5))) { vec3 Hp = vec3(0.0, ${HIP_Y.toFixed(2)}, 0.0); mat3 Rl = rotX(-rl); p = Rl * (p - Hp) + Hp; n = Rl * n; }
         float sl = skLean();
         if (sl > 0.001 && !(lb > 0.5 && (lb < 2.5 || lb > 6.5))) { vec3 Hp = vec3(0.0, ${HIP_Y.toFixed(2)}, 0.0); mat3 Rl = rotX(-sl); p = Rl * (p - Hp) + Hp; n = Rl * n; }
         return p;
@@ -399,7 +404,8 @@ const GLSL_POSE = `
     transformed += normal * crowdPuff();
     { vec3 nDummy = vec3(0.0, 1.0, 0.0); transformed = crowdPose(transformed, nDummy); }
     { float crTh = 0.36 * sin(aAnim.x) * crAmp(); transformed.y -= 0.42 * crTh * crTh; }   // walking: the hips drop as the legs spread, rise over the standing leg
-    transformed.y -= 0.45 * cSit(aAnim.w) + 0.78 * cGround(aAnim.w);
+    transformed.y -= 0.45 * cSit(aAnim.w) + 0.78 * cGround(aAnim.w) + cIs(aAnim.w, 16.0) * (uCrowdReach.z - 0.45);
+    transformed.z -= cIs(aAnim.w, 16.0) * uCrowdReach.w;   // reach: the hips come forward as he rises (the feet stay where they were)
     transformed.yz += vec2(RIDE_HIP_Y - ${HIP_Y.toFixed(2)}, RIDE_HIP_Z) * crRide();   // ride: the hips over the saddle   // sit: hips at ~0.45 m; on the ground: at ~0.12 m
     if (crSkate() > 0.5) { transformed.y += ${SKATE_POSE.BLADE.toFixed(3)} - skDrop(); transformed.x -= 0.07 * skK() * sin(aAnim.x); }   // skate: on the blades, the hips down over the bent knee and over the carrying leg
     transformed.y += cIs(aAnim.w, 10.0) * abs(sin((uCrowdTime + aAnim.x * 0.37) * 6.0)) * 0.07; // cheer: short bounce
@@ -408,7 +414,7 @@ function crowdMaterial() {
     if (MAT) return MAT;
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0 });
     m.onBeforeCompile = (sh) => {
-        sh.uniforms.uCrowdTime = UTIME;
+        sh.uniforms.uCrowdTime = UTIME; sh.uniforms.uCrowdReach = UREACH;
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD + `
             attribute vec3 aTop; attribute vec3 aBottom; attribute vec3 aSkin; attribute vec3 aHair; attribute vec3 aAcc;
             varying float vRough; varying float vEmis; varying float vDet; varying vec3 vCrP;`)
@@ -494,7 +500,7 @@ function crowdMaterial() {
 function crowdDepthMaterial() {
     if (DEPTH) return DEPTH;
     const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-    m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE); };
+    m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.uniforms.uCrowdReach = UREACH; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE); };
     m.customProgramCacheKey = () => 'crowdDepth13';
     return (DEPTH = m);
 }
@@ -507,7 +513,7 @@ let NORMAL = null;
 export function crowdNormalMaterial() {
     if (NORMAL) return NORMAL;
     const m = new THREE.MeshNormalMaterial(); m.blending = THREE.NoBlending;
-    m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD)
+    m.onBeforeCompile = (sh) => { sh.uniforms.uCrowdTime = UTIME; sh.uniforms.uCrowdReach = UREACH; sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + GLSL_HEAD)
         .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 pDummy = crowdPose(position, objectNormal); }')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + GLSL_POSE); };
     m.customProgramCacheKey = () => 'crowdNormal13';
@@ -665,5 +671,29 @@ export function makeCrowd({ max = 256, city = 'bucharest', season = seasonOf(), 
 const _IDENT = new THREE.Matrix4();
 /** LOD / cull distances for all crowds: { near (m, detailed model), far (m, culled beyond), margin } */
 export function setCrowdOptions(o = {}) { Object.assign(OPTS, o); }
+
+/** how a seated figure reaching over a table holds his body at effort e (0 sitting … 1 half risen and leaning far over):
+ *  he leans from the hips first, then rises over his planted feet (the shins upright, the hips coming forward) and leans
+ *  on. → { lean (rad), hip (rad, the thigh from hanging), drop (m, the hips below standing), slide (m, forward) } */
+export function crowdReachBody(e = 0) {
+    const k = Math.max(0, Math.min(1, e)), sm = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const r = sm(0.3, 1, k), hip = 1.5 - 1.4 * r;
+    return { lean: 0.6 * Math.min(1, k / 0.35) + 0.6 * sm(0.35, 1, k), hip, drop: 0.4 - 0.4 * Math.cos(hip) + (0.05 + 0.4 * Math.cos(1.5)) * (1 - r), // (seated the hips sink 0.45 m, into the seat; risen the leg is straight under them)
+        slide: 0.4 * (Math.sin(1.5) - Math.sin(hip)) };
+}
+/** the reaching body the shader is drawing now: [lean, hip, drop, slide] (for checks) */
+export const crowdReachNow = () => UREACH.value.toArray();
+/** the figure in pose 'reach' holds his body so (crowdReachBody; one reaching figure at a time) */
+export function setCrowdReach(body) { const b = body || crowdReachBody(0); UREACH.value.set(b.lean, b.hip, b.drop, b.slide); }
+/** a seated figure's right arm in the world, as the shader poses it ('sit' / 'play'; or reaching with `body`, crowdReachBody):
+ *  { shoulder, elbow, wrist, palm } for a figure placed at { x, y, z, yaw, scale } (game/dev/crowd-arm.test.mjs) */
+export function crowdArmPoints({ x = 0, y = 0, z = 0, yaw = 0, scale = 1 }, body = null) {
+    const R = (ax, a) => new THREE.Matrix4()[`makeRotation${ax}`](a), S = new THREE.Vector3(SHOULDER_X, SHOULDER_Y, 0), E = new THREE.Vector3(ELBOW_X, ELBOW_Y, 0);
+    const Rs = R('Z', 0).multiply(R('Y', 0.25)).multiply(R('X', -0.05)), Re = R('X', 1.2), Rw = R('Y', 1.2), W = new THREE.Vector3(ELBOW_X, WRIST_Y, 0); // (pose 1 'sit', right side: roll 0, yaw 0.25, pitch −0.05, elbow 1.2, wrist (0, −1.2, 0))
+    const about = (p, m, c) => p.sub(c).applyMatrix4(m).add(c), arm = (p) => about(about(p, Re, E), Rs, S), b = body || { lean: 0, drop: 0.45, slide: 0 };
+    const Hp = new THREE.Vector3(0, HIP_Y, 0), L = R('X', -Math.max(0, b.lean)), M = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0, 'YXZ')), new THREE.Vector3(scale, scale, scale));
+    const out = (p) => { about(p, L, Hp); p.y -= b.drop; p.z -= b.slide; return p.applyMatrix4(M); };
+    return { shoulder: out(S.clone()), elbow: out(arm(E.clone())), wrist: out(arm(W.clone())), palm: out(arm(about(new THREE.Vector3(ELBOW_X, (WRIST_Y + KNUCKLE_Y) / 2, 0.01), Rw, W))) };
+}
 /** triangles of the near / far person model */
 export function crowdTriangles() { const G = personGeometry(); return { near: G.near.index.count / 3, far: G.far.index.count / 3 }; }

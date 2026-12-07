@@ -10,10 +10,12 @@
 // ============================================================================
 import * as THREE from '../../vendor/three.module.min.js';
 import { GeoBatch, M } from './kit.js';
-import { makeCrowd } from '../crowd.js';
+import { makeCrowd, setCrowdReach } from '../crowd.js';
 import { activityFlow, activityBlocked } from './participation.js';
 import { createGame, rollDice, legalMoves, applyMove, confirmTurn, chooseTurn, pipCount, gameResult, checkerRoutes, rollLuck } from './backgammon-engine.js';
 import { createBanter, analyse, callRoll, TALK } from './backgammon-banter.js';
+import { boardHand, seatArm, crowdSeat, smooth } from './board-hands.js';
+import { FACES, faceUp, tumble, HAND_ROLL, shakeKnocks, throwPath, pathAt } from './dice-throw.js';
 
 const CSS = `.sp-participation.bg-game{left:50%;right:auto;transform:translateX(-50%);bottom:12px;width:min(900px,calc(100vw - 24px));padding:8px 12px;background:#182027ee;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dice text nav" "more more more";column-gap:12px;align-items:center}
 .bg-game h2,.bg-game [data-help],.bg-game progress{display:none}
@@ -49,7 +51,6 @@ const locations = (s) => [1, -1].map((p) => {
 }).flat();
 const randomDie = () => { if (globalThis.crypto?.getRandomValues) { const a = new Uint32Array(1), limit = Math.floor(0x100000000 / 6) * 6; do { crypto.getRandomValues(a); } while (a[0] >= limit); return a[0] % 6 + 1; } return Math.floor(Math.random() * 6) + 1; };
 const PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [-1, 1], [1, -1], [1, 1]], 5: [[-1, -1], [-1, 1], [0, 0], [1, -1], [1, 1]], 6: [[-1, -1], [-1, 0], [-1, 1], [1, -1], [1, 0], [1, 1]] };
-const FACES = [null, { n: [0, 1, 0], u: [1, 0, 0], v: [0, 0, 1] }, { n: [1, 0, 0], u: [0, 1, 0], v: [0, 0, 1] }, { n: [0, 0, 1], u: [1, 0, 0], v: [0, 1, 0] }, { n: [0, 0, -1], u: [1, 0, 0], v: [0, 1, 0] }, { n: [-1, 0, 0], u: [0, 1, 0], v: [0, 0, 1] }, { n: [0, -1, 0], u: [1, 0, 0], v: [0, 0, 1] }];
 const UP = new THREE.Vector3(0, 1, 0);
 
 // short wooden knocks out of the spot's noise buffer (checkers put down, dice rattling in the box)
@@ -63,7 +64,12 @@ function knock(s, { f = 1400, q = 4, gain = 0.5, dur = 0.05, delay = 0 } = {}) {
     } catch { /* audio is optional */ }
 }
 const clack = (s, hard = false) => { knock(s, { f: 1050, q: 3, gain: hard ? 1.1 : 0.6, dur: 0.06 }); knock(s, { f: 2600, q: 2, gain: hard ? 0.5 : 0.25, dur: 0.025 }); };
-const rattle = (s) => { for (let i = 0; i < 8; i++) knock(s, { f: 2600 + Math.random() * 1800, q: 5, gain: 0.45 * (1 - i / 10), dur: 0.03, delay: 0.05 + i * 0.07 + Math.random() * 0.03 }); };
+/** a roll's sound, on the hand's beats: the dice knock dully together in the shaking fist (two clicks a beat), then
+ *  click on the wood where they land, bounce and hit the wall (`lands`: [s after the roll starts, wall?]) */
+const rattle = (s, lands) => {
+    for (const t of shakeKnocks()) for (let j = 0; j < 2; j++) knock(s, { f: 1300 + Math.random() * 700, q: 3, gain: 0.3, dur: 0.025, delay: t + j * 0.016 + Math.random() * 0.008 });
+    for (const [t, wall] of lands) knock(s, wall ? { f: 1100, q: 3, gain: 0.55, dur: 0.04, delay: t } : { f: 2600 + Math.random() * 1600, q: 5, gain: 0.5, dur: 0.03, delay: t });
+};
 
 export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     const flow = activityFlow(ctx), root = new THREE.Group(); root.name = 'cismigiu-backgammon'; root.userData.noFloor = true; ctx.add(root);
@@ -92,7 +98,8 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     // ---- Doru and an onlooker (chibiț) standing by the table
     const people = makeCrowd({ max: 2, city: 'bucharest', rng: () => 0.5 }); people.count = 2;
     people.dress(0, { top: '#43594b', bottom: '#4b443d', skin: '#cda886', hair: '#a9a7a0', acc: '#82684d', flags: 0 });
-    let doruPose = 'sit', reachT = 0;
+    let doruPose = 'sit', reachT = 0, doruOut = false;
+    const DSEAT = { x: x - 0.95, y: y - 0.8, z, yaw: -Math.PI / 2, scale: 0.98 }; // (Doru's place: his board hand hangs from this figure's shoulder)
     const seatDoru = (pose) => { if (pose === doruPose) return; doruPose = pose; people.set(0, { x: x - 0.95, y: y - 0.8, z, yaw: -Math.PI / 2, pose, amp: 0, phase: 1.4, scale: 0.98 }); };
     people.set(0, { x: x - 0.95, y: y - 0.8, z, yaw: -Math.PI / 2, pose: 'sit', amp: 0, phase: 1.4, scale: 0.98 });
     const kib = { x: x - 1.3, z: z + 1.0 };
@@ -101,6 +108,38 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     ctx.add(people.object); people.object.name = 'Doru-fictional-park-regular'; people.object.userData.fictional = true;
     ctx.circle(x - 0.95, z, 0.28, 1.3); ctx.circle(kib.x, kib.z, 0.26, 1.8); (ctx.extras.sceneCleanups ||= []).push(() => people.dispose());
     const mouths = { doru: { x: x - 0.93, y: y + 0.6, z }, kibitz: { x: kib.x, y: y + 0.62, z: kib.z } }; // (the onlooker's head is often above the seated view: his bubble hangs at his chest)
+
+    // ---- the hands (board-hands.js): the visitor's right hand and Doru's pick the checkers up between thumb and index
+    // finger by the rim and carry them over, and take the dice in the fist, shake them and throw them. They only follow
+    // what the game does: a checker moves and the dice land when they did before.
+    const L2W = (v) => root.localToWorld(v.clone()), TW = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0)]; // (local +z, toward the visitor, is world +x)
+    const ZW = new THREE.Vector3(0, 0, 1);
+    const hands = [ // (the visitor sits east, his right toward −z; Doru west, his right toward +z)
+        boardHand((m) => ctx.add(m), { name: 'backgammon-visitor-hand', toward: () => TW[0], ...seatArm(new THREE.Vector3(x + 0.68, y + 0.27, z - 0.19), ZW.clone().negate()) }),
+        boardHand((m) => ctx.add(m), { name: 'backgammon-doru-hand-fictional', arm: { skin: '#cda886', sleeve: '#43594b', cuff: '#37493d' }, toward: () => TW[1], seat: crowdSeat(DSEAT) }),
+    ];
+    const HREST = [L2W(new THREE.Vector3(0.22, -0.2, 0.78)), hands[1].seat.rest]; // (in the lap; Doru's on his thigh, where his own right hand lies)
+    hands.forEach((h, i) => h.place(HREST[i]));
+    const inHand = [-1, -1], cur = Array.from({ length: 30 }, () => new THREE.Vector3());
+    let grabbing = -1, moverHand = -1, doruReach = false;
+    /** once a frame: the visitor's hand goes for the checker he picked (and back when he puts the choice down), Doru's
+     *  for the checker of his next move a moment before he plays it; a hand lets go when its checker has landed */
+    const stepHands = (dt) => {
+        if (animT >= 1 && moverHand >= 0) { const h = moverHand, i = inHand[h]; moverHand = -1; inHand[h] = -1; if (h === 0) grabbing = -1; else doruReach = false; handRest(h, i >= 0 ? [{ to: cover(i), dur: 0.08, open: 1 }] : []); }
+        const human = !!current() && match.turn === 1 && match.phase === 'move', want = human && selected !== null && animT >= 1 ? topIndex(selected) : -1;
+        if (moverHand < 0 && want >= 0 && grabbing !== want) { grabbing = want; reachChecker(0, want); }
+        else if (moverHand < 0 && want < 0 && grabbing >= 0) { grabbing = -1; inHand[0] = -1; handRest(0); }
+        if (match.turn === -1 && match.phase === 'move' && !busy() && moverHand < 0 && !doruReach && plan?.length && aiWait < 0.32) { const i = topOf(-1, plan[0].from); if (i >= 0) { doruReach = true; reachChecker(1, i); } }
+        const seated = !!current(); hands.forEach((h, i) => { h.mesh.visible = seated && h.point.distanceToSquared(HREST[i]) > 1e-4; h.update(dt); }); // (a hand in the lap is out of sight: not drawn)
+    };
+    const handRest = (i, extra = []) => hands[i].go([...extra, { to: HREST[i], dur: 0.28, lift: 0.07, open: 1, mode: 'pinch' }, { to: HREST[i], dur: 0.2, hold: true }]);
+    const cgrip = (i) => () => L2W(cur[i]).add(new THREE.Vector3(0, CH_H / 2 + 0.016, 0));
+    const cover = (i) => () => cgrip(i)().add(new THREE.Vector3(0, 0.05, 0));
+    const handFor = (who) => (who === 1 ? 0 : 1);
+    /** hand h reaches for checker instance i and closes on its rim */
+    const reachChecker = (h, i) => { inHand[h] = -1; hands[h].go([{ to: cover(i), dur: 0.22, lift: 0.06, open: 1, mode: 'pinch', thick: CH_R * 2 }, { to: cgrip(i), dur: 0.08, open: 0, onEnd: () => { inHand[h] = i; checkersDirty = true; } }, { to: cgrip(i), dur: 0.1, hold: true }]); };
+    /** the top checker of side p at `from` (instance index) */
+    const topOf = (p, from) => { const n = from === 'bar' ? match.bar[side(p)] : match.points[from] * p; if (!(n > 0)) return -1; const at = place(p, from, n - 1), o = p === 1 ? 0 : 15; for (let i = o; i < o + 15; i++) if (toPos[i].distanceToSquared(at) < 1e-12) return i; return -1; };
 
     // ---- state
     let match = createGame(), turnStart = match, undo = [], selected = null, routes = [], pendingMoves = [], played = 0, hitSaid = false;
@@ -114,16 +153,16 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     const current = () => (flow.run?.backgammon === true ? flow.run : null);
 
     // ---- checkers on the board
-    let toPos = locations(match), fromPos = toPos.map((v) => v.clone()), animT = 1, animHit = false, drag = null;
+    let toPos = locations(match), fromPos = toPos.map((v) => v.clone()), animT = 1, animHit = false, drag = null, animMover = null;
     const writeCheckers = () => {
         const k = animT < 1 ? animT * (2 - animT) : 1, v = new THREE.Vector3();
         const lifted = selected !== null && !drag ? topIndex(selected) : -1;
         for (let i = 0; i < 30; i++) {
             v.copy(fromPos[i]).lerp(toPos[i], k);
             if (animT < 1 && fromPos[i].distanceToSquared(toPos[i]) > 1e-10) v.y += Math.sin(animT * Math.PI) * 0.05;
-            if (i === lifted) v.y += 0.012;
+            if (i === lifted && inHand[0] === i) v.y += 0.012;
             if (drag?.index === i && drag.at) v.copy(drag.at);
-            checkers.setMatrixAt(i, M(v.x, v.y, v.z));
+            cur[i].copy(v); checkers.setMatrixAt(i, M(v.x, v.y, v.z));
         }
         checkers.instanceMatrix.needsUpdate = true;
     };
@@ -134,6 +173,9 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
             for (let i = 0; i < 30; i++) { const j = [...free].find((q) => (i < 15) === (q < 15) && toPos[i].distanceToSquared(next[q]) < 1e-12); if (j !== undefined) { assigned[i] = next[j]; free.delete(j); } }
             for (let i = 0; i < 30; i++) if (!assigned[i]) { const j = [...free].find((q) => (i < 15) === (q < 15)); assigned[i] = next[j]; free.delete(j); }
             fromPos = toPos.map((v) => v.clone()); toPos = assigned; animT = 0;
+            // the mover's side's hand carries it (it has it already, or catches up with it at the start of the slide)
+            const h = handFor(animMover ?? 1), o = h ? 15 : 0; let i = -1; for (let k = o; k < o + 15; k++) if (fromPos[k].distanceToSquared(toPos[k]) > 1e-8) { i = k; break; }
+            if (i >= 0) { moverHand = h; const held = inHand[h] === i; inHand[h] = i; hands[h].go([...(held ? [] : [{ to: cgrip(i), dur: 0.1, lift: 0.04, open: 0, mode: 'pinch', thick: CH_R * 2 }]), { to: cgrip(i), dur: 0.1, hold: true }]); }
         } else { toPos = next; fromPos = next.map((v) => v.clone()); animT = 1; }
         writeCheckers();
     };
@@ -147,26 +189,41 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     const dice = [0, 1].map((i) => ({ pos: new THREE.Vector3(), quat: new THREE.Quaternion(), value: i ? 2 : 5, anim: null }));
     const waitSpot = (who, i) => new THREE.Vector3(who * (0.165 + i * 0.05), -0.012 + DIE / 2, who * (0.34 - i * 0.012));
     const restSpot = (who, i, other) => { let v; for (let k = 0; k < 12; k++) { v = new THREE.Vector3(who * (0.085 + Math.random() * 0.15), 0.001 + DIE / 2, (Math.random() - 0.5) * 0.09); if (!other || v.distanceTo(other) > 0.05) break; } return v; };
-    const faceUp = (value, yaw) => new THREE.Quaternion().setFromAxisAngle(UP, yaw).multiply(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(...FACES[value].n), UP));
     const writeDice = () => {
-        let at = 0; const p = new THREE.Vector3(), m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1);
+        let at = 0; const p = new THREE.Vector3(), m = new THREE.Matrix4(), one = new THREE.Vector3(1, 1, 1), zero = new THREE.Vector3(1e-6, 1e-6, 1e-6);
         dice.forEach((d, i) => {
-            diceMesh.setMatrixAt(i, m.compose(d.pos, d.quat, one));
-            for (let value = 1; value <= 6; value++) { const f = FACES[value]; for (const [a, b] of PIPS[value]) { p.set(...f.n).multiplyScalar(DIE / 2 + 0.0002).addScaledVector(new THREE.Vector3(...f.u), a * DIE * 0.24).addScaledVector(new THREE.Vector3(...f.v), b * DIE * 0.24).applyQuaternion(d.quat).add(d.pos); pips.setMatrixAt(at++, M(p.x, p.y, p.z)); } }
+            const hid = d.anim?.kind === 'throw' && d.anim.wait > 0 && d.anim.held >= HAND_ROLL.grab; // (closed in the fist)
+            diceMesh.setMatrixAt(i, m.compose(d.pos, d.quat, hid ? zero : one));
+            for (let value = 1; value <= 6; value++) { const f = FACES[value]; for (const [a, b] of PIPS[value]) { p.set(...f.n).multiplyScalar(DIE / 2 + 0.0002).addScaledVector(new THREE.Vector3(...f.u), a * DIE * 0.24).addScaledVector(new THREE.Vector3(...f.v), b * DIE * 0.24).applyQuaternion(d.quat).add(d.pos); pips.setMatrixAt(at++, hid ? m.makeScale(1e-6, 1e-6, 1e-6) : M(p.x, p.y, p.z)); } }
         });
         diceMesh.instanceMatrix.needsUpdate = true; pips.instanceMatrix.needsUpdate = true;
     };
-    const throwDie = (i, who, value, other = null) => { const d = dice[i], p1 = restSpot(who, i, other); d.value = value; d.anim = { kind: 'throw', p0: d.pos.clone().setY(0.09), p1, q1: faceUp(value, Math.random() * Math.PI * 2), spin: [6 + Math.random() * 8, 5 + Math.random() * 7, 6 + Math.random() * 8].map((v, k) => v * ((i + k) % 2 ? -1 : 1)), t: 0, dur: 0.72 + i * 0.07 }; return p1; };
+    /** a die thrown by `who`'s hand: it is held in the fist until the hand lets go (HAND_ROLL.release), then flies to p1 and lands with `value` up */
+    const throwDie = (i, who, value, other = null, k = 0) => { const d = dice[i], p1 = restSpot(who, i, other); d.value = value; d.anim = { kind: 'throw', hand: handFor(who), slot: k, from: d.pos.clone(), wait: HAND_ROLL.release, held: 0, path: null, wall: Math.random() < 0.5 ? who * 0.305 : null, p1, q1: faceUp(value, Math.random() * Math.PI * 2), spin: [6 + Math.random() * 8, 5 + Math.random() * 7, 6 + Math.random() * 8].map((v, k) => v * ((i + k) % 2 ? -1 : 1)), t: 0, dur: HAND_ROLL.flight + i * HAND_ROLL.second }; return p1; };
+    /** when a thrown die's clicks fall (s after the roll starts): where it lands and bounces, and whether that is the wall */
+    const landings = () => dice.flatMap((d) => d.anim?.kind === 'throw' ? throwPath(d.pos, d.anim.p1, d.anim.wall).bounces.map((u, k) => [HAND_ROLL.release + u * d.anim.dur, k === 1 && d.anim.wall !== null]).concat([[HAND_ROLL.release + d.anim.dur, false]]) : []);
+    /** the hand that throws: over the dice, the fist closes on them and hides them, three quick beats, and a low throw toward where they land */
+    const handThrow = (who, ids, land) => {
+        const h = handFor(who), at = new THREE.Vector3(); ids.forEach((i) => at.add(dice[i].pos)); at.multiplyScalar(1 / ids.length);
+        const near = L2W(at).add(new THREE.Vector3(0, DIE / 2 + 0.006, 0)), over = near.clone().add(new THREE.Vector3(0, 0.05, 0)), up = L2W(at.clone().lerp(land, 0.25)).add(new THREE.Vector3(0, 0.075, 0)), out = L2W(at.clone().lerp(land, 0.6)).add(new THREE.Vector3(0, 0.045, 0));
+        hands[h].go([{ to: over, dur: 0.08, open: 1, mode: 'fist', lift: 0.04 }, { to: near, dur: HAND_ROLL.grab - 0.08, open: 0 }, { to: up, dur: HAND_ROLL.release - HAND_ROLL.grab, shake: 0.016, beats: HAND_ROLL.beats },
+            { to: out, dur: 0.12, open: 1, closeIn: 0.05 }, { to: HREST[h], dur: 0.3, lift: 0.06 }, { to: HREST[h], dur: 0.2, hold: true, mode: 'pinch' }]);
+    };
+    const inFist = new THREE.Vector3();
     const handDice = (who) => dice.forEach((d, i) => { const p1 = waitSpot(who, i); if (d.pos.distanceTo(p1) > 1e-4) d.anim = { kind: 'slide', p0: d.pos.clone(), p1, q0: d.quat.clone(), q1: faceUp(d.value, who === 1 ? 0.3 - i * 0.5 : 2.8 + i * 0.5), t: 0, dur: 0.5 }; });
     const stepDice = (dt) => {
         let moving = false;
         for (const d of dice) {
             const a = d.anim; if (!a) continue; moving = true;
+            if (a.kind === 'throw' && a.wait > 0) { // (in the hand: taken off the table as the fist closes, out of sight while shaken, let go)
+                a.wait -= dt; a.held += dt; const f = hands[a.hand].frame(), k = smooth((a.held - 0.08) / (HAND_ROLL.grab - 0.08));
+                inFist.copy(f.p).addScaledVector(f.x, (a.slot ? 1 : -1) * 0.008); root.worldToLocal(inFist);
+                d.pos.lerpVectors(a.from, inFist, k); if (k > 0) d.quat.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(dt * 9, dt * 7, dt * 5)));
+                if (a.wait <= 0) a.path = throwPath(d.pos, a.p1, a.wall); continue;
+            }
             a.t = Math.min(1, a.t + dt / a.dur); const u = a.t;
             if (a.kind === 'throw') {
-                const v = Math.min(1, u / 0.7), w = Math.max(0, (u - 0.7) / 0.3), k = 0.86 * v + 0.14 * w;
-                d.pos.lerpVectors(a.p0, a.p1, k); d.pos.y = a.p0.y + (a.p1.y - a.p0.y) * v + 4 * 0.035 * v * (1 - v) + 4 * 0.012 * w * (1 - w);
-                const f = Math.pow(1 - u, 1.6); d.quat.copy(a.q1).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(a.spin[0] * f, a.spin[1] * f, a.spin[2] * f)));
+                pathAt(a.path, u, d.pos); tumble(a.q1, a.spin, u, d.quat);
             } else { d.pos.lerpVectors(a.p0, a.p1, u * (2 - u)); d.pos.y += Math.sin(u * Math.PI) * 0.03; d.quat.slerpQuaternions(a.q0, a.q1, u); }
             if (a.t >= 1) { d.pos.copy(a.p1); d.quat.copy(a.q1); d.anim = null; }
         }
@@ -216,17 +273,17 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     const roll = (s) => {
         if (busy() || !['opening', 'roll'].includes(match.phase)) return false;
         const a = die(), b = die(), opening = match.phase === 'opening', who = match.turn;
-        match = rollDice(match, a, b); record('roll', { dice: [a, b], opening }); rattle(s); if (opening || who === -1) reachT = 0.9;
+        match = rollDice(match, a, b); record('roll', { dice: [a, b], opening }); if (opening || who === -1) reachT = 0.9;
         if (opening) { // one die each: the player's falls on the near right, Doru's on his own right
-            dice[0].pos.copy(waitSpot(1, 0)); dice[1].pos.copy(waitSpot(-1, 0)); throwDie(0, 1, a); throwDie(1, -1, b);
+            dice[0].pos.copy(waitSpot(1, 0)); dice[1].pos.copy(waitSpot(-1, 0)); handThrow(1, [0], throwDie(0, 1, a)); handThrow(-1, [1], throwDie(1, -1, b)); rattle(s, landings());
             speak(banter.opening([a, b], clock), s); aiWait = 2.1; idleT = 0; afterOpening = match.phase === 'roll' ? match.turn : 0;
-        } else { const first = throwDie(0, who, a), second = throwDie(1, who, b, first); watchDice(first, second); afterRoll(s); }
+        } else { const first = throwDie(0, who, a, null, 0), second = throwDie(1, who, b, first, 1); handThrow(who, [0, 1], first.clone().add(second).multiplyScalar(0.5)); rattle(s, landings()); watchDice(first, second); afterRoll(s); }
         return true;
     };
     let afterOpening = 0; // the opening winner takes both dice once they have come to rest
     const applyOne = (m, s) => {
         const before = match, who = match.turn; match = applyMove(match, m); played++; if (who === -1) reachT = 0.75;
-        record('move', { player: who, move: { ...m } }); animHit = !!m.hit; setCheckers(match, true);
+        record('move', { player: who, move: { ...m } }); animHit = !!m.hit; animMover = who; setCheckers(match, true);
         if (m.hit && who === 1 && !hitSaid) { hitSaid = true; speak(banter.turn({ who, tags: analyse(before, match, who) }, clock), s); }
         if (match.phase === 'finished') finish(s);
     };
@@ -325,12 +382,13 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     };
     /** (owner, 2026-11-11: "the table zooms in when I roll, and you see it from the top") the throw is watched from right
      *  above: the camera leans in over the dice while they roll and for a moment after, then sits back */
-    const watchDice = (a, b) => { view.zoomAt.copy(a).add(b).multiplyScalar(0.5); root.localToWorld(view.zoomAt); view.zoomHold = 1.0; };
+    const watchDice = (a, b) => { view.zoomAt.copy(a).add(b).multiplyScalar(0.5); root.localToWorld(view.zoomAt); view.zoomWait = HAND_ROLL.release; }; // (once the hand has let go: the pick-up and the shake are seen from the seat)
     const placeCamera = (s, dt) => {
         const rig = s.ctl.rig; if (!rig) return;
         view.sit = Math.min(1, view.sit + dt / 0.9); const k = view.sit * view.sit * (3 - 2 * view.sit), ease = Math.min(1, dt * 3);
         view.pos.lerp(view.goalPos, ease); view.aim.lerp(view.goalAim, ease);
         if (view.lookHold > 0) view.lookHold -= dt; else { const back = Math.min(1, dt * 2.5); view.lookYaw -= view.lookYaw * back; view.lookPitch -= view.lookPitch * back; }
+        if (view.zoomWait > 0) { view.zoomWait -= dt; if (view.zoomWait <= 0) view.zoomHold = 1.0; }
         if (view.zoomHold > 0 && !diceMoving()) view.zoomHold -= dt;
         view.zoom += ((view.zoomHold > 0 ? 1 : 0) - view.zoom) * Math.min(1, dt * (view.zoomHold > 0 ? 5 : 3.2));
         if (view.glanceHold > 0) view.glanceHold -= dt;
@@ -447,7 +505,7 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     const stand = (s) => {
         listening?.();
         if (match.phase === 'move' && match.turn === 1 && played) { match = turnStart; played = 0; undo = []; hitSaid = false; setCheckers(match, false); } // (an unfinished turn goes back to the roll)
-        pendingMoves = []; resetSelection(); drag = null; view.sit = 0; view.from = null; view.key = ''; view.lookYaw = view.lookPitch = 0; view.zoom = view.zoomHold = 0; view.glance = view.glanceHold = 0; s.ctl.place?.(); writeMarks();
+        pendingMoves = []; resetSelection(); drag = null; view.sit = 0; view.from = null; view.key = ''; view.lookYaw = view.lookPitch = 0; view.zoom = view.zoomHold = view.zoomWait = 0; view.glance = view.glanceHold = 0; s.ctl.place?.(); writeMarks();
     };
 
     ctx.interactables.push({ kind: 'backgammon', source, x: x + 0.95, z, r: 1.8, label: 'Sit down for a game of table with Doru', use: (s) => flow.begin(s, {
@@ -485,7 +543,7 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
             if (!busy() && afterOpening) { handDice(afterOpening); afterOpening = 0; }
             if (!busy() && match.phase !== 'finished') {
                 if (match.turn === -1 && match.phase !== 'opening') {
-                    aiWait -= dt;
+                    aiWait -= dt; if (match.phase === 'move' && !plan && aiWait < 0.4) plan = chooseTurn(match); // (known a moment early: his hand goes for the checker)
                     if (aiWait <= 0) {
                         if (match.phase === 'roll') roll(s);
                         else { plan ||= chooseTurn(match); if (plan.length) { applyOne(plan.shift(), s); aiWait = 0.55 + Math.random() * 0.35; } else endTurn(s); }
@@ -503,8 +561,8 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     ctx.onUpdate((dt, s) => {
         const seated = !!current();
         if (!seated) { clock += dt; stepSpeech(dt, s); }
-        const diceWere = diceMoving(); stepDice(dt);
-        if (reachT > 0) reachT -= dt; seatDoru(reachT > 0 ? 'play' : 'sit');
+        const diceWere = diceMoving(); stepDice(dt); stepHands(dt);
+        if (reachT > 0) reachT -= dt; const dv = hands[1].mesh.visible; seatDoru(dv ? 'reach' : reachT > 0 ? 'play' : 'sit'); if (dv || doruOut) setCrowdReach(dv ? hands[1].body : null); doruOut = dv; // (his reaching arm is his board hand, from his own shoulder: board-hands.js; his crowd arm folds away in the same frame)
         if (animT < 1) {
             animT = Math.min(1, animT + dt / 0.34); writeCheckers();
             if (animT === 1) { clack(s, animHit); animHit = false; if (pendingMoves.length && seated && match.phase === 'move') applyOne(pendingMoves.shift(), s); else pendingMoves = []; if (seated && match.turn === 1 && match.phase === 'move' && movesFor().some((m) => m.from === 'bar')) select('bar'); refresh(); }
@@ -518,7 +576,7 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
         state: () => match, score: () => ({ ...score, games }), result: () => Object.freeze({ finished: match.phase === 'finished', awarded }), legalMoves: () => movesFor().map((m) => ({ ...m })), events: () => events.map((e) => ({ ...e })),
         checkers, diceMesh, pips,
         debug: {
-            dice: diceQueue, busy, selected: () => selected, routes: () => routes.map((q) => ({ to: q.to, dice: q.moves.map((m) => m.die), hit: q.hit })), view: () => ({ pos: view.pos.toArray(), aim: view.aim.toArray(), fit: view.fit, cands: view.cands, sit: view.sit, zoom: view.zoom }),
+            dice: diceQueue, busy, hands, doru: { seat: DSEAT, crowd: people }, selected: () => selected, routes: () => routes.map((q) => ({ to: q.to, dice: q.moves.map((m) => m.die), hit: q.hit })), view: () => ({ pos: view.pos.toArray(), aim: view.aim.toArray(), fit: view.fit, cands: view.cands, sit: view.sit, zoom: view.zoom }),
             targets: (s) => targets(s), tap: (t, s) => { const ok = tap(t, s); refresh(); return ok; }, main: (s) => { const ok = mainAction(s); refresh(); return ok; }, undo: (s) => { const ok = undoMove(s); refresh(); return ok; }, talk: (id, s) => { talk(id, s); refresh(); },
             said: () => events.filter((e) => e.action === 'say').map((e) => ({ who: e.who, key: e.key, ro: e.ro })),
             set: (state) => { match = state; turnStart = state; undo = []; pendingMoves = []; played = 0; plan = null; scored = false; resetSelection(); setCheckers(match, false); refresh(); },

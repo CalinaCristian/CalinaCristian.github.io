@@ -4,7 +4,7 @@
   "city": "seattle",
   "name": "Pike Place Market & the Gum Wall",
   "sourceCommit": "f056a5e1da18a554af52a147391188d90ddf39b5",
-  "updatedAt": "2026-11-09T00:40:27.595321Z",
+  "updatedAt": "2026-12-07T05:58:39.016Z",
   "status": "needs_review",
   "sources": [
     {
@@ -276,37 +276,20 @@
       "label": "Native phone fish/gum inputs",
       "type": "Native GAME proof; scope recorded separately",
       "url": "https://cristiancalina.com/handoffs/fidelity/tourist-context-activities/proof/market-shore-final/input-fixed-f056/results.json"
-    },
-    {
-      "label": "District fidelity pass scene change (0446b77)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/0446b773eafd3b53e353c997fdb26dc4e920c2b3"
-    },
-    {
-      "label": "Fidelity pass round 2 scene change (9824fd5)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/9824fd56de3f0e420821e871436906186a80e493"
-    },
-    {
-      "label": "Fidelity pass round 3 scene change (2b1a251)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/2b1a2511d6b8b521b409d55415b2eca9906cc305"
     }
   ],
   "improvements": [
-    "Current native scene retains 148 source building records and validates the source geometry cache; no membership count establishes architectural parity.",
-    "Physical Rachel approach, animated coin controls; actual phone timed fish catch/early rejection/immediate pause; native aimed gum ray",
-    "The selected primary activity approach is accepted separately from full-scene comparison.",
-    "District fidelity pass, 0446b77 (range 332ae423..346f7986): Only the shared shop-sign helper gained an optional business list for other scenes; no intended visual change to Pike Place in the pass. The scene had changed between dc93023f and the pass (walking levels at the old camera points differ), which these views now show.",
-    "Fidelity pass round 2, 9824fd5 (range 94a177d5..9824fd56): North Arcade under a low shed roof, Victor Steinbrueck Park level on the bluff with its two poles, three-globe lamp posts on 1st Ave, an open 1st Ave corner; the city context is batched and culled per cell (frame budget).",
-    "Fidelity pass round 3, 2b1a251 (range 9824fd56..2b1a2511): The Pike Street SkyBridge as a green truss, the market's west walls white with red steel sash, the invented Western Ave mounds gone."
+    "Pike Place Market from OSM: the Public Market sign and clock, the North Arcade, the Pike Street SkyBridge, Victor Steinbrueck Park, Post Alley and the Gum Wall.",
+    "Streets from OSM as in the districts: kerbs and raised sidewalks, the district road materials (setts and brick where tagged), lane lines, zebra crossings and stop lines where mapped; parked cars lean with the street they stand on.",
+    "The fish crew throwing salmon to one another and five thrown at you, Rachel the pig, the line at the first Starbucks and a heart or an initial in gum on the Gum Wall.",
+    "Bike share and a short guided tour; the guide takes a bike when you do."
   ],
   "remainingGaps": [
     "Fresh ground correction is scoped: the complete Gum Wall approach still stops before its final route goal; generic market facades/canopy supports and current Seattle context remain open.",
     "Whole-market frontage/artwork accuracy and full fish trajectory framing remain open",
     "Complete matched independent scene, entry and architectural/reference comparison remains open; source membership and cache hits are not visual parity.",
     "Route/controller proof does not certify every secondary activity, completed-save persistence or full phone-thumbstick coverage.",
-    "Validation frames, native proofs, source-geometry counts and performance figures in this record predate 2b1a251 and were not re-run for round 3."
+    "The native proofs, source-geometry counts and checks in this record were recorded at older sources and were not re-run at 8c3900b; only the pictures and the frame figures are from 8c3900b."
   ],
   "checks": [
     {
@@ -340,19 +323,9 @@
       "details": "The earlier audit is preserved with its original source in historicalCollections. These new native views/routes are not a rerun of every detector."
     },
     {
-      "label": "Visitor views recaptured after the district fidelity pass",
-      "passed": true,
-      "details": "346f798: 4 viewpoints × 4 conditions recaptured (market-sign, fish-counter, rachel, gum-wall). Changed viewpoints: rachel: At this source a canopy post stands between the dc93023f camera point [-56.95,37.57] and the pig; the camera stands 2.1 m south-west of that point and looks east at Rachel. gum-wall: A visitor stands directly in front of the dc93023f camera point [-43,60] at this source; the camera stands 1.9 m further west in Post Alley, same look. Every picture was inspected after capture. Appearance only; no route, activity or reference-match claim."
-    },
-    {
       "label": "Validation frames and native proofs re-run at 346f798",
       "passed": false,
       "details": "Not re-run. The validation captures and proofs above keep their original source and date and describe the scene before the pass."
-    },
-    {
-      "label": "Visitor views recaptured at 9824fd5 (round 2)",
-      "passed": true,
-      "details": "4 viewpoints × 4 conditions recaptured (market-sign, fish-counter, rachel, gum-wall); peak 765,764 triangles / 290 draw calls. Every picture was inspected after capture. Appearance only; no route, activity or reference-match claim."
     },
     {
       "label": "Validation frames and native proofs re-run at 9824fd5",
@@ -360,14 +333,14 @@
       "details": "Not re-run. The validation captures and proofs keep their original source and date."
     },
     {
-      "label": "Visitor views recaptured at 2b1a251 (round 3)",
-      "passed": true,
-      "details": "4 viewpoints × 4 conditions recaptured (market-sign, fish-counter, rachel, gum-wall); peak 764,832 triangles / 293 draw calls. Every picture was inspected after capture. Appearance only; no route, activity or reference-match claim."
-    },
-    {
       "label": "Validation frames and native proofs re-run at 2b1a251",
       "passed": false,
       "details": "Not re-run. The validation captures and proofs keep their original source and date."
+    },
+    {
+      "label": "Visitor views captured at 8c3900b",
+      "passed": true,
+      "details": "5 viewpoints × 4 conditions; every picture looked at; camera body clear of the scene at every viewpoint; eye 1.65 m above its support."
     }
   ],
   "captures": [
@@ -563,12 +536,12 @@
     }
   ],
   "perf": {
-    "triangles": 836498,
-    "drawCalls": 265,
-    "maxRenderedTriangles": 836498,
-    "maxDrawCalls": 265,
-    "sourceCommit": "d91aadd883ef130bd4da015bec3cb9e2eb4e26fc",
-    "note": "Actual desktop High native-app ground-correction frames, including retained obstructed technical fixtures; not a mobile, complete-world or hardware FPS acceptance."
+    "triangles": 836331,
+    "drawCalls": 328,
+    "maxRenderedTriangles": 836331,
+    "maxDrawCalls": 328,
+    "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+    "note": "Maximum across the four-condition gallery frames (High quality, 1280 × 800, software GL); not a full-world traffic budget or hardware FPS."
   },
   "sceneId": "pike-place",
   "sourceGeometry": {
@@ -712,16 +685,14 @@
   ],
   "visitorGallery": {
     "schemaVersion": 1,
-    "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-    "notice": "4 matched walking-height viewpoints in each of four conditions, recaptured from game source 2b1a251 after fidelity pass round 3. Open any picture at its original size.",
-    "setup": "Production app, scene, actors, lighting and renderer at High quality, 1280 × 800. Automatic animation was paused and explicit frames rendered at fixed on-foot cameras 1.65 m above their supporting surfaces. Local simulation dates and weather were controlled; capturedAt records the real capture time.",
+    "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+    "notice": "5 matched walking-height viewpoints in each of four conditions, captured from game source 8c3900b. Open any picture at its original size.",
+    "setup": "Production app, scene, actors, lighting and renderer at High quality, 1280 × 800. Automatic animation was paused and explicit frames rendered at fixed on-foot cameras 1.65 m above their supporting surfaces, after 1.6 s of scene time in each condition. Local simulation dates and weather were controlled; capturedAt records the real capture time.",
     "limitations": [
-      "Fixed on-foot appearance fixtures; cameras were positioned for inspection. These pictures do not establish a traversed route, activity completion, physical-phone behavior or hardware FPS.",
-      "The market facades, windows and awnings remain coarse.",
-      "Viewpoint ids, positions, look and field of view are those of the 9824fd5 gallery.",
-      "Night conditions are taken after the scene's night-light fade completed (recorded nightK = 1 for every night picture).",
-      "The captured High-quality frames reach 764,832 triangles / 293 draw calls, within the 1.5 M triangle / 400 draw-call frame budget in these frames.",
-      "Headless Chromium (Playwright), ANGLE Direct3D 11 on an NVIDIA GeForce RTX 5070 (hardware GL, audio muted)."
+      "Fixed on-foot appearance fixtures; cameras were positioned for inspection. These pictures do not establish a traversed route, activity completion, physical-phone behaviour or hardware FPS.",
+      "The Starbucks line is the waiting line before the activity starts; a player-made mark on the Gum Wall is not pictured.",
+      "The captured High-quality frames reach at most 836,331 triangles / 328 draw calls, within the 1.5 M triangle / 400 draw-call frame budget.",
+      "Headless Chromium (Playwright), ANGLE on SwiftShader (software GL, audio muted); render times are not frame-rate evidence."
     ],
     "conditionSets": [
       {
@@ -738,8 +709,8 @@
             "place": "pike-place",
             "label": "Pike Street · Public Market sign and arcade",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:06.069Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:07.621Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -765,25 +736,24 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563999928,
+                "updatedAt": 1796622662175,
                 "climate": null
               },
               "date": "2026-07-15T19:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": 59.73619581658774,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "4ce21b0e29ea2a86e92f65e014730fbd0c788e6b9381479db9beb866d2929325",
-            "bytes": 195523,
+            "sha256": "f40c7c9f4ee890953d7820a7256f20163a84d11231e77b709c93c9110f1e3f08",
+            "bytes": 197242,
             "pose": {
               "x": -16.5,
               "z": 17,
-              "floor": -0.48693040758371353,
+              "floor": -0.4569304075837135,
               "eye": [
                 -16.5,
-                1.1630695924162864,
+                1.1930695924162864,
                 17
               ],
               "heightAboveSupport": 1.65,
@@ -792,20 +762,20 @@
               "fov": 64
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.17,
-              "frameMs": 6054,
-              "drawCalls": 293,
-              "triangles": 693675,
+              "fps": 0.22,
+              "frameMs": 4633.3,
+              "drawCalls": 328,
+              "triangles": 814140,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/summer-day/market-sign.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/market-sign.jpg"
           },
           {
             "id": "fish-counter",
@@ -813,8 +783,8 @@
             "place": "pike-place",
             "label": "Fish Market · counter and fishmongers",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:06.222Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:08.522Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -840,47 +810,46 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563999928,
+                "updatedAt": 1796622662175,
                 "climate": null
               },
               "date": "2026-07-15T19:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": 59.73619581658774,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "26e545c562e7dd082def7aa0dd4ff5f4b54859b4d5bb4ce1acd8fb492632df8c",
-            "bytes": 225905,
+            "sha256": "3dbc5a81f01af43f0acfcb2ac5fd7d42bf021c562e4e3d917dc6792da81c12c4",
+            "bytes": 227772,
             "pose": {
               "x": -53.5,
               "z": 26.5,
-              "floor": -1.231507420539856,
+              "floor": -1.201507420539856,
               "eye": [
-                -53.5,
-                0.41849257946014395,
-                26.5
+                -53.561057914082795,
+                0.42959570000420494,
+                26.357329319704736
               ],
-              "heightAboveSupport": 1.65,
+              "heightAboveSupport": 1.631103120544061,
               "bearing": 258.23171106797935,
               "pitch": -10.599461204715876,
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.17,
-              "frameMs": 94.6,
-              "drawCalls": 254,
-              "triangles": 646250,
+              "fps": 1.2,
+              "frameMs": 840.8,
+              "drawCalls": 294,
+              "triangles": 759317,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/summer-day/fish-counter.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/fish-counter.jpg"
           },
           {
             "id": "rachel",
@@ -888,8 +857,8 @@
             "place": "pike-place",
             "label": "Rachel · bronze pig and donation activity",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:06.799Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:09.838Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -915,18 +884,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563999928,
+                "updatedAt": 1796622662175,
                 "climate": null
               },
               "date": "2026-07-15T19:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": 59.73619581658774,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "1cea077d1124a947399dff0815ad74ad6deb1cc5b06da8ee18c1627b685f098c",
-            "bytes": 197920,
+            "sha256": "a98486e34d1015507f55132e34757b4bd2893c66069a601ba8f18108b464bf1c",
+            "bytes": 203355,
             "pose": {
               "x": -57.42,
               "z": 35.56,
@@ -942,20 +910,20 @@
               "fov": 66
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.17,
-              "frameMs": 150.9,
-              "drawCalls": 254,
-              "triangles": 754905,
+              "fps": 1.1,
+              "frameMs": 905.5,
+              "drawCalls": 281,
+              "triangles": 830224,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/summer-day/rachel.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/rachel.jpg"
           },
           {
             "id": "gum-wall",
@@ -963,8 +931,8 @@
             "place": "pike-place",
             "label": "Post Alley · Gum Wall detail",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:06.871Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:10.750Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -990,18 +958,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563999928,
+                "updatedAt": 1796622662175,
                 "climate": null
               },
               "date": "2026-07-15T19:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": 59.73619581658774,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "2bceb4a0bfdb087474cfb3e0f673cf859bd69cec2633af4beceb927762dfaecc",
-            "bytes": 313533,
+            "sha256": "e1e2f7a7a5d77ebc164141857ff2f52021d88fcf2be93ddf7e69ffbbf7350e08",
+            "bytes": 300449,
             "pose": {
               "x": -44.92,
               "z": 59.63,
@@ -1017,20 +984,94 @@
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 3.6,
-              "frameMs": 578.9,
-              "drawCalls": 220,
-              "triangles": 560915,
+              "fps": 0.77,
+              "frameMs": 1306.2,
+              "drawCalls": 243,
+              "triangles": 620409,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/summer-day/gum-wall.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/gum-wall.jpg"
+          },
+          {
+            "id": "starbucks-line",
+            "kind": "visit",
+            "place": "pike-place",
+            "label": "Pike Place · the line at the first Starbucks",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:51:11.830Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-day",
+              "label": "Summer · day",
+              "season": "summer",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "☀️",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622662175,
+                "climate": null
+              },
+              "date": "2026-07-15T19:00:00.000Z",
+              "timeZone": "America/Los_Angeles",
+              "sunElevation": 59.73619581658774,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "21f2fea408857cac5f7e8d0eb6fb31f4bcafcf8116e54575405749ca1dd718bb",
+            "bytes": 213312,
+            "pose": {
+              "x": -196,
+              "z": -96,
+              "floor": -3.9843604278564455,
+              "eye": [
+                -196,
+                -2.3343604278564456,
+                -96
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 327.5288077091515,
+              "pitch": -0.7278450112567378,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.1,
+              "frameMs": 922.7,
+              "drawCalls": 203,
+              "triangles": 725375,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/starbucks-line.jpg"
           }
         ]
       },
@@ -1048,8 +1089,8 @@
             "place": "pike-place",
             "label": "Pike Street · Public Market sign and arcade",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:16.688Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:19.510Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1075,25 +1116,24 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794564006877,
+                "updatedAt": 1796622671848,
                 "climate": null
               },
               "date": "2026-07-16T06:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": -14.628561925659763,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "81cee1241c11a338cefaa0bdb53ec22e6a743646f57d951005798ba1c48e60b7",
-            "bytes": 202395,
+            "sha256": "011c96e29fcaf8f892c5f860266f541c66ac3c910c0ab0239088ae0ff8c2c3d4",
+            "bytes": 191788,
             "pose": {
               "x": -16.5,
               "z": 17,
-              "floor": -0.48693040758371353,
+              "floor": -0.4569304075837135,
               "eye": [
                 -16.5,
-                1.1630695924162864,
+                1.1930695924162864,
                 17
               ],
               "heightAboveSupport": 1.65,
@@ -1102,20 +1142,20 @@
               "fov": 64
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 0.23,
-              "frameMs": 8585.3,
-              "drawCalls": 196,
-              "triangles": 464397,
+              "fps": 0.17,
+              "frameMs": 5925.9,
+              "drawCalls": 211,
+              "triangles": 543758,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/summer-night/market-sign.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-night/market-sign.jpg"
           },
           {
             "id": "fish-counter",
@@ -1123,8 +1163,8 @@
             "place": "pike-place",
             "label": "Fish Market · counter and fishmongers",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:16.711Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:20.190Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1150,47 +1190,46 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794564006877,
+                "updatedAt": 1796622671848,
                 "climate": null
               },
               "date": "2026-07-16T06:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": -14.628561925659763,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "217db2361041333224c90a829ad904b76dd3965f5d46d567b0e310cb69254541",
-            "bytes": 219746,
+            "sha256": "1763698996a3ebac1474bb934e48515337609680e19423f0b2561923875c09d9",
+            "bytes": 193307,
             "pose": {
               "x": -53.5,
               "z": 26.5,
-              "floor": -1.231507420539856,
+              "floor": -1.201507420539856,
               "eye": [
-                -53.5,
-                0.41849257946014395,
-                26.5
+                -53.55041622353658,
+                0.48180295887245456,
+                26.365654138670305
               ],
-              "heightAboveSupport": 1.65,
+              "heightAboveSupport": 1.6833103794123105,
               "bearing": 258.23171106797935,
               "pitch": -10.599461204715876,
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 0.81,
-              "frameMs": 1230.6,
-              "drawCalls": 154,
-              "triangles": 457495,
+              "fps": 0.57,
+              "frameMs": 1759.8,
+              "drawCalls": 169,
+              "triangles": 528388,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/summer-night/fish-counter.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-night/fish-counter.jpg"
           },
           {
             "id": "rachel",
@@ -1198,8 +1237,8 @@
             "place": "pike-place",
             "label": "Rachel · bronze pig and donation activity",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:16.734Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:21.487Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1225,18 +1264,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794564006877,
+                "updatedAt": 1796622671848,
                 "climate": null
               },
               "date": "2026-07-16T06:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": -14.628561925659763,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "10d013ad745cdffb94ff6ab68b27cb94645a36a93131ae4d5a64d47f2fb79ef9",
-            "bytes": 215423,
+            "sha256": "8eaaaa76d6e0991eac8420d540cb0b32f62c3c0b190350c0e4953fb33077ed39",
+            "bytes": 190617,
             "pose": {
               "x": -57.42,
               "z": 35.56,
@@ -1252,20 +1290,20 @@
               "fov": 66
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 0.81,
-              "frameMs": 23.8,
-              "drawCalls": 159,
-              "triangles": 511906,
+              "fps": 1.4,
+              "frameMs": 694.1,
+              "drawCalls": 164,
+              "triangles": 572677,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/summer-night/rachel.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-night/rachel.jpg"
           },
           {
             "id": "gum-wall",
@@ -1273,8 +1311,8 @@
             "place": "pike-place",
             "label": "Post Alley · Gum Wall detail",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:16.777Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:22.405Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1300,18 +1338,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794564006877,
+                "updatedAt": 1796622671848,
                 "climate": null
               },
               "date": "2026-07-16T06:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": -14.628561925659763,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "a8aa6020b21f6d1c3ad14a0991897461754525a1127c3d799adffa21ba371336",
-            "bytes": 337710,
+            "sha256": "214cd9dc428e8b510814a06896ec72ed03ae8f70f3698be53eecefeff100968f",
+            "bytes": 330796,
             "pose": {
               "x": -44.92,
               "z": 59.63,
@@ -1327,20 +1364,94 @@
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 0.81,
-              "frameMs": 25.3,
-              "drawCalls": 126,
-              "triangles": 380320,
+              "fps": 0.78,
+              "frameMs": 1287.6,
+              "drawCalls": 133,
+              "triangles": 430714,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/summer-night/gum-wall.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-night/gum-wall.jpg"
+          },
+          {
+            "id": "starbucks-line",
+            "kind": "visit",
+            "place": "pike-place",
+            "label": "Pike Place · the line at the first Starbucks",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:51:23.202Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-night",
+              "label": "Summer · night",
+              "season": "summer",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "🌙",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622671848,
+                "climate": null
+              },
+              "date": "2026-07-16T06:00:00.000Z",
+              "timeZone": "America/Los_Angeles",
+              "sunElevation": -14.628561925659763,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "52f48e357ef495af8758fe229d3765a096eea9d51f59bc5ad57fb7022f403d75",
+            "bytes": 186384,
+            "pose": {
+              "x": -196,
+              "z": -96,
+              "floor": -3.9843604278564455,
+              "eye": [
+                -196,
+                -2.3343604278564456,
+                -96
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 327.5288077091515,
+              "pitch": -0.7278450112567378,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.1,
+              "frameMs": 923.4,
+              "drawCalls": 160,
+              "triangles": 551829,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/pike-place/ground-8c3900ba/summer-night/starbucks-line.jpg"
           }
         ]
       },
@@ -1358,8 +1469,8 @@
             "place": "pike-place",
             "label": "Pike Street · Public Market sign and arcade",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:17.013Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:24.995Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1385,25 +1496,24 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794564016782,
+                "updatedAt": 1796622683221,
                 "climate": null
               },
               "date": "2026-01-15T20:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": 21.256205874261955,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "b5ff15a7b4fa26ec270349e63f24976b2b4333eb53d283a39d76a0a777ced9a5",
-            "bytes": 152830,
+            "sha256": "439e05bd3bacdb963243888c8ff8bcac04b53a650075b188596ed634daa4ccbe",
+            "bytes": 159891,
             "pose": {
               "x": -16.5,
               "z": 17,
-              "floor": -0.48693040758371353,
+              "floor": -0.4569304075837135,
               "eye": [
                 -16.5,
-                1.1630695924162864,
+                1.1930695924162864,
                 17
               ],
               "heightAboveSupport": 1.65,
@@ -1412,20 +1522,20 @@
               "fov": 64
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.81,
-              "frameMs": 202.7,
-              "drawCalls": 283,
-              "triangles": 716288,
+              "fps": 1,
+              "frameMs": 974.4,
+              "drawCalls": 310,
+              "triangles": 827687,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/winter-day/market-sign.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-day/market-sign.jpg"
           },
           {
             "id": "fish-counter",
@@ -1433,8 +1543,8 @@
             "place": "pike-place",
             "label": "Fish Market · counter and fishmongers",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:17.042Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:25.763Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1460,47 +1570,46 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794564016782,
+                "updatedAt": 1796622683221,
                 "climate": null
               },
               "date": "2026-01-15T20:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": 21.256205874261955,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "62efc6a1a0fddf748f4c20d6352d710d159d0dd9cb71366f81d70dba5367087b",
-            "bytes": 162261,
+            "sha256": "755f9a6c9d69841ed760ad706a18775abbc866de6903e1d001db8d1c82296d59",
+            "bytes": 181166,
             "pose": {
               "x": -53.5,
               "z": 26.5,
-              "floor": -1.231507420539856,
+              "floor": -1.201507420539856,
               "eye": [
-                -53.5,
-                0.41849257946014395,
-                26.5
+                -53.55306139052915,
+                0.4086717548010037,
+                26.363505931680947
               ],
-              "heightAboveSupport": 1.65,
+              "heightAboveSupport": 1.6101791753408596,
               "bearing": 258.23171106797935,
               "pitch": -10.599461204715876,
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.81,
-              "frameMs": 35,
-              "drawCalls": 261,
-              "triangles": 700355,
+              "fps": 1.2,
+              "frameMs": 826.7,
+              "drawCalls": 290,
+              "triangles": 804608,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/winter-day/fish-counter.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-day/fish-counter.jpg"
           },
           {
             "id": "rachel",
@@ -1508,8 +1617,8 @@
             "place": "pike-place",
             "label": "Rachel · bronze pig and donation activity",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:17.070Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:26.981Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1535,18 +1644,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794564016782,
+                "updatedAt": 1796622683221,
                 "climate": null
               },
               "date": "2026-01-15T20:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": 21.256205874261955,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "984b59efe42df71fee9c03db8be4351c74497b168c20baa0a23ecb2ba0f196cf",
-            "bytes": 149043,
+            "sha256": "1f34420cf1fd51c16845704e7e1119f15cf1146e6711c85e77054ad1bec412e0",
+            "bytes": 160515,
             "pose": {
               "x": -57.42,
               "z": 35.56,
@@ -1562,20 +1670,20 @@
               "fov": 66
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.81,
-              "frameMs": 28.2,
-              "drawCalls": 255,
-              "triangles": 764832,
+              "fps": 1.3,
+              "frameMs": 764.8,
+              "drawCalls": 276,
+              "triangles": 836331,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/winter-day/rachel.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-day/rachel.jpg"
           },
           {
             "id": "gum-wall",
@@ -1583,8 +1691,8 @@
             "place": "pike-place",
             "label": "Post Alley · Gum Wall detail",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:17.102Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:28.005Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1610,18 +1718,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794564016782,
+                "updatedAt": 1796622683221,
                 "climate": null
               },
               "date": "2026-01-15T20:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": 21.256205874261955,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "ef6e22645d696dea6b668bc627511f58b0a83401110072ba38876a3109ed8f63",
-            "bytes": 304432,
+            "sha256": "9cd74b675a7399132764018d5fb43e9533c045fdfc35beae83581ea16303c0fd",
+            "bytes": 293146,
             "pose": {
               "x": -44.92,
               "z": 59.63,
@@ -1637,20 +1744,94 @@
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.81,
-              "frameMs": 28,
-              "drawCalls": 225,
-              "triangles": 571914,
+              "fps": 0.82,
+              "frameMs": 1219,
+              "drawCalls": 243,
+              "triangles": 637420,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/winter-day/gum-wall.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-day/gum-wall.jpg"
+          },
+          {
+            "id": "starbucks-line",
+            "kind": "visit",
+            "place": "pike-place",
+            "label": "Pike Place · the line at the first Starbucks",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:51:28.811Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-day",
+              "label": "Winter · day",
+              "season": "winter",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622683221,
+                "climate": null
+              },
+              "date": "2026-01-15T20:00:00.000Z",
+              "timeZone": "America/Los_Angeles",
+              "sunElevation": 21.256205874261955,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "402b270589c6bfe46272c404e02e3765e7d92842c712281d0258da52fe08d0c3",
+            "bytes": 164668,
+            "pose": {
+              "x": -196,
+              "z": -96,
+              "floor": -3.9843604278564455,
+              "eye": [
+                -196,
+                -2.3343604278564456,
+                -96
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 327.5288077091515,
+              "pitch": -0.7278450112567378,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 0.98,
+              "frameMs": 1022.4,
+              "drawCalls": 204,
+              "triangles": 700139,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-day/starbucks-line.jpg"
           }
         ]
       },
@@ -1668,8 +1849,8 @@
             "place": "pike-place",
             "label": "Pike Street · Public Market sign and arcade",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:17.271Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:30.427Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1695,25 +1876,24 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794564017107,
+                "updatedAt": 1796622688835,
                 "climate": null
               },
               "date": "2026-01-16T07:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": -58.90986906664716,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "f32d66af9910c1244b43a12fff9fa24520f5bb08a4b2c6532dc79bd8cc8a82c3",
-            "bytes": 201033,
+            "sha256": "c3c0b05dcc385975606dd55309fec635e555c6f4ba8ce51d274ca6e1645a0aa6",
+            "bytes": 204020,
             "pose": {
               "x": -16.5,
               "z": 17,
-              "floor": -0.48693040758371353,
+              "floor": -0.4569304075837135,
               "eye": [
                 -16.5,
-                1.1630695924162864,
+                1.1930695924162864,
                 17
               ],
               "heightAboveSupport": 1.65,
@@ -1722,20 +1902,20 @@
               "fov": 64
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 16,
-              "frameMs": 148.1,
-              "drawCalls": 175,
-              "triangles": 456005,
+              "fps": 1.1,
+              "frameMs": 908,
+              "drawCalls": 189,
+              "triangles": 530511,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/winter-night/market-sign.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-night/market-sign.jpg"
           },
           {
             "id": "fish-counter",
@@ -1743,8 +1923,8 @@
             "place": "pike-place",
             "label": "Fish Market · counter and fishmongers",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:17.290Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:31.147Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1770,47 +1950,46 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794564017107,
+                "updatedAt": 1796622688835,
                 "climate": null
               },
               "date": "2026-01-16T07:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": -58.90986906664716,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "ee88d88713f5f78f923208b4a9afe912a73382f409342d804cc40172257c09d5",
-            "bytes": 187292,
+            "sha256": "cdf78f78123d73604bb704973d07c9342b8da9e07afc277a02fc5342f47a6a99",
+            "bytes": 193061,
             "pose": {
               "x": -53.5,
               "z": 26.5,
-              "floor": -1.231507420539856,
+              "floor": -1.201507420539856,
               "eye": [
-                -53.5,
-                0.41849257946014395,
-                26.5
+                -53.79463302159395,
+                0.4853761588440443,
+                26.173850101136644
               ],
-              "heightAboveSupport": 1.65,
+              "heightAboveSupport": 1.6868835793839003,
               "bearing": 258.23171106797935,
               "pitch": -10.599461204715876,
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 16,
-              "frameMs": 20.3,
-              "drawCalls": 148,
-              "triangles": 450343,
+              "fps": 1.4,
+              "frameMs": 717.9,
+              "drawCalls": 171,
+              "triangles": 523205,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/winter-night/fish-counter.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-night/fish-counter.jpg"
           },
           {
             "id": "rachel",
@@ -1818,8 +1997,8 @@
             "place": "pike-place",
             "label": "Rachel · bronze pig and donation activity",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:17.311Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:32.401Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1845,18 +2024,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794564017107,
+                "updatedAt": 1796622688835,
                 "climate": null
               },
               "date": "2026-01-16T07:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": -58.90986906664716,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "e552da1b73ea0da7cdf8717e23e75eefa2c1c3567500317a303175d291624a6d",
-            "bytes": 186590,
+            "sha256": "c8e604807856de3e3acee377589166fff5f76ee70359d0ca1619996d02caf726",
+            "bytes": 181931,
             "pose": {
               "x": -57.42,
               "z": 35.56,
@@ -1872,20 +2050,20 @@
               "fov": 66
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 16,
-              "frameMs": 18.3,
-              "drawCalls": 156,
-              "triangles": 502952,
+              "fps": 1.4,
+              "frameMs": 711.2,
+              "drawCalls": 174,
+              "triangles": 562671,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/winter-night/rachel.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-night/rachel.jpg"
           },
           {
             "id": "gum-wall",
@@ -1893,8 +2071,8 @@
             "place": "pike-place",
             "label": "Post Alley · Gum Wall detail",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T10:00:17.471Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:51:33.288Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1920,18 +2098,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794564017107,
+                "updatedAt": 1796622688835,
                 "climate": null
               },
               "date": "2026-01-16T07:00:00.000Z",
               "timeZone": "America/Los_Angeles",
               "sunElevation": -58.90986906664716,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "1dbafd778e34f1444ab718bd2b8697c2e8f0f109bc123e7d1e8f64d56f759e24",
-            "bytes": 340421,
+            "sha256": "3347ed9c9a4b9954700356e878bbf01c75d8153c214b6aeac1321c180843b837",
+            "bytes": 327346,
             "pose": {
               "x": -44.92,
               "z": 59.63,
@@ -1947,20 +2124,94 @@
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 16,
-              "frameMs": 21,
-              "drawCalls": 131,
-              "triangles": 376867,
+              "fps": 0.8,
+              "frameMs": 1251.9,
+              "drawCalls": 136,
+              "triangles": 425628,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/pike-place/ground-2b1a2511/winter-night/gum-wall.jpg"
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-night/gum-wall.jpg"
+          },
+          {
+            "id": "starbucks-line",
+            "kind": "visit",
+            "place": "pike-place",
+            "label": "Pike Place · the line at the first Starbucks",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:51:34.078Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-night",
+              "label": "Winter · night",
+              "season": "winter",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622688835,
+                "climate": null
+              },
+              "date": "2026-01-16T07:00:00.000Z",
+              "timeZone": "America/Los_Angeles",
+              "sunElevation": -58.90986906664716,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "d766ec8c692307f600a56f31230a9f0299562bdff5ac8aee05ad23f6a1a561ed",
+            "bytes": 192412,
+            "pose": {
+              "x": -196,
+              "z": -96,
+              "floor": -3.9843604278564455,
+              "eye": [
+                -196,
+                -2.3343604278564456,
+                -96
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 327.5288077091515,
+              "pitch": -0.7278450112567378,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.1,
+              "frameMs": 891.6,
+              "drawCalls": 153,
+              "triangles": 529109,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/pike-place/ground-8c3900ba/winter-night/starbucks-line.jpg"
           }
         ]
       }
@@ -1972,8 +2223,8 @@
         "place": "pike-place",
         "label": "Pike Street · Public Market sign and arcade",
         "purpose": "Walking-height detail of the production scene.",
-        "capturedAt": "2026-11-13T10:00:06.069Z",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+        "capturedAt": "2026-12-07T05:51:07.621Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
         "viewport": {
           "width": 1280,
           "height": 800
@@ -1999,25 +2250,24 @@
             "visibilityM": 19500,
             "cloud": 0.1,
             "season": "summer",
-            "updatedAt": 1794563999928,
+            "updatedAt": 1796622662175,
             "climate": null
           },
           "date": "2026-07-15T19:00:00.000Z",
           "timeZone": "America/Los_Angeles",
           "sunElevation": 59.73619581658774,
           "nightLights": false,
-          "nightK": 0,
           "quality": "high"
         },
-        "sha256": "4ce21b0e29ea2a86e92f65e014730fbd0c788e6b9381479db9beb866d2929325",
-        "bytes": 195523,
+        "sha256": "f40c7c9f4ee890953d7820a7256f20163a84d11231e77b709c93c9110f1e3f08",
+        "bytes": 197242,
         "pose": {
           "x": -16.5,
           "z": 17,
-          "floor": -0.48693040758371353,
+          "floor": -0.4569304075837135,
           "eye": [
             -16.5,
-            1.1630695924162864,
+            1.1930695924162864,
             17
           ],
           "heightAboveSupport": 1.65,
@@ -2026,20 +2276,20 @@
           "fov": 64
         },
         "cameraBodyClear": true,
-        "nightK": 0,
         "stats": {
-          "fps": 0.17,
-          "frameMs": 6054,
-          "drawCalls": 293,
-          "triangles": 693675,
+          "fps": 0.22,
+          "frameMs": 4633.3,
+          "drawCalls": 328,
+          "triangles": 814140,
           "pixelRatio": 1,
           "shadows": 4096,
           "post": "full",
           "quality": "high",
           "auto": false,
-          "level": 1
+          "level": 1,
+          "lean": false
         },
-        "image": "assets/spots/pike-place/ground-2b1a2511/summer-day/market-sign.jpg"
+        "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/market-sign.jpg"
       },
       {
         "id": "fish-counter",
@@ -2047,8 +2297,8 @@
         "place": "pike-place",
         "label": "Fish Market · counter and fishmongers",
         "purpose": "Walking-height detail of the production scene.",
-        "capturedAt": "2026-11-13T10:00:06.222Z",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+        "capturedAt": "2026-12-07T05:51:08.522Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
         "viewport": {
           "width": 1280,
           "height": 800
@@ -2074,47 +2324,46 @@
             "visibilityM": 19500,
             "cloud": 0.1,
             "season": "summer",
-            "updatedAt": 1794563999928,
+            "updatedAt": 1796622662175,
             "climate": null
           },
           "date": "2026-07-15T19:00:00.000Z",
           "timeZone": "America/Los_Angeles",
           "sunElevation": 59.73619581658774,
           "nightLights": false,
-          "nightK": 0,
           "quality": "high"
         },
-        "sha256": "26e545c562e7dd082def7aa0dd4ff5f4b54859b4d5bb4ce1acd8fb492632df8c",
-        "bytes": 225905,
+        "sha256": "3dbc5a81f01af43f0acfcb2ac5fd7d42bf021c562e4e3d917dc6792da81c12c4",
+        "bytes": 227772,
         "pose": {
           "x": -53.5,
           "z": 26.5,
-          "floor": -1.231507420539856,
+          "floor": -1.201507420539856,
           "eye": [
-            -53.5,
-            0.41849257946014395,
-            26.5
+            -53.561057914082795,
+            0.42959570000420494,
+            26.357329319704736
           ],
-          "heightAboveSupport": 1.65,
+          "heightAboveSupport": 1.631103120544061,
           "bearing": 258.23171106797935,
           "pitch": -10.599461204715876,
           "fov": 74
         },
         "cameraBodyClear": true,
-        "nightK": 0,
         "stats": {
-          "fps": 0.17,
-          "frameMs": 94.6,
-          "drawCalls": 254,
-          "triangles": 646250,
+          "fps": 1.2,
+          "frameMs": 840.8,
+          "drawCalls": 294,
+          "triangles": 759317,
           "pixelRatio": 1,
           "shadows": 4096,
           "post": "full",
           "quality": "high",
           "auto": false,
-          "level": 1
+          "level": 1,
+          "lean": false
         },
-        "image": "assets/spots/pike-place/ground-2b1a2511/summer-day/fish-counter.jpg"
+        "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/fish-counter.jpg"
       },
       {
         "id": "rachel",
@@ -2122,8 +2371,8 @@
         "place": "pike-place",
         "label": "Rachel · bronze pig and donation activity",
         "purpose": "Walking-height detail of the production scene.",
-        "capturedAt": "2026-11-13T10:00:06.799Z",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+        "capturedAt": "2026-12-07T05:51:09.838Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
         "viewport": {
           "width": 1280,
           "height": 800
@@ -2149,18 +2398,17 @@
             "visibilityM": 19500,
             "cloud": 0.1,
             "season": "summer",
-            "updatedAt": 1794563999928,
+            "updatedAt": 1796622662175,
             "climate": null
           },
           "date": "2026-07-15T19:00:00.000Z",
           "timeZone": "America/Los_Angeles",
           "sunElevation": 59.73619581658774,
           "nightLights": false,
-          "nightK": 0,
           "quality": "high"
         },
-        "sha256": "1cea077d1124a947399dff0815ad74ad6deb1cc5b06da8ee18c1627b685f098c",
-        "bytes": 197920,
+        "sha256": "a98486e34d1015507f55132e34757b4bd2893c66069a601ba8f18108b464bf1c",
+        "bytes": 203355,
         "pose": {
           "x": -57.42,
           "z": 35.56,
@@ -2176,20 +2424,20 @@
           "fov": 66
         },
         "cameraBodyClear": true,
-        "nightK": 0,
         "stats": {
-          "fps": 0.17,
-          "frameMs": 150.9,
-          "drawCalls": 254,
-          "triangles": 754905,
+          "fps": 1.1,
+          "frameMs": 905.5,
+          "drawCalls": 281,
+          "triangles": 830224,
           "pixelRatio": 1,
           "shadows": 4096,
           "post": "full",
           "quality": "high",
           "auto": false,
-          "level": 1
+          "level": 1,
+          "lean": false
         },
-        "image": "assets/spots/pike-place/ground-2b1a2511/summer-day/rachel.jpg"
+        "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/rachel.jpg"
       },
       {
         "id": "gum-wall",
@@ -2197,8 +2445,8 @@
         "place": "pike-place",
         "label": "Post Alley · Gum Wall detail",
         "purpose": "Walking-height detail of the production scene.",
-        "capturedAt": "2026-11-13T10:00:06.871Z",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+        "capturedAt": "2026-12-07T05:51:10.750Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
         "viewport": {
           "width": 1280,
           "height": 800
@@ -2224,18 +2472,17 @@
             "visibilityM": 19500,
             "cloud": 0.1,
             "season": "summer",
-            "updatedAt": 1794563999928,
+            "updatedAt": 1796622662175,
             "climate": null
           },
           "date": "2026-07-15T19:00:00.000Z",
           "timeZone": "America/Los_Angeles",
           "sunElevation": 59.73619581658774,
           "nightLights": false,
-          "nightK": 0,
           "quality": "high"
         },
-        "sha256": "2bceb4a0bfdb087474cfb3e0f673cf859bd69cec2633af4beceb927762dfaecc",
-        "bytes": 313533,
+        "sha256": "e1e2f7a7a5d77ebc164141857ff2f52021d88fcf2be93ddf7e69ffbbf7350e08",
+        "bytes": 300449,
         "pose": {
           "x": -44.92,
           "z": 59.63,
@@ -2251,34 +2498,106 @@
           "fov": 74
         },
         "cameraBodyClear": true,
-        "nightK": 0,
         "stats": {
-          "fps": 3.6,
-          "frameMs": 578.9,
-          "drawCalls": 220,
-          "triangles": 560915,
+          "fps": 0.77,
+          "frameMs": 1306.2,
+          "drawCalls": 243,
+          "triangles": 620409,
           "pixelRatio": 1,
           "shadows": 4096,
           "post": "full",
           "quality": "high",
           "auto": false,
-          "level": 1
+          "level": 1,
+          "lean": false
         },
-        "image": "assets/spots/pike-place/ground-2b1a2511/summer-day/gum-wall.jpg"
+        "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/gum-wall.jpg"
+      },
+      {
+        "id": "starbucks-line",
+        "kind": "visit",
+        "place": "pike-place",
+        "label": "Pike Place · the line at the first Starbucks",
+        "purpose": "Walking-height detail of the production scene.",
+        "capturedAt": "2026-12-07T05:51:11.830Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "condition": {
+          "id": "summer-day",
+          "label": "Summer · day",
+          "season": "summer",
+          "period": "day",
+          "hour": 12,
+          "weather": {
+            "source": "override",
+            "code": 0,
+            "kind": "clear",
+            "label": "Clear sky",
+            "icon": "☀️",
+            "tempC": 22,
+            "precipMm": 0,
+            "snowCm": 0,
+            "snowfallCm": 0,
+            "windKmh": 8,
+            "windDir": 270,
+            "visibilityM": 19500,
+            "cloud": 0.1,
+            "season": "summer",
+            "updatedAt": 1796622662175,
+            "climate": null
+          },
+          "date": "2026-07-15T19:00:00.000Z",
+          "timeZone": "America/Los_Angeles",
+          "sunElevation": 59.73619581658774,
+          "nightLights": false,
+          "quality": "high"
+        },
+        "sha256": "21f2fea408857cac5f7e8d0eb6fb31f4bcafcf8116e54575405749ca1dd718bb",
+        "bytes": 213312,
+        "pose": {
+          "x": -196,
+          "z": -96,
+          "floor": -3.9843604278564455,
+          "eye": [
+            -196,
+            -2.3343604278564456,
+            -96
+          ],
+          "heightAboveSupport": 1.65,
+          "bearing": 327.5288077091515,
+          "pitch": -0.7278450112567378,
+          "fov": 70
+        },
+        "cameraBodyClear": true,
+        "stats": {
+          "fps": 1.1,
+          "frameMs": 922.7,
+          "drawCalls": 203,
+          "triangles": 725375,
+          "pixelRatio": 1,
+          "shadows": 4096,
+          "post": "full",
+          "quality": "high",
+          "auto": false,
+          "level": 1,
+          "lean": false
+        },
+        "image": "assets/spots/pike-place/ground-8c3900ba/summer-day/starbucks-line.jpg"
       }
     ],
-    "report": "assets/spots/pike-place/ground-2b1a2511/manifest.json",
-    "reportSha256": "e3ca4f5e0aa83902123b84579543b881bac2a8bb74ece5704c26738d25c8c448"
+    "report": "assets/spots/pike-place/ground-8c3900ba/manifest.json",
+    "reportSha256": "8da3b123648264989ff72ef50f52e94b610685191f8f8c2376af410008d5acc1"
   },
-  "implementationNotesUpdatedAt": "2026-11-09T11:56:18.007Z",
   "visitorGalleryRecapture": {
-    "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-    "assembledAt": "2026-11-13T10:01:51.995Z",
-    "passRange": "9824fd56..2b1a2511",
-    "renderer": "Headless Chromium (Playwright), ANGLE Direct3D 11 on an NVIDIA GeForce RTX 5070 (hardware GL, audio muted).",
+    "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+    "assembledAt": "2026-12-07T05:58:09.480Z",
+    "renderer": "Headless Chromium (Playwright), ANGLE on SwiftShader (software GL, audio muted).",
     "sourceVerification": {
-      "method": "Captured from a snapshot of 2b1a2511d6b8b521b409d55415b2eca9906cc305: `git archive 2b1a2511d6b8b521b409d55415b2eca9906cc305 game` extracted to a scratch directory and served by a no-store static server; key runtime and data files were re-hashed against `git show` at assembly",
-      "checkedAt": "2026-11-13T10:01:51.995Z"
+      "method": "Served from an unmodified worktree of 8c3900babe9c2ba8317eec801aba043c55467846 by the tool's no-store static server; the tool checked main.js, render.js, world.js, spots/index.js and weather.js against git show before starting and re-hashed every served file at the end (all unchanged).",
+      "checkedAt": "2026-12-07T05:58:09.480Z"
     }
   }
 }

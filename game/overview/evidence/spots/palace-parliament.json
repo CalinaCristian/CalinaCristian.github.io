@@ -4,7 +4,7 @@
   "city": "bucharest",
   "name": "Palace of the Parliament & Piața Constituției",
   "sourceCommit": "93b0d8649e7c3a1217ae5b009f124347c41da6a8",
-  "updatedAt": "2026-11-09T00:40:27.595321Z",
+  "updatedAt": "2026-12-07T05:58:39.014Z",
   "status": "needs_review",
   "sources": [
     {
@@ -81,37 +81,20 @@
       "label": "Continuous source-sidewalk walking and cancellation",
       "type": "Native GAME proof; scope recorded separately",
       "url": "https://cristiancalina.com/handoffs/fidelity/tourist-context-activities/proof/continuous-walking/palace-sidewalk-f0de4e4-desktop/results.json"
-    },
-    {
-      "label": "District fidelity pass scene change (f9787fa)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/f9787fa85ddbe6d4e9dd6b5eb9fedbb1fa436440"
-    },
-    {
-      "label": "Fidelity pass round 2 scene change (9824fd5)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/9824fd56de3f0e420821e871436906186a80e493"
-    },
-    {
-      "label": "Fidelity pass round 3 scene change (2b1a251)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/2b1a2511d6b8b521b409d55415b2eca9906cc305"
     }
   ],
   "improvements": [
-    "Current native scene retains 828 source building records and validates the source geometry cache; no membership count establishes architectural parity.",
-    "Physical camera approach; manual facade shutters; actual 176.285 m continuous source-sidewalk course with immediate pause/map/conditions cancellation and persistence",
-    "The selected primary activity approach is accepted separately from full-scene comparison.",
-    "District fidelity pass, f9787fa (range 332ae423..346f7986): Parliament hill and its perimeter wall were built: from Piata Constitutiei the palace now stands behind the wall with its railing instead of an open fence line.",
-    "Fidelity pass round 2, 9824fd5 (range 94a177d5..9824fd56): The grounds wall (OSM w94522653) is a solid cream stone wall with relief panels and closed iron gates at its thirteen mapped gate nodes, an iron grille on Bd. Natiunile Unite; the hill starts at the wall instead of carrying the outside streets. Izvor park fence, the garage block and the far park canopy were added.",
-    "Fidelity pass round 3, 2b1a251 (range 9824fd56..2b1a2511): 25 venue name signs on Bd. Unirii and Calea 13 Septembrie, the Memorial Revolutie as a white marble wedge and plain ground floors on 463 outlines without mapped shops."
+    "The Palace of the Parliament behind its perimeter wall (OSM w94522653) with relief panels and gates at the mapped gate nodes, Piața Constituției, Bd. Unirii and its venue signs.",
+    "Streets from OSM as in the districts: kerbs and raised sidewalks, the district road materials (setts and brick where tagged), lane lines, zebra crossings and stop lines where mapped; parked cars lean with the street they stand on.",
+    "A guessing game with a tour group (\"Ghici cât?\"), the marathon's finishing straight against two runners and, from 27 November to 27 December, mulled wine at the Christmas market on the square.",
+    "Bike rental and a short guided tour; the guide takes a bike when you do."
   ],
   "remainingGaps": [
     "Road-crossing safety, whole-scene materials and source heights remain separate",
     "Complete matched independent scene, entry and architectural/reference comparison remains open; source membership and cache hits are not visual parity.",
     "Route/controller proof does not certify every secondary activity, completed-save persistence or full phone-thumbstick coverage.",
     "Road-crossing safety and an independently sourced pedestrian itinerary remain separate from physical-controller movement.",
-    "Validation frames, native proofs, source-geometry counts and performance figures in this record predate 2b1a251 and were not re-run for round 3."
+    "The native proofs, source-geometry counts and checks in this record were recorded at older sources and were not re-run at 8c3900b; only the pictures and the frame figures are from 8c3900b."
   ],
   "checks": [
     {
@@ -145,19 +128,9 @@
       "details": "The earlier audit is preserved with its original source in historicalCollections. These new native views/routes are not a rerun of every detector."
     },
     {
-      "label": "Visitor views recaptured after the district fidelity pass",
-      "passed": true,
-      "details": "346f798: scene view and complete phone page recaptured (scene, phone-ui-touch); peak 602,449 triangles / 116 draw calls in these frames. Every picture was inspected after capture. Appearance only; no route, activity or reference-match claim."
-    },
-    {
       "label": "Validation frames and native proofs re-run at 346f798",
       "passed": false,
       "details": "Not re-run. The validation captures and proofs above keep their original source and date and describe the scene before the pass."
-    },
-    {
-      "label": "Visitor views recaptured at 9824fd5 (round 2)",
-      "passed": true,
-      "details": "scene view and complete phone page recaptured (scene, phone-ui-touch); peak 689,393 triangles / 134 draw calls in these frames. Every picture was inspected after capture. Appearance only; no route, activity or reference-match claim."
     },
     {
       "label": "Validation frames and native proofs re-run at 9824fd5",
@@ -165,14 +138,14 @@
       "details": "Not re-run. The validation captures and proofs keep their original source and date."
     },
     {
-      "label": "Visitor views recaptured at 2b1a251 (round 3)",
-      "passed": true,
-      "details": "scene view and complete phone page recaptured (scene, phone-ui-touch); peak 683,661 triangles / 135 draw calls in these frames. Every picture was inspected after capture. Appearance only; no route, activity or reference-match claim."
-    },
-    {
       "label": "Validation frames and native proofs re-run at 2b1a251",
       "passed": false,
       "details": "Not re-run. The validation captures and proofs keep their original source and date."
+    },
+    {
+      "label": "Visitor views captured at 8c3900b",
+      "passed": true,
+      "details": "4 viewpoints × 4 conditions; every picture looked at; camera body clear of the scene at every viewpoint; eye 1.65 m above its support."
     }
   ],
   "captures": [
@@ -321,11 +294,12 @@
     }
   ],
   "perf": {
-    "triangles": 700734,
-    "drawCalls": 263,
-    "maxRenderedTriangles": 700734,
-    "maxDrawCalls": 263,
-    "note": "Maximum across the selected source-stamped native views; not a full-world traffic budget or hardware FPS result."
+    "triangles": 1616976,
+    "drawCalls": 333,
+    "maxRenderedTriangles": 1616976,
+    "maxDrawCalls": 333,
+    "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+    "note": "Maximum across the four-condition gallery frames (High quality, 1280 × 800, software GL); not a full-world traffic budget or hardware FPS."
   },
   "sceneId": "buc-parliament",
   "sourceGeometry": {
@@ -475,241 +449,1550 @@
     }
   ],
   "visitorGallery": {
-    "id": "palace-parliament",
-    "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-    "captures": [
+    "schemaVersion": 1,
+    "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+    "notice": "4 matched walking-height viewpoints in each of four conditions, captured from game source 8c3900b. Open any picture at its original size.",
+    "setup": "Production app, scene, actors, lighting and renderer at High quality, 1280 × 800. Automatic animation was paused and explicit frames rendered at fixed on-foot cameras 1.65 m above their supporting surfaces, after 1.6 s of scene time in each condition. Local simulation dates and weather were controlled; capturedAt records the real capture time.",
+    "limitations": [
+      "Fixed on-foot appearance fixtures; cameras were positioned for inspection. These pictures do not establish a traversed route, activity completion, physical-phone behaviour or hardware FPS.",
+      "The Christmas market stands from 27 November to 27 December; neither capture date (15 July, 15 January) falls in it, so it is not pictured. The tour group and the runners are at their waiting places, not mid-activity.",
+      "The captured High-quality frames reach at most 1,616,976 triangles / 333 draw calls; finish-straight (summer · day, 1,504,698) and boulevard (summer · day, 1,616,976) exceed the 1.5 M triangle budget (an open item in the backlog).",
+      "Headless Chromium (Playwright), ANGLE on SwiftShader (software GL, audio muted); render times are not frame-rate evidence."
+    ],
+    "conditionSets": [
       {
-        "kind": "scene",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "capturedAt": "2026-11-13T09:58:14.232Z",
-        "viewport": {
-          "width": 1280,
-          "height": 720
-        },
-        "position": {
-          "x": 31,
-          "z": -10.5,
-          "y": 0.18800000759239127,
-          "heading": 1.5707964843749997
-        },
-        "pose": {
-          "position": [
-            31,
-            1.8380000075923912,
-            -10.5
-          ],
-          "bearing": 269.99999097132513,
-          "pitch": 14.000002150499332
-        },
-        "conditions": {
-          "tod": "day",
-          "weather": "clear",
-          "season": "summer"
-        },
-        "simulationDate": "2026-11-13T09:58:12.672Z",
-        "triangles": 683661,
-        "drawCalls": 135,
-        "cameraParent": "onfoot",
-        "ui": {
-          "touch": true,
-          "spotHUD": true,
-          "touchAction": true
-        },
-        "sha256": "74cd8abc0f36b14ef4f4cccb1e58e4e6f67cc1c4bf0e27d2355b0f2083e72f05",
-        "bytes": 39990,
-        "fullPageHUD": false,
-        "image": "assets/spots/palace-parliament/visit-2b1a2511/scene.webp",
-        "captureRecord": "assets/spots/palace-parliament/visit-2b1a2511/capture.json",
-        "setup": {
-          "arrival": {
-            "x": 157.7,
-            "z": 8.8,
-            "y": -0.31880000397451747,
-            "heading": -4.6774823953448035
+        "id": "summer-day",
+        "label": "Summer · Day",
+        "season": "summer",
+        "period": "day",
+        "weather": "clear",
+        "hour": 12,
+        "captures": [
+          {
+            "id": "palace-square",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Parliament behind its perimeter wall, from the public square",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:40.636Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-day",
+              "label": "Summer · day",
+              "season": "summer",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "☀️",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622637158,
+                "climate": null
+              },
+              "date": "2026-07-15T09:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 61.54948622338448,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "a1faaf42f2c9cf93a8d7cd90072d04c5f64c41954eedb0b800dae72f1953d899",
+            "bytes": 165087,
+            "pose": {
+              "x": 31,
+              "z": -10.5,
+              "floor": 0.21800000423853047,
+              "eye": [
+                31,
+                1.8680000042385303,
+                -10.5
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 270,
+              "pitch": 14.000000000000002,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 0.34,
+              "frameMs": 2977,
+              "drawCalls": 276,
+              "triangles": 1388449,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-day/palace-square.jpg"
           },
-          "authoredViewpoint": {
-            "view": [
-              -160,
-              -10.5
-            ],
-            "id": "palace-parliament",
-            "x": 31,
-            "z": -10.5,
-            "bearing": 270,
-            "pitch": 14,
-            "fov": 70,
-            "text": "From the east edge of Piața Constituției by the \"București 1459\" clock, ~330 m from the façade, camera on the Unirii axis so the central pavilion is centred; at dusk the floodlights turn on. Postcard alt: from the Bd. Unirii median fountains (outside footprint).",
-            "r": 18,
-            "tol": 26,
-            "targets": [],
-            "condHint": null
+          {
+            "id": "tour-quiz",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Tour group · “Ghici cât?” on the square",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:41.315Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-day",
+              "label": "Summer · day",
+              "season": "summer",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "☀️",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622637158,
+                "climate": null
+              },
+              "date": "2026-07-15T09:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 61.54948622338448,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "c0d54ffef0e68bcf2ffa37e09f6034e558f203564a4d08de884607eddd952b34",
+            "bytes": 186219,
+            "pose": {
+              "x": 146,
+              "z": 24,
+              "floor": -0.2419999976806195,
+              "eye": [
+                146,
+                1.4080000023193804,
+                24
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 320.35582504285514,
+              "pitch": -1.310735455607053,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.9,
+              "frameMs": 521.1,
+              "drawCalls": 282,
+              "triangles": 1489963,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-day/tour-quiz.jpg"
           },
-          "viewpoint": {
-            "view": [
-              -160,
-              -10.5
-            ],
-            "id": "palace-parliament",
-            "x": 31,
-            "z": -10.5,
-            "bearing": 270,
-            "pitch": 14,
-            "fov": 70,
-            "text": "From the east edge of Piața Constituției by the \"București 1459\" clock, ~330 m from the façade, camera on the Unirii axis so the central pavilion is centred; at dusk the floodlights turn on. Postcard alt: from the Bd. Unirii median fountains (outside footprint).",
-            "r": 18,
-            "tol": 26,
-            "targets": [],
-            "condHint": null
+          {
+            "id": "finish-straight",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "The marathon finishing straight towards the palace",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:41.847Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-day",
+              "label": "Summer · day",
+              "season": "summer",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "☀️",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622637158,
+                "climate": null
+              },
+              "date": "2026-07-15T09:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 61.54948622338448,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "ebb540e2dae629de5a1f882876880a53719b97d6c3eec82803abb4ed1922a3f4",
+            "bytes": 178489,
+            "pose": {
+              "x": 143,
+              "z": -8,
+              "floor": -0.1000000054644262,
+              "eye": [
+                143,
+                1.5499999945355738,
+                -8
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 270,
+              "pitch": 3,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.5,
+              "frameMs": 686.9,
+              "drawCalls": 331,
+              "triangles": 1504698,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-day/finish-straight.jpg"
           },
-          "position": {
-            "x": 31,
-            "z": -10.5,
-            "y": 0.18800000759239127,
-            "heading": 0
-          },
-          "walker": "OnFootController",
-          "sceneId": "buc-parliament",
-          "origin": {
-            "lat": 44.42735,
-            "lon": 26.0905,
-            "elev": 70.8
-          },
-          "projection": {
-            "mLat": 111120.59,
-            "mLon": 79628.31
+          {
+            "id": "boulevard",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Bulevardul Unirii · lane lines and kerb at the arrival",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:42.412Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-day",
+              "label": "Summer · day",
+              "season": "summer",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "☀️",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622637158,
+                "climate": null
+              },
+              "date": "2026-07-15T09:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 61.54948622338448,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "e5abd8e54af4415de4380c8b276c3754e509ecccdeca4d46e8de348b83d4d403",
+            "bytes": 165699,
+            "pose": {
+              "x": 157.7,
+              "z": 8.8,
+              "floor": -0.15880000129142066,
+              "eye": [
+                157.7,
+                1.4911999987085793,
+                8.8
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 267.99999999999994,
+              "pitch": 3.9999999999999996,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.9,
+              "frameMs": 523.3,
+              "drawCalls": 333,
+              "triangles": 1616976,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-day/boulevard.jpg"
           }
-        },
-        "label": "Parliament behind its perimeter wall, from the public square",
-        "purpose": "Native on-foot scene camera; explicit viewpoint setup, not a walked route."
+        ]
       },
       {
-        "kind": "phone-ui-touch",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-        "capturedAt": "2026-11-13T09:58:14.495Z",
+        "id": "summer-night",
+        "label": "Summer · Night",
+        "season": "summer",
+        "period": "night",
+        "weather": "clear",
+        "hour": 23,
+        "captures": [
+          {
+            "id": "palace-square",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Parliament behind its perimeter wall, from the public square",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:47.306Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-night",
+              "label": "Summer · night",
+              "season": "summer",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "🌙",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622642429,
+                "climate": null
+              },
+              "date": "2026-07-15T20:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -16.62955837353326,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "e61dbce2965554926f0e991c344c26a194ef5d21f045bab9ad2347668dafbc33",
+            "bytes": 185393,
+            "pose": {
+              "x": 31,
+              "z": -10.5,
+              "floor": 0.21800000423853047,
+              "eye": [
+                31,
+                1.8680000042385303,
+                -10.5
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 270,
+              "pitch": 14.000000000000002,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 0.24,
+              "frameMs": 4245.4,
+              "drawCalls": 206,
+              "triangles": 882054,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-night/palace-square.jpg"
+          },
+          {
+            "id": "tour-quiz",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Tour group · “Ghici cât?” on the square",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:48.000Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-night",
+              "label": "Summer · night",
+              "season": "summer",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "🌙",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622642429,
+                "climate": null
+              },
+              "date": "2026-07-15T20:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -16.62955837353326,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "4c1aea7d59cdd6ca9f637f8f1dfdd0d8666dc15aac8fb0f2e80801e3251097b6",
+            "bytes": 211245,
+            "pose": {
+              "x": 146,
+              "z": 24,
+              "floor": -0.2419999976806195,
+              "eye": [
+                146,
+                1.4080000023193804,
+                24
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 320.35582504285514,
+              "pitch": -1.310735455607053,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.5,
+              "frameMs": 654,
+              "drawCalls": 211,
+              "triangles": 898029,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-night/tour-quiz.jpg"
+          },
+          {
+            "id": "finish-straight",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "The marathon finishing straight towards the palace",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:48.520Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-night",
+              "label": "Summer · night",
+              "season": "summer",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "🌙",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622642429,
+                "climate": null
+              },
+              "date": "2026-07-15T20:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -16.62955837353326,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "e72b2fe117ed0126de83247fc6eca0c4a2c2360ba86e1be73ef61c60c666009a",
+            "bytes": 198518,
+            "pose": {
+              "x": 143,
+              "z": -8,
+              "floor": -0.1000000054644262,
+              "eye": [
+                143,
+                1.5499999945355738,
+                -8
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 270,
+              "pitch": 3,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.4,
+              "frameMs": 692.9,
+              "drawCalls": 258,
+              "triangles": 947617,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-night/finish-straight.jpg"
+          },
+          {
+            "id": "boulevard",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Bulevardul Unirii · lane lines and kerb at the arrival",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:49.153Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-night",
+              "label": "Summer · night",
+              "season": "summer",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "🌙",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622642429,
+                "climate": null
+              },
+              "date": "2026-07-15T20:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -16.62955837353326,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "5237d1da31c15105baa2701b9cdf34965ba773208715e90428e6cd0c5b255993",
+            "bytes": 191201,
+            "pose": {
+              "x": 157.7,
+              "z": 8.8,
+              "floor": -0.15880000129142066,
+              "eye": [
+                157.7,
+                1.4911999987085793,
+                8.8
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 267.99999999999994,
+              "pitch": 3.9999999999999996,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.9,
+              "frameMs": 521.1,
+              "drawCalls": 268,
+              "triangles": 1014428,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-night/boulevard.jpg"
+          }
+        ]
+      },
+      {
+        "id": "winter-day",
+        "label": "Winter · Day",
+        "season": "winter",
+        "period": "day",
+        "weather": "snow",
+        "hour": 12,
+        "captures": [
+          {
+            "id": "palace-square",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Parliament behind its perimeter wall, from the public square",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:50.463Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-day",
+              "label": "Winter · day",
+              "season": "winter",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622649175,
+                "climate": null
+              },
+              "date": "2026-01-15T10:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 24.24204821763482,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "6411dc6a46e1bb1b8b9a08f28e3d3bf0db0216a33285a1d4fbcdb78537c56311",
+            "bytes": 126513,
+            "pose": {
+              "x": 31,
+              "z": -10.5,
+              "floor": 0.21800000423853047,
+              "eye": [
+                31,
+                1.8680000042385303,
+                -10.5
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 270,
+              "pitch": 14.000000000000002,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.3,
+              "frameMs": 747.6,
+              "drawCalls": 268,
+              "triangles": 1353607,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/winter-day/palace-square.jpg"
+          },
+          {
+            "id": "tour-quiz",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Tour group · “Ghici cât?” on the square",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:51.102Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-day",
+              "label": "Winter · day",
+              "season": "winter",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622649175,
+                "climate": null
+              },
+              "date": "2026-01-15T10:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 24.24204821763482,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "f9d302233702d9160a786223c7de9c9d409c75d45be98c3f7f9171bad9e3b058",
+            "bytes": 139568,
+            "pose": {
+              "x": 146,
+              "z": 24,
+              "floor": -0.2419999976806195,
+              "eye": [
+                146,
+                1.4080000023193804,
+                24
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 320.35582504285514,
+              "pitch": -1.310735455607053,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.8,
+              "frameMs": 563.4,
+              "drawCalls": 272,
+              "triangles": 1284552,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/winter-day/tour-quiz.jpg"
+          },
+          {
+            "id": "finish-straight",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "The marathon finishing straight towards the palace",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:51.708Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-day",
+              "label": "Winter · day",
+              "season": "winter",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622649175,
+                "climate": null
+              },
+              "date": "2026-01-15T10:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 24.24204821763482,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "ce132ae5ea2949c9860a4aa03dc8a27f49c75eb0e2e2dea4ea99f818be235751",
+            "bytes": 106557,
+            "pose": {
+              "x": 143,
+              "z": -8,
+              "floor": -0.1000000054644262,
+              "eye": [
+                143,
+                1.5499999945355738,
+                -8
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 270,
+              "pitch": 3,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.6,
+              "frameMs": 639.3,
+              "drawCalls": 324,
+              "triangles": 1305090,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/winter-day/finish-straight.jpg"
+          },
+          {
+            "id": "boulevard",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Bulevardul Unirii · lane lines and kerb at the arrival",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:52.525Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-day",
+              "label": "Winter · day",
+              "season": "winter",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622649175,
+                "climate": null
+              },
+              "date": "2026-01-15T10:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 24.24204821763482,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "bd5756a6b0b90d3859eff4d19f4a3beaa1f172367495e2926a4657a4417e777e",
+            "bytes": 128963,
+            "pose": {
+              "x": 157.7,
+              "z": 8.8,
+              "floor": -0.15880000129142066,
+              "eye": [
+                157.7,
+                1.4911999987085793,
+                8.8
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 267.99999999999994,
+              "pitch": 3.9999999999999996,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.7,
+              "frameMs": 604.8,
+              "drawCalls": 333,
+              "triangles": 1407591,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/winter-day/boulevard.jpg"
+          }
+        ]
+      },
+      {
+        "id": "winter-night",
+        "label": "Winter · Night",
+        "season": "winter",
+        "period": "night",
+        "weather": "snow",
+        "hour": 23,
+        "captures": [
+          {
+            "id": "palace-square",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Parliament behind its perimeter wall, from the public square",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:53.930Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-night",
+              "label": "Winter · night",
+              "season": "winter",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622652542,
+                "climate": null
+              },
+              "date": "2026-01-15T21:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -60.69556431697546,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "813eb55703bb43d55628b45cda54fd38fe26dff2863b0faa83ac08bd05980d53",
+            "bytes": 202922,
+            "pose": {
+              "x": 31,
+              "z": -10.5,
+              "floor": 0.21800000423853047,
+              "eye": [
+                31,
+                1.8680000042385303,
+                -10.5
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 270,
+              "pitch": 14.000000000000002,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.2,
+              "frameMs": 822.6,
+              "drawCalls": 205,
+              "triangles": 879786,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/winter-night/palace-square.jpg"
+          },
+          {
+            "id": "tour-quiz",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Tour group · “Ghici cât?” on the square",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:54.585Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-night",
+              "label": "Winter · night",
+              "season": "winter",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622652542,
+                "climate": null
+              },
+              "date": "2026-01-15T21:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -60.69556431697546,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "c1d92d0ce4c0fb773ca876cc0f95c438e76f43b6984b526899d557de4ae72eaf",
+            "bytes": 206663,
+            "pose": {
+              "x": 146,
+              "z": 24,
+              "floor": -0.2419999976806195,
+              "eye": [
+                146,
+                1.4080000023193804,
+                24
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 320.35582504285514,
+              "pitch": -1.310735455607053,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.7,
+              "frameMs": 589.4,
+              "drawCalls": 210,
+              "triangles": 895463,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/winter-night/tour-quiz.jpg"
+          },
+          {
+            "id": "finish-straight",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "The marathon finishing straight towards the palace",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:55.127Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-night",
+              "label": "Winter · night",
+              "season": "winter",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622652542,
+                "climate": null
+              },
+              "date": "2026-01-15T21:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -60.69556431697546,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "37502844a0f24eb11ff263b2e7c807121bf253469dd1135beb4dacde986109b8",
+            "bytes": 178620,
+            "pose": {
+              "x": 143,
+              "z": -8,
+              "floor": -0.1000000054644262,
+              "eye": [
+                143,
+                1.5499999945355738,
+                -8
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 270,
+              "pitch": 3,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.5,
+              "frameMs": 652.1,
+              "drawCalls": 261,
+              "triangles": 949967,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/winter-night/finish-straight.jpg"
+          },
+          {
+            "id": "boulevard",
+            "kind": "visit",
+            "place": "palace-parliament",
+            "label": "Bulevardul Unirii · lane lines and kerb at the arrival",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:50:55.754Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-night",
+              "label": "Winter · night",
+              "season": "winter",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622652542,
+                "climate": null
+              },
+              "date": "2026-01-15T21:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -60.69556431697546,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "3e614dc9a8d970277273f191f65ed57fa561009bb1de6de7bdfbda498f89b010",
+            "bytes": 193469,
+            "pose": {
+              "x": 157.7,
+              "z": 8.8,
+              "floor": -0.15880000129142066,
+              "eye": [
+                157.7,
+                1.4911999987085793,
+                8.8
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 267.99999999999994,
+              "pitch": 3.9999999999999996,
+              "fov": 70
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.8,
+              "frameMs": 552.2,
+              "drawCalls": 273,
+              "triangles": 1012169,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/palace-parliament/ground-8c3900ba/winter-night/boulevard.jpg"
+          }
+        ]
+      }
+    ],
+    "captures": [
+      {
+        "id": "palace-square",
+        "kind": "visit",
+        "place": "palace-parliament",
+        "label": "Parliament behind its perimeter wall, from the public square",
+        "purpose": "Walking-height detail of the production scene.",
+        "capturedAt": "2026-12-07T05:50:40.636Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
         "viewport": {
-          "width": 390,
-          "height": 844
+          "width": 1280,
+          "height": 800
         },
-        "position": {
+        "condition": {
+          "id": "summer-day",
+          "label": "Summer · day",
+          "season": "summer",
+          "period": "day",
+          "hour": 12,
+          "weather": {
+            "source": "override",
+            "code": 0,
+            "kind": "clear",
+            "label": "Clear sky",
+            "icon": "☀️",
+            "tempC": 22,
+            "precipMm": 0,
+            "snowCm": 0,
+            "snowfallCm": 0,
+            "windKmh": 8,
+            "windDir": 270,
+            "visibilityM": 19500,
+            "cloud": 0.1,
+            "season": "summer",
+            "updatedAt": 1796622637158,
+            "climate": null
+          },
+          "date": "2026-07-15T09:00:00.000Z",
+          "timeZone": "Europe/Bucharest",
+          "sunElevation": 61.54948622338448,
+          "nightLights": false,
+          "quality": "high"
+        },
+        "sha256": "a1faaf42f2c9cf93a8d7cd90072d04c5f64c41954eedb0b800dae72f1953d899",
+        "bytes": 165087,
+        "pose": {
           "x": 31,
           "z": -10.5,
-          "y": 0.18800000759239127,
-          "heading": 1.5707963671874996
-        },
-        "pose": {
-          "position": [
+          "floor": 0.21800000423853047,
+          "eye": [
             31,
-            1.8380000075923912,
+            1.8680000042385303,
             -10.5
           ],
-          "bearing": 269.9999976856743,
-          "pitch": 13.999995436150172
+          "heightAboveSupport": 1.65,
+          "bearing": 270,
+          "pitch": 14.000000000000002,
+          "fov": 70
         },
-        "conditions": {
-          "tod": "day",
-          "weather": "clear",
-          "season": "summer"
+        "cameraBodyClear": true,
+        "stats": {
+          "fps": 0.34,
+          "frameMs": 2977,
+          "drawCalls": 276,
+          "triangles": 1388449,
+          "pixelRatio": 1,
+          "shadows": 4096,
+          "post": "full",
+          "quality": "high",
+          "auto": false,
+          "level": 1,
+          "lean": false
         },
-        "simulationDate": "2026-11-13T09:58:12.934Z",
-        "triangles": 645840,
-        "drawCalls": 109,
-        "cameraParent": "onfoot",
-        "ui": {
-          "touch": true,
-          "spotHUD": true,
-          "touchAction": true
-        },
-        "sha256": "6c08174919830e31bed37992c10c47af4f3eee6dd61ef8553d4efa5a51e2ac03",
-        "bytes": 51969,
-        "fullPageHUD": true,
-        "image": "assets/spots/palace-parliament/visit-2b1a2511/phone-ui-touch.jpg",
-        "captureRecord": "assets/spots/palace-parliament/visit-2b1a2511/capture.json",
-        "setup": {
-          "arrival": {
-            "x": 157.7,
-            "z": 8.8,
-            "y": -0.31880000397451747,
-            "heading": -4.6774823953448035
-          },
-          "authoredViewpoint": {
-            "view": [
-              -160,
-              -10.5
-            ],
-            "id": "palace-parliament",
-            "x": 31,
-            "z": -10.5,
-            "bearing": 270,
-            "pitch": 14,
-            "fov": 70,
-            "text": "From the east edge of Piața Constituției by the \"București 1459\" clock, ~330 m from the façade, camera on the Unirii axis so the central pavilion is centred; at dusk the floodlights turn on. Postcard alt: from the Bd. Unirii median fountains (outside footprint).",
-            "r": 18,
-            "tol": 26,
-            "targets": [],
-            "condHint": null
-          },
-          "viewpoint": {
-            "view": [
-              -160,
-              -10.5
-            ],
-            "id": "palace-parliament",
-            "x": 31,
-            "z": -10.5,
-            "bearing": 270,
-            "pitch": 14,
-            "fov": 70,
-            "text": "From the east edge of Piața Constituției by the \"București 1459\" clock, ~330 m from the façade, camera on the Unirii axis so the central pavilion is centred; at dusk the floodlights turn on. Postcard alt: from the Bd. Unirii median fountains (outside footprint).",
-            "r": 18,
-            "tol": 26,
-            "targets": [],
-            "condHint": null
-          },
-          "position": {
-            "x": 31,
-            "z": -10.5,
-            "y": 0.18800000759239127,
-            "heading": 0
-          },
-          "walker": "OnFootController",
-          "sceneId": "buc-parliament",
-          "origin": {
-            "lat": 44.42735,
-            "lon": 26.0905,
-            "elev": 70.8
-          },
-          "projection": {
-            "mLat": 111120.59,
-            "mLon": 79628.31
-          }
-        },
-        "label": "Phone view with the native touch interface",
-        "purpose": "Entire 390 × 844 game page; native portrait look gestures and HUD."
-      }
-    ],
-    "limitations": [
-      "Illustrative native viewpoints, not a matched Street View comparison or a new scene-fidelity acceptance.",
-      "Headless Chromium (Playwright), ANGLE Direct3D 11 on an NVIDIA GeForce RTX 5070 (hardware GL, audio muted)."
-    ],
-    "reports": [
+        "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-day/palace-square.jpg"
+      },
       {
-        "label": "Scene and portrait capture record, 2b1a251",
-        "report": "assets/spots/palace-parliament/visit-2b1a2511/capture.json",
-        "sha256": "af13613d1f21264c446154fe59cbcd225075ccffccbaaa9055dafc4a8c9ca8b5"
+        "id": "tour-quiz",
+        "kind": "visit",
+        "place": "palace-parliament",
+        "label": "Tour group · “Ghici cât?” on the square",
+        "purpose": "Walking-height detail of the production scene.",
+        "capturedAt": "2026-12-07T05:50:41.315Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "condition": {
+          "id": "summer-day",
+          "label": "Summer · day",
+          "season": "summer",
+          "period": "day",
+          "hour": 12,
+          "weather": {
+            "source": "override",
+            "code": 0,
+            "kind": "clear",
+            "label": "Clear sky",
+            "icon": "☀️",
+            "tempC": 22,
+            "precipMm": 0,
+            "snowCm": 0,
+            "snowfallCm": 0,
+            "windKmh": 8,
+            "windDir": 270,
+            "visibilityM": 19500,
+            "cloud": 0.1,
+            "season": "summer",
+            "updatedAt": 1796622637158,
+            "climate": null
+          },
+          "date": "2026-07-15T09:00:00.000Z",
+          "timeZone": "Europe/Bucharest",
+          "sunElevation": 61.54948622338448,
+          "nightLights": false,
+          "quality": "high"
+        },
+        "sha256": "c0d54ffef0e68bcf2ffa37e09f6034e558f203564a4d08de884607eddd952b34",
+        "bytes": 186219,
+        "pose": {
+          "x": 146,
+          "z": 24,
+          "floor": -0.2419999976806195,
+          "eye": [
+            146,
+            1.4080000023193804,
+            24
+          ],
+          "heightAboveSupport": 1.65,
+          "bearing": 320.35582504285514,
+          "pitch": -1.310735455607053,
+          "fov": 70
+        },
+        "cameraBodyClear": true,
+        "stats": {
+          "fps": 1.9,
+          "frameMs": 521.1,
+          "drawCalls": 282,
+          "triangles": 1489963,
+          "pixelRatio": 1,
+          "shadows": 4096,
+          "post": "full",
+          "quality": "high",
+          "auto": false,
+          "level": 1,
+          "lean": false
+        },
+        "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-day/tour-quiz.jpg"
+      },
+      {
+        "id": "finish-straight",
+        "kind": "visit",
+        "place": "palace-parliament",
+        "label": "The marathon finishing straight towards the palace",
+        "purpose": "Walking-height detail of the production scene.",
+        "capturedAt": "2026-12-07T05:50:41.847Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "condition": {
+          "id": "summer-day",
+          "label": "Summer · day",
+          "season": "summer",
+          "period": "day",
+          "hour": 12,
+          "weather": {
+            "source": "override",
+            "code": 0,
+            "kind": "clear",
+            "label": "Clear sky",
+            "icon": "☀️",
+            "tempC": 22,
+            "precipMm": 0,
+            "snowCm": 0,
+            "snowfallCm": 0,
+            "windKmh": 8,
+            "windDir": 270,
+            "visibilityM": 19500,
+            "cloud": 0.1,
+            "season": "summer",
+            "updatedAt": 1796622637158,
+            "climate": null
+          },
+          "date": "2026-07-15T09:00:00.000Z",
+          "timeZone": "Europe/Bucharest",
+          "sunElevation": 61.54948622338448,
+          "nightLights": false,
+          "quality": "high"
+        },
+        "sha256": "ebb540e2dae629de5a1f882876880a53719b97d6c3eec82803abb4ed1922a3f4",
+        "bytes": 178489,
+        "pose": {
+          "x": 143,
+          "z": -8,
+          "floor": -0.1000000054644262,
+          "eye": [
+            143,
+            1.5499999945355738,
+            -8
+          ],
+          "heightAboveSupport": 1.65,
+          "bearing": 270,
+          "pitch": 3,
+          "fov": 70
+        },
+        "cameraBodyClear": true,
+        "stats": {
+          "fps": 1.5,
+          "frameMs": 686.9,
+          "drawCalls": 331,
+          "triangles": 1504698,
+          "pixelRatio": 1,
+          "shadows": 4096,
+          "post": "full",
+          "quality": "high",
+          "auto": false,
+          "level": 1,
+          "lean": false
+        },
+        "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-day/finish-straight.jpg"
+      },
+      {
+        "id": "boulevard",
+        "kind": "visit",
+        "place": "palace-parliament",
+        "label": "Bulevardul Unirii · lane lines and kerb at the arrival",
+        "purpose": "Walking-height detail of the production scene.",
+        "capturedAt": "2026-12-07T05:50:42.412Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "condition": {
+          "id": "summer-day",
+          "label": "Summer · day",
+          "season": "summer",
+          "period": "day",
+          "hour": 12,
+          "weather": {
+            "source": "override",
+            "code": 0,
+            "kind": "clear",
+            "label": "Clear sky",
+            "icon": "☀️",
+            "tempC": 22,
+            "precipMm": 0,
+            "snowCm": 0,
+            "snowfallCm": 0,
+            "windKmh": 8,
+            "windDir": 270,
+            "visibilityM": 19500,
+            "cloud": 0.1,
+            "season": "summer",
+            "updatedAt": 1796622637158,
+            "climate": null
+          },
+          "date": "2026-07-15T09:00:00.000Z",
+          "timeZone": "Europe/Bucharest",
+          "sunElevation": 61.54948622338448,
+          "nightLights": false,
+          "quality": "high"
+        },
+        "sha256": "e5abd8e54af4415de4380c8b276c3754e509ecccdeca4d46e8de348b83d4d403",
+        "bytes": 165699,
+        "pose": {
+          "x": 157.7,
+          "z": 8.8,
+          "floor": -0.15880000129142066,
+          "eye": [
+            157.7,
+            1.4911999987085793,
+            8.8
+          ],
+          "heightAboveSupport": 1.65,
+          "bearing": 267.99999999999994,
+          "pitch": 3.9999999999999996,
+          "fov": 70
+        },
+        "cameraBodyClear": true,
+        "stats": {
+          "fps": 1.9,
+          "frameMs": 523.3,
+          "drawCalls": 333,
+          "triangles": 1616976,
+          "pixelRatio": 1,
+          "shadows": 4096,
+          "post": "full",
+          "quality": "high",
+          "auto": false,
+          "level": 1,
+          "lean": false
+        },
+        "image": "assets/spots/palace-parliament/ground-8c3900ba/summer-day/boulevard.jpg"
       }
     ],
-    "updatedAt": "2026-11-13T09:58:14.495Z",
-    "notice": "Recaptured from game source 2b1a251 after fidelity pass round 3. Earlier views are kept in this record as historical.",
-    "setup": "Explicit production on-foot viewpoints with native touch look, at 1280 × 720 and as the complete 390 × 844 phone page. The scene-authored postcard pose is used unless a limitation below says otherwise. No route, reference match or release acceptance is implied."
+    "report": "assets/spots/palace-parliament/ground-8c3900ba/manifest.json",
+    "reportSha256": "71ac432fe477b996d63f9cd3deecfef3a7391080a3c024e2df6c5fde5b3dc834"
   },
   "visitorGalleryRecapture": {
-    "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-    "assembledAt": "2026-11-13T10:01:51.995Z",
-    "passRange": "9824fd56..2b1a2511",
-    "renderer": "Headless Chromium (Playwright), ANGLE Direct3D 11 on an NVIDIA GeForce RTX 5070 (hardware GL, audio muted).",
+    "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+    "assembledAt": "2026-12-07T05:58:09.480Z",
+    "renderer": "Headless Chromium (Playwright), ANGLE on SwiftShader (software GL, audio muted).",
     "sourceVerification": {
-      "method": "Captured from a snapshot of 2b1a2511d6b8b521b409d55415b2eca9906cc305: `git archive 2b1a2511d6b8b521b409d55415b2eca9906cc305 game` extracted to a scratch directory and served by a no-store static server; key runtime and data files were re-hashed against `git show` at assembly",
-      "checkedAt": "2026-11-13T10:01:51.995Z"
+      "method": "Served from an unmodified worktree of 8c3900babe9c2ba8317eec801aba043c55467846 by the tool's no-store static server; the tool checked main.js, render.js, world.js, spots/index.js and weather.js against git show before starting and re-hashed every served file at the end (all unchanged).",
+      "checkedAt": "2026-12-07T05:58:09.480Z"
     }
   }
 }

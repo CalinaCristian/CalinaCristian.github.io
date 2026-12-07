@@ -4,7 +4,7 @@
   "city": "bucharest",
   "name": "Cișmigiu Gardens",
   "sourceCommit": "93b0d8649e7c3a1217ae5b009f124347c41da6a8",
-  "updatedAt": "2026-11-09T00:40:27.595321Z",
+  "updatedAt": "2026-12-07T05:58:39.005Z",
   "status": "needs_review",
   "sources": [
     {
@@ -56,41 +56,21 @@
       "label": "Historical native touch action controls",
       "type": "Native GAME proof; scope recorded separately",
       "url": "https://cristiancalina.com/handoffs/fidelity/tourist-context-activities/proof/actions-production-touch.json"
-    },
-    {
-      "label": "District fidelity pass scene change (f9787fa)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/f9787fa85ddbe6d4e9dd6b5eb9fedbb1fa436440"
-    },
-    {
-      "label": "District fidelity pass scene change (c59429a)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/c59429ae3a2613f38d9668c00d81ba177b2cd69e"
-    },
-    {
-      "label": "Fidelity pass round 2 scene change (9824fd5)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/9824fd56de3f0e420821e871436906186a80e493"
-    },
-    {
-      "label": "Fidelity pass round 3 scene change (2b1a251)",
-      "type": "Game source change",
-      "url": "https://github.com/CalinaCristian/CalinaCristian.github.io/commit/2b1a2511d6b8b521b409d55415b2eca9906cc305"
     }
   ],
   "improvements": [
-    "Current native scene retains 756 source building records and validates the source geometry cache; no membership count establishes architectural parity.",
-    "Physical 205.549 m rowing approach; earlier native rowing and moving chess opening",
-    "The selected primary activity approach is accepted separately from full-scene comparison.",
-    "District fidelity pass, f9787fa / c59429a (range 332ae423..346f7986): The Rotonda busts stand on their mapped nodes; the rowing boat works outside winter.",
-    "Fidelity pass round 2, 9824fd5 (range 94a177d5..9824fd56): A green iron railing on a low stone base closes the garden front on Bd. Regina Elisabeta.",
-    "Fidelity pass round 3, 2b1a251 (range 9824fd56..2b1a2511): Lacul Lebedelor with its islets and stone edge, a fountain jet, Podul Mare at 5.06 m, the Podul de Nuc beam deck, the rink plaque on the lakeside alley and plain ground floors on 255 outlines without mapped shops."
+    "Cișmigiu Gardens from OSM: Lacul Lebedelor with its islets and stone edge, the bridges, the Writers' Rotunda busts on their mapped nodes, the garden railing on Bd. Regina Elisabeta.",
+    "Streets from OSM as in the districts: kerbs and raised sidewalks, the district road materials (setts and brick where tagged), lane lines, zebra crossings and stop lines where mapped; parked cars lean with the street they stand on.",
+    "La Șahiști: a chess bet with a regular (360 Lichess puzzles, mates in one to three and tactics, in three bands that follow the player) on a maple / walnut board that reads at a glance, and a whole game of chess against him (three strengths, either colour, take-back on the easy one, saved when you stand up).",
+    "Table (Romanian backgammon) against Doru, played seated on the board.",
+    "In winter the rink on the lake: boards, a rental hut with a gangway to the gate, floodlights and strings of bulbs after dark, skaters who stroke, glide and keep clear; your own legs wear skates. In the warm season the boatman's errand by rowing boat.",
+    "Bike rental and a short guided tour; the guide takes a bike when you do."
   ],
   "remainingGaps": [
     "Actual twelve-bust Rotunda walk, completed boat reload and whole-park comparison remain unverified",
     "Complete matched independent scene, entry and architectural/reference comparison remains open; source membership and cache hits are not visual parity.",
     "Route/controller proof does not certify every secondary activity, completed-save persistence or full phone-thumbstick coverage.",
-    "Validation frames, native proofs, source-geometry counts and performance figures in this record predate 2b1a251 and were not re-run for round 3."
+    "The native proofs, source-geometry counts and checks in this record were recorded at older sources and were not re-run at 8c3900b; only the pictures and the frame figures are from 8c3900b."
   ],
   "checks": [
     {
@@ -124,19 +104,9 @@
       "details": "The earlier audit is preserved with its original source in historicalCollections. These new native views/routes are not a rerun of every detector."
     },
     {
-      "label": "Visitor views recaptured after the district fidelity pass",
-      "passed": true,
-      "details": "346f798: 4 viewpoints × 4 conditions recaptured (garden-entrance, backgammon, rowing-landing, writers-rotunda). Every picture was inspected after capture. Appearance only; no route, activity or reference-match claim."
-    },
-    {
       "label": "Validation frames and native proofs re-run at 346f798",
       "passed": false,
       "details": "Not re-run. The validation captures and proofs above keep their original source and date and describe the scene before the pass."
-    },
-    {
-      "label": "Visitor views recaptured at 9824fd5 (round 2)",
-      "passed": true,
-      "details": "4 viewpoints × 4 conditions recaptured (garden-entrance, backgammon, rowing-landing, writers-rotunda); peak 1,376,059 triangles / 185 draw calls. Every picture was inspected after capture. Appearance only; no route, activity or reference-match claim."
     },
     {
       "label": "Validation frames and native proofs re-run at 9824fd5",
@@ -144,14 +114,14 @@
       "details": "Not re-run. The validation captures and proofs keep their original source and date."
     },
     {
-      "label": "Visitor views recaptured at 2b1a251 (round 3)",
-      "passed": true,
-      "details": "4 viewpoints × 4 conditions recaptured (garden-entrance, backgammon, rowing-landing, writers-rotunda); peak 1,374,415 triangles / 185 draw calls. Every picture was inspected after capture. Appearance only; no route, activity or reference-match claim."
-    },
-    {
       "label": "Validation frames and native proofs re-run at 2b1a251",
       "passed": false,
       "details": "Not re-run. The validation captures and proofs keep their original source and date."
+    },
+    {
+      "label": "Visitor views captured at 8c3900b",
+      "passed": true,
+      "details": "6 viewpoints × 4 conditions; every picture looked at; camera body clear of the scene at every viewpoint; eye 1.65 m above its support."
     }
   ],
   "captures": [
@@ -300,11 +270,12 @@
     }
   ],
   "perf": {
-    "triangles": 573635,
-    "drawCalls": 142,
-    "maxRenderedTriangles": 573635,
-    "maxDrawCalls": 142,
-    "note": "Maximum across the selected source-stamped native views; not a full-world traffic budget or hardware FPS result."
+    "triangles": 1454992,
+    "drawCalls": 263,
+    "maxRenderedTriangles": 1454992,
+    "maxDrawCalls": 263,
+    "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+    "note": "Maximum across the four-condition gallery frames (High quality, 1280 × 800, software GL); not a full-world traffic budget or hardware FPS."
   },
   "sceneId": "cismigiu",
   "sourceGeometry": {
@@ -425,15 +396,14 @@
   ],
   "visitorGallery": {
     "schemaVersion": 1,
-    "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-    "notice": "4 matched walking-height viewpoints in each of four conditions, recaptured from game source 2b1a251 after fidelity pass round 3. Open any picture at its original size.",
-    "setup": "Production app, scene, actors, lighting and renderer at High quality, 1280 × 800. Automatic animation was paused and explicit frames rendered at fixed on-foot cameras 1.65 m above their supporting surfaces. Local simulation dates and weather were controlled; capturedAt records the real capture time.",
+    "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+    "notice": "6 matched walking-height viewpoints in each of four conditions, captured from game source 8c3900b. Open any picture at its original size.",
+    "setup": "Production app, scene, actors, lighting and renderer at High quality, 1280 × 800. Automatic animation was paused and explicit frames rendered at fixed on-foot cameras 1.65 m above their supporting surfaces, after 1.6 s of scene time in each condition. Local simulation dates and weather were controlled; capturedAt records the real capture time.",
     "limitations": [
-      "Fixed on-foot appearance fixtures; cameras were positioned for inspection. These pictures do not establish a traversed route, activity completion, physical-phone behavior or hardware FPS.",
-      "Viewpoint ids, positions, look and field of view are those of the 9824fd5 gallery.",
-      "Night conditions are taken after the scene's night-light fade completed (recorded nightK = 1 for every night picture).",
-      "The captured High-quality frames reach 1,374,415 triangles / 185 draw calls, within the 1.5 M triangle / 400 draw-call frame budget in these frames.",
-      "Headless Chromium (Playwright), ANGLE Direct3D 11 on an NVIDIA GeForce RTX 5070 (hardware GL, audio muted)."
+      "Fixed on-foot appearance fixtures; cameras were positioned for inspection. These pictures do not establish a traversed route, activity completion, physical-phone behaviour or hardware FPS.",
+      "The rink stands on the lake in winter only; in the summer pictures that viewpoint shows the lakeside railing and the open water.",
+      "The captured High-quality frames reach at most 1,454,992 triangles / 263 draw calls, within the 1.5 M triangle / 400 draw-call frame budget.",
+      "Headless Chromium (Playwright), ANGLE on SwiftShader (software GL, audio muted); render times are not frame-rate evidence."
     ],
     "conditionSets": [
       {
@@ -450,8 +420,8 @@
             "place": "cismigiu",
             "label": "Cișmigiu · garden approach and paths",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:28.436Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:04.389Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -477,18 +447,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563967139,
+                "updatedAt": 1796622538778,
                 "climate": null
               },
               "date": "2026-07-15T09:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": 61.54205009846908,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "dec7f55fad80f2c7a9bb13cc5994255c5f77fac1446c91cc49756a80fd52ec4f",
-            "bytes": 195452,
+            "sha256": "fc821578b782e99669a0e8d17e09f3a9564a76c12f6daeb0b8c3444e7d033d7a",
+            "bytes": 199219,
             "pose": {
               "x": 2,
               "z": -74,
@@ -500,24 +469,24 @@
               ],
               "heightAboveSupport": 1.65,
               "bearing": 200.55604521958347,
-              "pitch": -0.24454998410880552,
+              "pitch": -0.24454998410880555,
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.95,
-              "frameMs": 1055.1,
-              "drawCalls": 185,
-              "triangles": 1359519,
+              "fps": 0.22,
+              "frameMs": 4483.3,
+              "drawCalls": 263,
+              "triangles": 1434599,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/summer-day/garden-entrance.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/garden-entrance.jpg"
           },
           {
             "id": "backgammon",
@@ -525,8 +494,8 @@
             "place": "cismigiu",
             "label": "La Șahiști · backgammon table and Doru",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:28.456Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:05.072Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -552,18 +521,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563967139,
+                "updatedAt": 1796622538778,
                 "climate": null
               },
               "date": "2026-07-15T09:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": 61.54205009846908,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "f64f7aac8c45e9aa9943b4b0ec0bf4d231a9f96f573be42cd144811d168a39e3",
-            "bytes": 189256,
+            "sha256": "e1e86f039e5640c0891fcfc79e68f6eed91f4b857b0720e3b7794f1c115b5edb",
+            "bytes": 195228,
             "pose": {
               "x": -128.5,
               "z": 77.8,
@@ -579,20 +547,20 @@
               "fov": 64
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.95,
-              "frameMs": 245.2,
-              "drawCalls": 133,
-              "triangles": 1367802,
+              "fps": 0.88,
+              "frameMs": 1142,
+              "drawCalls": 197,
+              "triangles": 1454992,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/summer-day/backgammon.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/backgammon.jpg"
           },
           {
             "id": "rowing-landing",
@@ -600,8 +568,8 @@
             "place": "cismigiu",
             "label": "Debarcader · dry shore approach and rowing boat",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:28.482Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:05.781Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -627,18 +595,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563967139,
+                "updatedAt": 1796622538778,
                 "climate": null
               },
               "date": "2026-07-15T09:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": 61.54205009846908,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "7542a89d0b53adc8cae6876bcf8664e8bf3a952b94f34fc67ad04b8677db7f9c",
-            "bytes": 168929,
+            "sha256": "955c09d8c525d7efcb5c0d17344a50ea89505f837500b28597fa7887d0c996b8",
+            "bytes": 169337,
             "pose": {
               "x": -16.039442855671236,
               "z": 100.80608662535704,
@@ -654,20 +621,20 @@
               "fov": 70
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.95,
-              "frameMs": 19.9,
-              "drawCalls": 159,
-              "triangles": 1374415,
+              "fps": 1.5,
+              "frameMs": 678.5,
+              "drawCalls": 224,
+              "triangles": 1452343,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/summer-day/rowing-landing.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/rowing-landing.jpg"
           },
           {
             "id": "writers-rotunda",
@@ -675,8 +642,8 @@
             "place": "cismigiu",
             "label": "Writers’ Rotunda · busts and garden path",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:28.499Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:06.418Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -702,18 +669,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563967139,
+                "updatedAt": 1796622538778,
                 "climate": null
               },
               "date": "2026-07-15T09:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": 61.54205009846908,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "eefe8e192aa5d257bacff98cb8583268d95bda7d0bd15c1721567ade389d1c7d",
-            "bytes": 164331,
+            "sha256": "d78680692a87842536764916c509945f3cad16ae79fd6ff60ad043fe39eecb32",
+            "bytes": 167232,
             "pose": {
               "x": -144,
               "z": 27,
@@ -729,20 +695,168 @@
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 0.95,
-              "frameMs": 26.1,
-              "drawCalls": 115,
-              "triangles": 1326127,
+              "fps": 1.4,
+              "frameMs": 708.9,
+              "drawCalls": 172,
+              "triangles": 1402911,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/summer-day/writers-rotunda.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/writers-rotunda.jpg"
+          },
+          {
+            "id": "chess-table",
+            "kind": "visit",
+            "place": "cismigiu",
+            "label": "La Șahiști · the chess table and its regular",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:49:07.130Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-day",
+              "label": "Summer · day",
+              "season": "summer",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "☀️",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622538778,
+                "climate": null
+              },
+              "date": "2026-07-15T09:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 61.54205009846908,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "c9d304ba75943fe35bc627202c02f68a517b6c8626edeb522502dcfafb7c2534",
+            "bytes": 213248,
+            "pose": {
+              "x": -132.6,
+              "z": 81.4,
+              "floor": 0.018266099970787764,
+              "eye": [
+                -132.6,
+                1.6682660999707877,
+                81.4
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 297.7585406010599,
+              "pitch": -20.862069718737185,
+              "fov": 64
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.6,
+              "frameMs": 636.2,
+              "drawCalls": 187,
+              "triangles": 1452771,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/chess-table.jpg"
+          },
+          {
+            "id": "skating-rink",
+            "kind": "visit",
+            "place": "cismigiu",
+            "label": "Patinoarul Cișmigiu · rink, gangway and rental hut (winter; the lake in summer)",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:49:07.743Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-day",
+              "label": "Summer · day",
+              "season": "summer",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "☀️",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622538778,
+                "climate": null
+              },
+              "date": "2026-07-15T09:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 61.54205009846908,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "3f0f3877ce67cdf0f397eebae3863a983b535c06d2a3db09db5869ebbb27f2a8",
+            "bytes": 185754,
+            "pose": {
+              "x": 87,
+              "z": 97,
+              "floor": -0.15313439071178436,
+              "eye": [
+                87,
+                1.4968656092882155,
+                97
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 234.68878656036674,
+              "pitch": -1.9412656249359532,
+              "fov": 74
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.4,
+              "frameMs": 724.3,
+              "drawCalls": 223,
+              "triangles": 1396244,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/skating-rink.jpg"
           }
         ]
       },
@@ -760,8 +874,8 @@
             "place": "cismigiu",
             "label": "Cișmigiu · garden approach and paths",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.277Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:14.846Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -787,18 +901,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563968502,
+                "updatedAt": 1796622547750,
                 "climate": null
               },
               "date": "2026-07-15T20:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": -16.621291350918778,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "08c2748159375ac09fb79b74c753063f30367e716020e47bcf9ad7630b325b04",
-            "bytes": 188281,
+            "sha256": "de8c0336578e7c7f33136518e7ea51b81dcc2e926b68085331f10c1bf45124a9",
+            "bytes": 188640,
             "pose": {
               "x": 2,
               "z": -74,
@@ -810,24 +923,24 @@
               ],
               "heightAboveSupport": 1.65,
               "bearing": 200.55604521958347,
-              "pitch": -0.24454998410880552,
+              "pitch": -0.24454998410880555,
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 3,
-              "frameMs": 1385.4,
-              "drawCalls": 137,
-              "triangles": 794319,
+              "fps": 0.15,
+              "frameMs": 6490.3,
+              "drawCalls": 205,
+              "triangles": 861801,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/summer-night/garden-entrance.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-night/garden-entrance.jpg"
           },
           {
             "id": "backgammon",
@@ -835,8 +948,8 @@
             "place": "cismigiu",
             "label": "La Șahiști · backgammon table and Doru",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.293Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:15.518Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -862,18 +975,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563968502,
+                "updatedAt": 1796622547750,
                 "climate": null
               },
               "date": "2026-07-15T20:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": -16.621291350918778,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "607d1505e1a477eb7af01d68263edd0b146fb8ccf95f3cf956e9072eea03c11f",
-            "bytes": 193753,
+            "sha256": "0951ee66d7fc2016640b97fe11e030f33830ccc5b118044a08be8fc0f49d5cb8",
+            "bytes": 193622,
             "pose": {
               "x": -128.5,
               "z": 77.8,
@@ -889,20 +1001,20 @@
               "fov": 64
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 3,
-              "frameMs": 393.2,
-              "drawCalls": 82,
-              "triangles": 793086,
+              "fps": 1.6,
+              "frameMs": 619.4,
+              "drawCalls": 137,
+              "triangles": 865910,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/summer-night/backgammon.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-night/backgammon.jpg"
           },
           {
             "id": "rowing-landing",
@@ -910,8 +1022,8 @@
             "place": "cismigiu",
             "label": "Debarcader · dry shore approach and rowing boat",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.311Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:16.153Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -937,18 +1049,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563968502,
+                "updatedAt": 1796622547750,
                 "climate": null
               },
               "date": "2026-07-15T20:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": -16.621291350918778,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "7613340e8542c4703717c356be045f73ab363c057175c17eaaf87d2dbd5eefc2",
-            "bytes": 183298,
+            "sha256": "17a3c1c5a414f1686c8ae526e0bba010ae62d4f343f0f2e81cbaf07d29861d6a",
+            "bytes": 180615,
             "pose": {
               "x": -16.039442855671236,
               "z": 100.80608662535704,
@@ -964,20 +1075,20 @@
               "fov": 70
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 3,
-              "frameMs": 16.7,
-              "drawCalls": 109,
-              "triangles": 797234,
+              "fps": 1.5,
+              "frameMs": 674,
+              "drawCalls": 167,
+              "triangles": 867601,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/summer-night/rowing-landing.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-night/rowing-landing.jpg"
           },
           {
             "id": "writers-rotunda",
@@ -985,8 +1096,8 @@
             "place": "cismigiu",
             "label": "Writers’ Rotunda · busts and garden path",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.331Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:16.754Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1012,18 +1123,17 @@
                 "visibilityM": 19500,
                 "cloud": 0.1,
                 "season": "summer",
-                "updatedAt": 1794563968502,
+                "updatedAt": 1796622547750,
                 "climate": null
               },
               "date": "2026-07-15T20:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": -16.621291350918778,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "e37f80894f55b3aebcebec1a126b12fa8b65e9d4138b5129abfb132b1f15d036",
-            "bytes": 180339,
+            "sha256": "30f110eaffc18146b89a0b125458a73f6a3ebf3d56a4ca9aa19c2cda15b2f23c",
+            "bytes": 181818,
             "pose": {
               "x": -144,
               "z": 27,
@@ -1039,20 +1149,168 @@
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 3,
-              "frameMs": 18.3,
-              "drawCalls": 71,
-              "triangles": 771878,
+              "fps": 1.6,
+              "frameMs": 633.9,
+              "drawCalls": 124,
+              "triangles": 840077,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/summer-night/writers-rotunda.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-night/writers-rotunda.jpg"
+          },
+          {
+            "id": "chess-table",
+            "kind": "visit",
+            "place": "cismigiu",
+            "label": "La Șahiști · the chess table and its regular",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:49:17.465Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-night",
+              "label": "Summer · night",
+              "season": "summer",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "🌙",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622547750,
+                "climate": null
+              },
+              "date": "2026-07-15T20:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -16.621291350918778,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "d65f2de7c762188170071c90eb40a609b9b8b3cf152860b099e9a36a160b0faf",
+            "bytes": 206720,
+            "pose": {
+              "x": -132.6,
+              "z": 81.4,
+              "floor": 0.018266099970787764,
+              "eye": [
+                -132.6,
+                1.6682660999707877,
+                81.4
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 297.7585406010599,
+              "pitch": -20.862069718737185,
+              "fov": 64
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.6,
+              "frameMs": 617.3,
+              "drawCalls": 136,
+              "triangles": 865405,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-night/chess-table.jpg"
+          },
+          {
+            "id": "skating-rink",
+            "kind": "visit",
+            "place": "cismigiu",
+            "label": "Patinoarul Cișmigiu · rink, gangway and rental hut (winter; the lake in summer)",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:49:18.074Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "summer-night",
+              "label": "Summer · night",
+              "season": "summer",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 0,
+                "kind": "clear",
+                "label": "Clear sky",
+                "icon": "🌙",
+                "tempC": 22,
+                "precipMm": 0,
+                "snowCm": 0,
+                "snowfallCm": 0,
+                "windKmh": 8,
+                "windDir": 270,
+                "visibilityM": 19500,
+                "cloud": 0.1,
+                "season": "summer",
+                "updatedAt": 1796622547750,
+                "climate": null
+              },
+              "date": "2026-07-15T20:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -16.621291350918778,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "ba6a123fca25c6921453d381b3d816e80ea7511846019bc2ce7db11e3a033a0d",
+            "bytes": 187751,
+            "pose": {
+              "x": 87,
+              "z": 97,
+              "floor": -0.15313439071178436,
+              "eye": [
+                87,
+                1.4968656092882155,
+                97
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 234.68878656036674,
+              "pitch": -1.9412656249359532,
+              "fov": 74
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.4,
+              "frameMs": 713.4,
+              "drawCalls": 176,
+              "triangles": 839816,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/cismigiu/ground-8c3900ba/summer-night/skating-rink.jpg"
           }
         ]
       },
@@ -1070,8 +1328,8 @@
             "place": "cismigiu",
             "label": "Cișmigiu · garden approach and paths",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.454Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:19.826Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1097,18 +1355,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794563970334,
+                "updatedAt": 1796622558084,
                 "climate": null
               },
               "date": "2026-01-15T10:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": 24.23245030272935,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "a84e4f82d7dd0f0260ba004ec8cd42d516aa0d8b647d91c76d6e1fd015b0ccc9",
-            "bytes": 196507,
+            "sha256": "3b375c342112090d8f0c5cfecd2bb0fd64861f82feceb15c510671b468bb122e",
+            "bytes": 198324,
             "pose": {
               "x": 2,
               "z": -74,
@@ -1120,24 +1377,24 @@
               ],
               "heightAboveSupport": 1.65,
               "bearing": 200.55604521958347,
-              "pitch": -0.24454998410880552,
+              "pitch": -0.24454998410880555,
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 9,
-              "frameMs": 105.8,
-              "drawCalls": 159,
-              "triangles": 1146719,
+              "fps": 1.3,
+              "frameMs": 786.1,
+              "drawCalls": 246,
+              "triangles": 1236039,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/winter-day/garden-entrance.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-day/garden-entrance.jpg"
           },
           {
             "id": "backgammon",
@@ -1145,8 +1402,8 @@
             "place": "cismigiu",
             "label": "La Șahiști · backgammon table and Doru",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.473Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:20.618Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1172,18 +1429,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794563970334,
+                "updatedAt": 1796622558084,
                 "climate": null
               },
               "date": "2026-01-15T10:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": 24.23245030272935,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "043ef36a7811588c6855ba31227d1dd4cc73aa4b37b494dde01ecb5873c36471",
-            "bytes": 159536,
+            "sha256": "07e3081f8a00ddb0172099de89b2a441c7bcf221e3aa8ce5fd78b16f7f102941",
+            "bytes": 162336,
             "pose": {
               "x": -128.5,
               "z": 77.8,
@@ -1199,20 +1455,20 @@
               "fov": 64
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 9,
-              "frameMs": 17.3,
-              "drawCalls": 125,
-              "triangles": 1163000,
+              "fps": 1,
+              "frameMs": 975.2,
+              "drawCalls": 190,
+              "triangles": 1252222,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/winter-day/backgammon.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-day/backgammon.jpg"
           },
           {
             "id": "rowing-landing",
@@ -1220,8 +1476,8 @@
             "place": "cismigiu",
             "label": "Debarcader · dry shore approach and rowing boat",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.498Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:21.405Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1247,18 +1503,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794563970334,
+                "updatedAt": 1796622558084,
                 "climate": null
               },
               "date": "2026-01-15T10:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": 24.23245030272935,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "690b0e61837fd406647fe7be40dd8000b0174aca6b13844b96b96d776a1dc844",
-            "bytes": 155977,
+            "sha256": "77bce993ab258050d5b8ddc7da27255e0240055e775b6328499860b78b35d537",
+            "bytes": 156826,
             "pose": {
               "x": -16.039442855671236,
               "z": 100.80608662535704,
@@ -1274,20 +1529,20 @@
               "fov": 70
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 9,
-              "frameMs": 19.9,
-              "drawCalls": 138,
-              "triangles": 1148355,
+              "fps": 1.3,
+              "frameMs": 783.9,
+              "drawCalls": 215,
+              "triangles": 1237405,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/winter-day/rowing-landing.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-day/rowing-landing.jpg"
           },
           {
             "id": "writers-rotunda",
@@ -1295,8 +1550,8 @@
             "place": "cismigiu",
             "label": "Writers’ Rotunda · busts and garden path",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.525Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:22.053Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1322,18 +1577,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794563970334,
+                "updatedAt": 1796622558084,
                 "climate": null
               },
               "date": "2026-01-15T10:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": 24.23245030272935,
               "nightLights": false,
-              "nightK": 0,
               "quality": "high"
             },
-            "sha256": "4eb8439b2ce4eb8fd53ba9267251ac18bbed5f0fcb3628ec825d43b7d1827360",
-            "bytes": 144807,
+            "sha256": "19e9e273438ce4dae26fe93afecdec946d6b731afa4a0564aee20522e1741027",
+            "bytes": 146502,
             "pose": {
               "x": -144,
               "z": 27,
@@ -1349,20 +1603,168 @@
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 0,
             "stats": {
-              "fps": 9,
-              "frameMs": 30,
-              "drawCalls": 112,
-              "triangles": 1120611,
+              "fps": 1.3,
+              "frameMs": 785.5,
+              "drawCalls": 171,
+              "triangles": 1200934,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/winter-day/writers-rotunda.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-day/writers-rotunda.jpg"
+          },
+          {
+            "id": "chess-table",
+            "kind": "visit",
+            "place": "cismigiu",
+            "label": "La Șahiști · the chess table and its regular",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:49:22.832Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-day",
+              "label": "Winter · day",
+              "season": "winter",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622558084,
+                "climate": null
+              },
+              "date": "2026-01-15T10:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 24.23245030272935,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "623c2517eb50a85b557f592eded12993d2c71679e970affdb64b6c568274dddc",
+            "bytes": 189377,
+            "pose": {
+              "x": -132.6,
+              "z": 81.4,
+              "floor": 0.018266099970787764,
+              "eye": [
+                -132.6,
+                1.6682660999707877,
+                81.4
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 297.7585406010599,
+              "pitch": -20.862069718737185,
+              "fov": 64
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.5,
+              "frameMs": 648.8,
+              "drawCalls": 195,
+              "triangles": 1255396,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-day/chess-table.jpg"
+          },
+          {
+            "id": "skating-rink",
+            "kind": "visit",
+            "place": "cismigiu",
+            "label": "Patinoarul Cișmigiu · rink, gangway and rental hut (winter; the lake in summer)",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:49:23.519Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-day",
+              "label": "Winter · day",
+              "season": "winter",
+              "period": "day",
+              "hour": 12,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622558084,
+                "climate": null
+              },
+              "date": "2026-01-15T10:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": 24.23245030272935,
+              "nightLights": false,
+              "quality": "high"
+            },
+            "sha256": "79ae4035bc65ca3e077abc6fe1c92e0fd8b712c9a42aa704af5d79c52484fdcf",
+            "bytes": 180002,
+            "pose": {
+              "x": 87,
+              "z": 97,
+              "floor": -0.15313439071178436,
+              "eye": [
+                87,
+                1.4968656092882155,
+                97
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 234.68878656036674,
+              "pitch": -1.9412656249359532,
+              "fov": 74
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.3,
+              "frameMs": 779.3,
+              "drawCalls": 233,
+              "triangles": 1231412,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-day/skating-rink.jpg"
           }
         ]
       },
@@ -1380,8 +1782,8 @@
             "place": "cismigiu",
             "label": "Cișmigiu · garden approach and paths",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.691Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:25.512Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1407,18 +1809,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794563970530,
+                "updatedAt": 1796622563530,
                 "climate": null
               },
               "date": "2026-01-15T21:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": -60.688225876300045,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "8806f3c8c8417fa5abb71bd7ff50990fac38da141fec78a4d9ee6f170dd9d3f8",
-            "bytes": 222583,
+            "sha256": "86799b7f13f1acb214e536b6967dc659d27f663c82921ae28562b62f66929a9c",
+            "bytes": 205444,
             "pose": {
               "x": 2,
               "z": -74,
@@ -1430,24 +1831,24 @@
               ],
               "heightAboveSupport": 1.65,
               "bearing": 200.55604521958347,
-              "pitch": -0.24454998410880552,
+              "pitch": -0.24454998410880555,
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 9,
-              "frameMs": 142.4,
-              "drawCalls": 117,
-              "triangles": 792945,
+              "fps": 0.78,
+              "frameMs": 1280.8,
+              "drawCalls": 199,
+              "triangles": 872573,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/winter-night/garden-entrance.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-night/garden-entrance.jpg"
           },
           {
             "id": "backgammon",
@@ -1455,8 +1856,8 @@
             "place": "cismigiu",
             "label": "La Șahiști · backgammon table and Doru",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.710Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:26.195Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1482,18 +1883,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794563970530,
+                "updatedAt": 1796622563530,
                 "climate": null
               },
               "date": "2026-01-15T21:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": -60.688225876300045,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "f845f9de70888440beb3763575968e61bcbf55ae32b37f26472703bd41fbb59c",
-            "bytes": 185304,
+            "sha256": "c16cb086e64970d043565e87fea4025c79d7ca333c76d01876701a8404fd6c01",
+            "bytes": 181356,
             "pose": {
               "x": -128.5,
               "z": 77.8,
@@ -1509,20 +1909,20 @@
               "fov": 64
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 9,
-              "frameMs": 23.7,
-              "drawCalls": 83,
-              "triangles": 793086,
+              "fps": 1.4,
+              "frameMs": 716.2,
+              "drawCalls": 143,
+              "triangles": 869242,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/winter-night/backgammon.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-night/backgammon.jpg"
           },
           {
             "id": "rowing-landing",
@@ -1530,8 +1930,8 @@
             "place": "cismigiu",
             "label": "Debarcader · dry shore approach and rowing boat",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.730Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:26.877Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1557,18 +1957,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794563970530,
+                "updatedAt": 1796622563530,
                 "climate": null
               },
               "date": "2026-01-15T21:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": -60.688225876300045,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "ea9ed49257abd695e3853f46d8ad95302ef9e9b63c85c1048735356bc2a067bb",
-            "bytes": 202985,
+            "sha256": "ea93bba6e3ffdeba51d9b956ed0950449362e62f2867b2e770c80837bd149894",
+            "bytes": 197713,
             "pose": {
               "x": -16.039442855671236,
               "z": 100.80608662535704,
@@ -1584,20 +1983,20 @@
               "fov": 70
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 9,
-              "frameMs": 19.4,
-              "drawCalls": 93,
-              "triangles": 796104,
+              "fps": 1.5,
+              "frameMs": 680.2,
+              "drawCalls": 158,
+              "triangles": 872733,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/winter-night/rowing-landing.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-night/rowing-landing.jpg"
           },
           {
             "id": "writers-rotunda",
@@ -1605,8 +2004,8 @@
             "place": "cismigiu",
             "label": "Writers’ Rotunda · busts and garden path",
             "purpose": "Walking-height detail of the production scene.",
-            "capturedAt": "2026-11-13T09:59:30.758Z",
-            "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+            "capturedAt": "2026-12-07T05:49:27.523Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
             "viewport": {
               "width": 1280,
               "height": 800
@@ -1632,18 +2031,17 @@
                 "visibilityM": 1600,
                 "cloud": 1,
                 "season": "winter",
-                "updatedAt": 1794563970530,
+                "updatedAt": 1796622563530,
                 "climate": null
               },
               "date": "2026-01-15T21:00:00.000Z",
               "timeZone": "Europe/Bucharest",
               "sunElevation": -60.688225876300045,
               "nightLights": true,
-              "nightK": 1,
               "quality": "high"
             },
-            "sha256": "53b97db7807333e9c11ab4cddac90ebb78184e92a15dc0cca90ca0bdb8cc1f45",
-            "bytes": 191106,
+            "sha256": "794af0d63ee02117050418aa72f7e8632ffd18cb4140f494e4a81a43cc1ded59",
+            "bytes": 186179,
             "pose": {
               "x": -144,
               "z": 27,
@@ -1659,20 +2057,168 @@
               "fov": 74
             },
             "cameraBodyClear": true,
-            "nightK": 1,
             "stats": {
-              "fps": 9,
-              "frameMs": 19.5,
-              "drawCalls": 78,
-              "triangles": 771939,
+              "fps": 1.5,
+              "frameMs": 681.2,
+              "drawCalls": 127,
+              "triangles": 842411,
               "pixelRatio": 1,
               "shadows": 4096,
               "post": "full",
               "quality": "high",
               "auto": false,
-              "level": 1
+              "level": 1,
+              "lean": false
             },
-            "image": "assets/spots/cismigiu/ground-2b1a2511/winter-night/writers-rotunda.jpg"
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-night/writers-rotunda.jpg"
+          },
+          {
+            "id": "chess-table",
+            "kind": "visit",
+            "place": "cismigiu",
+            "label": "La Șahiști · the chess table and its regular",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:49:28.223Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-night",
+              "label": "Winter · night",
+              "season": "winter",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622563530,
+                "climate": null
+              },
+              "date": "2026-01-15T21:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -60.688225876300045,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "ace29731df93257a3b30fcd7df158b8c60757a75ce2007ae14c180e7e1a68313",
+            "bytes": 209961,
+            "pose": {
+              "x": -132.6,
+              "z": 81.4,
+              "floor": 0.018266099970787764,
+              "eye": [
+                -132.6,
+                1.6682660999707877,
+                81.4
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 297.7585406010599,
+              "pitch": -20.862069718737185,
+              "fov": 64
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.5,
+              "frameMs": 646.7,
+              "drawCalls": 140,
+              "triangles": 868827,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-night/chess-table.jpg"
+          },
+          {
+            "id": "skating-rink",
+            "kind": "visit",
+            "place": "cismigiu",
+            "label": "Patinoarul Cișmigiu · rink, gangway and rental hut (winter; the lake in summer)",
+            "purpose": "Walking-height detail of the production scene.",
+            "capturedAt": "2026-12-07T05:49:28.913Z",
+            "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+            "viewport": {
+              "width": 1280,
+              "height": 800
+            },
+            "condition": {
+              "id": "winter-night",
+              "label": "Winter · night",
+              "season": "winter",
+              "period": "night",
+              "hour": 23,
+              "weather": {
+                "source": "override",
+                "code": 73,
+                "kind": "snow",
+                "label": "Snow",
+                "icon": "🌨️",
+                "tempC": -2,
+                "precipMm": 0.8,
+                "snowCm": 12,
+                "snowfallCm": 0.6,
+                "windKmh": 12,
+                "windDir": 330,
+                "visibilityM": 1600,
+                "cloud": 1,
+                "season": "winter",
+                "updatedAt": 1796622563530,
+                "climate": null
+              },
+              "date": "2026-01-15T21:00:00.000Z",
+              "timeZone": "Europe/Bucharest",
+              "sunElevation": -60.688225876300045,
+              "nightLights": true,
+              "quality": "high"
+            },
+            "sha256": "205be7db33b412359ed32988d6d5fb78621b8b69aa9c170c4f662a0efaa50214",
+            "bytes": 204476,
+            "pose": {
+              "x": 87,
+              "z": 97,
+              "floor": -0.15313439071178436,
+              "eye": [
+                87,
+                1.4968656092882155,
+                97
+              ],
+              "heightAboveSupport": 1.65,
+              "bearing": 234.68878656036674,
+              "pitch": -1.9412656249359532,
+              "fov": 74
+            },
+            "cameraBodyClear": true,
+            "stats": {
+              "fps": 1.4,
+              "frameMs": 698.7,
+              "drawCalls": 173,
+              "triangles": 864318,
+              "pixelRatio": 1,
+              "shadows": 4096,
+              "post": "full",
+              "quality": "high",
+              "auto": false,
+              "level": 1,
+              "lean": false
+            },
+            "image": "assets/spots/cismigiu/ground-8c3900ba/winter-night/skating-rink.jpg"
           }
         ]
       }
@@ -1684,8 +2230,8 @@
         "place": "cismigiu",
         "label": "Cișmigiu · garden approach and paths",
         "purpose": "Walking-height detail of the production scene.",
-        "capturedAt": "2026-11-13T09:59:28.436Z",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+        "capturedAt": "2026-12-07T05:49:04.389Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
         "viewport": {
           "width": 1280,
           "height": 800
@@ -1711,18 +2257,17 @@
             "visibilityM": 19500,
             "cloud": 0.1,
             "season": "summer",
-            "updatedAt": 1794563967139,
+            "updatedAt": 1796622538778,
             "climate": null
           },
           "date": "2026-07-15T09:00:00.000Z",
           "timeZone": "Europe/Bucharest",
           "sunElevation": 61.54205009846908,
           "nightLights": false,
-          "nightK": 0,
           "quality": "high"
         },
-        "sha256": "dec7f55fad80f2c7a9bb13cc5994255c5f77fac1446c91cc49756a80fd52ec4f",
-        "bytes": 195452,
+        "sha256": "fc821578b782e99669a0e8d17e09f3a9564a76c12f6daeb0b8c3444e7d033d7a",
+        "bytes": 199219,
         "pose": {
           "x": 2,
           "z": -74,
@@ -1734,24 +2279,24 @@
           ],
           "heightAboveSupport": 1.65,
           "bearing": 200.55604521958347,
-          "pitch": -0.24454998410880552,
+          "pitch": -0.24454998410880555,
           "fov": 74
         },
         "cameraBodyClear": true,
-        "nightK": 0,
         "stats": {
-          "fps": 0.95,
-          "frameMs": 1055.1,
-          "drawCalls": 185,
-          "triangles": 1359519,
+          "fps": 0.22,
+          "frameMs": 4483.3,
+          "drawCalls": 263,
+          "triangles": 1434599,
           "pixelRatio": 1,
           "shadows": 4096,
           "post": "full",
           "quality": "high",
           "auto": false,
-          "level": 1
+          "level": 1,
+          "lean": false
         },
-        "image": "assets/spots/cismigiu/ground-2b1a2511/summer-day/garden-entrance.jpg"
+        "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/garden-entrance.jpg"
       },
       {
         "id": "backgammon",
@@ -1759,8 +2304,8 @@
         "place": "cismigiu",
         "label": "La Șahiști · backgammon table and Doru",
         "purpose": "Walking-height detail of the production scene.",
-        "capturedAt": "2026-11-13T09:59:28.456Z",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+        "capturedAt": "2026-12-07T05:49:05.072Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
         "viewport": {
           "width": 1280,
           "height": 800
@@ -1786,18 +2331,17 @@
             "visibilityM": 19500,
             "cloud": 0.1,
             "season": "summer",
-            "updatedAt": 1794563967139,
+            "updatedAt": 1796622538778,
             "climate": null
           },
           "date": "2026-07-15T09:00:00.000Z",
           "timeZone": "Europe/Bucharest",
           "sunElevation": 61.54205009846908,
           "nightLights": false,
-          "nightK": 0,
           "quality": "high"
         },
-        "sha256": "f64f7aac8c45e9aa9943b4b0ec0bf4d231a9f96f573be42cd144811d168a39e3",
-        "bytes": 189256,
+        "sha256": "e1e86f039e5640c0891fcfc79e68f6eed91f4b857b0720e3b7794f1c115b5edb",
+        "bytes": 195228,
         "pose": {
           "x": -128.5,
           "z": 77.8,
@@ -1813,20 +2357,20 @@
           "fov": 64
         },
         "cameraBodyClear": true,
-        "nightK": 0,
         "stats": {
-          "fps": 0.95,
-          "frameMs": 245.2,
-          "drawCalls": 133,
-          "triangles": 1367802,
+          "fps": 0.88,
+          "frameMs": 1142,
+          "drawCalls": 197,
+          "triangles": 1454992,
           "pixelRatio": 1,
           "shadows": 4096,
           "post": "full",
           "quality": "high",
           "auto": false,
-          "level": 1
+          "level": 1,
+          "lean": false
         },
-        "image": "assets/spots/cismigiu/ground-2b1a2511/summer-day/backgammon.jpg"
+        "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/backgammon.jpg"
       },
       {
         "id": "rowing-landing",
@@ -1834,8 +2378,8 @@
         "place": "cismigiu",
         "label": "Debarcader · dry shore approach and rowing boat",
         "purpose": "Walking-height detail of the production scene.",
-        "capturedAt": "2026-11-13T09:59:28.482Z",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+        "capturedAt": "2026-12-07T05:49:05.781Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
         "viewport": {
           "width": 1280,
           "height": 800
@@ -1861,18 +2405,17 @@
             "visibilityM": 19500,
             "cloud": 0.1,
             "season": "summer",
-            "updatedAt": 1794563967139,
+            "updatedAt": 1796622538778,
             "climate": null
           },
           "date": "2026-07-15T09:00:00.000Z",
           "timeZone": "Europe/Bucharest",
           "sunElevation": 61.54205009846908,
           "nightLights": false,
-          "nightK": 0,
           "quality": "high"
         },
-        "sha256": "7542a89d0b53adc8cae6876bcf8664e8bf3a952b94f34fc67ad04b8677db7f9c",
-        "bytes": 168929,
+        "sha256": "955c09d8c525d7efcb5c0d17344a50ea89505f837500b28597fa7887d0c996b8",
+        "bytes": 169337,
         "pose": {
           "x": -16.039442855671236,
           "z": 100.80608662535704,
@@ -1888,20 +2431,20 @@
           "fov": 70
         },
         "cameraBodyClear": true,
-        "nightK": 0,
         "stats": {
-          "fps": 0.95,
-          "frameMs": 19.9,
-          "drawCalls": 159,
-          "triangles": 1374415,
+          "fps": 1.5,
+          "frameMs": 678.5,
+          "drawCalls": 224,
+          "triangles": 1452343,
           "pixelRatio": 1,
           "shadows": 4096,
           "post": "full",
           "quality": "high",
           "auto": false,
-          "level": 1
+          "level": 1,
+          "lean": false
         },
-        "image": "assets/spots/cismigiu/ground-2b1a2511/summer-day/rowing-landing.jpg"
+        "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/rowing-landing.jpg"
       },
       {
         "id": "writers-rotunda",
@@ -1909,8 +2452,8 @@
         "place": "cismigiu",
         "label": "Writers’ Rotunda · busts and garden path",
         "purpose": "Walking-height detail of the production scene.",
-        "capturedAt": "2026-11-13T09:59:28.499Z",
-        "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
+        "capturedAt": "2026-12-07T05:49:06.418Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
         "viewport": {
           "width": 1280,
           "height": 800
@@ -1936,18 +2479,17 @@
             "visibilityM": 19500,
             "cloud": 0.1,
             "season": "summer",
-            "updatedAt": 1794563967139,
+            "updatedAt": 1796622538778,
             "climate": null
           },
           "date": "2026-07-15T09:00:00.000Z",
           "timeZone": "Europe/Bucharest",
           "sunElevation": 61.54205009846908,
           "nightLights": false,
-          "nightK": 0,
           "quality": "high"
         },
-        "sha256": "eefe8e192aa5d257bacff98cb8583268d95bda7d0bd15c1721567ade389d1c7d",
-        "bytes": 164331,
+        "sha256": "d78680692a87842536764916c509945f3cad16ae79fd6ff60ad043fe39eecb32",
+        "bytes": 167232,
         "pose": {
           "x": -144,
           "z": 27,
@@ -1963,33 +2505,180 @@
           "fov": 74
         },
         "cameraBodyClear": true,
-        "nightK": 0,
         "stats": {
-          "fps": 0.95,
-          "frameMs": 26.1,
-          "drawCalls": 115,
-          "triangles": 1326127,
+          "fps": 1.4,
+          "frameMs": 708.9,
+          "drawCalls": 172,
+          "triangles": 1402911,
           "pixelRatio": 1,
           "shadows": 4096,
           "post": "full",
           "quality": "high",
           "auto": false,
-          "level": 1
+          "level": 1,
+          "lean": false
         },
-        "image": "assets/spots/cismigiu/ground-2b1a2511/summer-day/writers-rotunda.jpg"
+        "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/writers-rotunda.jpg"
+      },
+      {
+        "id": "chess-table",
+        "kind": "visit",
+        "place": "cismigiu",
+        "label": "La Șahiști · the chess table and its regular",
+        "purpose": "Walking-height detail of the production scene.",
+        "capturedAt": "2026-12-07T05:49:07.130Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "condition": {
+          "id": "summer-day",
+          "label": "Summer · day",
+          "season": "summer",
+          "period": "day",
+          "hour": 12,
+          "weather": {
+            "source": "override",
+            "code": 0,
+            "kind": "clear",
+            "label": "Clear sky",
+            "icon": "☀️",
+            "tempC": 22,
+            "precipMm": 0,
+            "snowCm": 0,
+            "snowfallCm": 0,
+            "windKmh": 8,
+            "windDir": 270,
+            "visibilityM": 19500,
+            "cloud": 0.1,
+            "season": "summer",
+            "updatedAt": 1796622538778,
+            "climate": null
+          },
+          "date": "2026-07-15T09:00:00.000Z",
+          "timeZone": "Europe/Bucharest",
+          "sunElevation": 61.54205009846908,
+          "nightLights": false,
+          "quality": "high"
+        },
+        "sha256": "c9d304ba75943fe35bc627202c02f68a517b6c8626edeb522502dcfafb7c2534",
+        "bytes": 213248,
+        "pose": {
+          "x": -132.6,
+          "z": 81.4,
+          "floor": 0.018266099970787764,
+          "eye": [
+            -132.6,
+            1.6682660999707877,
+            81.4
+          ],
+          "heightAboveSupport": 1.65,
+          "bearing": 297.7585406010599,
+          "pitch": -20.862069718737185,
+          "fov": 64
+        },
+        "cameraBodyClear": true,
+        "stats": {
+          "fps": 1.6,
+          "frameMs": 636.2,
+          "drawCalls": 187,
+          "triangles": 1452771,
+          "pixelRatio": 1,
+          "shadows": 4096,
+          "post": "full",
+          "quality": "high",
+          "auto": false,
+          "level": 1,
+          "lean": false
+        },
+        "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/chess-table.jpg"
+      },
+      {
+        "id": "skating-rink",
+        "kind": "visit",
+        "place": "cismigiu",
+        "label": "Patinoarul Cișmigiu · rink, gangway and rental hut (winter; the lake in summer)",
+        "purpose": "Walking-height detail of the production scene.",
+        "capturedAt": "2026-12-07T05:49:07.743Z",
+        "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "condition": {
+          "id": "summer-day",
+          "label": "Summer · day",
+          "season": "summer",
+          "period": "day",
+          "hour": 12,
+          "weather": {
+            "source": "override",
+            "code": 0,
+            "kind": "clear",
+            "label": "Clear sky",
+            "icon": "☀️",
+            "tempC": 22,
+            "precipMm": 0,
+            "snowCm": 0,
+            "snowfallCm": 0,
+            "windKmh": 8,
+            "windDir": 270,
+            "visibilityM": 19500,
+            "cloud": 0.1,
+            "season": "summer",
+            "updatedAt": 1796622538778,
+            "climate": null
+          },
+          "date": "2026-07-15T09:00:00.000Z",
+          "timeZone": "Europe/Bucharest",
+          "sunElevation": 61.54205009846908,
+          "nightLights": false,
+          "quality": "high"
+        },
+        "sha256": "3f0f3877ce67cdf0f397eebae3863a983b535c06d2a3db09db5869ebbb27f2a8",
+        "bytes": 185754,
+        "pose": {
+          "x": 87,
+          "z": 97,
+          "floor": -0.15313439071178436,
+          "eye": [
+            87,
+            1.4968656092882155,
+            97
+          ],
+          "heightAboveSupport": 1.65,
+          "bearing": 234.68878656036674,
+          "pitch": -1.9412656249359532,
+          "fov": 74
+        },
+        "cameraBodyClear": true,
+        "stats": {
+          "fps": 1.4,
+          "frameMs": 724.3,
+          "drawCalls": 223,
+          "triangles": 1396244,
+          "pixelRatio": 1,
+          "shadows": 4096,
+          "post": "full",
+          "quality": "high",
+          "auto": false,
+          "level": 1,
+          "lean": false
+        },
+        "image": "assets/spots/cismigiu/ground-8c3900ba/summer-day/skating-rink.jpg"
       }
     ],
-    "report": "assets/spots/cismigiu/ground-2b1a2511/manifest.json",
-    "reportSha256": "504ee8fb8c377c08e5644f3b3dbf471cb6d14fffd028f7799add22038666168d"
+    "report": "assets/spots/cismigiu/ground-8c3900ba/manifest.json",
+    "reportSha256": "7fdc430834ce8037defff36d49fdf0ef7ecccca471d6526e1b79d5269f35eb63"
   },
   "visitorGalleryRecapture": {
-    "sourceCommit": "2b1a2511d6b8b521b409d55415b2eca9906cc305",
-    "assembledAt": "2026-11-13T10:01:51.995Z",
-    "passRange": "9824fd56..2b1a2511",
-    "renderer": "Headless Chromium (Playwright), ANGLE Direct3D 11 on an NVIDIA GeForce RTX 5070 (hardware GL, audio muted).",
+    "sourceCommit": "8c3900babe9c2ba8317eec801aba043c55467846",
+    "assembledAt": "2026-12-07T05:58:09.480Z",
+    "renderer": "Headless Chromium (Playwright), ANGLE on SwiftShader (software GL, audio muted).",
     "sourceVerification": {
-      "method": "Captured from a snapshot of 2b1a2511d6b8b521b409d55415b2eca9906cc305: `git archive 2b1a2511d6b8b521b409d55415b2eca9906cc305 game` extracted to a scratch directory and served by a no-store static server; key runtime and data files were re-hashed against `git show` at assembly",
-      "checkedAt": "2026-11-13T10:01:51.995Z"
+      "method": "Served from an unmodified worktree of 8c3900babe9c2ba8317eec801aba043c55467846 by the tool's no-store static server; the tool checked main.js, render.js, world.js, spots/index.js and weather.js against git show before starting and re-hashed every served file at the end (all unchanged).",
+      "checkedAt": "2026-12-07T05:58:09.480Z"
     }
   }
 }

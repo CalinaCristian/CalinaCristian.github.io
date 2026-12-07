@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-994c0c50a6b90c5f",
-  "sourceCommit": "94037b5a62669f668b0a74d983b9b302ec8e1d13",
-  "fingerprint": "994c0c50a6b90c5f0b4a277e5772ba5ec5ef04252220cf0591f846b6adf355da",
+  "releaseId": "game-144ba64beb900cce",
+  "sourceCommit": "2a5902a29e93b5387645a642f3a4436c26f8dfd4",
+  "fingerprint": "144ba64beb900ccedad22bb930495de0ca24af5f2fb7c2d222e7e9b179126258",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -457,8 +457,20 @@
       "sha256": "6dd47d7336285e2ca9d92e553f6f5e64080844aaf9f2883012abfcc7a327e60d"
     },
     {
+      "path": "game/src/first-person-body.js",
+      "sha256": "22a6d7092c37ed43d2a42f703e11e9f3b23f222188f4d79a457c871c9b7b7371"
+    },
+    {
+      "path": "game/src/first-person-figure.js",
+      "sha256": "a9b8614b2d9413a297b5123e3b4113bbb4fee1e14a09ba18aeab239e8e0f6799"
+    },
+    {
       "path": "game/src/first-person-hands.js",
-      "sha256": "49e275feeee81c6eba5372a4c9ed3d09b5ac52441ad401beb9a1132b1fe7d508"
+      "sha256": "29cfe1c245153ac91033f933c3450adebe76197f83bae5316574d785af66b785"
+    },
+    {
+      "path": "game/src/first-person-walk.js",
+      "sha256": "0f2dbe8f619fc98b6ade15eb067624814cad3fc13cee55947fe6aef03305438e"
     },
     {
       "path": "game/src/flight.js",
@@ -559,6 +571,10 @@
     {
       "path": "game/src/hall-furniture.js",
       "sha256": "1f0ac858fe42e993ee387c56a5bdd4522c4eef48c1bf85c5e74d18e20bc8af68"
+    },
+    {
+      "path": "game/src/hand-skin.js",
+      "sha256": "34264dce279113aeafbd4f1acf581c90839840936ad720a87a6142ce800dbc15"
     },
     {
       "path": "game/src/hill-structures.js",
@@ -810,7 +826,7 @@
     },
     {
       "path": "game/src/onfoot.js",
-      "sha256": "b22707132a59ac53a8264def8baecccb77f50f8399e5be61130df01ba967f38b"
+      "sha256": "0785f6345abf5b7dc78e9d99c4c98a058f055f5ec3b3f93c546884ed1185a7eb"
     },
     {
       "path": "game/src/park-walls.js",
@@ -926,7 +942,7 @@
     },
     {
       "path": "game/src/player.js",
-      "sha256": "b260c06377b3a771fab66c1fefb4b1c6a1c797142afbd70cdc0f6753037a355d"
+      "sha256": "37dfabbae6f5721bd1949c03d15a8ae724a462beed9d613dfbcf4dcc25dc6e78"
     },
     {
       "path": "game/src/playgrounds.js",
@@ -1114,7 +1130,7 @@
     },
     {
       "path": "game/src/spots/bike.js",
-      "sha256": "4179928713ceba19b394a872839087524f0aa834ffddb00040b7f8d3e2ea6893"
+      "sha256": "2e061c8a1ed9bab3e93bedeefdbc135b3508edc1d4653365fa5c8178628cf08e"
     },
     {
       "path": "game/src/spots/buc-barriers.js",
@@ -1234,11 +1250,11 @@
     },
     {
       "path": "game/src/spots/first-person-limbs.js",
-      "sha256": "7a5a0c7171bc57ee01210db9737482286bced6534f12d9229a0b4f13aff8cd85"
+      "sha256": "a9de067d800a915a1253426c865ee5d8e5e77f44f6c989c1e7ed9e83b90eacf5"
     },
     {
       "path": "game/src/spots/fish-hands.js",
-      "sha256": "0bbbc6ef6f0111342ef0418baf8cdc26475f611c6ad5c50525ddc9efe187f5a3"
+      "sha256": "12e7945ed19879f4eba81ad91e36ed2172f4f934cb0e78d202012efe43da0f39"
     },
     {
       "path": "game/src/spots/fish-model.js",
@@ -1422,7 +1438,7 @@
     },
     {
       "path": "game/src/spots/scenes/old-town-activities.js",
-      "sha256": "7a581cdf7a2afe7723dd74a0642c3f3cd1119c7bf0c89c1795b3b1efbb45867f"
+      "sha256": "d20ce68b4c992b999173f0243d70d53c4679b364ecb37e2f71da616c3bb3f6c0"
     },
     {
       "path": "game/src/spots/scenes/old-town-daylife.js",
@@ -1566,7 +1582,7 @@
     },
     {
       "path": "game/src/spots/skate-rink.js",
-      "sha256": "a70af53cde15787f832100abc36ba83f1a0796a4bfc8f58720f3a4818141f53b"
+      "sha256": "4dc05c37a2d6a43169e80ff9279a63997c2d40bb2e6a79bafa26fa1fe22a9de4"
     },
     {
       "path": "game/src/spots/skating.js",
@@ -1658,7 +1674,7 @@
     },
     {
       "path": "game/src/spots/walker.js",
-      "sha256": "57e5536e3429fa662f4e4c2fabf426663e827868a497ddd30664c55456064c1f"
+      "sha256": "51def17ff9375544a2ecbc27ced20e8fcdc1e95fb7c79da2ca120a44aae8aaa5"
     },
     {
       "path": "game/src/spots/water-route.js",
@@ -1794,7 +1810,7 @@
     },
     {
       "path": "game/src/vehicle-cockpit.js",
-      "sha256": "50b24b3ee732ff4424158f365cfbe69032d6b216949f346a5d3689ebafe53fd9"
+      "sha256": "0dbe9c79ce5e258ff078c21cd97cd05cf5a7777c091f90274709515962327135"
     },
     {
       "path": "game/src/vehicle-geom.js",

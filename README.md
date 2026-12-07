@@ -39,7 +39,7 @@ that chapter tells its part of the CV.
   seat belt, your arms up to the shoulders, your legs under the wheel and your shoes on the pedals (the right foot
   moves between accelerator and brake as you drive). Your hands have real fingers: you hold the wheel the way people
   drive there (Bucharest: a loose fist over the top of the wheel, the other hand resting on the gear selector; Seattle:
-  ten and two, the thumbs wrapped round the rim), at a big turn they go hand over hand (in Bucharest the other hand leaves the gear selector to help) and press the hub when
+  ten and two, the thumbs wrapped round the rim), at a big turn they go hand over hand in Seattle (one arm crossing clear over the other), while in Bucharest the right hand stays on the gear selector and the left one lets go and grips again further round on its own and press the hub when
   you honk; on a rented bike they hold the grips of a handlebar that turns with the front wheel and two fingers reach
   for the brake, and when you look down you see your own legs turning the pedals (look down and to a side for the
   foot on that pedal; a foot goes down to the ground when you stop); in the visits they hold each thing the way it is held (a glass or a mug's handle in the fist, the

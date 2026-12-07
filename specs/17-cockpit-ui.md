@@ -37,18 +37,25 @@ R17.0b The driver is in the seat, seen in first person: hands, sleeved arms, and
   thumb or finger bent backwards or standing off what it holds. The hands turn the wheel the way drivers do
   (`rimGrips`): a hand on the rim rides with it, the grip turning with the rim, the back of each hand toward the driver
   (never the palm turned up to the eye), the wrist bending only within its range and the forearm following; small
-  corrections move no grip. At a big turn the hands go hand over hand: a hand carried past what its wrist and arm
-  reach (down past about four o'clock on its own side, or over the top past about half past one) lets go, lifts off
-  the rim with its fingers open and travels on a short eased arc (about 0.15–0.3 s) to grip again upstream, crossing
-  over the other arm toward the top; once it holds, the hand under it lets go and goes back to its own side. The other
-  hand always keeps holding and turning the wheel: never are both hands off the rim, and a hand that cannot let go yet
-  lets the rim slide through its grip at the edge of its reach. While the wheel unwinds a hand grips again at its own
-  home point of the rim, and back at straight ahead with the wheel still the hands go home one at a time. In
-  Bucharest the right hand leaves the gear selector to help at a big turn (crossing over to the top, or pushing up
-  from its own side) and goes back to it once the left hand manages alone again; the loose left fist slides back to
-  twelve. The elbow of an arm that crosses over the wheel lifts out and up (the forearm comes in along the top, not
-  across the hub). The grips follow only the steering history, the same at any frame rate
-  (`game/dev/rim-grips.test.mjs`). The horn puts the right palm flat on the hub
+  corrections move no grip. At a big turn in Seattle the hands go hand over hand: a hand carried past what its wrist
+  and arm reach (down past about four o'clock on its own side, or over the top to about ten o'clock on the other
+  side) lets go, lifts off the rim with its fingers open and travels on a short eased arc (about 0.15–0.3 s) to grip
+  again upstream, crossing over the other arm toward the top at least a hand's width from it; once it holds, the hand
+  under it lets go and goes back to its own side. The two arms never pass through each other: as the crossing hand comes
+  the hand under it slides on along the rim to make room, the crossing hand travels on an arc lifted toward the
+  driver, the arm under drops its elbow and grips more from outside, and it leaves low, in across the wheel's face under
+  that forearm; the elbows stay out on their own sides. The other hand always
+  keeps holding and turning the wheel: never are both hands off the rim, and a hand that cannot let go yet lets the rim
+  slide through its grip at the edge of its reach (and then lets go as soon as the other one holds). While the wheel
+  unwinds a hand grips again at its own home point of the rim, and back at straight ahead with the wheel still the
+  hands go home one at a time. In Bucharest only the left hand steers and the right one never leaves the gear
+  selector: a turn the left hand can follow it follows; past its reach (over the top past about one o'clock, or down
+  its side to about twenty to ten) it lets go and grips again further back on the left of the rim (about half past
+  nine to pull up and over at a right turn, just left of twelve to pull down at a left one), as often as the turn
+  needs, the wheel unheld during each short move; while the wheel unwinds it slides back through the loose fist, and
+  back at straight ahead the fist slides (or, from far round, moves) back to twelve. The elbow of an arm that crosses
+  over the wheel lifts out and up (the forearm comes in along the top, not across the hub). The grips follow only the steering history, the same at any frame rate
+  (`game/dev/rim-grips.test.mjs`; the arms' clearance: `game/dev/driver-arms-clear.test.mjs`). The horn puts the right palm flat on the hub
   pad. The body (`game/src/first-person-body.js`) is a torso in the sleeves' jacket with
   a collar and a seat belt from the B-pillar across the chest to the buckle, hips on the seat cushion, thighs, knees and
   shins that pass under the rim, and shoes: the left foot rests on the dead pedal, the right foot pivots on its heel

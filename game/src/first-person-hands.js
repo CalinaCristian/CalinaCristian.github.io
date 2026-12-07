@@ -323,59 +323,71 @@ const SHOULDER = { x: 0.16, y: -0.27, z: 0.06 };
  * rotation.z (+ = anticlockwise as the driver sees it); a hand's own angle s = how far round the rim from the outer
  * three / nine o'clock toward twelve on its own side (the right hand s = ψ, the left hand s = π − ψ, ψ = the rim
  * point's angle from three o'clock, anticlockwise). Ten and two = s π/6 for both hands.
- * A holding hand (mode 'hold') keeps its point g of the rim (ψ = g + A) and rides with it. Past what its wrist and arm
- * reach comfortably (s < lo: down past four o'clock on its own side; s > hi: over the top past half past one on the
- * other side) it lets go, lifts off the rim and travels (mode 'move', a short eased arc) to a point upstream: over the
- * other arm toward the top (s ≈ high) after going down, back to its own side (s ≈ low) after going over the top, never
- * closer than `gap` to the other hand, and grips again; the other hand keeps holding and turning the wheel meanwhile.
- * Once the hand that crossed over the other arm holds, the hand under it lets go and goes back to its own side. While
- * the wheel unwinds, a hand grips again at its own home point of the rim (as near as it reaches), so the hands arrive
- * home with the wheel. In the one-hand style the right hand goes back to the selector as soon as the wheel unwinds and
- * the wheel slides back through the loose left fist (palming), which then slides back to twelve.
- * A hand lets go only while the other one holds (never both off); a hand that would be carried past its reach while
- * the other is off lets the rim slide through its grip at the edge of its reach instead. In the one-hand style the
- * right hand rests on the gear selector (mode 'rest') and comes to the rim to help at a big turn. Back near the
- * straight-ahead position with the wheel still, the hands go home one at a time (ten and two; or the left hand to
- * twelve, then the right hand back to the selector; a grip near home, or the loose left fist alone on the rim, slides
- * there along the rim). Small corrections never move a grip. Deterministic for a given series of (dt, A); thresholds in
- * time and angle, so the frame rate does not change what the hands do.
+ * A holding hand (mode 'hold') keeps its point g of the rim (ψ = g + A) and rides with it.
+ * Ten and two (Seattle): past what its wrist and arm reach comfortably (s < lo: down past four o'clock on its own side;
+ * s > hi: over the top to about ten / two o'clock on the other side) a hand lets go, lifts off the rim and travels
+ * (mode 'move', a short eased arc) to a point upstream: over the other arm toward the top (s ≈ high, `cross`: its arm
+ * is the one over) after going down, back to its own side (s ≈ low) after going over the top, never closer than `gap`
+ * to the other hand where it arrives (`land`), and grips again; the other hand keeps holding and turning the wheel
+ * meanwhile. Once the hand that crossed over the other arm holds, the hand under it lets go and goes back to its own
+ * side (pose `arc`: over the other arm on a high arc, or out from under it low). While the wheel unwinds, a hand grips
+ * again at its own home point of the rim (as near as it reaches), so the hands arrive home with the wheel. A hand lets
+ * go only while the other one holds (never both off); a hand that would be carried past its reach while the other is
+ * off lets the rim slide through its grip at the edge of its reach instead, and the other one, once close, too; back
+ * near straight ahead with the wheel still, the hands go home one at a time (a grip near home slides there).
+ * One hand (Bucharest): the right hand rests on the gear selector (mode 'rest') and never leaves it; the left one steers
+ * alone (`oneHand`): past its reach (`one.lo` / `one.hi`) it lets go and grips again further back on the left of the
+ * rim (`one.high` / `one.low`), the wheel unheld for that short move; while the wheel unwinds the rim slides back
+ * through the loose fist, which at straight ahead slides (or from far round moves) back to twelve.
+ * Small corrections never move a grip. Deterministic for a given series of (dt, A); thresholds in time and angle, so
+ * the frame rate does not change what the hands do.
  */
 export const REGRIP = {
-    lo: -0.6, hi: 2.3, over: 0.3,   // rad (own s): where a holding hand lets go; how far past that the rim may carry it before it slides through the grip
-    high: 1.95, low: 0.15,          // rad (own s): where a hand grips again, over the top / back on its own side
-    gap: 0.72,                      // rad: the least room between the two hands on the rim
+    lo: -0.6, hi: 2.6, over: 0.3,   // rad (own s): where a holding hand lets go; how far past that the rim may carry it before it slides through the grip
+    high: 2.2, low: 0.15,           // rad (own s): where a hand grips again, over the top / back on its own side
+    gap: 1.1,                       // rad: the least room between the two hands on the rim (more than a hand's width: the arm over the other one comes back across it)
     travel: [0.16, 0.3], rest: 0.34, // s: a move on the rim (shorter when the wheel turns fast); between the selector and the rim
+    room: 2.3, make: 6,           // rad of rim the hand crossed over makes between itself and the arriving one, sliding along the rim at rad/s
     hold: 0.1,                      // s: the least time a hand holds before it, or the other one, lets go
-    join: [0.4, 1.9],               // rad (left s): one-hand style, the right hand comes to help once the left one is this far down / over
+    one: { lo: 0.35, hi: 2.05, high: 1.45, low: 0.45, slide: 0.25, far: 0.6 }, // one-hand style (left s, rad): where the left hand lets go, down its side (≈ nine o'clock) / over the top (≈ one o'clock); where it grips again, just left of twelve to pull down / ≈ half past nine to pull up and over; rad/s toward straight ahead that slides the rim through the loose fist; how far from twelve it lifts off to go home rather than slide
     centre: 0.35, still: 0.45, calm: 0.6, // rad: "straight ahead" for going home; s the wheel must be still; rad/s that counts as still
     home: 0.1,                      // rad: a grip this close to its home point is home
 };
 export function rimGrips(style = 'ten-two') {
-    const R = REGRIP, PI = Math.PI, H = [0, 1].map((side) => ({ side, mode: 'hold', g: 0, home: 0, held: 1, t: 0, dur: 0, s0: 0, gT: 0, to: '' }));
-    let one = false, lastA = null, omega = 0, still = 0;
+    const R = REGRIP, PI = Math.PI, H = [0, 1].map((side) => ({ side, mode: 'hold', g: 0, home: 0, held: 1, t: 0, dur: 0, s0: 0, gT: 0, to: '', cross: false, pass: false, keep: 0 }));
+    let one = false, lastA = null, omega = 0, still = 0, lo = R.lo, hi = R.hi;
     const sOf = (side, psi) => side ? psi : PI - psi; // (also ψ from s)
-    const hard = (s) => Math.max(R.lo - R.over, Math.min(R.hi + R.over, s));
+    const hard = (s) => Math.max(lo - R.over, Math.min(hi + R.over, s));
     const ease = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
     const reset = (name) => {
-        one = name === 'one-hand';
+        one = name === 'one-hand'; lo = one ? R.one.lo : R.lo; hi = one ? R.one.hi : R.hi;
         H[0].home = one ? PI / 2 : PI - PI / 6; H[1].home = PI / 6;
-        for (const h of H) { h.mode = 'hold'; h.g = h.home; h.held = 1; h.t = 0; }
+        for (const h of H) { h.mode = 'hold'; h.g = h.home; h.held = 1; h.t = 0; h.cross = false; }
         if (one) H[1].mode = 'rest';
         lastA = null; omega = 0; still = 0;
+    };
+    /** where a moving hand grips the rim (own s): its target point of the rim, but never closer than `gap` to the other
+     *  hand on the side it set out for, and within reach */
+    const land = (h, A) => {
+        let sT = Math.max(lo, Math.min(hi, sOf(h.side, h.gT + A))); const o = H[1 - h.side]; // (it grips within its comfortable reach even if the rim has turned on past it)
+        if (h.keep && o.mode === 'hold') { const so = sOf(h.side, o.g + A); sT = hard(h.keep > 0 ? Math.max(sT, so + R.gap) : Math.min(sT, so - R.gap)); }
+        return sT;
     };
     /** the hand's own s now (a moving hand: where its arc has got to) */
     const sNow = (h, A) => {
         if (h.mode === 'hold') return sOf(h.side, h.g + A);
-        if (h.mode === 'move') { const sT = hard(sOf(h.side, h.gT + A)); return h.to === 'rest' ? h.s0 : h.s0 === null ? sT : h.s0 + (sT - h.s0) * ease(h.t); }
+        if (h.mode === 'move') { const sT = land(h, A); return h.to === 'rest' ? h.s0 : h.s0 === null ? sT : h.s0 + (sT - h.s0) * ease(h.t); }
         return null;
     };
     const holding = (h) => h.mode === 'hold' && h.held >= R.hold;
     /** start a move of hand h: to the rim point of own angle s (or 'rest'), from the rim (or from the selector) */
     const go = (h, A, s, to = 'rim') => {
         const from = h.mode === 'rest' ? null : sOf(h.side, h.g + A);
-        h.s0 = from; h.to = to; h.t = 0; h.mode = 'move';
+        h.s0 = from; h.to = to; h.t = 0; h.mode = 'move'; if (to === 'rest') h.cross = false;
         h.dur = to === 'rest' || from === null ? R.rest : Math.max(R.travel[0], Math.min(R.travel[1], R.travel[1] - 0.015 * Math.abs(omega)));
         if (to === 'rim') h.gT = sOf(h.side, s) - A;
+        const o = H[1 - h.side]; h.keep = to === 'rim' && o.mode === 'hold' ? Math.sign(s - sOf(h.side, o.g + A)) : 0; // (which side of the other hand it grips on)
+        h.pass = to === 'rim' && from !== null && o.mode === 'hold' && (o.g - h.g) * (o.g - h.gT) < 0; // (its way along the rim passes the other hand)
     };
     /** where hand h grips again: 'high' = toward the top (over the other arm), 'low' = back on its own side */
     const target = (h, A, kind) => {
@@ -383,13 +395,33 @@ export function rimGrips(style = 'ten-two') {
         const ds = (h.side ? omega : -omega);
         let s = kind === 'high' ? R.high : R.low;
         s -= ds * (h.mode === 'rest' ? R.rest : R.travel[0]) * 0.5; // (the rim moves on while the hand travels)
-        if (A * omega < 0 && !(one && h.side === 1)) s = sOf(h.side, h.home + A); // (unwinding: the point of the rim that brings it home at straight ahead)
+        if (A * omega < 0) s = sOf(h.side, h.home + A); // (unwinding: the point of the rim that brings it home at straight ahead)
         s = Math.max(R.lo + 0.1, Math.min(R.hi - 0.05, s));
-        if (so !== null && Math.abs(s - so) < R.gap) {
+        // keep the gap to the other hand where this one arrives: the other one rides on with the rim, but only up to the
+        // edge of its reach, where the rim slides through it and it stays put while this one's point comes on
+        if (so !== null && o.mode === 'hold') {
+            const dur = h.mode === 'rest' ? R.rest : R.travel[1], os = sOf(o.side, o.g + A), dso = o.side ? omega : -omega;
+            const oA = sOf(h.side, sOf(o.side, hard(os + dso * dur))), sA = s + ds * dur;
+            if (Math.abs(sA - oA) < R.gap) { const up = oA + R.gap, dn = oA - R.gap; s += (kind === 'high' ? (up - ds * dur <= R.hi ? up : dn) : (dn - ds * dur >= R.lo ? dn : up)) - sA; }
+        } else if (so !== null && Math.abs(s - so) < R.gap) {
             const up = so + R.gap, dn = so - R.gap;
             s = kind === 'high' ? (up <= R.hi ? up : dn) : (dn >= R.lo ? dn : up);
         }
         return s;
+    };
+    /** the one-hand style: only the left hand steers (the right one stays on the selector); past its reach it lets go
+     *  and grips again further back on the left of the rim (shuffling), no other hand holding meanwhile */
+    const oneHand = (dt, A) => {
+        const h = H[0], O = R.one; if (h.mode !== 'hold') return;
+        const s = sOf(0, h.g + A), ds = -omega;
+        if (h.held >= R.hold && (s < O.lo || s > O.hi)) { // over the top → back down to ≈ half past nine; down the side → back up to just left of twelve
+            const want = (s > O.hi ? O.low : O.high) - ds * R.travel[1] * 0.7; // (the rim moves on while the hand travels)
+            go(h, A, Math.max(O.lo, Math.min(O.hi - 0.1, want))); return;
+        }
+        if (still < R.still || Math.abs(A) > R.centre) return;
+        const d = h.home - h.g; if (Math.abs(d) < 1e-9) return;
+        if (Math.abs(d) > O.far && h.held >= R.hold) { go(h, A, sOf(0, h.home + A)); return; } // (far from twelve: lifts off and goes there)
+        h.g += Math.sign(d) * Math.min(Math.abs(d), 1.6 * dt); // (near: the loose fist slides the last bit along the rim)
     };
     const step = (dt, A) => {
         dt = Math.max(0, dt);
@@ -397,58 +429,64 @@ export function rimGrips(style = 'ten-two') {
         const dA = A - lastA, w = dt > 0 ? dA / dt : 0; lastA = A;
         omega += (w - omega) * (1 - Math.exp(-dt * 25));
         still = Math.abs(omega) < R.calm ? still + dt : 0;
-        const unwind = A * omega < 0 && Math.abs(omega) > R.calm;
+        const near = H[0].mode === 'hold' && H[1].mode === 'hold' ? Math.abs(H[0].g - H[1].g) : Infinity; // (rad of rim between two holding hands)
         for (const h of H) {
+            h.g0 = h.g;
             if (h.mode === 'move') {
                 h.t += dt / h.dur;
-                if (h.t >= 1) { if (h.to === 'rest') h.mode = 'rest'; else { h.mode = 'hold'; h.g = sOf(h.side, hard(sOf(h.side, h.gT + A))) - A; } h.held = 0; h.t = 0; }
+                if (h.t >= 1) { if (h.to === 'rest') h.mode = 'rest'; else { h.mode = 'hold'; h.g = sOf(h.side, land(h, A)) - A; } h.held = 0; h.t = 0; }
             } else if (h.mode === 'hold') {
                 h.held += dt;
-                if (one && h.side === 0 && H[1].mode !== 'hold' && unwind && Math.abs(h.g - dA - h.home) < Math.abs(h.g - h.home)) h.g -= dA; // (one-hand style, the wheel unwinding: it slides back through the loose fist, the hand stays)
+                if (one && A * omega < 0 && Math.abs(omega) > R.one.slide && Math.abs(h.g - dA - h.home) < Math.abs(h.g - h.home)) h.g -= dA; // (one-hand style, the wheel unwinding: it slides back through the loose fist, the hand stays)
+                const o = H[1 - h.side];
+                if (!one && o.mode === 'move' && o.cross && o.to === 'rim') { // (making room: the hand the other one crosses over slides on along the rim, away from where that one grips)
+                    const d = h.g - o.gT, need = R.room - Math.abs(d); if (need > 0) h.g += Math.sign(d || 1) * Math.min(need, R.make * dt);
+                }
                 const s = sOf(h.side, h.g + A), c = hard(s); if (c !== s) h.g = sOf(h.side, c) - A; // (the rim slides through the grip at the edge of the reach)
             }
         }
+        // two holding hands never close in on each other: when one is held at the edge of its reach (the rim slides
+        // through it), the rim slides through the other one too once they are this close
+        if (H[0].mode === 'hold' && H[1].mode === 'hold' && dA !== 0) {
+            const d = Math.abs(H[0].g - H[1].g);
+            if (d < R.gap * 1.2 && d < near) for (const h of H) if (Math.abs(h.g - h.g0) < 1e-12) h.g -= dA;
+        }
+        for (const h of H) { const o = H[1 - h.side]; if (h.cross && h.mode === 'hold' && o.mode === 'hold' && sOf(0, H[0].g + A) + sOf(1, H[1].g + A) < PI - 0.1) h.cross = false; } // (the arms no longer crossed)
         if (H[0].mode === 'move' || H[1].mode === 'move') return;
-        // a hand past its reach lets go (the one further past first) when the other one holds; in the one-hand style
-        // the resting hand comes to help first
-        if (one && unwind && H[1].mode === 'hold' && H[1].held >= R.hold && holding(H[0])) { go(H[1], A, 0, 'rest'); return; } // (one-hand style: the right hand goes back to the selector as the wheel unwinds)
+        if (one) { oneHand(dt, A); return; }
+        // a hand past its reach lets go (the one further past first) when the other one holds (at once if the rim
+        // already slides through its grip at the edge of its reach)
         const past = (h) => { if (h.mode !== 'hold') return 0; const s = sOf(h.side, h.g + A); return s < R.lo ? R.lo - s : s > R.hi ? s - R.hi : 0; };
         const order = past(H[0]) >= past(H[1]) ? [H[0], H[1]] : [H[1], H[0]];
         for (const h of order) {
             if (past(h) <= 0 || h.held < R.hold) continue;
             const o = H[1 - h.side], s = sOf(h.side, h.g + A);
-            if (one && h.side === 1 && holding(o)) { const sl = sOf(0, o.g + A); if (sl > R.join[0] && sl < R.join[1]) { go(h, A, 0, 'rest'); return; } } // (one-hand style: the left hand manages alone again, the right one goes back to the selector)
-            if (holding(o)) { go(h, A, target(h, A, s < R.lo ? 'high' : 'low')); return; }
-            if (o.mode === 'rest' && !unwind && Math.abs(A) > R.centre) { go(o, A, target(o, A, s > R.hi ? 'high' : 'low')); return; } // (the left hand gone over the top → the right one crosses over to the top; gone down its side → the right one pushes up from its own side)
+            if (holding(o) || (o.mode === 'hold' && past(h) >= R.over - 1e-6)) { go(h, A, target(h, A, s < R.lo ? 'high' : 'low')); if (s < R.lo) { h.cross = true; o.cross = false; } return; } // (going high = over the other arm)
         }
-        // arms crossed (the right hand left of the left one) once the hand that crossed over holds: the hand under it
-        // lets go and goes back to its own side
-        if (holding(H[0]) && holding(H[1]) && sOf(0, H[0].g + A) + sOf(1, H[1].g + A) > PI + 0.05) {
-            const h = H[0].held >= H[1].held ? H[0] : H[1]; go(h, A, target(h, A, 'low')); return;
-        }
-        if (one && H[1].mode === 'rest' && holding(H[0]) && !unwind && Math.abs(A) > R.centre) {
-            const s = sOf(0, H[0].g + A);
-            if (s < R.join[0] || s > R.join[1]) { go(H[1], A, target(H[1], A, s > R.join[1] ? 'high' : 'low')); return; }
+        // arms crossed (the right hand left of the left one) as soon as the hand that crossed over grips: the hand under
+        // it lets go and goes back to its own side
+        if (H[0].mode === 'hold' && H[1].mode === 'hold' && sOf(0, H[0].g + A) + sOf(1, H[1].g + A) > PI + 0.05) {
+            const h = H[0].held >= H[1].held ? H[0] : H[1]; if (h.held >= R.hold) { go(h, A, target(h, A, 'low')); return; } // (as soon as the other one grips)
         }
         // home: wheel straight and still, one hand at a time
         if (still < R.still || Math.abs(A) > R.centre) return;
-        for (const h of H) if (h.mode === 'hold' && (Math.abs(h.g - h.home) <= R.home || (one && h.side === 0 && H[1].mode === 'rest'))) { const d = h.home - h.g; h.g += Math.sign(d) * Math.min(Math.abs(d), (h.side === 0 && one ? 1.6 : 0.5) * dt); } // (a grip near home, or the loose left fist alone on the rim, slides the last bit)
-        if (one && H[1].mode === 'rest') return;
+        for (const h of H) if (h.mode === 'hold' && Math.abs(h.g - h.home) <= R.home) { const d = h.home - h.g; h.g += Math.sign(d) * Math.min(Math.abs(d), 0.5 * dt); } // (a grip near home slides the last bit)
         for (const h of H) {
-            const o = H[1 - h.side]; if (one && h.side === 1) continue; // (in the one-hand style the right hand's home is the selector)
+            const o = H[1 - h.side];
             if (h.mode === 'hold' && Math.abs(h.g - h.home) > R.home && holding(o) && h.held >= R.hold) { go(h, A, sOf(h.side, h.home + A)); return; }
         }
-        if (one && H[1].mode === 'hold' && holding(H[0]) && Math.abs(H[0].g - H[0].home) <= R.home && H[1].held >= R.hold) go(H[1], A, 0, 'rest');
     };
     /** what hand `side` does now: psi = the rim point it is at (or comes from / goes to), rim 1 = at the rim … 0 = on
      *  the selector, lift 0 … 1 = how far off the rim on its arc, open 0 … 1 = how far its fingers have let go, span =
      *  rad of rim the arc covers */
     const pose = (side, A, out = {}) => {
-        const h = H[side];
+        const h = H[side], o = H[1 - side];
+        out.over = h.cross ? 1 : o.cross ? -1 : 0; // (1 = this arm crosses over the other one, −1 = the other one crosses over it)
+        out.arc = h.mode !== 'move' || h.to !== 'rim' || h.s0 === null ? 0 : h.cross ? 1 : o.cross ? -1 : h.pass ? 1 : 0; // (a move over the other arm, under it, or past the other hand: over it)
         if (h.mode === 'rest') { out.psi = PI / 6 + A; out.rim = 0; out.lift = 0; out.open = 0; out.span = 0; return out; }
-        const s = h.mode === 'hold' ? sOf(side, h.g + A) : h.s0 === null || h.to === 'rest' ? (h.s0 === null ? hard(sOf(side, h.gT + A)) : h.s0) : sNow(h, A);
+        const s = h.mode === 'hold' ? sOf(side, h.g + A) : h.s0 === null || h.to === 'rest' ? (h.s0 === null ? land(h, A) : h.s0) : sNow(h, A);
         out.psi = sOf(side, s);
-        out.span = h.mode === 'move' && h.s0 !== null && h.to === 'rim' ? Math.abs(hard(sOf(side, h.gT + A)) - h.s0) : 0;
+        out.span = h.mode === 'move' && h.s0 !== null && h.to === 'rim' ? Math.abs(land(h, A) - h.s0) : 0;
         if (h.mode === 'hold') { out.rim = 1; out.lift = 0; out.open = 0; return out; }
         const t = Math.max(0, Math.min(1, h.t)), e = ease(t);
         out.rim = h.s0 === null ? e : h.to === 'rest' ? 1 - e : 1;
@@ -474,13 +512,20 @@ export function rimGrips(style = 'ten-two') {
  * with the rim and gives in a
  * little to the forearm, the back of the hand stays toward the driver's eye, the wrist bends within its range and the
  * elbow follows the hand (out and up for a hand that crosses over the wheel, down and in for one that goes down its
- * side). honk(): the right palm goes
+ * side, never in across the chest). Arms crossed (hand over hand): the crossing hand travels on an arc lifted toward
+ * the driver; the arm under it drops its elbow, grips more from outside and leaves low across the wheel's face (XARM),
+ * so the arms do not pass through each other (game/dev/driver-arms-clear.test.mjs). honk(): the right palm goes
  * to the hub pad and back.
  */
 export const DRIVER_HOLD = { bucharest: 'one-hand', seattle: 'ten-two' };
 const UPPER_ARM = 0.33, REACH = 0.06;           // m shoulder → elbow; how far a shoulder comes forward for a far hand
 const ROLL = { rest: 0.7, min: -0.4, max: 1.2, top: 0.3 }; // rad the wrist lies round the rim from straight toward the driver (+ = over the top, toward the hub)
 const SLANT = { rest: 0.45, min: 0.25, max: 0.85 }; // rad the rim runs across the palm from square (a power grip: index base → heel of the hand)
+// arms crossed, hand over hand: m the elbow of the arm under drops and goes out; m a hand coming out from under lifts
+// toward the driver / dips in across the wheel's face; rad the grip of the arm under rolls down, and how much squarer
+// both grips get; m the arc of a hand going over the other arm (up the wheel's face / toward the driver); the least
+// share of an elbow's way out to its own side
+const XARM = { down: 0.6, out: 0.1, lift: 0.015, dip: 0.1, roll: 1, square: 0.3, arc: 0.04, arcBack: 0.12, elbow: 0.2 };
 const BACK_EYE = 0.3, FLEX = 0.85, FOLLOW = 1.5, ADAPT = 0.2; // the least the back of a hand on the rim faces the driver's eye (cos); rad the wrist bends at most; how hard the elbow follows the hand; share of the forearm's pull the grip gives in to
 export function makeDriverHands(material, wheel, { rest = null, body = null } = {}) {
     const hands = new FirstPersonHands(material, { aMat: true, name: 'driver-hands' });
@@ -488,7 +533,7 @@ export function makeDriverHands(material, wheel, { rest = null, body = null } = 
     const ax = new THREE.Vector3(0, -Math.sin(wheel.tilt), Math.cos(wheel.tilt)), up = new THREE.Vector3(0, Math.cos(wheel.tilt), Math.sin(wheel.tilt)), ex = new THREE.Vector3(1, 0, 0);
     const rad = new THREE.Vector3(), tan = new THREE.Vector3(), hO = new THREE.Vector3(), hX = new THREE.Vector3(), hY = new THREE.Vector3(), hZ = new THREE.Vector3(), wr = new THREE.Vector3(), dir = new THREE.Vector3(), pole = new THREE.Vector3();
     const restZ = new THREE.Vector3(-0.15, -0.25, 0.95).normalize(); // the resting hand's wrist: back, a little toward the driver (the forearm's way) and down (the heel low on the selector, the knuckles up)
-    const roll = [ROLL.rest, ROLL.rest], slant = [SLANT.rest, SLANT.rest];
+    const roll = [ROLL.rest, ROLL.rest], slant = [SLANT.rest, SLANT.rest], cross = [0, 0]; // cross: −1 … 1 = this arm under … over the other one (eased)
     let horn = 0, hornT = 0, ready = false, style = '', lying = false; const LIFT = 0.035; // (m: how far toward the driver a travelling hand lifts off the rim)
     const grips = rimGrips('ten-two'), st = {}, sel = newPose(), bendMix = [0, 0, 0], shareMix = [0, 0, 0, 0];
     /** the right hand on the console's buttons, palm down: the heel of the hand on the housing, the index finger on a
@@ -538,7 +583,9 @@ export function makeDriverHands(material, wheel, { rest = null, body = null } = 
         if (lift > 0 || open > 0) { // off the rim: lifted toward the driver and out a little, the fingers let go
             rad.copy(ex).multiplyScalar(Math.cos(st.psi)).addScaledVector(up, Math.sin(st.psi));
             const span = Math.min(1, st.span / 1.6); // (a long move, over the other arm: higher and in across the wheel's face)
-            q.o.addScaledVector(ax, (LIFT + 0.05 * span) * lift).addScaledVector(rad, (0.012 - 0.05 * span) * lift);
+            if (st.arc < 0) q.o.addScaledVector(ax, XARM.lift * lift).addScaledVector(rad, -XARM.dip * lift); // (out from under the arm that crossed over it: in across the wheel's face, below that forearm)
+            else if (st.arc > 0) q.o.addScaledVector(up, XARM.arc * lift).addScaledVector(ax, XARM.arcBack * lift).addScaledVector(rad, 0.012 * lift); // (over the other arm: a high arc toward the driver, clear of the hand and forearm under it)
+            else q.o.addScaledVector(ax, (LIFT + 0.05 * span) * lift).addScaledVector(rad, (0.012 - 0.05 * span) * lift);
             q.curl *= 1 - 0.35 * open; if (q.thumb > 0) q.thumb *= 1 - open; q.tuck = Math.max(q.tuck, 0.4 * open);
         }
     };
@@ -550,6 +597,7 @@ export function makeDriverHands(material, wheel, { rest = null, body = null } = 
         for (let side = 0; side < 2; side++) {
             const q = hands.pose[side], sx = side ? 1 : -1;
             place(side, wheelAngle, q); const onRim = st.rim, psi = st.psi;
+            cross[side] += (st.over - cross[side]) * (1 - Math.exp(-10 * dt));
             if (side === 1 && horn > 0) { // the palm on the hub pad: flat hand, the wrist toward the lower right
                 const h = smooth(horn), psi = -1.05, c0 = q.curl;
                 hY.copy(ax); hZ.copy(ex).multiplyScalar(Math.cos(psi)).addScaledVector(up, Math.sin(psi)); hX.crossVectors(hY, hZ);
@@ -564,6 +612,10 @@ export function makeDriverHands(material, wheel, { rest = null, body = null } = 
             if (body) q.shoulder.copy(body.shoulder[side]); else q.shoulder.set(side ? SHOULDER.x : -SHOULDER.x, SHOULDER.y, SHOULDER.z).applyQuaternion(head.quaternion).add(head.position);
             const across = smooth((-sx * (q.o.x - C.x) / R + 0.25) / 1.1), high = smooth((q.o.y - C.y) / R), lift = onRim * across * (0.45 + 0.55 * high);
             q.elbow.set(q.shoulder.x + sx * (0.13 + 0.3 * lift), Math.min(q.shoulder.y, wr.y) - 0.3 + 0.5 * lift, (q.shoulder.z + wr.z) * 0.5 + 0.05);
+            // arms crossed (hand over hand): the arm under the one that crossed over drops its elbow, so the forearms pass
+            // one above the other
+            const cd = Math.max(0, -cross[side]);
+            q.elbow.y -= XARM.down * cd; q.elbow.x += sx * XARM.out * cd;
             if (!body) { q.elbow.set(wr.x + sx * (0.12 + 0.1 * lift), wr.y - 0.16 + 0.2 * lift, wr.z + 0.36); }
             else {
                 // with a body: the shoulder comes forward a little for a hand that is far away; the elbow lies where a
@@ -575,6 +627,7 @@ export function makeDriverHands(material, wheel, { rest = null, body = null } = 
                 const span = Math.min(FOREARM + UPPER_ARM - 0.002, far), along = (FOREARM * FOREARM - UPPER_ARM * UPPER_ARM + span * span) / (2 * span), out = Math.sqrt(Math.max(0, FOREARM * FOREARM - along * along));
                 pole.subVectors(q.elbow, wr); pole.addScaledVector(dir, -pole.dot(dir)); if (pole.lengthSq() < 1e-8) pole.set(0, -1, 0); pole.normalize();
                 if (onRim > 0) { hO.copy(q.z).addScaledVector(dir, -q.z.dot(dir)); if (hO.lengthSq() > 1e-6) pole.addScaledVector(hO.normalize(), FOLLOW * onRim).normalize(); } // the forearm follows the hand
+                if (pole.x * sx < XARM.elbow) { pole.x += sx * (XARM.elbow - pole.x * sx); pole.addScaledVector(dir, -pole.dot(dir)).normalize(); } // (the elbow stays out on its own side, never in across the chest toward the other one)
                 q.elbow.copy(wr).addScaledVector(dir, along).addScaledVector(pole, out);
             }
             // the grip on the rim (roll round it, slant across the palm) eases toward the forearm, a little each frame
@@ -587,9 +640,10 @@ export function makeDriverHands(material, wheel, { rest = null, body = null } = 
                 pole.subVectors(head.position, q.o).normalize(); const er = pole.dot(rad), ea = pole.dot(ax), phi = Math.atan2(ea, er), amp = Math.hypot(er, ea);
                 if (amp > BACK_EYE) { const half = Math.acos(BACK_EYE / amp); let d = want - phi; d = Math.atan2(Math.sin(d), Math.cos(d)); want = phi + Math.max(-half, Math.min(half, d)); }
                 want = Math.max(fore - FLEX, Math.min(fore + FLEX, want));
+                want += XARM.roll * Math.max(0, -cross[side]); // (crossed: the arm under grips more from outside, its wrist low)
                 want = Math.max(ROLL.min, Math.min(ROLL.max, want));
                 roll[side] += (want - roll[side]) * (1 - Math.exp(-12 * dt));
-                const lean = Math.max(SLANT.min, Math.min(SLANT.max, SLANT.rest + (Math.atan2(along, across) - SLANT.rest) * ADAPT));
+                const lean = Math.max(SLANT.min, Math.min(SLANT.max, SLANT.rest + (Math.atan2(along, across) - SLANT.rest) * ADAPT - XARM.square * Math.abs(cross[side])));
                 slant[side] += (lean - slant[side]) * (1 - Math.exp(-12 * dt));
             }
         }

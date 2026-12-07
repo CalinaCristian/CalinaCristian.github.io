@@ -238,7 +238,11 @@ exports plus focused modules; importers never import the parts.
 - Light sets: Three keys each lit program on the light counts, so `Renderer3D` compiles every mesh's program for each
   set the frame can be in (sun shadow on / off × lamp pool shown / hidden) ahead of use (`_stepLightWarm`, one new
   program per frame at most, restarted by `setScene`, a tier change and `setLamps`). A light that a scene shows and
-  hides itself changes the set too: keep it in the scene with intensity 0 instead.
+  hides itself changes the set too: keep it in the scene with intensity 0 instead. A tier change (`_switchLevel`)
+  compiles the new tier's post passes and its light set (shadow, lamp light count) ahead the same way, draws one mesh
+  per material and vertex layout once into a 4×4 target (`_drawWarm`: pipelines built at a first draw), then applies it
+  (spec 10 R10.5e). Without the parallel-compile extension a warm-up frame finishes linking what it started
+  (`settlePrograms`); otherwise the first frame that drew the programs waited for all of them.
 - `setClock` applies the look at once (night switch, ambient probe) only when the call changes the clock (a jump of
   more than a minute, another override, place or time scale); the running date passed every frame is a plain update.
 - `CockpitDisplays` (`cockpit-displays.js`) redraws the cluster and nav screen after post-processing at a bounded output

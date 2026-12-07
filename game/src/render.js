@@ -14,7 +14,7 @@ import { CockpitDisplays, displayPixelRatio } from './cockpit-displays.js';
 import { FinalShader, makeSkyMaterial, makeSurfU, makeTreeU } from './render-shaders.js';
 import { mixin } from './mixin.js';
 import { setFleetDetail } from './vehicles.js';
-import { LightingMethods, OVERRIDES } from './render-lighting.js';
+import { LightingMethods, OVERRIDES, settlePrograms } from './render-lighting.js';
 import { WeatherMethods } from './render-weather.js';
 import { LAMP_RANGE, LampMethods } from './render-lamps.js';
 
@@ -41,6 +41,29 @@ const LEAN_MAX = 5; // the light profile (spec 10 R10.5c): auto starts at 'low' 
 const SHADOW_SPAN = 160; // metres covered by the sun's shadow map (tier.span overrides: fewer casters, sharper texels on cheaper tiers)
 const ENV_REBUILD_DEG = 3;       // PMREM environment rebuilt when the sun moved more than this …
 const SHADOW_DIR_DEG = 0.15;     // sun direction used for shadows is quantised (no slow shadow crawl)
+
+/** the materials a post pass renders with (its own material properties, arrays of them and its full-screen quad's) */
+function passMaterials(pass) {
+    const out = new Set();
+    for (const v of Object.values(pass || {})) {
+        if (v?.isMaterial) out.add(v);
+        else if (Array.isArray(v)) { for (const m of v) if (m?.isMaterial) out.add(m); }
+        else if (v?.material?.isMaterial && !v.isObject3D) out.add(v.material);
+    }
+    return [...out];
+}
+
+/** one mesh per material and vertex layout: a pipeline is built per program and layout, not per mesh */
+function onePerKind(meshes) {
+    const seen = new Set(), out = [];
+    for (const o of meshes) {
+        const g = o.geometry; if (!g) continue;
+        const mats = Array.isArray(o.material) ? o.material.map(m => m?.id).join('.') : o.material?.id;
+        const key = `${mats}|${Object.keys(g.attributes).join()}|${g.index ? 1 : 0}|${o.isInstancedMesh ? 1 : 0}${o.isSkinnedMesh ? 1 : 0}${o.isPoints ? 1 : 0}${o.isLine ? 1 : 0}${o.isSprite ? 1 : 0}`;
+        if (!seen.has(key)) { seen.add(key); out.push(o); }
+    }
+    return out;
+}
 
 // ---------------------------------------------------------------------------
 export class Renderer3D {
@@ -133,10 +156,13 @@ export class Renderer3D {
     }
 
     get renderer() { return this._renderer; }
+    /** the tier a quality switch is being compiled for (null when none is pending) */
+    get pendingQuality() { return this._levelJob ? this._levelJob.tier.name : null; }
+    _flushLevelJob() { const J = this._levelJob; if (J) { this._levelJob = null; this._applyLevel(J.level); } }
 
     /** District replacement: drop scene references without resizing the persistent light pool or cockpit targets. */
     releaseScene() {
-        this._cancelEnvJob();
+        this._cancelEnvJob(); this._flushLevelJob();
         const retained = [this.sun, this.sun.target, this.probe, this.sky, this._lampGroup, this._discs].filter(Boolean);
         for (const o of retained) o.removeFromParent();
         for (const k of ['rain', 'snow']) if (this[k]) { this[k].mesh.removeFromParent(); this[k].dispose(); this[k] = null; }
@@ -161,6 +187,7 @@ export class Renderer3D {
      * @param {{sky?: THREE.Object3D, replaceLights?: boolean, units?: 'kmh'|'mph'}} o  sky = the world's own sky dome to hide
      */
     setScene(scene, camera, env, o = {}) {
+        this._flushLevelJob(); // (a quality switch still being compiled ahead: the new scene starts at that tier)
         this.scene = scene; this.camera = camera; this.env = env; this.mph = o.units === 'mph';
         this._sourceBackdrops = []; this._resetLightWarm();
         scene.traverse(object => { if (Number.isFinite(object.userData?.sourceProjection?.cameraFarM)) this._sourceBackdrops.push(object); });
@@ -258,14 +285,14 @@ export class Renderer3D {
         else level = typeof q === 'number' ? q : (NAMED[q] ?? 1);
         this.qualityName = this.auto ? 'auto' : (typeof q === 'number' ? QUALITY_LADDER[q].name : q);
         this._block = {}; this._backoff = {};
-        this._applyLevel(level);
+        this._switchLevel(level);
     }
     /** The light profile (spec 10 R10.5c), for a device whose browser ended a page of the game: auto quality stays at
      *  'low' or below, the cockpit displays are drawn with the world (no output-resolution buffer), and no light set is
      *  compiled ahead. The player's own quality choice turns it off. */
     setLean(on) {
         this.lean = !!on; this.cockpitDisplays.sharp = !this.lean;
-        if (this.auto) this.setQuality('auto'); else this._applyLevel(this.level);
+        if (this.auto) this.setQuality('auto'); else this._switchLevel(this.level);
     }
     /** layer 3 = the buildings' fine detail (roof edges, chimneys, entrances: building-fine-detail.js): main view only, and
      *  only on the medium and higher tiers of non-touch devices, so the cheaper tiers keep their triangle and draw-call count */
@@ -313,6 +340,85 @@ export class Renderer3D {
         this.stats.lean = this.lean;
         Object.assign(this.stats, { pixelRatio: pr, shadows: t.shadow, post: t.post + (t.ao ? '+ao' : ''), quality: this.auto ? `auto (${t.name})` : t.name, auto: this.auto, level });
     }
+    /**
+     * A quality change during play (the player's choice or an automatic step). Three keys each lit program on the light
+     * counts (the sun's shadow, the street-lamp lights of the tier's pool) and the post passes have programs of their own,
+     * so the first frame of another tier compiled every lit program of the scene and the new passes at once: 44 programs
+     * and a 2.5 s frame in software GL going from Low to High in Cișmigiu (hitch-probe.cjs), and at night every automatic
+     * step changed the lamp light count. The new tier is compiled ahead instead, over a few frames, while the current one
+     * keeps drawing: its post passes, the cockpit displays, then every mesh of the scene in the light set the new tier will
+     * show (several programs a frame where the browser compiles in parallel, one a frame elsewhere); it is applied once
+     * every program is ready. Without a scene, or in the light profile (no programs compiled ahead), it applies at once.
+     */
+    _switchLevel(level) {
+        level = THREE.MathUtils.clamp(level, 0, QUALITY_LADDER.length - 1);
+        if (this._levelJob?.level === level) return;
+        this._levelJob = null;
+        if (level === this.level && this.tier) { this._applyLevel(level); return; }
+        if (!this.scene || !this.camera || this.lean || !this.tier) { this._applyLevel(level); return; }
+        const t = QUALITY_LADDER[level], lamps = this.lamps?.length ? (t.lamps || 0) : 0;
+        const set = { s: !!t.shadow && this._sunShadows !== false, l: lamps > 0 && (this._lampK || 0) > 0, n: lamps };
+        const cur = this.tier, curLamps = this.lamps?.length ? (cur.lamps || 0) : 0;
+        // nothing new to compile: the same light state and no pass the current tier lacks
+        const sameLight = set.s === this.sun.castShadow && (set.l ? curLamps === lamps && this._lampGroup.visible : !this._lampGroup.visible);
+        const newPass = (t.post === 'full' && !this.bloomPass) || (t.post !== 'off' && t.aa === 'smaa' && !this.smaaPass) || (t.aa === 'fxaa' && !this.fxaaPass) || (t.post !== 'off' && t.ao && !this.gtaoPass) || (t.post === 'off') !== (cur.post === 'off');
+        if (sameLight && !newPass) { this._applyLevel(level); return; }
+        const parallel = !!this._renderer.extensions.get?.('KHR_parallel_shader_compile');
+        this._levelJob = { level, tier: t, set, stage: 'passes', mats: null, W: null, frames: 0, t0: performance.now(), maxNew: parallel ? 8 : 1, budget: parallel ? 4 : 3 };
+    }
+    /** the pending quality switch's warm-up, one frame of it (advanceEnvironment); true while one is pending */
+    _stepLevelJob() {
+        const J = this._levelJob; if (!J) return false;
+        if (!this.scene || !this.camera) { this._levelJob = null; return false; }
+        const r = this._renderer, t = J.tier; J.frames++;
+        const keep = { target: r.getRenderTarget(), face: r.getActiveCubeFace(), mip: r.getActiveMipmapLevel() };
+        try {
+            if (J.stage === 'passes') {
+                if (!J.mats) {
+                    if (t.post !== 'off' && t.ao && !this.gtaoPass) { if (!this._gtaoClass) { this._loadGtao().catch(() => {}); if (J.frames < 600) return true; } else this._makeGtao(); }
+                    const passes = [];
+                    if (t.post === 'full') passes.push(this._pass('bloomPass'));
+                    if (t.post !== 'off' && t.aa === 'smaa') passes.push(this._pass('smaaPass'));
+                    else if (t.post !== 'off' && t.aa === 'fxaa') passes.push(this._pass('fxaaPass'));
+                    if (t.post !== 'off' && t.ao && this.gtaoPass) passes.push(this.gtaoPass);
+                    if (t.post !== 'off') passes.push(this.outputPass, this.finalPass);
+                    const last = t.post === 'off' ? null : t.aa === 'smaa' ? this.smaaPass : t.aa === 'fxaa' ? this.fxaaPass : this.finalPass;
+                    J.mats = [];
+                    for (const p of passes) for (const m of passMaterials(p)) { J.mats.push([m, this.composer.readBuffer]); if (p === last) J.mats.push([m, null]); }
+                }
+                const Q = this._warmQuad || (this._warmQuad = (() => { const scene = new THREE.Scene(), mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); mesh.frustumCulled = false; scene.add(mesh); return { scene, mesh, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) }; })());
+                const t0 = performance.now(), n0 = r.info.programs.length;
+                while (J.mats.length && r.info.programs.length - n0 < J.maxNew && performance.now() - t0 < J.budget) {
+                    const [m, target] = J.mats.shift(); Q.mesh.material = m; r.setRenderTarget(target); r.compile(Q.scene, Q.cam);
+                }
+                Q.mesh.material = null;
+                settlePrograms(r, n0);
+                if (!J.mats.length) J.stage = 'cockpit';
+                return true;
+            }
+            if (J.stage === 'cockpit') { const n0 = r.info.programs.length; this.cockpitDisplays.prewarm(this.camera, this.scene, t.post === 'off'); settlePrograms(r, n0); J.stage = 'meshes'; return true; }
+            if (J.stage === 'meshes') {
+                if (!J.W) J.W = this._warmJob([J.set]);
+                if (this._stepWarmJob(J.W, J.budget, J.maxNew)) { J.stage = 'draw'; J.W = this._warmJob([J.set]); J.W.meshes = onePerKind(J.W.meshes); }
+                return true;
+            }
+            if (J.stage === 'draw') { // one draw of each mesh in the new set: the pipelines some backends build at a first draw
+                if (this._drawWarm(J.W, J.set, { maxMats: J.maxNew > 1 ? 12 : 4, maxBytes: 4e6, maxPx: 2.2e6 })) { J.stage = t.post !== 'off' && t.ao && this.gtaoPass ? 'normals' : 'ready'; J.W = null; }
+                return true;
+            }
+            if (J.stage === 'normals') { // the GTAO prepass draws the scene with one normal material: its programs per mesh kind
+                if (!J.W) J.W = this._warmJob([J.set], this.gtaoPass.normalMaterial);
+                if (this._stepWarmJob(J.W, J.budget, J.maxNew)) { J.stage = 'ready'; J.W = null; }
+                return true;
+            }
+            // every program compiled ahead is linked (parallel compile: the first draw would otherwise wait for it)
+            if (J.frames < 600 && r.info.programs.some(p => !p.isReady())) return true;
+        } catch (e) { console.warn('[render] quality warm-up', e); }
+        finally { r.setRenderTarget(keep.target, keep.face, keep.mip); }
+        this._levelJob = null; this.switchStats = { level: J.level, frames: J.frames, ms: Math.round(performance.now() - J.t0) };
+        this._applyLevel(J.level);
+        return false;
+    }
     _buildPasses() {
         const t = this.tier, c = this.composer, w = this.width, h = this.height;
         for (const p of [...c.passes]) c.removePass(p);
@@ -324,58 +430,67 @@ export class Renderer3D {
         c.addPass(this.renderPass);
         c.addPass(this.cockpitDisplays.capturePass);
         if (t.ao && this.scene && this.camera) { // (GTAO needs a camera: an 'ultra' set before the first scene is built at setScene)
-            if (!this.gtaoPass) this._gtaoLoading ??= import('../vendor/addons/GTAOPass.js').then(({ GTAOPass }) => {
+            if (!this.gtaoPass) this._gtaoLoading ??= this._loadGtao().then(() => {
                 if (!this.tier.ao || !this.scene || !this.camera) return;
-                this.gtaoPass = new GTAOPass(this.scene, this.camera, w, h);
-                // The pass draws the scene's normals with one override material. A mesh whose shape lives in its own vertex
-                // shader is drawn there in its rest shape: the walkers' hidden outfit parts (an umbrella canopy, a backpack, a
-                // coat skirt on everyone) and unposed limbs became faint boxes and stray dark patches around people at Ultra
-                // (owner: "shadows for pedestrians, invisible boxes"). Such meshes (userData.skipNormalPrepass) sit that
-                // prepass out; they are still drawn, lit and shadowed as before.
-                { const pass = this.gtaoPass, hide = pass.overrideVisibility.bind(pass), show = pass.restoreVisibility.bind(pass), parked = [];
-                  // A transparent mesh (fountain jets and spray, glass, water) is drawn opaque by that override material too: the
-                  // fountains' jets became grey ghost shapes ("fountains are still just a shadow"). Transparent meshes sit it out as well.
-                  const skip = o => o.userData?.skipNormalPrepass || (o.isMesh && (Array.isArray(o.material) ? o.material.some(m => m?.transparent) : o.material?.transparent));
-                  // (parked meshes are flagged too: a pre-render hook that sets its own mesh's visibility, the crowd's, must leave it off)
-                  pass.overrideVisibility = () => { hide(); pass.scene?.traverse(o => { if (o.visible && skip(o)) { o.visible = false; o.userData.prepassParked = true; parked.push(o); } }); };
-                  pass.restoreVisibility = () => { for (const o of parked) { o.visible = true; delete o.userData.prepassParked; } parked.length = 0; show(); };
-                  // A parked mesh that brings its own posed prepass material (the crowd: crowd.js crowdNormalMaterial) is then drawn
-                  // into the same normal / depth target alone (layer 31). Without its depth the occlusion of whatever stands behind a
-                  // person was painted over them (owner, 2026-11-15: "people are seethrough?", a seated visitor at a café terrace).
-                  const renderOverride = pass.renderOverride.bind(pass);
-                  pass.renderOverride = (renderer, material, target, clearColor, clearAlpha) => {
-                      renderOverride(renderer, material, target, clearColor, clearAlpha);
-                      const own = material === pass.normalMaterial ? parked.filter(o => o.userData.prepassMaterial) : [];
-                      if (!own.length || !pass.scene || !pass.camera) return;
-                      const cam = pass.camera, scene = pass.scene, mask = cam.layers.mask, bg = scene.background, auto = renderer.autoClear, sm = renderer.shadowMap, smAuto = sm.autoUpdate, smNeeds = sm.needsUpdate;
-                      const saved = own.map(o => [o, o.material, o.layers.mask]);
-                      for (const o of own) { o.visible = true; delete o.userData.prepassParked; o.material = o.userData.prepassMaterial; o.layers.set(31); }
-                      cam.layers.set(31); scene.background = null; sm.autoUpdate = false; sm.needsUpdate = false; renderer.setRenderTarget(target); renderer.autoClear = false;
-                      try { renderer.render(scene, cam); }
-                      finally { cam.layers.mask = mask; scene.background = bg; renderer.autoClear = auto; sm.autoUpdate = smAuto; sm.needsUpdate = smNeeds; for (const [o, m, l] of saved) { o.material = m; o.layers.mask = l; o.visible = false; o.userData.prepassParked = true; } }
-                  }; }
-                this.gtaoPass.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1 });
-                this.gtaoPass.blendIntensity = 0.85;
+                this._makeGtao(w, h);
                 if (this.tier.ao) this._buildPasses();
             }).finally(() => { this._gtaoLoading = null; });
             if (this.gtaoPass) { this.gtaoPass.scene = this.scene; this.gtaoPass.camera = this.camera; c.addPass(this.gtaoPass); }
         }
-        if (t.post === 'full') {
-            if (!this.bloomPass) this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.32, 0.55, 0.95);
-            c.addPass(this.bloomPass);
-        }
+        if (t.post === 'full') c.addPass(this._pass('bloomPass'));
         c.addPass(this.outputPass);
         c.addPass(this.finalPass);
         this.finalPass.uniforms.uGrain.value = t.post === 'full' ? 0.035 : 0.0;
-        if (t.aa === 'smaa') {
-            if (!this.smaaPass) this.smaaPass = new SMAAPass(w * this._worldPixelRatio, h * this._worldPixelRatio);
-            c.addPass(this.smaaPass);
-        } else if (t.aa === 'fxaa') {
-            if (!this.fxaaPass) this.fxaaPass = new ShaderPass(FXAAShader);
-            c.addPass(this.fxaaPass);
-        }
+        if (t.aa === 'smaa') c.addPass(this._pass('smaaPass'));
+        else if (t.aa === 'fxaa') c.addPass(this._pass('fxaaPass'));
         c.setSize(w, h); // propagate sizes to newly added passes
         this._updateResUniforms();
+    }
+    _loadGtao() { return (this._gtaoModule ??= import('../vendor/addons/GTAOPass.js').then(m => { this._gtaoClass = m.GTAOPass; return m; }, e => { this._gtaoModule = null; throw e; })); }
+    /** the GTAO pass (ultra), once its module is loaded; kept while the tier uses it */
+    _makeGtao(w = this.width, h = this.height) {
+        if (this.gtaoPass) return this.gtaoPass;
+        const GTAOPass = this._gtaoClass; if (!GTAOPass || !this.scene || !this.camera) return null;
+        this.gtaoPass = new GTAOPass(this.scene, this.camera, w, h);
+        // The pass draws the scene's normals with one override material. A mesh whose shape lives in its own vertex
+        // shader is drawn there in its rest shape: the walkers' hidden outfit parts (an umbrella canopy, a backpack, a
+        // coat skirt on everyone) and unposed limbs became faint boxes and stray dark patches around people at Ultra
+        // (owner: "shadows for pedestrians, invisible boxes"). Such meshes (userData.skipNormalPrepass) sit that
+        // prepass out; they are still drawn, lit and shadowed as before.
+        { const pass = this.gtaoPass, hide = pass.overrideVisibility.bind(pass), show = pass.restoreVisibility.bind(pass), parked = [];
+          // A transparent mesh (fountain jets and spray, glass, water) is drawn opaque by that override material too: the
+          // fountains' jets became grey ghost shapes ("fountains are still just a shadow"). Transparent meshes sit it out as well.
+          const skip = o => o.userData?.skipNormalPrepass || (o.isMesh && (Array.isArray(o.material) ? o.material.some(m => m?.transparent) : o.material?.transparent));
+          // (parked meshes are flagged too: a pre-render hook that sets its own mesh's visibility, the crowd's, must leave it off)
+          pass.overrideVisibility = () => { hide(); pass.scene?.traverse(o => { if (o.visible && skip(o)) { o.visible = false; o.userData.prepassParked = true; parked.push(o); } }); };
+          pass.restoreVisibility = () => { for (const o of parked) { o.visible = true; delete o.userData.prepassParked; } parked.length = 0; show(); };
+          // A parked mesh that brings its own posed prepass material (the crowd: crowd.js crowdNormalMaterial) is then drawn
+          // into the same normal / depth target alone (layer 31). Without its depth the occlusion of whatever stands behind a
+          // person was painted over them (owner, 2026-11-15: "people are seethrough?", a seated visitor at a café terrace).
+          const renderOverride = pass.renderOverride.bind(pass);
+          pass.renderOverride = (renderer, material, target, clearColor, clearAlpha) => {
+              renderOverride(renderer, material, target, clearColor, clearAlpha);
+              const own = material === pass.normalMaterial ? parked.filter(o => o.userData.prepassMaterial) : [];
+              if (!own.length || !pass.scene || !pass.camera) return;
+              const cam = pass.camera, scene = pass.scene, mask = cam.layers.mask, bg = scene.background, auto = renderer.autoClear, sm = renderer.shadowMap, smAuto = sm.autoUpdate, smNeeds = sm.needsUpdate;
+              const saved = own.map(o => [o, o.material, o.layers.mask]);
+              for (const o of own) { o.visible = true; delete o.userData.prepassParked; o.material = o.userData.prepassMaterial; o.layers.set(31); }
+              cam.layers.set(31); scene.background = null; sm.autoUpdate = false; sm.needsUpdate = false; renderer.setRenderTarget(target); renderer.autoClear = false;
+              try { renderer.render(scene, cam); }
+              finally { cam.layers.mask = mask; scene.background = bg; renderer.autoClear = auto; sm.autoUpdate = smAuto; sm.needsUpdate = smNeeds; for (const [o, m, l] of saved) { o.material = m; o.layers.mask = l; o.visible = false; o.userData.prepassParked = true; } }
+          }; }
+        this.gtaoPass.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1 });
+        this.gtaoPass.blendIntensity = 0.85;
+        return this.gtaoPass;
+    }
+    /** a post pass by its property name, made the first time a tier needs it (and by a quality switch's warm-up ahead) */
+    _pass(name) {
+        if (this[name]) return this[name];
+        const w = this.width, h = this.height;
+        if (name === 'bloomPass') this.bloomPass = new UnrealBloomPass(new THREE.Vector2(w, h), 0.32, 0.55, 0.95);
+        else if (name === 'smaaPass') this.smaaPass = new SMAAPass(w * this._worldPixelRatio, h * this._worldPixelRatio);
+        else if (name === 'fxaaPass') this.fxaaPass = new ShaderPass(FXAAShader);
+        return this[name];
     }
     _updateResUniforms() {
         const pr = this._worldPixelRatio;
@@ -419,6 +534,7 @@ export class Renderer3D {
         }
         this._stepEnvJob();
         this._stepEnvFade(dt);
+        this._stepLevelJob();
         this._stepLightWarm();
         this._updateNight(dt);
         this._updateSun(T.cam);
@@ -578,7 +694,7 @@ export class Renderer3D {
     // ------------------------------------------------------------------ adaptive quality
     /** feed one frame interval (seconds). Public for testing. */
     _adapt(dt) {
-        if (!this.auto) return;
+        if (!this.auto || this._levelJob) return; // (a step already being compiled ahead)
         if (dt <= 0 || dt > 0.25) return; // tab switch / hitch
         if (this._settle > 0) { this._settle -= dt; return; }
         const ms = dt * 1000;
@@ -599,10 +715,10 @@ export class Renderer3D {
             // block the level we leave; each level's own back-off doubles every time it fails (20 s, 40 s, … ≤ 10 min)
             const bo = this._backoff[this.level] || 20;
             this._block[this.level] = now + bo; this._backoff[this.level] = Math.min(bo * 2, 600);
-            this._applyLevel(this.level + 1);
+            this._switchLevel(this.level + 1);
             this._ema = Math.min(this._ema, 18);
         } else if (this._fastT > 5 && this.level > (this.lean ? LEAN_MAX : AUTO_MAX) && !((this._block[this.level - 1] || 0) > now)) {
-            this._applyLevel(this.level - 1);
+            this._switchLevel(this.level - 1);
             this._ema = 16;
         }
     }

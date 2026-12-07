@@ -8,6 +8,18 @@ import { setWaterEnv } from './water.js';
 import { progressivePMREM, supportsProgressivePMREM } from './progressive-pmrem.js';
 import { EnvBlendShader } from './render-shaders.js';
 
+/**
+ * Finish linking the programs created since `n0`, in this frame. A GL driver compiles and links in the background and
+ * the first draw (Three's first use of a program: its uniforms and diagnostics) waits for it; without the parallel-compile
+ * extension a warm-up that only started the programs moved the whole wait to the first frame that drew them (a 7–9 s
+ * frame after a quality step at night in Old Town, software GL). With the extension the caller waits on isReady() instead.
+ */
+export function settlePrograms(r, n0) {
+    if (r.extensions.get?.('KHR_parallel_shader_compile')) return;
+    const list = r.info.programs;
+    for (let i = n0; i < list.length; i++) try { list[i].getUniforms(); } catch { /* reported again at its first draw */ }
+}
+const TEX_SLOTS = ['map', 'emissiveMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'bumpMap', 'lightMap', 'specularMap'];
 const COARSE = typeof window !== 'undefined' && (('ontouchstart' in window) || navigator.maxTouchPoints > 0); // a touch device
 const NIGHT_FADE_S = 1.5;        // dusk switch / setLampLightsEnabled fade
 const ENV_FADE_S = 1.5;          // … and cross-faded from the previous one over this time
@@ -215,7 +227,7 @@ export class LightingMethods {
      */
     _resetLightWarm() { this._lightWarm = null; this._lightWarmIn = COARSE ? 600 : 45; this._lightWarmMs = 2; }
     _stepLightWarm(budgetMs = this._lightWarmMs ?? 2) {
-        const scene = this.scene, camera = this.camera, r = this._renderer; if (!scene || !camera || this._envJob || this.lean) return;
+        const scene = this.scene, camera = this.camera; if (!scene || !camera || this._envJob || this.lean || this._levelJob) return;
         let W = this._lightWarm;
         if (!W) {
             if (--this._lightWarmIn > 0) return;
@@ -223,10 +235,7 @@ export class LightingMethods {
             // (the set on screen first: it still lacks the programs of everything that has not been in view yet)
             const sets = []; for (const s of shadow) for (const l of pool) sets.push({ s, l });
             sets.sort((a, b) => (b.s === this.sun.castShadow && b.l === this._lampGroup.visible) - (a.s === this.sun.castShadow && a.l === this._lampGroup.visible));
-            const meshes = []; scene.traverse(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) meshes.push(o); });
-            // (a stand-in for the scene keeps this work in its own render state: the frame's own light state is untouched)
-            W = this._lightWarm = { sets, meshes, i: 0, proxy: Object.create(scene), done: false };
-            W.batch = { traverseVisible() { }, traverse: (visit) => { const t0 = performance.now(), n0 = r.info.programs.length; while (W.i < meshes.length && r.info.programs.length === n0 && performance.now() - t0 < W.budget) { const o = meshes[W.i++]; let top = o; while (top.parent) top = top.parent; if (top === scene) visit(o); } /* (a mesh removed since may be disposed) */ } };
+            W = this._lightWarm = this._warmJob(sets);
         }
         if (W.done) { // meshes added since (people, vehicles, a room built on entry): one more cheap round when the scene grew
             if ((W.again = (W.again ?? 600) - 1) > 0 || W.sets.length) return;
@@ -234,13 +243,102 @@ export class LightingMethods {
             if (n === W.meshes.length) W.again = 600; else { this._resetLightWarm(); this._lightWarmIn = 1; this._lightWarmMs = 0.5; }
             return;
         }
-        const set = W.sets[0], sun = this.sun, lamps = this._lampGroup;
+        this._stepWarmJob(W, budgetMs, 1);
+    }
+    /** a warm-up of every mesh of the scene for the light sets `sets` ({ s: sun shadow, l: lamp pool shown, n: lamp lights
+     *  in the pool, default the pool's own; override: one material for every mesh, the GTAO normal prepass}) */
+    _warmJob(sets, override = null) {
+        const scene = this.scene, r = this._renderer, meshes = [];
+        scene.traverse(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) meshes.push(o); });
+        if (override) for (let i = meshes.length - 1; i >= 0; i--) { const o = meshes[i]; if (!o.isMesh || o.userData?.skipNormalPrepass || (Array.isArray(o.material) ? o.material.some(m => m?.transparent) : o.material?.transparent)) meshes.splice(i, 1); }
+        // (a stand-in for the scene keeps this work in its own render state: the frame's own light state is untouched)
+        const W = { sets, meshes, i: 0, proxy: Object.create(scene), done: false, budget: 2, maxNew: 1 };
+        W.batch = { traverseVisible() { }, traverse: (visit) => {
+            const t0 = performance.now(), n0 = r.info.programs.length;
+            while (W.i < meshes.length && r.info.programs.length - n0 < W.maxNew && performance.now() - t0 < W.budget) {
+                const o = meshes[W.i++]; let top = o; while (top.parent) top = top.parent;
+                if (top !== scene) continue; // (a mesh removed since may be disposed)
+                if (!override) { visit(o); continue; }
+                const m = o.material; o.material = override; try { visit(o); } finally { o.material = m; }
+            }
+            settlePrograms(r, n0);
+        } };
+        return W;
+    }
+    /** one frame of a warm-up: at most `maxNew` new programs within `budgetMs`; true once every set is compiled */
+    _stepWarmJob(W, budgetMs, maxNew) {
+        if (W.done) return true;
+        const r = this._renderer, set = W.sets[0], sun = this.sun, lamps = this._lampGroup, kids = lamps.children;
         const keep = { s: sun.castShadow, l: lamps.visible, target: r.getRenderTarget(), face: r.getActiveCubeFace(), mip: r.getActiveMipmapLevel() };
-        sun.castShadow = set.s; lamps.visible = set.l; W.budget = budgetMs;
-        try { r.setRenderTarget(this.composer.readBuffer); r.compile(W.batch, camera, W.proxy); } // (the main pass draws into a target: same output encoding)
+        sun.castShadow = set.s; lamps.visible = set.l; W.budget = budgetMs; W.maxNew = maxNew;
+        // (another tier's pool size: stand-in lights of the same kind, only counted for the program keys)
+        if (set.l && set.n !== undefined && set.n !== kids.length) lamps.children = this._lampStandIns(set.n);
+        try { r.setRenderTarget(this.composer.readBuffer); r.compile(W.batch, this.camera, W.proxy); } // (the main pass draws into a target: same output encoding)
         catch (e) { W.done = true; console.warn('[render] light-state warm-up', e); }
-        finally { sun.castShadow = keep.s; lamps.visible = keep.l; r.setRenderTarget(keep.target, keep.face, keep.mip); }
+        finally { lamps.children = kids; sun.castShadow = keep.s; lamps.visible = keep.l; r.setRenderTarget(keep.target, keep.face, keep.mip); }
         if (W.i >= W.meshes.length) { W.i = 0; W.sets.shift(); W.done = !W.sets.length; }
+        return W.done;
+    }
+    /**
+     * Draw the warm-up's meshes once, a few materials a frame, in the light set `set`, into a 4×4 target of the main pass's
+     * format, each mesh only its first triangle. Backends that build a pipeline at a program's first draw (ANGLE on Vulkan
+     * and Metal, software GL) build it here instead of in the first frame that shows the set: after compiling and linking
+     * ahead, the first frame of a new tier at night in Old Town still took 3–5 s in software GL. Each mesh's own
+     * pre-render hook, culling, visibility and draw range are set aside for that draw and restored; the frame's draw
+     * counters are left as they were. Returns true once every mesh is drawn.
+     */
+    _drawWarm(W, set, { maxMats = 4, maxBytes = Infinity, maxPx = Infinity } = {}) {
+        const r = this._renderer, scene = this.scene, rb = this.composer.readBuffer;
+        if (!scene || !this.camera || !rb) return true;
+        W.d ??= 0;
+        let T = this._warmTarget;
+        if (!T || T.texture.type !== rb.texture.type || T.samples !== rb.samples) { T?.dispose(); T = this._warmTarget = new THREE.WebGLRenderTarget(4, 4, { type: rb.texture.type, format: rb.texture.format, samples: rb.samples, depthBuffer: true }); }
+        // (uploads: a mesh's whole buffers and its material's textures go up with its first draw; a frame takes a bounded share)
+        const geos = this._warmGeos || (this._warmGeos = new WeakSet()), texs = this._warmTexs || (this._warmTexs = new WeakSet());
+        const chunk = [], mats = new Set(); let bytes = 0, px = 0;
+        while (W.d < W.meshes.length && mats.size < maxMats && bytes < maxBytes && px < maxPx) {
+            const o = W.meshes[W.d++]; let top = o; while (top.parent) top = top.parent;
+            if (top !== scene || !o.geometry || o.isBatchedMesh) continue;
+            for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+                if (!m) continue; mats.add(m);
+                for (const k of TEX_SLOTS) { const t = m[k]; if (t?.isTexture && !texs.has(t)) { texs.add(t); const im = t.image; px += (im?.width || 0) * (im?.height || 0); } }
+            }
+            const g = o.geometry;
+            if (!geos.has(g)) { geos.add(g); for (const a of Object.values(g.attributes)) bytes += a.array?.byteLength || 0; bytes += g.index?.array?.byteLength || 0; }
+            if (o.isInstancedMesh) bytes += o.instanceMatrix.array.byteLength;
+            chunk.push(o);
+        }
+        if (!chunk.length) return W.d >= W.meshes.length;
+        // the scene's own lights (a room's lamps count too), with the set's sun shadow and lamp pool
+        // (found once per list: a walk over the whole scene each frame cost more than the draw)
+        const lights = W.lights || (W.lights = []); if (!W.lightsFound) { W.lightsFound = true; scene.traverseVisible(o => { if (o.isLight && o.parent !== this._lampGroup) lights.push(o); }); }
+        const pool = set.l ? (set.n !== undefined && set.n !== this._lampGroup.children.length ? this._lampStandIns(set.n) : this._lampGroup.children) : [];
+        const proxy = Object.create(scene); proxy.children = [...lights, ...pool, ...chunk]; proxy.matrixWorldAutoUpdate = false;
+        proxy.onBeforeRender = proxy.onAfterRender = () => {}; proxy.background = null; proxy.overrideMaterial = null;
+        const cam = this._warmCam || (this._warmCam = this.camera.clone()); cam.copy(this.camera, false); cam.layers.enableAll(); cam.matrixWorld.copy(this.camera.matrixWorld); cam.matrixWorldInverse.copy(this.camera.matrixWorldInverse); cam.matrixWorldAutoUpdate = false;
+        const keep = chunk.map(o => ({ o, v: o.visible, f: o.frustumCulled, h: Object.prototype.hasOwnProperty.call(o, 'onBeforeRender') ? o.onBeforeRender : null, s: o.geometry.drawRange.start, c: o.geometry.drawRange.count, n: o.isInstancedMesh ? o.count : null }));
+        const info = { ...r.info.render }, sun = this.sun, ks = sun.castShadow, kt = r.getRenderTarget(), kf = r.getActiveCubeFace(), km = r.getActiveMipmapLevel();
+        const noop = () => {};
+        try {
+            for (const o of chunk) {
+                o.visible = true; o.frustumCulled = false; o.onBeforeRender = noop;
+                if (o.isInstancedMesh && o.count > 1) o.count = 1;
+                const g = o.geometry, multi = Array.isArray(o.material) && g.groups.length > 1;
+                if (!multi) g.drawRange.count = o.isPoints ? 1 : o.isLine ? 2 : 3;
+            }
+            sun.castShadow = set.s;
+            r.setRenderTarget(T); r.render(proxy, cam);
+        } catch (e) { W.d = W.meshes.length; console.warn('[render] warm-up draw', e); }
+        finally {
+            for (const k of keep) { const o = k.o; o.visible = k.v; o.frustumCulled = k.f; if (k.h) o.onBeforeRender = k.h; else delete o.onBeforeRender; o.geometry.drawRange.start = k.s; o.geometry.drawRange.count = k.c; if (k.n !== null) o.count = k.n; }
+            sun.castShadow = ks; r.setRenderTarget(kt, kf, km); Object.assign(r.info.render, info);
+        }
+        return W.d >= W.meshes.length;
+    }
+    _lampStandIns(n) {
+        const a = this._lampStand || (this._lampStand = []);
+        while (a.length < n) { const l = new THREE.PointLight('#ffc98a', 0, 28, 1.7); l.userData.shared = true; a.push(l); }
+        return a.slice(0, n);
     }
     /** street-lamp PointLight pool on/off (fades). Discs and lamp heads stay; off = zero per-pixel lamp cost. */
     setLampLightsEnabled(on) { this._lampEnabled = !!on; }

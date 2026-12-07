@@ -117,7 +117,9 @@ that chapter tells its part of the CV.
   1.5 M triangles / 400 draw calls, including traffic and the mirror. The instrument cluster and nav screen stay sharp
   at every tier. When a phone browser ends the page for memory, progress is already saved at the district being
   entered and the next page runs a lighter picture (a toast says so; choosing a quality in the settings switches it
-  back). A lost graphics context reloads into the same place.
+  back). A lost graphics context reloads into the same place. A quality change (yours or Auto's) is compiled ahead
+  over a few frames and applied when ready, so it does not stop a frame; `game/dev/harness/hitch-probe.cjs` measures
+  frame hitches in a page.
 - **Bug inspection.** `?inspect=1` shows live lat/lon and local coordinates, copies a report with `F8` and lifts the
   drone's range, altitude and battery limits.
 
@@ -189,7 +191,7 @@ evidence folders stay in Git but are excluded from the deploy in `_config.yml`.
   `game/research/refs/unirii/`; every reference photo's source and licence is in
   [`game/research/refs/LICENSES.md`](game/research/refs/LICENSES.md).
 - Analytics: cookieless PostHog (EU), production only, respects Do Not Track / Global Privacy Control. Health
-  diagnostics cover loads, renderer stalls and recoveries; a 15-minute per-tab breadcrumb carries fixed place/action
+  diagnostics cover loads, renderer stalls, frame hitches (counts only) and recoveries; a 15-minute per-tab breadcrumb carries fixed place/action
   IDs only, no visitor identity or precise position. Dashboards: [`tools/telemetry/README.md`](tools/telemetry/README.md).
 
 ## Technical overview

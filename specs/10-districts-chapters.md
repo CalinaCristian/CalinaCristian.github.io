@@ -64,6 +64,11 @@ R10.5d **A lost GL context never leaves a dead picture.** The page saves the ses
   (deferred until the tab is visible; a context lost in view also marks the device for the light profile). After two
   automatic recoveries in five minutes a notice with a Reload button is shown instead. A page restored from the
   back/forward cache with a dead context reloads.
+R10.5e **A quality change costs no frame.** Choosing another Quality, and every automatic step of Auto, keeps drawing
+  the current tier while the new one is compiled ahead over a few frames (its post passes, the cockpit displays and every
+  mesh in the light set it will show: sun shadow and its street-lamp light count), links them, draws one mesh of each
+  material and vertex layout once off-screen, and switches once its programs are ready; the light profile and a page without a scene switch at once. Check: `game/dev/harness/hitch-probe.cjs`
+  (`quality:` and `autostep:` cases: no shader compiled in the frames after a switch).
 R10.6 Chapter select (menu and map) for chapters reached.
 R10.7 Progress UI shows chapters (n/10) and the year; the finale follows uipath-bel.
 R10.8 Congestion hotspots per district in `CITIES[city].districts[id].congestion` (spec 13).

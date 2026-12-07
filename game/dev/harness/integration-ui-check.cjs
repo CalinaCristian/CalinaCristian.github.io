@@ -72,13 +72,20 @@ function check(name, pass, details) { report.checks.push({ name, pass: !!pass, d
         await page.locator('[data-pa="reset-position"]').scrollIntoViewIfNeeded();
         const reset = await target('[data-pa="reset-position"]'); check(label + ': scrolled recovery button receives native touch', reset.reachable && reset.fits, reset);
         await page.locator('#pause-menu .pm-x').tap(); await page.waitForFunction(() => !document.body.classList.contains('ui-modal'));
-        await page.locator('#cond-btn').tap(); await page.waitForFunction(() => game.condOpen && document.body.classList.contains('ui-modal'));
+        // (phones open the panel from ☰ → Time, weather & season; the ☀️ launcher shows on larger screens only)
+        if (await page.locator('#cond-btn').isVisible()) await page.locator('#cond-btn').tap();
+        else { await page.locator('#pause-btn').tap(); await page.locator('[data-pa="conditions"]').scrollIntoViewIfNeeded(); await page.locator('[data-pa="conditions"]').tap(); }
+        await page.waitForFunction(() => game.condOpen && document.body.classList.contains('ui-modal'));
         await controlsHidden(label + ' conditions'); await shot('conditions-' + label);
         await page.locator('#cond-panel [data-close]').scrollIntoViewIfNeeded(); await page.locator('#cond-panel [data-close]').tap();
         await page.waitForFunction(() => !game.condOpen && !document.body.classList.contains('ui-modal'));
+        const mapBtn = await target('[data-btn="map"]'), menuBtn = await target('#pause-btn');
+        check(label + ': the one Map button sits at the top right next to the menu and receives touch', mapBtn.reachable && mapBtn.fits && Math.abs(mapBtn.rect[1] - menuBtn.rect[1]) < 4 && mapBtn.rect[0] > menuBtn.rect[0] - 80 && mapBtn.rect[0] < menuBtn.rect[0] && await page.locator('#touch [data-btn="map"], #explore-bar [data-x="map"]:not([data-btn])').count() === 0, { mapBtn, menuBtn });
         await page.locator('[data-btn="map"]').tap(); await page.waitForFunction(() => game.explore.map.isOpen && document.body.classList.contains('ui-modal'));
         await controlsHidden(label + ' world map');
-        await page.locator('[data-sel="district:romana"]').first().tap();
+        // (a place in another district travels at once; mark a street on the "Here" tab instead)
+        await page.evaluate(() => game.explore.map.setTab('here'));
+        await page.locator('#world-map .wm-canvas').tap({ position: await page.locator('#world-map .wm-canvas').evaluate(c => ({ x: c.clientWidth / 2, y: c.clientHeight / 2 })) });
         const travel = await target('#world-map [data-travel]'); check(label + ': marked-map Fast travel receives touch inside viewport', travel.reachable && travel.fits, travel);
         await shot('marked-map-' + label); await page.locator('#world-map [data-clear]').tap(); await page.locator('#world-map .wm-x').tap();
         await page.waitForFunction(() => !game.explore.map.isOpen && !document.body.classList.contains('ui-modal'));
@@ -119,7 +126,7 @@ function check(name, pass, details) { report.checks.push({ name, pass: !!pass, d
     await page.waitForFunction(() => game.state === 'spot' && game.spot?.guide && !document.body.classList.contains('ui-modal'));
     for (const [width, height] of [[390, 844], [844, 390]]) {
         const label = `tour-${width}x${height}`; await page.setViewportSize({ width, height });
-        await page.locator('#spot-ui .sp-mini').tap();
+        await page.locator('#explore-bar [data-btn="map"]').tap(); // (the one Map button; the visit's mini-map is display-only on touch)
         await page.waitForFunction(() => game.spot.ui.panelOpen && document.body.classList.contains('ui-modal'));
         await controlsHidden(label + ' map');
         const tourStart = page.locator('#spot-ui .sp-panel [data-tour]'); await tourStart.scrollIntoViewIfNeeded();

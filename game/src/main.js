@@ -130,7 +130,7 @@ class Game {
 
     toggleMiniMap(collapsed = !this._minimapCollapsed) {
         this._minimapCollapsed = !!collapsed; document.body.classList.toggle('minimap-collapsed', this._minimapCollapsed);
-        const b = $('#minimap-toggle'); if (b) { b.textContent = collapsed ? '🗺️ Map' : '−'; b.setAttribute('aria-label', collapsed ? 'Restore mini-map' : 'Collapse mini-map'); b.setAttribute('aria-expanded', String(!collapsed)); }
+        const b = $('#minimap-toggle'); if (b) { b.textContent = collapsed ? '+ Mini-map' : '−'; b.setAttribute('aria-label', collapsed ? 'Restore mini-map' : 'Collapse mini-map'); b.setAttribute('aria-expanded', String(!collapsed)); }
     }
 
     resize() {
@@ -170,6 +170,7 @@ class Game {
         $('#minimap-toggle')?.addEventListener('click', () => this.toggleMiniMap());
         $('#minimap')?.addEventListener('click', () => { if (this.touch) this.toggleMiniMap(true); });
         $('#map-close')?.addEventListener('click', () => this.toggleMap(false));
+        $('#map-world')?.addEventListener('click', () => { if (!this.explore?.openWorldMap) return; this.toggleMap(false); this.explore.openWorldMap(); }); // (the hub: every district & tourist spot)
         $('#map-fast-travel')?.addEventListener('click', () => { if (!this.fastTravelStatus().disabled) { this.toggleMap(false); this.fastTravelToObjective(); } });
         // (round 6 note 51) hover tooltip: the nearest listed place / station under the pointer
         { const tip = document.createElement('div'); tip.id = 'map-tip'; $('#bigmap-wrap')?.appendChild(tip);
@@ -249,7 +250,7 @@ class Game {
         $('#hud').classList.add('show'); document.body.classList.add('playing');
         this.startTime = performance.now();
         await this.enterChapter(chapterIdx ?? 0, { initial: true });
-        this.hud.toast('🚗 Follow the blue route', this.touch ? 'Dashboard screen = navigation. Tap 🧭 for the map, or ⏸ for actions and settings.' : 'Dashboard screen = navigation. H = horn · M = map, chapters & navigation.', 'intro');
+        this.hud.toast('🚗 Follow the blue route', this.touch ? 'Dashboard screen = navigation. Map (top right) = map & route · ☰ = actions & settings.' : 'Dashboard screen = navigation. H = horn · M = map, chapters & navigation.', 'intro');
         setTimeout(() => this.lookHint(), 4500);
     }
     /** back to play after a panel / card / map closed: keyboard focus on the game canvas, input flushed (the Esc / Enter
@@ -472,7 +473,7 @@ class Game {
     /** (spec 10 R10.5c) say once why this page looks plainer */
     leanNotice() {
         if (!this.lean || this._leanTold) return; this._leanTold = true;
-        setTimeout(() => this.hud.toast('🪶 Light graphics', `The browser ran out of memory and closed the last page, so this one draws less. ${this.touch ? '⏸ → Settings' : 'Esc → Settings'} → Quality switches it back.`, 'intro'), 4000);
+        setTimeout(() => this.hud.toast('🪶 Light graphics', `The browser ran out of memory and closed the last page, so this one draws less. ${this.touch ? '☰ → Settings' : 'Esc → Settings'} → Quality switches it back.`, 'intro'), 4000);
     }
 }
 mixin(Game, DriveMethods, RoadMethods, FootMethods, ConditionsMethods, StoryMethods, MenuMethods, SpotMethods, DebugMethods);

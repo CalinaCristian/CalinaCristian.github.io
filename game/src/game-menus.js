@@ -69,6 +69,7 @@ export class MenuMethods {
     }
     buildNavList() {
         const ft = $('#map-fast-travel'), status = this.fastTravelStatus(); if (ft) { ft.disabled = status.disabled; ft.title = status.note; }
+        const wb = $('#map-world'); if (wb) wb.hidden = !this.explore?.openWorldMap;
         const p = this.player; const items = this.navItems = [];
         const dist = (x, z) => fmtDist(Math.hypot(x - p.x, z - p.z), this.city.units);
         const add = (group, icon, label, x, z, cat = null, q = null) => { if (x === undefined || z === undefined) return; items.push({ group, icon, label, x, z, cat, nx: q?.nx ?? null, nz: q?.nz ?? null, walk: q?.walk || 0 }); };

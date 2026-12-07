@@ -14,7 +14,7 @@ export class HUD {
             ticker: $('#ticker'), tickerText: $('#ticker span'), toasts: $('#toasts'), bubbles: $('#bubbles'),
             prompt: $('#prompt'), panel: $('#panel'), year: $('#year'), hint: $('#hint'), chapter: $('#chapter'),
             limit: $('#limit'), limitVal: $('#limit .val'), fuel: $('#fuel'), fuelFill: $('#fuel-fill'), fuelText: $('#fuel-text'),
-            trip: $('#trip'), flash: $('#flash'), navline: $('#navline'),
+            trip: $('#trip'), flash: $('#flash'), navline: $('#navline'), districtFlash: $('#district-flash'),
         };
         this._limitKey = '';
         this.bubbles = [];
@@ -25,7 +25,21 @@ export class HUD {
     }
     setUnits(u) { this.units = u; this._speed = null; this.el.unit.textContent = u === 'mph' ? 'mph' : 'km/h'; }
     setSpeed(ms) { const v = this.units === 'mph' ? Math.round(Math.abs(ms) * 2.237) : Math.round(Math.abs(ms) * 3.6); if (v !== this._speed) { this._speed = v; this.el.speed.textContent = v; } }
-    setStreet(name, district) { if (this._street !== name) { this._street = name; this.el.street.textContent = name || ''; } if (this._district !== district) { this._district = district; this.el.district.textContent = district || ''; } }
+    /** `place: false` = a caption that is not a district (the office address): no district announcement */
+    setStreet(name, district, { place = true } = {}) {
+        if (this._street !== name) { this._street = name; this.el.street.textContent = name || ''; }
+        if (this._district !== district) { this._district = district; this.el.district.textContent = district || ''; }
+        if (place && district && this._place !== district) { if (this._place !== undefined) this.flashDistrict(district); this._place = district; }
+    }
+    /** phones: the district name shows for a few seconds in the chapter line of the compact top-left card (desktop: the
+     *  street / district caption at the top centre stays on) */
+    flashDistrict(name) {
+        const el = this.el.districtFlash, now = performance.now(); if (!el) return;
+        if (now - ((this._flashed ||= new Map()).get(name) ?? -1e9) < 30000) return; // (no repeats while driving along a border)
+        this._flashed.set(name, now);
+        el.textContent = `📍 ${name}`; document.body.classList.add('district-flash');
+        clearTimeout(this._districtT); this._districtT = setTimeout(() => document.body.classList.remove('district-flash'), 4000);
+    }
     setObjective(text) { if (this._objective !== text) { this._objective = text; this.el.objective.innerHTML = text; } }
     setProgress(done, total, label = null) {
         this.el.progress.textContent = total == null ? String(done) : `${done}/${total}`;
@@ -65,7 +79,7 @@ export class HUD {
         if (rage !== this._rageShown) { this._rageShown = rage; this.el.rage.style.width = rage + '%'; this.el.rageWrap.classList.toggle('hot', rage > 70); }
         // bubbles follow their vehicle
         const now = performance.now();
-        const w = window.innerWidth, h = window.innerHeight;
+        const w = window.innerWidth, h = window.innerHeight, shown = [], phone = document.body.classList.contains('touch') && Math.min(w, h) < 520;
         this.bubbles = this.bubbles.filter(b => {
             if (now > b.until) { b.el.remove(); return false; }
             // Excluded coordinate spaces expire normally without projecting their
@@ -75,14 +89,14 @@ export class HUD {
             const visible = this._tmp.z < 1 && Math.abs(this._tmp.x) < 1.2 && Math.abs(this._tmp.y) < 1.2;
             b.el.style.display = visible ? 'block' : 'none';
             if (visible) {
-                b.el.style.left = ((this._tmp.x + 1) / 2 * w) + 'px';
-                b.el.style.top = ((1 - this._tmp.y) / 2 * h) + 'px';
                 const cp = camera.getWorldPosition(this._tmp2 || (this._tmp2 = new THREE.Vector3()));
-                const d = Math.hypot(b.v.x - cp.x, b.v.z - cp.z);
-                b.el.style.transform = `translate(-50%,-100%) scale(${clamp(1.6 - d / 40, 0.55, 1.1)})`;
+                b.d = Math.hypot(b.v.x - cp.x, b.v.z - cp.z);
+                b.x = (this._tmp.x + 1) / 2 * w; b.y = (1 - this._tmp.y) / 2 * h; b.s = clamp(1.6 - b.d / 40, phone ? 0.8 : 0.55, phone ? 1 : 1.1); // (phones: the font is already small)
+                shown.push(b);
             }
             return true;
         });
+        this.placeBubbles(shown, w, h);
         // ticker
         this.tickerTimer -= dt;
         if (this.tickerTimer <= 0 && this.tickerQueue.length) {
@@ -90,6 +104,36 @@ export class HUD {
             this.el.tickerText.textContent = '📻 ' + t;
             this.el.ticker.classList.remove('show'); void this.el.ticker.offsetWidth; this.el.ticker.classList.add('show');
             this.tickerTimer = 14;
+        }
+    }
+    /** speech bubbles: anchored over their speaker, kept inside the screen, never on top of each other or of the HUD
+     *  panels (a bubble that collides moves up; one with no free place waits hidden) */
+    placeBubbles(list, w, h) {
+        if (!list.length) return;
+        const now = performance.now();
+        if (!this._obst || now - this._obstT > 400) { // HUD panels to keep clear (re-read a few times a second)
+            this._obstT = now; this._obst = [];
+            for (const el of document.querySelectorAll('#hud .top-left, #hud .top-right, #hud .bottom-right, #hud > .bottom-left, #toasts > .toast, #ticker.show, #navline.show, #explore-bar, #pause-btn, #touch .pad.right, .tpedals, #prompt.show, #achv-toasts > .achv-toast, #story-chip')) {
+                const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+                if (r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden') this._obst.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
+            }
+        }
+        const placed = [...this._obst], gap = 4, hit = (a) => placed.some((o) => a.l < o.r + gap && a.r > o.l - gap && a.t < o.b + gap && a.b > o.t - gap);
+        list.sort((a, b) => a.d - b.d); // the nearest speaker keeps its place
+        for (const b of list) {
+            if (!b.w) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
+            const bw = b.w * b.s, bh = (b.h + 8) * b.s; // (+ the tail)
+            const x = clamp(b.x, bw / 2 + 6, w - bw / 2 - 6);
+            const box = (y) => ({ l: x - bw / 2, r: x + bw / 2, t: y - bh, b: y });
+            let y = null;
+            for (let k = 0; k < 10 && y == null; k++) { // (only upwards: below the speaker is the road and the dashboard)
+                const yy = b.y - k * (bh / 3 + gap); if (yy - bh < 4) break;
+                if (yy <= h - 4 && !hit(box(yy))) y = yy;
+            }
+            if (y == null) { b.el.style.display = 'none'; continue; }
+            placed.push(box(y));
+            b.el.style.left = x + 'px'; b.el.style.top = y + 'px';
+            b.el.style.transform = `translate(-50%,-100%) scale(${b.s})`;
         }
     }
     setTicker(facts) { this.tickerQueue = [...facts]; this.tickerTimer = 3; }
@@ -115,7 +159,8 @@ export class HUD {
         el.innerHTML = `<strong>${title}</strong>${body ? `<span>${body}</span>` : ''}`;
         this.el.toasts.appendChild(el);
         requestAnimationFrame(() => el.classList.add('show'));
-        setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, 4200);
+        const phone = document.body.classList.contains('touch') && Math.min(innerWidth, innerHeight) < 520; // (phones: shorter, one line each, gone sooner)
+        setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 500); }, phone ? 3200 : 4200);
     }
     achievement(id) {
         if (this.progression) return this.progression.unlock(id); // achievements.js (spec 23): persistence, queue, completion %

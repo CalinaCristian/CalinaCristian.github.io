@@ -104,7 +104,6 @@ export class Input {
         bind('[data-btn=horn]', () => { this.touch.horn = true; this.actions.add('KeyH'); }, () => this.touch.horn = false);
         bind('[data-btn=lookback]', () => this.keys.add('KeyC'), () => this.keys.delete('KeyC'));
         bind('[data-btn=act]', () => this.actions.add('KeyE'), () => { });
-        bind('[data-btn=map]', () => this.actions.add('KeyM'), () => { });
         bind('[data-btn=jump]', () => this.actions.add('Space'), () => { });
         bind('[data-btn=foot]', () => this.actions.add('Enter'), () => { }); // get out of / back into the car (spec 14)
         bind('[data-btn=run]', () => { this._runToggle = !this._runToggle; this.touch.run = this._runToggle || !!this._stickRun; const b = root.querySelector('[data-btn=run]'); b?.setAttribute('aria-pressed', String(this._runToggle)); }, () => { });

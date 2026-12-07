@@ -23,7 +23,7 @@
             <div id="achv-menu" data-achv-open title="Achievements &amp; completion"></div><!-- filled by achievements.js; in the page so the menu does not grow while it loads -->
             <details class="controls-wrap"><summary>Controls</summary>
             <script>if (matchMedia('(min-height: 900px) and (min-width: 900px)').matches) document.currentScript.parentElement.open = true; // tall screens: open before the first paint (main.js loads later)</script>
-            <div class="touch-instructions">Drag the left side to steer or walk, and the right side to look. Use the gas / brake pedals while driving. Tap Use to interact, 🚶 to get out or in, 🧭 for navigation, and ⏸ for fast travel, position reset and settings. On foot, tap Run or push the movement stick to its edge to run.</div>
+            <div class="touch-instructions">Drag the left side to steer or walk, and the right side to look. Use the gas / brake pedals while driving. Tap Use to interact, 🚶 to get out or in, Map (top right) for the map and navigation, and ☰ for fast travel, the world map, position reset and settings. On foot, tap Run or push the movement stick to its edge to run.</div>
             <div class="controls">
                 <div><kbd>W</kbd><kbd>S</kbd> drive · <kbd>A</kbd><kbd>D</kbd> steer</div>
                 <div><kbd>Space</kbd> brake · <kbd>H</kbd> horn (you'll need it)</div>
@@ -58,7 +58,7 @@
     <!-- ===== HUD ===== -->
     <div id="hud">
         <div class="top-left">
-            <div id="chapter" class="chapter"></div>
+            <div id="chapter" class="chapter"></div><div id="district-flash" class="chapter" aria-live="polite"></div>
             <div class="objective-wrap"><span class="label">Next</span><span id="objective"></span></div>
             <div id="navline"></div>
             <div class="progress-wrap"><span id="progress-label">Chapters</span> <b id="progress">0/10</b> · <span class="year-wrap">Year <b id="year">2009</b></span></div>
@@ -85,7 +85,7 @@
         <!-- touch controls -->
         <div id="touch">
             <div class="pad left"></div>
-            <div class="pad right"><button data-btn="jump" class="office-only" title="Jump" aria-label="Jump">Jump</button><button data-btn="run" class="office-only" title="Toggle running" aria-pressed="false">Run</button><button data-btn="horn" class="drive-only" title="Horn" aria-label="Horn">Horn</button><button data-btn="lookback" class="drive-only" title="Hold to look back" aria-label="Hold to look back">Rear</button><button data-btn="act" title="Interact / enter office / refuel">Use</button><button data-btn="foot" title="Get out / get in" aria-label="Get out / get in">🚶</button><button data-btn="map" title="Map &amp; navigation" aria-label="Map &amp; navigation">Map</button></div>
+            <div class="pad right"><button data-btn="jump" class="office-only" title="Jump" aria-label="Jump">Jump</button><button data-btn="run" class="office-only" title="Toggle running" aria-pressed="false">Run</button><button data-btn="horn" class="drive-only" title="Horn" aria-label="Horn">Horn</button><button data-btn="lookback" class="drive-only" title="Hold to look back" aria-label="Hold to look back">Rear</button><button data-btn="act" title="Interact / enter office / refuel">Use</button><button data-btn="foot" title="Get out / get in" aria-label="Get out / get in">🚶</button></div>
         </div>
     </div>
 
@@ -94,7 +94,7 @@
             <canvas id="bigmap"></canvas>
             <aside id="navpanel"><div class="eyebrow">Navigate to</div><div id="navlist"></div></aside>
         </div>
-        <div class="map-hint"><span class="map-desktop-help">Click the map to mark a waypoint · drag to pan · scroll to zoom · <kbd>M</kbd> / <kbd>Esc</kbd> to close</span><span class="map-touch-help">Tap to mark · drag to pan</span><button id="map-fast-travel" class="btn small-btn">⏩ Fast travel</button> <button id="map-close" class="btn ghost small-btn">Close ✕</button></div>
+        <div class="map-hint"><span class="map-desktop-help">Click the map to mark a waypoint · drag to pan · scroll to zoom · <kbd>M</kbd> / <kbd>Esc</kbd> to close</span><span class="map-touch-help">Tap to mark · drag to pan</span><button id="map-fast-travel" class="btn small-btn">⏩ Fast travel</button> <button id="map-world" class="btn small-btn" hidden>🌍 World map</button> <button id="map-close" class="btn ghost small-btn">Close ✕</button></div>
     </div>
     <div id="panel"></div>
 

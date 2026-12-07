@@ -112,7 +112,8 @@ export class SpotUI {
         this.$ = (s) => el.querySelector(s);
         this.bubbles = new BubbleLayer(this.$('.sp-bubbles'));
         this._prompt = null;
-        if (document.body.classList.contains('touch')) this.$('.sp-mini b').textContent = 'Map';
+        // (touch: one map launcher, the HUD Map button at the top right; the mini-map only shows the place and lets the
+        // look drag through. Mouse: a click on it still opens the map, like M)
         const card=this.$('.sp-card'),toasts=this.$('.sp-toasts');
         this._layoutToasts=()=>{
             if(toasts.parentElement!==el)return;

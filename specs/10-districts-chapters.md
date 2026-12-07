@@ -78,7 +78,7 @@ R10.9 **Free drive inside every district** with in-world, GTA-style boundaries:
 - **A city past the edge**: real buildings and streets continue in a 600 m ring, then low-detail backdrop with haze; the
   map shows the outside area as a calm flat dim.
 - **Smooth turnaround**: pushing into a closure stops the car softly; after 2 s a prompt offers an automatic U-turn.
-R10.10 **One mode with a world-map hub.** The chapters are the spine; the 🌍 hub (title screen, HUD, pause menu) reaches
+R10.10 **One mode with a world-map hub.** The chapters are the spine; the 🌍 hub (title screen, the district map's 🌍 button, pause menu; while roaming the HUD Map button and `M`) reaches
 every district and tourist spot for everyone. Jumping elsewhere leaves the story for free roam (no objective or chapter
 cards; offices can still be read; story progress unaffected); "📖 Resume story · Chapter N" (chip and pause menu)
 returns to the story where the player left it.

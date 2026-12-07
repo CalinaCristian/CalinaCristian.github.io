@@ -150,7 +150,7 @@ export class DriveMethods {
         const n = this.nextStop;
         if (n) { this.objective = n.poiRef; this.objectiveLabel = `${n.icon} ${n.short} <small>(${n.year})</small>`; this.objectivePlain = n.short; this.hud.setYear(n.year); this.year = n.year; }
         else if (this.city.id === 'bucharest') { this.objective = this.airport; this.objectiveLabel = '✈️ Otopeni Airport — fly to Seattle <small>(2022)</small>'; this.objectivePlain = 'Otopeni Airport'; this.hud.setYear(2022); this.year = 2022; if (this.hud.achievement('all-buc')) this.audio.chime(); }
-        else { this.objective = null; this.objectiveLabel = '🏁 Story complete — 🌍 World map (pause menu)'; this.objectivePlain = ''; this.hud.setYear('2026'); this.year = 2026; }
+        else { this.objective = null; this.objectiveLabel = '🏁 Story complete — 🌍 World map (Map or the pause menu)'; this.objectivePlain = ''; this.hud.setYear('2026'); this.year = 2026; }
         this.autoRoute(true);
     }
     autoRoute(force = false) {

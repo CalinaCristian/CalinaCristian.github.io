@@ -630,7 +630,7 @@ body:not(.playing) #story-chip, body.photo-mode #story-chip, body.paused #story-
 #explore-bar { display: none; position: fixed; z-index: 30; right: 320px; top: 20px; gap: 8px; }
 body.playing #explore-bar { display: flex; }
 #explore-bar button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(148,163,184,.4); background: rgba(15,23,42,.72); color: #e2e8f0; font-size: 18px; cursor: pointer; display: none; }
-#explore-bar.show-map button[data-x=map] { display: block; }
+#explore-bar.show-map button[data-x=map] { display: block; font: 600 13px/1 system-ui, sans-serif; }
 body.on-foot #explore-bar button[data-x=drone], body.in-spot #explore-bar button[data-x=drone], body.drone-mode #explore-bar button[data-x=drone] { display: block; }
 body.photo-mode #explore-bar, body.paused #explore-bar, body.wm-open #explore-bar, body.in-office #explore-bar { display: none !important; }
 body.drone-mode #explore-bar { right: auto; left: 50%; transform: translateX(-50%); top: auto; bottom: 18px; } /* ⤓ next to the drone controls */
@@ -855,7 +855,7 @@ body[data-mode=drive] .pad button.office-only { display: none; }
 body[data-mode=drive] .pad button.drive-only { display: inline-block; }
 body[data-mode=foot] .pad button.drive-only, body[data-mode=spot] .pad button.drive-only { display: none; }
 body[data-mode=foot] .pad button.office-only, body[data-mode=spot] .pad button.office-only { display: inline-block; }
-body[data-mode=spot] .pad button[data-btn=foot], body[data-mode=spot] .pad button[data-btn=map] { display: none; }
+body[data-mode=spot] .pad button[data-btn=foot] { display: none; }
 
 /* (round 6 note 51) full-map hover tooltip + the "route set" line under the map */
 #map-tip { position: absolute; display: none; pointer-events: none; z-index: 5; padding: 4px 9px; border-radius: 8px; background: rgba(15,18,28,.92); color: #f1f5f9; font: 600 13px system-ui, sans-serif; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.4); border: 1px solid rgba(255,255,255,.14); }
@@ -949,7 +949,7 @@ body.ui-activity #spot-ui :is(.sp-prompt, .sp-mini) { visibility: hidden !import
     body.touch #spot-ui .sp-prompt { max-width: calc(100vw - 360px); }
 }
 
-body.touch #spot-ui button.sp-mini { padding: 0; color: inherit; font: inherit; }
+body.touch #spot-ui button.sp-mini { padding: 0; color: inherit; font: inherit; pointer-events: none; cursor: default; }
 /* Rosetti basketball: the same pickup/throw/drop actions work with native taps. */
 #basketball-controls{position:fixed;z-index:23;left:50%;top:23%;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:9px 12px;border:1px solid #98c4d966;border-radius:12px;background:#101e2fe8;color:#eef9ff;text-align:center;pointer-events:auto;touch-action:manipulation;font:13px/1.4 system-ui,sans-serif}
 #basketball-controls[hidden],body.ui-modal #basketball-controls,body.drone-mode #basketball-controls{display:none!important}
@@ -967,10 +967,9 @@ body.touch #spot-ui button.sp-mini { padding: 0; color: inherit; font: inherit; 
 /* Portrait has two top-level launchers; secondary tools live in the pause menu. */
 @media (max-width:700px) and (orientation:portrait) {
  body.touch.playing:not(.drone-mode) #pause-btn{top:calc(env(safe-area-inset-top) + 12px);right:12px;width:46px;height:46px}
- body.touch.playing:not(.drone-mode) #explore-bar,body.touch.playing:not(.drone-mode) #cond-btn,body.touch.playing:not(.drone-mode) .photo-open,body.touch.playing #story-chip{display:none!important}
- body.touch.playing:not(.drone-mode) #touch [data-btn=map]{position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:68px;bottom:auto;left:auto;width:46px;height:46px}
+ body.touch.playing:not(.drone-mode) #explore-bar [data-x=drone],body.touch.playing:not(.drone-mode) #cond-btn,body.touch.playing:not(.drone-mode) .photo-open,body.touch.playing #story-chip{display:none!important}
+ body.touch.playing:not(.drone-mode) #explore-bar{top:calc(env(safe-area-inset-top) + 12px);right:68px}body.touch.playing:not(.drone-mode) #explore-bar button{width:46px;height:46px}
  body.touch.playing:not(.drone-mode) #touch [data-btn=foot]{display:none!important}
- body.touch.playing.in-office #touch [data-btn=map]{display:none!important}
  body.touch.playing .progress-wrap,body.touch.playing.free-roam .top-left{display:none}
  body.touch.playing .top-left{top:calc(env(safe-area-inset-top) + 12px);left:12px;right:126px;max-width:none;gap:5px}
  body.touch.playing #chapter{font-size:10px;letter-spacing:.1em}
@@ -1003,7 +1002,7 @@ body.touch #spot-ui button.sp-mini { padding: 0; color: inherit; font: inherit; 
  body.touch.playing #touch [data-btn=act]::after{content:attr(data-prompt-label);font:600 12px/1.35 system-ui}
 }
 
-body.touch #touch :is([data-btn=map],[data-btn=jump],[data-btn=horn],[data-btn=lookback]){font:600 12px/1.25 system-ui}
+body.touch #touch :is([data-btn=jump],[data-btn=horn],[data-btn=lookback]){font:600 12px/1.25 system-ui}
 @media (max-width:700px) and (orientation:portrait){
  body.touch #spot-ui .sp-card{padding-right:58px}
  body.touch #spot-ui.sp-tour-active:not(.sp-participating) .sp-card>span,body.touch #spot-ui.sp-tour-active:not(.sp-participating) .sp-chal,body.touch #spot-ui.sp-tour-active .sp-dots{display:none}
@@ -1013,4 +1012,83 @@ body.touch #touch :is([data-btn=map],[data-btn=jump],[data-btn=horn],[data-btn=l
 @media (max-width:700px) and (orientation:portrait){
  body.touch #world-map .wm-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
  body.touch #world-map .wm-tabs button{min-width:0;max-width:100%;min-height:44px;padding:8px 5px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+
+/* ===== phones: one compact top-left card, the one Map button top right (owner, 2026-12-07) =====
+   The card holds the chapter line (for 4 s after a district change: the district name in its place), NEXT on one line
+   and the turn instruction; the progress line goes (the ☰ menu has the chapters) and the street caption too (the
+   dashboard screen shows the street). Nothing else draws over it; the mini-map has its own place, its collapse chip
+   sits on its corner; toasts are one line each and the radio ticker is shorter. */
+#district-flash { display: none; }
+@media (max-width: 700px) and (orientation: portrait), (max-height: 520px) and (orientation: landscape) {
+    body.touch.playing #hud .top-left { background: rgba(12,14,20,.74); border-radius: 12px; padding: 6px 8px 7px; gap: 4px; grid-template-columns: minmax(0, 1fr); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    body.touch.playing #hud .top-left > :is(#chapter, #district-flash) { grid-row: 1; grid-column: 1; font-size: 9.5px; line-height: 1.25; letter-spacing: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .35s; }
+    body.touch.playing #district-flash { display: block; opacity: 0; color: #fbbf24; font-weight: 700; text-transform: uppercase; }
+    body.touch.playing.district-flash #district-flash { opacity: 1; }
+    body.touch.playing.district-flash #hud #chapter { opacity: 0; }
+    body.touch.playing #hud .objective-wrap { background: none; padding: 0; border-radius: 0; font-size: 13px; line-height: 1.3; gap: 7px; min-width: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    body.touch.playing #hud .objective-wrap .label { font-size: 9.5px; flex: none; }
+    body.touch.playing #objective { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.touch.playing #navline { padding: 4px 8px; border-radius: 8px; font-size: 12px; line-height: 1.3; }
+    body.touch.playing #navline b { font-size: 13px; margin-right: 4px; }
+    body.touch.playing .progress-wrap { display: none; }
+    body.touch.playing:not(.free-roam):not(.in-office) .street-wrap { display: none; }
+    body.touch.playing.free-roam #hud .top-left { display: none; }
+    /* toasts: one at a time, title and text on one line each */
+    body.touch.playing #toasts > .toast:not(:last-child) { display: none; }
+    body.touch.playing .toast { padding: 5px 10px; gap: 1px; font-size: 12px; border-left-width: 3px; }
+    body.touch.playing .toast :is(strong, span) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.touch.playing .toast span { font-size: 11px; }
+    body.touch.playing .achv-toast:not(.milestone) { gap: 8px; padding: 5px 10px; font-size: 12px; border-left-width: 3px; }
+    body.touch.playing .achv-toast:not(.milestone) .ic { font-size: 18px; }
+    body.touch.playing .achv-toast:not(.milestone) :is(b, span) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11px; }
+    body.touch.playing .achv-toast:not(.milestone) b { font-size: 12px; }
+    body.touch.playing .achv-toast:not(.milestone) > div { min-width: 0; flex: 1; }
+    /* speech bubbles wrap instead of running off the screen (hud.js keeps them apart and off the HUD) */
+    body.touch .bubble { white-space: normal; width: max-content; max-width: min(62vw, 250px); font-size: 12px; line-height: 1.25; padding: 5px 9px; border-radius: 11px; }
+    /* mini-map collapse: a small chip on the map's inner corner (44 px touch area), not a button over a third of it */
+    body.touch:not(.minimap-collapsed) #minimap-toggle { top: -7px; right: -7px; min-width: 0; width: 26px; height: 26px; padding: 0; border-radius: 50%; font: 700 15px/1 system-ui, sans-serif; }
+    body.touch #minimap-toggle::after { content: ''; position: absolute; inset: -9px; }
+    body.touch.minimap-collapsed #minimap-toggle { height: 32px; padding: 0 10px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+    body.touch.playing #hud .top-left { top: 6px; left: max(8px, env(safe-area-inset-left)); max-width: min(340px, 40vw); }
+    body.touch.playing #navline { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.touch.playing.free-roam .street-wrap { top: 6px; bottom: auto; left: max(8px, env(safe-area-inset-left)); max-width: 40vw; }
+    /* the mini-map: left, under the card (whose height is fixed: one line per row) */
+    body.touch.playing:not(.drone-mode) #hud > .bottom-left { left: max(8px, env(safe-area-inset-left)); top: 86px; bottom: auto; }
+    body.touch.playing.free-roam:not(.drone-mode) #hud > .bottom-left { top: 52px; }
+    body.touch.playing:not(.drone-mode) #minimap { width: 92px; height: 92px; border-width: 2px; }
+    body.touch.playing #toasts { top: 6px; right: calc(env(safe-area-inset-right) + 214px); width: min(280px, calc(58vw - 236px)); }
+    body.touch.playing #ticker { max-width: calc(55vw - 150px); font-size: 11px; }
+    body.touch.playing #ticker.show { animation-duration: 8s; }
+    body.touch .top-right { right: max(10px, env(safe-area-inset-right)); }
+    body.touch #pause-btn { right: calc(env(safe-area-inset-right) + 110px); }
+    body.touch #explore-bar { right: calc(env(safe-area-inset-right) + 160px); }
+    body.touch .bottom-right { right: max(10px, env(safe-area-inset-right)); }
+    body.touch .tpedals { right: max(12px, env(safe-area-inset-right)); }
+    body.touch.playing:has(#achv-toasts .achv-toast) #toasts { top: 52px; } /* (under an achievement toast, never behind it) */
+    body.touch.playing #achv-toasts { top: 6px; left: auto; right: calc(env(safe-area-inset-right) + 214px); transform: none; width: min(280px, calc(58vw - 236px)); }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+    body.touch.playing #hud .top-left { top: calc(env(safe-area-inset-top) + 10px); left: 10px; right: 122px; gap: 4px; }
+    body.touch.playing #chapter { font-size: 9.5px; }
+    body.touch.playing #hud .objective-wrap { font-size: 13px; line-height: 1.3; padding: 0; }
+    body.touch.playing #navline.show { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+    body.touch.playing:not(.drone-mode) #pause-btn { top: calc(env(safe-area-inset-top) + 10px); right: 10px; }
+    body.touch.playing:not(.drone-mode) #explore-bar { top: calc(env(safe-area-inset-top) + 10px); right: 66px; }
+    body.touch.playing .bottom-right { top: calc(env(safe-area-inset-top) + 66px); right: 10px; }
+    /* the mini-map: top right under the speed limit and fuel, at a glance and clear of both thumbs */
+    body.touch.playing:not(.drone-mode) #hud > .bottom-left { top: calc(env(safe-area-inset-top) + 148px); right: 10px; left: auto; bottom: auto; }
+    body.touch.playing:not(.drone-mode) #minimap { width: 100px; height: 100px; }
+    body.touch:not(.minimap-collapsed) #minimap-toggle { right: auto; left: -7px; }
+    /* toasts: under the card, left of the mini-map */
+    body.touch.playing #toasts { top: calc(env(safe-area-inset-top) + 112px); left: 10px; right: 150px; max-height: 50px; }
+    body.touch.playing #achv-toasts { top: calc(env(safe-area-inset-top) + 112px); left: 10px; right: 150px; width: auto; transform: none; }
+    body.touch.playing:has(#achv-toasts .achv-toast) #toasts { top: calc(env(safe-area-inset-top) + 160px); }
+    /* driving: Rear and Horn right above the pedals (right thumb), below the dashboard screen */
+    body.touch.playing:not(.drone-mode):not(.on-foot):not(.in-spot):not(.tmode-foot) #hud:not(.in-office) .pad.right { right: 12px; bottom: calc(max(12px, env(safe-area-inset-bottom)) + 128px); grid-template-columns: 62px 66px; gap: 8px 10px; justify-items: center; }
+    body.touch.playing:not(.on-foot):not(.in-spot):not(.tmode-foot) #touch [data-btn=lookback] { grid-row: 2; grid-column: 1; }
+    body.touch.playing:not(.on-foot):not(.in-spot):not(.tmode-foot) #touch [data-btn=horn] { grid-row: 2; grid-column: 2; }
+    body.touch.playing:not(.on-foot):not(.in-spot):not(.tmode-foot) #touch .pad.right button:is([data-btn=lookback], [data-btn=horn]) { width: 50px; height: 50px; }
 }

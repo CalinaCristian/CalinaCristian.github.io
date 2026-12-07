@@ -58,7 +58,7 @@ export class StoryMethods {
         this.updateObjective();
         this.buildConditions(); document.body.classList.add('free-roam');
         const tl = { now: 'real time', rush: 'morning rush, 08:30', noon: 'noon', golden: 'golden hour', night: 'night' }[this.freeRoam.tod] || '';
-        this.hud.toast(`🗺️ Free roam · ${d.name}`, `${d.label ? d.label + ' · ' : ''}${tl}${this.freeRoam.weather !== 'live' ? ' · ' + this.freeRoam.weather : ''}. ${this.chapters?.length ? '📖 Resume story when you like · ' : ''}${this.touch ? 'Tap 🌍 for the world map · ⏸ for actions & settings.' : 'M → world map · G on foot → drone · K time & weather.'}`, 'intro');
+        this.hud.toast(`🗺️ Free roam · ${d.name}`, `${d.label ? d.label + ' · ' : ''}${tl}${this.freeRoam.weather !== 'live' ? ' · ' + this.freeRoam.weather : ''}. ${this.chapters?.length ? '📖 Resume story when you like · ' : ''}${this.touch ? 'Tap Map for the world map · ☰ for actions & settings.' : 'M → world map · G on foot → drone · K time & weather.'}`, 'intro');
     }
     /** progress line: "Chapters n/10" (+ the achievements completion % when progression is loaded) */
     setChapterProgress() {
@@ -71,7 +71,7 @@ export class StoryMethods {
         hud.setChapter(`🗺️ Free roam · ${d?.name || this.district}`);
         this.setChapterProgress();
         hud.setYear('2026'); this.year = 2026;
-        this.objective = null; this.objectivePlain = ''; this.objectiveLabel = `🗺️ Free roam · ${this.touch ? '🌍 world map · 🚁 drone' : 'M world map · G drone (on foot)'}`;
+        this.objective = null; this.objectivePlain = ''; this.objectiveLabel = `🗺️ Free roam · ${this.touch ? 'Map = world map · 🚁 drone' : 'M world map · G drone (on foot)'}`;
         hud.setObjective?.(this.objectiveLabel);
         this.autoRoute(true);
     }
@@ -374,7 +374,7 @@ export class StoryMethods {
             this.restoreOfficeReturn(); this.hud.toast('Room unavailable', 'The street state has been restored.', 'warn'); console.warn('[office] enter', error); return;
         }
         this.hud.toast(`${stop.icon} ${stop.company}`, stop.tagline);
-        this.hud.setStreet(stop.company, stop.address);
+        this.hud.setStreet(stop.company, stop.address, { place: false });
         this.hud.prompt(null);
         this.hud.setNavLine('');
     }

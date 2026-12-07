@@ -73,9 +73,16 @@ screen.
 R17.6 Instrument and navigation/media displays stay sharp at every quality tier (redrawn at bounded output resolution
 with physical occlusion), including in the mirror; their work counts in the frame budget and causes no first-headlight
 shader churn.
-R17.7 Phone portrait: one mode-aware Map launcher and Menu at the top (weather, drone, camera and car exit through
-Menu); movement / pedals and the contextual action below; a small collapsible mini-map above the left control zone; one
-toast at a time. Outdoor launchers hide inside offices. World-map city tabs wrap so all five stay visible.
+R17.7 One map launcher: the Map button at the top right next to Menu (☰ / ⏸) on every device does what `M` does (the
+district map in the story, the world map while roaming or flying the drone, the spot map in a tourist spot, whose
+mini-map is display-only on touch); the district map's 🌍 button and Menu reach the world map. Phones (portrait and
+landscape): the chapter line, NEXT and the turn instruction share one compact top-left card (one line each; the turn two
+lines at most in portrait); a district change shows the district name in the chapter line for a few seconds; no progress
+line or street caption over it in the story; the mini-map is small with a corner collapse chip (portrait: top right
+under the speed limit and fuel; landscape: left under the card); one one-line toast at a time; speech bubbles wrap, stay
+on screen and never overlap each other or the HUD; left / right HUD elements keep clear of the landscape safe areas.
+Portrait: weather, drone, camera and car exit through Menu; Rear and Horn sit right above the pedals. Outdoor launchers
+hide inside offices. World-map city tabs wrap so all five stay visible.
 
 ## Acceptance
 - Visual QA cockpit detectors: screen fully in frustum and unoccluded at all four viewports; 0 canvas text overflows;

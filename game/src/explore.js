@@ -420,16 +420,23 @@ export function initExplore(game) {
             return;
         }
         if (e.code === 'KeyG' && (st === 'foot' || st === 'spot')) { stop(); api.deployDrone(); }
-        else if (e.code === 'KeyM' && api.active && st !== 'spot') { stop(); openWorldMap(); } // (roaming: M = the hub; story: M = the district map, 🌍 = the hub; spot: M = the spot map)
+        else if (e.code === 'KeyM' && api.active && st !== 'spot') { stop(); openWorldMap(); } // (roaming: M = the hub; story: M = the district map, its 🌍 button = the hub; spot: M = the spot map)
     }, true);
     { let wt = 0; window.addEventListener('wheel', (e) => { if (!drone.flying || game.photo?.active || game._pauseOpen || map.isOpen) return; const n = performance.now(); if (n - wt < 220) return; wt = n; drone.cycleMode(e.deltaY < 0 ? 1 : -1); }, { passive: true }); }
 
-    // ------------------------------------------------------------------ HUD bar (🌍 world map · 🚁 drone), the resume chip
+    // ------------------------------------------------------------------ HUD bar (Map · 🚁 drone), the resume chip
+    // The one Map button (top right, next to ☰; owner 2026-12-07: one way to open the map) does what M does: the district
+    // map & navigation in the story, the hub while roaming or flying the drone, the spot map in a tourist spot. The hub is
+    // also one tap away from the district map (🌍 World map) and the ☰ menu.
     const bar = document.createElement('div'); bar.id = 'explore-bar';
-    bar.innerHTML = '<button data-x="map" title="World map">🌍</button><button data-x="drone" title="Deploy drone (G)">🚁</button>';
-    bar.addEventListener('click', (e) => { const b = e.target.closest('[data-x]'); if (!b) return; e.preventDefault(); b.blur(); if (b.dataset.x === 'map') openWorldMap(); else if (drone.active) drone.land(); else api.deployDrone(); });
+    bar.innerHTML = '<button data-x="map" data-btn="map" title="Map &amp; navigation (M)" aria-label="Map &amp; navigation">Map</button><button data-x="drone" title="Deploy drone (G)">🚁</button>';
+    bar.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-x]'); if (!b) return; e.preventDefault(); b.blur();
+        if (b.dataset.x === 'map') { if (drone.active || (api.active && game.state !== 'spot')) openWorldMap(); else game.input.actions?.add?.('KeyM'); }
+        else if (drone.active) drone.land(); else api.deployDrone();
+    });
     document.body.appendChild(bar);
-    function renderBar() { bar.classList.add('show-map'); } // (the 🌍 hub button: everyone, every state)
+    function renderBar() { bar.classList.add('show-map'); } // (the Map button: everyone, every state)
     // "📖 Resume story · Chapter N": while roaming (a world-map jump left the story); story complete → the chapter list
     const chip = document.createElement('button'); chip.id = 'story-chip'; chip.type = 'button'; chip.hidden = true;
     chip.addEventListener('click', (e) => { e.preventDefault(); chip.blur(); if (storyComplete()) game.togglePause?.(true, 'chapters'); else resumeStory(); });

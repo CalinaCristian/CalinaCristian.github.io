@@ -28,7 +28,8 @@ that chapter tells its part of the CV.
 - **Office visits.** A teacher, professor or manager tells the chapter in order: `E` starts or resumes, `Enter` /
   `Space` / Continue advances, `Esc` pauses; only the final Continue completes the chapter. Some rooms show the live
   district (same clock, weather and traffic) through their windows; floors and window bearings are estimates.
-- **World map and free roam.** The 🌍 hub (title screen, HUD, pause menu) has București / Seattle / Bellevue / World
+- **World map and free roam.** The 🌍 hub (title screen, the district map's 🌍 button, pause menu; in free roam the
+  Map button and `M` open it directly) has București / Seattle / Bellevue / World
   tabs, a globe with the real Otopeni → Sea-Tac route and a "Here" tab. Selecting a place marks it and sets a route;
   hold `F` for 1.2 s or choose **Fast travel** to move. Going to another district or a tourist spot leaves the story
   for free roam; the **📖 Resume story** chip brings the objective back.
@@ -126,13 +127,13 @@ that chapter tells its part of the CV.
 | Drive | `W`/`S` throttle & reverse · `A`/`D` steer · `Space` brake · `H` horn | steering wheel (left thumb), analog pedals, horn |
 | Look | click the view and move the mouse (`Esc` frees the cursor) · `C` look back | drag the right half |
 | Car | `L` headlights · `E` enter office / refuel · `R` reset to the road · `F` fast travel · `U` U-turn at a closure | buttons |
-| Map | `M` map & navigation (click to drop a waypoint; in free roam: the world map) · `N` mini-map · 🌍 world map | 🧭 🌍 |
+| Map | `M` or the Map button (top right) map & navigation (click to drop a waypoint; in free roam: the world map; its 🌍 button: the world map) · `N` mini-map | Map (top right, next to ☰) · tap the mini-map to fold it |
 | On foot | `Enter` get out / back in · `W`/`A`/`S`/`D` walk · `Shift` run · `Space` jump · `V` back in the car · `T` call the car | 🚶 + thumbstick |
 | Drone | `G` deploy / land · mouse look + `WASD` fly (W/S follow pitch, A/D strafe) · `1` `2` `3` speed · `T` go here · `H` home | 🚁 + stick |
-| Spots | `E` read / interact · `M` spot map (pick a place: a line on the ground leads there; Clear removes it) · `J` skip a tour step | buttons (an activity's how-to sits under its **?**) |
+| Spots | `E` read / interact · `M` or the Map button spot map (pick a place: a line on the ground leads there; Clear removes it) · `J` skip a tour step | Map (top right) · buttons (an activity's how-to sits under its **?**) |
 | Rented bike | `W`/`↑` pedal · `S`/`↓` brake · `A`/`D` steer · `Shift` faster · `E` dismount | hold PEDAL / BRAKE (right thumb) + stick (left thumb) |
 | Camera | `P` photo mode | 📷 |
-| World | `K` time / weather / season panel · `Esc` pause → World map, Resume story (in free roam), Chapters, Tourist spots | ☀️ 📖 |
+| World | `K` time / weather / season panel · `Esc` pause → World map, Resume story (in free roam), Chapters, Tourist spots | ☰ menu (same entries) |
 
 ## Run it locally
 ```bash

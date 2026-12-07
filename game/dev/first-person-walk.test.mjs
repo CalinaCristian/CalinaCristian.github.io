@@ -30,3 +30,28 @@ test('the body follows a walker: under the eye, turned with the heading, hidden 
     body.idle(); assert.equal(body.group.visible, false);
     cam.parent = null; body.step(0.05, c); assert.equal(body.group.visible, false, 'hidden while the camera is away from the eye');
 });
+
+test('the arms: hands in line with the forearm, swinging against the legs, out of sight ahead, no jumps from walk to run to stop', () => {
+    const body = makeWalkBody(), rig = { position: { y: 1.65 }, traverse() {} }, cam = { parent: rig };
+    const c = { x: 0, y: 0, z: 0, jumpY: 0, heading: 0, pitch: 0, vx: 0, vz: 0, vel: 0, rig, camera: cam };
+    const P = body.hands.pose, last = [null, null]; let worst = 0, lowWalk = 9, highRun = -9, minDown = 9;
+    const speeds = [...Array(30).fill(0), ...Array(150).fill(1.7), ...Array(120).fill(4.6), ...Array(90).fill(0)];
+    for (let i = 0; i < speeds.length; i++) {
+        c.vel += (speeds[i] - c.vel) * 0.2; c.vz = -c.vel; body.step(1 / 60, c);
+        for (let s = 0; s < 2; s++) {
+            const q = P[s];
+            for (const [a, b] of [[q.x, q.y], [q.y, q.z], [q.z, q.x]]) assert.ok(Math.abs(a.dot(b)) < 1e-6, 'the hand frame is square');
+            assert.ok(q.x.clone().cross(q.y).dot(q.z) > 0.999, 'x = y × z');
+            if (last[s]) worst = Math.max(worst, last[s].distanceTo(q.o)); last[s] = q.o.clone();
+            const down = Math.atan2(1.65 - q.o.y, Math.max(1e-3, -q.o.z)); minDown = Math.min(minDown, down);
+            if (i > 100 && i < 180) lowWalk = Math.min(lowWalk, q.o.y); if (i > 240 && i < 300) highRun = Math.max(highRun, q.o.y);
+        }
+        if (i > 100 && i < 180) { // walking: the hand on the side of the foot that is ahead is behind the other hand
+            const [lf, rf] = body.feet, d = lf.heel.z - rf.heel.z;
+            if (Math.abs(d) > 0.3) assert.ok(Math.sign(P[0].o.z - P[1].o.z) === -Math.sign(d), `arms against the legs (frame ${i})`);
+        }
+    }
+    assert.ok(worst < 4.6 / 60 * 1.5 + 0.03, `no hand jumps between frames (${worst.toFixed(3)} m)`);
+    assert.ok(lowWalk > 0.65 && lowWalk < 0.9, `walking hands hang at the thighs (${lowWalk})`); assert.ok(highRun > 1 && highRun < 1.25, `running hands come up (${highRun})`);
+    assert.ok(minDown > 0.8, `the hands stay out of a level look (72° lens, half 36°, the fingers ahead of the palm): at least ${(minDown * 180 / Math.PI).toFixed(0)}° below the eye line`);
+});

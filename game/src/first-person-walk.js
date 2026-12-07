@@ -17,6 +17,10 @@ export const GAIT = {
     ahead: 0.36, lift: (v) => 0.06 + 0.17 * Math.max(0, Math.min(1, (v - 2) / 2.5)),
 };
 const HIP_Y = 0.9, STANCE_X = 0.1, REST_Z = 0.1; // the hips above the ground; a foot's distance from the middle; the heels behind the eye when standing
+/** the walker's arm (first-person-hands.js: FOREARM, UPPER_ARM) and the wrist's pivot in hand space (WRIST) */
+const UPPER = 0.33, FORE = 0.27, WRIST_AT = { y: 0.0165, z: 0.1 };
+/** the fingers' joints (knuckle, middle, end; rad) of a relaxed hand and of a loose fist; index … little take a growing share */
+const RELAXED = [0.5, 0.8, 0.4], FIST = [1.2, 1.55, 0.85], SHARE = [[0.88, 0.95, 1.02, 1.1], [0.95, 1, 1.02, 1.05]];
 const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /** names of first-person rigs a visit shows for itself: `arms` hide the walk arms, `body` hides the whole body */
 const OTHER = { arms: new Set(['held-hands', 'fish-catch-hands']), body: new Set(['first-person-limbs']) };
@@ -46,7 +50,8 @@ export function footAt(p, v, out = {}) {
 export function makeWalkBody() {
     const fig = makeFigure({ name: 'walker-body' }), hands = new FirstPersonHands(handsMaterial(), { name: 'walker-hands' });
     const group = new THREE.Group(); group.name = 'first-person-walk'; group.add(fig.mesh, hands.mesh); group.visible = false;
-    const V = () => new THREE.Vector3(), pelvis = V(), neck = V(), right = new THREE.Vector3(1, 0, 0), wr = V(), zr = V(), zw = V();
+    const V = () => new THREE.Vector3(), pelvis = V(), neck = V(), right = new THREE.Vector3(1, 0, 0), wr = V(), wr2 = V(), up = V(), fore = V(), back = V();
+    for (const q of hands.pose) { q.bend = [0, 0, 0]; q.fingers = [1, 1, 1, 1]; }
     const feet = [0, 1].map(() => ({ heel: V(), dir: V(), up: V(), knee: V() })), fa = {};
     let phase = 0, moving = 0, air = 0, run = 0, dirX = 0, dirZ = -1, skateT = 0, keep = 0, glide = 0, stroke = 0;
     const others = (root) => { let arms = false, body = false; root?.traverse((o) => { if (!o.visible || !o.name) return; if (OTHER.arms.has(o.name)) arms = true; else if (OTHER.body.has(o.name)) body = true; }); return body ? 2 : arms ? 1 : 0; };
@@ -56,16 +61,26 @@ export function makeWalkBody() {
         pelvis.set(0, hipY, 0.05 + 0.05 * lean + 0.12 * nod * nod); // (looking down at the feet the hips go back a little, as a person's do)
         neck.set(0, eyeY - 0.2 - 0.02 * nod, 0.1 + 0.1 * nod * nod - 0.06 * lean); // (the eyes are ahead of and above the top of the chest; a head that looks down comes forward of it)
     };
-    const arm = (side, x, y, z, swing, bent, out) => {
-        const q = hands.pose[side], sx = side ? 1 : -1;
-        q.grip = -1; q.spread = -1; q.bend = null; q.fingers = null; q.tuck = 0; q.along = 0; q.bowY = 0; q.bowZ = 0; q.thumb = -1; q.pinch = -1; q.pinchAt = 0;
-        q.o.set(sx * x, y, z); q.curl = 0.55 + 0.4 * bent; q.tube = 0.03;
-        // hanging: the wrist above the hand, the palm toward the thigh; bent (running): the forearm level, the hand ahead of the elbow
-        q.elbow.set(sx * (0.3 + out - 0.04 * bent), y + 0.25 - 0.5 * bent, z + 0.35 + 0.05 * bent); // (a bent arm's elbow is down and back, by the ribs)
-        zr.set(sx * (0.06 + out), 1, 0.12 + swing * 1.2).normalize(); zw.subVectors(q.elbow, q.o).normalize(); q.z.copy(zr).lerp(zw, bent).normalize(); // (the hand in line with its forearm)
-        q.y.set(sx * (0.5 + 0.5 * bent), 0, -0.85 * (1 - bent)); q.y.addScaledVector(q.z, -q.y.dot(q.z)).normalize(); // (a hanging hand's back faces forward and out, its thumb toward the thigh) q.x.crossVectors(q.y, q.z);
-        q.shoulder.copy(fig.shoulder[side]);
-        hands.wrist(q, wr, side); jointElbow(q, wr, 0.02);
+    // an arm from its shoulder: the upper arm turned forward by `swing` (rad, back −) and out by `abd`, the elbow bent by
+    // `bend` in the same plane, the forearm turned in across the body by `cross`; `fist` 0 … 1 = a relaxed open hand …
+    // a loose fist; `palm` 0 … 1 = the palm toward the thigh, the back of the hand a little forward … toward the body
+    // with the thumb up (a runner's hand)
+    const arm = (side, swing, bend, abd, cross, fist, palm) => {
+        const q = hands.pose[side], sx = side ? 1 : -1, S = fig.shoulder[side], sa = Math.sin(abd), ca = Math.cos(abd);
+        // the fingers take the joints' bend (point); a fist's thumb closes over them round a thin core, a relaxed one lies by the index finger
+        q.grip = 0; q.spread = 0.04 * (1 - fist); q.curl = 0.4 + 0.6 * fist; q.tube = 0.03 - 0.016 * fist; q.thumb = 0.85 * fist; q.tuck = 0.8 - 0.6 * fist;
+        q.pinch = -1; q.pinchAt = 0; q.along = 0; q.bowY = 0; q.bowZ = 0; q.slant = 0; q.point = 1;
+        for (let k = 0; k < 3; k++) q.bend[k] = RELAXED[k] + (FIST[k] - RELAXED[k]) * fist;
+        for (let k = 0; k < 4; k++) q.fingers[k] = SHARE[0][k] + (SHARE[1][k] - SHARE[0][k]) * fist;
+        q.shoulder.copy(S);
+        up.set(sx * sa, -ca * Math.cos(swing), -ca * Math.sin(swing)); q.elbow.copy(S).addScaledVector(up, UPPER);
+        const t = swing + bend; fore.set(sx * (sa * 0.7 - cross), -Math.cos(t), -Math.sin(t)).normalize(); wr.copy(q.elbow).addScaledVector(fore, FORE);
+        // the hand in line with its forearm, the wrist a little flexed toward the palm; its back turned out
+        back.set(sx * (0.92 - 0.1 * palm), 0.35 * palm, -0.4 * (1 - palm)); back.addScaledVector(fore, -back.dot(fore)).normalize();
+        q.z.copy(fore).negate().addScaledVector(back, 0.16).normalize(); q.y.copy(back).addScaledVector(q.z, -back.dot(q.z)).normalize(); q.x.crossVectors(q.y, q.z);
+        // the pose's point (the palm under the knuckles) from the wrist's pivot
+        q.o.copy(wr).addScaledVector(q.y, -WRIST_AT.y).addScaledVector(q.z, -WRIST_AT.z);
+        hands.wrist(q, wr2, side); jointElbow(q, wr2, 0.02);
     };
     const show = (c, otherRoot) => {
         const o = Math.max(others(c?.rig), others(otherRoot));
@@ -92,10 +107,15 @@ export function makeWalkBody() {
             f.heel.set(hx, y, hz); f.knee.set(sx * 0.12, 0.25, -1);
         }
         fig.pose({ pelvis, neck, right, feet });
-        // the arms: at the sides, swinging against the legs; up and bent when running
-        const sw = Math.sin(phase * 2 * Math.PI) * m;
-        for (let s = 0; s < 2; s++) { const sx = s ? 1 : -1, swing = sx * sw * 0.13 * (dirZ < 0.3 ? 1 : 0.4);
-            arm(s, 0.25 - 0.05 * run, 0.8 + 0.33 * run + 0.05 * a, 0.03 - 0.27 * run - swing, swing, run * m, 0.08 * a); }
+        // the arms: hanging at the sides, each swinging forward as the other side's foot lands; bent at the elbow and
+        // pumping, the hands in loose fists, when running; a little up and out in a jump
+        const R = run * m, amp = m * Math.min(1, v / 1.7) * (1 - 0.6 * smooth(dirZ / 0.6)), cyc = Math.cos(phase * 2 * Math.PI);
+        for (let s = 0; s < 2; s++) {
+            const f = (s ? 1 : -1) * cyc * amp, fw = Math.max(0, f);
+            const swing = (f > 0 ? 0.28 : 0.3) * f * (1 - R) + (f > 0 ? 0.18 : 0.6) * f * R + 0.15 * a;
+            const bend = (0.22 + 0.32 * fw) * (1 - R) + (1.55 + 0.3 * f) * R + 0.5 * a;
+            arm(s, swing, bend, 0.1 + 0.06 * R + 0.3 * a, R * (0.05 + 0.22 * fw), 0.85 * R, R);
+        }
         hands.write(); show(c, null); keep = 0;
     };
     const skate = (dt, o) => {
@@ -117,7 +137,7 @@ export function makeWalkBody() {
         }
         fig.pose({ pelvis, neck, right, feet, blades: true });
         const sw = Math.sin(glide * 2 * Math.PI) * k;
-        for (let s = 0; s < 2; s++) { const sx = s ? 1 : -1; arm(s, 0.36, 0.86, -0.1 - sx * sw * 0.1, sx * sw * 0.1, 0.35, 0.2); }
+        for (let s = 0; s < 2; s++) { const sx = s ? 1 : -1; arm(s, 0.25 + sx * sw * 0.2, 0.45, 0.35, 0, 0.3, 0.2); }
         hands.write(); show(null, o.rig);
     };
     const idle = () => { if (keep > 0) { keep--; return; } group.visible = false; };

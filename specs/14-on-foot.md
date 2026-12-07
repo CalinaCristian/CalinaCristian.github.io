@@ -21,7 +21,11 @@ R14.9 The walker sees their own body when they look down (`game/src/first-person
 the sides. The legs step with the distance walked: one cycle covers `GAIT.cycle(speed)` metres and a standing foot's
 point on the ground goes back exactly as fast as the walker goes forward (heel first, then the ball as the foot rolls
 onto its toes), so feet do not slide at any speed, forward, backward or sideways; standing brings the feet together;
-in a jump the legs hang. The arms swing against the legs when walking and come up bent, into view, when running. The
+in a jump the legs hang. The arms hang relaxed at the sides (fingers loosely curled, the thumb by the index finger, the
+palm toward the thigh) and each swings forward as the other side's foot lands, a little bent at the elbow; running bends
+them about 90° and pumps them with the hands in loose fists. Every hand stays in line with its forearm; looking ahead the
+hands stay out of view, looking down they show at the sides, and amplitude and bend follow the speed, so starting and
+stopping never jump. The
 body stands in the scene under the eye, turned with the walker's heading, never with the look; looking down takes the
 hips back a little so the chest does not hide the feet. It costs two draw calls (body, arms), casts no shadow, has no
 collider, and the near plane never cuts it open. It is hidden whenever the walker is not in control (camera rides, the

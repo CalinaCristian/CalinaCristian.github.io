@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-30a5c476a85ae1ff",
-  "sourceCommit": "7ecb15f1bce06161e89dcbbaf95ba578a7ee9d5c",
-  "fingerprint": "30a5c476a85ae1ffed593616221421643b52b82aed92378765078dda22bcbecd",
+  "releaseId": "game-bac430fa771bfd5a",
+  "sourceCommit": "7d722c088dfc4d6dd3301525843ca31352ec0d46",
+  "fingerprint": "bac430fa771bfd5a55c9a5ad9aef41701be9b34760b14dae7f3d68c57f2a7516",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -142,7 +142,7 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "88ef0f70f198943cee1ae000715e4d5bd3e223fb2edf6db9fc4e5c84f69221ee"
+      "sha256": "edf506af0bc38acb23cf3fe88898df976be41ff35fd8990e9c10a855ff9ed45a"
     },
     {
       "path": "game/src/achievements.js",
@@ -382,7 +382,7 @@
     },
     {
       "path": "game/src/crowd.js",
-      "sha256": "19895bedfca025645a7e0108d588abf77be454487dce66e601b23478521a5813"
+      "sha256": "4b10f7f33526a397e77715a9c7614d9b9d972962b611eb5caf7bc2e00c9e60c2"
     },
     {
       "path": "game/src/data.js",
@@ -418,7 +418,7 @@
     },
     {
       "path": "game/src/explore.js",
-      "sha256": "2455ad4b608a876953d5a0c4b5e8484413875b398dd2487c27c93a1d9e546177"
+      "sha256": "bc6f8988b19adf19d259b167c9f3f7ef9cf39472e7a9914c15f41b6c377acd99"
     },
     {
       "path": "game/src/facade-bands.js",
@@ -466,7 +466,7 @@
     },
     {
       "path": "game/src/first-person-hands.js",
-      "sha256": "29cfe1c245153ac91033f933c3450adebe76197f83bae5316574d785af66b785"
+      "sha256": "2b4e770405a4f60e1f1bf23a1f70012b7562d71dbe8b6a254cd7fa989ff3d66f"
     },
     {
       "path": "game/src/first-person-walk.js",
@@ -518,7 +518,7 @@
     },
     {
       "path": "game/src/game-drive.js",
-      "sha256": "200d25ecf866f9fd08a441dea6271a982e6c3682415e3d890557bde6e19a887a"
+      "sha256": "be7e3f576538c13ccf4022fdf55569279d484c140bbd1871cecb0fb1f2842e63"
     },
     {
       "path": "game/src/game-foot.js",
@@ -526,7 +526,7 @@
     },
     {
       "path": "game/src/game-menus.js",
-      "sha256": "bd54747a1c900121e220cb118c8c35df9ef864b98d0e29e737087da609a2ec4d"
+      "sha256": "dcea320f13d4c50c63cc2bea8057509da612c5680d6c3ce64da5e011c0065143"
     },
     {
       "path": "game/src/game-road.js",
@@ -538,7 +538,7 @@
     },
     {
       "path": "game/src/game-story.js",
-      "sha256": "6cba168ccc4e9f266711ec1910cc4ed09048d968764dd3f9dbbe5a47100bb7f8"
+      "sha256": "e6985b44b10266549e70f39c3dfbbdfe46916daed4e31a8b855c69be7e4ff36c"
     },
     {
       "path": "game/src/garage-decks.js",
@@ -582,7 +582,7 @@
     },
     {
       "path": "game/src/hud.js",
-      "sha256": "a954b75f5db33d44ff33058fe5f2f967abfba23d1041892f2b1d66f70b002f32"
+      "sha256": "8c7bac08f8651559926f0471e7edd191369aa46145d36ba64dd4ee5f86d556ae"
     },
     {
       "path": "game/src/inferred-road-sign.js",
@@ -610,7 +610,7 @@
     },
     {
       "path": "game/src/input.js",
-      "sha256": "6487c2f25b452b82d27bae35f51a29d31206f96851f39b90b4e4195232fe1c1d"
+      "sha256": "dd724e996f74751d3f1790b1d4c76b83769d9af635b96f6dcd7e356c1d2cefe4"
     },
     {
       "path": "game/src/inspection.js",
@@ -742,7 +742,7 @@
     },
     {
       "path": "game/src/main.js",
-      "sha256": "9a785a45d9481232b8cc8658a7c29bebab8638b1b8a43018a6d860151e768b45"
+      "sha256": "8037c65a8d7369db1e93c6801ff70780834419f38ddfdf825e88a5371f188d7e"
     },
     {
       "path": "game/src/map-place-actions.js",
@@ -966,7 +966,7 @@
     },
     {
       "path": "game/src/render-lighting.js",
-      "sha256": "4a1b1f218c89ba9821732e1e593c305be9cad13e29ef50a104354a7597904493"
+      "sha256": "7d9a4cb6f2e51c16842f49d0111d629f23b06b66e999a15ac668bf36fd4efbba"
     },
     {
       "path": "game/src/render-shaders.js",
@@ -978,7 +978,7 @@
     },
     {
       "path": "game/src/render.js",
-      "sha256": "abbf5266eac869c49843e2e706b4f4cf80a6a75d7348081a754c69956a911274"
+      "sha256": "6ef07362b1aeb11fb55a01969f0820e372da41a5d5c7735b6554332ba3873a84"
     },
     {
       "path": "game/src/retaining-banks.js",
@@ -1126,11 +1126,15 @@
     },
     {
       "path": "game/src/spots/backgammon-game.js",
-      "sha256": "bb2e0654c7bea5bc60087c4daef49bff24542a44a9a86fb2eb91091800d736c0"
+      "sha256": "744642d49960cde707e9ee47372e79f00a5ebd47d8b85c96e1a69de34416e419"
     },
     {
       "path": "game/src/spots/bike.js",
       "sha256": "8b39ed7df30163501a0e4a19de6b29b6017828660151dd9ed6e5f9d2ef13666a"
+    },
+    {
+      "path": "game/src/spots/board-hands.js",
+      "sha256": "2b1a066622a1107c189c2d22f7d690aea119d2996fc0c245aa90ef7ae796532d"
     },
     {
       "path": "game/src/spots/buc-barriers.js",
@@ -1170,7 +1174,7 @@
     },
     {
       "path": "game/src/spots/chess-board.js",
-      "sha256": "4cf3936b28ad5194c0498c707c9bbf19ef3b4cd5de10b3d05042af08e2466f64"
+      "sha256": "bb952d48b57df0c0a4a35d02171d1371d33f96a292eef8498bcfe2dfb1f10f55"
     },
     {
       "path": "game/src/spots/chess-diagram.js",
@@ -1182,7 +1186,7 @@
     },
     {
       "path": "game/src/spots/chess-game.js",
-      "sha256": "7a635ed272c4e87093f4eeb9b942ffa80b45728c09a5927d161fea656729a747"
+      "sha256": "8dcd3872c79b4e79c5f565ea4427f1bbb77e9e081e8c01e628041c2216130c64"
     },
     {
       "path": "game/src/spots/chess-match.js",
@@ -1194,7 +1198,7 @@
     },
     {
       "path": "game/src/spots/chess-puzzle.js",
-      "sha256": "c20dd48ea517d7d7e4ddd19223dbeaed919a43a9b35ca7799be067c1d0be0a11"
+      "sha256": "b789e29df941be72cc536363fb92d9f2f25cbd3a495e7c17d067e4e67a0668fd"
     },
     {
       "path": "game/src/spots/chess-puzzles.js",
@@ -1206,7 +1210,7 @@
     },
     {
       "path": "game/src/spots/chess-table.js",
-      "sha256": "9de1ef379844214ed2fd75cf5cc1a7ec5dc433fa48b4783628ae39ede0428bf2"
+      "sha256": "8cde36ddf85be16b0c30ebf66991adcaf7c7c772e92fe1e46028f6b079744a13"
     },
     {
       "path": "game/src/spots/club-music.js",
@@ -1235,6 +1239,10 @@
     {
       "path": "game/src/spots/dance-hud.js",
       "sha256": "12dbcd1e667540f7e55b0c7860637b7436070dc498533aebf4ea1d851fa1a933"
+    },
+    {
+      "path": "game/src/spots/dice-throw.js",
+      "sha256": "208df4fc6d1a0ce873536c4c0278bd8869b5d71010aed4b4712f611d896f0dec"
     },
     {
       "path": "game/src/spots/eat-drink.js",
@@ -1646,7 +1654,7 @@
     },
     {
       "path": "game/src/spots/spot-cast.js",
-      "sha256": "d0796191f0bc1e60fca52b8ab2c4b691724ed0c3588162788d7b034ecacde154"
+      "sha256": "9a787cdd7e580a7ee15b025621660f0aaf7ef4ce086c7f074f3c19d8f8318f31"
     },
     {
       "path": "game/src/spots/spotting-game.js",
@@ -1662,7 +1670,7 @@
     },
     {
       "path": "game/src/spots/ui.js",
-      "sha256": "86695d1e4534136f7510b8ea31b0557827fba89e89d0918c3a35b069e67ddfc4"
+      "sha256": "ca0da160f6f263b0edc52e61cbbe5438437e089848f88f13c369b7ecc6bf38f6"
     },
     {
       "path": "game/src/spots/venue-activities.js",
@@ -1694,7 +1702,7 @@
     },
     {
       "path": "game/src/telemetry-health.js",
-      "sha256": "d2a2bbe74a50d068ab0626467bcf740c0611fbb7eb81fd9451c983e932b89d1e"
+      "sha256": "1c16a2ce6b24c6cf3d78ba898099ad4325a5a0e41a4d03735906a612d2d5d615"
     },
     {
       "path": "game/src/traffic-boxes.js",
@@ -2018,7 +2026,7 @@
     },
     {
       "path": "game/style.css",
-      "sha256": "d9c61d7bb38277b0dda1a6f2e36b7fb7d4c9aa46b863bad210ca87ab63d2eb05"
+      "sha256": "7dcc9675f3b81a684928574ed15c783f46f9f59e30794d65cc88707331a29d46"
     },
     {
       "path": "game/vendor/addons/CopyShader.js",

@@ -50,7 +50,9 @@ export class OnFootController {
         return 0;
     }
     update(dt) {
-        if (!this.active) { this.body.idle(); return; }
+        if (!this.active) { // held by an activity: standing where the walker stopped with the eye still on it (`still`), the body stays; else it hides
+            const r = this.rig.position; if (this.still && this.camera.parent === this.rig && Math.hypot(r.x - this.x, r.z - this.z) < 0.3 && Math.abs(r.y - this.y - EYE) < 0.3) this.body.step(Math.min(dt, 0.05), { x: this.x, y: this.y, z: this.z, jumpY: 0, heading: this.heading, pitch: this.pitch, vx: 0, vz: 0, vel: 0, rig: this.rig, camera: this.camera });
+            else this.body.idle(); return; }
         dt = Math.min(dt, 0.05); this.t += dt;
         const inp = this.input;
         const lk = inp.takeLook();

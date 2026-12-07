@@ -29,7 +29,7 @@ export function activityFlow(ctx) {
         if (!run) return null;
         const old = run; run = null;
         old.s.ui.setActivityActive?.(false);
-        old.ui.remove(); old.s.ctl.active = old.active;
+        old.ui.remove(); old.s.ctl.active = old.active; old.s.ctl.still = false;
         old.s.input?.take?.('KeyE'); old.s.input?.keys?.delete?.('KeyE'); old.s.input?.takeLook?.();
         return old;
     };
@@ -55,7 +55,7 @@ export function activityFlow(ctx) {
             ui.querySelector('[data-leave]').onclick = () => api.cancel('leave');
             run.tourStop = s.captureTourActivity?.();
             s.input?.releaseLock?.(); s.input?.take?.('KeyE'); s.ui.prompt(null);
-            if (opts.lockWalker !== false) s.ctl.active = false;
+            if (opts.lockWalker !== false) { s.ctl.active = false; s.ctl.still = !opts.cameraRide; } // (standing at the activity: the walker's own body stays under the eye)
             // key hints are for keyboards: on a touch device the panel's buttons and help lose them, whenever a scene writes them
             if (document.body.classList.contains('touch') && typeof MutationObserver === 'function') {
                 const clean = () => { for (const node of ui.querySelectorAll('button, [data-help]')) { const t = keyless(node.textContent); if (t !== node.textContent) node.textContent = t; } };

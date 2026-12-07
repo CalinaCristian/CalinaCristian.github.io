@@ -53,6 +53,8 @@ export function bearingArrow(x, z, yaw, tx, tz) {
     return ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][Math.round(Math.atan2(right, ahead) / (Math.PI / 4) + 8) % 8];
 }
 
+/** the boat's floor (top of the inner floor board) below its origin; the rower's eye above the floor board seated on it, beyond `eye` */
+const FLOOR = -.1675, SEATED = .16;
 export function freeBoat(ctx, boat, { poly, holes = [], avoid = () => false, y, floatHeight = .25, eye = .72, home, approach, title = 'Rowing boat', paddle = 'oars', outfit = true, onDone = null, reach = 160, speed = 2.2, clearance = 1.6, errand = null } = {}) {
     const g = ctx.ground, flow = activityFlow(ctx), open = waterTest(poly, { holes, avoid, clearance });
     // (and inside the scene's detailed terrain: a big lake such as Lake Washington runs on far past it)
@@ -65,12 +67,14 @@ export function freeBoat(ctx, boat, { poly, holes = [], avoid = () => false, y, 
         const rim = new THREE.Curve(); rim.getPoint = (t, v = new THREE.Vector3()) => v.set(Math.sin(t * Math.PI * 2) * .75, .025, Math.cos(t * Math.PI * 2) * 1.9);
         boat.add(new THREE.Mesh(new THREE.TubeGeometry(rim, 40, .035, 5, true), inside)); }
     const wood = new THREE.MeshStandardMaterial({ color: '#8c643f', roughness: .85 }), paddles = [];
-    if (paddle === 'kayak') { const pivot = new THREE.Group(); pivot.name = 'kayak-paddle'; pivot.position.set(0, .45, .95);
+    // the rower sits on the floor amidships (the eye over the boat's middle) and holds the oars' handles / the paddle's shaft:
+    // the oarlocks (and the paddle) stand just ahead of the rower, within the reach of the arms (first-person-walk.js sit)
+    if (paddle === 'kayak') { const pivot = new THREE.Group(); pivot.name = 'kayak-paddle'; pivot.position.set(0, .3, .42);
         const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.02, .02, 2.1, 6), wood); shaft.rotation.z = Math.PI / 2; pivot.add(shaft);
         const blade = new THREE.MeshStandardMaterial({ color: '#f2c230', roughness: .7 }); for (const side of [-1, 1]) { const b = new THREE.Mesh(new THREE.BoxGeometry(.42, .035, .18), blade); b.position.x = side * 1.08; pivot.add(b); }
         boat.add(pivot); paddles.push({ pivot, side: 1, kayak: true });
-    } else for (const side of [-1, 1]) { const pivot = new THREE.Group(); pivot.name = 'rowing-oar'; pivot.position.set(side * .7, .15, 1.0);
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.65, 6), wood); shaft.rotation.z = Math.PI / 2; shaft.position.x = side * .7;
+    } else for (const side of [-1, 1]) { const pivot = new THREE.Group(); pivot.name = 'rowing-oar'; pivot.position.set(side * .7, .15, .34);
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.025, .025, 1.85, 6), wood); shaft.rotation.z = Math.PI / 2; shaft.position.x = side * .45; // (0.5 m inboard of the oarlock: the handle)
         const blade = new THREE.Mesh(new THREE.BoxGeometry(.5, .055, .18), wood); blade.position.x = side * 1.35; pivot.add(shaft, blade); boat.add(pivot); paddles.push({ pivot, side }); }
     // the buoys: an optional goal, only shown while you are on the water (game guides, not fixtures)
     const start0 = (() => { for (let r = 0; r <= 12; r += .5) for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2, x = home.x + Math.cos(a) * r, z = home.z + Math.sin(a) * r; if (water(x, z)) return { x, z }; } return null; })();
@@ -85,7 +89,7 @@ export function freeBoat(ctx, boat, { poly, holes = [], avoid = () => false, y, 
         buoyGroup.add(m); return { ...p, i, mesh: m, mat, hit: false }; })); };
     /** the boat starts pointing at the longest run of open water (never nose-first into the landing) */
     const openHeading = (o) => { let best = 0, bl = -1; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI * 2; let l = 0; while (l < 40 && water(o.x + Math.sin(a) * (l + 1), o.z + Math.cos(a) * (l + 1))) l += 1; if (l > bl) { bl = l; best = a; } } return best; };
-    let ride = null, rewarded = false;
+    let ride = null, rewarded = false; const grips = [0, 1].map(() => ({ at: new THREE.Vector3(), axis: new THREE.Vector3(), tube: paddle === 'kayak' ? .02 : .025 }));
     const fade = (s, then) => { const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40'; document.body.append(o);
         requestAnimationFrame(() => { o.style.opacity = '1'; }); setTimeout(() => { then(); o.style.opacity = '0'; setTimeout(() => o.remove(), 300); }, 260); };
     /** the nearest dry, free, walkable bank point to the boat (else the landing it started from) */
@@ -133,7 +137,12 @@ export function freeBoat(ctx, boat, { poly, holes = [], avoid = () => false, y, 
                     boat.position.set(ride.x, y + floatHeight + bob, ride.z); boat.rotation.set(0, ride.yaw, Math.sin(ride.t * 1.1) * .015);
                     const lk = inp.takeLook?.() || { dx: 0, dy: 0 }; ride.look = Math.max(-2.4, Math.min(2.4, ride.look - lk.dx * .0024)); ride.pitch = Math.max(-.9, Math.min(.8, ride.pitch - lk.dy * .0024));
                     if (Math.abs(lk.dx) < .01 && thr) ride.look *= Math.max(0, 1 - dt * .5);
-                    s.ctl.rig.position.set(ride.x, y + eye + bob, ride.z); s.ctl.rig.rotation.set(ride.pitch, ride.yaw + Math.PI + ride.look, 0, 'YXZ');
+                    s.ctl.rig.position.set(ride.x, y + eye + SEATED + bob, ride.z); s.ctl.rig.rotation.set(ride.pitch, ride.yaw + Math.PI + ride.look, 0, 'YXZ');
+                    // the rower's own body, sitting on the floor, the hands on the oars' handles (on the paddle's shaft)
+                    boat.updateMatrixWorld(true);
+                    paddles.forEach(({ pivot, side, kayak }, i) => { for (const k of kayak ? [0, 1] : [i]) { const g = grips[k], sd = kayak ? (k ? 1 : -1) : side;
+                        g.at.set(kayak ? sd * .32 : -sd * .42, 0, 0); pivot.localToWorld(g.at); g.axis.set(1, 0, 0).transformDirection(pivot.matrixWorld); } });
+                    s.ctl.body?.sit(dt, { x: ride.x, y: y + floatHeight + bob + FLOOR, z: ride.z, heading: ride.yaw + Math.PI, seat: 0, pitch: ride.pitch, rig: s.ctl.rig, grips });
                     s.ctl.x = ride.x; s.ctl.z = ride.z; // (the minimap and the crowd follow the boat)
                     for (const b of buoys) { b.mesh.position.y = y + Math.sin(ride.t * 2 + b.i) * .05; if (!b.hit && Math.hypot(b.x - ride.x, b.z - ride.z) < 3.2) { b.hit = true; b.mat.color.set('#22c55e'); b.mat.emissive.set('#22c55e'); s.sound?.play?.('chime', .15); } }
                     if (gates) {

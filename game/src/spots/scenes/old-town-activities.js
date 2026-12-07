@@ -304,7 +304,9 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
             view.goal.copy(['arrive', 'ask', 'reply', 'said', 'bye'].includes(r.phase) ? new THREE.Vector3(waiter.x, y + 1.42, waiter.z) : across); view.aim.lerp(view.goal, Math.min(1, dt * 3));
             if (rig) { const dx = view.aim.x - eye.x, dy = view.aim.y - eye.y, dz = view.aim.z - eye.z, yaw = Math.atan2(-dx, -dz), pitch = Math.atan2(dy, Math.hypot(dx, dz)), q = smooth(view.t);
                 if (q < 1 && view.from) { const dyaw = Math.atan2(Math.sin(yaw - view.from.yaw), Math.cos(yaw - view.from.yaw)); rig.position.lerpVectors(view.from.pos, eye, q); rig.rotation.set(view.from.pitch + (pitch - view.from.pitch) * q, view.from.yaw + dyaw * q, 0, 'YXZ'); }
-                else { rig.position.copy(eye); rig.rotation.set(pitch, yaw, 0, 'YXZ'); } }
+                else { rig.position.copy(eye); rig.rotation.set(pitch, yaw, 0, 'YXZ'); }
+                // the guest's own body on the chair, facing the table (first-person-walk.js sit); a held fork / mug brings its own hands
+                if (view.t > .5) s.ctl.body?.sit(dt, { x: seat.x, y, z: seat.z, heading: Math.atan2(seat.x - T.x, seat.z - T.z), seat: .45, pitch: rig.rotation.x, rig }); }
             s.input?.takeLook?.();
             const crowd = s.spot?.crowd; if (crowd) { crowd.chatT = Math.max(crowd.chatT ?? 0, 2); crowd.idleT = 0; } // (only the waiter talks over the order)
             if (r.wait > 0) r.wait -= dt;

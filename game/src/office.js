@@ -4,6 +4,7 @@ import { drawFitText } from './canvasText.js';
 import { makeCrowd } from './crowd.js';
 import {buildArniaInterior,buildDBInterior,buildRosettiInterior,buildUPBInterior,makeUPBFloor} from './office-interior-details.js';
 import {captureOfficeResources} from './office-resources.js';
+import { makeWalkBody } from './first-person-walk.js';
 
 const SANS = (w) => (px) => `${w} ${px}px "Helvetica Neue", Helvetica, Arial, sans-serif`;
 const BOLD = SANS('bold'), REG = SANS('normal');
@@ -217,6 +218,7 @@ export class Office {
         this.roomResources=captureOfficeResources(this.scene,{sharedGeometries:new Set([BOXG]),helperMaterials:this.interiorDetails?.ownedMaterials,helperTextures:this.interiorDetails?.ownedTextures});
         this.camRig = new THREE.Group(); this.camRig.rotation.order = 'YXZ'; this.camRig.add(camera); this.scene.add(this.camRig);
         camera.position.set(0, 0, 0); camera.rotation.set(0, 0, 0);
+        this.body = makeWalkBody(); this.scene.add(this.body.group); // (the visitor's own body under the eye, as on foot outside: first-person-walk.js)
         this.t = 0;
         this.startTone();
     }
@@ -345,6 +347,7 @@ export class Office {
         }
         this.camRig.position.set(this.x, 1.62 + this.jumpY + bob, this.z);
         this.camRig.rotation.set(this.pitch, this.heading, 0, 'YXZ');
+        this.body.step(dt, { x: this.x, y: 0, z: this.z, jumpY: this.jumpY, heading: this.heading, pitch: this.pitch, vx: this.vx, vz: this.vz, vel: this.vel, rig: this.camRig, camera: this.camera });
         this.camera.fov = damp(this.camera.fov, 70, 5, dt); this.camera.updateProjectionMatrix();
         // NPC: idle / talking, turns toward the player when near
         const n = this.npc, dN = Math.hypot(this.x - n.x, this.z - n.z);
@@ -479,6 +482,8 @@ export class Office {
         this.crowd?.dispose();
         this.interiorDetails?.dispose();
         this.roomResources.dispose();
+        for (const m of [this.body.fig.mesh, this.body.hands.mesh]) { m.geometry.dispose(); m.material.dispose(); }
+        this.body.group.removeFromParent();
     }
 }
 function makeRngLite(seed) { let s = seed || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }

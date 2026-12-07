@@ -45,7 +45,8 @@ that chapter tells its part of the CV.
   fork between thumb and fingertip, the bread and the book between thumb and fingers).
 - **On foot and photo mode.** Get out anywhere, walk / run / jump, enter offices on foot, find or call your car. Look
   down and you see your own body: chest, legs and shoes stepping with your stride, relaxed arms swinging at your sides
-  and pumping, bent, with loose fists when you run; on the Cișmigiu rink the same legs wear skates and push and glide. Take
+  and pumping, bent, with loose fists when you run; on the Cișmigiu rink the same legs wear skates and push and glide. The body is there in the offices too, standing
+  at a bar or a quiz, seated at the Caru' cu Bere table, and in the Cișmigiu rowing boat with your hands on the oars. Take
   pictures with filters; they stay in the in-game gallery until you save or share them. Park illegally and you get
   reactions, a ticket, a clamp or the tow truck.
 - **Drone.** On foot, `G` deploys a drone with its own HUD, Cine / Normal / Sport speeds, EU / FAA limits (120 m /

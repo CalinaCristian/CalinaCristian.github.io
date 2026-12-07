@@ -45,7 +45,7 @@ export function createVenueActivities(ctx) {
     function restore() {
         if (!run) return;
         const { s, ctlActive, ui } = run;
-        s.ctl.active = ctlActive; s.input?.take?.('KeyE'); s.input?.keys?.delete?.('KeyE');
+        s.ctl.active = ctlActive; s.ctl.still = false; s.input?.take?.('KeyE'); s.input?.keys?.delete?.('KeyE');
         s.input?.takeLook?.(); s.input?.take?.('Space');
         s.ui.setActivityActive?.(false); headNod(s.camera, 0);
         ui.remove(); p.root.visible = false; p.bits.clear(); owner.add(p.root);
@@ -209,7 +209,7 @@ export function createVenueActivities(ctx) {
             run = { s, kind, venue, spot: s.spot.id, x: s.position.x, z: s.position.z, step: 0, t: 0, ev: 0, intro: .4, animating: false, ctlActive: s.ctl.active, ui, button, status, progress, began: performance.now(), token: globalThis.crypto?.randomUUID?.() || String(performance.now()) };
             note('start');
             run.tourStop = s.captureTourActivity?.();
-            s.ctl.active = false; s.input.releaseLock?.(); s.input.take?.('KeyE'); s.ui.prompt(null);
+            s.ctl.active = false; s.ctl.still = true; s.input.releaseLock?.(); s.input.take?.('KeyE'); s.ui.prompt(null);
             s.ui.el.append(ui); s.ui.setActivityActive?.(true, ui); button.textContent = steps()[0] + ' (E)'; status.textContent = kind === 'beer' ? 'A halbă: half a litre in a dimpled mug. Pull, raise, then three long drinks.' : 'Pour, raise, then drink. Three small actions.';
             button.onclick = act; ui.querySelector('[data-cancel]').onclick = () => cancel('leave');
             p.lacing.hide(); p.root.visible = true; s.camera.add(p.root); render(); return true;

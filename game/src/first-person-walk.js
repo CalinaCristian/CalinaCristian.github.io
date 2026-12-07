@@ -20,7 +20,7 @@ const HIP_Y = 0.9, STANCE_X = 0.1, REST_Z = 0.1; // the hips above the ground; a
 /** the walker's arm (first-person-hands.js: FOREARM, UPPER_ARM) and the wrist's pivot in hand space (WRIST) */
 const UPPER = 0.33, FORE = 0.27, WRIST_AT = { y: 0.0165, z: 0.1 };
 /** the fingers' joints (knuckle, middle, end; rad) of a relaxed hand and of a loose fist; index … little take a growing share */
-const RELAXED = [0.5, 0.8, 0.4], FIST = [1.2, 1.55, 0.85], SHARE = [[0.88, 0.95, 1.02, 1.1], [0.95, 1, 1.02, 1.05]];
+const MAX_BEND = [1.45, 1.8, 1.25], RELAXED = [0.5, 0.8, 0.4], FIST = [1.2, 1.55, 0.85], SHARE = [[0.88, 0.95, 1.02, 1.1], [0.95, 1, 1.02, 1.05]];
 const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 /** names of first-person rigs a visit shows for itself: `arms` hide the walk arms, `body` hides the whole body */
 const OTHER = { arms: new Set(['held-hands', 'fish-catch-hands']), body: new Set(['first-person-limbs']) };
@@ -140,6 +140,55 @@ export function makeWalkBody() {
         for (let s = 0; s < 2; s++) { const sx = s ? 1 : -1; arm(s, 0.25 + sx * sw * 0.2, 0.45, 0.35, 0, 0.3, 0.2); }
         hands.write(); show(null, o.rig);
     };
+    // a hand closed round a tube (an oar's handle, a paddle's shaft): `at` = a point on the tube's axis, `axis` its direction
+    // (both in the body's space), the back of the hand up, the knuckles away from the body, the thumb toward the middle
+    const gripTube = (side, at, axis, tube) => {
+        const q = hands.pose[side], sx = side ? 1 : -1;
+        q.grip = -1; q.spread = -1; q.curl = 1; q.tube = tube; q.thumb = -1; q.tuck = 0; q.pinch = -1; q.pinchAt = 0; q.along = 0; q.bowY = 0; q.bowZ = 0; q.slant = 0; q.point = 0;
+        for (let k = 0; k < 3; k++) q.bend[k] = MAX_BEND[k]; q.fingers.fill(1); // (the fingers close until they lie on the tube)
+        q.x.copy(axis).normalize(); if (q.x.x < 0) q.x.negate();
+        q.y.set(0, 1, -0.15).addScaledVector(q.x, -q.x.y + 0.15 * q.x.z).normalize(); q.z.crossVectors(q.x, q.y); q.x.crossVectors(q.y, q.z);
+        q.o.copy(at).addScaledVector(q.y, tube);
+        q.shoulder.copy(fig.shoulder[side]); q.elbow.set(sx * 0.4, q.o.y - 0.15, q.o.z + 0.35);
+        hands.wrist(q, wr2, side); jointElbow(q, wr2, 0.06);
+    };
+    // a relaxed hand lying on the thigh, palm down, the fingers toward the knee
+    const onThigh = (side, at) => {
+        const q = hands.pose[side], sx = side ? 1 : -1;
+        q.grip = 0; q.spread = 0.06; q.curl = 0.4; q.tube = 0.03; q.thumb = 0; q.tuck = 0.5; q.pinch = -1; q.pinchAt = 0; q.along = 0; q.bowY = 0; q.bowZ = 0; q.slant = 0; q.point = 1;
+        for (let k = 0; k < 3; k++) q.bend[k] = [0.25, 0.45, 0.2][k]; for (let k = 0; k < 4; k++) q.fingers[k] = SHARE[0][k];
+        q.y.set(sx * 0.25, 1, 0).normalize(); back.set(-sx * 0.15, 0, 1); q.z.copy(back).addScaledVector(q.y, -back.dot(q.y)).normalize(); q.x.crossVectors(q.y, q.z);
+        q.o.copy(at); q.shoulder.copy(fig.shoulder[side]); q.elbow.set(sx * 0.3, at.y + 0.05, at.z + 0.35);
+        hands.wrist(q, wr2, side); jointElbow(q, wr2, 0.02);
+    };
+    const _inv = new THREE.Matrix4(), gripAt = [V(), V()], gripAxis = [V(), V()], seatTo = V();
+    /**
+     * sit(dt, o): seated, the eye at the rig. o = { x, y, z: the floor under the hips, heading: the way the body faces,
+     * seat: the seat's height above the floor (0: on the floor, legs out), pitch, rig, otherRoot, grips: null (hands on the
+     * thighs) or two { at, axis (world), tube } (each hand takes the one on its side) }. Hidden again by idle() once nobody calls it.
+     */
+    const sit = (dt, o) => {
+        keep = 2; place(o.x, o.y, o.z, o.heading);
+        const eyeY = o.rig.position.y - o.y, floor = o.seat < 0.15, hipY = o.seat + 0.1;
+        pelvis.set(0, hipY, 0.12); neck.set(0, Math.max(hipY + 0.45, eyeY - 0.2), 0.1 + 0.08 * smooth(-o.pitch / 1.2));
+        for (let s = 0; s < 2; s++) {
+            const sx = s ? 1 : -1, f = feet[s];
+            if (floor) { f.heel.set(sx * 0.13, 0, -0.68); f.dir.set(sx * 0.15, 0.75, -0.65).normalize(); f.up.set(0, 0.65, 0.75).normalize(); f.knee.set(sx * 0.15, 1, -0.4); }
+            else { f.heel.set(sx * 0.14, 0, -0.42); f.dir.set(sx * 0.08, 0, -1).normalize(); f.up.set(0, 1, 0); f.knee.set(sx * 0.1, 0.3, -1); }
+        }
+        fig.pose({ pelvis, neck, right, feet });
+        group.updateMatrixWorld(true);
+        const G = o.grips;
+        if (G) for (let s = 0; s < 2; s++) group.worldToLocal(gripAt[s].copy(G[s].at));
+        const swap = G && gripAt[0].x > gripAt[1].x; // each hand takes the grip on its own side, whichever way the caller listed them
+        if (swap) { seatTo.copy(gripAt[0]); gripAt[0].copy(gripAt[1]); gripAt[1].copy(seatTo); }
+        for (let s = 0; s < 2; s++) {
+            const g = G?.[swap ? 1 - s : s];
+            if (g) { seatTo.copy(g.axis).transformDirection(_inv.copy(group.matrixWorld).invert()); gripTube(s, gripAt[s], seatTo, g.tube); }
+            else onThigh(s, gripAt[s].set((s ? 1 : -1) * 0.13, hipY + 0.1, floor ? -0.3 : -0.24));
+        }
+        hands.write(); show(null, o.otherRoot || o.rig);
+    };
     const idle = () => { if (keep > 0) { keep--; return; } group.visible = false; };
-    return { group, step, skate, idle, feet, fig, hands, get phase() { return phase; }, get triangles() { return fig.triangles + hands.triangles; } };
+    return { group, step, skate, sit, idle, feet, fig, hands, get phase() { return phase; }, get triangles() { return fig.triangles + hands.triangles; } };
 }

@@ -55,3 +55,17 @@ test('the arms: hands in line with the forearm, swinging against the legs, out o
     assert.ok(lowWalk > 0.65 && lowWalk < 0.9, `walking hands hang at the thighs (${lowWalk})`); assert.ok(highRun > 1 && highRun < 1.25, `running hands come up (${highRun})`);
     assert.ok(minDown > 0.8, `the hands stay out of a level look (72° lens, half 36°, the fingers ahead of the palm): at least ${(minDown * 180 / Math.PI).toFixed(0)}° below the eye line`);
 });
+
+test('seated: on a chair the soles stand on the floor under the eye, on a boat floor the hands close on what they hold', async () => {
+    const THREE = await import('../vendor/three.module.min.js');
+    const body = makeWalkBody(), rig = new THREE.Object3D(); rig.position.set(2, 1.2, 5);
+    body.sit(0.05, { x: 2, y: 0, z: 5, heading: 0.4, seat: 0.45, pitch: -0.5, rig });
+    assert.ok(body.group.visible);
+    const P = body.fig.mesh.geometry.attributes.position.array; let lo = 9, hi = -9; for (let i = 1; i < P.length; i += 3) { lo = Math.min(lo, P[i]); hi = Math.max(hi, P[i]); }
+    assert.ok(lo > -0.01 && lo < 0.03, `the soles on the floor (${lo})`); assert.ok(hi < 1.2 - 0.12, `under the eye (${hi})`);
+    rig.position.set(0, 0.8, 0); const grips = [-1, 1].map((sx) => ({ at: new THREE.Vector3(sx * 0.28, 0.32, -0.34), axis: new THREE.Vector3(1, 0, 0), tube: 0.025 }));
+    body.sit(0.05, { x: 0, y: 0, z: 0, heading: 0, seat: 0, pitch: -0.3, rig, grips });
+    const H = body.hands.pose;
+    for (let s = 0; s < 2; s++) assert.ok(H[s].o.distanceTo(grips[s].at) < 0.03, `hand ${s} on its grip`);
+    body.idle(); body.idle(); body.idle(); assert.equal(body.group.visible, false, 'hidden once nobody seats it');
+});

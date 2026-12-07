@@ -217,8 +217,10 @@ R15.11 **Visit content**:
   the ground on its toes and returns to its pedal as the bike moves off. The body is a child of the bike and leans with
   it, and the head leans with the bike too. The look reaches straight down (pitch −1.5 rad); looking down the rider
   leans over the bars and toward the side they look to, which brings the foot on that side's pedal into view beside
-  the thigh (from straight above a foot on its pedal is under the thigh). The rowing boat
-  and the kayak show no hands (their oar handles and paddle are out of arm's reach of the eye).
+  the thigh (from straight above a foot on its pedal is under the thigh). In the rowing boat
+  and the kayak the rower sits on the boat's floor (the eye 0.8 m above it) with the walker's body (`sit()` of
+  `first-person-walk.js`): legs out toward the bow, both hands closed on the oar handles (the paddle shaft), which follow
+  the stroke; each hand takes the grip on its own side.
 - **Old Town.** Three offered activities (`scenes/old-town-activities.js`, `scenes/old-town-nightlife.js`; rules in
   `caru-order.js`, `carusel-errand.js`, `dance-circle.js`; sources in `game/research/bucharest-spots.md` "Things to do by
   day and night"), at least two available at any hour:

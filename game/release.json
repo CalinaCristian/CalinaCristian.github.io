@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-144ba64beb900cce",
-  "sourceCommit": "2a5902a29e93b5387645a642f3a4436c26f8dfd4",
-  "fingerprint": "144ba64beb900ccedad22bb930495de0ca24af5f2fb7c2d222e7e9b179126258",
+  "releaseId": "game-30a5c476a85ae1ff",
+  "sourceCommit": "7ecb15f1bce06161e89dcbbaf95ba578a7ee9d5c",
+  "fingerprint": "30a5c476a85ae1ffed593616221421643b52b82aed92378765078dda22bcbecd",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -470,7 +470,7 @@
     },
     {
       "path": "game/src/first-person-walk.js",
-      "sha256": "0f2dbe8f619fc98b6ade15eb067624814cad3fc13cee55947fe6aef03305438e"
+      "sha256": "428d13e4e3418872804316b2b2e187f1c7f6f63294264e2a4430003e9bfef382"
     },
     {
       "path": "game/src/flight.js",
@@ -610,7 +610,7 @@
     },
     {
       "path": "game/src/input.js",
-      "sha256": "8be7e47e6416e63208a84250eab6f866d432fa73ecd23519c7adbea939f07e4f"
+      "sha256": "6487c2f25b452b82d27bae35f51a29d31206f96851f39b90b4e4195232fe1c1d"
     },
     {
       "path": "game/src/inspection.js",
@@ -742,7 +742,7 @@
     },
     {
       "path": "game/src/main.js",
-      "sha256": "a854d19752509360df33243a49aab6d48cfc53479e077a89010117c31bc7626b"
+      "sha256": "9a785a45d9481232b8cc8658a7c29bebab8638b1b8a43018a6d860151e768b45"
     },
     {
       "path": "game/src/map-place-actions.js",
@@ -822,11 +822,11 @@
     },
     {
       "path": "game/src/office.js",
-      "sha256": "f12911b98cf9e1aca8d4af268035ec90e4b0ebe0f9a4aadc153649850eae99d7"
+      "sha256": "5002a45d8c0bb7ed2d7ab83da07a8a382a3a832469d461cfffc13572b56da044"
     },
     {
       "path": "game/src/onfoot.js",
-      "sha256": "0785f6345abf5b7dc78e9d99c4c98a058f055f5ec3b3f93c546884ed1185a7eb"
+      "sha256": "c4b3c4159ff2c24d3371048cce1730250b7b95fafee02420266c62df10c72cf9"
     },
     {
       "path": "game/src/park-walls.js",
@@ -1130,7 +1130,7 @@
     },
     {
       "path": "game/src/spots/bike.js",
-      "sha256": "2e061c8a1ed9bab3e93bedeefdbc135b3508edc1d4653365fa5c8178628cf08e"
+      "sha256": "8b39ed7df30163501a0e4a19de6b29b6017828660151dd9ed6e5f9d2ef13666a"
     },
     {
       "path": "game/src/spots/buc-barriers.js",
@@ -1274,7 +1274,7 @@
     },
     {
       "path": "game/src/spots/free-boat.js",
-      "sha256": "ff339c580d521d5408c6d0c20fac804402158c32f66563b613362ad0d5e521f7"
+      "sha256": "c91138f2dad85d0cb12810dad67ffb5f1e2f7299b24ebd83b5713f466e100122"
     },
     {
       "path": "game/src/spots/furniture-extra.js",
@@ -1330,7 +1330,7 @@
     },
     {
       "path": "game/src/spots/participation.js",
-      "sha256": "6be8385f6be88c4fc0efa414fccc468eac63c34342dc4ee90ffe805b3c3e3aaf"
+      "sha256": "6ed17cbd18872f8cc456255ccaa44afe57b1ef4e363f7191c74b28f0037029b8"
     },
     {
       "path": "game/src/spots/people.js",
@@ -1438,7 +1438,7 @@
     },
     {
       "path": "game/src/spots/scenes/old-town-activities.js",
-      "sha256": "d20ce68b4c992b999173f0243d70d53c4679b364ecb37e2f71da616c3bb3f6c0"
+      "sha256": "b3bcd347fd431cc2c9af0cf545ed7b57228154e99a0019ebb7150ce77dbafd22"
     },
     {
       "path": "game/src/spots/scenes/old-town-daylife.js",
@@ -1662,11 +1662,11 @@
     },
     {
       "path": "game/src/spots/ui.js",
-      "sha256": "9aa05a45e804d21c51f3f9d840d518ec35604cdb98a040424d670f08709d7bb0"
+      "sha256": "86695d1e4534136f7510b8ea31b0557827fba89e89d0918c3a35b069e67ddfc4"
     },
     {
       "path": "game/src/spots/venue-activities.js",
-      "sha256": "6fa57c313567fd1dc4eac43967a1068d52ef9785fa51dc11da89a3bccea1b9dc"
+      "sha256": "77817d86d1cc4ff0daf9312ca3c5ef360f0fd05aa11089b184e21d3f687c0dd1"
     },
     {
       "path": "game/src/spots/walk-boundary.js",
@@ -1674,7 +1674,7 @@
     },
     {
       "path": "game/src/spots/walker.js",
-      "sha256": "51def17ff9375544a2ecbc27ced20e8fcdc1e95fb7c79da2ca120a44aae8aaa5"
+      "sha256": "b9e618d62e3e0c28a72db9dbeb1efec38aa190cfa7c191772e5caf451ee645c3"
     },
     {
       "path": "game/src/spots/water-route.js",
@@ -1802,7 +1802,7 @@
     },
     {
       "path": "game/src/util.js",
-      "sha256": "56a0307f36d8bf2124e7022ea6a12393bb68362ce420ee388f2d0d019d87ce9b"
+      "sha256": "8b41d0310ea457a1eb6f43bcfb799e962fdc71e079781c34d91ad3a6417811ef"
     },
     {
       "path": "game/src/vehicle-body.js",

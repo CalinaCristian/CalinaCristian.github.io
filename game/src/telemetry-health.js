@@ -14,12 +14,39 @@ export function frameSummary(values) {
     const at = p => sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
     return { avg_fps: Math.round(values.length * 1000 / Math.max(1, sum)), p5_fps: Math.round(1000 / Math.max(1, at(.95))), min_fps: Math.round(1000 / Math.max(1, sorted.at(-1))), frame_p95_ms: +at(.95).toFixed(1), frame_p99_ms: +at(.99).toFixed(1), max_frame_ms: +sorted.at(-1).toFixed(1) };
 }
+/**
+ * Frame hitches: a frame interval over HITCH_MS and over HITCH_RATIO × the median of the last HITCH_WINDOW intervals.
+ * `hitchCheck` keeps that window in a fixed ring (no allocation per frame); it sorts a copy only for a candidate frame.
+ */
+export const HITCH_MS = 100, HITCH_RATIO = 4, HITCH_WINDOW = 60;
+export function hitchCheck(state, ms) {
+    const ring = state.ring || (state.ring = new Float64Array(HITCH_WINDOW));
+    let hit = null;
+    if (ms > HITCH_MS && state.n >= 20) {
+        const a = Array.from(ring.subarray(0, Math.min(state.n, HITCH_WINDOW))).sort((x, y) => x - y), median = a[a.length >> 1];
+        if (ms > HITCH_RATIO * median) hit = { median };
+    }
+    // (a hitch is kept out of the window: a burst of them does not raise the median it is measured against)
+    if (!hit) { ring[state.i] = ms; state.i = (state.i + 1) % HITCH_WINDOW; state.n = (state.n || 0) + 1; }
+    return hit;
+}
+/** at most `perMinute` reports in any 60 s and `total` in a page */
+export function hitchAllowed(state, now, perMinute = 3, total = 20) {
+    const times = state.sent || (state.sent = []);
+    while (times.length && now - times[0] > 60000) times.shift();
+    if (times.length >= perMinute || (state.total || 0) >= total) return false;
+    times.push(now); state.total = (state.total || 0) + 1; return true;
+}
+/** coarse device class from the input kind and the short screen side; no model or user-agent string */
+export function deviceClass(touch, screenW, screenH) { return !touch ? 'desktop' : Math.min(screenW || 0, screenH || 0) >= 600 ? 'tablet' : 'phone'; }
+
 const id = () => globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const safe = fn => { try { return fn(); } catch { return undefined; } };
 
 export class GameHealth {
     constructor(game, { gpu = () => ({}) } = {}) {
         this.g = game; this.gpu = gpu; this.frames = []; this.resources = []; this.frameCount = 0;
+        this.hitch = { i: 0, n: 0 }; this.hitchSend = {}; this.hitches = 0; this.hitchMax = 0; this.lastRes = null;
         this.budgetFrames = 0; this.longFrames = 0; this.longest = 0; this.lastFrame = 0; this.contextKey = null;
         this.summaryAt = performance.now(); this.loadIndex = 0; this.actionCount = 0; this.anomalyCount = 0; this.actionsSeen = new Set();
         this.context = null; this.pending = null; this.awaitingFrame = null; this.lastHeartbeat = 0; this.conditions = {};
@@ -155,26 +182,43 @@ export class GameHealth {
         if ((stats?.drawCalls || 0) > 400 || (stats?.triangles || 0) > 1500000) this.budgetFrames++;
         this.maxCalls = Math.max(this.maxCalls || 0, stats?.drawCalls || 0); this.maxTriangles = Math.max(this.maxTriangles || 0, stats?.triangles || 0);
         if (renderMs > 250 && this.anomalyCount++ < 20) this.send('render_stall', { render_ms: Math.round(renderMs), action: this.action?.name || null, ...this.resourceCounts() });
+        if (renderedScene !== this.sceneRef) { this.sceneRef = renderedScene; this.sceneAt = now; }
+        const res = this.resourceCounts(), prev = this.lastRes, heap = performance.memory?.usedJSHeapSize;
         if (this.lastFrame) {
             const ms = now - this.lastFrame;
             if (ms > 0) {
                 this.frameCount++; this.longest = Math.max(this.longest, ms); if (ms > 250) this.longFrames++;
                 if (this.frames.length < 4096) this.frames.push(ms); else { const i = Math.floor(Math.random() * this.frameCount); if (i < 4096) this.frames[i] = ms; }
+                const hit = hitchCheck(this.hitch, ms);
+                if (hit) {
+                    this.hitches++; this.sessionHitches = (this.sessionHitches || 0) + 1; this.hitchMax = Math.max(this.hitchMax, ms);
+                    if (hitchAllowed(this.hitchSend, now)) this.send('frame_hitch', this.hitchProps(ms, hit.median, renderMs, res, prev, heap));
+                }
             }
         }
-        this.lastFrame = now;
-        this.frameResources = this.resourceCounts();
+        this.lastFrame = now; this.lastRes = res; this.lastHeap = heap;
+        this.frameResources = res;
         if (this.action) {
             const a = this.action; this.action = null;
             this.send('ui_action_frame', { action: a.name, source: a.source, first: a.first, response_ms: Math.round(now - a.at), render_ms: +renderMs.toFixed(1), added_programs: Math.max(0, (this.resourceCounts().programs || 0) - a.programs) });
         }
         if (now - this.lastHeartbeat > 15000) { this.lastHeartbeat = now; this.write({ ended: false }); }
     }
+    /** what one hitch frame did: counts and deltas only (no position, no names beyond the fixed place ids of the context) */
+    hitchProps(ms, median, renderMs, res, prev, heap) {
+        const g = this.g, d = k => (prev && Number.isFinite(res[k]) && Number.isFinite(prev[k]) ? res[k] - prev[k] : null);
+        const mode = g.state === 'spot' ? (g.spot?.riding ? 'bike' : 'visit') : g.state === 'foot' ? 'foot' : g.state === 'drive' ? 'drive' : g.state || 'unknown';
+        return { frame_ms: Math.round(ms), median_ms: +median.toFixed(1), render_ms: +renderMs.toFixed(1), play_kind: mode,
+            new_programs: d('programs'), geometries_delta: d('geometries'), textures_delta: d('textures'),
+            heap_delta_kb: Number.isFinite(heap) && Number.isFinite(this.lastHeap) ? Math.round((heap - this.lastHeap) / 1024) : null,
+            quality_pending: g.r3d?.pendingQuality || null, programs: res.programs, device_class: deviceClass(!!g.touch, screen?.width, screen?.height),
+            device_memory_gb: navigator.deviceMemory ?? null, cores: navigator.hardwareConcurrency ?? null, scene_age_s: Math.round((performance.now() - (this.sceneAt || 0)) / 1000), session_hitches: this.sessionHitches };
+    }
     flush(final = false) {
         if (this.frames.length > 10 || this.longFrames || this.budgetFrames) {
-            this.send('perf_summary', { ...this.context, ...frameSummary(this.frames), ...(this.frameResources || this.resourceCounts()), ...this.gpu(), samples: this.frames.length, frames_observed: this.observedFrames || 0, frame_sample_method: 'reservoir_4096', max_frame_ms: +this.longest.toFixed(1), max_draw_calls: this.maxCalls || 0, max_triangles: this.maxTriangles || 0, budget_exceeded_frames: this.budgetFrames, long_frames: this.longFrames, long_tasks: this.longTasks || 0, max_long_task_ms: +(this.longTaskMax || 0).toFixed(1), tier: this.context?.quality_tier || null, viewport: `${innerWidth}x${innerHeight}` }, final);
+            this.send('perf_summary', { ...this.context, ...frameSummary(this.frames), ...(this.frameResources || this.resourceCounts()), ...this.gpu(), samples: this.frames.length, frames_observed: this.observedFrames || 0, frame_sample_method: 'reservoir_4096', max_frame_ms: +this.longest.toFixed(1), max_draw_calls: this.maxCalls || 0, max_triangles: this.maxTriangles || 0, budget_exceeded_frames: this.budgetFrames, long_frames: this.longFrames, hitches: this.hitches, session_hitches: this.sessionHitches || 0, max_hitch_ms: Math.round(this.hitchMax), frame_p50_ms: this.frames.length ? +[...this.frames].sort((a, b) => a - b)[this.frames.length >> 1].toFixed(1) : null, device_class: deviceClass(!!this.g.touch, screen?.width, screen?.height), long_tasks: this.longTasks || 0, max_long_task_ms: +(this.longTaskMax || 0).toFixed(1), tier: this.context?.quality_tier || null, viewport: `${innerWidth}x${innerHeight}` }, final);
         }
-        this.frames.length = 0; this.frameCount = this.budgetFrames = this.longFrames = this.longest = this.longTasks = this.longTaskMax = 0;
+        this.frames.length = 0; this.frameCount = this.budgetFrames = this.longFrames = this.longest = this.longTasks = this.longTaskMax = this.hitches = this.hitchMax = 0;
         this.observedFrames = this.maxCalls = this.maxTriangles = 0; this.frameResources = null; this.lastFrame = 0; this.summaryAt = performance.now();
     }
     bindActions() {

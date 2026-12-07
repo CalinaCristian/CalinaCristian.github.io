@@ -19,7 +19,12 @@ Owner role: **orchestrator**. Dashboards, the health tables and their sync / val
   `scene_released`, `continue_result`, `render_stall`, UI/office action events; performance summaries keep a bounded
   4,096-value reservoir of frame intervals, frame-budget breach counts and texture/geometry/program counts (not total
   browser RAM/VRAM). A per-tab sessionStorage breadcrumb (15 minutes; fixed place/action IDs, attempt ID, load stage)
-  identifies an interrupted load or first frame on the next boot; it does not prove an OS crash. `context_lost`
+  identifies an interrupted load or first frame on the next boot; it does not prove an OS crash. `frame_hitch`: a frame
+  interval over 100 ms and over 4× the median of the last 60 (at most 3 a minute, 20 a page) with `frame_ms`,
+  `median_ms`, `render_ms`, `play_kind` (`drive` | `foot` | `visit` | `bike`), `new_programs`, `geometries_delta`,
+  `textures_delta`, `heap_delta_kb` (Chromium only), `quality_pending` (a quality switch being compiled), `scene_age_s`,
+  `device_class` (`desktop` | `tablet` | `phone`), `device_memory_gb`, `cores` and the usual context (place ids, quality
+  setting and tier); `perf_summary` adds `frame_p50_ms`, `hitches`, `session_hitches` and `max_hitch_ms`. `context_lost`
   carries `expected` (the leaving page drops its own context before a fresh-page district change), `hidden` and `lean`.
 - Releases: `tools/telemetry/stamp-release.mjs` fingerprints the committed runtime and stamps release/source metadata
   into both HTML entry pages; diagnostics carry `telemetry_schema: 2`, `release_id` and the source commit.

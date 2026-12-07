@@ -80,6 +80,12 @@ const sdk = `(() => {
         await page.evaluate(() => game.health.flush());
         events = await page.evaluate(() => __healthEvents);
         check('performance summaries isolate pause and driving with sampled frame tails', ['drive', 'pause'].every(mode => events.some(e => e.event === 'perf_summary' && e.props.game_mode === mode && e.props.frame_p95_ms > 0 && e.props.frames_observed >= e.props.samples)), events.filter(e => e.event === 'perf_summary'));
+        // one frame blocked well past 4x the recent median: reported once, with counts and the coarse device class only
+        await page.evaluate(() => new Promise(done => requestAnimationFrame(() => { const t = performance.now(); while (performance.now() - t < Math.max(2500, 6 * (game.health.frames.at(-1) || 100))); done(); })));
+        await page.waitForFunction(() => __healthEvents.some(e => e.event === 'frame_hitch'), null, { timeout: 120000 });
+        { const h = await page.evaluate(() => __healthEvents.filter(e => e.event === 'frame_hitch'));
+          const p = h[0]?.props || {};
+          check('a blocked frame is reported as frame_hitch with its place, mode, quality and counts', h.length >= 1 && p.frame_ms >= 2500 && p.frame_ms > 4 * p.median_ms && p.play_kind === 'drive' && p.district === 'floreasca' && p.quality_setting && Number.isFinite(p.new_programs) && ['desktop', 'tablet', 'phone'].includes(p.device_class) && !('x' in p) && !('z' in p), h); }
         await page.evaluate(async () => { game.fuel = 0; await game.save.saveSession('diagnostic-fixture'); });
         failureContext = main.context; injectedDestinationFailure = true;
         await page.route('**/game/data/bucharest-grozavesti.bin.gz', route => route.fulfill({ status: 503, body: 'intentional diagnostic fixture' }));

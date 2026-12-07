@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { GameHealth, frameSummary, readPending } from '../../src/telemetry-health.js';
+import { GameHealth, frameSummary, readPending, hitchCheck, hitchAllowed, deviceClass } from '../../src/telemetry-health.js';
 
 test('reload breadcrumbs reject stale, malformed and future records without requiring working storage', () => {
     const at = 10000000, storage = value => ({ getItem: () => value });
@@ -33,4 +33,23 @@ test('diagnostic wrappers preserve values and the original sync/async exception 
     assert.throws(() => obj.fail(), error => error === failure);
     await assert.rejects(obj.failAsync(), error => error === failure);
     assert.equal(failures, 2);
+});
+
+test('a hitch is a frame over 100 ms and 4x the recent median; bursts are rate-limited', () => {
+    const st = { i: 0, n: 0 };
+    for (let i = 0; i < 10; i++) assert.equal(hitchCheck(st, 16.7), null); // (too few frames to judge)
+    for (let i = 0; i < 50; i++) hitchCheck(st, 16.7);
+    assert.equal(hitchCheck(st, 90), null);                     // under 100 ms
+    assert.equal(hitchCheck(st, 260).median, 16.7);              // 15x the median
+    const slow = { i: 0, n: 0 }; for (let i = 0; i < 60; i++) hitchCheck(slow, 45);
+    assert.equal(hitchCheck(slow, 150), null);                   // a slow device: 3.3x its own median
+    for (let i = 0; i < 30; i++) hitchCheck(st, 400);            // hitches stay out of the window they are judged against
+    assert.ok(hitchCheck(st, 400));
+    const send = {}; let sent = 0;
+    for (let t = 0; t < 10; t++) if (hitchAllowed(send, t * 1000)) sent++;
+    assert.equal(sent, 3);
+    assert.equal(hitchAllowed(send, 61000), true);
+    const page = {}; let total = 0; for (let t = 0; t < 100; t++) if (hitchAllowed(page, t * 61000)) total++;
+    assert.equal(total, 20);
+    assert.equal(deviceClass(false, 1920, 1080), 'desktop'); assert.equal(deviceClass(true, 390, 844), 'phone'); assert.equal(deviceClass(true, 820, 1180), 'tablet');
 });

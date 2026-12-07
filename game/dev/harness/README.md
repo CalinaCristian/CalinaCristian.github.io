@@ -196,6 +196,15 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   frames: JS time, draw calls, triangles, meshes shown or hidden, shader compiles, GPU objects and uploads. Fails when
   the air costs more than the ground at the same place. `--profile` adds a CPU profile per run.
   `node game/dev/harness/jump-cost.cjs [--spot=old-town-lipscani] [--places=street,carusel-top] [--tod=h21] --out=<dir>`.
+- `hitch-probe.cjs` — frame hitches in play (spec 10 R10.5e). Records every game frame of a real page: JS time split into
+  update and render, shader compiles, program / geometry / texture count changes, GPU objects and uploads, the JS heap,
+  long tasks (the whole frame task: software GL draws inside it) and, with `--profile`, the game functions that ran in a
+  slow frame. A spike is a frame or task far slower than the 30 around it. Cases: `quality:<place>` changes the Quality
+  setting through every level (`--quality=low` starts at Low), `autostep:<place>[:night]` makes the automatic tier
+  steps, `walk:<spot>[:night]` walks, runs and turns, then stands at every plaque and looks around, `bike:<spot>` rents
+  the bike, rides, gets off and on, then follows the guided tour to its bike stop. `--gate` fails on a compile in a
+  spike or after a quality switch. Software GL: compare runs on one machine, never hardware frame times.
+  `node game/dev/harness/hitch-probe.cjs --case=quality:spot:cismigiu,autostep:spot:old-town-lipscani:night --quality=low --profile --out=<dir>`.
 - `tourist-guide-path-check.cjs` — the guiding path of the tourist visits (spec 15 R15.10): for every place a visit
   can mark (the map's list, every map pin, each stop of the guided tour) it tests the planned route every 0.2 m against
   the walker's own body (collision at 0.3 m, ground steps, water, the visit's edge) and then walks it with the real

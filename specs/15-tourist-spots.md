@@ -84,9 +84,14 @@ completion advances the current stop once. A stop is done the moment its activit
 player then leaves it (the activity's own way out, Leave, Esc, or staying): while the activity still holds the player
 the guide says the stop is done and waits, and it leads on as soon as the player is back on foot. A waiting guide
 steps aside, at a walk, for a player pressed against it. Hosts cancel activities before pause, photo, drone and map takeovers. While an
-activity is open at phone widths or short landscape heights, the title card compacts to the current step with 44 px
-Skip / End, the activity panel sits below it and scrolls within the remaining viewport, notifications never cover
-Skip / End, and map / drone / pause / movement launchers are hidden; everything is restored on close. Keyboard alone can
+activity is open at phone widths or short landscape heights, the title card compacts to one line (the current step,
+Skip / End beside it), the activity panel sits below it as a compact strip (title, status / progress, its buttons; the
+how-to text folds under a **?** toggle) at most half the width of a landscape phone, so it covers neither thumb's
+controls nor the centre of the view, scrolls within the remaining viewport, notifications never cover Skip / End, and
+map / drone / pause / movement launchers are hidden (a ride keeps them); everything is restored on close. On a touch
+screen the rented bike is ridden with both thumbs: the right holds the analog **PEDAL** (and **BRAKE**) pedal, the
+left steers with the floating stick, and no keyboard help line is shown. A browser that hides its touch screen from
+the touch checks switches to the touch controls on its first touch. Keyboard alone can
 complete every activity; on a touch device no button or help line names a key. **E answers the activity, not small
 talk**: with an activity on offer now, E (or the tap prompt) in front of anyone standing within 1.6 m of its reach
 starts the activity from up to 3.2 m beyond that reach; "Talk to …" is offered for people further from it, and for

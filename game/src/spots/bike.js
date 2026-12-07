@@ -47,6 +47,8 @@ export function bikeBatch(b, x, y, z, ry, colour, moving = false, part = 0, one 
         b.boxC(...P(0, 0.88, -0.66), 0.32, 0.2, 0.24, '#2b2b2b', K('metal'), ry); } // basket
 }
 
+const touchScreen = () => typeof document !== 'undefined' && document.body.classList.contains('touch');
+
 export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rental', colour = '#d7262e', speed = 5.5, fast = 11 } = {}) {
     const g = ctx.ground, y0 = g.heightAt(x, z), fx = -Math.sin(heading), fz = -Math.cos(heading), rx = Math.cos(heading), rz = -Math.sin(heading);
     // ---- docking station: a row of stands + a pay terminal with the operator's colour
@@ -82,13 +84,19 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
     ctx.interactables.push(parkedIt);
     const start = (s, fromParked = false) => flow.begin(s, {
         title: 'Ride the park paths', action: 'Dismount (E)', cameraRide: true, ride: true, // (ride: the map, pause or photo only pause it)
-        help: 'Pedal with W / ↑ or the touch stick; steer with A / D or the stick. Pedal and Brake buttons also work. Ride 30 m, then Dismount / E to finish; Leave or Esc cancels.',
+        // (owner, 2026-12-07, an iPhone: "Pedaling on bike is impossible on phone": the Pedal button was a tap that gave
+        // 1.8 s of pedalling and a held thumb gave nothing; on a touch screen the right thumb now holds the PEDAL / BRAKE
+        // pedals (input.js, the car's analog pedals) and the left thumb steers with the stick)
+        help: touchScreen() ? 'Hold PEDAL with the right thumb, BRAKE beside it; steer with the left thumb stick. Ride 30 m, then Dismount.'
+            : 'Pedal with W / ↑ or the touch stick; steer with A / D or the stick. Pedal and Brake buttons also work. Ride 30 m, then Dismount / E to finish; Leave or Esc cancels.',
         started(s,r) {
         const p = fromParked && parked ? { x: parked.x, z: parked.z, y: parked.y } : s.ctl.position, yaw0 = fromParked && parked ? parked.yaw : s.ctl.heading;
         parked = null; parkedIt.x = parkedIt.z = 1e9;
         st = { x: p.x, z: p.z, y: p.y, yaw: yaw0, v: 0, look: 0, pitch: -0.2, lean: 0, distance: 0, pedalSeconds: 0, push: 0, brake: 0 };
         s.riding = true; ride.visible = true; ride.position.set(p.x,p.y,p.z); ride.rotation.y=st.yaw; rides++;
-        for(const[label,pressed]of[['Pedal',()=>{st.push=1.8;st.brake=0;}],['Brake',()=>{st.brake=1.2;st.push=0;}]]){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.bike=label.toLowerCase();button.onclick=pressed;r.ui.querySelector('nav').append(button);}
+        // the panel's Pedal / Brake are for a mouse; a touch screen has the held pedals instead (body.spot-riding shows them)
+        if (touchScreen()) document.body.classList.add('spot-riding');
+        else for(const[label,pressed]of[['Pedal',()=>{st.push=1.8;st.brake=0;}],['Brake',()=>{st.brake=1.2;st.push=0;}]]){const button=document.createElement('button');button.type='button';button.textContent=label;button.dataset.bike=label.toLowerCase();button.onclick=pressed;r.ui.querySelector('nav').append(button);}
         },
         actioned(){if(st.distance>=30&&st.pedalSeconds>=3)flow.complete();else flow.cancel('dismount');},
         cancel(s){stop(s);},
@@ -96,7 +104,7 @@ export function addBikeRental(ctx, { x, z, heading = 0, n = 6, name = 'Bike rent
         update(dt,s,r){update(dt,s,r);},
     });
     const stop = (s) => {
-        if (!st) return; s.riding = false; hands.mesh.visible = body.mesh.visible = false; front.quaternion.identity();
+        if (!st) return; s.riding = false; document.body.classList.remove('spot-riding'); hands.mesh.visible = body.mesh.visible = false; front.quaternion.identity();
         // the bike stands where the rider got off, half a metre to their right (or left; on the spot when both sides are
         // blocked or the ground falls away, as at the lake kerb)
         { const rx = Math.cos(st.yaw), rz = -Math.sin(st.yaw); let bx = st.x, bz = st.z, by = st.y;

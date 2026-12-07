@@ -212,7 +212,7 @@ function windowTexture({ day = true, tint = '#ffffff' } = {}) {
 function formatKmh(ms) { return Math.round(Math.abs(ms) * 3.6); }
 function formatMph(ms) { return Math.round(Math.abs(ms) * 2.237); }
 
-export const isTouch = () => ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+export const isTouch = () => ('ontouchstart' in window) || navigator.maxTouchPoints > 0 || !!globalThis.matchMedia?.('(pointer: coarse)').matches;
 
 // ---------- simple mesh helpers handed to landmark builders (ctx.helpers) ----------
 // All meshes are placed with their BASE at y (not their centre), local frame: +x east, +z south.

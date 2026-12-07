@@ -1,6 +1,21 @@
 // Scene-owned participatory activities. The host calls cancel before a mode
 // takeover; the per-frame guard also covers dev hosts and visibility changes.
-const CSS = `.sp-participation{position:absolute;left:16px;bottom:24px;box-sizing:border-box;width:min(390px,calc(100vw - 32px));padding:12px 14px;border:1px solid #cdb16b;border-radius:12px;background:#182027f5;color:#fff;pointer-events:auto;font:14px/1.4 system-ui}.sp-participation h2{font-size:17px;margin:0 0 6px}.sp-participation p{margin:5px 0}.sp-participation progress{width:100%;accent-color:#fbbf24}.sp-participation nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sp-participation button{min-height:44px;padding:9px 14px;border:0;border-radius:8px;background:#fbbf24;color:#211b0b;font:700 14px system-ui;cursor:pointer}.sp-participation button[data-leave]{background:#414b54;color:#fff}.sp-participation button:disabled{opacity:.5}.sp-participation button:focus-visible{outline:3px solid white;outline-offset:2px}@media(max-width:600px),(max-height:500px){.sp-participation{top:108px;bottom:auto}}`;
+const CSS = `.sp-participation{position:absolute;left:16px;bottom:24px;box-sizing:border-box;width:min(390px,calc(100vw - 32px));padding:12px 14px;border:1px solid #cdb16b;border-radius:12px;background:#182027f5;color:#fff;pointer-events:auto;font:14px/1.4 system-ui}.sp-participation h2{font-size:17px;margin:0 0 6px}.sp-participation p{margin:5px 0}.sp-participation progress{width:100%;accent-color:#fbbf24}.sp-participation nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.sp-participation button{min-height:44px;padding:9px 14px;border:0;border-radius:8px;background:#fbbf24;color:#211b0b;font:700 14px system-ui;cursor:pointer}.sp-participation button[data-leave]{background:#414b54;color:#fff}.sp-participation button:disabled{opacity:.5}.sp-participation button:focus-visible{outline:3px solid white;outline-offset:2px}@media(max-width:600px),(max-height:500px){.sp-participation{top:108px;bottom:auto}}
+.sp-participation [data-help-toggle]{display:none}
+@media(max-width:600px),(max-height:500px){
+:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game){left:8px;padding:6px 10px 8px;font:12px/1.3 system-ui;border-radius:10px;background:#182027eb}
+:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game,.ot-talk){width:min(360px,calc(100vw - 16px))}
+:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game) h2{font-size:14px;margin:0 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game) p{margin:2px 0}
+:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game) progress{display:block;height:5px}
+:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game) nav{gap:6px;margin-top:5px}
+:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game) nav button{padding:6px 12px;font-size:13px}
+:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game,.sp-troll,.sp-fish,.sp-help-open) [data-help]{display:none}
+:where(body.touch) #spot-ui .sp-participation [data-help-toggle]{display:block;width:44px;margin-left:auto;padding:0;background:#414b54;color:#fff;font-size:16px}
+:where(body.touch) #spot-ui .sp-participation.sp-help-open [data-help-toggle]{background:#fbbf24;color:#211b0b}
+}
+@media(max-width:600px) and (orientation:portrait){:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game,.ot-talk){width:min(360px,calc(100vw - 72px))}}
+@media(max-height:500px) and (orientation:landscape){:where(body.touch) #spot-ui .sp-participation:not(.dance-panel,.bg-game,.ot-talk){width:min(340px,calc(50vw - 24px))}}`;
 
 export function activityBlocked(s) {
     const g = globalThis.game;
@@ -17,6 +32,8 @@ export function onActivityCancel(ctx, cancel) {
     (ctx.extras.sceneCleanups ||= []).push(() => document.removeEventListener('visibilitychange', hidden));
 }
 
+/** panels that lay out their own phone strip (their help is a live instruction or hidden by the scene): no ? fold */
+const FOLDLESS = '.dance-panel, .bg-game, .sp-troll, .sp-fish, .sp-crossing';
 const PAUSE_ONLY = new Set(['map', 'pause', 'mode', 'conditions', 'drone', 'hidden', 'photo']);
 
 /** a panel text without its keyboard hints: "Sip (E)" → "Sip", "1 · Blow on it (B)" → "Blow on it", "Leave or Esc gives up" → "Leave gives up" */
@@ -53,13 +70,20 @@ export function activityFlow(ctx) {
             run = { s, opts, ui, button, status: ui.querySelector('[data-status]'), progress: ui.querySelector('progress'), active: s.ctl.active, busy: false, t: 0, start: { x: p.x, z: p.z, y: p.y, heading: s.ctl.heading } };
             button.onclick = () => { if (run && !run.busy && !activityBlocked(s)) opts.actioned?.(s, run); };
             ui.querySelector('[data-leave]').onclick = () => api.cancel('leave');
+
             run.tourStop = s.captureTourActivity?.();
             s.input?.releaseLock?.(); s.input?.take?.('KeyE'); s.ui.prompt(null);
             if (opts.lockWalker !== false) { s.ctl.active = false; s.ctl.still = !opts.cameraRide; } // (standing at the activity: the walker's own body stays under the eye)
             // key hints are for keyboards: on a touch device the panel's buttons and help lose them, whenever a scene writes them
+            // and a phone shows the panel as a strip whose how-to text opens under a ? at the end of its buttons, there
+            // while the scene has a how-to to show (owner, 2026-12-07: "that thing occupies the whole screen")
             if (document.body.classList.contains('touch') && typeof MutationObserver === 'function') {
-                const clean = () => { for (const node of ui.querySelectorAll('button, [data-help]')) { const t = keyless(node.textContent); if (t !== node.textContent) node.textContent = t; } };
-                clean(); new MutationObserver(clean).observe(ui, { childList: true, subtree: true, characterData: true });
+                const toggle = document.createElement('button'); toggle.type = 'button'; toggle.dataset.helpToggle = ''; toggle.textContent = '?'; toggle.title = 'How to play'; toggle.setAttribute('aria-label', 'How to play'); toggle.setAttribute('aria-expanded', 'false');
+                toggle.onclick = () => toggle.setAttribute('aria-expanded', String(ui.classList.toggle('sp-help-open')));
+                const clean = () => { for (const node of ui.querySelectorAll('button, [data-help]')) { const t = keyless(node.textContent); if (t !== node.textContent) node.textContent = t; }
+                    const nav = ui.querySelector('nav'), help = ui.querySelector('[data-help]'), want = !!(nav && help?.textContent.trim()) && !ui.matches(FOLDLESS);
+                    if (!want) { if (toggle.isConnected) toggle.remove(); } else if (nav.lastElementChild !== toggle) nav.append(toggle); };
+                clean(); new MutationObserver(clean).observe(ui, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
             }
             s.ui.el.append(ui);
             s.ui.setActivityActive?.(true);

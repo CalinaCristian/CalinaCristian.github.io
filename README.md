@@ -129,7 +129,8 @@ that chapter tells its part of the CV.
 | Map | `M` map & navigation (click to drop a waypoint; in free roam: the world map) · `N` mini-map · 🌍 world map | 🧭 🌍 |
 | On foot | `Enter` get out / back in · `W`/`A`/`S`/`D` walk · `Shift` run · `Space` jump · `V` back in the car · `T` call the car | 🚶 + thumbstick |
 | Drone | `G` deploy / land · mouse look + `WASD` fly (W/S follow pitch, A/D strafe) · `1` `2` `3` speed · `T` go here · `H` home | 🚁 + stick |
-| Spots | `E` read / interact · `M` spot map (pick a place: a line on the ground leads there; Clear removes it) · `J` skip a tour step | buttons |
+| Spots | `E` read / interact · `M` spot map (pick a place: a line on the ground leads there; Clear removes it) · `J` skip a tour step | buttons (an activity's how-to sits under its **?**) |
+| Rented bike | `W`/`↑` pedal · `S`/`↓` brake · `A`/`D` steer · `Shift` faster · `E` dismount | hold PEDAL / BRAKE (right thumb) + stick (left thumb) |
 | Camera | `P` photo mode | 📷 |
 | World | `K` time / weather / season panel · `Esc` pause → World map, Resume story (in free roam), Chapters, Tourist spots | ☀️ 📖 |
 

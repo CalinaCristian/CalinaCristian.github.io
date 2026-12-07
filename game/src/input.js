@@ -164,8 +164,8 @@ export class Input {
                 } else {
                     const m = Math.hypot(dx, dy); if (m > 1) { dx /= m; dy /= m; }
                     const mag = Math.min(1, m), dead = 0.12, k = mag < dead ? 0 : (mag - dead) / (1 - dead);
-                    Object.assign(this.touch.stick, { x: dx, y: dy, mag, active: true });
-                    this.touch.throttle = -dy * k / Math.max(mag, 1e-3) * Math.min(1, mag); this.touch.steer = dx * k / Math.max(mag, 1e-3) * Math.min(1, mag) * 0.85;
+                    Object.assign(this.touch.stick, { x: dx, y: dy, mag, active: true }); // (a held pedal, as on the visit's bike, keeps its throttle)
+                    if (!this._pedal) this.touch.throttle = -dy * k / Math.max(mag, 1e-3) * Math.min(1, mag); this.touch.steer = dx * k / Math.max(mag, 1e-3) * Math.min(1, mag) * 0.85;
                     this._stickRun = m > 0.95; this.touch.run = this._stickRun || this._runToggle;
                     this._moveStick(dx, dy, false);
                 }

@@ -81,6 +81,9 @@ class Game {
         this.resize();
         window.addEventListener('resize', () => this.resize());
         if (this.touch) { document.body.classList.add('touch'); this.input.bindTouch(document); }
+        // a browser that hid its touch screen from the checks above switches to the touch controls on its first touch
+        // (owner, 2026-12-07: an iPhone browser showed the keyboard hints)
+        else window.addEventListener('touchstart', () => { if (this.touch) return; this.touch = true; document.body.classList.add('touch'); this.input.bindTouch(document); }, { once: true, passive: true, capture: true });
         this.input.bindLook(this.canvas);
         this.input.setLookMode(this.opts.look);
         this.input.onLockChange = (locked) => this.onLockChange(locked);

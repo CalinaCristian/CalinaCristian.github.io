@@ -155,6 +155,14 @@ Standalone `*-check.*` and `*.test.mjs` scripts each document their purpose and 
   bike stand (pictures in `<out>/crowd`). Starts its own server, exits nonzero on a finding, writes `results.json`.
   `node game/dev/harness/tourist-invisible-walls-check.cjs [--spots=<ids> | --spots=all] [--hours=12,23] [--ride] [--streets] [--crowd=10] --out=<dir>`
   (default: the menu visits).
+- `bike-touch-check.cjs` — the visit's rented bike ridden by touch only on three phones (844 × 390 iOS Edge, 932 × 430
+  iOS Chrome, 390 × 844 Safari), with the guided tour running: Use rents it, the right thumb holds PEDAL while the left
+  steers with the stick, BRAKE stops it and the panel's Dismount completes the 30 m ride. Fails when touch is not
+  detected, the pedals are covered or overlap the minimap, the activity panel is taller than 30 % of the screen or
+  leaves under half of the left thumb's half free, the keyboard line or the folded how-to text shows, the ride stays
+  under 30 m or the activity does not complete. Saves the pictures and a contact strip of the ride per phone.
+  `PORT=8188 [SPOT=old-town-lipscani] [ONLY=844,390] OUT=<dir> node game/dev/harness/bike-touch-check.cjs` (serve the repo
+  root on PORT first).
 - `fremont-troll-check.cjs` — the Fremont Troll's two activities (spec 15 → Fremont Troll), played to their awards on
   the dev page with the real inputs: keys at 1280 × 720, taps at 390 × 844 and 844 × 390. "Up the Troll": every hold,
   one wrong hand on purpose (it must slide back one hold and carry on), the three pulls and their reactions, the ride

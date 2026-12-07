@@ -80,12 +80,24 @@ const CSS = `
 #spot-ui .sp-tour button[data-tour-end]{background:#3a4148;color:#fff}
 body.photo-mode #spot-ui .sp-mini,
 body.photo-mode #spot-ui .sp-card,body.photo-mode #spot-ui .sp-prompt,body.photo-mode #spot-ui .sp-help,body.photo-mode #spot-ui .sp-cross{display:none}
+/* a phone: the keyboard line is not for it; on the visit's bike the right thumb holds the car's analog pedals (input.js),
+   left of the minimap (above it on a portrait phone), relabelled PEDAL; the left thumb has the stick (Jump and Use, the
+   Dismount button's twin, step out of its way) */
+body.touch #spot-ui .sp-help{display:none}
+body.touch.in-spot.spot-riding .tpedals{display:flex;right:194px;bottom:max(12px,env(safe-area-inset-bottom))}
+body.touch.in-spot.spot-riding .tpedal.gas span{font-size:0}body.touch.in-spot.spot-riding .tpedal.gas span::after{content:'PEDAL';font-size:10px}
+body.touch.in-spot.spot-riding #hud .pad button:is([data-btn=jump],[data-btn=act]){display:none!important}
+@media (max-width:600px) and (orientation:portrait){body.touch.in-spot.spot-riding .tpedals{right:12px;bottom:206px}}
 @media (max-width:600px){#spot-ui .sp-help{display:none}#spot-ui .bubble{font-size:12px}#spot-ui .sp-mini{width:112px;height:112px}}
 @media(max-width:600px),(max-height:500px){
   #spot-ui.sp-participating .sp-card>b,#spot-ui.sp-participating .sp-card>span,#spot-ui.sp-participating .sp-chal,#spot-ui.sp-participating .sp-waypoint,#spot-ui.sp-participating .sp-tour>b,#spot-ui.sp-participating .sp-dots,#spot-ui.sp-participating .sp-narr{display:none}
   #spot-ui.sp-participating:not(.sp-tour-active) .sp-card{display:none}
   #spot-ui.sp-participating .sp-tour{margin:0;padding:0;border:0}
-  #spot-ui.sp-participating .sp-tour button{min-height:44px}
+  #spot-ui.sp-participating .sp-card{top:8px;left:8px;padding:5px 6px 5px 10px;max-width:min(380px,calc(100vw - 16px))}
+  #spot-ui.sp-participating .sp-tour{display:flex;align-items:center;gap:8px}
+  #spot-ui.sp-participating .sp-tour .sp-stop{flex:1;min-width:0;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #spot-ui.sp-participating .sp-tour .sp-tour-controls{margin:0;flex:none}
+  #spot-ui.sp-participating .sp-tour button{min-height:36px;padding:4px 10px}
   #spot-ui.sp-participating :is(.sp-participation,.sp-venue){top:var(--sp-activity-top,108px);bottom:auto;max-height:calc(100dvh - var(--sp-activity-top,108px) - 12px);overflow:auto}
 }
 `;

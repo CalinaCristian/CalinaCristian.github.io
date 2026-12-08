@@ -1,5 +1,5 @@
 {
-  "sourceSha": "bcc11edeb4623df186460ddbb59b99c631d93962",
+  "sourceSha": "9b4b3de1414c40e0379d53660590ee510e1c9b13",
   "reviewedOn": "2026-12-06",
   "repository": "https://github.com/CalinaCristian/CalinaCristian.github.io",
   "counts": {
@@ -3102,7 +3102,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "4e46c0a8ab09c4ab874bd113034ee7e7ee76b36a5768c43149033541fc4aabbb"
+      "sha256": "653ab10142c851909674e427c2b24ef3bce94f23b6a54f2c2b05d5baeaf8f15e"
     },
     {
       "path": "specs/README.md",
@@ -3126,7 +3126,7 @@
     },
     {
       "path": "specs/15-tourist-spots.md",
-      "sha256": "cea559d9e6f8f8d103d8be6a2bd6447ae1dc25ef0cd297d75179e5329d2b8e96"
+      "sha256": "29d8e452f7c26127d03830c6a9ce933d52e23b9862e494787c903f5e97479307"
     },
     {
       "path": "specs/18-weather-lighting.md",
@@ -3138,7 +3138,7 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "37dc10a9f75b29f5a4ee02ee04df8853cf48e9a71a4c1fe48d84395699a45f9e"
+      "sha256": "5023b8c8deb2c472679b12aa7bf93339b06c4b42918d684bce3e2a3092fd6459"
     },
     {
       "path": "game/data/README.md",
@@ -3210,7 +3210,7 @@
     },
     {
       "path": "game/src/input.js",
-      "sha256": "dd724e996f74751d3f1790b1d4c76b83769d9af635b96f6dcd7e356c1d2cefe4"
+      "sha256": "5c41347c3e6d226ecc29c281ca092154fe9765952cfa9015ca19595c24e480af"
     },
     {
       "path": "game/src/nav.js",
@@ -3230,7 +3230,7 @@
     },
     {
       "path": "game/src/drone.js",
-      "sha256": "62aff70ba60a4bc5c8abbac27aeae0068f43ccf7a68df665575cd79dcc96ed7e"
+      "sha256": "61e8c17908b75cfd372043d2ddc3d24dab768f2fcf4ea560d42322dbc3bbc6c5"
     },
     {
       "path": "game/src/inspection.js",
@@ -4730,7 +4730,7 @@
     },
     {
       "path": "game/src/spots/ui.js",
-      "sha256": "ca0da160f6f263b0edc52e61cbbe5438437e089848f88f13c369b7ecc6bf38f6"
+      "sha256": "0605c2477a829de978fd2fbd45159e20ed9e3af38a58a40061dc0484b99f0649"
     },
     {
       "path": "game/src/spots/venue-activities.js",

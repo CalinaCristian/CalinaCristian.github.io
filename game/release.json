@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-bac430fa771bfd5a",
-  "sourceCommit": "7d722c088dfc4d6dd3301525843ca31352ec0d46",
-  "fingerprint": "bac430fa771bfd5a55c9a5ad9aef41701be9b34760b14dae7f3d68c57f2a7516",
+  "releaseId": "game-92d92ea97d68b94c",
+  "sourceCommit": "43f92b18817491ec36d976777dd7877633a44a8a",
+  "fingerprint": "92d92ea97d68b94c0e795ddc75200d3949b76fbd7115129db5a9a7c1a08ec260",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -410,7 +410,7 @@
     },
     {
       "path": "game/src/drone.js",
-      "sha256": "62aff70ba60a4bc5c8abbac27aeae0068f43ccf7a68df665575cd79dcc96ed7e"
+      "sha256": "61e8c17908b75cfd372043d2ddc3d24dab768f2fcf4ea560d42322dbc3bbc6c5"
     },
     {
       "path": "game/src/elevated-sources.js",
@@ -610,7 +610,7 @@
     },
     {
       "path": "game/src/input.js",
-      "sha256": "dd724e996f74751d3f1790b1d4c76b83769d9af635b96f6dcd7e356c1d2cefe4"
+      "sha256": "5c41347c3e6d226ecc29c281ca092154fe9765952cfa9015ca19595c24e480af"
     },
     {
       "path": "game/src/inspection.js",
@@ -1670,7 +1670,7 @@
     },
     {
       "path": "game/src/spots/ui.js",
-      "sha256": "ca0da160f6f263b0edc52e61cbbe5438437e089848f88f13c369b7ecc6bf38f6"
+      "sha256": "0605c2477a829de978fd2fbd45159e20ed9e3af38a58a40061dc0484b99f0649"
     },
     {
       "path": "game/src/spots/venue-activities.js",
@@ -2026,7 +2026,7 @@
     },
     {
       "path": "game/style.css",
-      "sha256": "7dcc9675f3b81a684928574ed15c783f46f9f59e30794d65cc88707331a29d46"
+      "sha256": "d1e9d3eca883ce92404e76e0488a6c199b38750bcce81f9e9a49055f72c28071"
     },
     {
       "path": "game/vendor/addons/CopyShader.js",

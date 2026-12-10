@@ -1,5 +1,5 @@
 {
-  "sourceSha": "9b4b3de1414c40e0379d53660590ee510e1c9b13",
+  "sourceSha": "f675544b1b1600bfde4439991c0d0188d8b81942",
   "reviewedOn": "2026-12-06",
   "repository": "https://github.com/CalinaCristian/CalinaCristian.github.io",
   "counts": {
@@ -3138,7 +3138,7 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "5023b8c8deb2c472679b12aa7bf93339b06c4b42918d684bce3e2a3092fd6459"
+      "sha256": "d94d1748e339cda079cbadc98a25a6a3e1c06c50f71293b64cd10c649e7cb5ed"
     },
     {
       "path": "game/data/README.md",
@@ -3590,7 +3590,7 @@
     },
     {
       "path": "game/src/first-person-hands.js",
-      "sha256": "2b4e770405a4f60e1f1bf23a1f70012b7562d71dbe8b6a254cd7fa989ff3d66f"
+      "sha256": "ae0420339e9e08598dd695c0f2befd1b169c706fec90df008130e70e6cc2216d"
     },
     {
       "path": "game/src/first-person-walk.js",
@@ -4014,7 +4014,7 @@
     },
     {
       "path": "game/src/player.js",
-      "sha256": "37dfabbae6f5721bd1949c03d15a8ae724a462beed9d613dfbcf4dcc25dc6e78"
+      "sha256": "2d15d616d8792473720b957edd5295ebc5591a31036de8ecb050f6c9b3d1e820"
     },
     {
       "path": "game/src/playgrounds.js",

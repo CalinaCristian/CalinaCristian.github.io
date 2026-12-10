@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-92d92ea97d68b94c",
-  "sourceCommit": "43f92b18817491ec36d976777dd7877633a44a8a",
-  "fingerprint": "92d92ea97d68b94c0e795ddc75200d3949b76fbd7115129db5a9a7c1a08ec260",
+  "releaseId": "game-c49d0010db997981",
+  "sourceCommit": "9a7c98009a9336bdeba8dd7a83a8602c678f48b6",
+  "fingerprint": "c49d0010db9979819f39a1bf8dd2cabc0a680b35b02f6adbcf3faf476345b529",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -466,7 +466,7 @@
     },
     {
       "path": "game/src/first-person-hands.js",
-      "sha256": "2b4e770405a4f60e1f1bf23a1f70012b7562d71dbe8b6a254cd7fa989ff3d66f"
+      "sha256": "ae0420339e9e08598dd695c0f2befd1b169c706fec90df008130e70e6cc2216d"
     },
     {
       "path": "game/src/first-person-walk.js",
@@ -942,7 +942,7 @@
     },
     {
       "path": "game/src/player.js",
-      "sha256": "37dfabbae6f5721bd1949c03d15a8ae724a462beed9d613dfbcf4dcc25dc6e78"
+      "sha256": "2d15d616d8792473720b957edd5295ebc5591a31036de8ecb050f6c9b3d1e820"
     },
     {
       "path": "game/src/playgrounds.js",

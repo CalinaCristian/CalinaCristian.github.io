@@ -338,8 +338,9 @@ const SHOULDER = { x: 0.16, y: -0.27, z: 0.06 };
  * off lets the rim slide through its grip at the edge of its reach instead, and the other one, once close, too; back
  * near straight ahead with the wheel still, the hands go home one at a time (a grip near home slides there).
  * One hand (Bucharest): the right hand rests on the gear selector (mode 'rest') and never leaves it; the left one steers
- * alone (`oneHand`): past its reach (`one.lo` / `one.hi`) it lets go and grips again further back on the left of the
- * rim (`one.high` / `one.low`), the wheel unheld for that short move; while the wheel unwinds the rim slides back
+ * alone (`oneHand`): past its reach (`one.lo` / `one.hi`), with the wheel off centre (`one.band`) and still turning
+ * that way for `one.dwell` s after a grip of at least `one.held` s, it lets go and grips again further back on the left
+ * of the rim (`one.high` / `one.low`) at no more than `one.speed` rad/s, the wheel unheld for that short move; while the wheel unwinds the rim slides back
  * through the loose fist, which at straight ahead slides (or from far round moves) back to twelve.
  * Small corrections never move a grip. Deterministic for a given series of (dt, A); thresholds in time and angle, so
  * the frame rate does not change what the hands do.
@@ -351,7 +352,7 @@ export const REGRIP = {
     travel: [0.16, 0.3], rest: 0.34, // s: a move on the rim (shorter when the wheel turns fast); between the selector and the rim
     room: 2.3, make: 6,           // rad of rim the hand crossed over makes between itself and the arriving one, sliding along the rim at rad/s
     hold: 0.1,                      // s: the least time a hand holds before it, or the other one, lets go
-    one: { lo: 0.35, hi: 2.05, high: 1.45, low: 0.45, slide: 0.25, far: 0.6 }, // one-hand style (left s, rad): where the left hand lets go, down its side (≈ nine o'clock) / over the top (≈ one o'clock); where it grips again, just left of twelve to pull down / ≈ half past nine to pull up and over; rad/s toward straight ahead that slides the rim through the loose fist; how far from twelve it lifts off to go home rather than slide
+    one: { lo: 0.35, hi: 2.3, high: 1.45, low: 0.45, slide: 0.25, far: 0.6, band: 0.45, dwell: 0.12, held: 0.3, speed: 5 }, // one-hand style (left s, rad): where the left hand lets go, down its side (≈ twenty to ten) / over the top (≈ half past one); where it grips again, just left of twelve to pull down / ≈ half past nine to pull up and over; rad/s toward straight ahead that slides the rim through the loose fist; how far from twelve it lifts off to go home rather than slide; rad of wheel either side of straight ahead in which it never lets go; s it must be past its reach, still turning on, and s it must have held, before it lets go; rad/s (along the rim) the hand travels at most on average
     centre: 0.35, still: 0.45, calm: 0.6, // rad: "straight ahead" for going home; s the wheel must be still; rad/s that counts as still
     home: 0.1,                      // rad: a grip this close to its home point is home
 };
@@ -366,7 +367,7 @@ export function rimGrips(style = 'ten-two') {
         H[0].home = one ? PI / 2 : PI - PI / 6; H[1].home = PI / 6;
         for (const h of H) { h.mode = 'hold'; h.g = h.home; h.held = 1; h.t = 0; h.cross = false; }
         if (one) H[1].mode = 'rest';
-        lastA = null; omega = 0; still = 0;
+        lastA = null; omega = 0; still = 0; past1 = 0;
     };
     /** where a moving hand grips the rim (own s): its target point of the rim, but never closer than `gap` to the other
      *  hand on the side it set out for, and within reach */
@@ -388,6 +389,7 @@ export function rimGrips(style = 'ten-two') {
         h.s0 = from; h.to = to; h.t = 0; h.mode = 'move'; if (to === 'rest') h.cross = false;
         h.dur = to === 'rest' || from === null ? R.rest : Math.max(R.travel[0], Math.min(R.travel[1], R.travel[1] - 0.015 * Math.abs(omega)));
         if (to === 'rim') h.gT = sOf(h.side, s) - A;
+        if (one && to === 'rim' && from !== null) h.dur = Math.max(h.dur, Math.abs(s - from) / R.one.speed); // (one hand: never faster than a hand moves along the rim)
         const o = H[1 - h.side]; h.keep = to === 'rim' && o.mode === 'hold' ? Math.sign(s - sOf(h.side, o.g + A)) : 0; // (which side of the other hand it grips on)
         h.pass = to === 'rim' && from !== null && o.mode === 'hold' && (o.g - h.g) * (o.g - h.gT) < 0; // (its way along the rim passes the other hand)
     };
@@ -413,12 +415,17 @@ export function rimGrips(style = 'ten-two') {
     };
     /** the one-hand style: only the left hand steers (the right one stays on the selector); past its reach it lets go
      *  and grips again further back on the left of the rim (shuffling), no other hand holding meanwhile */
+    let past1 = 0; // (one-hand: s the left hand has been past its reach and still carried on)
     const oneHand = (dt, A) => {
-        const h = H[0], O = R.one; if (h.mode !== 'hold') return;
-        const s = sOf(0, h.g + A), ds = -omega;
-        if (h.held >= R.hold && (s < O.lo || s > O.hi)) { // over the top → back down to ≈ half past nine; down the side → back up to just left of twelve
-            const want = (s > O.hi ? O.low : O.high) - ds * R.travel[1] * 0.7; // (the rim moves on while the hand travels)
-            go(h, A, Math.max(O.lo, Math.min(O.hi - 0.1, want))); return;
+        const h = H[0], O = R.one; if (h.mode !== 'hold') { past1 = 0; return; }
+        const s = sOf(0, h.g + A), ds = -omega; // (ds: how fast the rim carries the hand on, own s per s)
+        const out = s < O.lo ? -1 : s > O.hi ? 1 : 0;
+        // lets go only after a sustained turn: past its reach, still carried on further, for a while, well away from
+        // straight ahead, having held a while (small or quick corrections never move the grip: the hand rides the rim)
+        past1 = out && Math.sign(ds) === out && Math.abs(ds) > R.calm * 0.5 && Math.abs(A) > O.band ? past1 + dt : 0;
+        if (past1 >= O.dwell && h.held >= O.held) { // over the top → back down to ≈ half past nine; down the side → back up to just left of twelve
+            const want = (out > 0 ? O.low : O.high) - ds * R.travel[1] * 0.7; // (the rim moves on while the hand travels)
+            go(h, A, Math.max(O.lo, Math.min(O.hi - 0.1, want))); past1 = 0; return;
         }
         if (still < R.still || Math.abs(A) > R.centre) return;
         const d = h.home - h.g; if (Math.abs(d) < 1e-9) return;
@@ -497,6 +504,32 @@ export function rimGrips(style = 'ten-two') {
     };
     reset(style);
     return { hands: H, reset, step, pose, sOf, get omega() { return omega; } };
+}
+
+/**
+ * How far the cockpit's steering wheel is turned (player.js), from the steering input: a driver turns the wheel at a
+ * hand's pace, not at once. The wheel follows the input (−1 … 1, + = right) with its turning speed and its speeding up /
+ * slowing down limited (a time-optimal ramp, no overshoot), so a quick keyboard tap is a small, smooth movement and a
+ * held key turns it to full lock in about 0.9 s; `scale` 0 … 1 = how much of the full lock the car has at its speed
+ * (player.js: the speed-sensitive steering lock over the lock at a standstill), so the same tap turns the wheel less at
+ * speed. angle = the wheel group's rotation.z (rad, − = clockwise). Sub-stepped: the same at any frame rate.
+ */
+export const STEER_WHEEL = { lock: 1.6, rate: 1.5, accel: 6, step: 1 / 240 }; // rad of wheel at full lock; full locks / s at most; full locks / s² at most; s per sub-step
+export function steerWheel() {
+    const W = STEER_WHEEL; let u = 0, v = 0, k = 1; // (u: share of full lock, v: its speed, k: the lock scale, eased)
+    return {
+        step(dt, input, scale = 1) {
+            const n = Math.max(1, Math.ceil(Math.max(0, dt) / W.step)), h = Math.max(0, dt) / n;
+            for (let i = 0; i < n; i++) {
+                k += (scale - k) * (1 - Math.exp(-4 * h));
+                const d = Math.max(-1, Math.min(1, input)) - u, want = Math.sign(d) * Math.min(W.rate, Math.sqrt(2 * W.accel * Math.abs(d)));
+                v += Math.max(-W.accel * h, Math.min(W.accel * h, want - v)); u += v * h;
+            }
+            return this.angle;
+        },
+        reset() { u = 0; v = 0; k = 1; },
+        get angle() { return -u * k * W.lock; },
+    };
 }
 
 /**

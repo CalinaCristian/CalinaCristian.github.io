@@ -49,11 +49,16 @@ R17.0b The driver is in the seat, seen in first person: hands, sleeved arms, and
   slide through its grip at the edge of its reach (and then lets go as soon as the other one holds). While the wheel
   unwinds a hand grips again at its own home point of the rim, and back at straight ahead with the wheel still the
   hands go home one at a time. In Bucharest only the left hand steers and the right one never leaves the gear
-  selector: a turn the left hand can follow it follows; past its reach (over the top past about one o'clock, or down
-  its side to about twenty to ten) it lets go and grips again further back on the left of the rim (about half past
+  selector: a turn the left hand can follow it follows; past its reach (over the top past about half past one, or
+  down its side to about twenty to ten, while the wheel keeps turning that way for a moment) it lets go and grips again further back on the left of the rim (about half past
   nine to pull up and over at a right turn, just left of twelve to pull down at a left one), as often as the turn
   needs, the wheel unheld during each short move; while the wheel unwinds it slides back through the loose fist, and
-  back at straight ahead the fist slides (or, from far round, moves) back to twelve. The elbow of an arm that crosses
+  back at straight ahead the fist slides (or, from far round, moves) back to twelve. Quick taps, small stick nudges
+  and quick reversals never make it let go: the fist rides with the rim near twelve and slides back, and a regripping
+  hand moves no faster than a hand does. The wheel turns at a hand's pace whatever the input: the drawn wheel follows
+  the steering input through a rate- and acceleration-limited ramp (`steerWheel`), so a key tap of 0.1–0.25 s turns it
+  about 7–35° at a standstill and less at speed, and a held key reaches full lock (about 90°, less at speed) in under a
+  second; the car's handling does not depend on it. The elbow of an arm that crosses
   over the wheel lifts out and up (the forearm comes in along the top, not across the hub). The grips follow only the steering history, the same at any frame rate
   (`game/dev/rim-grips.test.mjs`; the arms' clearance: `game/dev/driver-arms-clear.test.mjs`). The horn puts the right palm flat on the hub
   pad. The body (`game/src/first-person-body.js`) is a torso in the sleeves' jacket with

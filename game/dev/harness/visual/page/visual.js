@@ -283,7 +283,7 @@ function setFar() { const c = g.camera, f = S.opts.far > 0 ? S.opts.far : (S.gam
 function place(sm) {
     const P = g.player;
     P.place(sm.x, sm.z, sm.heading, sm.edge || null);
-    P.speed = 0; P.steer = 0; P.steerVisual = 0; P.shake = 0; P.lookBack = false;
+    P.speed = 0; P.steer = 0; P.steerVisual = 0; P.wheel?.reset(); P.shake = 0; P.lookBack = false;
     try { P.resetLook?.(); } catch { /* ignore */ }
     P.updateRig?.(0);
     try { g.traffic?.setPlayer?.(P); } catch { /* ignore */ }

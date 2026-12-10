@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { makeCockpit } from './vehicles.js';
+import { steerWheel } from './first-person-hands.js';
 import { collideBuildings } from './world-collide.js';
 import { clamp, damp, lerp } from './util.js';
 import { roadWidthAt } from './nav.js';
@@ -16,7 +17,7 @@ export class Player {
     constructor(scene, camera) {
         this.scene = scene; this.camera = camera;
         this.x = 0; this.z = 0; this.heading = 0; // heading: 0 = facing -z (north)
-        this.speed = 0; this.steer = 0; this.steerVisual = 0;
+        this.speed = 0; this.steer = 0; this.steerVisual = 0; this.wheel = steerWheel(); // (the cockpit's steering wheel, turned at a hand's pace)
         this.rig = new THREE.Group();
         this.cockpit = makeCockpit();
         this.rig.add(this.cockpit);
@@ -107,6 +108,7 @@ export class Player {
         const lock = lerp(0.65, 0.22, clamp(Math.abs(this.speed) / 30, 0, 1)) * lerp(1, 0.55 + 0.45 * grip, clamp(Math.abs(this.speed) / 12, 0, 1));
         this.steer = damp(this.steer, steerIn * lock, 8, dt);
         this.steerVisual = damp(this.steerVisual, steerIn, 6, dt);
+        (this.wheel ??= steerWheel()).step(dt, steerIn, lock / 0.65); // (less wheel per input at speed, as the car's own lock: 0.65 rad at a standstill)
         // longitudinal
         const maxSpeed = opts.maxSpeed || this.maxSpeed;
         let acc = 0;
@@ -516,7 +518,7 @@ export class Player {
         const roll = -this.steerVisual * clamp(Math.abs(this.speed) / 25, 0, 1) * 0.035;
         this.rig.rotation.z = roll;
         // steering wheel: the driver looks along -z, so a clockwise turn (steering right) is a negative z rotation
-        this.cockpit.userData.wheel.rotation.z = -this.steerVisual * 1.6;
+        this.cockpit.userData.wheel.rotation.z = (this.wheel ??= steerWheel()).angle;
         // camera bob + shake + look-back + mouse look
         const s = this.shake, d = dt || 0.016, L = this.look;
         const bobY = Math.sin(this.bob) * 0.004 * clamp(Math.abs(this.speed) / 10, 0, 1);

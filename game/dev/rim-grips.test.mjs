@@ -3,7 +3,7 @@
 // grip within reach, home again when the wheel is straight, the same for the same steering history.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rimGrips, REGRIP } from '../src/first-person-hands.js';
+import { rimGrips, REGRIP, steerWheel } from '../src/first-person-hands.js';
 
 const damp = (a, b, k, dt) => b + (a - b) * Math.exp(-k * dt);
 /** step a rimGrips through a steering input over time the way player.js turns the wheel; check every step */
@@ -73,3 +73,56 @@ for (const style of ['ten-two', 'one-hand']) {
         assert.deepEqual(a, b);
     });
 }
+
+// small quick corrections through the cockpit's wheel (steerWheel, as player.js turns it): the one-hand driver's left
+// fist rides the rim near twelve and never lets go; no hand moves faster than a hand does
+const taps = (len, gap, sign) => (t) => { const p = (t - 0.2) % (len + gap); return t > 0.2 && p < len ? sign : 0; };
+const small = {
+    'left taps 0.1 s': taps(0.1, 0.3, -1), 'left taps 0.15 s': taps(0.15, 0.25, -1), 'left taps 0.25 s': taps(0.25, 0.6, -1),
+    'right taps 0.1 s': taps(0.1, 0.3, 1), 'right taps 0.25 s': taps(0.25, 0.6, 1),
+    'left-right taps': (t) => t < 0.2 ? 0 : [-1, 0, 1, 0][Math.floor((t - 0.2) / 0.18) % 4],
+    'stick nudges ±25°': (t) => 0.27 * Math.sin(t * 7) * (Math.sin(t * 1.3) > -0.3 ? 1 : -0.5),
+    'stick jitter': (t, r) => 0.27 * (2 * r() - 1),
+};
+const rates = { '30 Hz': () => 1 / 30, '60 Hz': () => 1 / 60, '144 Hz': () => 1 / 144, uneven: (r) => 0.004 + 0.045 * r() };
+function corrections(style, input, step, scale = 1) {
+    const G = rimGrips(style), W = steerWheel(); let rnd = 3, t = 0, A = 0, maxOff = 0, lets = 0, speed = 0; const prev = [null, null], st = {};
+    const rand = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
+    while (t < 8) {
+        const dt = step(rand); t += dt; A = W.step(dt, input(t, rand), scale); G.step(dt, A);
+        const L = G.hands[0]; if (L.mode !== 'hold') lets++; else maxOff = Math.max(maxOff, Math.abs(G.sOf(0, L.g + A) - Math.PI / 2));
+        for (const side of [0, 1]) { G.pose(side, A, st); if (prev[side] !== null && dt > 0) speed = Math.max(speed, Math.abs(st.psi - prev[side]) / dt); prev[side] = st.psi; }
+    }
+    return { G, maxOff, lets, speed };
+}
+test('one-hand: small quick corrections keep the left fist on the rim near twelve', () => {
+    for (const [name, input] of Object.entries(small)) for (const [rate, step] of Object.entries(rates)) for (const scale of [1, 0.5]) {
+        const R = corrections('one-hand', input, step, scale);
+        assert.equal(R.lets, 0, `${name}, ${rate}: the left hand let go`);
+        assert.ok(R.maxOff < 0.7, `${name}, ${rate}: the left hand ${R.maxOff.toFixed(2)} rad from twelve`);
+        assert.ok(Math.abs(R.G.hands[0].g - R.G.hands[0].home) < 0.35, `${name}, ${rate}: the left grip moved round the rim`);
+        assert.equal(R.G.hands[1].mode, 'rest', `${name}, ${rate}: the right hand left the selector`);
+        assert.ok(R.speed < 4, `${name}, ${rate}: a hand at ${R.speed.toFixed(1)} rad/s round the rim`);
+    }
+});
+test('one-hand: a held turn to full lock still shuffles, no hand faster than a hand moves', () => {
+    for (const sign of [1, -1]) for (const [rate, step] of Object.entries(rates)) {
+        const R = corrections('one-hand', (t) => t > 0.2 && t < 3 ? sign : 0, step);
+        assert.ok(R.G.hands[0].mode === 'hold' && Math.abs(R.G.hands[0].g - R.G.hands[0].home) < 1e-6, `${rate}: back at twelve`);
+        assert.ok(R.speed < 8, `${rate}: a hand at ${R.speed.toFixed(1)} rad/s round the rim (≈ ${(R.speed * 0.178).toFixed(2)} m/s)`);
+    }
+    for (const sign of [1, -1]) { // (and it does let go and grip again on the way)
+        const G = rimGrips('one-hand'), W = steerWheel(); let moved = false;
+        for (let t = 0; t < 3; t += 1 / 60) { G.step(1 / 60, W.step(1 / 60, t > 0.2 ? sign : 0)); moved ||= G.hands[0].mode === 'move'; }
+        assert.ok(moved, 'a regrip on the way to full lock');
+    }
+});
+test('steerWheel: a quick tap turns the wheel a little and smoothly, a held key to full lock in under a second', () => {
+    const peak = (len, scale, hz) => { const W = steerWheel(); let p = 0, last = 0, rate = 0; for (let t = 0; t < 1.5; t += 1 / hz) { const a = -W.step(1 / hz, t < len ? 1 : 0, scale); rate = Math.max(rate, (a - last) * hz); last = a; p = Math.max(p, a); } return { p, rate }; };
+    for (const hz of [30, 60, 144]) {
+        const tap = peak(0.15, 1, hz); assert.ok(tap.p < 0.3, `${hz} Hz: a 0.15 s tap turns the wheel ${(tap.p * 57.3).toFixed(0)}°`);
+        assert.ok(tap.rate < 2.5, `${hz} Hz: ${(tap.rate * 57.3).toFixed(0)}°/s`);
+        assert.ok(peak(0.15, 0.4, hz).p < tap.p * 0.7, `${hz} Hz: less wheel at speed`);
+        assert.ok(peak(0.9, 1, hz).p > 0.97 * 1.6, `${hz} Hz: full lock when held`);
+    }
+});

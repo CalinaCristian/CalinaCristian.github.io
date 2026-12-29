@@ -1,0 +1,117 @@
+namespace probe
+
+// Same order and first separating axis as traffic-shared.js boxPen.
+// The caller packs [x, z, forwardX, forwardZ, halfLength, halfWidth] once per car.
+priv fn magnitude(x: f64) -> f64 {
+    if x < 0.0 { -x } else { x }
+}
+
+priv fn penetration(cars: [f64], a: u64, b: u64) -> f64 {
+    let dx = cars[b] - cars[a]
+    let dz = cars[b + 1] - cars[a + 1]
+    let fx = cars[a + 2]
+    let fz = cars[a + 3]
+    let gx = cars[b + 2]
+    let gz = cars[b + 3]
+    let best: f64 = 0.0
+    for k in 0..4 {
+        let ux = if k == 0 { fx } else if k == 1 { -fz } else if k == 2 { gx } else { -gz }
+        let uz = if k == 0 { fz } else if k == 1 { fx } else if k == 2 { gz } else { gx }
+        let ra = magnitude(fx * ux + fz * uz) * cars[a + 4] + magnitude(-fz * ux + fx * uz) * cars[a + 5]
+        let rb = magnitude(gx * ux + gz * uz) * cars[b + 4] + magnitude(-gz * ux + gx * uz) * cars[b + 5]
+        let depth = ra + rb - magnitude(dx * ux + dz * uz)
+        if depth <= 0.0 { return depth }
+        if k == 0 || depth < best { best = depth }
+    }
+    best
+}
+
+// Inputs describe a single immutable broad-phase snapshot. Results are in metres.
+@export("contacts")
+pub fn contacts(cars: [f64], pairs: [u32], mut result: [f64]) -> i32 {
+    if cars.len() % 6 != 0 || pairs.len() != result.len() * 2 { return 0 }
+    for i in 0..result.len() {
+        let a = pairs[2 * i].to_u64() * 6
+        let b = pairs[2 * i + 1].to_u64() * 6
+        if a >= cars.len() || b >= cars.len() { return 0 }
+        result[i] = penetration(cars, a, b)
+    }
+    1
+}
+
+test "signed overlap, touching, disjoint, perpendicular" {
+    let cars: Vec<f64> = [
+        0.0, 0.0, 0.0, -1.0, 2.0, 1.0,
+        1.5, 0.0, 0.0, -1.0, 2.0, 1.0,
+        2.0, 0.0, 0.0, -1.0, 2.0, 1.0,
+        0.0, 5.0, 0.0, -1.0, 2.0, 1.0,
+        2.5, 0.0, 1.0, 0.0, 2.0, 1.0
+    ]
+    assert penetration(cars, 0, 6) == 0.5
+    assert penetration(cars, 0, 12) == 0.0
+    assert penetration(cars, 0, 18) == -1.0
+    assert penetration(cars, 0, 24) == 0.5
+}
+
+// Six normalized frustum planes, four doubles each. A tangent sphere is visible.
+priv fn outside(camera: [f64], x: f64, y: f64, z: f64, radius: f64) -> bool {
+    for i in 0..6 {
+        let p = i * 4
+        let distance = camera[p] * x + camera[p + 1] * y + camera[p + 2] * z + camera[p + 3]
+        if distance < -radius { return true }
+    }
+    false
+}
+
+// Shared typed arrays: 16 floats per instance, one radius and one live byte.
+// Camera: planes, eye XYZ, near/far/margin, optional column-major world matrix.
+// Output: near/far/culled counts followed by two stable lists of live.len() slots.
+@export("crowd_cull")
+pub fn crowd_cull(matrices: [f32], radii: [f32], live: [u8], camera: [f64], mut out: [u32]) -> i32 {
+    let count = live.len()
+    if matrices.len() != count * 16 || radii.len() != count || out.len() != 3 + count * 2 { return 0 }
+    if camera.len() != 30 && camera.len() != 46 { return 0 }
+    let near: u64 = 0
+    let far: u64 = 0
+    let culled: u64 = 0
+    for i in 0..count {
+        if live[i] == 0 { continue }
+        let j = i * 16
+        let a = matrices[j + 12].to_f64()
+        let b = matrices[j + 13].to_f64() + 0.9
+        let c = matrices[j + 14].to_f64()
+        let x = a
+        let y = b
+        let z = c
+        if camera.len() == 46 {
+            let w = 1.0 / (camera[33] * a + camera[37] * b + camera[41] * c + camera[45])
+            x = (camera[30] * a + camera[34] * b + camera[38] * c + camera[42]) * w
+            y = (camera[31] * a + camera[35] * b + camera[39] * c + camera[43]) * w
+            z = (camera[32] * a + camera[36] * b + camera[40] * c + camera[44]) * w
+        }
+        let dx = x - camera[24]
+        let dy = y - camera[25]
+        let dz = z - camera[26]
+        let distance = std.f64.sqrt(dx * dx + dy * dy + dz * dz)
+        if distance > camera[28] || outside(camera, x, y, z, radii[i].to_f64() + camera[29]) {
+            culled += 1
+        } else if distance < camera[27] {
+            out[3 + near] = i.to_u32()
+            near += 1
+        } else {
+            out[3 + count + far] = i.to_u32()
+            far += 1
+        }
+    }
+    out[0] = near.to_u32()
+    out[1] = far.to_u32()
+    out[2] = culled.to_u32()
+    1
+}
+
+test "crowd sphere touching the plane stays visible" {
+    let planes: Vec<f64> = Vec.filled(24, 0.0)
+    planes[0] = 1.0
+    assert !outside(planes, -2.0, 0.0, 0.0, 2.0)
+    assert outside(planes, -2.001, 0.0, 0.0, 2.0)
+}

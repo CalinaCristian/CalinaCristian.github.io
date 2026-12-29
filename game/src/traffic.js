@@ -11,8 +11,9 @@ import { buildTurnLaneRules } from './turn-lanes.js';
 import { buildMotorTurnRestrictions } from './motor-turn-restrictions.js';
 import { buildTramSourceSignals, tramSourceSignalState } from './tram-source-signals.js';
 import { mixin } from './mixin.js';
-import { DISTRICT_LOD_VEHICLE_FAR_M, DISTRICT_LOD_VEHICLE_M, Grid, HOUR_PROFILE, RECOVERY_VIEW_FAR_M, actorCanTravel, bandOf, closedEdge, hourDensity, isJunction, junctionDist, laneOffset, layerOf, lodStride, trafficMulOf, vpPen } from './traffic-shared.js';
+import { DISTRICT_LOD_VEHICLE_FAR_M, DISTRICT_LOD_VEHICLE_M, Grid, HOUR_PROFILE, RECOVERY_VIEW_FAR_M, actorCanTravel, bandOf, closedEdge, hourDensity, isJunction, junctionDist, laneOffset, layerOf, districtFrameTime, districtStep, lodStride, trafficMulOf, vpPen } from './traffic-shared.js';
 import { TrafficLanes } from './traffic-lanes.js';
+import { prepareMotion, presentMotion } from './traffic-motion.js';
 import { TrafficStep } from './traffic-step.js';
 import { TrafficBoxes } from './traffic-boxes.js';
 import { TrafficKnots } from './traffic-knots.js';
@@ -340,8 +341,8 @@ export class Traffic {
     }
 
     /** kept for compatibility: instance + static */
-    laneOffset(edge, lane, dir = 1) { return laneOffset(edge, lane, dir); }
-    static laneOffset(edge, lane, dir = 1) { return laneOffset(edge, lane, dir); }
+    laneOffset(edge, lane, dir = 1, s) { return laneOffset(edge, lane, dir, s); }
+    static laneOffset(edge, lane, dir = 1, s) { return laneOffset(edge, lane, dir, s); }
 
     /** 'green' | 'yellow' | 'red' for vehicles on `edge` approaching `node` */
     lightState(node, edge) {
@@ -494,8 +495,10 @@ export class Traffic {
         this.syncSignalOccupancy();
         this.grid.build(all);
         this.peds.buildGrid();
+        const crossings = this.peds.crossingGrid();
         this._frame = (this._frame || 0) + 1;
-        const P = this.player, lod = false;
+        const P = this.player;
+        const tick = this._districtDt = districtFrameTime(this._districtDt, dt);
         // who is looking: the player, the walker on foot, and the active camera (a drone or an office window is elsewhere)
         const viewers = this._viewers || (this._viewers = []); viewers.length = 0;
         if (P) viewers.push(P.x, P.z);
@@ -507,17 +510,13 @@ export class Traffic {
         for (let i = 0; i < all.length; i++) {
             const v = all[i];
             if (v.parked) { v.honkCd -= dt; continue; }
-            // LOD: far vehicles (out of the interesting area) step every other frame with 2·dt
-            if (lod) {
-                const dx = v.x - P.x, dz = v.z - P.z;
-                if (dx * dx + dz * dz > 90000) { if (((this._frame + v.id) & 1) === 0) continue; this.stepVehicle(v, Math.min(dt * 2, 0.08)); continue; }
-            }
-            else if (lodDistrict) {
-                // (a vehicle that has stood still for a second, wherever it is, is asked every other frame: it starts a frame later)
-                const tier = this.viewerTier(v.x, v.z, DISTRICT_LOD_VEHICLE_M, DISTRICT_LOD_VEHICLE_FAR_M), n = lodStride(tier || (v.speed === 0 && v.still > 1 && !v.tram ? 1 : 0), dt);
-                if (n > 1) { this.stats.lodVehicles++; if ((this._frame + v.id) % n) continue; this.stepVehicle(v, dt * n); continue; }
-            }
-            this.stepVehicle(v, dt);
+            const tier = lodDistrict ? this.viewerTier(v.x, v.z, DISTRICT_LOD_VEHICLE_M, DISTRICT_LOD_VEHICLE_FAR_M) : 0;
+            const waiting = v.speed === 0 && v.still > 1 && !v.tram;
+            const stride = lodDistrict ? lodStride(tier || (waiting ? 1 : 0), tick) : 1;
+            if (stride > 1) this.stats.lodVehicles++;
+            const step = lodDistrict ? districtStep(v, this._frame, v.id, stride, dt) : dt;
+            if (!v.tram) prepareMotion(v, tier, step);
+            if (step > 0) this.stepVehicle(v, step, crossings);
         }
         this.overlapGuard();
         this.pedestrianGuard();
@@ -539,6 +538,11 @@ export class Traffic {
         this.grid.build(this.vehicles); // positions changed (guard / relocations): pedestrians test against the final boxes
         this.peds.update(dt);           // last, so nobody is left inside a vehicle that moved this frame
         try { this.updateParking(dt); } catch (e) { if (!this._parkErr) { this._parkErr = true; console.warn('[traffic] parking', e); } }
+        for (const v of this.vehicles) {
+            if (v.parked || v.tram || !v._motion) continue;
+            const m = v._motion;
+            presentMotion(v, dt, m.tier === 0 && m.pending > 0 && (!lodDistrict || this.viewerTier(v.x, v.z, 70, 70) === 0));
+        }
         if (this._recent) this._recent.length = 0;
         this.syncSignalOccupancy();
         if (this.world.updateLights) this.world.updateLights(this.time, this.cycle);

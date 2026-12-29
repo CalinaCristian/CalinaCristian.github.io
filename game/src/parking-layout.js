@@ -26,6 +26,36 @@ export function parkingRowPose(layout,row) {
     const delta=angle(layout.rowBearingDeg,bearing)*Math.PI/180;
     return {rowYaw:parkingBearingYaw(layout.rowBearingDeg),stallYaw:parkingBearingYaw(bearing)+(row%2?0:Math.PI),stallPitchM:2.6/Math.max(.3,Math.abs(Math.sin(delta)))};
 }
+
+// Visit short runs across large lots before the parked-car budget is spent
+// along a single edge. The stride is coprime to the number of runs, so this
+// is a permutation of the same stalls, with their original row and bearing.
+export function* parkingRuns(radius, layout, spread) {
+    const rows = [];
+    for (let v=-radius, row=0; v<radius; row++) {
+        const pose = layout ? parkingRowPose(layout,row) : null;
+        if (!spread || layout) yield {row, v, pose, start:-radius, count:Infinity};
+        else rows.push(v);
+        v += row%2 ? 7.5 : 5.2;
+    }
+    if (!rows.length) return;
+    const count = 4, starts = [];
+    // Advance with the same floating point additions as the original pass
+    // so a last stall on the radius boundary cannot be gained or lost.
+    for (let u=-radius, j=0; u<radius; u+=2.6,j++) if (j%count===0) starts.push(u);
+    const total = rows.length*starts.length;
+    let stride = Math.max(1, Math.round(total*.618));
+    while (true) {
+        let a=total, b=stride;
+        while (b) [a,b] = [b,a%b];
+        if (a === 1) break;
+        stride++;
+    }
+    for (let j=0, i=Math.floor(total/2); j<total; j++, i=(i+stride)%total) {
+        const row = Math.floor(i/starts.length);
+        yield {row, v:rows[row], pose:null, start:starts[i%starts.length], count};
+    }
+}
 const cross=(a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
 const on=(p,a,b)=>Math.abs(cross(a,b,p))<1e-8&&p[0]>=Math.min(a[0],b[0])-1e-8&&p[0]<=Math.max(a[0],b[0])+1e-8&&p[1]>=Math.min(a[1],b[1])-1e-8&&p[1]<=Math.max(a[1],b[1])+1e-8;
 const inside=(p,ring)=>{let yes=false;for(let i=0,j=ring.length-1;i<ring.length;j=i++){const a=ring[j],b=ring[i];if(on(p,a,b))return true;if((a[1]>p[1])!==(b[1]>p[1])&&p[0]<(b[0]-a[0])*(p[1]-a[1])/(b[1]-a[1])+a[0])yes=!yes;}return yes;};

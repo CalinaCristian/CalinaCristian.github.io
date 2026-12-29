@@ -261,7 +261,14 @@ export function tramGradeRenderPieces(a, b, grade, baseM = .2) {
         // break included above. Export coefficients for an independent replay.
         const topProfile = { basis: 'quadratic-local-u', coefficients: [2 * (h0 + h1 - 2 * hm), 4 * hm - 3 * h0 - h1, h0],
             parameter: 'clamped projection onto piece a→b', domain: [0, 1], thicknessM: grade.thicknessM };
-        const top=quad(grade.deckHalfWidthM,baseM+y0,baseM+y1), regions=grade.surfaceRegions?.(top.map(v=>[v[0],v[2]])).map(r=>({...r,maxTop:baseM+r.maxHeightM,band:(x,z)=>({top:baseM+r.heightAtWorld(x,z),bottom:baseM+r.heightAtWorld(x,z)-grade.thicknessM})}));
+        const top = quad(grade.deckHalfWidthM, baseM + y0, baseM + y1);
+        const regions = grade.surfaceRegions?.(top.map(v => [v[0], v[2]])).map(r => ({
+            ...r, maxTop: baseM + r.maxHeightM,
+            band(x, z) {
+                const h = baseM + r.heightAtWorld(x, z);
+                return { top: h, bottom: h - grade.thicknessM };
+            },
+        }));
         if(regions) {topProfile.basis='quadratic-affine-source-regions';topProfile.regions=regions.map(({poly,stationCoefficients,stationIntervalM,heightCoefficients})=>({poly,stationCoefficients,stationIntervalM,heightCoefficients,baseM}));}
         const sharedBand=grade.heightAtWorld?sharedTramDeckBand(top,grade,baseM):null;
         pieces.push({ a: p, b: q, t0, t1, y0, y1, nx, nz, quad, top, regions,
@@ -289,6 +296,12 @@ function pointInRing(x, z, poly) {
 
 function buildTramDeckSupport(data, grades) {
     const pieces = [], cells = new Map(), size = 16;
+    // A moving tram repeatedly crosses the same immutable support pieces. Keep the
+    // grid bounds with the cell entry, without changing the public piece records.
+    const entry = p => {
+        const poly = p.poly, xs = poly.map(v => v[0]), zs = poly.map(v => v[1]);
+        return { p, poly, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+    };
     for (const [run, delta] of (data.trams || []).entries()) {
         const points = decodeTramPoints(delta, data.q || 10); if (!points) continue;
         for (let i = 1; i < points.length; i++) {
@@ -298,8 +311,9 @@ function buildTramDeckSupport(data, grades) {
                 const sourceId = data.tramSources[run].sourceId, poly = piece.top.map(p => [p[0], p[2]]), p = { ...piece, poly, modelId: grade.modelId, sourceId, sourceSegment: grade.sourceSegment,
                     id: tramSupportPieceId(sourceId, grade.sourceSegment, piece, grade.modelId) };
                 pieces.push(p);
-                for (let x = Math.floor(Math.min(...poly.map(v => v[0])) / size); x <= Math.floor(Math.max(...poly.map(v => v[0])) / size); x++) for (let z = Math.floor(Math.min(...poly.map(v => v[1])) / size); z <= Math.floor(Math.max(...poly.map(v => v[1])) / size); z++) {
-                    const key = x + ',' + z; if (!cells.has(key)) cells.set(key, []); cells.get(key).push(p);
+                const box = entry(p);
+                for (let x = Math.floor(box.x0 / size); x <= Math.floor(box.x1 / size); x++) for (let z = Math.floor(box.z0 / size); z <= Math.floor(box.z1 / size); z++) {
+                    const key = x + ',' + z; if (!cells.has(key)) cells.set(key, []); cells.get(key).push(box);
                 }
             }
         }
@@ -307,7 +321,7 @@ function buildTramDeckSupport(data, grades) {
     const at = (x, z, { modelId } = {}) => {
         if (!modelId) return null;
         let top = -Infinity, bottom = Infinity; const sourceIds = new Set(), pieceIds = new Set();
-        for (const p of cells.get(Math.floor(x / size) + ',' + Math.floor(z / size)) || []) {
+        for (const { p } of cells.get(Math.floor(x / size) + ',' + Math.floor(z / size)) || []) {
             if (p.modelId !== modelId || !pointInRing(x, z, p.poly)) continue;
             const band = p.band(x, z, 0); top = Math.max(top, band.top); bottom = Math.min(bottom, band.bottom); sourceIds.add(p.sourceId); pieceIds.add(p.id);
         }
@@ -317,8 +331,11 @@ function buildTramDeckSupport(data, grades) {
     const inBox = (x0, z0, x1, z1, { modelId } = {}) => {
         if (!modelId) return [];
         const found = new Set();
-        for (let x = Math.floor(x0 / size); x <= Math.floor(x1 / size); x++) for (let z = Math.floor(z0 / size); z <= Math.floor(z1 / size); z++) for (const p of cells.get(x + ',' + z) || []) {
-            if (p.modelId === modelId && Math.max(...p.poly.map(v => v[0])) >= x0 && Math.min(...p.poly.map(v => v[0])) <= x1 && Math.max(...p.poly.map(v => v[1])) >= z0 && Math.min(...p.poly.map(v => v[1])) <= z1) found.add(p);
+        for (let x = Math.floor(x0 / size); x <= Math.floor(x1 / size); x++) for (let z = Math.floor(z0 / size); z <= Math.floor(z1 / size); z++) for (const cached of cells.get(x + ',' + z) || []) {
+            const p = cached.p;
+            if (p.modelId !== modelId) continue;
+            const box = cached.poly === p.poly ? cached : entry(p);
+            if (box.x1 >= x0 && box.x0 <= x1 && box.z1 >= z0 && box.z0 <= z1) found.add(p);
         }
         return [...found];
     };
@@ -331,6 +348,12 @@ export function tramDeckBand(a, b, grade, baseM = .2) {
     const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
     return (x, z, radius = 0) => {
         const t = ((x - a[0]) * dx + (z - a[1]) * dz) / (len * len), pad = Math.max(0, radius) / len;
+        // A clipped contact is a point. All three samples coincide except for
+        // signed zero, which retains the general min/max path below.
+        if (pad === 0 && !Object.is(t, -0)) {
+            const h = baseM + grade.heightAt(t);
+            return { top: h, bottom: h - grade.thicknessM };
+        }
         const values = [grade.heightAt(t - pad), grade.heightAt(t), grade.heightAt(t + pad)];
         return { top: baseM + Math.max(...values), bottom: baseM + Math.min(...values) - grade.thicknessM };
     };

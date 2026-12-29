@@ -8,17 +8,18 @@ import { clamp, distPointSeg, makeRng, pointInPolygon } from './util.js';
 import { MeshBuilder, rgb, shadeRgb } from './geobuild.js';
 import { sidewalkWidth } from './sidewalk-source.js';
 import { basarabEdge } from './basarab-structure.js';
-import { clipMarkingHalfPlane } from './road-markings.js';
+import { clipMarkingHalfPlane, deckPaintRim, laneDividers } from './road-markings.js';
 import { subtractConvex } from './building-overlap.js';
 import { BoxGrid, Y, isMotorwayTrunk, shoulderOf, signedArea } from './world-shared.js';
 import { BUS_LETTER_LENGTH, laneLettering } from './contraflow-bus.js';
+import { ribbonWear } from './road-surface.js';
 
 export function buildEdgeRibbons(ctx) {
     const {
         RETAIN_H, US, asphaltBase, asphaltEnds, ballastCol, band, cellOf, city,
         concreteCol, convexApart, convexOverlap, corner, coveredByOther, dash, dashLine, data,
         displace, edgeGrid, edgeLineCovered, edges, edgesInBox, isConcrete, kerbCol, lampSpots, laneTapers,
-        layerY, markProxy, nodeArr, pushPad, railRoadside, raised, raisedEdge, researchTrees,
+        layerY, markProxy, nodeArr, outsideShoulder, paintThrough, pushPad, railRoadside, raised, raisedEdge, researchTrees,
         retainedDeck, retract, ribPoly, ribbons, rng, roads, sharedBridgeMeshAudit, sideCol,
         sideExtra, solidLine, str, surfGrid, tramGrades, treeSpots, white, widthAsphalt,
         widthKerb, widthSide, yAlong, yellow, zebraRects,
@@ -42,9 +43,9 @@ export function buildEdgeRibbons(ctx) {
         const ly = layerY(e);
         const yR = Y.road + ly, yS = Y.side + ly, yM = Y.road + ly + Y.mark;
         const [aR, bR, bL, aL] = ribPoly.get(e);
-        { const [ca, cb] = asphaltEnds(e); const mb = c.road, u = 0.15;
-          const i0 = mb.v(aR[0], yR, aR[1], 0, 1, 0, aR[0] * u, aR[1] * u, ca), i1 = mb.v(bR[0], yR, bR[1], 0, 1, 0, bR[0] * u, bR[1] * u, cb);
-          const i2 = mb.v(bL[0], yR, bL[1], 0, 1, 0, bL[0] * u, bL[1] * u, cb), i3 = mb.v(aL[0], yR, aL[1], 0, 1, 0, aL[0] * u, aL[1] * u, ca);
+        { const [ca, cb] = asphaltEnds(e), mb = c.road, [left, right, lanes] = ribbonWear(e, shoulderOf(e));
+          const i0 = mb.v(aR[0], yR, aR[1], 0, 1, 0, right, lanes, ca), i1 = mb.v(bR[0], yR, bR[1], 0, 1, 0, right, lanes, cb);
+          const i2 = mb.v(bL[0], yR, bL[1], 0, 1, 0, left, lanes, cb), i3 = mb.v(aL[0], yR, aL[1], 0, 1, 0, left, lanes, ca);
           mb.triUp(i0, i1, i2); mb.triUp(i0, i2, i3); }
         for (const poly of railRoadside.footprint(e, [aR, bR, bL, aL])) ribbons.push({ e, poly });
         // sidewalks
@@ -118,7 +119,9 @@ export function buildEdgeRibbons(ctx) {
                     const sa2 = raise ? corner(e, e.a, s, wbk(e, s), wbk) : null, sb2 = raise ? corner(e, e.b, s, wbk(e, s), wbk) : null;
                     const piece = (i0, i1, o0, o1) => {
                         c.ground.flatQuad(i0[0], i0[1], i1[0], i1[1], o1[0], o1[1], o0[0], o0[1], top, kerbCol, 0.25);
+                        const base = c.ground.vc * 3; // wall() emits both bottom vertices first
                         c.ground.wall(i0[0], i0[1], i1[0], i1[1], yR - 0.01, top, -e.nx * s, -e.nz * s, shadeRgb(kerbCol, 0.85));
+                        for (let k = base; k < base + 6; k++) c.ground.c[k] *= 0.68; // dirt and contact shade at the gutter
                     };
                     for (let j = 0; j < k; j++) {
                         const i0 = lp(ia, ib, j / k), i1 = lp(ia, ib, (j + 1) / k), o0 = lp(oa, ob, j / k), o1 = lp(oa, ob, (j + 1) / k);
@@ -134,7 +137,9 @@ export function buildEdgeRibbons(ctx) {
                     if (raise) { // the raised sidewalk top, kerb strip → property line + SIDE_BACK: sampled densely (a side street,
                         //          a driveway, a median, a pad between two corners is never paved over), 0.8 m pieces near them
                         const swq = (o0, o1, w0, w1) => {
+                            const front = c.ground.vc * 3; // a little more grime on the kerb side of the pavement
                             c.ground.flatQuad(o0[0], o0[1], o1[0], o1[1], w1[0], w1[1], w0[0], w0[1], top, sideCol, 0.25);
+                            for (let k = front; k < front + 6; k++) c.ground.c[k] *= 0.9;
                             // (owner: "not smooth at all the transition") a 1 m slope down to the ground behind, not a 0.34 m ledge
                             // (a vertical face where the slope would land on another surface)
                             // (owner, again: "still feels like it's floating") 2.4 m long (≈ 8°), the sidewalk's own paving colour
@@ -179,7 +184,7 @@ export function buildEdgeRibbons(ctx) {
         if (e.a.pad) { pushPad(e.a, 'road', aR); pushPad(e.a, 'road', aL); }
         if (e.b.pad) { pushPad(e.b, 'road', bR); pushPad(e.b, 'road', bL); }
         // ---- markings
-        const thru = (n) => n.passPad || (n.drivewayPass && n.drivewayPass.through.includes(e)); // (a pass-through pad or a driveway node, world.js)
+        const thru = n => paintThrough(n, e);
         const s0 = thru(e.a) ? 0 : retract(e, e.a), s1 = e.len - (thru(e.b) ? 0 : retract(e, e.b)); // (a pass-through pad: the lines run on to the node, world.js)
         // driveway mouths on this edge's sides (world.js drivewayPass): the edge line breaks across each, kerb to kerb
         const mouths = [];
@@ -192,21 +197,13 @@ export function buildEdgeRibbons(ctx) {
         const sourceMarks=markProxy(c.marks,e),pendingLongitudinal=[],longM={flatQuad(...q){pendingLongitudinal.push(q);}};
         let longStart=-Infinity,longEnd=Infinity;
         const reserveControl=(end,sa,sb)=>{if(end===e.a)longStart=Math.max(longStart,sa,sb);else longEnd=Math.min(longEnd,sa,sb);};
-        if (s1 - s0 > 1 && !e.unpaved && e.type !== 'service' && !e.junctionInterior) { // (a way inside a junction ring, world.js junctionFills: no lines)
+        // A short source leg can carry the middle of a longer stripe. Keep
+        // the previous setback at true junctions and controlled crossings.
+        const plain = n => (!n.pad || thru(n)) && !n.hasLight && !n.zebra && !n.crossing && !n.stop && !n.giveWay;
+        if ((s1 - s0 > 1 || (s1 > s0 && plain(e.a) && plain(e.b))) && !e.unpaved && e.type !== 'service' && !e.junctionInterior) {
             const m = sourceMarks, hw = 0.07;
             const minor = e.type === 'residential' || e.type === 'living_street' || e.type === 'unclassified' || e.type === 'service';
             const med2 = e.median / 2, shift = e.laneCenterShiftM || 0;
-            // a one-way carriageway built wider than its lane count is marked evenly over its real width (see the dividers)
-            const Wc = e.wL + e.wR, nEff = e.oneway ? Math.round(Wc / e.laneW) : 0, evenLanes = e.oneway && nEff > e.lanesF && Wc - e.lanesF * e.laneW > e.laneW * 0.7;
-            // bus lanes (outermost lane each way)
-            if (e.busLane && !isMotorwayTrunk(e.type)) {
-                { // (2026-11-08, Street View walk of Calea Floreasca) plain asphalt behind a wide solid line, not red paint (red only on the boulevards that have it)
-                    const wl = rgb('#ecebe6');
-                    if (evenLanes) { const o = -e.wL + Wc * (nEff - 1) / nEff; band(longM, e, s0, s1, o - 0.13, o + 0.13, yM - 0.002, wl); } // (on the last divider of the evenly marked lanes)
-                    else if (e.lanesF > 1) { const o = shift + med2 + e.laneW * (e.lanesF - 1); band(longM, e, s0, s1, o - 0.13, o + 0.13, yM - 0.002, wl); }
-                    if (e.lanesB > 1) { const o = shift - (med2 + e.laneW * (e.lanesB - 1)); band(longM, e, s0, s1, o - 0.13, o + 0.13, yM - 0.002, wl); }
-                }
-            }
             // a bus lane against a one-way (contraflow-bus.js): the same wide solid line, here between the two directions, and
             // BUS in each bus lane, read by the bus (it runs b → a) 7 m past every junction it leaves and then every 70 m
             if (e.contraflowBus && !isMotorwayTrunk(e.type)) {
@@ -240,20 +237,11 @@ export function buildEdgeRibbons(ctx) {
                     band(m, e, sa, sa + L, o, o + W, yM - 0.0095 + Math.min(q, 9) * 0.0007 + (e.id % 3) * 0.0002, pc); // (owner register #3, Floreasca: overlapping patches at one height flickered: each its own height, all below the lines)
                 }
             }
-            // lane dividers
-            // (2026-11-08, owner: "some roads still don't have proper lines", Calea Floreasca by PAUL) a one-way carriageway
-            // built wider than its lane count (lanes tag < the real width) left a whole unmarked lane: mark the lanes evenly
-            // over the real width instead
-            // (a kerb taper, world.js kerbTapers: the lanes are laid from the tapered left kerb)
-            const kt = e.kerbTaper && e.oneway ? s => -sideExtra(e, -1, s) : null;
-            if (evenLanes) {
-                for (let i = 1; i < nEff; i++) if (!(e.busLane && i === nEff - 1)) dashLine(longM, e, s0, s1, kt ? s => -e.wL + kt(s) + Wc * i / nEff : -e.wL + Wc * i / nEff, yM, white, dash[0], dash[1], hw);
-            } else if (!minor || e.lanesF > 1 || e.lanesB > 1) {
-                // (a ramp taper, world.js rampTapers: the lanes share the width as it grows, so each line runs straight on into the next edge's)
-                const tapered = e.rampTaper && e.taperR && e.oneway ? i => s => shift + med2 + (e.wL + e.wR + sideExtra(e, 1, s)) / Math.max(1, e.lanesF + e.lanesB) * i : e.widthRun && kt ? i => s => shift + med2 + kt(s) + (e.wL + e.wR + sideExtra(e, -1, s) + sideExtra(e, 1, s)) / Math.max(1, e.lanesF + e.lanesB) * i : kt ? i => s => shift + med2 + kt(s) + e.laneW * i : null; // (a deck width run, world.js: the lanes share the width at every point)
-                for (let i = 1; i < e.lanesF; i++) dashLine(longM, e, s0, s1, tapered ? tapered(i) : shift + med2 + e.laneW * i, yM, white, dash[0], dash[1], hw * (/motorway/.test(e.type) ? 1.4 : 1));
-                for (let i = 1; i < e.lanesB; i++) dashLine(longM, e, s0, s1, shift - (med2 + e.laneW * i), yM, white, dash[0], dash[1], hw);
-            }
+            laneDividers(e, sideExtra, e.busLane && !isMotorwayTrunk(e.type), (off, bus, direction) => {
+                if (bus) solidLine(longM, e, s0, s1, off, yM - 0.002, rgb('#ecebe6'), 0.13);
+                else dashLine(longM, e, s0, s1, off, yM, white, dash[0], dash[1],
+                    hw * (direction > 0 && /motorway/.test(e.type) ? 1.4 : 1));
+            });
             // centre
             if (!e.oneway && !e.sharedLane && !e.contraflowBus) {
                 const cc = US ? yellow : white;
@@ -275,14 +263,24 @@ export function buildEdgeRibbons(ctx) {
             // laid in 1 m pieces and a piece whose middle lies inside another level carriageway is left out.
             if (!minor) {
                 const edgeM = { flatQuad(x0, z0, x1, z1, x2, z2, x3, z3, ...rest) { const cx = (x0 + x1 + x2 + x3) / 4, cz = (z0 + z1 + z2 + z3) / 4; if ((mouths.length && inMouth(cx, cz)) || edgeLineCovered(cx, cz, e, yAlong(e, cx, cz))) return; longM.flatQuad(x0, z0, x1, z1, x2, z2, x3, z3, ...rest); } };
-                if (s1 - s0 > .2) {
-                    if (e.taperR) { const n = Math.max(1, Math.ceil(s1 - s0)); for (let i = 0; i < n; i++) { const sa = s0 + (s1 - s0) * i / n, sb = s0 + (s1 - s0) * (i + 1) / n, oa = e.wR - 0.15 + sideExtra(e, 1, sa), ob = e.wR - 0.15 + sideExtra(e, 1, sb), P = (q, o) => [e.a.x + e.dirx * q + e.nx * o, e.a.z + e.dirz * q + e.nz * o], A = P(sa, oa - 0.08), B = P(sb, ob - 0.08), C = P(sb, ob + 0.08), D = P(sa, oa + 0.08); edgeM.flatQuad(A[0], A[1], B[0], B[1], C[0], C[1], D[0], D[1], yM, white, 0); } } // (a lane-drop taper: the line closes in with the kerb)
-                    else dashLine(edgeM, e, s0, s1, e.wR - 0.15, yM, white, Math.min(1, s1 - s0), 0, 0.08);
-                    // (owner, 2026-11-13: "lanes are drawn badly on both seattle and bellevue") US: the left edge line of every one-way
-                    // roadway is yellow (MUTCD 3B.06: divided highways, one-way roadways and ramps), not only on motorways / trunks;
-                    // International Blvd's and NE 8th St's carriageways had a white line along their median side
-                    if (e.taperL) { const n = Math.max(1, Math.ceil(s1 - s0)), col = (US && e.oneway) ? yellow : white; for (let i = 0; i < n; i++) { const sa = s0 + (s1 - s0) * i / n, sb = s0 + (s1 - s0) * (i + 1) / n, oa = -(e.wL - 0.15 + sideExtra(e, -1, sa)), ob = -(e.wL - 0.15 + sideExtra(e, -1, sb)), P = (q, o) => [e.a.x + e.dirx * q + e.nx * o, e.a.z + e.dirz * q + e.nz * o], A = P(sa, oa - 0.08), B = P(sb, ob - 0.08), C = P(sb, ob + 0.08), D = P(sa, oa + 0.08); edgeM.flatQuad(A[0], A[1], B[0], B[1], C[0], C[1], D[0], D[1], yM, col, 0); } } // (a kerb taper: the line follows the left kerb)
-                    else dashLine(edgeM, e, s0, s1, -(e.wL - 0.15), yM, (US && e.oneway) ? yellow : white, Math.min(1, s1 - s0), 0, 0.08);
+                if (s1 > s0) {
+                    for (const side of [1, -1]) {
+                        // US one-way roads have a yellow left edge (MUTCD 3B.06).
+                        const col = side < 0 && US && e.oneway ? yellow : white;
+                        const width = side > 0 ? e.wR : e.wL;
+                        let offset = side * (width - .15), piece = Math.min(1, s1 - s0);
+                        if (side > 0 ? e.taperR : e.taperL) {
+                            const rim = e.bridge && (thru(e.a) || thru(e.b)) ? deckPaintRim(e, ribPoly.get(e), side) : null;
+                            offset = s => {
+                                const lateral = width - .15 + sideExtra(e, side, s);
+                                return side * (rim ? Math.min(lateral, rim(s) - .15) : lateral);
+                            };
+                            piece = (s1 - s0) / Math.ceil(s1 - s0);
+                        }
+                        const start = s0 && outsideShoulder(e.a, e) === side ? 0 : s0;
+                        const end = s1 < e.len && outsideShoulder(e.b, e) === side ? e.len : s1;
+                        dashLine(edgeM, e, start, end, offset, yM, col, piece, 0, .08);
+                    }
                 }
             }
             // stop lines at lights / stop signs

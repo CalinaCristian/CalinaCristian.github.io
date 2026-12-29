@@ -32,6 +32,7 @@ export class Player {
         this.mirrorTarget = new THREE.WebGLRenderTarget(384, 128);
         this.mirrorTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
         this.mirrorCam = new THREE.PerspectiveCamera(40, 3, 0.5, 150); // far 200 m: the mirror is small, distant blocks cost draw calls (render, spec 17)
+        this.mirrorCam.userData.shopDetailRange = 12; // small render target, still furnished in 3D
         this.mirrorCam.position.set(0.3, 1.5, 0.3); this.mirrorCam.rotation.set(0, Math.PI, 0);
         this.rig.add(this.mirrorCam);
         const mirrorMat = new THREE.MeshBasicMaterial({ map: this.mirrorTarget.texture, toneMapped: false });
@@ -99,6 +100,7 @@ export class Player {
 
     update(dt, input, opts = {}) {
         dt = Math.min(dt, 0.05);
+        input.drivePedals?.(this.speed);
         const throttle = input.throttle, brake = input.brake;
         const steerIn = input.steer;
         this.steerIn = steerIn;
@@ -111,19 +113,21 @@ export class Player {
         (this.wheel ??= steerWheel()).step(dt, steerIn, lock / 0.65); // (less wheel per input at speed, as the car's own lock: 0.65 rad at a standstill)
         // longitudinal
         const maxSpeed = opts.maxSpeed || this.maxSpeed;
-        let acc = 0;
-        // after a collision: pressing the opposite direction reverses out immediately (no long brake phase)
-        if (this.touching && ((throttle < 0 && this.speed > 0 && this.speed < 3) || (throttle > 0 && this.speed < 0 && this.speed > -3))) this.speed = 0;
         const bk = 0.25 + 0.75 * grip, tr = 0.5 + 0.5 * grip; // braking / traction scale with grip
-        if (throttle > 0) acc = this.speed < -0.5 ? 9 * bk : 7.5 * tr * (1 - this.speed / maxSpeed); // (brakes first when rolling backwards)
-        else if (throttle < 0) acc = this.speed > 0.5 ? -9 * bk : -3.5 * tr; // brake, then reverse
-        if (brake) acc = -Math.sign(this.speed) * Math.min(10 * bk, Math.abs(this.speed) / dt);
-        // drag + rolling
-        acc -= this.speed * 0.12 + Math.sign(this.speed) * 0.6;
-        this.speed += acc * dt;
-        if (throttle === 0 && !brake && Math.abs(this.speed) < 0.4) this.speed = 0;
-        // what the right foot does (the driver's body): −1 … 1 = on the brake … on the accelerator (reversing is the accelerator too)
-        this.pedal = brake ? -1 : throttle > 0 ? (this.speed < -0.5 ? -throttle : throttle) : throttle < 0 ? (this.speed > 0.5 ? throttle : -throttle) : 0;
+        if (brake) {
+            // Space and scripted stops use true (full brake). Include drag before limiting to zero.
+            const amount = (10 * bk * Number(brake) + Math.abs(this.speed) * 0.12 + 0.6) * dt;
+            this.speed -= clamp(this.speed, -amount, amount);
+            this.pedal = -Number(brake);
+        } else {
+            // A deliberate direction change can pull away immediately after a slow collision.
+            if (this.touching && this.speed * throttle < 0 && Math.abs(this.speed) < 3) this.speed = 0;
+            const stopping = this.speed * throttle < 0 && Math.abs(this.speed) > 0.5;
+            const power = stopping ? 9 * bk : throttle < 0 ? 3.5 * tr : 7.5 * tr * (1 - this.speed / maxSpeed);
+            this.speed += (throttle * power - this.speed * 0.12 - Math.sign(this.speed) * 0.6) * dt;
+            if (throttle === 0 && Math.abs(this.speed) < 0.4) this.speed = 0;
+            this.pedal = stopping ? -Math.abs(throttle) : Math.abs(throttle);
+        }
         this.speed = clamp(this.speed, -8, maxSpeed);
         // yaw: kinematic bicycle model, yaw rate = v·tan(δ)/L with SIGNED v -> reversing with the wheel turned
         // right swings the rear to the right (the nose goes left), exactly like a real car.
@@ -461,9 +465,9 @@ export class Player {
             const lon = dx * this.fx + dz * this.fz - co, lat = dx * sx + dz * sz;
             const inLon = Math.abs(lon) < HL + PR, inLat = Math.abs(lat) < HW + PR;
             if (inLon && inLat && sp > 2.2) { // the body hit them
-                const dir = Math.sign(this.speed) || 1, side = Math.sign(lat) || 1;
-                const nx = this.fx * dir * 0.7 + sx * side * 0.5, nz = this.fz * dir * 0.7 + sz * side * 0.5;
-                if (this.traffic.peds.knock(p, nx, nz, sp)) {
+                const dir = Math.sign(this.speed) || 1, offset=clamp(lat/HW,-1,1);
+                const nx = this.fx * dir + sx * offset * .72, nz = this.fz * dir + sz * offset * .72;
+                if (this.traffic.peds.knock(p, nx, nz, sp, offset*dir)) {
                     if (this.pedCd <= 0) { this.pedCd = 1.5; this.shake = clamp(sp / 15, 0.2, 0.8); this.onCollide(sp, 'pedestrian', p); }
                     this.speed *= 0.85;
                 }

@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 import * as VEH from './vehicles.js';
 import { CAR_COLORS, makeVehicle } from './vehicles.js';
 import { TRANSIT, TRANSIT_RE } from './data.js';
-import { angleLerp, clamp, makeRng } from './util.js';
+import { angleDiff, angleLerp, clamp, makeRng } from './util.js';
 import { canTravel, canTravelBus, isMotorway, lanesDir } from './nav.js';
 import { ambientTrafficAccess } from './road-access.js';
 import { initialTrafficStaticClearance } from './initial-traffic-admission.js';
@@ -20,6 +20,19 @@ import { Pedestrians } from './pedestrians.js';
 
 /** A lane change by choice treats target-lane traffic slower than this (m/s) as a queue, and keeps this much room behind (m). */
 const QUEUE_SPEED = 2, QUEUE_BACK_M = 4;
+
+// Consecutive lane centres often differ. Predict the same lateral hand-off for a
+// sample ahead as advance() will actually use when the centre passes that node.
+function laneBlend(v, e, dir, next, nextDir, oldLane, nextLane, blend) {
+    if (v.long || v.tram || e.sharedLane || next.sharedLane) return 0;
+    const dot = (e.nx * next.nx + e.nz * next.nz) * dir * nextDir;
+    // Only carry an actual step at the common node. A tapered lane may have
+    // shifted across the entire edge already, including on very short edges.
+    const oldLat = laneOffset(e, oldLane, dir, e.len) + v.latExtraCur + laneShift(blend, e.len);
+    const newLat = laneOffset(next, nextLane, nextDir, 0) + v.latExtraCur;
+    return dot > 0.7 ? clamp(oldLat * dot - newLat, -4, 4) : 0;
+}
+const laneShift = (blend, s) => blend ? blend * Math.max(0, 1 - s / 12) : 0;
 
 export class TrafficLanes {
 
@@ -221,6 +234,7 @@ export class TrafficLanes {
         if (typeof VEH.fleetColor === 'function') { try { color = VEH.fleetColor(kind, this.city.id, this.rng) ?? undefined; } catch { /* keep */ } }
         // instanced: one draw call per kind and LOD for the whole fleet (vehicles.js), the group is moved as before
         const mesh = makeVehicle(kind, color, { city: this.city.id, instanced: VEH.fleetStats ? true : undefined });
+        mesh.userData.wheelTravel = mesh.userData.wheelSteer = 0;
         if (isTaxi && !mesh.userData.length) mesh.userData.length = 4.4, mesh.userData.width = 1.8;
         this.group.add(mesh);
         const lo = this.buc ? 0.95 : 1.0, hi = this.buc ? 1.25 : 1.12;
@@ -236,6 +250,18 @@ export class TrafficLanes {
             laneChangeCd: this.rng.range(1, 6), leader: null, gap: Infinity,
             still: 0, touchT: 0, waitRed: false, blockT: 0,
             long: false, hist: null,
+            // Allocate the overlap guard's pose and regular update fields
+            // together. Otherwise every queue, junction or merge introduces
+            // a different layout in the neighbourhood and steering loops.
+            _f: undefined, _s0: undefined, _odo0: undefined, _e0: undefined,
+            _x0: undefined, _y0: undefined, _z0: undefined, _h0: undefined,
+            _lc0: undefined, _le0: undefined, _fx0: undefined, _fz0: undefined,
+            _rx0: undefined, _rz0: undefined, _tr0: undefined, _d0: undefined,
+            _ln0: undefined, _ly0: undefined, _lb0: undefined, _hl0: undefined,
+            _pp0: undefined, _resp: undefined, _sh: undefined, _routeChecked: undefined,
+            _lodElapsed: undefined, _motion: undefined, ovT: undefined, knotHold: undefined,
+            jamHold: undefined, jam: undefined, leaderCross: undefined, stopD: undefined,
+            stopWhy: undefined, redQ: undefined, dropGo: undefined, transition: undefined, latBlend: undefined,
         };
         v.long = v.length >= LONG_LEN; v.hist = [];
         if (v.isPolice) this.addLightbar(v);
@@ -308,46 +334,67 @@ export class TrafficLanes {
         const fx = e.dirx * v.dir, fz = e.dirz * v.dir;
         const rx = e.nx * v.dir, rz = e.nz * v.dir;
         const start = v.dir > 0 ? e.a : e.b;
-        let lat = v.tram ? tramOffset(e, v.dir) : laneOffset(e, v.laneCur, v.dir) + v.latExtraCur;
-        if (v.latBlend) lat += v.latBlend * Math.max(0, 1 - v.s / 12);
+        let lat = this.latOn(v, e, v.dir, v.laneCur, v.s);
+        lat += laneShift(v.latBlend, v.s);
         out.x = start.x + fx * v.s + rx * lat; out.z = start.z + fz * v.s + rz * lat;
         out.fx = fx; out.fz = fz; out.rx = rx; out.rz = rz;
         return out;
     }
 
-    /** lateral offset of v's lane on edge e (dir): the current edge as laneTarget, others at the same lane index */
-    latOn(v, e, dir, laneCur) {
+    /** Sample the current, projected or historical lane at the requested station. */
+    latOn(v, e, dir, laneCur, s, extra = v.latExtraCur) {
         if (v.tram) return tramOffset(e, dir);
-        if (e === v.edge) return laneOffset(e, v.laneCur, dir) + v.latExtraCur + (v.latBlend || 0) * Math.max(0, 1 - v.s / 12);
-        return laneOffset(e, laneCur ?? clamp(v.laneCur, 0, (lanesDir(e, dir) || 1) - 1), dir) + v.latExtraCur;
+        return laneOffset(e, laneCur ?? clamp(v.laneCur, 0, (lanesDir(e, dir) || 1) - 1), dir, s) + extra;
     }
     /** the edge v drove before (e, dir): its history, else the only other edge at a 2-way node (null: unknown) */
     prevLink(v, e, dir, hi) {
         const st = dir > 0 ? e.a : e.b, H = v.hist;
-        if (H && hi >= 0 && hi < H.length) { const h = H[hi]; if (h.e !== e && (h.dir > 0 ? h.e.b : h.e.a) === st) return { e: h.e, dir: h.dir, lat: h.lat, hi: hi - 1 }; }
+        if (H && hi >= 0 && hi < H.length) { const h = H[hi]; if (h.e !== e && (h.dir > 0 ? h.e.b : h.e.a) === st) return { e: h.e, dir: h.dir, lane: h.lane, extra: h.extra, blend: h.blend, hi: hi - 1 }; }
         if (st.edges.length === 2) { const g = st.edges[0] === e ? st.edges[1] : st.edges[0]; if (g && g !== e) return { e: g, dir: g.b === st ? 1 : -1, hi: -1 }; }
         return null;
     }
+    pathOffset(v, c, s) {
+        return this.latOn(v, c.e, c.dir, c.lane, s, c.extra) + laneShift(c.blend, s);
+    }
     lanePt(v, c, s, out) {
-        const e = c.e, st = c.dir > 0 ? e.a : e.b, lat = c.lat ?? this.latOn(v, e, c.dir, c.laneCur);
+        const e = c.e, st = c.dir > 0 ? e.a : e.b, lat = this.pathOffset(v, c, s);
         out.x = st.x + e.dirx * c.dir * s + e.nx * c.dir * lat; out.z = st.z + e.dirz * c.dir * s + e.nz * c.dir * lat;
         return out;
     }
     /**
      * Point of v's lane path at signed distance `off` from its centre: the planned route ahead (never through a
-     * U-turn), the edges it came from behind; across every node the path is the straight chord from the entry lane
-     * point to the exit lane point (as the junction claims draw it), so a long body never pivots across a box.
+     * U-turn) and the edges it came from behind. At junctions, follow the same straight chord as the box claim.
+     * At an ordinary joint within a tapered deck, follow the painted lane through the joint.
      */
     pathPoint(v, off, out) {
         if (v.edge.rail) {
             const p = sampleTramPath(v, off); if (!p) throw new Error('Unresolved native rail body span ' + v.id);
             Object.assign(out, p); return out;
         }
-        const S = v.s + off, seq = [{ e: v.edge, dir: v.dir, s0: 0 }];
-        let end = v.edge.len, laneCur = v.laneCur;
-        for (let k = 0; end < S + 8 && k < v.route.length; k++) { const r = v.route[k]; if (r.uturn) break; laneCur = clamp(laneCur, 0, (lanesDir(r.e, r.dir) || 1) - 1); seq.push({ e: r.e, dir: r.dir, s0: end, laneCur }); end += r.e.len; }
+        // A wide junction can reach well beyond 8 m. Include a neighbour for
+        // the *whole* pad or each axle jumps sideways as its sample crosses 8 m.
+        const S = v.s + off, road = v.edge;
+        const startPad = padOf(v.dir > 0 ? road.a : road.b, road), endPad = padOf(v.dir > 0 ? road.b : road.a, road);
+        if (S >= startPad && S <= road.len - endPad) {
+            const st = v.dir > 0 ? road.a : road.b, offset = this.latOn(v, road, v.dir, v.laneCur, S) + laneShift(v.latBlend, S);
+            out.x = st.x + v.dir * (road.dirx * S + road.nx * offset);
+            out.z = st.z + v.dir * (road.dirz * S + road.nz * offset);
+            return out;
+        }
+        const seq = [{ e: road, dir: v.dir, s0: 0, lane: v.laneCur, blend: v.latBlend }];
+        let end = road.len, laneCur = v.laneCur;
+        for (let k = 0; k < v.route.length; k++) {
+            const prev = seq[k], { e, dir } = prev, r = v.route[k];
+            if (r.uturn || end - S >= padOf(dir > 0 ? e.b : e.a, e)) break;
+            laneCur = clamp(laneCur, 0, (lanesDir(r.e, r.dir) || 1) - 1);
+            const blend = laneBlend(v, e, dir, r.e, r.dir, prev.lane, laneCur, prev.blend);
+            seq.push({ e: r.e, dir: r.dir, s0: end, lane: laneCur, blend }); end += r.e.len;
+        }
         let s0 = 0, e = v.edge, dir = v.dir, hi = (v.hist?.length ?? 0) - 1;
-        for (let k = 0; s0 > S - 8 && k < 6; k++) { const p = this.prevLink(v, e, dir, hi); if (!p) break; s0 -= p.e.len; seq.unshift({ e: p.e, dir: p.dir, s0, lat: p.lat }); e = p.e; dir = p.dir; hi = p.hi; }
+        for (let k = 0; k < 6 && S - s0 < padOf(dir > 0 ? e.a : e.b, e); k++) {
+            const p = this.prevLink(v, e, dir, hi); if (!p) break;
+            s0 -= p.e.len; seq.unshift({ e: p.e, dir: p.dir, s0, lane: p.lane, extra: p.extra, blend: p.blend }); e = p.e; dir = p.dir; hi = p.hi;
+        }
         let i = 0; while (i < seq.length - 1 && S >= seq[i + 1].s0) i++;
         const c = seq[i], A = this._pa || (this._pa = {}), B = this._pb || (this._pb = {});
         const pad = (a, b) => {
@@ -355,6 +402,17 @@ export class TrafficLanes {
             if (S <= lo || S >= hi2) return false;
             this.lanePt(v, a, a.e.len - ra, A); this.lanePt(v, b, rb, B);
             const t = (S - lo) / (ra + rb); out.x = A.x + (B.x - A.x) * t; out.z = A.z + (B.z - A.z) * t;
+            // At a simple deck joint the straight chord can
+            // cut across the divider even when both lane endpoints agree.
+            // Pass through their midpoint with matching tangents at the join
+            // and the two ends of the blend. Keep real junction claims straight.
+            if (a.e.widthRun && b.e.widthRun && nd.edges.length === 2 && !nd.hasLight && a.dir > 0 && b.dir > 0) {
+                const da = this.pathOffset(v, a, a.e.len), db = this.pathOffset(v, b, 0);
+                const mid = ra / (ra + rb), u = t < mid ? t / mid : (1 - t) / (1 - mid);
+                const weight = u + u * u * (1 - u);
+                out.x += weight * (nd.x + (a.e.nx * da + b.e.nx * db) / 2 - (A.x + (B.x - A.x) * mid));
+                out.z += weight * (nd.z + (a.e.nz * da + b.e.nz * db) / 2 - (A.z + (B.z - A.z) * mid));
+            }
             return true;
         };
         if (i + 1 < seq.length && pad(c, seq[i + 1])) return out;
@@ -383,6 +441,7 @@ export class TrafficLanes {
     }
 
     placeOnLane(v, snap, dt) {
+        if (snap && v.bus) v.laneSlope = v.extraSlope = 0;
         const t = this.laneTarget(v, this._t || (this._t = {}));
         v.fx = t.fx; v.fz = t.fz; v.rx = t.rx; v.rz = t.rz;
         if (!snap && v.speed === 0) {
@@ -395,34 +454,53 @@ export class TrafficLanes {
             const hx = F.x - R.x, hz = F.z - R.z, C = this.pathPoint(v, 0, this._pc || (this._pc = {}));
             // centre on the lane path itself (as every car), heading along the axle chord (a chord-midpoint centre cut
             // corners across the neighbouring lanes and knotted junction queues: rosetti / Bellevue finale)
+            const chord = hx * hx + hz * hz > 1e-6 ? Math.atan2(-hx, -hz) : Math.atan2(-t.fx, -t.fz);
+            if (v.bus && !snap) {
+                // The route chord alone misses a merge: both samples use today's
+                // lane offset. Solve for zero sideways rear-axle displacement
+                // along the mid-step normal, including bypass and lane-width shifts.
+                const dx = C.x - v.x, dz = C.z - v.z, sn = Math.sin(v.heading), cs = Math.cos(v.heading);
+                const along = -dx * sn - dz * cs, side = dx * cs - dz * sn;
+                const rear = v.length / 2 - (v.kind === 'kcm-artic' ? 1.9 : 3.6);
+                const roll = -2 * Math.atan2(side, 2 * rear + along);
+                // Tight junctions still have to fit the reserved route corridor.
+                const bend = angleDiff(v.heading, chord);
+                const limit = Math.min(1.35 * dt, .16 * Math.abs(v.speed) * dt);
+                v.heading += clamp(clamp(roll, bend - .31, bend + .31), -limit, limit);
+            } else v.heading = chord;
             v.x = C.x; v.z = C.z;
-            v.heading = hx * hx + hz * hz > 1e-6 ? Math.atan2(-hx, -hz) : Math.atan2(-t.fx, -t.fz);
         }
         else if (snap) { v.x = t.x; v.z = t.z; v.heading = Math.atan2(-t.fx, -t.fz); }
         else {
             // Follow the same junction chord as the reservations/long bodies.
             // Projecting straight onto the next road axis moved a stopped estate
             // 7.55 m at the short Aviatorilor → Victoriei link.
+            // Read a body-length chord. A 1 m tangent made the whole car
+            // pivot almost instantly as a probe entered or left a junction.
+            const speed = Math.abs(v.speed), travel = speed * dt, d = Math.max(1.5, Math.min(3, v.length * .5));
             const C = this.pathPoint(v, 0, this._pc || (this._pc = {}));
-            const F = this.pathPoint(v, 0.5, this._pf || (this._pf = {}));
-            const R = this.pathPoint(v, -0.5, this._pr || (this._pr = {}));
+            const F = this.pathPoint(v, d, this._pf || (this._pf = {}));
+            const R = this.pathPoint(v, -d, this._pr || (this._pr = {}));
             const h = Math.hypot(F.x - R.x, F.z - R.z);
             t.x = C.x; t.z = C.z;
             if (h > 1e-6) { t.fx = (F.x - R.x) / h; t.fz = (F.z - R.z) / h; t.rx = -t.fz; t.rz = t.fx; }
             const dx = t.x - v.x, dz = t.z - v.z;
-            const along = clamp(dx * t.fx + dz * t.fz, -v.speed * dt, v.speed * dt), lat = dx * t.rx + dz * t.rz;
-            const steerDt = dt * clamp(v.speed / 3, 0, 1);
+            const along = clamp(dx * t.fx + dz * t.fz, -travel, travel), lat = dx * t.rx + dz * t.rz;
+            const steerDt = dt * clamp(speed / 3, 0, 1);
             const k = 1 - Math.exp(-(v.transition > 0 ? 5 : 9) * steerDt);
-            const ox = v.x, oz = v.z;
-            const side = clamp(lat * k, -0.45 * v.speed * dt, 0.45 * v.speed * dt);
+            const side = clamp(lat * k, -0.45 * travel, 0.45 * travel);
             v.x += t.fx * along + t.rx * side; v.z += t.fz * along + t.rz * side;
-            const mx = v.x - ox, mz = v.z - oz;
-            // (after round 6: cars 'twitched' full left / right in gentle turns) the heading follows the lane, steering only by the
-            // real lateral motion over the travelled distance (≤ 0.45 rad); a near-still car keeps the lane direction
-            const laneH = Math.atan2(-t.fx, -t.fz), fwd = mx * t.fx + mz * t.fz;
-            let tgt = laneH;
-            if (fwd > 0.02) { let dA = Math.atan2(-mx, -mz) - laneH; dA = Math.atan2(Math.sin(dA), Math.cos(dA)); tgt = laneH + clamp(dA, -0.45, 0.45); }
-            v.heading = angleLerp(v.heading, tgt, 1 - Math.exp(-10 * steerDt));
+            // Steering follows the signed lateral correction. Fade it with
+            // speed instead of toggling at 2 cm per frame (frame-rate dependent).
+            // Around the corner the chord already provides the turn. Only
+            // steer for a lane change when the two half-chords align.
+            const ax = F.x + R.x - 2 * C.x, az = F.z + R.z - 2 * C.z;
+            const straight = Math.max(0, 1 - 36 * (ax * ax + az * az) / (d * d));
+            const correction = along > 0 ? Math.atan2(side, Math.max(along, travel * .65)) * clamp(speed / 2, 0, 1) * straight : 0;
+            const tgt = Math.atan2(-t.fx, -t.fz) - clamp(correction, -.45, .45);
+            const yaw = angleLerp(v.heading, tgt, 1 - Math.exp(-8 * steerDt)) - v.heading;
+            const limit = Math.min(1.55 * dt, .35 * travel);
+            v.heading += clamp(yaw, -limit, limit);
         }
         const e = v.edge;
         if (e.rail) { const p = sampleTramPath(v); if (!p) throw new Error('Unresolved native rail grade'); v.y = p.y + .24; }
@@ -594,8 +672,10 @@ export class TrafficLanes {
         (v._sh || (v._sh = [])).push(nx);
         v.dropGo = null; // (traffic-step.js: a lane-drop hold released at the node just passed)
         if (v.dropAhead === (odir > 0 ? e.b : e.a)) v.dropAhead = null;
-        const oldLat = v.tram ? tramOffset(e, v.dir) : laneOffset(e, v.laneCur, v.dir) + v.latExtraCur + (v.latBlend || 0) * Math.max(0, 1 - v.s / 12);
-        if (v.hist) { v.hist.push({ e, dir: odir, lat: oldLat }); if (v.hist.length > (e.rail ? 256 : 6)) v.hist.shift(); }
+        const oldLane = v.laneCur;
+        // Rear axle samples need the old lane and bypass, not one fixed offset
+        // measured at the far end of a changing cross-section.
+        if (v.hist) { v.hist.push({ e, dir: odir, lane: oldLane, extra: v.latExtraCur, blend: v.latBlend }); if (v.hist.length > (e.rail ? 256 : 6)) v.hist.shift(); }
         this.sharedLanes.advance(v, e, odir, nx.e, nx.dir, odir > 0 ? e.b : e.a);
         v.s -= e.len;
         if (v.s < 0) v.s = 0;
@@ -604,15 +684,14 @@ export class TrafficLanes {
         if (v.bus) v.lane = lanes - 1;
         else if (lanes > lanesDir(e, odir) && this.buc && this.rng() < 0.12) { const l = this.rng.int(0, lanes - 1); if (Math.abs(l - v.lane) <= 1 && l < lanes && this.laneFree(v, l, true)) v.lane = l; }
         v.lane = clamp(v.lane, 0, v.bus || v.tram || v.isPolice ? lanes - 1 : this.carLaneMax(nx.e, nx.dir, v));
+        if (v.bus && (nx.uturn || v.laneCur < 0 || v.laneCur > lanes - 1)) v.laneSlope = 0;
         v.laneCur = clamp(v.laneCur, 0, lanes - 1);
         if (nx.uturn) { v.laneCur = v.lane; v.transition = 1.2; v.latBlend = 0; }
         else {
             v.transition = 0.6;
             // lane centres of consecutive edges rarely line up (median / lane width / lane count changes): carry the
             // lateral offset over and blend it into the new lane over the first 12 m instead of jumping sideways
-            const dot = (e.nx * odir) * (nx.e.nx * nx.dir) + (e.nz * odir) * (nx.e.nz * nx.dir);
-            const newLat = v.tram ? tramOffset(nx.e, nx.dir) : laneOffset(nx.e, v.laneCur, nx.dir) + v.latExtraCur;
-            v.latBlend = dot > 0.7 && !v.long && !e.sharedLane && !nx.e.sharedLane ? clamp(oldLat * dot - newLat, -4, 4) : 0; // shared mouths use the continuous junction chord
+            v.latBlend = laneBlend(v, e, odir, nx.e, nx.dir, oldLane, v.laneCur, v.latBlend);
         }
     }
     /** move a vehicle somewhere else in the city, out of sight of the player */
@@ -732,8 +811,8 @@ export class TrafficLanes {
      *  about that much travel to finish the move): squeezing into a shorter gap left cars standing across two lanes, nose
      *  to side with their neighbours (Piața Victoriei: Kiseleff, Titulescu; Șoseaua Pipera at Barbu Văcărescu). */
     laneFree(v, lane, queue = false) {
-        const lat = laneOffset(v.edge, lane, v.dir) + v.latExtraCur;
-        const curLat = laneOffset(v.edge, v.laneCur, v.dir) + v.latExtraCur;
+        const lat = laneOffset(v.edge, lane, v.dir, v.s) + v.latExtraCur;
+        const curLat = laneOffset(v.edge, v.laneCur, v.dir, v.s) + v.latExtraCur;
         const tx = v.x + v.rx * (lat - curLat), tz = v.z + v.rz * (lat - curLat);
         const front = this.buc ? 4 : 10, back = this.buc ? 2.5 : 8;
         let free = true;

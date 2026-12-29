@@ -32,16 +32,26 @@ function loftCar(b, o, plan, paint) {
         for (let z = z0 + 0.12; z < z1 - 0.1; z += step) zs.push(z);
         return zs.sort((p, q) => p - q).filter((z, i, a) => !i || z - a[i - 1] > 0.012);
     };
-    const skin = (zs, section, keyOf) => {
+    const skin = (zs, section, keyOf, bumpers = false) => {
         const secs = zs.map(z => ({ z, s: section(z) })).filter(e => e.s);
+        const base = e => [0, e.s.half.at(-1)[1], e.z];
         for (let i = 0; i + 1 < secs.length; i++) {
             const A = secs[i], B = secs[i + 1], ra0 = ring(A.s.half, A.z), rb = ring(B.s.half, B.z), n = A.s.half.length;
             const cx = [0, (A.s.mid + B.s.mid) / 2, (A.z + B.z) / 2];
             for (let k = 0; k + 1 < ra0.length; k++) quad(keyOf((A.z + B.z) / 2, Math.min(Math.abs(k - (n - 1)), Math.abs(k + 1 - (n - 1))), A.s, B.s), ra0[k], ra0[k + 1], rb[k + 1], rb[k], cx);
+            // The lower profile turns up at the bumpers. Close those lips back to the floor, clear of the wheel arches.
+            if (bumpers && (B.z < o.wz[0] - ra || A.z > o.wz[1] + ra)) {
+                quad('paint', ra0[0], base(A), base(B), rb[0], cx);
+                quad('paint', base(A), ra0.at(-1), rb.at(-1), base(B), cx);
+            }
         }
-        for (const [e, dir] of [[secs[0], -1], [secs[secs.length - 1], 1]]) { // close both ends
+        // The ring runs clockwise when seen from +z. Reverse the tail fan explicitly. A quad with its first and
+        // last vertices both at the centre has a zero cross product, so it cannot resolve the rear winding.
+        for (const e of [secs[0], secs.at(-1)]) {
             const r = ring(e.s.half, e.z), c = [0, e.s.mid, e.z];
-            for (let k = 0; k + 1 < r.length; k++) quad('paint', c, r[k], r[k + 1], c, [0, e.s.mid, e.z - dir]);
+            r.push(base(e), r[0]);
+            if (e !== secs[0]) r.reverse();
+            for (let k = 0; k + 1 < r.length; k++) tri('paint', c, r[k], r[k + 1]);
         }
     };
     // ---- lower body ----
@@ -59,7 +69,7 @@ function loftCar(b, o, plan, paint) {
         for (let j = 1; j <= 6; j++) { const y = y1 - r + (y0 - (y1 - r)) * j / 6; half.push([wAt(y), y]); }
         return { half, mid: (y0 + y1) / 2, y1 };
     };
-    skin(stations(z0, z1, 0.11, archZ), lowSec, () => 'paint');
+    skin(stations(z0, z1, 0.11, archZ), lowSec, () => 'paint', true);
     // ---- cabin: glass set into the loft ----
     if (o.gh) {
         const g = o.gh, f = g[0], rr = g[g.length - 1], gp = [...g, [rr[0], rr[1] - 0.1], [f[0], f[1] - 0.1]];
@@ -93,6 +103,8 @@ function loftCar(b, o, plan, paint) {
 }
 
 const CH_Z = 0.6;
+// Keep a centre vertex on wide fittings so the bumper bow below curves their faces along with the body.
+const BOWED_BOX = new THREE.BoxGeometry(1, 1, 1, 2);
 /** The player's car: the lofted body (loftCar) with box fittings placed for that one model. */
 function buildLoftCar(o) {
     const b = new Batch();
@@ -115,18 +127,18 @@ function buildLoftCar(o) {
     const fz = profileZ(o.low, hy, -1), rz = profileZ(o.low, ty, 1);
     const lh = o.lightH || 0.13, hw = o.headW || 0.36, tw = o.tailW || 0.32;
     const xF = W / 2 * plan(0, 0, fz + 0.05) - hw / 2 - 0.085, xR = W / 2 * plan(0, 0, rz - 0.05) - tw / 2 - 0.075;
-    // lamps lie in the body surface: tilted to the nose / tail slope at their height, 1 cm proud
+    // Tilt the lamps to the local body slope and bring the low headlights just ahead of their dark pods.
     const slope = (y, h, side) => Math.atan2(profileZ(o.low, y + h / 2, side) - profileZ(o.low, y - h / 2, side), h);
     const fa = slope(hy, lh, -1), ra2 = slope(ty, lh + 0.03, 1);
-    lightPair(b, fz + 0.03, hy, xF, hw, lh, C.head, HEAD, 0.08, fa);
-    lightPair(b, fz + 0.022, hy - lh / 2 + 0.014, xF, hw * 0.8, 0.022, C.drl, DRL, 0.08, fa);
-    lightPair(b, fz + 0.026, hy + lh / 2 - 0.022, xF + hw / 2 - 0.05, 0.08, 0.035, C.amber, { e: 0.08, r: 0.3 }, 0.08, fa);
+    lightPair(b, fz + 0.018, hy, xF, hw, lh, C.head, HEAD, 0.08, fa);
+    lightPair(b, fz + 0.01, hy - lh / 2 + 0.014, xF, hw * 0.8, 0.022, C.drl, DRL, 0.08, fa);
+    lightPair(b, fz + 0.014, hy + lh / 2 - 0.022, xF + hw / 2 - 0.05, 0.08, 0.035, C.amber, { e: 0.08, r: 0.3 }, 0.08, fa);
     if (!o.noTail) {
     lightPair(b, rz - 0.03, ty, xR, tw, lh + 0.03, C.tail, TAIL, 0.08, ra2);
     lightPair(b, rz - 0.024, ty - 0.035, xR - tw * 0.2, tw * 0.35, 0.04, C.reverse, { e: 0.05, r: 0.2 }, 0.08, ra2);
     for (const s of [-1, 1]) b.add(BOX, M(s * (W / 2 * plan(0, 0, rz - 0.14) - 0.01), ty, rz - 0.14, 0.03, lh + 0.02, 0.2), C.tail, TAIL); // side wrap
     }
-    if (o.lightBar) b.add(BOX, M(0, ty + 0.02, rz - 0.03, W - 2 * tw - 0.1, 0.03, 0.08), C.tail, TAIL);         // full-width rear light bar
+    if (o.lightBar) b.add(BOWED_BOX, M(0, ty + 0.02, rz - 0.01, W - 2 * tw - 0.1, 0.03, 0.08), C.tail, TAIL); // full-width rear light bar
     if (o.cHMSL !== false && o.rw) { const p = o.rw[0]; b.add(BOX, M(0, p[1] - 0.04, p[0] + 0.04, 0.28, 0.025, 0.03), C.tail, TAIL); } // high brake light
     // grille, bumpers (body colour with dark lower intake), plates
     const gz = profileZ(o.low, hy - 0.02, -1);
@@ -134,10 +146,10 @@ function buildLoftCar(o) {
     if (o.chromeGrille) b.add(BOX, M(0, hy - 0.03, gz + 0.01, W - 2 * hw - 0.25, lh * 1.4, 0.04), C.chrome, { r: 0.15, m: 1 });
     const by = o.bumperY || 0.38;
     const fbz = profileZ(o.low, by, -1), rbz = profileZ(o.low, by, 1);
-    b.add(BOX, M(0, by - 0.1, fbz + 0.03, (W - 0.1) * plan(0, 0, fbz), 0.12, 0.1), C.plastic, { r: 0.7 });  // front lower intake / splitter
-    b.add(BOX, M(0, by - 0.1, rbz - 0.03, (W - 0.1) * plan(0, 0, rbz), 0.1, 0.1), C.plastic, { r: 0.7 });  // rear diffuser
+    b.add(BOWED_BOX, M(0, by - 0.1, fbz + 0.03, (W - 0.1) * plan(0, 0, fbz), 0.12, 0.1), C.plastic, { r: 0.7 });  // front lower intake / splitter
+    b.add(BOWED_BOX, M(0, by - 0.1, rbz - 0.03, (W - 0.1) * plan(0, 0, rbz), 0.1, 0.1), C.plastic, { r: 0.7 });  // rear diffuser
     const pS = o.plate || 'eu';
-    plate(b, profileZ(o.low, by + 0.08, -1) - 0.012, by + 0.08, -1, pS);
+    plate(b, profileZ(o.low, by + 0.08, -1) - 0.02, by + 0.08, -1, pS);
     plate(b, profileZ(o.low, (by + ty) / 2, 1) + 0.012, (by + ty) / 2 - (pS === 'us' ? 0.02 : 0), 1, pS);
     // sills, door seams, handles
     const z0 = o.wz[0] + o.wr * 1.15, z1 = o.wz[1] - o.wr * 1.15;
@@ -209,22 +221,22 @@ const TUCSON = (pl) => buildLoftCar({
         extra: (b) => {
             // nose: a dark grille field across the whole width with a fine cell pattern; its outer cells are the daytime
             // lights (five per side, stepping down toward the middle); the main lamps sit in dark pods at the bumper corners
-            b.add(BOX, M(0, 0.845, -2.243, 1.34, 0.25, 0.05), C.grille, { r: 0.35, m: 0.4 });
+            b.add(BOWED_BOX, M(0, 0.845, -2.243, 1.34, 0.25, 0.05), C.grille, { r: 0.35, m: 0.4 });
             for (let i = -6; i <= 6; i++) b.add(BOX, M(i * 0.085, 0.845, -2.27, 0.008, 0.23, 0.01), '#30343a', { r: 0.3, m: 0.7 });
-            for (const y of [0.78, 0.845, 0.91]) b.add(BOX, M(0, y, -2.27, 1.1, 0.006, 0.01), '#30343a', { r: 0.3, m: 0.7 });
+            for (const y of [0.78, 0.845, 0.91]) b.add(BOWED_BOX, M(0, y, -2.27, 1.1, 0.006, 0.01), '#30343a', { r: 0.3, m: 0.7 });
             for (const s of [-1, 1]) {
                 for (let i = 0; i < 5; i++) b.add(BOX, M(s * (0.63 - i * 0.06), 0.925 - i * 0.03, -2.262, 0.052, 0.05, 0.03, 0, 0, s * 0.5), C.drl, DRL);
                 b.add(BOX, M(s * 0.655, 0.7, -2.236, 0.25, 0.22, 0.05), C.grille, { r: 0.5 });                // lamp pod
                 b.add(BOX, M(s * 0.56, 0.52, -2.225, 0.26, 0.07, 0.05), C.grille, { r: 0.6 });                // side intake
             }
-            b.add(BOX, M(0, 0.6, -2.235, 0.95, 0.14, 0.05), C.grille, { r: 0.55 });                          // lower intake
-            b.add(BOX, M(0, 0.4, -2.2, 1.15, 0.07, 0.06), '#a4aab0', { r: 0.35, m: 0.6 });                   // front skid plate
-            b.add(BOX, M(0, 0.5, 2.232, 1.3, 0.18, 0.04), C.plastic, { r: 0.8 });                            // rear bumper lower (dark)
-            b.add(BOX, M(0, 0.42, 2.21, 1.2, 0.08, 0.06), '#a4aab0', { r: 0.35, m: 0.6 });                   // rear skid plate
+            b.add(BOWED_BOX, M(0, 0.6, -2.235, 0.95, 0.14, 0.05), C.grille, { r: 0.55 });                    // lower intake
+            b.add(BOWED_BOX, M(0, 0.4, -2.235, 1.15, 0.07, 0.06), '#a4aab0', { r: 0.35, m: 0.6 });           // front skid plate
+            b.add(BOWED_BOX, M(0, 0.5, 2.232, 1.3, 0.18, 0.04), C.plastic, { r: 0.8 });                      // rear bumper lower (dark)
+            b.add(BOWED_BOX, M(0, 0.42, 2.232, 1.2, 0.08, 0.06), '#a4aab0', { r: 0.35, m: 0.6 });            // rear skid plate
             for (const s of [-1, 1]) {
                 b.add(BOX, M(s * 0.905, 0.43, -0.02, 0.03, 0.15, 1.95), C.plastic, { r: 0.8 });             // door cladding
                 b.add(BOX, M(s * 0.918, 0.5, -0.02, 0.012, 0.025, 1.5), '#a4aab0', { r: 0.35, m: 0.6 });     // bright sill insert
-                for (const dx of [0.0, 0.1]) b.add(BOX, M(s * (0.5 + dx), 0.9, 2.215, 0.045, 0.16, 0.04, 0.25), C.tail, TAIL); // fangs under the bar
+                for (const dx of [0.0, 0.1]) b.add(BOX, M(s * (0.5 + dx), 0.91, 2.232, 0.045, 0.18, 0.04, -0.15), C.tail, TAIL); // fangs under the bar
                 b.add(BOX, M(s * 0.55, 0.56, 2.25, 0.2, 0.035, 0.02), '#7a1014', { r: 0.4 });               // rear reflectors
                 b.add(BOX, M(s * 0.7, 1.01, 2.19, 0.16, 0.05, 0.05, 0.3), C.tail, TAIL);                       // bar ends wrap toward the corners
                 b.add(BOX, beamM(new THREE.Vector3(s * 0.755, 1.565, -0.25), new THREE.Vector3(s * 0.77, 1.5, 1.5), 0.012, 0.022), C.chrome, { r: 0.15, m: 1 }); // bright strip over the windows…

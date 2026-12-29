@@ -13,14 +13,19 @@ const SHELTER_GLSL = /* glsl */`
         for (int i = 0; i < ${MAX_SHELTERS}; i++) {
             if (i >= uShN) break;
             vec4 a = uShA[i], b = uShB[i]; vec2 q = w.xz - a.xy;
-            if (abs(q.x * b.z + q.y * b.w) < a.z && abs(q.y * b.z - q.x * b.w) < a.w && w.y > b.x && w.y < b.y) return true;
+            if (w.y <= b.x || w.y >= b.y) continue;
+            // Negative first extent packs lower and upper radii into the same two uniforms.
+            if (a.z < 0.0) {
+                float r = mix(-a.z, a.w, (w.y - b.x) / (b.y - b.x));
+                if (dot(q, q) < r * r) return true;
+            } else if (abs(q.x * b.z + q.y * b.w) < a.z && abs(q.y * b.z - q.x * b.w) < a.w) return true;
         }
         return false;
     }`;
 const shelterUniforms = () => ({ uShA: { value: Array.from({ length: MAX_SHELTERS }, () => new THREE.Vector4()) }, uShB: { value: Array.from({ length: MAX_SHELTERS }, () => new THREE.Vector4(0, 0, 1, 0)) }, uShN: { value: 0 } });
 function setShelters(fx, list) {
     const u = fx.uniforms, n = Math.min(MAX_SHELTERS, list?.length || 0);
-    for (let i = 0; i < n; i++) { const s = list[i]; u.uShA.value[i].set(s.cx, s.cz, s.hx, s.hz); u.uShB.value[i].set(s.y0, s.y1, s.ux ?? 1, s.uz ?? 0); }
+    for (let i = 0; i < n; i++) { const s = list[i]; u.uShA.value[i].set(s.cx, s.cz, s.circular ? -s.hx : s.hx, s.hz); u.uShB.value[i].set(s.y0, s.y1, s.ux ?? 1, s.uz ?? 0); }
     u.uShN.value = n; fx._shelterTtl = n ? SHELTER_TTL : 0;
 }
 function ageShelters(fx) { if (fx._shelterTtl > 0 && --fx._shelterTtl === 0) fx.uniforms.uShN.value = 0; }

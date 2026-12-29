@@ -85,6 +85,23 @@ safety.revert = v => { v.x = v._x0; v.z = v._z0; v.heading = v._h0; return true;
 safety.pedestrianGuard();
 assert.equal(yielding.x, yielding._x0, 'a moving body yields before sweeping over a sidewalk/corner pedestrian');
 assert.equal(yielding.speed, 0);
+// Floreasca: a stopped STB bus restarts at ~0.053 m/s. The first frame
+// advances less than 2 mm, but repeated starts must not consume the margin.
+const bus = car(true);
+Object.assign(bus, { width: 2.55, length: 12, bus: true, _h0: bus.heading, _z0: bus.z });
+safety.vehicles = [bus];
+const stopX = bus.x;
+cornerWalker.x = stopX + bus.length / 2 + 0.29; cornerWalker.z = bus.z;
+for (let frame = 0; frame < 300; frame++) {
+    bus._f = ++safety._frame; bus._x0 = bus.x;
+    bus.speed = 1.6 * dt; bus.x += bus.speed * dt;
+    safety.pedestrianGuard();
+}
+assert.equal(bus.x, stopX, 'repeated millimetre restarts cannot creep through a stationary pedestrian');
+bus._x0 = bus.x; bus.x -= 0.001;
+safety.pedestrianGuard();
+assert.ok(bus.x < stopX, 'the bus can still move away from contact');
+safety.vehicles = [yielding];
 safety.player = null; safety.grid = { items: false }; cornerWalker.x = yielding.x;
 assert.equal(Traffic.prototype.spawnClear.call(safety, yielding), false, 'a hidden vehicle placement cannot overlap an existing pedestrian');
 console.log('PASS: stopped lane/bypass holds, moving steering distance budget, long-body clearance, residual stop and visible/failed recovery holds');

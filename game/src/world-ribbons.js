@@ -7,7 +7,7 @@ import { distPointSeg, pointInPolygon } from './util.js';
 import { insetFootprint } from './building-parts.js';
 import { sidewalkWidth } from './sidewalk-source.js';
 import { deckWalkSide } from './bridge-walkways.js';
-import { buildMarkingStations, clipAffineMarkingRange, clipMarkingConvex, markingArea, markingDashIntervals, subtractMarkingConvex } from './road-markings.js';
+import { approachMarkingForks, bridgeForkLimits, bridgeMarkingForks, buildMarkingStations, clipAffineMarkingRange, clipMarkingConvex, markingArea, markingDashIntervals, markingJoinNormal, markingPoint, subtractMarkingConvex } from './road-markings.js';
 import { BoxGrid, CLASS_RANK, convexHull, isMotorwayTrunk } from './world-shared.js';
 import { buildEdgeRibbons } from './world-edge-ribbons.js';
 
@@ -21,7 +21,9 @@ export function buildRibbons(ctx) {
     } = ctx;
     const padCorners = new Map(); // node -> {road:[], side:[]}
     const pushPad = (n, kind, p) => { let o = padCorners.get(n); if (!o) padCorners.set(n, o = { road: [], side: [], y: 0 }); o[kind].push(p); };
-    const markingStations = buildMarkingStations(edges, e => data.roadSourceGeometry?.[e.road]?.sourceId || e.access?.sourceId);
+    const bridgeThrough = bridgeMarkingForks(nodeArr);
+    const approaches = approachMarkingForks(nodeArr);
+    const markingStations = buildMarkingStations(edges, e => data.roadSourceGeometry?.[e.road]?.sourceId || e.access?.sourceId, bridgeThrough);
 
     // off: the line's offset from the centre line, or (a ramp taper, world.js rampTapers: the lanes widen with the kerb) a
     // function of the distance along the edge; a dash then runs straight from its start offset to its end offset
@@ -36,10 +38,17 @@ export function buildRibbons(ctx) {
             }
             return;
         }
-        const step = dash + gap;
-        const spans = gap > 0 ? markingDashIntervals(s0, s1, dash, gap, markingStations.get(e)) : Array.from({length:Math.ceil((s1-s0)/step)}, (_, i) => [s0+i*step, Math.min(s1,s0+i*step+dash)]);
+        const step = dash + gap, station = markingStations.get(e);
+        const spans = gap > 0 ? markingDashIntervals(s0, s1, dash, gap, station) : Array.from({length:Math.ceil((s1-s0)/step)}, (_, i) => [s0+i*step, Math.min(s1,s0+i*step+dash)]);
         for (const [s, sEnd] of spans) {
             if (sEnd - s < 1e-7) continue;
+            if (station?.start || station?.end) {
+                const { start, end } = station;
+                const A = markingPoint(e, s, off + hw, start, end), B = markingPoint(e, sEnd, off + hw, start, end);
+                const C = markingPoint(e, sEnd, off - hw, start, end), D = markingPoint(e, s, off - hw, start, end);
+                mb.flatQuad(A[0], A[1], B[0], B[1], C[0], C[1], D[0], D[1], y, col, 0);
+                continue;
+            }
             let ax = e.a.x + e.dirx * s + e.nx * off, az = e.a.z + e.dirz * s + e.nz * off;
             let bx = e.a.x + e.dirx * sEnd + e.nx * off, bz = e.a.z + e.dirz * sEnd + e.nz * off;
             // continuous lines follow the mitred strip: at a plain bend (degree-2, no pad) end on the mitre line
@@ -129,8 +138,13 @@ export function buildRibbons(ctx) {
     //      surface (dual carriageways that touch, slip lanes, pads): one visible surface per spot, no marking over it
     const ribPoly = new Map(), markPoly = new Map(), surfGrid = new BoxGrid(24), surfList = [];
     // (a pass-through pad, or a driveway node the road goes straight through: world.js `drivewayPass`)
-    const paintThrough = (n, e) => !!(n.passPad || (n.drivewayPass && n.drivewayPass.through.includes(e)));
-    const ownPad = (o, e) => !!(o.node && (o.node === e.a || o.node === e.b) && paintThrough(o.node, e)); // (the road's own pass-through pad holds its paint)
+    const paintThrough = (n, e) => !!(n.passPad || n.drivewayPass?.through.includes(e) || bridgeThrough.get(n)?.includes(e));
+    const outsideShoulder = (n, e) => {
+        const join = approaches.outside.get(n);
+        return join?.pair.includes(e) ? join.side : 0;
+    };
+    const ownPad = (o, e) => !!(o.node && (o.node === e.a || o.node === e.b) && (paintThrough(o.node, e) || outsideShoulder(o.node, e)));
+    const forkPads = new Map();
     {
         const padPts = new Map();
         for (const e of edges) {
@@ -140,20 +154,37 @@ export function buildRibbons(ctx) {
             // paint outline: at a pass-through pad (world.js) the ribbon stops short of the node, and where one road goes on at a
             // width step the mitred corner pulls the outer rim in (a wedge up to ~6 m long): the lines run on to the node at their
             // own full width (the neighbour's paint takes over there)
-            const sqEnd = n => paintThrough(n, e) || (!n.pad && n.edges.length === 2);
+            const station = markingStations.get(e);
+            station.start = markingJoinNormal(e, e.a, aR, aL, widthAsphalt);
+            station.end = markingJoinNormal(e, e.b, bR, bL, widthAsphalt);
+            const sqEnd = n => paintThrough(n, e) || outsideShoulder(n, e) || (!n.pad && n.edges.length === 2 && !(n === e.a ? station.start : station.end));
             if (sqEnd(e.a) || sqEnd(e.b)) { const sq = (n, s) => { const w = widthAsphalt(e, s) + (e.kerbTaper ? sideExtra(e, s, n === e.a ? 0 : e.len) : 0); return [n.x + e.nx * s * w, n.z + e.nz * s * w]; }; /* (a kerb taper, world.js kerbTapers: the outline reaches the tapered kerb) */ markPoly.set(e, [sqEnd(e.a) ? sq(e.a, 1) : aR, sqEnd(e.b) ? sq(e.b, 1) : bR, sqEnd(e.b) ? sq(e.b, -1) : bL, sqEnd(e.a) ? sq(e.a, -1) : aL]); }
             railRoadside.register(e, asphaltCorners(e, (f, sd) => sd > 0 ? f.wR : f.wL), asphaltCorners(e, widthSide));
             for (const [n, p, q] of [[e.a, aR, aL], [e.b, bR, bL]]) if (n.pad) { let o = padPts.get(n); if (!o) padPts.set(n, o = []); o.push(p, q); }
         }
         const ins = (o, poly) => { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const [x, z] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } Object.assign(o, { poly, x0, z0, x1, z1 }); surfGrid.insert(x0, z0, x1, z1, o); surfList.push(o); };
         for (const [e, poly] of ribPoly) ins({ e, h: (x, z) => yAlong(e, x, z) }, poly);
-        for (const [n, pts] of padPts) if (pts.length >= 3) ins({ node: n, h: (x, z) => padHeightAt(n, x, z) }, convexHull(pts));
+        for (const [n, pts] of padPts) if (pts.length >= 3) {
+            const hull = convexHull(pts);
+            ins({ node: n, h: (x, z) => padHeightAt(n, x, z) }, hull);
+            for (const e of bridgeThrough.get(n) || approaches.outside.get(n)?.pair || []) {
+                if (!forkPads.has(e)) forkPads.set(e, []);
+                forkPads.get(e).push(hull);
+            }
+        }
     }
     /** is (x, z) at height y well inside a road surface other than edge e's own ribbon? (inset m from its rim) */
     // prio (markings): where two carriageways overlap in plan (a ramp along its motorway at a split / merge, the two
     // directions of a road mapped too close), only the higher-class one (then the lower id) keeps its markings, so the
     // overlap reads as one road with one set of lines instead of a slab with none (review #3 / #4); pads always win
-    const markWins = (e, f) => { if (Math.abs(e.dirx * f.dirx + e.dirz * f.dirz) < 0.94) return false; const re = CLASS_RANK[e.type] || 0, rf = CLASS_RANK[f.type] || 0; return re !== rf ? re > rf : e.id < f.id; }; // (near-parallel overlaps only: a road crossing at grade keeps its mouth clear)
+    const forks = bridgeForkLimits(new Map([...bridgeThrough, ...approaches.forks]), ribPoly, yAlong, retract);
+    const markWins = (e, f) => {
+        const fork = forks.priority(e, f);
+        if (fork) return fork > 0;
+        if (Math.abs(e.dirx * f.dirx + e.dirz * f.dirz) < 0.94) return false;
+        const re = CLASS_RANK[e.type] || 0, rf = CLASS_RANK[f.type] || 0;
+        return re !== rf ? re > rf : e.id < f.id;
+    };
     const coveredByOther = (x, z, e, y, inset = 0.25, prio = false, maxDY = 1, paint = false) => {
         let hit = false;
         surfGrid.each(x, z, x, z, (o) => {
@@ -173,6 +204,7 @@ export function buildRibbons(ctx) {
     // inside the other road and the lanes ran together with no line. In such a mutual overlap the road that wins the paint
     // priority keeps its line, so one line separates them.
     const edgeLineCovered = (x, z, e, y) => {
+        if (forks.open(e, x, z)) return true;
         let hit = null;
         surfGrid.each(x, z, x, z, (o) => {
             if (hit || o.e === e || ownPad(o, e) || x < o.x0 || x > o.x1 || z < o.z0 || z > o.z1) return;
@@ -180,7 +212,8 @@ export function buildRibbons(ctx) {
             hit = o;
         });
         if (!hit) return false;
-        const f = hit.e; if (!f || Math.abs(e.dirx * f.dirx + e.dirz * f.dirz) < 0.94 || !markWins(e, f)) return true;
+        // At a known split or merge neither solid edge belongs across the other arm's travel lanes.
+        const f = hit.e; if (!f || forks.priority(e, f) || Math.abs(e.dirx * f.dirx + e.dirz * f.dirz) < 0.94 || !markWins(e, f)) return true;
         const se = (x - e.a.x) * e.dirx + (z - e.a.z) * e.dirz, cx = e.a.x + e.dirx * se, cz = e.a.z + e.dirz * se; // e's centre line here
         const sf = (cx - f.a.x) * f.nx + (cz - f.a.z) * f.nz >= 0 ? 1 : -1, of = sf > 0 ? f.wR - 0.15 : -(f.wL - 0.15); // f's line facing e
         const tf = (x - f.a.x) * f.dirx + (z - f.a.z) * f.dirz, qx = f.a.x + f.dirx * tf + f.nx * of, qz = f.a.z + f.dirz * tf + f.nz * of;
@@ -220,6 +253,14 @@ export function buildRibbons(ctx) {
             const own=markPoly.get(e)||ribPoly.get(e), area=markingArea(input);
             const kept=own?clipMarkingConvex(input,own):input, ownedArea=markingArea(kept), blockers=[]; let seen=null;
             if(kept.length){
+                // A fork can turn inwards before the square end used to continue the paint. Keep only the
+                // union of its actual pavement and pads, including a short link with a fork at both ends.
+                const pads = forkPads.get(e);
+                if (pads) {
+                    let outside = subtractMarkingConvex(kept, ribPoly.get(e));
+                    for (const pad of pads) outside = outside.flatMap(p => subtractMarkingConvex(p, pad));
+                    blockers.push(...outside);
+                }
                 const xs=kept.map(p=>p[0]),zs=kept.map(p=>p[1]);let unsupported=false;
                 const kx0=Math.min(...xs),kz0=Math.min(...zs),kx1=Math.max(...xs),kz1=Math.max(...zs);
                 surfGrid.each(kx0,kz0,kx1,kz1,o=>{
@@ -253,7 +294,7 @@ export function buildRibbons(ctx) {
         RETAIN_H, US, asphaltBase, asphaltEnds, ballastCol, band, cellOf, city,
         concreteCol, convexApart, convexOverlap, corner, coveredByOther, dash, dashLine, data,
         displace, edgeGrid, edgeLineCovered, edges, edgesInBox, isConcrete, kerbCol, lampSpots, laneTapers,
-        layerY, markProxy, nodeArr, pushPad, railRoadside, raised, raisedEdge, researchTrees,
+        layerY, markProxy, nodeArr, outsideShoulder, paintThrough, pushPad, railRoadside, raised, raisedEdge, researchTrees,
         retainedDeck, retract, ribPoly, ribbons, rng, roads, sharedBridgeMeshAudit, sideCol,
         sideExtra, solidLine, str, surfGrid, tramGrades, treeSpots, white, widthAsphalt,
         widthKerb, widthSide, yAlong, yellow, zebraRects,

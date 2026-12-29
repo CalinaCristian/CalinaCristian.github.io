@@ -43,8 +43,22 @@ export function medianOf(e) {
     if (e.median != null) return e.median;
     return e.tram ? 4.4 : (e.type === 'highway' ? 1.2 : 0);
 }
-/** lateral offset (to the right of travel) of lane `lane` (0 = innermost) */
-export function laneOffset(edge, lane, dir = 1) { return (edge.sharedLane ? 0 : medianOf(edge) / 2 + (edge.laneW ?? 3.3) * (lane + 0.5)) + dir * (edge.laneCenterShiftM || 0); }
+// Basarab width runs store the minimum on each side separately. Those minima
+// can occur at opposite ends, so laneW alone may describe no actual section.
+export function deckSideExtra(edge, side, s) {
+    if (!edge.widthRun || !edge.kerbTaper) return 0;
+    const pair = side > 0 ? edge.taperR : edge.taperL;
+    return pair ? pair[0] + (pair[1] - pair[0]) * Math.min(1, Math.max(0, s / edge.len)) : 0;
+}
+/** Offset to the right of travel, lane 0 innermost. s is metres from the travel start. */
+export function laneOffset(edge, lane, dir = 1, s) {
+    if (s != null && dir > 0 && edge.widthRun && edge.kerbTaper) {
+        // Divide the same physical cross-section as road-markings.js laneDividers.
+        const left = edge.wL + deckSideExtra(edge, -1, s), right = edge.wR + deckSideExtra(edge, 1, s);
+        return (edge.laneCenterShiftM || 0) - left + (left + right) * (lane + .5) / edge.lanesF;
+    }
+    return (edge.sharedLane ? 0 : medianOf(edge) / 2 + (edge.laneW ?? 3.3) * (lane + 0.5)) + dir * (edge.laneCenterShiftM || 0);
+}
 export const tramBaseOffset = e => Math.max(1.45, medianOf(e) / 4);
 export const tramOffset = (e, dir = 1) => e.rail ? 0 : tramBaseOffset(e) + dir * (e.laneCenterShiftM || 0);
 export const layerOf = (e) => e.modelLayer ?? ((e.bridge ? 1 : 0) + (e.tunnel ? -1 : 0) + (e.layer | 0));
@@ -112,29 +126,21 @@ export function playerPen(v, P, x = v.x, z = v.z, fx = v.fx, fz = v.fz) {
 }
 
 /** SAT penetration of two oriented boxes (centre, unit forward, half length, half width); > 0 = overlapping */
-function boxPen(ax, az, afx, afz, al, aw, bx, bz, bfx, bfz, bl, bw) {
+function boxPen(ax, az, afx, afz, al, aw, bx, bz, bfx, bfz, bl, bw, fullGap = false) {
     let m = Infinity;
     const dx = bx - ax, dz = bz - az;
     for (let k = 0; k < 4; k++) {
         const ux = k === 0 ? afx : k === 1 ? -afz : k === 2 ? bfx : -bfz, uz = k === 0 ? afz : k === 1 ? afx : k === 2 ? bfz : bfx;
         const ra = Math.abs(afx * ux + afz * uz) * al + Math.abs(-afz * ux + afx * uz) * aw;
         const rb = Math.abs(bfx * ux + bfz * uz) * bl + Math.abs(-bfz * ux + bfx * uz) * bw;
-        const p = ra + rb - Math.abs(dx * ux + dz * uz); if (p < m) { m = p; if (m <= 0) return m; }
+        const p = ra + rb - Math.abs(dx * ux + dz * uz); if (p < m) { m = p; if (m <= 0 && !fullGap) return m; }
     }
     return m;
 }
-/** Signed SAT separation of two drawn vehicle bodies: > 0 penetration, < 0 the widest separating gap (no early exit,
- * so a negative value is a real clearance, unlike boxPen's first separating axis). */
+/** Signed SAT separation of two drawn vehicle bodies: > 0 penetration, < 0 the widest separating gap. */
 export function vvClearance(a, b) {
-    const afx = -Math.sin(a.heading), afz = -Math.cos(a.heading), bfx = -Math.sin(b.heading), bfz = -Math.cos(b.heading), dx = b.x - a.x, dz = b.z - a.z;
-    let m = Infinity;
-    for (let k = 0; k < 4; k++) {
-        const ux = k === 0 ? afx : k === 1 ? -afz : k === 2 ? bfx : -bfz, uz = k === 0 ? afz : k === 1 ? afx : k === 2 ? bfz : bfx;
-        const ra = Math.abs(afx * ux + afz * uz) * a.length / 2 + Math.abs(-afz * ux + afx * uz) * a.width / 2;
-        const rb = Math.abs(bfx * ux + bfz * uz) * b.length / 2 + Math.abs(-bfz * ux + bfx * uz) * b.width / 2;
-        m = Math.min(m, ra + rb - Math.abs(dx * ux + dz * uz));
-    }
-    return m;
+    return boxPen(a.x, a.z, -Math.sin(a.heading), -Math.cos(a.heading), a.length / 2, a.width / 2,
+        b.x, b.z, -Math.sin(b.heading), -Math.cos(b.heading), b.length / 2, b.width / 2, true);
 }
 /** Is a's nose pointing into b's body (b ahead of a and across a's own width band)? In a T-bone exactly one car is. */
 export function noseInto(a, b) {
@@ -151,10 +157,35 @@ export const KNOT_OPEN_GAP = 0.3, KNOT_HOLD_S = 1.5;
 export const RECOVERY_VIEW_FAR_M = 700;
 /** Converging noses (a merge corner): one car keeps yielding at this gap until the other has pulled clear. */
 export const KNOT_YIELD_GAP = 1.2, KNOT_YIELD_S = 4;
+// Neighbour queries reuse the same drawn headings many times. The hash only
+// picks a slot: the full angle must match. Keep positions and dimensions live
+// because an earlier pair can roll a car back or respawn it in this same pass.
+const SLOTS = 2048, angles = new Float64Array(SLOTS).fill(NaN);
+const forwardX = new Float64Array(SLOTS), forwardZ = new Float64Array(SLOTS);
+function headingSlot(h) {
+    const i = (h * 1000003) & (SLOTS - 1);
+    if (angles[i] !== h) {
+        angles[i] = h;
+        forwardX[i] = -Math.sin(h);
+        forwardZ[i] = -Math.cos(h);
+    }
+    return i;
+}
 /** penetration between two vehicles as drawn (mesh heading) */
-export const vvPen = (a, b, ax = a.x, az = a.z, ah = a.heading) => boxPen(ax, az, -Math.sin(ah), -Math.cos(ah), a.length / 2, a.width / 2, b.x, b.z, -Math.sin(b.heading), -Math.cos(b.heading), b.length / 2, b.width / 2);
-/** penetration between a vehicle (as drawn) and the player */
-export const vpPen = (v, P) => { const co = ((P.front ?? 2.2) - (P.rear ?? 2.2)) / 2; return boxPen(v.x, v.z, -Math.sin(v.heading), -Math.cos(v.heading), v.length / 2, v.width / 2, P.x + P.fx * co, P.z + P.fz * co, P.fx, P.fz, (P.length || 4.4) / 2, (P.width || 1.8) / 2); };
+export function vvPen(a, b, ax = a.x, az = a.z, ah = a.heading) {
+    // Read both components before the second lookup can replace this slot.
+    const i = headingSlot(ah), fx = forwardX[i], fz = forwardZ[i];
+    const j = headingSlot(b.heading);
+    return boxPen(ax, az, fx, fz, a.length / 2, a.width / 2,
+        b.x, b.z, forwardX[j], forwardZ[j], b.length / 2, b.width / 2);
+}
+/** Player guards compare negative clearances too. A small bumper gap can
+ * coincide with a clear lane beside the player, so check all four axes. */
+export function vpPen(v, P) {
+    const co = ((P.front ?? 2.2) - (P.rear ?? 2.2)) / 2;
+    return boxPen(v.x, v.z, -Math.sin(v.heading), -Math.cos(v.heading), v.length / 2, v.width / 2,
+        P.x + P.fx * co, P.z + P.fz * co, P.fx, P.fz, (P.length || 4.4) / 2, (P.width || 1.8) / 2, true);
+}
 /** minimum distance between segments p0p1 and q0q1 */
 export function segDist(p0x, p0z, p1x, p1z, q0x, q0z, q1x, q1z) {
     const d = (ax, az, bx, bz, px, pz) => { const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1e-9; const t = Math.max(0, Math.min(1, ((px - ax) * vx + (pz - az) * vz) / L2)); return Math.hypot(ax + vx * t - px, az + vz * t - pz); };
@@ -175,15 +206,27 @@ export class Grid {
         if(this.fixed&&(!this.ix||this.ix.length<items.length)){this.ix=new Int32Array(items.length);this.iz=new Int32Array(items.length);}
         for (let i = 0; i < items.length; i++) {const x=Math.floor(items[i].x/c),z=Math.floor(items[i].z/c);if(this.fixed){this.ix[i]=x;this.iz[i]=z;} const h = this.hash(x,z); this.next[i] = this.head[h]; this.head[h] = i; }
     }
-    /** calls fn(item) for items in cells overlapping the square (x±r, z±r); may include a few extras (hash collisions) */
+    /** Call fn(item) for items in cells overlapping the square (x±r, z±r). */
     query(x, z, r, fn) {
         const c = this.cell, x0 = Math.floor((x - r) / c), x1 = Math.floor((x + r) / c), z0 = Math.floor((z - r) / c), z1 = Math.floor((z + r) / c);
         const it = this.items;
         if ((x1 - x0 + 1) * (z1 - z0 + 1) > 400) { for (const o of it) fn(o); return; }
+        const head = this.head, next = this.next;
+        // Fixed obstacles have exact buckets. Keep property lookups on
+        // moving actors separate from this read-only hot loop.
+        if (this.fixed) {
+            const xs = this.ix, zs = this.iz;
+            for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
+                for (let i = head[this.hash(ix, iz)]; i !== -1; i = next[i]) {
+                    if (xs[i] === ix && zs[i] === iz) fn(it[i]);
+                }
+            }
+            return;
+        }
         for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
-            for (let i = this.head[this.hash(ix, iz)]; i !== -1; i = this.next[i]) {
-                const o = it[i]; const ox = this.fixed?this.ix[i]:Math.floor(o.x / c), oz = this.fixed?this.iz[i]:Math.floor(o.z / c);
-                if (ox === ix && oz === iz) fn(o);
+            for (let i = head[this.hash(ix, iz)]; i !== -1; i = next[i]) {
+                const o = it[i];
+                if (Math.floor(o.x / c) === ix && Math.floor(o.z / c) === iz) fn(o);
             }
         }
     }
@@ -192,8 +235,35 @@ export class Grid {
 /** District level of detail. A district world (about 1 km²) simulated every vehicle and walker at full rate wherever the
  * player was: at the morning peak 485 of 581 vehicles were more than 300 m away. An actor farther than this from the
  * player, the walker and the active camera steps every other frame with twice the time step, as far vehicles on the
- * large legacy maps always have; beyond the second distance every fourth frame. The stride never makes a step longer
- * than 0.08 s, so at 30 fps both tiers step every other frame and below 25 fps nothing is thinned. Nothing is removed and
- * nothing nearer than the first distance changes. */
+ * large legacy maps always have. Beyond the second distance step every fourth frame at 60 Hz.
+ * A single long frame must not wake up every distant actor at once. */
 export const DISTRICT_LOD_VEHICLE_M = 160, DISTRICT_LOD_VEHICLE_FAR_M = 380, DISTRICT_LOD_WALKER_M = 160, DISTRICT_LOD_WALKER_FAR_M = 320;
-export const lodStride = (tier, dt) => tier ? Math.max(1, Math.min(tier === 2 ? 4 : 2, Math.floor(0.08 / dt + 1e-6))) : 1;
+// At 20–25 Hz one step every two frames would exceed 80 ms. Skip one
+// frame in three instead. With frameDt capped at 50 ms, two steps cover
+// 150 ms without falling behind or switching the whole district on.
+export const lodStride = (tier, dt) => tier ? Math.max(1.5, Math.min(tier === 2 ? 4 : 2, Math.floor(0.08 / dt + 1e-6))) : 1;
+
+// Base the schedule on sustained cadence. A short overload can otherwise
+// turn a quarter-rate district into a full-rate one on the very next frame.
+// 120 ms half-life at 60 Hz. Limit the influence of a suspended tab.
+export function districtFrameTime(previous, dt) {
+    const sample = Math.min(.05, Math.max(.001, dt));
+    return previous ? previous + (sample - previous) * .09 : Math.min(sample, 1 / 60);
+}
+
+// Integrate elapsed time since the actual previous step, including changes
+// in stride and actor tier. Never multiply an isolated long frame by four.
+// A hitch can leave at most one extra step to amortize, with no teleport.
+export function districtStep(actor, frame, id, stride, dt) {
+    const elapsed = (actor._lodElapsed || 0) + dt;
+    // When a camera change or cadence change moves an actor between
+    // cohorts, service it before a further 50 ms tick could overflow.
+    const skip = stride === 1.5 ? (frame + id) % 3 === 0 : stride > 1 && (frame + id) % stride !== 0;
+    if (skip && elapsed < .11) {
+        actor._lodElapsed = elapsed;
+        return 0;
+    }
+    const step = Math.min(.08, elapsed);
+    actor._lodElapsed = Math.min(.08, elapsed - step);
+    return step;
+}

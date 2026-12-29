@@ -78,4 +78,18 @@ assert.ok(penetration(rotating,beside)>0);
 sweep.overlapGuard();
 assert.equal(rotating.heading,0,'a heading-only rendered body sweep is reverted even with unchanged centre');
 assert.ok(penetration(rotating,beside)<=0);
+
+// Floreasca, Str. Mozart. The van steers away from the sedan but its rear
+// corner swings farther into the sedan on each frame of the turn.
+const van = vehicle({ id: 52, length: 5.93, width: 2.02, x: 336.35219, z: -265.36668, heading: 0.738401 });
+const sedan = vehicle({ id: 139, length: 4.36, width: 1.73, x: 339.50276, z: -264.43299, heading: 6.793457 });
+const merge = traffic([van, sedan]);
+const distance = () => Math.hypot(van.x - sedan.x, van.z - sedan.z);
+const startDistance = distance(), contact = penetration(van, sedan);
+Object.assign(van, { _f: 1, _x0: van.x, _z0: van.z, _h0: van.heading, _e0: van.edge, _s0: van.s, _odo0: 0, _y0: van.y,
+    x: 336.34132, z: -265.38324, heading: 0.750850, speed: 1.5 });
+assert.ok(distance() > startDistance + .005 && contact < .25);
+assert.ok(penetration(van, sedan) > .25 && penetration(van, sedan) < contact + .04);
+merge.overlapGuard();
+assert.ok(penetration(van, sedan) <= contact + 1e-9, 'diverging centres cannot accumulate rear swing past 25 cm');
 console.log('PASS: actual short-edge body, back-out, new third contact, turn, pedestrian/player, height and timed-ghost controls');

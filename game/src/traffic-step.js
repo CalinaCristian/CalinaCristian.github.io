@@ -3,7 +3,7 @@
 import { clamp } from './util.js';
 import { edgeSpeed, lanesDir, roadSideWidth, turnAngle } from './nav.js';
 import { initialTrafficStaticClearance } from './initial-traffic-admission.js';
-import { KNOT_HOLD_S, KNOT_OPEN_GAP, KNOT_YIELD_GAP, KNOT_YIELD_S, SAME_CONTROLLER_M, laneOffset, medianOf, noseInto, pedestrianPen, playerExtent, streetLevel, vpPen, vvClearance, vvPen } from './traffic-shared.js';
+import { KNOT_HOLD_S, KNOT_OPEN_GAP, KNOT_YIELD_GAP, KNOT_YIELD_S, SAME_CONTROLLER_M, deckSideExtra, laneOffset, medianOf, noseInto, pedestrianPen, playerExtent, streetLevel, vpPen, vvClearance, vvPen } from './traffic-shared.js';
 
 /** How far a knot's follower may back over the node it has just passed (m, s below 0 on its edge). */
 const BACK_OVER_NODE_M = 2;
@@ -12,10 +12,11 @@ const NOSE_SWING_M = 0.25;
 
 export class TrafficStep {
 
-    stepVehicle(v, dt) {
+    stepVehicle(v, dt, crossings) {
         // snapshot for the vehicle↔vehicle overlap guard (Traffic.update)
         v._f = this._frame; v._s0 = v.s; v._odo0 = v.odo; v._x0 = v.x; v._z0 = v.z; v._h0 = v.heading; v._e0 = v.edge;
         v._lc0 = v.laneCur; v._le0 = v.latExtraCur; v._fx0 = v.fx; v._fz0 = v.fz; v._rx0 = v.rx; v._rz0 = v.rz; v._tr0 = v.transition;
+        if (v.bus) { v._laneSlope0 = v.laneSlope; v._extraSlope0 = v.extraSlope; }
         v._d0 = v.dir; v._ln0 = v.lane; v._ly0 = v.layer; v._y0 = v.y; v._lb0 = v.latBlend || 0; v._resp = false; if (v._sh) v._sh.length = 0; v._hl0 = v.hist ? v.hist.length : 0;
         if (v.edge.rail) v._railHist0 = v.hist?.slice();
         { const P0 = this.player; v._pp0 = P0 && Math.abs(P0.x - v.x) < 16 && Math.abs(P0.z - v.z) < 16 && Math.abs((P0.y ?? 0.24) - v.y) < 2.5 ? vpPen(v, P0) : undefined; }
@@ -52,6 +53,7 @@ export class TrafficStep {
                 const f = dx * fx + dz * fz; if (f <= 0 || f > look + o.length * 0.5) return;
                 if (o.layer !== v.layer) return;
                 const l = dx * rx + dz * rz;
+                if (Math.abs(l) > (v.width + o.length + o.width) * 0.5 + 0.3) return;
                 const ofx = -Math.sin(o.heading), ofz = -Math.cos(o.heading), orx = -ofz, orz = ofx;
                 const ol = Math.abs(ofx * rx + ofz * rz) * o.length * 0.5 + Math.abs(orx * rx + orz * rz) * o.width * 0.5;
                 if (Math.abs(l) > v.width * 0.5 + ol + 0.3) return;
@@ -102,9 +104,14 @@ export class TrafficStep {
                 }
             }
         }
-        const pg = this.peds.obstacleGap(v, look, dt, inJunction);
+        const pg = this.peds.obstacleGap(v, look, dt, inJunction, crossings);
         if (pg < gap) { gap = pg; leader = 'ped'; leaderSpeed = 0; leaderCross = false; }
-        if (leader === P && P && Math.abs(P.speed) < 1.2 && gap < 14) v.blockT += dt; else v.blockT = Math.max(0, v.blockT - dt * 2);
+        if (leader === P && P && Math.abs(P.speed) < 1.2 && gap < 14) {
+            // A lane change needs forward travel. Recheck the adjacent lanes on
+            // approach to a stopped player, before braking uses up that room.
+            if (!v.blockT && P.stillT > 2 && Math.abs(v.lane - v.laneCur) < 0.05) v.laneChangeCd = 0;
+            v.blockT += dt;
+        } else v.blockT = Math.max(0, v.blockT - dt * 2);
 
         // ---------------- path constraints: lights, stops, zebras, turns ----------------
         const laneDropMax = this.laneDropMax(v, 60);
@@ -284,9 +291,10 @@ export class TrafficStep {
         const accel = v.tram ? 1.2 : v.bus || v.kind === 'truck' ? 1.6 : (this.buc ? 3.0 : 2.4);
         if (target > v.speed) v.speed = Math.min(target, v.speed + accel * dt);
         else v.speed = Math.max(target, v.speed - (leader === P && gap < 3 ? 14 : 8.5) * dt);
-        // At 30Hz a tram's first 1.2m/s² step is .04m/s. Do not erase
-        // that positive acceleration on every source-rail tick from rest.
-        if (v.speed < 0.05 && (!e.rail || target < 0.05)) v.speed = 0;
+        // Only remove residual motion when stopping. At 60 Hz a Seattle car
+        // accelerates by .04 m/s per tick and a bus by .027. Clamping those
+        // steps left them at rest until a hitch or a lower-rate AI tick.
+        if (v.speed < 0.05 && target < 0.05) v.speed = 0;
         this.ringBackStep(v, dt); // (traffic-knots.js: backing out of a closed waiting ring)
         this.chainHoldStep(v, dt); // (traffic-knots.js: a queue car that made room for a knot ahead keeps it)
         v.gap = gap; v.leader = leader; v.leaderCross = leaderCross; v.stopD = stopD; v.stopWhy = stopWhy;
@@ -386,6 +394,21 @@ export class TrafficStep {
      * Both offsets share the same lateral-distance budget (also for long bodies). */
     steerLane(v, dt) {
         const travel = v.speed * dt, steerDt = dt * clamp(v.speed / 3, 0, 1);
+        if (v.bus) {
+            if (travel <= 0) return;
+            // Critically damped in metres travelled. Keep the tangent on a retarget
+            // (a lane drop or clearing a bypass) and ease out at the new centre.
+            const width = v.edge.laneW ?? 3.3;
+            const q = v.laneCur - v.lane, r = v.latExtraCur - v.lateralExtra;
+            const k = Math.min(2.25 / v.length, .85 / Math.max(1, Math.abs(q) * width + Math.abs(r)));
+            const sl = v.laneSlope || 0, se = v.extraSlope || 0;
+            const a = sl + k * q, b = se + k * r, decay = Math.exp(-k * travel);
+            v.laneCur = v.lane + (q + a * travel) * decay;
+            v.latExtraCur = v.lateralExtra + (r + b * travel) * decay;
+            v.laneSlope = (sl - k * a * travel) * decay;
+            v.extraSlope = (se - k * b * travel) * decay;
+            return;
+        }
         const lane = (v.lane - v.laneCur) * (1 - Math.exp(-2.2 * steerDt));
         const extra = (v.lateralExtra - v.latExtraCur) * (1 - Math.exp(-2 * steerDt));
         const lateral = Math.abs(lane * (v.edge.laneW ?? 3.3)) + Math.abs(extra);
@@ -421,6 +444,7 @@ export class TrafficStep {
         v.edge = v._e0; v.dir = v._d0; v.lane = v._ln0; v.layer = v._ly0; v.y = v._y0; v.latBlend = v._lb0;
         if (v._railHist0 && v.edge.rail) v.hist = v._railHist0.slice();
         v.s = v._s0; v.odo = v._odo0; v.x = v._x0; v.z = v._z0; v.heading = v._h0; v.laneCur = v._lc0; v.latExtraCur = v._le0;
+        if (v.bus) { v.laneSlope = v._laneSlope0; v.extraSlope = v._extraSlope0; }
         v.fx = v._fx0; v.fz = v._fz0; v.rx = v._rx0; v.rz = v._rz0; v.transition = v._tr0;
         v.mesh.position.set(v.x, v.y, v.z); v.mesh.rotation.y = v.heading;
         this.refreshVehicleCell(v, x, z);
@@ -483,6 +507,10 @@ export class TrafficStep {
             const vl = v.length / 2;
             this.grid.query(v.x, v.z, vl + 9, (o) => {
                 if (o === v || o.inactive || Math.abs(o.y - v.y) > 2) return;
+                // Sum of the two half-diagonals is bounded by the sum of
+                // half-widths and half-lengths, including a bus turning.
+                const span = vl + (v.width + o.length + o.width) * .5;
+                if (Math.abs(o.x - v.x) > span || Math.abs(o.z - v.z) > span) return;
                 const p = vvPen(v, o); if (p <= 0.05) return;
                 if (stepped) {
                     const p0 = vvPen(v, o, v._x0, v._z0, v._h0);
@@ -495,9 +523,12 @@ export class TrafficStep {
                     // further in (≤ NOSE_SWING_M overlap in all): the first step from rest swings a long body back onto its path (here
                     // 0.19 m and 0.17 rad after the recovery translations), and refusing it froze the bus, the junction and
                     // both queues for good. The follower then opens the contact as usual.
-                    const apart = (p0 > 0.05 && p < p0 + 0.04 && Math.hypot(v.x - o.x, v.z - o.z) > Math.hypot(v._x0 - o.x, v._z0 - o.z) + 0.005) ||
-                        (p0 > 0 && p < NOSE_SWING_M && noseInto(o, v) && !noseInto(v, o));
-                    if (p > p0 + 0.002 && !apart) worse = true;
+                    // Diverging centres can still swing corners into each other.
+                    // Cap the total contact for every per-step allowance.
+                    const minor = p < NOSE_SWING_M && (p <= p0 + 0.002 ||
+                        (p0 > 0.05 && p < p0 + 0.04 && Math.hypot(v.x - o.x, v.z - o.z) > Math.hypot(v._x0 - o.x, v._z0 - o.z) + 0.005) ||
+                        (p0 > 0 && noseInto(o, v) && !noseInto(v, o)));
+                    if (p > p0 + 1e-9 && !minor) worse = true;
                 }
                 if (p > hp) { hp = p; hit = o; }
             });
@@ -618,7 +649,9 @@ export class TrafficStep {
             let worse = false;
             this.peds.grid.query(v.x, v.z, v.length / 2 + 2, p => {
                 const pen = pedestrianPen(v, p);
-                if (pen > 0.01 && pen > pedestrianPen(v, p, v._x0, v._z0, v._h0) + 0.002) worse = true;
+                // Keep the centimetre allowance absolute. Even a 2 mm allowance
+                // per step lets a bus creep through a walker on repeated starts.
+                if (pen > 0.01 && pen > pedestrianPen(v, p, v._x0, v._z0, v._h0) + 1e-9) worse = true;
             });
             if (worse && this.revert(v)) { v.speed = 0; v.zeroWhy = 'pedGuard'; this.stats.pedGuard = (this.stats.pedGuard || 0) + 1; }
         }
@@ -629,8 +662,9 @@ export class TrafficStep {
         const e = v.edge, P = this.player;
         if (e.sharedLane) return false;
         const rx = v.rx, rz = v.rz;
-        const curOff = laneOffset(e, v.laneCur, v.dir) + v.latExtraCur;
-        const right = roadSideWidth(e, v.dir), left = roadSideWidth(e, -v.dir);
+        const curOff = laneOffset(e, v.laneCur, v.dir, v.s) + v.latExtraCur;
+        const right = roadSideWidth(e, v.dir) + deckSideExtra(e, v.dir, v.s);
+        const left = roadSideWidth(e, -v.dir) + deckSideExtra(e, -v.dir, v.s);
         const margin = 0.6;
         let shifts;
         if (isP) {
@@ -640,7 +674,7 @@ export class TrafficStep {
         // (2026-11-13, harness foot run in Floreasca: a hatch 1.1 m beyond Strada Garibaldi's kerb) where the car settles is its
         // target lane plus the shift; a stopped car has not yet moved to that lane (it steers only while moving), so a shift
         // that fits from where it stands (still in lane 1) could end beyond the kerb once it rolls into lane 0. Both fit now.
-        const finOff = laneOffset(e, v.lane, v.dir) + v.latExtraCur, outside = o => o + v.width / 2 > right + 0.3 || o - v.width / 2 < -left - 0.3;
+        const finOff = laneOffset(e, v.lane, v.dir, v.s) + v.latExtraCur, outside = o => o + v.width / 2 > right + 0.3 || o - v.width / 2 < -left - 0.3;
         let best = null;
         for (const sh of shifts) {
             const off = curOff + sh; // lateral offset from the centreline (right of travel = +)
@@ -657,7 +691,7 @@ export class TrafficStep {
     }
     /** no oncoming vehicle within `dist` ahead around lateral offset `off` */
     oncomingClear(v, off, dist) {
-        const e = v.edge; const curOff = laneOffset(e, v.laneCur, v.dir) + v.latExtraCur;
+        const e = v.edge; const curOff = laneOffset(e, v.laneCur, v.dir, v.s) + v.latExtraCur;
         const cx = v.x + v.fx * dist * 0.5 + v.rx * (off - curOff), cz = v.z + v.fz * dist * 0.5 + v.rz * (off - curOff);
         let ok = true;
         this.grid.query(cx, cz, dist * 0.5 + 4, (o) => {

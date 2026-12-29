@@ -48,9 +48,10 @@ export class Batch {
             const l = Math.hypot(this.nor[i], this.nor[i + 1], this.nor[i + 2]);
             if (!(l > 1e-6)) { this.nor[i] = 0; this.nor[i + 1] = 1; this.nor[i + 2] = 0; }
         }
-        let { pos, nor, col, mat, idx } = this, n = this.n;
+        let { pos, nor, col, mat, idx } = this, n = this.n, remap;
         if (weld) {
-            const map = new Map(), remap = new Uint32Array(n), P = [], N = [], Cc = [], Mm = []; let k = 0;
+            const map = new Map(), P = [], N = [], Cc = [], Mm = []; let k = 0;
+            remap = new Uint32Array(n);
             for (let i = 0; i < n; i++) {
                 const key = Math.round(pos[i * 3] * 5000) + ',' + Math.round(pos[i * 3 + 1] * 5000) + ',' + Math.round(pos[i * 3 + 2] * 5000) + ',' +
                     Math.round(nor[i * 3] * 60) + ',' + Math.round(nor[i * 3 + 1] * 60) + ',' + Math.round(nor[i * 3 + 2] * 60) + ',' +
@@ -73,6 +74,16 @@ export class Batch {
         g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
         g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
         if (withMat) g.setAttribute('aMat', new THREE.Float32BufferAttribute(mat, 4));
+        // Store exact hubs for the shared moving-car vertex shader. Tag only
+        // wheel geometry, never nearby arches, brakes on the body or trim.
+        if (this.hubs) {
+            const hubs = new THREE.BufferAttribute(new Float32Array(n * 4), 4);
+            const front = Math.min(...this.hubs.map(w => w.z));
+            for (const w of this.hubs) for (let i = w.start; i < w.end; i++)
+                hubs.setXYZW(remap ? remap[i] : i, w.x, w.wr, w.z, w.z === front ? 1 : 0);
+            g.setAttribute('aHub', hubs);
+            g.userData.wheelRadius = this.hubs[0].wr;
+        }
         g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
         g.computeBoundingSphere(); g.computeBoundingBox();
         return g;
@@ -214,6 +225,50 @@ export const GLASS = { r: 0.04, m: 0.6 }, HEAD = { e: 0.5, r: 0.12 }, DRL = { e:
 export const PAINT = { r: 0.32, m: 0.3, p: 1 };
 export const SIGN = (e = 0.9) => ({ e: 20 + e, r: 0.3 });
 
+/** Bake once into each finished model, after welding and before splitting it into tram sections or classic meshes.
+ *  On painted vertices the colour is a multiplier for that car's paint. The other parts already carry their albedo.
+ *  Work in the car's own frame so a hill, a turn or a reflection pass can't slide the shading across the body. */
+export function bakeFleetFinish(g) {
+    const { position, normal, color, aMat } = g.attributes;
+    const smooth = THREE.MathUtils.smoothstep;
+    const glassR = Math.fround(GLASS.r), glassM = Math.fround(GLASS.m), rimM = Math.fround(RIMM.m);
+    const glass = i => aMat.getY(i) === glassR && aMat.getZ(i) === glassM;
+    let sill = Infinity, lintel = -Infinity;
+    for (let i = 0; i < position.count; i++) if (glass(i)) {
+        const y = position.getY(i);
+        sill = Math.min(sill, y); lintel = Math.max(lintel, y);
+    }
+    for (let i = 0; i < position.count; i++) {
+        if (aMat.getX(i) !== 0) continue; // keep lamps and destination signs calibrated
+        const y = position.getY(i), up = normal.getY(i);
+        if (glass(i)) {
+            // Dark lower seal and a cooler, clearer upper edge. Keep each model's darker privacy glass.
+            const t = smooth(y, sill, lintel);
+            color.setXYZ(i, color.getX(i) * (0.62 + 0.78 * t), color.getY(i) * (0.66 + 1.04 * t), color.getZ(i) * (0.72 + 1.16 * t));
+            aMat.setY(i, GLASS.r + (1 - t) * 0.075);
+            continue;
+        }
+        const film = 1 - smooth(y, 0.12, 0.54);
+        let k = 1 - 0.24 * film;
+        if (aMat.getW(i) % 2 === 1) {
+            // Light catches the rolled shoulder. The sill, lower valance and underside pick up road dust.
+            const roll = Math.max(0, 4 * up * (1 - up));
+            k *= 1 + 0.09 * roll - 0.24 * Math.max(0, -up);
+            aMat.setY(i, aMat.getY(i) + 0.105 * film - 0.035 * roll);
+        } else if (aMat.getZ(i) === rimM || aMat.getY(i) === Math.fround(TYREM.r)) {
+            // The upper wheel sits in the arch's shade. A brighter machined edge remains around the spokes.
+            k *= 1 - 0.43 * smooth(y, 0.36, 0.65);
+            if (aMat.getZ(i) === rimM) {
+                const face = Math.abs(normal.getX(i));
+                k *= 0.65 + 0.39 * face;
+                aMat.setY(i, 0.41 - 0.14 * face);
+            }
+        }
+        color.setXYZ(i, color.getX(i) * k, color.getY(i) * k, color.getZ(i) * k);
+    }
+    return g;
+}
+
 // ---------------------------------------------------------------------------
 //  Wheels: a surface of revolution about the axle (x), built only where it can be seen
 // ---------------------------------------------------------------------------
@@ -275,12 +330,13 @@ function placed(b, part, x, y, z, sx, sr, color, mat) {
 }
 /** one wheel: centre (x, wr, z), s = side (+1 right, −1 left), tw = tyre width */
 export function wheel(b, x, wr, z, s, tw, { detail = 2, rim = C.rim, spokes = 5, twin = false } = {}) {
-    const w = wheelParts(detail, spokes, twin);
+    const w = wheelParts(detail, spokes, twin), start = b.n;
     placed(b, w.tyre, x, wr, z, s * tw, wr, C.tyre, TYREM);
     placed(b, w.lip, x, wr, z, s * tw, wr, rim, RIMM);
     placed(b, w.well, x, wr, z, s * tw, wr, '#1c1d20', { r: 0.6, m: 0.5 });
     if (w.disc) placed(b, w.disc, x, wr, z, s * tw, wr, '#8d9197', { r: 0.4, m: 0.9 });
     placed(b, w.face, x, wr, z, s * tw, wr, rim, RIMM);
+    (b.hubs ??= []).push({ start, end: b.n, x, wr, z });
 }
 /** wheels of a vehicle: each tyre's outer face `inset` m inside the half-width W / 2 */
 export function wheels(b, { W, wr, wz, tw = 0.22, inset = 0.04, rim = C.rim, spokes = 5, twin = false, detail = 2 }) {

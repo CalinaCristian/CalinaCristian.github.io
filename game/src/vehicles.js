@@ -1,5 +1,6 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { Batch, CARS, boxTruck, deliveryVan, kcmBus, policeCar, stbBus, stbTram, taxiCar } from './vehicle-models.js';
+import { bakeFleetFinish } from './vehicle-geom.js';
 import { ENV_MAP, bodyMat, fleetMaterial, getTaxiSign, parkedMaterial, partsMat } from './vehicle-materials.js';
 export { CAR_COLORS } from './vehicle-models.js';
 export { setVehicleSnow, setVehicleEnvMap } from './vehicle-materials.js';
@@ -84,6 +85,7 @@ function vehicleModel(kind, city) {
     if (!m) {
         m = cache[key] = BUILDERS[kind](c);
         m.key = key; m.kind = kind;
+        for (const g of new Set([m.geo, m.far, m.parked])) if (g) bakeFleetFinish(g);
         m.geo.computeBoundingSphere(); m.radius = Math.hypot(m.length / 2, m.width / 2, (m.height || 2) / 2);
         if (m.sections) m.sectionModels = sectionModels(m);
         // split into painted body + parts for the classic (non-instanced) meshes
@@ -173,11 +175,15 @@ export function forgetParkedCars(scene) { for (const pk of PARKED) { let top = p
 const idle = (fn) => (globalThis.requestIdleCallback ? globalThis.requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 0));
 /** the close-up model of m once it is built (built in idle time on the first request; null until then / when it has none) */
 function hiModel(m) {
-    if (m._hi === undefined) { m._hi = null; idle(() => { const g = m.hi; m._hi = g && g !== m.geo ? g : false; }); }
+    if (m._hi === undefined) { m._hi = null; idle(() => { const g = m.hi; m._hi = g && g !== m.geo ? bakeFleetFinish(g) : false; }); }
     return m._hi || null;
 }
 class Pool {
-    constructor(geo, cast, mat = fleetMaterial()) { this.base = geo; this.cast = cast; this.mat = mat; this.cap = 0; this.n = 0; this.mesh = null; this.grow(32); }
+    constructor(geo, cast, mat) {
+        this.base = geo; this.cast = cast; this.radius = mat ? 0 : geo.userData.wheelRadius;
+        this.mat = mat || fleetMaterial(!!this.radius);
+        this.cap = 0; this.n = 0; this.mesh = null; this.grow(32);
+    }
     grow(cap) {
         const old = this.mesh;
         const g = new THREE.BufferGeometry();
@@ -186,6 +192,11 @@ class Pool {
         this.paint = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); this.paint.setUsage(THREE.DynamicDrawUsage);
         this.lb = new THREE.InstancedBufferAttribute(new Float32Array(cap * 2), 2); this.lb.setUsage(THREE.DynamicDrawUsage);
         g.setAttribute('aPaint', this.paint); g.setAttribute('aLB', this.lb);
+        if (this.radius) {
+            this.motion = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
+            if (old) this.motion.array.set(old.geometry.attributes.aWheelMotion.array);
+            g.setAttribute('aWheelMotion', this.motion);
+        }
         const mesh = new THREE.InstancedMesh(g, this.mat, cap);
         mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
         mesh.frustumCulled = false; mesh.castShadow = this.cast; mesh.receiveShadow = true; mesh.count = 0;
@@ -265,6 +276,10 @@ function fleetBeforeRender(renderer, scene, camera) {
         p.mesh.instanceMatrix.array.set(e, i * 16);
         p.paint.array[i * 3] = u._paint.r; p.paint.array[i * 3 + 1] = u._paint.g; p.paint.array[i * 3 + 2] = u._paint.b;
         p.lb.array[i * 2] = u._lights ? 1 : 0; p.lb.array[i * 2 + 1] = u._brake ?? u._brakeK;
+        if (p.motion) {
+            const spin = -(u.wheelTravel || 0) / p.radius, steer = u.wheelSteer || 0;
+            p.motion.setXYZW(i, Math.cos(spin), Math.sin(spin), Math.cos(steer), Math.sin(steer));
+        }
         if (near) nNear++; else nFar++;
         if (hi) nHi++;
     }
@@ -317,7 +332,7 @@ function fleetBeforeRender(renderer, scene, camera) {
         const mesh = p.mesh;
         if (p.n && mesh.parent !== scene) scene.add(mesh);
         mesh.count = p.n; mesh.visible = p.n > 0;
-        if (p.n) { mesh.instanceMatrix.needsUpdate = true; p.paint.needsUpdate = true; p.lb.needsUpdate = true; }
+        if (p.n) { mesh.instanceMatrix.needsUpdate = true; p.paint.needsUpdate = true; p.lb.needsUpdate = true; if (p.motion) p.motion.needsUpdate = true; }
     }
     signs?.finish();
     Object.assign(fleetStats, { instances: nNear + nFar, near: nNear, far: nFar, hi: nHi, parkedNear: nPark, culled: nCull, pools: pools.size, ms: Math.round((performance.now() - t0) * 100) / 100 });

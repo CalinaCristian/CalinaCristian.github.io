@@ -4,6 +4,7 @@
 // ============================================================================
 import { emitReviewedStreetBridgeRailings, emitStreetLevelWaterBridgeRailings } from './water-bridge-railings.js';
 import { splitMeshByTiles } from './mesh-tiles.js';
+import { sameFascia } from './facade-sign-layout.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { clamp, pointInPolygon } from './util.js';
 import { rgb } from './geobuild.js';
@@ -174,7 +175,7 @@ export function buildRailingNetwork(ctx) {
     if (basarabBlue.ic > 0) {
         const mesh = new THREE.Mesh(basarabBlue.build(), new THREE.MeshStandardMaterial({ vertexColors: true, emissive: '#2444ff', emissiveIntensity: 0, roughness: 0.6 }));
         mesh.material.userData.nightEmissive = 2.2; mesh.name = 'Basarab night light band (estimate)'; mesh.castShadow = true; // (r2-perf-6: the band is the fascia now, drawBasarabGuard; it casts the fascia's shadow)
-        group.add(splitMeshByTiles(mesh, 125)); // (tiles: culled out of view, same geometry)
+        group.add(splitMeshByTiles(mesh, 50, { batch: true })); // one draw per camera, including the shadow pass
     }
     const treeClear = []; // (after round 6) {x, z, r}: no trees here (fuel forecourts)
     const addPropColl = (x, z, r, kind = 'prop') => propColl.push({ x, z, r, hw: r, hd: r, angle: 0, poly: null, h: 3, prop: true, kind });
@@ -274,9 +275,7 @@ export function buildRailingNetwork(ctx) {
         // Bd. Banu Manta 2) and the other appended units showed a small board on a plain wall
         if (pb && data.poiSources?.[poiIndex] && data.poiKinds[r[0]] !== 'hotel' && !(pb.flags & 32) && /^(interwar|eclectic|civic|bloc|plain)$/.test(pb.style) && pb.h > 6) pb.flags |= 1;
         if (!pb || pb.poiSign != null || !(pb.flags & 2) || !pb.name || !text || pb.cv) continue;
-        const nrm = (t) => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-        const a = nrm(pb.name), c2 = nrm(text);
-        if (a && c2 && (a.includes(c2) || c2.includes(a) || a.split(' ')[0] === c2.split(' ')[0])) pb.poiSign = poiIndex;
+        if (sameFascia(pb.name, text)) pb.poiSign = poiIndex;
     }
     return {
         addPropColl, fenceSegs, railingNetwork, reviewedBridgeRailings, treeClear, waterBridgeRailings,

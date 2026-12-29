@@ -66,30 +66,49 @@ function partsMaterial(lights) {
     return track(m);
 }
 /** instanced fleet material: one draw call per kind × LOD; per instance aPaint (linear rgb) + aLB (lights, brake) */
-let FLEET_MAT = null, PARKED_MAT = null;
+let FLEET_MAT = null, ROLLING_MAT = null, PARKED_MAT = null;
 /** parked lots: same shader, half the sky reflection (dusty, seen from above they otherwise read washed-out next to the matte world) */
-export function parkedMaterial() { if (!PARKED_MAT) { PARKED_MAT = addSnow(newFleetMaterial(0.5), SNOW_PARKED); PARKED_MAT.userData.envScale = 0.5; PARKED_MAT.roughness = 1.6; PARKED_MAT.metalness = 0.4; } return PARKED_MAT; } // (roughness / metalness scale the per-vertex aMat values: paint 0.32 → 0.51, metal 0.3 → 0.12)
-export function fleetMaterial() { return FLEET_MAT || (FLEET_MAT = addSnow(newFleetMaterial(1.05))); }
-function newFleetMaterial(envI) {
+export function parkedMaterial() { if (!PARKED_MAT) { PARKED_MAT = addSnow(newFleetMaterial(0.5), SNOW_PARKED, true); PARKED_MAT.userData.envScale = 0.5; PARKED_MAT.roughness = 1.6; PARKED_MAT.metalness = 0.4; } return PARKED_MAT; } // (roughness / metalness scale the per-vertex aMat values: paint 0.32 → 0.51, metal 0.3 → 0.12)
+export function fleetMaterial(rolling = false) {
+    if (rolling) return ROLLING_MAT ??= addSnow(newFleetMaterial(1.05, true), SNOW_MOVING, true);
+    return FLEET_MAT ??= addSnow(newFleetMaterial(1.05), SNOW_MOVING, true);
+}
+function newFleetMaterial(envI, rolling = false) {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: envI });
     m.onBeforeCompile = (sh) => {
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMat;\nattribute vec3 aPaint;\nattribute vec2 aLB;\nvarying vec4 vMat;\nvarying vec2 vLB;\nvarying float vCarY;')
-            .replace('#include <color_vertex>', '#include <color_vertex>\nvColor.rgb = mix(color.rgb, aPaint, mod(aMat.w, 2.0));')
-            .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = vec4(aMat.xyz, mod(aMat.w, 2.0)); vLB = aLB; vCarY = position.y;')
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aMat;\nattribute vec3 aPaint;\nattribute vec2 aLB;\nvarying vec4 vMat;\nvarying vec2 vLB;')
+            .replace('#include <color_vertex>', `#include <color_vertex>
+                vMat = vec4(aMat.xyz, mod(aMat.w, 2.0)); vLB = aLB;
+                vColor.rgb *= mix(vec3(1.0), aPaint, vMat.w);`)
             .replace('#include <project_vertex>', '#include <project_vertex>\n' + LAYER_GLSL);
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMat;\nvarying vec2 vLB;\nvarying float vCarY;')
+        if (rolling) {
+            // In vehicle space +X is the axle, -Z is forward. Roll first,
+            // then turn the front pair about their own vertical kingpins.
+            sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+                attribute vec4 aHub;
+                attribute vec4 aWheelMotion;
+                vec3 wheelRotate(vec3 v) {
+                    vec4 w = aWheelMotion;
+                    v.yz = mat2(w.x, w.y, -w.y, w.x) * v.yz;
+                    if (aHub.w > .5) v.xz = mat2(w.z, -w.w, w.w, w.z) * v.xz;
+                    return v;
+                }`)
+                .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+                    if (aHub.y > 0.) objectNormal = wheelRotate(objectNormal);`)
+                .replace('#include <begin_vertex>', `#include <begin_vertex>
+                    if (aHub.y > 0.) transformed = aHub.xyz + wheelRotate(transformed - aHub.xyz);`);
+        }
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vMat;\nvarying vec2 vLB;')
             .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vMat.y;')
-            // clear coat on the paint (aMat.w): the shallower the view, the more of the sky it mirrors; road film on the
-            // sills and lower doors (the body's own height, 0 = road)
+            // Clear coat mirrors more of the sky at shallow angles. Road film is baked into the shared model.
             .replace('#include <metalnessmap_fragment>', `float metalnessFactor = metalness * vMat.z;
                 float ccF = pow(1.0 - abs(dot(normalize(vNormal), normalize(vViewPosition))), 2.5) * vMat.w;
-                diffuseColor.rgb *= mix(0.76, 1.0, smoothstep(0.12, 0.5, vCarY));
                 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), ccF * 0.6);
                 metalnessFactor = mix(metalnessFactor, 0.95, ccF * 0.85); roughnessFactor = mix(roughnessFactor, 0.06, ccF);`)
             .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + EMIS_GLSL);
         softLamps(sh);
     };
-    m.customProgramCacheKey = () => 'vehicleFleet5';
+    m.customProgramCacheKey = () => rolling ? 'vehicleFleet7Wheels' : 'vehicleFleet6';
     m.userData.envScale = envI;
     return track(m);
 }
@@ -142,7 +161,7 @@ export function partsMat(light, brake) {
 }
 const bodyMats = {};
 export function bodyMat(color) {
-    return bodyMats[color] || (bodyMats[color] = track(addSnow(new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.3, envMapIntensity: 1.1 }))));
+    return bodyMats[color] || (bodyMats[color] = track(addSnow(new THREE.MeshStandardMaterial({ color, vertexColors: true, roughness: 0.32, metalness: 0.3, envMapIntensity: 1.1 }))));
 }
 
 // ---------------------------------------------------------------------------
@@ -152,7 +171,9 @@ export function bodyMat(color) {
 const SNOW_PARKED = { value: 0 }, SNOW_MOVING = { value: 0 };
 /** snow cover 0..1 (render.js: the weather's snowCover); moving cars get ~55 % of it */
 export function setVehicleSnow(k = 0) { k = Math.max(0, Math.min(1, +k || 0)); SNOW_PARKED.value = k; SNOW_MOVING.value = k * 0.55; }
-function addSnow(m, uni = SNOW_MOVING) {
+// The fleet combines glass, lights, trim and paint in one mesh. vMat.w is its decoded paint bit, independent
+// of the depth layer and baked roughness. Classic body meshes already contain only paint.
+function addSnow(m, uni = SNOW_MOVING, fleet = false) {
     const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
     m.onBeforeCompile = (sh, r) => {
         prev?.call(m, sh, r);
@@ -165,12 +186,12 @@ function addSnow(m, uni = SNOW_MOVING) {
                 #endif
                   vec3 snW = mat3(modelMatrix) * snN; vSnowY = dot(snW, snW) > 1e-10 ? normalize(snW).y : 0.0; }`);
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSnowY;\nuniform float uSnow;')
-            .replace('#include <normal_fragment_begin>', `float snK = uSnow * smoothstep(0.45, 0.85, vSnowY);
+            .replace('#include <normal_fragment_begin>', `float snK = uSnow${fleet ? ' * vMat.w' : ''} * smoothstep(0.45, 0.85, vSnowY);
                 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.89, 0.93), snK); roughnessFactor = mix(roughnessFactor, 0.8, snK); metalnessFactor *= 1.0 - snK;
                 #include <normal_fragment_begin>`);
     };
     const base = prevKey ? prevKey.call(m) : '';
-    m.customProgramCacheKey = () => base + '|snow' + (uni === SNOW_PARKED ? 'P' : 'M');
+    m.customProgramCacheKey = () => base + '|snow2' + (uni === SNOW_PARKED ? 'P' : 'M');
     return m;
 }
 

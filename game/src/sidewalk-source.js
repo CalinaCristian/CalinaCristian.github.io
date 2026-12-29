@@ -30,6 +30,12 @@ export function sourceSidewalkSides(data, edge) {
     const explicit = ['sidewalk', 'sidewalk:both', 'sidewalk:left', 'sidewalk:right'].some(k => !absent(tags[k]));
     const result = { rightM: width, leftM: width, explicit, sourceId: source?.sourceId || null, sourceForward: null,
         basis: gap && tags !== source?.tags ? 'documented exception: side tag OSM lacks (SIDE_TAG_GAPS)' : explicit ? 'literal original-source sidewalk side tags' : 'unchanged inferred fallback; source side tags absent' };
+    // Parking spaces open directly onto their aisle. Continuous raised
+    // pavements here fenced in both stall rows and the valet lanes. Leave
+    // separately mapped paths, explicit sidewalks and normal access roads alone.
+    if (!explicit && tags.highway === 'service' && tags.service === 'parking_aisle' &&
+        !edge.bridge && !edge.tunnel && !edge.deckWalk && !edge.roadWidthSource)
+        return { ...result, rightM: 0, leftM: 0, basis: 'open stall access on a mapped parking aisle' };
     if (!explicit) return result;
     const forward = sourceDirection(source, edge); result.sourceForward = forward;
     if (forward == null) return { ...result, unresolved: 'source-way direction not uniquely matched; inferred fallback retained' };

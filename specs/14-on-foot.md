@@ -36,6 +36,14 @@ of the rowing boat the legs reach out to the bow and the hands hold the oar hand
 camera is away from the eye (camera rides, the drone, the framed board games, the flight), in the car and on the bike
 (their own rigs), and its arms are hidden while a visit shows hands of its own (a held glass, the fish, the dance).
 
+## Basketball at C.A. Rosetti
+
+E picks up the ball and shoots. B drops it. Touch players have equivalent buttons.
+The walking rig uses its own hands to cradle the ball through the stride. A downward glance
+keeps the ball in front of the torso. The arc follows the fixed-step simulation including
+the rim and backboard. Green and “Shot lined up” mark a predicted basket. Shooting takes
+the last displayed release, even if the next frame moves the player or the camera.
+
 ## Acceptance
 - Exit/enter works in every district; can't fall through the world; can't get stuck (R reset on foot → nearest sidewalk).
 - Harness scenario `foot`: exit, walk 200 m along sidewalks, cross at a zebra, enter an office, return, drive away — no issues.

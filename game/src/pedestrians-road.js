@@ -3,6 +3,7 @@
 import { angleLerp, clamp } from './util.js';
 import { turnAngle } from './nav.js';
 import { PED_R, walkerLevel } from './traffic-shared.js';
+import { startFall } from './pedestrian-fall.js';
 
 const T_BUC = (peds) => peds.t.buc;
 
@@ -40,13 +41,14 @@ export class PedestriansRoad {
         return previous > before + 1e-6;
     }
     /** gap from vehicle front to the nearest pedestrian on the carriageway in its path */
-    obstacleGap(v, look, dt = 1 / 30, inBox = false) {
+    obstacleGap(v, look, dt = 1 / 30, inBox = false, crossings = this.grid) {
+        if (crossings.items?.length === 0) return Infinity;
         let gap = Infinity; const half = v.length / 2;
         // (Piața Unirii: a car inside the box waited for minutes as walkers crossed one after another a metre beside its
         // path) a car committed inside a junction box clears it, yielding to a walker in its own path only; the walkers
         // beside it keep their distance by themselves (avoidVehicles) and the pedestrian guard keeps the body off them
         const side = inBox ? 0.5 : 1.2, fx = inBox ? -Math.sin(v.heading) : v.fx, fz = inBox ? -Math.cos(v.heading) : v.fz, rx = inBox ? -fz : v.rx, rz = inBox ? fx : v.rz;
-        this.grid.query(v.x + fx * look * 0.5, v.z + fz * look * 0.5, look * 0.5 + 2, (p) => {
+        crossings.query(v.x + fx * look * 0.5, v.z + fz * look * 0.5, look * 0.5 + 2, (p) => {
             if (!p.onRoad) return;
             const dx = p.x - v.x, dz = p.z - v.z; const f = dx * fx + dz * fz; if (f <= 0) return;
             const l = dx * rx + dz * rz; if (Math.abs(l) > v.width * 0.5 + side) return;
@@ -136,11 +138,21 @@ export class PedestriansRoad {
         const ax = (v) => { const fx = -Math.sin(v.heading), fz = -Math.cos(v.heading); return [fx, fz, -fz, fx]; };
         const sd = (v, a, x, z) => { const dx = x - v.x, dz = z - v.z; return Math.max(Math.abs(dx * a[0] + dz * a[1]) - v.length / 2, Math.abs(dx * a[2] + dz * a[3]) - v.width / 2); };
         if (moved) {
+            // The refusal test covers a larger box than push-out on the
+            // same heading. A clear pass certifies both at this position.
+            let close = false;
             T.grid.query(p.x, p.z, 10, (v) => {
                 if (blocked || v.inactive || !walkerLevel(v, p.deckY)) return;
+                const reach = (v.length + v.width) * .5 + 2 * (R + M);
+                if (Math.abs(p.x - v.x) > reach || Math.abs(p.z - v.z) > reach) return;
                 const a = ax(v), n = sd(v, a, p.x, p.z); if (n >= R + M) return;
+                close = true;
                 if (n < sd(v, a, ox, oz) - 1e-4) blocked = true;
             });
+            if (!close) {
+                p._vehicleClearFrame = this._fr; p._vehicleClearX = p.x; p._vehicleClearZ = p.z;
+                return false;
+            }
             if (blocked) { p.x = ox; p.z = oz; }
         }
         let pushed = false;
@@ -182,13 +194,11 @@ export class PedestriansRoad {
         return hit;
     }
     /** knocked over by the player */
-    knock(p, fx, fz, strength) {
+    knock(p, fx, fz, strength, offset=0) {
         if (p.state === 'down') return false;
         p.prev = p.state; p.state = 'down'; p.downT = 4 + Math.min(4, strength * 0.3);
-        // (2026-11-08, owner: "they teleport instead of being hit") thrown along the hit, sliding to a stop over ≈ 0.4 s
-        // (was a 1.2 m jump in one frame); they get up and walk back to their sidewalk line (was a snap back onto it)
-        const v0 = clamp(2.5 + strength * 0.45, 3, 9), fl = Math.hypot(fx, fz) || 1; p.flyX = fx / fl * v0; p.flyZ = fz / fl * v0;
-        p.fallDir = Math.atan2(-fx, -fz);
+        p.fall = startFall(p, (x,z)=>this.fallFloor(p,x,z), fx, fz, strength, offset);
+        p.talkT=0; p.talkTo=null; p.onRoad=true;
         return true;
     }
     /**
@@ -209,7 +219,9 @@ export class PedestriansRoad {
             grid.query(p.x, p.z, 1.1, (q) => {
                 if (q.i <= p.i || q.state === 'down') return;
                 const D = (p.reach || PED_R) + (q.reach || PED_R);
-                let dx = q.x - p.x, dz = q.z - p.z; const d = Math.hypot(dx, dz); if (d >= D) return;
+                let dx = q.x - p.x, dz = q.z - p.z;
+                if (Math.abs(dx) >= D || Math.abs(dz) >= D) return;
+                const d = Math.hypot(dx, dz); if (d >= D) return;
                 if (d < 1e-3) { const a = (p.i * 2.399) % 6.283; dx = Math.cos(a); dz = Math.sin(a); } else { dx /= d; dz /= d; }
                 const fp = fixed(p), fq = fixed(q); if (fp && fq) return;
                 const ov = D - d, kp = fq ? 1 : fp ? 0 : 0.5, kq = 1 - kp;

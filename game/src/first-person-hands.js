@@ -98,6 +98,58 @@ function closeOn(cy, cz, need, jy, jz, L, from, to) {
     return to;
 }
 
+// In one-hand driving the selector hand stays put while head bob moves the
+// forearm. The last bone turns the wrist. Find the skin suffix it can affect,
+// then include the neighbouring vertices whose smooth normals depend on it.
+function driverSkinCache(hands) {
+    const { bone, idx } = hands.skin, wrist = Math.max(0, bone.indexOf(BONES - 1) >> 2);
+    let normal = wrist;
+    for (let i = 0; i < idx.length; i += 3) {
+        if (idx[i] >= wrist || idx[i + 1] >= wrist || idx[i + 2] >= wrist)
+            normal = Math.min(normal, idx[i], idx[i + 1], idx[i + 2]);
+    }
+    const first = Math.floor(idx.findIndex(v => v >= normal) / 3) * 3;
+    // Some of those triangles also touch earlier, unchanged normals. Save
+    // that narrow seam during a partial update to keep the hot loop branchless.
+    let seam = normal;
+    for (let i = first; i < idx.length; i++) seam = Math.min(seam, idx[i]);
+    const border = [0, hands.SIDE].map(base => hands.nor.subarray((base + seam) * 3, (base + normal) * 3));
+    const saved = new Float32Array(border[0].length);
+    const values = new Float64Array(12 + hands.M.length + 9);
+    return { wrist, normal, first, values, previous: [null, null], border, saved };
+}
+
+// Compare the exact inputs to skinning after all grip, horn, body and joint
+// animation has advanced. The shared bone array alone cannot identify a pose.
+function firstMovedVertex(hands, side, ox, oy, oz, wrist, forearm) {
+    const cache = hands.driverCache, next = cache.values, prev = cache.previous[side], q = hands.pose[side];
+    next[0] = ox; next[1] = oy; next[2] = oz;
+    q.x.toArray(next, 3); q.y.toArray(next, 6); q.z.toArray(next, 9);
+    next.set(hands.M, 12);
+    const sleeve = 12 + hands.M.length;
+    wrist.toArray(next, sleeve); forearm.toArray(next, sleeve + 3); q.shoulder.toArray(next, sleeve + 6);
+    if (!prev) { cache.previous[side] = next.slice(); return 0; }
+    let i = 0;
+    while (i < next.length && Object.is(next[i], prev[i])) i++;
+    if (i === next.length) return hands.SIDE;
+    prev.set(next);
+    if (i < sleeve - 12) return 0;
+    return i < sleeve ? cache.wrist : hands.NV;
+}
+
+function uploadArms(attr, size, left, right) {
+    // Multiple updates before the next render (e.g. looking back) must
+    // include all earlier changes without accumulating unbounded ranges.
+    if (attr.updateRanges.length || (!left && !right)) {
+        attr.clearUpdateRanges();
+        attr.addUpdateRange(0, attr.array.length);
+    } else {
+        if (left < size) attr.addUpdateRange(left * 3, (size - left) * 3);
+        if (right < size) attr.addUpdateRange((size + right) * 3, (size - right) * 3);
+    }
+    attr.needsUpdate = true;
+}
+
 /**
  * Both arms as one mesh. `material` needs vertex colours; with `aMat` the geometry also carries the cockpit material's
  * per-vertex (emissive, roughness, metalness, layer). Set the two poses (hands.pose[0] left, [1] right), then write().
@@ -140,7 +192,14 @@ export class FirstPersonHands {
         this.pose = [newPose(), newPose()];
     }
     /** place every vertex of both arms from the poses */
-    write() { this.side(0); this.side(1); this.posAttr.needsUpdate = true; this.norAttr.needsUpdate = true; }
+    write() {
+        const left = this.side(0), right = this.side(1);
+        if (!this.driverCache) { this.posAttr.needsUpdate = true; this.norAttr.needsUpdate = true; return; }
+        if (left === this.SIDE && right === this.SIDE) return;
+        uploadArms(this.posAttr, this.SIDE, left, right);
+        uploadArms(this.norAttr, this.SIDE, left === this.driverCache.wrist ? this.driverCache.normal : left,
+            right === this.driverCache.wrist ? this.driverCache.normal : right);
+    }
     /** how far behind the knuckle joints a pose's hand touches what it holds (m) */
     gripOf(q) { return q.grip >= 0 ? q.grip : GRIP * smooth(q.curl * 1.4); }
     /** the hand-space point of a pose that lies on q.o → this.at; for a pinch also where the thumb's tip goes → this.tip */
@@ -241,7 +300,9 @@ export class FirstPersonHands {
         this.bones(q, mx * _f.dot(X), _f.dot(Y), _f.dot(Z)); const A = this.anchor(q);
         // ---- skin: every vertex follows its bones
         const SP = S.pos, SB = S.bone, SW = S.weight, ox = O.x - X.x * mx * A[0] - Y.x * A[1] - Z.x * A[2], oy = O.y - X.y * mx * A[0] - Y.y * A[1] - Z.y * A[2], oz = O.z - X.z * mx * A[0] - Y.z * A[1] - Z.z * A[2];
-        for (let v = 0; v < NV; v++) {
+        const start = this.driverCache ? firstMovedVertex(this, side, ox, oy, oz, W, _f) : 0;
+        if (start === this.SIDE) return start;
+        for (let v = start; v < NV; v++) {
             const x = SP[v * 3], y = SP[v * 3 + 1], z = SP[v * 3 + 2]; let lx = 0, ly = 0, lz = 0;
             for (let k = 0; k < 4; k++) {
                 const w = SW[v * 4 + k]; if (w === 0) break; const b = SB[v * 4 + k] * 12;
@@ -249,17 +310,23 @@ export class FirstPersonHands {
             }
             lx *= mx; const o = (base + v) * 3;
             P[o] = ox + X.x * lx + Y.x * ly + Z.x * lz; P[o + 1] = oy + X.y * lx + Y.y * ly + Z.y * lz; P[o + 2] = oz + X.z * lx + Y.z * ly + Z.z * lz;
-            N[o] = 0; N[o + 1] = 0; N[o + 2] = 0;
         }
         // smooth normals from the placed skin
         const I = this.index, i0 = side * this.sideTris * 3;
-        for (let i = i0, e = i0 + this.skinTris * 3; i < e; i += 3) {
+        const partial = start > 0 && start < NV, cache = this.driverCache;
+        const normal = partial ? cache.normal : start;
+        const first = partial ? cache.first : start === NV ? this.skinTris * 3 : 0;
+        if (partial) cache.saved.set(cache.border[side]);
+        const from = (base + normal) * 3;
+        N.fill(0, from, (base + NV) * 3);
+        for (let i = i0 + first, e = i0 + this.skinTris * 3; i < e; i += 3) {
             const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3;
             const ux = P[b] - P[a], uy = P[b + 1] - P[a + 1], uz = P[b + 2] - P[a + 2], vx = P[c] - P[a], vy = P[c + 1] - P[a + 1], vz = P[c + 2] - P[a + 2];
             const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
             N[a] += nx; N[a + 1] += ny; N[a + 2] += nz; N[b] += nx; N[b + 1] += ny; N[b + 2] += nz; N[c] += nx; N[c + 1] += ny; N[c + 2] += nz;
         }
-        for (let v = 0; v < NV; v++) { const o = (base + v) * 3, l = Math.hypot(N[o], N[o + 1], N[o + 2]) || 1; N[o] /= l; N[o + 1] /= l; N[o + 2] /= l; }
+        if (partial) cache.border[side].set(cache.saved);
+        for (let v = normal; v < NV; v++) { const o = (base + v) * 3, l = Math.hypot(N[o], N[o + 1], N[o + 2]) || 1; N[o] /= l; N[o + 1] /= l; N[o + 2] /= l; }
         // ---- sleeve: cuff → forearm → elbow → upper arm, one skin bent in the plane of the three points
         const E = _e.copy(W).addScaledVector(_f, FOREARM);
         _u.subVectors(q.shoulder, E); const upper = _u.length() || 1; _u.multiplyScalar(1 / upper);
@@ -283,6 +350,7 @@ export class FirstPersonHands {
         }
         o = (ab + ARM_VERTS - 1) * 3; // the shoulder's rounded end
         P[o] = q.shoulder.x + _u.x * SHOULDER_CAP; P[o + 1] = q.shoulder.y + _u.y * SHOULDER_CAP; P[o + 2] = q.shoulder.z + _u.z * SHOULDER_CAP; N[o] = _u.x; N[o + 1] = _u.y; N[o + 2] = _u.z;
+        return start;
     }
 }
 const _d = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], _q = [0, 0, 0], _z = [0, 0, 0], Z_AXIS = [0, 0, 1];
@@ -564,6 +632,7 @@ const XARM = { down: 0.6, out: 0.1, lift: 0.015, dip: 0.1, roll: 1, square: 0.3,
 const BACK_EYE = 0.3, FLEX = 0.85, FOLLOW = 1.5, ADAPT = 0.2; // the least the back of a hand on the rim faces the driver's eye (cos); rad the wrist bends at most; how hard the elbow follows the hand; share of the forearm's pull the grip gives in to
 export function makeDriverHands(material, wheel, { rest = null, body = null } = {}) {
     const hands = new FirstPersonHands(material, { aMat: true, name: 'driver-hands' });
+    hands.driverCache = driverSkinCache(hands);
     const C = wheel.pos, R = wheel.r, tube = wheel.tube + 0.0012;
     const ax = new THREE.Vector3(0, -Math.sin(wheel.tilt), Math.cos(wheel.tilt)), up = new THREE.Vector3(0, Math.cos(wheel.tilt), Math.sin(wheel.tilt)), ex = new THREE.Vector3(1, 0, 0);
     const rad = new THREE.Vector3(), tan = new THREE.Vector3(), hO = new THREE.Vector3(), hX = new THREE.Vector3(), hY = new THREE.Vector3(), hZ = new THREE.Vector3(), wr = new THREE.Vector3(), dir = new THREE.Vector3(), pole = new THREE.Vector3();

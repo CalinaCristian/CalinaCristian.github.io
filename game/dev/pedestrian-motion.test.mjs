@@ -36,6 +36,18 @@ recovering.state='legs';recovering.recovery={x:14,z:4.6,state:'walk',onRoad:fals
 const r=run(recovery.C,240);assert.ok(r.minimum>=.6-1e-6);assert.ok(recovering.x>13.8,'a recovery target is reached around a standing body without a warp');assert.ok(r.maxStep<.13);
 assert.deepEqual([standing.x,standing.z],[11.1,4.6],'an already clear waiting person retains the source pose');
 
+// A replan from the carriageway has an explicit leg to the sidewalk. On
+// arrival the old lateral distance to the kerb must not be applied again.
+const roadExit = scene(), walker = roadExit.person(1, 40);
+walker.z = 1; roadExit.C.list = [walker];
+assert.ok(roadExit.C.replanWalk(walker));
+assert.ok(walker.legs[0].escape && walker.onRoad);
+const destination = walker.legs[0].z;
+assert.equal(walker.z, 1, 'replanning starts at the actual position');
+assert.ok(run(roadExit.C, 78).maxStep < .13);
+assert.equal(walker.state, 'walk', 'reaching the kerb ends the escape instead of walking back into traffic');
+assert.ok(!walker.onRoad && !walker.recovery && Math.abs(walker.z - destination) < .1);
+
 // Refusing the endpoint must precede node planning and leg/recovery consumption.
 // Check both the blocked frame and the later frames for a delayed pose jump.
 const nodeCase=scene(),end=nodeCase.person(1,199.985),nodeWait=nodeCase.person(2,200.59);

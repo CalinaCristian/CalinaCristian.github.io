@@ -175,6 +175,17 @@ export function buildHandSkin() {
     return { pos: Float32Array.from(pos), nor, idx: Uint16Array.from(idx), bone, weight, col,
         fingers: S.fingers.map((f) => ({ dir: f.dir, joints: f.joints })), thumb: S.thumb.joints };
 }
-let SKIN = null;
-/** the one hand skin of the game (built on first use) */
+let SKIN = null, preparing = false;
+// Both the driver and the walker use this same rest pose. A title-screen
+// worker may hand it over early, but neither mode waits for a worker.
+export async function primeHandSkin(pool) {
+    if (SKIN || preparing || !pool || pool.size < 2 || !pool.idle()) return;
+    preparing = true;
+    try {
+        const { skin } = await pool.job({ type: 'handSkin' });
+        SKIN ??= skin; // a synchronous first use may have won the race
+    } catch { /* unsupported worker import or failed pool: build on first use */ }
+    finally { preparing = false; }
+}
+/** the one hand skin of the game */
 export function handSkin() { return SKIN || (SKIN = buildHandSkin()); }

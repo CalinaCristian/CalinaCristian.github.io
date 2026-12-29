@@ -46,12 +46,13 @@ const crowd = makeCrowd({ max: N, city, season, rng, castShadow: shadow }); crow
 const yaw = Math.PI + (+(q.get('yaw') || 0)), gap = +(q.get('gap') || (one ? 1.15 : 0.9));
 for (let i = 0; i < N; i++) {
     const o = show === 'outfits' ? OUTFITS[i] : dressFor(city, season, null, rng); if (q.get('coat') === '1') o.flags |= F.coat; crowd.dress(i, o);
-    const at = { x: (i - (N - 1) / 2) * gap, z: 0, yaw };
+    const at = { x: (i - (N - 1) / 2) * gap, z: 0, yaw, scale: +(q.get('scale') || 1) };
     if (one) { crowd.dress(i, { ...base, top: q.get('top') || '#c9c2b5', bottom: '#2c3e5c', flags: (CASE.flags || []).reduce((f, k) => f | F[k], 0) }); crowd.set(i, { ...at, yaw: yaw + VIEWS[i], pose: CASE.pose || 0, prop: CASE.prop || null, amp: CASE.amp || 0, phase: CASE.phase || 0, head: +(q.get('head') || 0) }); }
     else if (show === 'walk') crowd.set(i, { ...at, phase: i * Math.PI / 4, amp: 1 });
     else if (show === 'poses') crowd.set(i, { ...at, pose: POSES[i][0], prop: POSES[i][1] || null });
     else crowd.set(i, { ...at, pose: q.get('pose') || 0, prop: q.get('prop') || undefined, phase: +(q.get('phase') || 0), amp: +(q.get('amp') || 0) });
 }
 window.crowdTriangles = crowdTriangles(); window.crowdCases = Object.keys(CASES);
+await crowd.object.children[0]?.material?.userData?.portraitsReady;
 for (let k = 0; k < 3; k++) r.render(scene, cam); window.ready = true;
 </script></body></html>

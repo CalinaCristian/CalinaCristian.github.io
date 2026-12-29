@@ -36,7 +36,8 @@ run('a physically clear angled descent passes the spherical opening', () => {
 run('the visible aimed pose is the real fixed-speed release', () => {
     const control = Object.create(RosettiBasketball.prototype), camera = new THREE.PerspectiveCamera();
     camera.position.set(-4, 1.65, 0); camera.rotation.set(0.5, -Math.PI / 2, 0, 'YXZ');
-    Object.assign(control, { game: { camera }, source: new THREE.Group(), physics: new BasketballPhysics(court), held: true, arc: { visible: true }, available: () => true, syncMesh: () => {} });
+    Object.assign(control, { game: { camera, foot: { heading: -Math.PI / 2 } }, offset: new THREE.Vector3(0,-.26,-.55),
+        source: new THREE.Group(), physics: new BasketballPhysics(court), held: true, arc: { visible: true }, available: () => true, syncMesh: () => {} });
     const aimed = control.pose(), predicted = control.physics.predict(aimed.pos, aimed.dir);
     assert.ok(aimed.dir.y > Math.sin(0.5), 'the lob lifts the release while leaving the hoop in view');
     assert.equal(control.interact(), true); assert.deepEqual(control.physics.pos, { x: aimed.pos.x, y: aimed.pos.y, z: aimed.pos.z });
@@ -64,7 +65,7 @@ run('dropped or placed balls do not award the secret', () => {
 });
 run('Drop releases the held ball into gravity without scoring eligibility', () => {
     const control = Object.create(RosettiBasketball.prototype), release = { x: -4, y: 1.4, z: 0 };
-    Object.assign(control, { physics: new BasketballPhysics(court), held: true, arc: { visible: true }, hands: { visible: true },
+    Object.assign(control, { physics: new BasketballPhysics(court), held: true, arc: { visible: true },
         available: () => true, pose: () => ({ pos: release }), syncMesh: () => {} });
     assert.equal(control.drop(), true); assert.equal(control.held, false); assert.equal(control.physics.eligible, false);
     assert.deepEqual(control.physics.pos, release); roll(control.physics, 0.1); assert.ok(control.physics.pos.y < release.y); assert.equal(control.physics.baskets, 0);
@@ -80,8 +81,8 @@ run('each throw calls the award once, reset removes pending eligibility', () => 
 run('invalid dt cannot corrupt a resting ball', () => {
     const b = new BasketballPhysics(court), p = { ...b.pos }; for (const dt of [0, -1, NaN, Infinity]) b.update(dt); assert.deepEqual(b.pos, p);
 });
-run('the eighth secret has one live catalogue row and a stable id', () => {
-    assert.equal(ACHIEVEMENTS.filter(a => a.cat === 'secret').length, 8);
+run('the Rosetti secret has one live catalogue row and a stable id', () => {
     const rows = ACHIEVEMENTS.filter(a => a.id === 'rosetti-basket'); assert.equal(rows.length, 1); assert.equal(rows[0].hidden, true); assert.notEqual(rows[0].live, false);
+    assert.equal(rows[0].cat, 'secret');
 });
 console.log(`${checks}/${checks} basketball checks passed`);

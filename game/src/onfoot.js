@@ -13,7 +13,7 @@
 // ============================================================================
 import * as THREE from '../vendor/three.module.min.js';
 import { collideBuildings } from './world-collide.js';
-import { clamp, damp } from './util.js';
+import { clamp } from './util.js';
 import { makeWalkBody } from './first-person-walk.js';
 
 const EYE = 1.65, R = 0.3, WALK = 1.7, RUN = 4.6, JUMP_V = 4.4, G = 9.8, STEP = 0.7; // (after round 6: hills / kerbs / canal copings no longer stop you dead; a jump clears ≈ 1 m)
@@ -25,7 +25,7 @@ export class OnFootController {
         this.rig = new THREE.Object3D(); this.rig.rotation.order = 'YXZ'; this.rig.name = 'onfoot';
         this.body = makeWalkBody(); // the player's own body under the camera (first-person-walk.js)
         this.x = 0; this.z = 0; this.y = 0; this.heading = 0; this.pitch = 0;
-        this.vx = 0; this.vz = 0; this.vy = 0; this.jumpY = 0; this.vel = 0; this.t = 0; this.stepT = 0;
+        this.vx = 0; this.vz = 0; this.vy = 0; this.jumpY = 0; this.vel = 0; this.t = 0;
         this.active = false; this.bumped = 0;
     }
     get position() { return { x: this.x, z: this.z, y: this.y + this.jumpY, heading: this.heading }; }
@@ -34,7 +34,7 @@ export class OnFootController {
     get fz() { return -Math.cos(this.heading); }
     get speed() { return this.vel; }
     enter(x, z, heading = 0, y = null) {
-        this.x = x; this.z = z; this.heading = heading; this.pitch = 0; this.vx = this.vz = this.vy = 0; this.jumpY = 0;
+        this.x = x; this.z = z; this.heading = heading; this.pitch = 0; this.vx = this.vz = this.vy = 0; this.jumpY = this.vel = 0; this.body.reset();
         this.y = y ?? this.groundAt(x, z, 0);
         if (!this.rig.parent) this.scene.add(this.rig);
         if (this.body.group.parent !== this.scene) this.scene.add(this.body.group);
@@ -42,7 +42,7 @@ export class OnFootController {
         this.active = true; this.place();
     }
     exit() { this.active = false; this.body.group.removeFromParent(); if (this.camera.parent === this.rig) this.rig.remove(this.camera); if (this.rig.parent) this.rig.parent.remove(this.rig); }
-    teleport(x, z, heading = this.heading) { this.x = x; this.z = z; this.heading = heading; this.vx = this.vz = 0; this.y = this.groundAt(x, z, this.y); this.place(); }
+    teleport(x, z, heading = this.heading) { this.x = x; this.z = z; this.heading = heading; this.vx = this.vz = this.vel = 0; this.body.reset(); this.y = this.groundAt(x, z, this.y); this.place(); }
     groundAt(x, z, y) {
         if (this.groundAtFn) return this.groundAtFn(x, z, y);
         const w = this.world;
@@ -68,7 +68,7 @@ export class OnFootController {
         if (!inp.keys.size && inp.touch?.steer) turn = inp.touch.steer;
         if (this.auto) { fwd = this.auto.fwd ?? 0; side = this.auto.side ?? 0; turn = 0; if (this.auto.heading != null) this.heading = this.auto.heading; } // (harness walker)
         this.heading -= turn * 1.9 * dt;
-        if (!mouse && !turn && Math.abs(fwd) > 0) this.pitch = damp(this.pitch, 0, 2, dt);
+
         const sp = (inp.shift || this.auto?.run) ? RUN : WALK;
         const fx = this.fx, fz = this.fz, rx = -fz, rz = fx;
         let wx = fx * fwd + rx * side, wz = fz * fwd + rz * side; const wl = Math.hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; }
@@ -93,12 +93,14 @@ export class OnFootController {
         this.vel = Math.hypot(this.x - ox, this.z - oz) / Math.max(dt, 1e-4);
         if ((inp.take('Space') || this.auto?.jump) && this.jumpY <= 0) { this.vy = JUMP_V; this.audio?.blip?.(330, 0.04, 0.04); if (this.auto) this.auto.jump = false; }
         if (this.vy !== 0 || this.jumpY > 0) { this.vy -= G * dt; this.jumpY += this.vy * dt; if (this.jumpY <= 0) { this.jumpY = 0; this.vy = 0; } }
-        // footsteps
-        if (this.jumpY <= 0 && this.vel > 0.5) { this.stepT += dt * this.vel; if (this.stepT > (this.vel > 3 ? 1.6 : 1.3)) { this.stepT = 0; this.audio?.blip?.(this.vel > 3 ? 170 : 140, 0.025, 0.015); } }
-        this.place(); this.body.step(dt, this);
+        const landed = this.body.step(dt, this, EYE, this.x - ox, this.z - oz);
+        this.place();
+        if (landed) this.audio?.blip?.(this.vel > 3 ? 170 : 140, 0.025, 0.015);
     }
     place() {
-        const bob = this.jumpY > 0 ? 0 : Math.sin(this.t * 7.5 * (this.vel > 3 ? 1.35 : 1)) * 0.025 * Math.min(1.6, this.vel / 2);
+        // A crowd may push the walker again after this frame's leg pose.
+        this.body.group.position.set(this.x, this.y + this.jumpY, this.z);
+        const bob = this.body.bob;
         this.rig.position.set(this.x, this.y + EYE + this.jumpY + bob, this.z);
         this.rig.rotation.set(this.pitch, this.heading, 0, 'YXZ');
     }

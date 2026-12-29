@@ -1,8 +1,12 @@
 // The walker's own body (game/src/first-person-walk.js): the step cycle keeps a standing foot still on the ground.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from '../vendor/three.module.min.js';
+import { PLAYER_BODY } from '../src/first-person-body.js';
 import { footAt, GAIT, makeWalkBody } from '../src/first-person-walk.js';
 import { FIGURE } from '../src/first-person-figure.js';
+import { OnFootController } from '../src/onfoot.js';
+import { LocalWalker } from '../src/spots/walker.js';
 
 test('a standing foot does not slide: its point on the ground goes back as fast as the walker goes forward', () => {
     for (const v of [0.8, 1.7, 3, 4.6]) {
@@ -56,8 +60,160 @@ test('the arms: hands in line with the forearm, swinging against the legs, out o
     assert.ok(minDown > 0.8, `the hands stay out of a level look (72° lens, half 36°, the fingers ahead of the palm): at least ${(minDown * 180 / Math.PI).toFixed(0)}° below the eye line`);
 });
 
-test('seated: on a chair the soles stand on the floor under the eye, on a boat floor the hands close on what they hold', async () => {
-    const THREE = await import('../vendor/three.module.min.js');
+function lookingDown(speed) {
+    const body = makeWalkBody(), rig = new THREE.Group(), camera = new THREE.PerspectiveCamera();
+    rig.add(camera);
+    const walker = { x: 0, y: 0, z: 0, jumpY: 0, pitch: -1.3, heading: 0, vx: 0, vz: -speed, vel: speed, rig, camera };
+    // Read the emitted shoes. The IK solver can move them away from their requested targets.
+    const { position, color } = body.fig.mesh.geometry.attributes;
+    const sole = new THREE.Color(PLAYER_BODY.sole).getHex(), c = new THREE.Color(), vertices = [];
+    for (let i = 0; i < color.count; i++) if (c.fromBufferAttribute(color, i).getHex() === sole) vertices.push(i);
+    assert.ok(vertices.length);
+    return { body, walker, position, vertices };
+}
+
+test('downward view leaves the shoes and relaxed hands visible at rest and the chest low during a sprint', () => {
+    const { body, walker, position, vertices } = lookingDown(0);
+    const { camera, rig } = walker;
+    camera.fov = 72; camera.aspect = 1.5; camera.near = 0.2; camera.updateProjectionMatrix();
+    const eye = new THREE.Vector3(), v = new THREE.Vector3(), ray = new THREE.Raycaster();
+    const color = body.fig.mesh.geometry.attributes.color, rgb = new THREE.Color(), jacket = new THREE.Color(PLAYER_BODY.jacket);
+    const checkView = () => {
+        rig.position.y = 1.65 + body.bob; rig.rotation.x = walker.pitch;
+        rig.updateMatrixWorld(true); body.group.updateMatrixWorld(true); camera.getWorldPosition(eye);
+        for (let i = 0; i < position.count; i++) {
+            if (rgb.fromBufferAttribute(color, i).getHex() !== jacket.getHex()) continue;
+            v.fromBufferAttribute(position, i).project(camera);
+            assert.ok(v.y < -0.55, 'jacket stays in the bottom quarter of the view');
+        }
+    };
+    body.step(0, walker, 1.65); checkView();
+    for (const [side, f] of body.feet.entries()) {
+        // Ray against the rendered mesh, so a knee masking the toe fails this
+        // even if the requested heel and toe positions are correct.
+        const toe = f.heel.clone().addScaledVector(f.dir, 0.21).addScaledVector(f.up, 0.042);
+        ray.set(eye, v.subVectors(toe, eye).normalize());
+        const hit = ray.intersectObject(body.fig.mesh, false)[0];
+        assert.ok(hit && hit.point.distanceTo(toe) < 0.02, 'toe box is visible');
+        const hand = body.hands.pose[side].o;
+        ray.set(eye, v.subVectors(hand, eye).normalize());
+        const nearest = ray.intersectObjects(body.group.children, false)[0];
+        assert.equal(nearest?.object.name, 'walker-hands');
+        const local = nearest.face.a - body.hands.SIDE * side;
+        assert.ok(local >= 0 && local < body.hands.skin.pos.length / 3, 'the ray reaches the bare hand before any clothing');
+    }
+    walker.vel = 4.6; walker.vz = -walker.vel;
+    const dt = GAIT.cycle(walker.vel) / walker.vel / 32;
+    let left = 0, right = 0;
+    for (let i = 0; i < 96; i++) {
+        body.step(dt, walker, 1.65);
+        if (i < 64) continue;
+        checkView();
+        const delta = body.fig.shoulder[0].z - body.fig.shoulder[1].z;
+        left = Math.min(left, delta); right = Math.max(right, delta);
+        for (const [side, q] of body.hands.pose.entries()) {
+            const wrist = body.hands.wrist(q, v, side);
+            const bend = q.shoulder.clone().sub(q.elbow).angleTo(wrist.sub(q.elbow));
+            assert.ok(bend > 1.18 && bend < 2.05, 'runner keeps a bent elbow');
+        }
+    }
+    assert.ok(left < -0.035 && right > 0.035, 'the shoulders rotate through the stride');
+    const soles = vertices.map(i => v.fromBufferAttribute(position, i).clone());
+    walker.pitch = 0; body.step(0, walker, 1.65);
+    for (const [i, vertex] of vertices.entries()) {
+        assert.ok(v.fromBufferAttribute(position, vertex).distanceTo(soles[i]) < 0.001, 'looking up leaves the soles in place');
+    }
+});
+
+const directions = [
+    ['forward', 0, -1], ['backward', 0, 1], ['left', -1, 0], ['right', 1, 0],
+    ['diagonally forward', Math.SQRT1_2, -Math.SQRT1_2], ['diagonally backward', -Math.SQRT1_2, Math.SQRT1_2],
+];
+for (const [name, dx, dz] of directions) for (const speed of [1.7, 4.6, 6.4]) test(`looking down while moving ${name} at ${speed} m/s keeps both soles planted through stance and hips level`, () => {
+    const { body, walker, position, vertices } = lookingDown(speed);
+    walker.vx = speed * dx; walker.vz = speed * dz;
+    const samples = 80, dt = GAIT.cycle(speed) / speed / samples, duty = GAIT.duty(speed, dx, dz);
+    const lift = [0, 0], contact = [0, 0], last = new Map();
+    let steps = 0, planted = 0;
+    for (let k = 0; k < 3 * samples; k++) {
+        walker.x += walker.vx * dt; walker.z += walker.vz * dt;
+        const step = body.step(dt, walker, 1.65);
+        if (k < 2 * samples) continue; // allow start-up and the transition to running to settle
+        if (step) steps++;
+        const [left, right] = body.fig.hip;
+        assert.ok(Math.abs(left.y - right.y) < 0.006, 'hip height difference under 6 mm');
+        assert.ok(Math.abs(left.distanceTo(right) - 0.19) < 0.001, 'both hips use the same pelvis axis');
+        const bottom = [Infinity, Infinity];
+        for (const i of vertices) {
+            const side = position.getX(i) < 0 ? 0 : 1, y = position.getY(i);
+            assert.ok(Math.abs(position.getX(i)) > 0.03, 'the shoes clear each other during the swing');
+            bottom[side] = Math.min(bottom[side], y);
+            if (Math.abs(y) < 1e-6) {
+                const x = body.group.position.x + position.getX(i), z = body.group.position.z + position.getZ(i);
+                const prev = last.get(i);
+                if (prev) {
+                    assert.ok(Math.hypot(x - prev.x, z - prev.z) < 0.001, 'a planted sole vertex stays still in world space');
+                    planted++;
+                }
+                last.set(i, { x, z });
+            } else last.delete(i);
+        }
+        for (let s = 0; s < 2; s++) {
+            const phase = (body.phase + s * 0.5) % 1;
+            assert.ok(bottom[s] >= -0.001, 'the toe never penetrates the floor');
+            if (phase < duty) {
+                assert.ok(bottom[s] < 0.001, `sole ${s} is grounded at phase ${phase}`);
+                contact[s]++;
+            } else lift[s] = Math.max(lift[s], bottom[s]);
+        }
+    }
+    assert.equal(steps, 2);
+    assert.ok(planted > 0, 'at least one sole vertex stayed in contact over consecutive samples');
+    for (let s = 0; s < 2; s++) {
+        assert.ok(contact[s] >= Math.floor(samples * duty));
+        assert.ok(lift[s] > 0.03 && lift[s] < 0.30, 'the foot clears the ground on the return swing');
+    }
+});
+
+test('reversing without stopping switches which way the landing shoe reaches', () => {
+    const speed = 4.6, { body, walker, position, vertices } = lookingDown(speed);
+    const samples = 60, dt = GAIT.cycle(speed) / speed / samples;
+    body.step(dt, walker, 1.65);
+    for (const direction of [-1, 1]) {
+        walker.vz = direction * speed;
+        for (let i = 0; i < 2 * samples; i++) body.step(dt, walker, 1.65);
+        const heelZ = Math.max(...vertices.filter(i => position.getX(i) < 0).map(i => position.getZ(i)));
+        assert.ok((heelZ - body.fig.hip[0].z) * direction > 0.1, 'left heel lands in the direction of travel');
+    }
+});
+
+for (const Walker of [OnFootController, LocalWalker]) test(`${Walker.name} camera follows the same stride through walk, run and walk`, () => {
+    let dy = 1000, peak = 0, steps = 0, sounds = 0;
+    const input = { keys: new Set(['KeyW']), takeLook: () => ({ dx: 0, dy }), take: () => false };
+    const camera = new THREE.PerspectiveCamera(), scene = new THREE.Scene();
+    const c = new Walker({ scene, camera, input, audio: { blip() { sounds++; } } });
+    c.enter(0, 0);
+    for (let i = 0; i < 240; i++) {
+        input.shift = i >= 60 && i < 180;
+        const previous = c.rig.position.y, phase = c.body.phase;
+        c.update(1 / 60); dy = 0;
+        if ((phase < 0.5) !== (c.body.phase < 0.5)) steps++;
+        assert.equal(camera.parent, c.rig);
+        assert.equal(c.rig.rotation.x, -1.3);
+        assert.ok(Math.abs(c.rig.position.y - 1.65 - c.body.bob) < 1e-9);
+        assert.ok(Math.abs(c.rig.position.y - previous) < 0.007, 'no abrupt vertical step during changes of pace');
+        peak = Math.max(peak, Math.abs(c.body.bob));
+    }
+    assert.ok(peak > 0.01 && peak <= 0.0151);
+    assert.equal(sounds, steps, 'one footstep sound per landing');
+    c.x += 0.15; c.place();
+    assert.equal(c.body.group.position.x, c.rig.position.x, 'crowd displacement moves the body with the camera');
+    c.teleport(3, -2);
+    assert.equal(c.body.phase, 0);
+    assert.equal(c.rig.position.y, 1.65);
+});
+
+test('seated: on a chair the soles stand on the floor under the eye, on a boat floor the hands close on what they hold', () => {
     const body = makeWalkBody(), rig = new THREE.Object3D(); rig.position.set(2, 1.2, 5);
     body.sit(0.05, { x: 2, y: 0, z: 5, heading: 0.4, seat: 0.45, pitch: -0.5, rig });
     assert.ok(body.group.visible);

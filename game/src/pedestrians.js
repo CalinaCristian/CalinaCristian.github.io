@@ -4,8 +4,11 @@ import { makeRng, clamp } from './util.js';
 import { makeCrowd } from './crowd.js';
 import { isMotorway } from './nav.js';
 import { collideBuildings } from './world-collide.js';
+import { Y } from './world-shared.js';
 import { relocationPeerQuery } from './pedestrian-relocation-peers.js';
-import { Grid, trafficMulOf, sidewalkWidthOf, sourceSideWidth, PED_R, DISTRICT_LOD_WALKER_M, DISTRICT_LOD_WALKER_FAR_M } from './traffic-shared.js';
+import { pedestrianYaw } from './pedestrian-turn.js';
+import { advanceFall, translateFall, fallBones } from './pedestrian-fall.js';
+import { Grid, districtStep, lodStride, trafficMulOf, sidewalkWidthOf, sourceSideWidth, PED_R, DISTRICT_LOD_WALKER_M, DISTRICT_LOD_WALKER_FAR_M } from './traffic-shared.js';
 import { mixin } from './mixin.js';
 import { PedestriansWalk } from './pedestrians-walk.js';
 import { PedestriansRoad } from './pedestrians-road.js';
@@ -18,9 +21,74 @@ const CLOTHES_B = ['#1f2937', '#374151', '#7f1d1d', '#1e3a8a', '#4b5563', '#0f17
 const CLOTHES_S = ['#1f2937', '#334155', '#0f766e', '#1d4ed8', '#4b5563', '#7c2d12', '#facc15', '#111827'];
 /** Walkers are drawn between their simulated positions (writeMatrices), so at 45 fps and above even a near walker is
  * simulated every other frame and a far one every fourth; a walk of 1.3 m/s is a few centimetres per step either way. */
-const walkerStride = (tier, dt) => Math.max(1, Math.min(tier ? 4 : dt <= 0.0225 ? 2 : 1, Math.floor(0.08 / dt + 1e-6)));
+const walkerStride = (tier, dt) => tier ? lodStride(2, dt) : dt <= 0.0225 ? 2 : 1;
 /** Share of a sidewalk's standing cells that relocation may fill with walkers (see Pedestrians.relocate). */
 const WALK_FILL = 0.35;
+
+// walkTop covers raised sidewalks and corners only. A null answer can
+// mean either asphalt or a lower, unraised sidewalk (world-edge-ribbons).
+function pedestrianSurface(w, p, x, z) {
+    const level = p.deckY ?? (p.e?.ya || p.e?.yb ? w?.roadHeight?.(x,z,p.e) : null) ?? Y.road;
+    // The analytic kerb can end before the rendered pavement at a mitre,
+    // a driveway, or where two different-width sidewalks join.
+    const mesh = w?.walkSurface?.(x,z,level);
+    if (mesh != null && mesh > level+.015) return mesh;
+    const top = w?.walkTop?.(x,z);
+    if (top != null && (p.deckY == null || Math.abs(top-level)<.48)) return top;
+    if (p.deckY != null) {
+        const road = w?.roadHeight?.(x,z,{ y:p.deckY, edge:p.e });
+        // roadHeight returns the street datum when a point leaves the deck.
+        return Math.abs(road-p.deckY) < 1 ? road : p.deckY;
+    }
+    if (!w?.roadHeight) return .2;
+    if (w.onRibbon && !w.onRibbon(x,z,0)) {
+        const e = p.e;
+        return mesh ?? Y.side + (e && (e.ya || e.yb) ? level-Y.road : 0);
+    }
+    return w.roadHeight(x,z,{y:Y.road});
+}
+
+function drawFallen(crowd, p) {
+    const r=p.fall, bones=fallBones(r);
+    p._fy=r.nodes[4].y-1.635*r.scale;
+    p.drawX = p.drawZ = p.drawToX = p.drawToZ = p.drawHeading = undefined;
+    p.animX = p.animZ = undefined;
+    p.animVX = p.animVZ = 0;
+    p._fyx = undefined;
+    crowd.set(p.i,{x:r.x,y:r.y,z:r.z,scale:r.scale,down:true,bones});
+}
+
+// Every walker shares the bubble getter and the same frequently written
+// fields, whether spawned waiting or walking. Leave optional state unset
+// until its first update so the initial pose and random sequence are intact.
+class Walker {
+    e; side; dir; s; next; live; recovery; relocating;
+    walkOff; walkGoal; dodge; dodgeEdge; dodgeFrame; onDodge; roadHits;
+    _lodElapsed; _lodSkipped; drawStride; progressX; progressZ; progressT;
+    _obsClearX; _obsClearZ; _emptyStatic; peerBlockT; blockT;
+    reach; _ov; sepLeft; ovT; unpiled; passT; passSide;
+    vehiclePushFrame; vehiclePushLeft; _vehicleClearFrame; _vehicleClearX; _vehicleClearZ;
+    drawFromX; drawFromZ; drawToX; drawToZ; drawT; drawX; drawZ;
+    animVX; animVZ; animX; animZ; _fy; _fyx; _fyz; _fyDeck;
+    facingGoal; turnTime; drawHeading;
+
+    constructor(i, rng) {
+        this.i = i;
+        this.x = this.z = this.heading = 0;
+        this.speed = rng.range(1.05, 1.6);
+        this.state = 'walk';
+        this.legs = [];
+        this.waitT = 0;
+        this.phase = rng() * 6;
+        this.downT = 0;
+        this.onRoad = false;
+        this.scale = rng.range(.92, 1.1);
+    }
+    get bubbleY() {
+        return (Number.isFinite(this._fy) ? this._fy : 0) + .08 + 1.75 * this.scale;
+    }
+}
+
 export class Pedestrians {
     constructor(traffic, count) {
         this.t = traffic; this.rng = makeRng(traffic.buc ? 321 : 654);
@@ -39,7 +107,7 @@ export class Pedestrians {
         this.group = this.crowd.object; // (visual harness hides peds via .group)
         const clothes = traffic.buc ? CLOTHES_B : CLOTHES_S;
         for (let i = 0; i < count; i++) {
-            const p = { i, x: 0, z: 0, heading: 0, speed: this.rng.range(1.05, 1.6), state: 'walk', legs: [], waitT: 0, phase: this.rng() * 6, downT: 0, onRoad: false, scale: this.rng.range(0.92, 1.1), get bubbleY() { return (Number.isFinite(this._fy) ? this._fy : 0) + 0.08 + 1.75 * this.scale; } }; // (just above the head, from the drawn feet) // (bubbleY: chat bubbles sit just above the head, not at the 2.6 m driver height)
+            const p = new Walker(i, this.rng);
             if (stops.length && i < Math.min(count * 0.1, stops.length * 3)) { // (≤ 3 per stop at the start: they piled up)
                 const st = stops[i % stops.length]; const sx = st.x ?? st.doorX, sz = st.z ?? st.doorZ;
                 const a = this.rng() * 6.28, r = this.rng.range(0.4, 2.2);
@@ -94,7 +162,7 @@ export class Pedestrians {
     }
     /** Keep the physical pose and walk to a recovery target instead of snapping. */
     recoverPose(p, x, z) {
-        if (!p.live || p.relocating || Math.hypot(p.x - x, p.z - z) < 0.08) return;
+        if (!p.live || p.relocating || p.state === 'down' || Math.hypot(p.x - x, p.z - z) < 0.08) return;
         const cross = !!(p.onRoad || this.roadAt(x, z) || this.roadAt(p.x, p.z) || this.roadAt((p.x + x) / 2, (p.z + z) / 2));
         p.recovery = { x: p.x, z: p.z, state: p.recovery?.state || p.state, onRoad: p.recovery?.onRoad ?? p.onRoad, legs: p.recovery?.legs || p.legs };
         p.legs = [{ x: p.x, z: p.z, cross, started: true, recovery: true }];
@@ -243,24 +311,66 @@ export class Pedestrians {
         return this.spaceLoad(p.e, p.side, p,peers) < this.walkSpace(p.e, p.side).cells.length && this.freeWalkPoint(p.x, p.z, this.reach(p)) && this.freePersonalSpace(p,peers) && this.freeVehiclePoint(p.x, p.z, Math.max(this.reach(p), PED_R + 0.4));
     }
 
+    fallFloor(p,x,z) {
+        return pedestrianSurface(this.t.world,p,x,z);
+    }
+
+    updateFall(p,dt) {
+        const floor = (x,z) => this.fallFloor(p,x,z);
+        const car = this.t.player;
+        const contact = (n,radius) => {
+            const hit=collideBuildings(this.t.world?.buildings || [],n.x,n.z,radius,n.y-radius,radius*2);
+            if (hit) {
+                // A corner can touch several colliders. Keep a summed
+                // correction from imparting a second launch impulse.
+                const cap=Math.min(1,.18/Math.max(1e-8,Math.hypot(hit.px,hit.pz)));
+                n.x+=cap*hit.px; n.z+=cap*hit.pz;
+            }
+            if (!car || this.t.walker?.active || !car.width || !car.front) return;
+            const f=car.fx, g=car.fz, dx=n.x-car.x, dz=n.z-car.z;
+            const lon=dx*f+dz*g, lat=dz*f-dx*g, hw=car.width*.5+radius;
+            if (Math.abs(lat)>=hw || lon>car.front+radius || lon< -car.rear-radius) return;
+            const y=car.surfY ?? car.y ?? Y.road;
+            // Bumper, bonnet and cabin. Land on the closest face, so a
+            // glancing impact sheds the pedestrian past the side of the car.
+            const top=y+radius+.83+.62*clamp(Math.min(car.front-lon-.75,car.rear+lon-.36)*1.45,0,1);
+            if (n.y>=top || n.y<y-.3) return;
+            const side=hw-Math.abs(lat), nose=car.front+radius-lon, rear=car.rear+radius+lon;
+            if (top-n.y < Math.min(side,nose,rear)) n.y=top;
+            else if (side<Math.min(nose,rear)) {
+                const shift=side*Math.sign(lat || 1);
+                n.x-=g*shift; n.z+=f*shift;
+            } else {
+                const shift=nose<rear ? nose : -rear;
+                n.x+=f*shift; n.z+=g*shift;
+            }
+        };
+        p.downT -= dt;
+        advanceFall(p.fall,dt,p.downT,floor,contact);
+        p.x=p.fall.x; p.z=p.fall.z;
+        this.avoidVehicles(p,p.x,p.z,false);
+        translateFall(p.fall,p.x,p.z);
+    }
+
     update(frameDt) {
         this.crossCount.clear();
         const T = this.t, dt = frameDt;
         this._stepDt = dt;
         this._fr = (this._fr || 0) + 1;
-        // district level of detail (see DISTRICT_LOD_WALKER_M): a far walker takes every other frame, with twice the step
-        const lod = (typeof T.viewerTier === 'function') && T.districtLod !== false;
-        const strideOf = p => lod ? walkerStride(T.viewerTier(p.x, p.z, DISTRICT_LOD_WALKER_M, DISTRICT_LOD_WALKER_FAR_M), frameDt) : 1;
-        const skipped = p => { const n = strideOf(p); return n > 1 && (this._fr + p.i) % n !== 0; };
+        const lod = typeof T.viewerTier === 'function' && T.districtLod !== false;
+        const cadence = T._districtDt || frameDt;
         this.stats.lodWalkers = 0;
         this.ensurePeerGrid(true);
         const deckLevel = T.world?.deckWalkLevel; // (bridge-walkways.js: a walker on a deck walkway is at its level: p.deckY)
         for (const p of this.list) {
-            const stride = strideOf(p);
-            if (stride > 1) { this.stats.lodWalkers++; if ((this._fr + p.i) % stride !== 0) continue; }
+            const tier = lod ? T.viewerTier(p.x, p.z, DISTRICT_LOD_WALKER_M, DISTRICT_LOD_WALKER_FAR_M) : 0;
+            const stride = lod ? walkerStride(tier, cadence) : 1;
+            if (stride > 1) this.stats.lodWalkers++;
+            const dt = lod ? districtStep(p, this._fr, p.i, stride, frameDt) : frameDt;
+            p._lodSkipped = dt === 0;
+            if (p._lodSkipped) continue;
             p.drawStride = stride;
             if (deckLevel) p.deckY = deckLevel(p.x, p.z) ?? (p.e?.deckWalk && p.e.bridge ? T.world.roadHeight(p.x, p.z, { y: 0.24 + Math.max(p.e.ya, p.e.yb), edge: p.e }) : null);
-            const dt = frameDt * stride; // (shadows the frame step for this walker's whole move)
             this._stepDt = dt;
             this.ensurePeerGrid();
             const frameX = p.x, frameZ = p.z;
@@ -296,22 +406,18 @@ export class Pedestrians {
             }
             if (p.state === 'down') {
                 p.onRoad = true; // lying in the road: cars stop for them
-                if (p.flyX || p.flyZ) { // thrown by the hit: slide, slowing fast; stopped by walls / props
-                    const nx = p.x + p.flyX * dt, nz = p.z + p.flyZ * dt;
-                    if (this.obsDepth(nx, nz) > 0) { p.flyX = p.flyZ = 0; } else { p.x = nx; p.z = nz; }
-                    const k = Math.exp(-7 * dt); p.flyX *= k; p.flyZ *= k; if (Math.hypot(p.flyX, p.flyZ) < 0.1) p.flyX = p.flyZ = 0;
-                }
-                this.avoidVehicles(p, p.x, p.z, false); // (a car rolling onto them pushes them aside)
-                p.downT -= dt;
+                this.updateFall(p,dt);
                 if (p.downT <= 0) {
-                    p.onRoad = false; p.flyX = p.flyZ = 0;
+                    p.onRoad = false;
                     if (p.prev === 'stand' || (!p.legs.length && !p.e)) p.state = 'stand';
                     else if (p.legs.length) p.state = 'legs';
-                    else { // walk back to where their sidewalk line is, then carry on
-                        const ox = p.x, oz = p.z; this.placeWalk(p); const tx = p.x, tz = p.z; p.x = ox; p.z = oz;
-                        if (Math.hypot(tx - ox, tz - oz) < 0.3) p.state = 'walk';
-                        else { p.legs = [{ x: tx, z: tz }]; p.next = { e: p.e, dir: p.dir, side: p.side, s: p.s }; p.state = 'legs'; p.legBest = undefined; p.legStall = 0; p.onRoad = true; } // (on their way back: cars wait, no kerb snap)
+                    else {
+                        // placeWalk saves the current state as the destination
+                        // of the walk back. Never resume a finished fall.
+                        p.state = 'walk';
+                        this.placeWalk(p);
                     }
+                    p.fall = null;
                 }
                 continue;
             }
@@ -469,7 +575,7 @@ export class Pedestrians {
         // Crowd separation also changes the physical pose. A sidestep must not
         // finish inside a pole/car that was cleared earlier in this update.
         for (const p of this.list) if (p.state !== 'down') {
-            if (skipped(p)) continue;
+            if (p._lodSkipped) continue;
             this.ensurePeerGrid(); const x = p.x, z = p.z;
             this.avoidVehicles(p, p.x, p.z, false); this.clearObstacles(p); this.guardPeerStep(p, x, z, dt);
         }
@@ -500,16 +606,13 @@ export class Pedestrians {
     writeMatrices(dt = 0) {
         const C = this.crowd;
         const wx = this.t.weatherKind ?? globalThis.game?.wxKind; if (wx !== undefined && wx !== C.weather) C.setWeather(wx);
-        // feet on the raised sidewalk where the district has one (world.walkTop, 2026-11-08), else the legacy 0.2 m;
-        // re-sampled when the walker has moved ≥ 0.5 m
-        const wt = this.t.world?.walkTop;
-        const footY = (p) => { if (!wt) return 0.2; if (p._fyx === undefined || Math.abs(p.x - p._fyx) + Math.abs(p.z - p._fyz) > 0.5) { const h = wt(p.x, p.z); p._fy = h === null ? (p.deckY != null ? p.deckY + 0.01 : 0.2) : h + 0.01; p._fyx = p.x; p._fyz = p.z; } return p._fy; }; // (on a deck off its walkway: the deck's road, bridge-walkways.js)
+        const w = this.t.world;
         for (const p of this.list) {
-            const s = p.scale;
-            if (p.state === 'down') { p.drawX = undefined; C.set(p.i, { x: p.x, y: footY(p), z: p.z, scale: s, down: true, fallDir: p.fallDir }); continue; }
+            const s = p.scale ?? 1;
+            if (p.state === 'down') { drawFallen(C,p); continue; }
             // A walker simulated every n-th frame is drawn on the way from where it was drawn to where it now is, arriving as
             // its next step is taken; one simulated every frame is drawn where it is, as before. A jump (relocation) is not eased.
-            if (p.drawToX !== p.x || p.drawToZ !== p.z) { p.drawFromX = p.drawX ?? p.x; p.drawFromZ = p.drawZ ?? p.z; p.drawToX = p.x; p.drawToZ = p.z; p.drawT = 0; if (Math.hypot(p.x - p.drawFromX, p.z - p.drawFromZ) > 1.5) { p.drawFromX = p.x; p.drawFromZ = p.z; } }
+            if (p.drawToX !== p.x || p.drawToZ !== p.z) { p.drawFromX = p.drawX ?? p.x; p.drawFromZ = p.drawZ ?? p.z; p.drawToX = p.x; p.drawToZ = p.z; p.drawT = 0; if (Math.hypot(p.x - p.drawFromX, p.z - p.drawFromZ) > 1.5) { p.drawFromX = p.x; p.drawFromZ = p.z; p.drawHeading = undefined; } }
             { const n = p.drawStride > 1 ? p.drawStride : 1, t = n > 1 ? Math.min(1, (p.drawT = (p.drawT || 0) + 1) / n) : 1; p.drawX = p.drawFromX + (p.x - p.drawFromX) * t; p.drawZ = p.drawFromZ + (p.z - p.drawFromZ) * t; }
             const k = dt > 0 ? 1 - Math.exp(-8 * dt) : 1;
             const vx = dt > 0 && p.animX !== undefined ? (p.x - p.animX) / dt : 0, vz = dt > 0 && p.animZ !== undefined ? (p.z - p.animZ) / dt : 0;
@@ -517,8 +620,21 @@ export class Pedestrians {
             p.animX = p.x; p.animZ = p.z;
             const talking = p.talkT > 0, speed = Math.hypot(p.animVX, p.animVZ), amp = talking || speed < 0.12 ? 0 : Math.min(1, speed / p.speed), moving = amp > 0;
             p.phase += Math.min(speed, p.speed * 1.25) * dt * 5.5;
-            const bob = moving ? Math.abs(Math.sin(p.phase)) * 0.03 * amp : 0;
-            C.set(p.i, { x: p.drawX, y: footY(p) + bob, z: p.drawZ, yaw: p.heading, phase: p.phase, amp, scale: s, pose: talking ? (p.talkWave > 0 ? 4 : 7) : moving ? 0 : (p.pose || 0), prop: talking ? null : (!moving && p.prop) || (p.i % 9 === 4 && !p.react && !p.agent ? 'phone' : null) });   // (one walker in nine reads a phone as they go)
+            // The drawn position can still be on the other side of a kerb
+            // after a simulated sidestep. Use that exact point near a viewer.
+            // Keep the coarse sampling budget for distant sidewalk traffic.
+            const near = !this.t.viewerTier || this.t.viewerTier(p.drawX,p.drawZ,50,50) === 0;
+            if (p._fyx === undefined || p.deckY !== p._fyDeck ||
+                (near || p.onRoad || p.deckY != null ? p.drawX !== p._fyx || p.drawZ !== p._fyz
+                    : Math.abs(p.drawX-p._fyx)+Math.abs(p.drawZ-p._fyz) > .5)) {
+                p._fy = pedestrianSurface(w,p,p.drawX,p.drawZ);
+                p._fyx = p.drawX; p._fyz = p.drawZ; p._fyDeck = p.deckY;
+            }
+            p.drawHeading = pedestrianYaw(p, p.drawHeading, p.heading, dt);
+            const lift = moving || (near && w?.walkSurface)
+                ? s * (C.walkLift?.(p.i,p.phase,amp,near ? w?.walkSurface : null,p.drawX,p.drawZ,p.drawHeading,s,p._fy) || 0)
+                : 0;
+            C.set(p.i, { x: p.drawX, y: p._fy + lift + .003, z: p.drawZ, yaw: p.drawHeading, phase: p.phase, amp, scale: s, pose: talking ? (p.talkWave > 0 ? 4 : 7) : moving ? 0 : (p.pose || 0), prop: talking ? null : (!moving && p.prop) || (p.i % 9 === 4 && !p.react && !p.agent ? 'phone' : null) });   // (one walker in nine reads a phone as they go)
         }
     }
     dispose() { this.crowd.dispose(); }

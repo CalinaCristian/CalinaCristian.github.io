@@ -207,6 +207,9 @@ export class PedestriansWalk {
         p.walkGoal = undefined; p.blockT = p.legStall = 0; p.legBest = undefined;
         this.syncWalkPose(p);
         if (bd > 0.25) {
+            // The legs already cover the lateral distance to the new sidewalk.
+            // Reusing the starting offset at arrival sends the walker back across.
+            p.walkOff = 0;
             p.legs = (route?.legs || [best]).map(q => ({ x: q.x, z: q.z, cross: escaping, started: escaping, sx: p.x, sz: p.z, len: Math.hypot(q.x - p.x, q.z - p.z), back: true, escape: true }));
             p.next = { e: best.e, side: best.side, dir, s: best.s }; p.state = 'legs'; p.onRoad = escaping;
         }
@@ -231,6 +234,8 @@ export class PedestriansWalk {
     /** push-out of a pedestrian disc (radius R) from obstacle o → [nx, nz, depth] or null */
     obsPush(o, x, z, R) {
         const dx = x - o.x, dz = z - o.z;
+        const reach = R + (o.box ? o.hw + o.hd : o.r);
+        if (Math.abs(dx) > reach || Math.abs(dz) > reach) return null;
         if (!o.box) { const d = Math.hypot(dx, dz), pen = o.r + R - d; if (pen <= 0) return null; return d > 1e-4 ? [dx / d, dz / d, pen] : [1, 0, pen]; }
         const lx = dx * o.c - dz * o.s, lz = dx * o.s + dz * o.c;
         let ex = lx - clamp(lx, -o.hw, o.hw), ez = lz - clamp(lz, -o.hd, o.hd), pen;
@@ -384,6 +389,17 @@ export class PedestriansWalk {
         return { x: g.a.x + g.dirx * s + g.nx * o, z: g.a.z + g.dirz * s + g.nz * o, s };
     }
     buildGrid() { this.grid.build(this.list); this._peerGridDirty = false; }
+    // All vehicles look at the same pedestrian positions until their step
+    // ends. Keep the original cell size and order since obstacleGap scans
+    // full cells. The contact guard still needs the complete sidewalk crowd.
+    crossingGrid() {
+        const walkers = this._crossing || (this._crossing = []);
+        walkers.length = 0;
+        for (const p of this.list) if (p.onRoad) walkers.push(p);
+        const grid = this._crossingGrid || (this._crossingGrid = new Grid(this.grid.cell, 10));
+        grid.build(walkers);
+        return grid;
+    }
     ensurePeerGrid(force = false) {
         if (force || this._peerGridDirty) { this.grid.build?.(this.list); this._peerGridDirty = false; }
     }
@@ -398,7 +414,9 @@ export class PedestriansWalk {
         const W = this.t.world;let y;
         const check = q => {
             if (!clear || q === p || q.hidden || q.state === 'down') return;
-            const d = Math.hypot(x - q.x, z - q.z); if (d >= 2 * PED_R - 1e-6) return;
+            const dx = x - q.x, dz = z - q.z;
+            if (Math.abs(dx) >= 2 * PED_R || Math.abs(dz) >= 2 * PED_R) return;
+            const d = Math.hypot(dx, dz); if (d >= 2 * PED_R - 1e-6) return;
             if(y===undefined){const top=W.walkTop?.(x,z);y=top==null?.2:top+.01;}
             const qt = W.walkTop?.(q.x, q.z), qy = qt == null ? 0.2 : qt + 0.01;
             if (y + 1.75 * (p.scale || 1) <= qy || qy + 1.75 * (q.scale || 1) <= y) return;
@@ -446,7 +464,8 @@ export class PedestriansWalk {
         p.x = oldX; p.z = oldZ;
         if (sidestep) {
             const step = Math.min(1.3 * dt, distance), rx = -dz / distance, rz = dx / distance;
-            for (const side of [1, -1]) {
+            const first = p.passT > 0 && p.passSide === -1 ? -1 : 1;
+            for (const side of [first, -first]) {
                 const x = oldX + rx * step * side, z = oldZ + rz * step * side;
                 if (p.state === 'walk' && p.e) {
                     const e = p.e, u = ((x - e.a.x) * e.nx + (z - e.a.z) * e.nz) * p.side, w = roadSideWidth(e, p.side);
@@ -454,7 +473,9 @@ export class PedestriansWalk {
                 }
                 const physical = correction ? this.peerCorrectionClear(p, x, z, oldX, oldZ) : this.clearWalkStep(x, z, !!(p.onRoad || p.recovery));
                 if (!physical || !this.peerClearStep(p, x, z, oldX, oldZ)) continue;
-                p.x = x; p.z = z; p.heading = Math.atan2(oldX - x, oldZ - z); p.passT = 1.2;
+                // A short lateral correction is a sidestep. Retain the route
+                // heading and favour the same passing side while it stays clear.
+                p.x = x; p.z = z; p.passSide = side; p.passT = 1.2;
                 break;
             }
         }

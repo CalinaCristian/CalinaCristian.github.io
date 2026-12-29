@@ -18,7 +18,8 @@ export function bBellevueTowers(b) {
     // bold blue-and-cream stripes (a car-park look).
     // (r2-landmarks-b-2, round 2b at 47.613977, -122.198816 h 54) the podium stone is a darker grey than the first estimate
     b.prism(pod, 0, 18, '#9c978e', { topCol: '#7f9e6b' });
-    b.windows(pod, 0, 5.6, 5.6, '#56707f', { bay: 6.5, wf: 0.84, hf: 0.8, start: 0.2, mat: 'g', minL: 5, off: 0.07 });
+    b.windows(pod, 0, 5.6, 5.6, '#56707f', { bay: 6.5, wf: 0.84, hf: 0.8, start: 0.2, mat: 'g', minL: 5, off: 0.07,
+        shops: { edges: [28, 30, 32, 34, 35, 39, 43, 45, 49] } }); // NE 4th and 106th, leave the residential court alone
     b.cornice(pod, 5.6, 0.35, 0.9, '#8f979b');
     b.windows(pod, 6.2, 17.6, 3.8, '#5d7887', { bay: 3.25, wf: 0.6, hf: 0.6, start: 0.7, mat: 'g', minL: 5, off: 0.07 });
     for (const [p, h] of [[n, 137], [s, 131]]) {          // OSM: North 137 m/43 levels; South 131 m/42 levels, including crowns
@@ -67,6 +68,11 @@ export function bLincolnN(b) {
     b.wall = BRICK;
     b.prism(pod, 0, 16, BRICK, { topCol: '#8e8a84' });
     b.prism(offset(pod, 0.15), 0, 5.2, SHOP, { mat: 'g', top: false });                    // storefront glazing
+    // Street windows only. Stop under the mapped sign boards, short of the
+    // revolving door and double-height office lobby along edges 29–31.
+    for (const i of [1, 3, 5, 8, 9, 20, 23, 25, 26, 27, 28]) {
+        b.shopRow(pod, i, { pitch: 7.5, gap: i >= 20 ? 1.35 : 0.45, off: 0.15, bottom: 0.15, top: 2.85 });
+    }
     b.cornice(pod, 5.2, 0.7, 0.45, STONE); b.cornice(pod, 15.2, 0.9, 0.5, STONE);
     // (round 2, 2026-11-12) Street View on Bellevue Way at 47.61709 and 47.61647: the upper podium is wide blue-glass bays
     // between stone piers (the model had dark slits), the bay south of the Bellevue Square skybridge (z ≈ -25 … 0) is
@@ -203,6 +209,8 @@ export function bOneLincoln(b) {
     // --- Westin podium (2 levels) + One Lincoln Tower (137 m: hotel floors 4-~10, condos above)
     b.prism(westin, 0, 10.5, '#c9bfae', { topCol: '#7f9c6c' });
     b.prism(offset(westin, 0.12), 0, 4.8, '#37444d', { mat: 'g', top: false });
+    // STK and Paper Source face Bellevue Way. Keep the hotel forecourt open.
+    b.shopRow(westin, 0, { pitch: 7.5, gap: 0.45, off: 0.12, bottom: 0.15, top: 4.35 });
     // (r2-landmarks-5, round 2 panoramas on Bellevue Way NE) the podium south of the retail block has punched square windows in tan stone,
     // not continuous window ribbons; window size and pitch are estimates
     b.cornice(westin, 4.8, 0.6, 0.4, '#e2dccf'); b.windows(westin, 5.6, 10.2, 4.4, '#3f4b52', { bay: 3.6, wf: 0.44, hf: 0.42, start: 0.9, mat: 'g', minL: 4, off: 0.07 });
@@ -231,6 +239,10 @@ export function bLincolnS(b) {
     b.wall = '#b9ac98';
     b.prism(pod, 0, 15.5, '#b9ac98', { topCol: '#8a8781' });
     b.prism(offset(pod, 0.15), 0, 5, '#33414b', { mat: 'g', top: false });
+    // Both street runs flank the recessed entrance, away from the W hotel.
+    for (const i of [12, 17, 19, 21]) {
+        b.shopRow(pod, i, { pitch: 8.4, gap: 0.55, off: 0.15, bottom: 0.15, top: 4.4 });
+    }
     b.cornice(pod, 5, 0.6, 0.4, '#ddd5c6'); b.cornice(pod, 14.8, 0.8, 0.45, '#ddd5c6');
     // (round 2, panorama on Bellevue Way NE at 47.61479, -122.201752 heading 93, viewed only): tall glazed shopfront bays
     // between tan stone piers on both upper levels, not small punched windows

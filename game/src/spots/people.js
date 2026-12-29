@@ -11,8 +11,10 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { rng, clamp, distSeg, inPoly, GeoBatch } from './kit.js';
 import { bench as benchMesh } from './osm.js';
 import { collide } from './walker.js';
-import { makeCrowd, dressFor, seasonOf } from '../crowd.js';
+import { makeCrowd, dressFor, seasonOf, seatedLift } from '../crowd.js';
 import { insideInterior } from './precip-shelter.js';
+import { crowdContacts } from './crowd-contacts.js';
+import { pedestrianYaw } from '../pedestrian-turn.js';
 
 /** the least distance between two people a scene places standing in the same circle */
 const PERSON_SPACE_M = 0.55;
@@ -166,6 +168,16 @@ export class Crowd {
         const wet = this.ground.waterY != null && this._floor(x, z, null) < this.ground.waterY + 0.03; // (a beach group reaching into the lake: round 6 note 34)
         if (extra.y === undefined && (act !== 'sit' || wet) && !globalThis.__spotsLegacy) this._settle(p); // note 27: on the walkable surface, outside every collider
         p.y = extra.y ?? this._floor(p.x, p.z, null);
+        if (act === 'sit' && !p.groundSit && !globalThis.__spotsLegacy) {
+            p.y += seatedLift(look.scale);
+            // A child's shin would descend through a deep seat. Slide the
+            // hips only as far as needed to clear the lip, even at minimum
+            // outfit depth. Update the interaction anchor with the sitter.
+            const front = p.seated?.front ?? p.group?.seat?.front ?? 0;
+            const shift = Math.max(0, front - 0.28 * look.scale);
+            p.x += Math.sin(yaw) * shift; p.z += Math.cos(yaw) * shift;
+            if (p.home) { p.home.x = p.x; p.home.z = p.z; }
+        }
         if (extra.y === undefined && act !== 'walk' && act !== 'sit' && this.o.lift) p.y = this.o.lift(p.x, p.z, p.y); // standing on rendered steps / plinths
         this.peds.push(p); return p;
     }
@@ -202,7 +214,8 @@ export class Crowd {
             const hw = Math.max(c.hw, c.hd ?? 0), long = c.hw >= (c.hd ?? 0), n = Math.max(1, Math.floor(2 * hw / 0.65)), a = c.angle || 0, C = Math.cos(a), S = Math.sin(a);
             const base = c.y ?? this._floor(c.x, c.z, null), backless = Math.min(c.hw, c.hd ?? c.hw) > 0.32; // (the generic bench is 0.6 deep with a back; a deeper block is a backless bench / plinth)
             for (let i = 0; i < n; i++) { const u = n === 1 ? 0 : (i + 0.5) / n * 2 * hw - hw, lx = long ? u : 0, lz = long ? 0 : u;
-                out.push({ x: c.x + C * lx + S * lz, z: c.z - S * lx + C * lz, y: base + c.h + 0.02 - 0.45, yaw: long ? a : a + Math.PI / 2, backless, used: false }); }
+                out.push({ x: c.x + C * lx + S * lz, z: c.z - S * lx + C * lz, y: base + c.h + 0.02 - 0.45, yaw: long ? a : a + Math.PI / 2,
+                    front: backless ? Math.min(c.hw, c.hd ?? c.hw) : 0.19, backless, used: false }); }
         }
         return out;
     }
@@ -258,7 +271,7 @@ export class Crowd {
         // bench's (osm.js buildFurniture): 1.8 × 0.6 m, seat height; walkers, the player and later placements keep off it
         const c = { x, z, r: 1, angle: a, hw: 0.9, hd: 0.3, prop: true, h: 0.45, y, kind: 'crowd-bench' };
         if (this.colliders?.add) this.colliders.add(c); else if (this.colliders) this.colliders.push(c);
-        for (const u of [-0.6, 0, 0.6]) this.seats.push({ x: x + C * u, z: z - S * u, y: y + 0.47 - 0.45, yaw: a, backless: false, used: false });
+        for (const u of [-0.6, 0, 0.6]) this.seats.push({ x: x + C * u, z: z - S * u, y: y + 0.47 - 0.45, yaw: a, front: 0.19, backless: false, used: false });
     }
     _spawnSitters(g) {
         const r = this.r, n = g.n || 1, R = g.r ?? 2, wy = this.ground.waterY;
@@ -301,7 +314,8 @@ export class Crowd {
             // (somewhere along the first stretch, not on its first point: a street is a line of a few points, and walkers
             // that all start on them stand inside each other when the visit opens)
             const to = line.pts[i + dir] || line.pts[i], k = r();
-            const p = this._ped(this.pickPersona(), x + (to[0] - x) * k, z + (to[1] - z) * k, 0, 'walk', { line, i: i + dir, dir, off: r.range(-0.7, 0.7), vmax: r.range(1.1, 1.55) });
+            const yaw = Math.atan2(to[0] - x, to[1] - z);
+            const p = this._ped(this.pickPersona(), x + (to[0] - x) * k, z + (to[1] - z) * k, yaw, 'walk', { line, i: i + dir, dir, off: r.range(-0.7, 0.7), vmax: r.range(1.1, 1.55) });
             return p;
         }
         return null;
@@ -334,6 +348,10 @@ export class Crowd {
                 on.forEach((p, k) => { const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw); _m.compose(_v.set(p.x + fx * 0.35, p.y + 0.01, p.z + fz * 0.35), _q.setFromAxisAngle(_s.set(0, 1, 0), p.yaw + (this.r() - 0.5) * 0.2), _s.set(1, 1, 1)); m.setMatrixAt(k, _m); m.setColorAt(k, _c.set(cols[(p.id * 5 + 3) % cols.length])); });
                 grp.add(m); this.blankets = m; } }
         if (this.benches?.length) { const b = new GeoBatch(); for (const q of this.benches) benchMesh(b, q.x, q.y, q.z, q.a); const m = b.build('crowd-benches'); grp.add(m); }
+        if (this.cr && N) {
+            this.contacts = crowdContacts(N, this.ground);
+            grp.add(this.contacts.mesh);
+        }
         this.group = grp;
         this.peds.forEach((p, i) => this._colour(p, i));
         for (const m of Object.values(this.mesh)) m.instanceColor.needsUpdate = true;
@@ -369,11 +387,13 @@ export class Crowd {
             else {
                 p.speed = 0;
                 // fidget: dwellers shift weight, look around, sometimes turn toward the player
-                if (player && dP < 4.5 && !p.group?.fixedYaw && !p.seated && !p.groundSit) p.tyaw = Math.atan2(player.x - p.x, player.z - p.z);
-                else if (p.home) p.tyaw = p.home.yaw + Math.sin(this.t * 0.3 + p.id) * (p.act === 'sit' ? 0.04 : 0.25);
+                if (p.act === 'sit' && p.home) p.tyaw = p.home.yaw;
+                else if (player && dP < 4.5 && !p.group?.fixedYaw && !p.seated && !p.groundSit) p.tyaw = Math.atan2(player.x - p.x, player.z - p.z);
+                else if (p.home) p.tyaw = p.home.yaw + Math.sin(this.t * 0.3 + p.id) * 0.25;
             }
             // turn smoothly
-            let dy = p.tyaw - p.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); p.yaw += dy * Math.min(1, dt * (p.act === 'walk' ? 6 : 2.5));
+            if (p.act === 'walk') p.yaw = pedestrianYaw(p, p.yaw, p.tyaw, dt);
+            else { const dy = p.tyaw - p.yaw; p.yaw += Math.atan2(Math.sin(dy), Math.cos(dy)) * Math.min(1, dt * 2.5); }
             // reactions to the player
             if (player) this._react(p, dt, player, dP);
         }
@@ -392,7 +412,7 @@ export class Crowd {
                 if ((this.rainy && r() < 0.3 && this._say(p, 'rain', { ambient: true })) || this._say(p, r() < 0.8 ? 'spot' : 'idle', { ambient: true })) break;
             }
         }
-        this._writeMatrices();
+        this._writeMatrices(camera);
     }
     _walk(p, dt, player, dP) {
         const line = p.line; let tgt = line.pts[p.i];
@@ -419,7 +439,19 @@ export class Crowd {
         let v = p.vmax;
         // (to the side the player is not on; within a metre still at a shuffle round them, never a dead stop: walkers that
         // froze in front of a standing player or a rider on a rented bike piled up there and walled the bike in)
-        if (player && dP < 2.2) { const ax = player.x - p.x, az = player.z - p.z; if (ax * dx + az * dz > 0) { const near = dP < 1, side = (ax * dz - az * dx) > 0 ? 1 : -1, k = near ? 1.6 : 0.6, ox = dx; v *= near ? 0.4 : 0.5; dx += -dz * side * k; dz += ox * side * k; const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n; } }
+        if (player && dP < 2.2) {
+            const ax = player.x - p.x, az = player.z - p.z;
+            if (ax * dx + az * dz > 0) {
+                // Measure the passing side against the route. Once we step
+                // aside, the bearing back to a close waypoint can swing past
+                // a stationary player and falsely reverse the manoeuvre.
+                const lateral = sx || sz ? (ax * sz - az * sx) / sl : ax * dz - az * dx;
+                if (!p.passSide || Math.abs(lateral) > .18) p.passSide = lateral > 0 ? 1 : -1;
+                const near = dP < 1, k = (near ? 1.6 : .6) * p.passSide, ox = dx;
+                v *= near ? .4 : .5; dx -= dz * k; dz += ox * k;
+                const n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n;
+            }
+        } else p.passSide = 0;
         p.speed += (v - p.speed) * Math.min(1, dt * 3);
         // personal space: eased apart from anyone within 0.55 m (walkers, bystanders, sitters), so bodies never stack
         let ax = 0, az = 0;
@@ -478,7 +510,12 @@ export class Crowd {
     onPhoto(camera) {
         const hits = this.peds.filter((p) => this._inView(p, camera) && camera.position && p.y !== undefined)
             .map((p) => ({ p, d: _v.set(p.x, p.y + 1.5, p.z).distanceTo(camera.getWorldPosition(new THREE.Vector3())) })).filter((h) => h.d < 28).sort((a, b) => a.d - b.d).slice(0, 2);
-        for (const h of hits) { h.p.pose = this.r() < 0.5 ? 'peace' : 'wave'; h.p.poseT = 2.5; h.p.tyaw = Math.atan2(camera.position.x - h.p.x, camera.position.z - h.p.z); }
+        for (const { p } of hits) {
+            p.pose = this.r() < 0.5 ? 'peace' : 'wave'; p.poseT = 2.5;
+            // During a conversation the seated visitor tracks the player with
+            // their head. Turning the hips would sweep the shins into the seat.
+            if (p.act !== 'sit') p.tyaw = Math.atan2(camera.position.x - p.x, camera.position.z - p.z);
+        }
         if (hits[0]) this._say(hits[0].p, 'photographed', { force: true });
         return hits.length;
     }
@@ -609,7 +646,7 @@ export class Crowd {
         if (p.act !== 'sit') { p.pose = p.talkN === 1 ? 'wave' : 'talk'; p.poseT = 2.6; }
         return { line, tip };
     }
-    _headRef(p) { return { get x() { return p.x; }, get z() { return p.z; }, get y() { return p.y + 1.95 * p.look.scale + (p.act === 'sit' ? (p.groundSit ? -0.82 : -0.45) : 0); } }; }
+    _headRef(p) { return { get x() { return p.x; }, get z() { return p.z; }, get y() { return p.y + (1.95 - (p.act === 'sit' ? (p.groundSit ? 0.78 : 0.45) : 0)) * p.look.scale; } }; }
     /** obstacles for the walker (nearby peds as small boxes); someone who is not drawn (`hidden`) is not in the way */
     obstacles(x, z, R = 3) {
         const out = [];
@@ -618,8 +655,9 @@ export class Crowd {
     }
 
     // -------------------------------------------------------------- animation → instance matrices
-    _writeMatrices() {
+    _writeMatrices(camera) {
         const M = this.mesh; if (!M) return;
+        this.contacts?.begin(camera);
         const cr = this.cr; if (cr && this.rainy !== this._crRain) { this._crRain = this.rainy; cr.setWeather(this.rainy ? 'rain' : 'clear'); }
         for (let i = 0; i < this.peds.length; i++) {
             const p = this.peds[i], L = p.look, s = L.scale, walking = (p.act === 'walk' || p.driven) && p.speed > 0.1;
@@ -627,15 +665,16 @@ export class Crowd {
             const legacy = !cr;
             if (cr) { // crowd.js idle poses + hand-held props (sit / phone / photo / wave / flag / guitar / talk)
                 let pose = 'stand', prop = null; const q = p.pose || ({ photo: 'photo', perform: 'perform', guide: 'flag', sit: 'sit', talk: 'talk' })[p.act] || (L.prop === 'flag' ? 'flag' : null);
-                if (walking) { pose = 'walk'; if (p.driven && L.prop === 'flag') prop = 'flag'; }
-                else if (q === 'sit') pose = p.groundSit ? 'sitground' : 'sit';
+                // Greetings, photos and chatter use standing poses. Never
+                // straighten a sitter's legs through the seat while reacting.
+                if (p.act === 'sit') pose = p.groundSit ? 'sitground' : q === 'toast' ? 'toast' : 'sit';
+                else if (walking) { pose = 'walk'; if (p.driven && L.prop === 'flag') prop = 'flag'; }
                 else if (q === 'photo') { pose = 'photo'; prop = L.prop === 'camera' ? 'camera' : 'phone'; }
                 else if (q === 'wave' || q === 'peace') pose = 'wave';
                 else if (q === 'flag') { pose = 'flag'; prop = 'flag'; }
                 else if (q === 'perform' || L.prop === 'guitar') { pose = 'guitar'; prop = 'guitar'; }
                 else if (q === 'talk') pose = 'talk';
                 else if (q === 'point' || q === 'cheer') pose = q; // a scene's short gesture (the fishmongers' call and throw)
-                else if (q === 'toast' && p.act === 'sit' && !p.groundSit) pose = 'toast'; // a seated guest raises a mug (the scene draws the mug)
                 else if (L.prop === 'phone' && i % 3 === 0) { pose = 'phone'; prop = 'phone'; }
                 if (walking && L.prop === 'phone' && i % 5 === 0) prop = 'phone';
                 // (2026-11-12 render review) nobody holds an open umbrella under a roof: people inside a declared interior
@@ -648,7 +687,12 @@ export class Crowd {
                 // on skates (skate-rink.js sets `skate`: { phase, k, style, roll }): the skating pose, never a walking step on the ice
                 const sk = p.skate || null; if (sk) { pose = 'skate'; prop = null; }
                 p.shown = pose;
-                cr.set(i, { x: p.x, y: p.y, z: p.z, yaw: p.yaw + Math.PI, phase: rd ? rd.crank : sk ? sk.phase : p.phase, amp: rd ? rd.k + (rd.foot || 0) : sk ? (sk.style || 0) + clamp(sk.k, 0, 0.99) : walking ? clamp(p.speed / 1.4, 0.2, 1) : 0, scale: s, pose, prop, indoor: sk ? true : indoor, head: p.headYaw, pitch: rd ? rd.pitch : 0, roll: rd ? rd.roll : sk ? sk.roll || 0 : 0 });
+                const amp = rd ? rd.k + (rd.foot || 0) : sk ? (sk.style || 0) + clamp(sk.k, 0, 0.99) : walking ? clamp(p.speed / 1.4, 0.2, 1) : 0;
+                // Use the same shoe and lowered-hip correction as street walkers.
+                // Seated visitors and riders already have a measured support point.
+                const lift = pose === 'walk' ? s * (cr.walkLift?.(i,p.phase,amp) || 0) : 0;
+                cr.set(i, { x: p.x, y: p.y + lift, z: p.z, yaw: p.yaw + Math.PI, phase: rd ? rd.crank : sk ? sk.phase : p.phase, amp, scale: s, pose, prop, indoor: sk ? true : indoor, head: p.headYaw, pitch: rd ? rd.pitch : 0, roll: rd ? rd.roll : sk ? sk.roll || 0 : 0 });
+                if (!indoor) this.contacts?.add(p, amp);
                 if (this._legacyHidden) continue;
             }
             const sw = walking ? Math.sin(p.phase) * clamp(p.speed / 1.4, 0, 1.2) : 0;
@@ -709,6 +753,7 @@ export class Crowd {
             } else part(M.prop, i, 0, 0, 0, 0, 0, 0, 0, 0, 0);
             void hl;
         }
+        this.contacts?.end();
         if (this._anyLegacy === undefined) { this._anyLegacy = !cr; for (const m of Object.values(M)) m.visible = this._anyLegacy; this._legacyHidden = !!cr; }
         for (const m of Object.values(M)) m.instanceMatrix.needsUpdate = true;
     }

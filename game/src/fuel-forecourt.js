@@ -15,6 +15,8 @@
 // world metres: the pylon goes on the nearest free ground within FUEL_MODEL.pylonSearchM of it), the brand's pump /
 // pylon colours (st.look), and, where the panorama shows islands either side of the forecourt's own drive lane
 // (`islandsBesideLane`), islands may stand on that service lane's paved band but never within laneClearM of its centre line.
+import { westPumpCentre } from './seatac-pump-aisles.js';
+
 const FUEL_MODEL = { islandM: [1.1, 0.16, 4.4], dispenserM: [0.5, 1.9, 1.0], islandGapM: 6.4, pylonM: [0.4, 6.2, 1.7],
     frontageM: 12, frontageNoCanopyM: 20, canopyClearM: 1.2, pylonSearchM: 9, laneClearM: 2.7,
     estimates: 'all dimensions; island and pylon positions; the frontage reach; the reviewed pylon place (±10 m) and its search radius' };
@@ -42,10 +44,22 @@ export function emitFuelForecourt(env, st) {
         const proj = st.ring.map(q => [(q[0] - cx) * p[0] + (q[1] - cz) * p[1], (q[0] - cx) * d[0] + (q[1] - cz) * d[1]]);
         const p0 = Math.min(...proj.map(q => q[0])), p1 = Math.max(...proj.map(q => q[0])), half = M.islandM[2] / 2;
         // an island fits at offset (a, b) when its whole kerb is under the canopy and off every carriageway / building
-        const fits = (a, b) => { for (const t of [-half, -half / 2, 0, half / 2, half]) for (const w of [-0.55, 0.55]) { const x = cx + p[0] * (a + w) + d[0] * (b + t), z = cz + p[1] * (a + w) + d[1] * (b + t); if (!inPoly(x, z, st.ring) || !offLane(x, z) || env.blocked(x, z, 0.35, besideLane ? { serviceOk: true } : null)) return false; } return true; };
+        const centre = westPumpCentre(st), width = centre ? .7 : M.islandM[0];
+        const fits = (a, b) => {
+            for (const t of [-half, -half / 2, 0, half / 2, half]) for (const w of [-width/2, width/2]) {
+                const x = cx + p[0] * (a + w) + d[0] * (b + t), z = cz + p[1] * (a + w) + d[1] * (b + t);
+                // onRibbon already buffers straight traffic lanes by 0.25 m.
+                if (!inPoly(x, z, st.ring) || !offLane(x, z) || env.blocked(x, z, centre ? .05 : .35, besideLane ? { serviceOk:true } : null)) return false;
+            }
+            return true;
+        };
         // (r3) beside a reviewed drive lane the islands may sit anywhere along the canopy, not only round its centre
         const along = besideLane ? Array.from({ length: 21 }, (_, k) => (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 1.2) : [0, 1.2, -1.2, 2.4, -2.4];
-        const free = []; for (let a = p0 + 1.2; a <= p1 - 1.2; a += 0.4) for (const b of along) if (fits(a, b)) { free.push([a, b]); break; }
+        const free = [];
+        if (centre) {
+            const x = centre[0]-cx, z = centre[1]-cz, a = x*p[0]+z*p[1], b = x*d[0]+z*d[1];
+            if (fits(a,b)) free.push([a,b]);
+        } else for (let a = p0 + 1.2; a <= p1 - 1.2; a += 0.4) for (const b of along) if (fits(a, b)) { free.push([a, b]); break; }
         // one island in the middle of each run of free offsets, further ones every islandGapM
         const picks = []; let run = [];
         const flush = () => { if (!run.length) return; const lo = run[0][0], hi = run[run.length - 1][0], n = Math.max(1, Math.floor((hi - lo) / M.islandGapM) + 1); for (let k = 0; k < n; k++) { const a = n === 1 ? (lo + hi) / 2 : lo + (hi - lo) * k / (n - 1); picks.push(run.reduce((m, q) => Math.abs(q[0] - a) < Math.abs(m[0] - a) ? q : m)); } run = []; };
@@ -55,7 +69,7 @@ export function emitFuelForecourt(env, st) {
         for (const [a, b] of picks) {
             if (taken.some(v => Math.abs(v - a) < 3)) continue; taken.push(a);
             const ix = cx + p[0] * a + d[0] * b, iz = cz + p[1] * a + d[1] * b, c = env.cellOf(ix, iz).solid, y = env.baseY(ix, iz);
-            c.box(ix, y, iz, M.islandM[0], M.islandM[1], M.islandM[2], ang, env.rgb('#c9c6bd'));
+            c.box(ix, y, iz, width, M.islandM[1], M.islandM[2], ang, env.rgb('#c9c6bd'));
             for (const t of [-1.05, 1.05]) {
                 const x = ix + d[0] * t, z = iz + d[1] * t;
                 c.box(x, y + M.islandM[1], z, M.dispenserM[0], M.dispenserM[1] - 0.36, M.dispenserM[2], ang, env.rgb('#e6e7e9'));

@@ -13,7 +13,7 @@ import { collide } from '../walker.js';
 import { EXCHANGES, WAITER, MEAL, greeting, newOrder, pick, verdict } from '../caru-order.js';
 import { CLASSICS, SELLER, bookById, newErrand, take, handOver } from '../carusel-errand.js';
 import { propKit } from './old-town-daylife.js';
-import { makeHeldHands } from '../../first-person-hands.js';
+import { propHands } from '../prop-hands.js';
 import { bake, at, heldMesh, bakedMaterial, rollGeometry, sliceGeometry, forkGeometry, halbaProp, HALBA, makeCrumbs, toMouth, sipPose, pulse, headNod, steadyHeld, MOUTH, smooth } from '../eat-drink.js';
 
 const SPOT = 'old-town-lipscani';
@@ -75,9 +75,9 @@ const MIC = { len: .085, left: .05, r: .0135 }, SLICE = { w: .084, d: .07 };
 const FORK_GRIP = { y: -.035, kind: 'pen', thick: .009, turn: 0 }, BREAD_GRIP = { z: SLICE.d / 2 - .03, kind: 'flat', thick: .013, turn: 0 };
 /** where a mic's near end is on the fork: the tines go through its middle, the mic lies across them */
 const ON_FORK = new THREE.Vector3(-MIC.len / 2, .07, .003);
-function mealProps() {
+function mealProps(ctx) {
     const root = new THREE.Group(); root.name = 'held-mici-and-halba'; root.visible = false;
-    const food = bakedMaterial({ roughness: .85 }), ware = bakedMaterial({ roughness: .32 }), hands = makeHeldHands(); root.add(hands.mesh);
+    const food = bakedMaterial({ roughness: .85 }), ware = bakedMaterial({ roughness: .32 }), hands = propHands(ctx, root);
     // the plate (on the table in front of the visitor): four mici, a spoon of mustard, two slices of bread
     const plate = new THREE.Group(); root.add(plate);
     heldMesh(plate, bake([[new THREE.CylinderGeometry(.12, .08, .014, 28), '#f1ede4', at(0, .034, 0)], [new THREE.CylinderGeometry(.095, .095, .003, 28), '#e7e2d6', at(0, .0425, 0)]]), ware, 'plate');
@@ -252,7 +252,7 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
     const REST = P(T.u - out * 1.7, edgeV), SIDE = P(T.u - out * .35, Math.min(terrace.depth - .15, T.v + 1.2)), CORNER = P(end, edgeV), DOOR = P(end, 1.0);
     const waiter = figure(ctx, 'caru-cu-bere-waiter-fictional', { top: '#f3f1ea', bottom: '#17181b', skin: '#c9a184', hair: '#2b2622', acc: '#17181b', flags: 0 }, { x: REST[0], z: REST[1], y: g.heightAt(...REST), face: Math.atan2(f.nx, f.nz) });
     const waiterSays = speaker(waiter.mouth), tableSays = speaker({ x: N.x, y: y + 1.5, z: N.z });
-    const props = mealProps(), meal = mealMotion(props), parking = new THREE.Group(); parking.name = 'caru-held-props'; parking.add(props.root); ctx.add(parking);
+    const props = mealProps(ctx), meal = mealMotion(props), parking = new THREE.Group(); parking.name = 'caru-held-props'; parking.add(props.root); ctx.add(parking);
     (ctx.extras.sceneCleanups ||= []).push(() => { if (props.root.parent !== parking) { props.root.removeFromParent(); disposeTree(props.root); } });
     let home = false, served = null;
     const sendHome = () => { if (home) return; home = true; waiter.go([REST], () => { waiter.face = Math.atan2(f.nx, f.nz); }); };
@@ -264,10 +264,10 @@ export function buildCaruMici(ctx, { terrace, tables, table, neighbour, hour }) 
         lit(k.mesh(m, new THREE.CylinderGeometry(.068, .062, .17, 14, 1, true), k.mat('#d9ecef', { transparent: true, opacity: .32, roughness: .1, side: THREE.DoubleSide, depthWrite: false }), 0, .085, 0));
         lit(k.cyl(m, .06, .055, .13, '#d8962a', 0, .075, 0, 14)); lit(k.cyl(m, .061, .061, .025, '#fbf6e8', 0, .152, 0, 14)); lit(k.cyl(m, .012, .012, .1, '#d3e7ea', .09, .085, 0, 6)); m.visible = false; ctx.add(m); return m; };
     const mugs = [halba(), halba()], cheers = { t: 0, guests: null };
-    const guestsAt = (s) => (s.spot.crowd?.peds || []).filter((p) => p.act === 'sit' && !p.hidden && !p.groundSit && Math.hypot(p.x - N.x, p.z - N.z) < 1.5).slice(0, 2);
+    const guestsAt = (s) => (s.spot.crowd?.peds || []).filter((p) => p.act === 'sit' && !p.hidden && N.seats.includes(p.group?.seat));
     const mugAt = (m, p, raised) => { const sc = p.look?.scale || 1, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw), rx = -fz, rz = fx; // (facing; their right)
         if (raised) m.position.set(p.x + (fx * TOAST_HAND.f + rx * TOAST_HAND.r) * sc, p.y + TOAST_HAND.up * sc, p.z + (fz * TOAST_HAND.f + rz * TOAST_HAND.r) * sc);
-        else m.position.set(p.x + (fx * .42 + rx * .2) * sc, y + .76, p.z + (fz * .42 + rz * .2) * sc); };
+        else m.position.set(N.x - fx * .13 + rx * .14, y + .765, N.z - fz * .13 + rz * .14); };
     const answerToast = (s) => { const guests = guestsAt(s); if (!guests.length) return; cheers.guests = guests; cheers.t = 2.8; for (const p of guests) { p.pose = 'toast'; p.poseT = 2.8; } };
     ctx.onUpdate((dt, s) => {
         const guests = cheers.t > 0 ? cheers.guests : guestsAt(s), up = cheers.t > 0; cheers.t -= dt;
@@ -371,7 +371,7 @@ export function buildCaruselErrand(ctx, carusel) {
         const halo = new THREE.Mesh(new THREE.PlaneGeometry(.26, .34), glow); halo.position.set(0, .14, .004); halo.userData.noAudit = true; g.add(halo);
         shelf.add(g); return { book, g, mesh: m, point: { x: 0, z: 0, y: 0 } }; });
     const held = new THREE.Group(); held.name = 'held-carusel-book'; held.visible = false; const parking = new THREE.Group(); parking.name = 'carusel-held-props'; parking.add(held); ctx.add(parking);
-    const inHandBook = new THREE.Group(), bookHands = makeHeldHands(); held.add(inHandBook, bookHands.mesh); // (the book, and the player's own hand on its edge)
+    const inHandBook = new THREE.Group(), bookHands = propHands(ctx, held); held.add(inHandBook);
     const inHand = CLASSICS.map((book) => { const m = bookMesh(book, k); m.visible = false; inHandBook.add(m); return m; });
     (ctx.extras.sceneCleanups ||= []).push(() => { chip?.remove(); if (held.parent !== parking) { held.removeFromParent(); disposeTree(held); } });
     /** three neighbouring bays of the long wall on one side of a gallery, clear of the stair end */

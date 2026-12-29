@@ -4,7 +4,7 @@
 //  buildings without roof that cut windows", "buildings in all tourist palces are broken (top window floor is cut)",
 //  "also buildings in distance suck").
 //
-//  The OSM context buildings of every spot (osm.js buildBuildings, buc.js cityFiller and the cached Seattle source
+//  The OSM context buildings of every spot (osm.js buildBuildings, and the cached Seattle source
 //  context) map their façade tile from the wall base at the style's storey height: v = (y − base) / (4 · floor). A wall
 //  that is not a whole number of storeys high ends in a sliced row of windows under the roof; u restarts and is
 //  rounded on every footprint edge, so a curved front mapped as many short OSM edges shows squeezed / stretched
@@ -24,129 +24,145 @@
 //      below the wall base (the footprint's highest ground point) the wall is a plain plinth in the shader;
 //    · night windows: lit per window run from a hash of the building, wall, storey and bay; the lit share varies per
 //      building (dark and bright blocks, shops mostly lit); beyond ~3 px per window the façade fades to its average
-//      colour and glow (no moiré, no speckle). The near look by day is the tile as before.
+//      colour and glow (no moiré, no speckle). Window masks separate the
+//      painted wall from the frames and glass on the shared context tiles.
 // ============================================================================
 import * as THREE from '../../vendor/three.module.min.js';
+import { finishWindowMap } from './window-finish.js';
+import { edgeKey, layoutCounts, normalise, plainUV } from './facade-layout.js';
+export { facadeStoreys } from './facade-layout.js';
 
-const CONTEXT = /^(osm-buildings|city-filler|source-context):f-/; // façade meshes of the OSM context only (heroes keep their own mapping)
+const CONTEXT = /^(osm-buildings|source-context):f-/; // façade meshes of the OSM context only (heroes keep their own mapping)
 const DONE = new WeakMap(); // uv array → its seed array (normalised once)
-const RUN_TURN = Math.cos(15 * Math.PI / 180), Q = 50; // run break at a bend over 15° (a window never folds over a real facet); 2 cm keys
+function mappedLevels(buildings) {
+    const levels = new Map();
+    for (const b of buildings) {
+        const count = +(b.lv ?? b.reviewedFloors);
+        if (!Number.isInteger(count) || count < 1 || b.part || b.hasParts || +b.minH > 0 || +b.minLv > 0 || !b.poly) continue;
+        for (let i=0;i<b.poly.length;i++) {
+            const [x,z] = b.poly[i], [u,v] = b.poly[(i+1)%b.poly.length], key = edgeKey(x,z,u,v);
+            levels.set(key, levels.has(key) ? null : { count });
+        }
+    }
+    return levels;
+}
+
+function noteShopTops(g, levels) {
+    const P = g.attributes.position, I = g.index.array;
+    for (let i=0;i+5<I.length;i+=6) {
+        const a = I[i], b = a+1;
+        if (I[i+3] !== a || a+3 >= P.count) continue;
+        const record = levels.get(edgeKey(P.getX(a),P.getZ(a),P.getX(b),P.getZ(b)));
+        if (record) record.shopTop = P.getY(a+2);
+    }
+}
+
+// Seattle's shared, validated packet is ready before the local streets are
+// built. Lay out the largest batches in parallel. A typed view into the
+// 105 MB packet must never be transferred or posted by structured clone.
+export function prepareSharedFacades(batches, pool, styleFor) {
+    if (!pool || pool.size < 2) return;
+    const jobs = [];
+    for (const { key, attributes, index } of batches) {
+        if (!key.startsWith('f-') || index.length < 100000) continue;
+        const { position, uv } = attributes;
+        if (!uv || position.itemSize !== 3 || uv.itemSize !== 2 || DONE.has(uv.array)) continue;
+        jobs.push((async () => {
+            try {
+                const input = { type: 'facadeLayout', style: styleFor(key.slice(2)),
+                    positions: position.array.slice(), uv: uv.array.slice(), index: index.slice() };
+                const result = await pool.job(input, undefined, [input.positions.buffer, input.uv.buffer, input.index.buffer]);
+                if (result.uv instanceof Float32Array && result.seeds instanceof Float32Array &&
+                    result.uv.length === uv.array.length && result.seeds.length === uv.array.length && result.stats)
+                    return [uv.array, result];
+            } catch { /* missing worker, allocation or transfer failure: finish on the page */ }
+        })());
+    }
+    if (!jobs.length) return;
+    return async () => {
+        // A suspended or outdated worker must not stall scene entry. Only
+        // the synchronous finish pass can write into the live packet.
+        let timer;
+        const ready = await Promise.race([Promise.all(jobs), new Promise(resolve => {
+            timer = setTimeout(() => resolve([]), 80);
+        })]);
+        clearTimeout(timer);
+        return new Map(ready.filter(Boolean));
+    };
+}
 
 /** Normalise the façade UVs of every context façade mesh under root and patch their materials. Returns stats. */
-export function finishContextFacades(root) {
-    const groups = new Map(), stats = { meshes: 0, quads: 0, buildings: 0, runs: 0, plainFaces: 0, skipped: 0, storeysChanged: 0, ms: 0 };
+export function finishContextFacades(root, buildings = [], sourceBatches = [], prepared) {
     const t0 = performance.now();
+    const levels = mappedLevels(buildings);
+    // Seattle reuses vertex arrays across visits, but Pike and Space omit
+    // different owners from their draw lists. Finish every wall in the
+    // shared batch once, including walls omitted by the first visit.
+    const complete = new Map();
+    for (const batch of sourceBatches) {
+        const uv = batch.attributes.uv;
+        if (uv) complete.set(uv.array, batch.index);
+    }
+    const groups = new Map(), stats = { meshes: 0, ...layoutCounts(), ms: 0 };
     root.traverse((o) => {
         if (!o.isMesh || !CONTEXT.test(o.name || '') || Array.isArray(o.material)) return;
-        const g = o.geometry, S = o.material?.userData?.style; if (!g?.index || !g.attributes.uv || !g.attributes.position || !S) return;
+        const g = o.geometry, S = o.material?.userData?.style; if (!g?.index || !g.attributes.uv || !g.attributes.position) return;
+        if (levels.size && o.name.startsWith('osm-buildings:') && (S?.shop || o.material?.name === 'old-town-shopfront-atlas')) noteShopTops(g, levels);
+        if (!S) return;
         const key = g.attributes.uv; // Seattle source-context chunks share one attribute set per batch
-        if (!groups.has(key)) groups.set(key, { S, plain: !/^city-filler/.test(o.name), meshes: [] });
+        if (!groups.has(key)) groups.set(key, { S, meshes: [] });
         groups.get(key).meshes.push(o);
     });
     for (const grp of groups.values()) {
         // (the Seattle source-context packet keeps its arrays across visits: a second visit reuses the first result)
         const g0 = grp.meshes[0].geometry, U = g0.attributes.uv.array;
-        let seed = DONE.get(U); if (!seed) { seed = normalise(g0.attributes.position, g0.attributes.uv, grp.meshes.map((m) => m.geometry.index.array), grp.S, grp.plain, stats); DONE.set(U, seed); } else stats.reused = (stats.reused || 0) + 1;
+        const local = grp.meshes[0].name.startsWith('osm-buildings:') && !grp.S.shop;
+        let seed = DONE.get(U);
+        if (!seed) {
+            const full = complete.get(U);
+            const ready = full && !local && prepared?.get(U);
+            if (ready) {
+                U.set(ready.uv);
+                seed = ready.seeds;
+                for (const key of Object.keys(ready.stats)) stats[key] += ready.stats[key];
+                stats.workerBatches = (stats.workerBatches || 0) + 1;
+            } else {
+                const indices = full ? [full] : grp.meshes.map(m => m.geometry.index.array);
+                seed = normalise(g0.attributes.position, g0.attributes.uv, indices, grp.S, stats, local ? levels : null);
+            }
+            DONE.set(U, seed);
+        } else stats.reused = (stats.reused || 0) + 1;
         const seedAttr = new THREE.BufferAttribute(seed, 2);
-        for (const m of grp.meshes) { m.geometry.setAttribute('facadeSeed', seedAttr); patchWindowLights(m.material); stats.meshes++; }
+        for (const m of grp.meshes) {
+            m.geometry.setAttribute('facadeSeed', seedAttr);
+            patchWindowLights(m.material, finishWindowMap(m.material));
+            stats.meshes++;
+        }
         g0.attributes.uv.needsUpdate = true;
     }
     stats.ms = Math.round(performance.now() - t0);
     return stats;
 }
 
-function normalise(posAttr, uvAttr, indexArrays, S, plainOthers, stats) {
-    const P = posAttr.array, U = uvAttr.array, n = posAttr.count, seed = new Float32Array(n * 2);
-    if (posAttr.itemSize !== 3 || uvAttr.itemSize !== 2 || posAttr.isInterleavedBufferAttribute || uvAttr.isInterleavedBufferAttribute) return seed;
-    const F4 = 4 * (S.floor || 3), bay = S.bay || 3;
-    const x = (i) => P[i * 3], y = (i) => P[i * 3 + 1], z = (i) => P[i * 3 + 2], u = (i) => U[i * 2], v = (i) => U[i * 2 + 1];
-    const near = (a, b, e = 2e-3) => Math.abs(a - b) <= e;
-    const quads = [], others = new Set();
-    for (const I of indexArrays) {
-        for (let i = 0; i < I.length;) {
-            let q = null, rect = false;
-            if (i + 6 <= I.length) {
-                let k = Infinity; for (let j = 0; j < 6; j++) k = Math.min(k, I[i + j]);
-                let mask = 0, ok = true; for (let j = 0; j < 6; j++) { const d = I[i + j] - k; if (d > 3) { ok = false; break; } mask |= 1 << d; }
-                if (ok && mask === 15 && k + 3 < n) {
-                    const a = k, b = k + 1, c = k + 2, d = k + 3, L = Math.hypot(x(b) - x(a), z(b) - z(a)), h = y(d) - y(a), dv = v(d) - v(a);
-                    rect = near(y(a), y(b)) && near(y(c), y(d)) && near(x(a), x(d)) && near(z(a), z(d)) && near(x(b), x(c)) && near(z(b), z(c)) && h > 0.01 && L > 0.01
-                        && near(v(a), v(b), 1e-5) && near(v(c), v(d), 1e-5) && near(u(a), u(d), 1e-5) && near(u(b), u(c), 1e-5) && Math.abs(dv) > 1e-6;
-                    // a wall quad mapped at the style's storey height (another mapping: left exactly as it is)
-                    if (rect && Math.abs(h / dv / F4 - 1) < 0.02) q = { k, ax: x(a), az: z(a), bx: x(b), bz: z(b), y0: y(a), y1: y(d), base: y(a) - v(a) * (h / dv) };
-                }
-            }
-            if (q) { quads.push(q); i += 6; } else if (rect) { stats.skipped++; i += 6; } else { if (i + 3 <= I.length) for (let j = 0; j < 3; j++) others.add(I[i + j]); i += 3; }
-        }
-    }
-    for (const q of quads) for (let j = 0; j < 4; j++) others.delete(q.k + j);
-    // ---- buildings: quads with one base and one eaves line, connected through their corners (union–find)
-    const parent = quads.map((_, i) => i), find = (i) => { while (parent[i] !== i) i = parent[i] = parent[parent[i]]; return i; };
-    const corner = new Map(), join = (key, i) => { const j = corner.get(key); if (j === undefined) corner.set(key, i); else { const a = find(i), b = find(j); if (a !== b) parent[a] = b; } };
-    // (base and eaves both: two touching buildings on one datum keep their own storeys)
-    quads.forEach((q, i) => { const b = Math.round(q.base * Q) + '|' + Math.round(q.y1 * Q); join(b + '|' + Math.round(q.ax * Q) + '|' + Math.round(q.az * Q), i); join(b + '|' + Math.round(q.bx * Q) + '|' + Math.round(q.bz * Q), i); });
-    const clusters = new Map(); quads.forEach((q, i) => { const r = find(i); if (!clusters.has(r)) clusters.set(r, []); clusters.get(r).push(q); });
-    let runId = 0;
-    for (const qs of clusters.values()) {
-        stats.buildings++;
-        // whole storeys: the top storey ends at the eaves
-        const base = qs[0].base; let top = -Infinity, cx = 0, cz = 0; for (const q of qs) { top = Math.max(top, q.y1); cx += q.ax; cz += q.az; }
-        const H = top - base, st = F4 / 4, ns = Math.max(1, Math.round(H / st)), F4n = H > 0.5 ? 4 * H / ns : F4;
-        if (Math.abs(F4n - F4) > 1e-3) stats.storeysChanged++;
-        const bSeed = Math.floor(Math.abs(cx / qs.length * 0.731 + cz / qs.length * 1.379 + base * 3.17) % 911) + 1; // whole numbers (see the shader)
-        // façade edges: collinear, touching bands of one footprint edge
-        const edges = [];
-        for (const q of qs) {
-            const L = Math.hypot(q.bx - q.ax, q.bz - q.az), dx = (q.bx - q.ax) / L, dz = (q.bz - q.az) / L;
-            let e = edges.find((e) => e.dx * dx + e.dz * dz > 0.9995 && Math.abs((q.ax - e.ox) * e.dz - (q.az - e.oz) * e.dx) < 0.03);
-            const pa = e ? (q.ax - e.ox) * e.dx + (q.az - e.oz) * e.dz : 0, pb = pa + L;
-            if (e && (pa > e.s1 + 0.03 || pb < e.s0 - 0.03)) e = null;
-            if (!e) { e = { ox: q.ax, oz: q.az, dx, dz, s0: 0, s1: L }; edges.push(e); }
-            else { e.s0 = Math.min(e.s0, pa); e.s1 = Math.max(e.s1, pb); }
-            q.e = e;
-        }
-        // chains of edges (end of one = start of the next), split into runs at corners
-        const k2 = (px, pz) => Math.round(px * Q) + '|' + Math.round(pz * Q), starts = new Map();
-        for (const e of edges) { const key = k2(e.ox + e.dx * e.s0, e.oz + e.dz * e.s0); if (!starts.has(key)) starts.set(key, []); starts.get(key).push(e); }
-        const next = (e) => { const c = starts.get(k2(e.ox + e.dx * e.s1, e.oz + e.dz * e.s1)); if (!c) return null; let best = null, bd = -2; for (const f of c) { const d = f.dx * e.dx + f.dz * e.dz; if (f !== e && d > bd) { bd = d; best = f; } } return best; };
-        const succ = new Map(), prevOf = new Map(); for (const e of edges) { const f = next(e); succ.set(e, f); if (f && !prevOf.has(f)) prevOf.set(f, e); }
-        const done = new Set(), runs = [];
-        const walk = (e0) => {
-            let run = null, prev = null;
-            for (let e = e0; e && !done.has(e); prev = e, e = succ.get(e)) {
-                done.add(e);
-                if (!run || !prev || prev.dx * e.dx + prev.dz * e.dz < RUN_TURN) { run = { L: 0, id: ++runId }; runs.push(run); }
-                e.run = run; e.off = run.L; run.L += e.s1 - e.s0;
-            }
-        };
-        for (const e of edges) if (!prevOf.has(e)) walk(e);
-        for (const e of edges) if (!done.has(e)) { // closed rings: start the walk after a corner when there is one
-            let s = e; for (let f = e, i = 0; f && i < edges.length; f = succ.get(f), i++) { const p = prevOf.get(f); if (p && p.dx * f.dx + p.dz * f.dz < RUN_TURN && !done.has(f)) { s = f; break; } if (succ.get(f) === e) break; }
-            walk(s);
-        }
-        for (const r of runs) r.k = Math.max(1, Math.round(r.L / bay)) / Math.max(r.L, 1e-3) / 4; // tile units per metre
-        stats.runs += runs.length;
-        for (const q of qs) {
-            const e = q.e, r = e.run, pa = (q.ax - e.ox) * e.dx + (q.az - e.oz) * e.dz, pb = (q.bx - e.ox) * e.dx + (q.bz - e.oz) * e.dz;
-            const ua = (e.off + pa - e.s0) * r.k, ub = (e.off + pb - e.s0) * r.k, va = (q.y0 - base) / F4n, vb = (q.y1 - base) / F4n;
-            const k = q.k; U[k * 2] = ua; U[k * 2 + 1] = va; U[k * 2 + 2] = ub; U[k * 2 + 3] = va; U[k * 2 + 4] = ub; U[k * 2 + 5] = vb; U[k * 2 + 6] = ua; U[k * 2 + 7] = vb;
-            for (let j = 0; j < 4; j++) { seed[(k + j) * 2] = bSeed; seed[(k + j) * 2 + 1] = (r.id % 997) + 1; }
-        }
-        stats.quads += qs.length;
-    }
-    // gables and other roof walls: plain wall left of a window, in the second storey row of the tile
-    if (plainOthers) { const [pu, pv] = plainUV(S); for (const i of others) { U[i * 2] = pu; U[i * 2 + 1] = pv; } stats.plainFaces += others.size; }
-    return seed;
-}
-
-/** a plain-wall point of the style's tile: left of the first window, in the second storey row */
-function plainUV(S) { const w = S.win || [0.2, 0.2, 0.8, 0.8]; return [w[0] * 0.5 / 4, 1.5 / 4]; }
-
 // ---------------------------------------------------------------------------- night windows + far look (shader)
 const PATCHED = new WeakSet();
+// The six standard masks still painted by osm.js are deterministic. Read
+// their brightest cell (column, row from bottom, pixels above 40/255) once
+// in the browser check, instead of flushing every pending canvas on entry.
+// A bespoke or differently sized atlas still needs the full scan below.
+const maskSamples = new Map([
+    ['facade-brick', [1, 3, 1092]], ['facade-parking', [3, 3, 2158]],
+    ['facade-shop', [0, 3, 1912]], ['facade-bucshop', [0, 3, 1768]],
+    ['facade-mall', [1, 3, 414]], ['facade-industrial', [1, 3, 678]],
+]);
 /** lit window shape: the brightest cell of the material's emissive tile (all cells share the window rectangle) */
 function litCell(m) {
     const img = m.emissiveMap?.image; let best = [0, 0], bs = -1, frac = 0.3;
+    const sample = maskSamples.get(m.name);
+    if (sample && m.userData.shared && m.userData.nightWindows && m.emissiveMap.isCanvasTexture &&
+        img?.width === 256 && img.height === 256) {
+        return { cell: [sample[0],sample[1]], frac: sample[2] / 4096 };
+    }
     try {
         const c = img.getContext ? img : null, g = c?.getContext('2d'); if (!g) return { cell: best, frac };
         const W = c.width, H = c.height, d = g.getImageData(0, 0, W, H).data, cw = W / 4, ch = H / 4;
@@ -157,14 +173,14 @@ function litCell(m) {
     } catch { /* no pixel access: first cell, an estimated window share */ }
     return { cell: best, frac };
 }
-export function patchWindowLights(m) {
+export function patchWindowLights(m, panes) {
     if (!m || PATCHED.has(m) || !m.map || !m.emissiveMap || !/^facade-/.test(m.name || '')) return false;
     PATCHED.add(m);
-    const S = m.userData.style || {}, L = litCell(m), share = S.shop ? 0.82 : S.curtain ? 0.26 : 0.3, run = S.curtain ? 3.0 : S.bloc ? 1.0 : 2.0, gain = S.curtain ? 0.4 : S.shop ? 1.0 : 0.85; // curtain walls: dim office light
+    const S = m.userData.style || {}, L = panes || litCell(m), share = S.shop ? 0.82 : S.curtain ? 0.26 : 0.3, run = S.curtain ? 3.0 : S.bloc ? 1.0 : 2.0, gain = S.curtain ? 0.4 : S.shop ? 1.0 : 0.85; // curtain walls: dim office light
     const prev = m.onBeforeCompile, key = m.customProgramCacheKey?.bind(m);
     m.onBeforeCompile = function (sh, r) {
         prev?.call(this, sh, r);
-        sh.uniforms.ffLitCell = { value: new THREE.Vector2(L.cell[0], L.cell[1]) };
+        if (!panes) sh.uniforms.ffLitCell = { value: new THREE.Vector2(L.cell[0], L.cell[1]) };
         sh.uniforms.ffPlain = { value: new THREE.Vector2(...plainUV(S)) };
         sh.uniforms.ffShare = { value: share }; sh.uniforms.ffRun = { value: run }; sh.uniforms.ffGain = { value: gain }; sh.uniforms.ffMaskAvg = { value: L.frac };
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 facadeSeed;\nflat varying vec2 vFfSeed;')
@@ -183,8 +199,9 @@ export function patchWindowLights(m) {
 #ifdef USE_EMISSIVEMAP
             {
               vec2 ffU = vEmissiveMapUv * 4.0, ffId = floor(ffU), ffDx = dFdx(vEmissiveMapUv), ffDy = dFdy(vEmissiveMapUv);
+              ${panes ? 'float ffMask = ffPane.r;' : `
               vec3 ffEm = textureGrad(emissiveMap, (ffLitCell + 0.02 + fract(ffU) * 0.96) * 0.25, ffDx, ffDy).rgb;
-              float ffMask = max(ffEm.r, max(ffEm.g, ffEm.b));
+              float ffMask = max(ffEm.r, max(ffEm.g, ffEm.b));`}
               vec2 ffSeed = floor(vFfSeed + 0.5); // (whole, flat: an interpolated seed turns the hash below into per-pixel noise)
               float ffHb = fract(sin(dot(ffSeed, vec2(12.9898, 78.233))) * 43758.5453);           // the building
               float ffShareB = clamp(ffShare * mix(0.25, 1.75, ffHb), 0.0, 0.95);
@@ -196,8 +213,25 @@ export function patchWindowLights(m) {
               totalEmissiveRadiance *= mix(ffMask * ffLit * ffCol, vec3(1.0, 0.74, 0.47) * ffMaskAvg * ffShareB * 0.7, ffFar) * ffGain * step(0.0, vEmissiveMapUv.y);
             }
 #endif`);
+        if (panes) {
+            // Shift by whole bays only. A new start column changes curtains
+            // between buildings without moving a frame across a corner.
+            // Bloc balconies alternate with ordinary windows. Keep them in
+            // register and leave the zero-seed sample on bare plaster.
+            sh.uniforms.ffStride = { value: S.bloc ? 2 : 1 };
+            sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float ffStride;')
+                .replace('#include <uv_vertex>', `#include <uv_vertex>
+                float ffPhase = mod((facadeSeed.x + 3.0 * facadeSeed.y) * ffStride, 4.0) * 0.25;
+                vMapUv.x += ffPhase;
+                vEmissiveMapUv.x += ffPhase;`);
+            sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+                vec2 ffPane = texture2D(emissiveMap, vEmissiveMapUv).rg;
+                float ffStep = max(length(dFdx(vMapUv)), length(dFdy(vMapUv))) * 4.0;
+                float ffNear = step(0.0, vMapUv.y) * (1.0 - smoothstep(0.08, 0.3, ffStep));
+                diffuseColor.rgb = mix(diffuseColor.rgb, sampledDiffuseColor.rgb, ffNear * ffPane.g);`);
+        }
     };
-    m.customProgramCacheKey = () => (key ? key() : '') + '|facade-finish-3';
+    m.customProgramCacheKey = () => (key ? key() : '') + (panes ? '|facade-panes-1' : '|facade-finish-5');
     m.needsUpdate = true;
     return true;
 }

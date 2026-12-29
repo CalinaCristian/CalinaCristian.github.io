@@ -10,16 +10,17 @@
 //  Local frame: x east, z south; origin = Space Needle centre (OSM w12903132).
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
-import { GeoBatch, M, rng, canvas, canvasTexture, clamp, lerp, headingFromBearing, alongPolyline, polylineLength, centroid, offsetPolyline, compactTriangles, capsuleGeometry } from '../kit.js';
+import { GeoBatch, M, rng, canvas, canvasTexture, clamp, lerp, headingFromBearing, alongPolyline, polylineLength, centroid, offsetPolyline, compactTriangles, capsuleGeometry, inPoly, distPolyline } from '../kit.js';
 import { railing } from '../props.js';
 import { seaNeedle, seaBackdrop, seaActivity } from './sea-common.js';
 import { NEEDLE as NL, needlePavilion } from '../space-needle.js';
 import { addTraffic } from '../cars.js';
 import { photoHunt } from '../photo-hunt.js';
+import { declareInterior } from '../precip-shelter.js';
 import { activityFlow } from '../participation.js';
-import { facadeMaterial } from '../osm.js';
+import { carriagewayTest, facadeMaterial, streetBands } from '../osm.js';
 import {prepareSourceContext,addSourceContext} from '../source-context.js';
-import { batchSourceContext, horizonCuller, solidShells, onRenderCamera, distanceHide } from '../frame-budget.js';
+import { horizonCuller, solidShells, onRenderCamera, distanceHide } from '../frame-budget.js';
 import { sourceRecord } from '../source-buildings.js';
 import { internationalFountain } from './seattle-center-fountain.js';
 import { needleNerve, fountainDare, sonicBloom, sonicBloomLayout } from './seattle-center-activities.js';
@@ -27,6 +28,14 @@ import { seattleCenterHeroes, ARENA, arenaParts } from './seattle-center-heroes.
 import { mopopSkin, MOPOP_LOBES } from './seattle-center-mopop.js';
 import { seattleCenterPlanting } from './seattle-center-trees.js';
 import { buildChihuly } from './seattle-center-chihuly.js';
+import { prepareGallery, buildGallery, paintPromenade } from './chihuly-gallery.js';
+import { promenadeCanopy } from './seattle-center-promenade.js';
+import { preparePacSciCanopies } from './seattle-center-pacsci.js';
+import { buildPacSciBackdrop } from './seattle-center-pacsci-halls.js';
+import { prepareFisherPavilion } from './seattle-center-fisher.js';
+import { hyattSource, buildHyatt } from './seattle-center-hyatt.js';
+import { buildAperture } from './seattle-center-aperture.js';
+import { prepareGiftShops } from './seattle-center-gifts.js';
 import { makeHeldHands } from '../../first-person-hands.js';
 import { LevelLiquid, makeCrumbs, bake, at as placed, heldMesh, bakedMaterial, sipPose, pulse, headNod, steadyHeld, smooth } from '../eat-drink.js';
 
@@ -71,6 +80,44 @@ function mopopMetalMaterial() {
     return mat;
 }
 
+// All New Glass shows a second storefront-height curtain outside the boarding drum.
+// The lift is triggered from the plaza. Glaze the shop's steel portal so the
+// player can still see the displays and tell where the solid threshold is.
+function pavilionGallery(pav) {
+    const b = new GeoBatch(), sill = NL.pavH + .58, top = NL.drumTop - .86;
+    const steel = '#303d4d', radius = NL.pavR, panes = 72;
+    const pt = (a, y, r = radius) => [r * Math.cos(a), y, r * Math.sin(a)];
+    for (let i = 0; i < panes; i++) {
+        const a = i * 2 * Math.PI / panes, e = (i + 1) * 2 * Math.PI / panes;
+        b.quad(pt(a, sill), pt(a, top), pt(e, top), pt(e, sill), '#6c93a0', 'gallery-glass');
+        b.box(...pt(a, sill), .19, top - sill, .105, steel, 'metal', -a);
+        for (const [y, h, r] of [[sill - .21, .42, .13], [sill + .85, .07, .04], [top - .28, .38, .13]]) {
+            b.boxC(...pt((a + e) / 2, y, radius + r), .14, h, 2*(radius + r)*Math.tan((e-a)/2), steel, 'metal', -a);
+        }
+        // Opaque perimeter of the clerestory around a glazed central skylight.
+        b.quad(pt(a, top), pt(a, top, radius - 2.65), pt(e, top, radius - 2.65), pt(e, top), '#6b7581', 'metal');
+        b.quad(pt(a, top, radius - 2.65), pt(a, top, NL.drumR), pt(e, top, NL.drumR),
+            pt(e, top, radius - 2.65), '#8ca5b2', 'gallery-glass');
+        if (i % 3 === 0) b.rod(pt(a, top - .1), pt(a, top - .1, NL.drumR), .12, steel, 'metal', 4);
+    }
+    const half = Math.PI / 24, z = radius * Math.cos(half), w = radius * Math.sin(half);
+    for (const side of [-1, 1]) {
+        b.quad([0,.04,z], [w*side,.04,z], [w*side,2.5,z], [0,2.5,z], '#739995', 'gallery-glass');
+        for (const x of [.034, w/2]) b.box(x*side, 0, z, .058, 2.5, .09, steel, 'metal');
+        for (const y of [.06, 2.45]) b.boxC(w*side/2, y, z, w, .10, .08, steel, 'metal');
+        b.box(.16*side, .81, z+.11, .039, .61, .04, '#c0cad1', 'metal');
+        for (const y of [.86,1.37]) b.boxC(.16*side, y, z+.05, .039, .04, .12, '#889ba2', 'metal');
+    }
+    const glass = new THREE.MeshStandardMaterial({
+        vertexColors: true, metalness: .32, roughness: .14, opacity: .55, transparent: true,
+        emissive: 0xffdcb4, emissiveIntensity: .01, depthWrite: false, side: THREE.DoubleSide,
+    });
+    glass.userData.dayGlow = .01; glass.userData.nightGlow = .2; glass.forceSinglePass = true;
+    const gallery = b.build('needle-gallery', { matOverrides: { 'gallery-glass': glass } });
+    gallery.getObjectByName('needle-gallery:gallery-glass').castShadow = false;
+    pav.add(gallery);
+}
+
 // ---------------------------------------------------------------------------- Space Needle: tower, base pavilion, both public levels, elevator
 /**
  * The tower and its rooms come from ../space-needle.js (OSM parts + Street View). This function places them, makes the
@@ -81,7 +128,7 @@ function buildNeedle(ctx) {
     const y = NEEDLE.y, X = NEEDLE.x, Z = NEEDLE.z, L = NL, TAU = Math.PI * 2;
     ctx.skipBuildings.add('w12903132');
     const n = seaNeedle({ detail: 1, visitorGlass: true }); n.position.set(X, y, Z); ctx.add(n);
-    const pav = needlePavilion(); pav.position.set(X, y, Z); ctx.add(pav);
+    const pav = needlePavilion(); pavilionGallery(pav); pav.position.set(X, y, Z); ctx.add(pav);
     const N = n.userData;
     ctx.onNight((k) => { N.night(k); pav.userData.night(k); }); ctx.onUpdate((dt) => N.update(dt));
     const at = (r, a) => [X + Math.cos(a) * r, Z + Math.sin(a) * r];
@@ -96,6 +143,10 @@ function buildNeedle(ctx) {
     const radWall = (a, r0, r1, y0, y1) => wall(at(r0, a), at(r1, a), y0, y1);
     const block = (r0, r1, a0, a1, y0, y1) => { arcWall(r0, a0, a1, y0, y1); arcWall(r1, a0, a1, y0, y1); radWall(a0, r0, r1, y0, y1); radWall(a1, r0, r1, y0, y1); };
     const LOUPE_Y = y + L.loupeY, DECK_Y = y + L.deckY, St = L.stair, lo = [LOUPE_Y - 0.5, LOUPE_Y + 2.6], hi = [DECK_Y - 0.5, DECK_Y + 2.6];
+    // Follow the sloping Loupe glazing. At the next level the outdoor
+    // observation ring starts at deckInR and stays open to the weather.
+    declareInterior(ctx, { name: 'needle-loupe', circle: { x: X, z: Z, r: L.loupeWallR, topR: L.loupeTopR }, y0: LOUPE_Y, y1: y + L.loupeCeil });
+    declareInterior(ctx, { name: 'needle-deck-hall', circle: { x: X, z: Z, r: L.deckInR }, y0: y + L.loupeCeil, y1: y + L.deckCeil });
     // ---- walkable floors. A floor is only seen from within 1.6 m below its underside, so the levels do not lift each other.
     ctx.ground.addPoly(ringPoly(L.loupeWallR - 0.08), (px, pz) => { const r = radOf(px, pz); return r < L.coreR - 0.05 ? NaN : r >= L.turnR0 && r <= L.turnR1 ? LOUPE_Y + 0.02 : LOUPE_Y; }, LOUPE_Y - 1);
     const inStairWell = (px, pz) => { const r = radOf(px, pz); return r < St.r1 + 0.05 && past(azOf(px, pz), St.a0) <= St.a1 - St.a0; };
@@ -243,7 +294,9 @@ function buildNeedle(ctx) {
     for (const [a, p] of [[0.38, ['tourist_us', 'photographer']], [1.75, ['tourist_cn', 'tourist_kr']], [3.3, ['tourist_jp', 'kid']], [4.75, ['tourist_es', 'tourist_us']], [5.85, ['tech', 'local']]]) one(L.deckInR + 1.0, a, DECK_Y, a > 3 ? 'photo' : 'watch', p);
     for (const [a, p] of [[1.05, ['tourist_in', 'tourist_ca']], [2.9, ['tourist_us', 'tourist_de']], [4.1, ['kid', 'local']]]) one(L.deckInR - 0.75, a, DECK_Y, 'watch', p);
     // a child on one of the Skyrisers, a parent standing by (the bench the visitor cannot take: needleNerve)
-    one(15.85, nerve.kidBench, DECK_Y, 'sit', ['kid'], { yaw: face(nerve.kidBench, true), fixedYaw: true, lookR: 0 }); one(14.7, nerve.kidBench + 0.09, DECK_Y, 'watch', ['tourist_us', 'local'], { lookR: 16 });
+    // The glass rises to 50 cm at its inner lip (radius 15.5 m).
+    one(15.85, nerve.kidBench, DECK_Y + 0.05, 'sit', ['kid'], { yaw: face(nerve.kidBench, true), fixedYaw: true, seat: { front: 0.375 }, r: 0, lookR: 0 });
+    one(14.7, nerve.kidBench + 0.09, DECK_Y, 'watch', ['tourist_us', 'local'], { lookR: 16 });
     return { DECK_Y, LOUPE_Y, groups: G, door };
 }
 
@@ -267,6 +320,33 @@ function buildFountain(ctx) {
 }
 
 // ---------------------------------------------------------------------------- monorail: twin guideways on T-columns + a 4-car train looping through MoPOP
+// Closed trackside gates. The original boarding platform is the island,
+// with the two accessible gates per train (doors 2 and 7) painted yellow.
+// Bay spacing is estimated from the mapped platform lengths.
+function platformGates(ctx, dk, id, a, b, center, y) {
+    const [ax, az] = a, [bx, bz] = b, len = Math.hypot(bx - ax, bz - az);
+    const tx = (bx - ax) / len, tz = (bz - az) / len, yaw = -Math.atan2(tz, tx);
+    const side = Math.sign(tx * (center[1] - az) - tz * (center[0] - ax));
+    const bar = (d, h, width, height, colour) =>
+        dk.box(ax + tx * d, y + h, az + tz * d, width, height, .06, colour, 'metal', yaw);
+    const steel = '#c9cdd0', bay = len / 8;
+    for (let i = 0; i < 8; i++) {
+        const mid = (i + .5) * bay, outer = (bay - 1.75) / 2;
+        const gate = id === 'w333355314' && (i === 1 || i === 6) ? '#ffc727' : steel;
+        for (const sign of [-1, 1]) {
+            bar(mid + sign * .92, 0, .085, 1.1, steel);
+            bar(mid + sign * .81, .15, .058, .94, gate);
+            for (const h of [.16, .61, 1.045]) bar(mid + sign * (.875 + outer / 2), h, outer, .055, steel);
+        }
+        for (const h of [.15, .45, .75, 1.03]) bar(mid, h, 1.63, .06, gate);
+        bar(i * bay, 0, .085, 1.1, steel);
+    }
+    bar(len, 0, .085, 1.1, steel);
+    ctx.collider({ wall: true, ax, az, bx, bz, y0a: y, y0b: y, y1a: y + 1.1, y1b: y + 1.1,
+        y0: y, y1: y + 1.1, nx: -tz * side, nz: tx * side, x: (ax + bx) / 2, z: (az + bz) / 2,
+        r: len / 2 + .5, source: id });
+}
+
 function buildMonorail(ctx) {
     const g = ctx.ground, b = new GeoBatch(), L = polylineLength(MONO);
     // beam top: the station level (STATION_RAIL) up to the platforms' east end, then an even grade to the 5th Ave N corner,
@@ -339,9 +419,19 @@ function buildMonorail(ctx) {
                      ['w333355317', [[-47.4, -91.9], [0.6, -93.3], [0.7, -91.4], [0.7, -89.6]]]];
       for (const [id, edge] of rails) {
           const poly = way(id); if (!poly) continue; const ring = poly.slice(0, poly.length - 1);
-          dk.prism(ring, DY - SLAB, DY, '#b3afa5', 'concrete'); g.addPoly(ring, DY, DY - SLAB, { name: 'monorail-platform-' + id });
+          dk.prism(ring, DY - SLAB, DY, '#b3afa5', 'concrete', { bottom: true }); g.addPoly(ring, DY, DY - SLAB, { name: 'monorail-platform-' + id });
           for (let i = 0; i < ring.length; i++) { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length], Le = Math.hypot(bx - ax, bz - az);
-              for (let t = 1.5; t < Le - 1; t += 7.5) { const x = ax + (bx - ax) * t / Le, z = az + (bz - az) * t / Le, gy = g.heightAt(x, z); if (DY - SLAB - gy < 0.4) continue; dk.cyl(x, gy, z, 0.22, DY - SLAB - gy, '#9d998f', 'concrete', 8); ctx.circle(x, z, 0.3, DY - SLAB - gy); } }
+              // Only the track-facing long edges. Keep all west concourse accesses open.
+              if (Le > 40 && !edge.some(([x,z]) => x === ax && z === az && edge.some(([u,v]) => u === bx && v === bz))) {
+                  platformGates(ctx, dk, id, [ax, az], [bx, bz], centroid(ring), DY);
+              }
+              for (let t = 1.5; t < Le - 1; t += 7.5) {
+                  const x = ax + (bx - ax) * t / Le, z = az + (bz - az) * t / Le, gy = g.heightAt(x, z);
+                  if (DY - SLAB - gy < 0.4) continue;
+                  // Keep posts below the deck even when later ground conformance raises the plaza.
+                  dk.cyl(x, gy, z, 0.22, DY - SLAB - gy, '#9d998f', 'concrete', 8);
+                  ctx.circle(x, z, 0.22, DY - SLAB - gy, { y: gy, y0: gy, y1: DY - SLAB, source: id });
+              } }
           railing(dk, edge, () => DY, { color: '#e9e9e4', post: 1.8 });
           for (let i = 1; i < edge.length; i++) { const [ax, az] = edge[i - 1], [bx, bz] = edge[i]; ctx.collider({ wall: true, ax, az, bx, bz, y0a: DY - 0.3, y1a: DY + 1.2, y0b: DY - 0.3, y1b: DY + 1.2, x: (ax + bx) / 2, z: (az + bz) / 2, r: Math.hypot(bx - ax, bz - az) / 2 + 0.5 }); }
       }
@@ -362,39 +452,117 @@ function buildMonorail(ctx) {
     return { cars };
 }
 
-// A mapped glass canopy (building=roof, building:material=glass): the native renderer draws every roof as an opaque slab,
-// which over the Space Needle spawn read as a dark ceiling 5.6 m up. Drawn instead as clear glass on a thin steel edge with
-// posts, at its mapped height. (OSM way 241876407, height 4.3 m; frame and post sizes are estimates.)
-function glassCanopy(ctx, id) {
+// The three steel-framed glass canopies keep their 4.3 m mapped heights and rings.
+// Member sizes, frame stations and post spacing are visual estimates.
+export function glassCanopy(ctx, id, posts) {
     const bd = ctx.data.buildings.find(b => b.id === id); if (!bd?.poly || bd.k !== 'roof' || !/glass/.test(bd.mat || '')) return null;
     ctx.skipBuildings.add(id);
     const r = sourceRecord(bd, 0, ctx.ground), y = r.datum + r.height, ring = bd.poly, b = new GeoBatch();
-    const glass = new THREE.MeshStandardMaterial({ color: '#d7e7ec', transparent: true, opacity: 0.14, roughness: 0.08, metalness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+    const glass = new THREE.MeshStandardMaterial({ color: '#c5d8da', transparent: true, opacity: .32, roughness: .08, metalness: .1, side: THREE.DoubleSide, depthWrite: false });
+    glass.forceSinglePass = true;
     b.flat(ring, y, '#ffffff', 'canopyGlass');
-    for (let i = 0; i < ring.length; i++) { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length], L = Math.hypot(bx - ax, bz - az); b.rod([ax, y, az], [bx, y, bz], 0.07, '#c9ccc9', 'metal', 6);
-        for (let t = 0; t < L; t += 7) { const x = ax + (bx - ax) * t / L, z = az + (bz - az) * t / L, g0 = ctx.ground.heightAt(x, z); if (y - g0 > 1.8) { b.cyl(x, g0, z, 0.09, y - g0, '#c9ccc9', 'metal', 8); ctx.circle?.(x, z, 0.15, y - g0); } } }
-    const mesh = b.build('glass-canopy-' + id, { castShadow: false, matOverrides: { canopyGlass: glass } }); ctx.add(mesh); return mesh;
+    const steel = '#57636b';
+    const path = ctx.data.ways.find(w => w.id === 'w1136496123')?.pts;
+    const frame = ([ax,az], [bx,bz], h, w) => {
+        const length = Math.hypot(bx - ax, bz - az);
+        b.box((ax + bx) / 2, y - h, (az + bz) / 2, length + .04, h, w, steel, 'metal', Math.atan2(az - bz, bx - ax));
+    };
+    for (let i = 0; i < ring.length; i++) {
+        const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length], L = Math.hypot(bx - ax, bz - az);
+        frame(ring[i], ring[(i+1) % ring.length], .23, .14);
+        for (let t = 0; t < L; t += 7) {
+            const x = ax + (bx - ax) * t / L, z = az + (bz - az) * t / L, g0 = ctx.ground.heightAt(x, z);
+            // The public footway shares a vertex with the canopy at (-.2, 22.6).
+            // It is a crossing, not a support point. Shared roof corners also
+            // need just one column and a single matching collider.
+            if (path && distPolyline(x, z, path).d < 1.2) continue;
+            if (y - g0 <= 1.8 || posts.some(p => Math.hypot(x - p.x, z - p.z) < 1.2)) continue;
+            posts.push({ x, z });
+            b.cyl(x, g0, z, .09, y - g0, steel, 'metal', 8);
+            ctx.circle(x, z, .15, y - g0);
+        }
+    }
+    // Cross beams run between the two mapped arcs. The lighter glazing bars follow
+    // the queue around the bend. Each pair is [inside edge, outside edge].
+    const stations = {
+        w241876407: [[7,9],[6,10],[4,11],[2,11],[23,12],[21,13],[19,14],[18,15]],
+        w394260006: [[0,9],[1,8],[2,7],[3,6],[4,5]],
+        w394260012: [[0,6],[2,5],[3,4]],
+    }[id];
+    let previous;
+    for (const [i, j] of stations || []) {
+        const a = ring[i], end = ring[j];
+        if (!a || !end) continue;
+        frame(a, end, .18, .12);
+        const bars = [.25,.5,.75].map(t => [lerp(a[0],end[0],t), lerp(a[1],end[1],t)]);
+        if (previous) bars.forEach((p, k) => frame(previous[k], p, .075, .055));
+        previous = bars;
+    }
+    const mesh = b.build('glass-canopy-' + id, { castShadow: false, matOverrides: { canopyGlass: glass } });
+    ctx.add(mesh);
+    return [...ring, ring[0]];
+}
+
+// Two ways half a kilometre away inherited a Space Needle Loop coordinate
+// in the local extract. Restore their shared crossing (OSM node 14361952499)
+// before preparing streets, crowd paths and terrain. Never alter the extract.
+function restoreSixthAvenue(ctx) {
+    let changed = false;
+    const ways = ctx.data.ways.map(w => {
+        if (w.id !== 'w239827009' && w.id !== 'w1147253715') return w;
+        const i = w.pts.findIndex(([x,z]) => x === -4.2 && z === 36.6);
+        if (!(w.pts[i-1]?.[0] > 350 && w.pts[i+1]?.[0] > 350)) return w;
+        const p = ctx.ll(47.6176014, -122.3437382), pts = w.pts.slice();
+        pts[i] = [p.x, p.z];
+        changed = true;
+        return { ...w, pts };
+    });
+    if (!changed) return;
+    ctx.data = { ...ctx.data, ways };
+    ctx.painter.ways = ways;
+    ctx.onRoad = carriagewayTest(ctx.data);
+    if (ctx.ground.pendingConform) ctx.ground.pendingConform.lines = streetBands(ctx.data).lines;
 }
 
 // ============================================================================
 export default {
     env: { fogFar: 4200 },
     async build(ctx) {
+        restoreSixthAvenue(ctx);
+        // Cleared lot at 112 and 118 Fifth Ave N, including the rear store. Keep 124/130.
+        // See research/seattle-fifth-john.md. Retain the source IDs for the backdrop mask.
+        ctx.retiredSourceIds = new Set(['w231714830', 'w1125131333', 'w1125131334']);
+        // Keep Fisher Pavilion and the Denny Way canopy in the 2 m terrain.
+        // The 40 m surround cannot resolve a 2.5 m walk at its existing
+        // texel size. Share the seam with the surround and reuse the atlas.
+        const inner = ctx.innerBox();
+        inner.x0 = Math.min(inner.x0, -264);
+        inner.z1 = Math.max(inner.z1, 232);
+        ctx.terrainOpts = { inner, bg: '#8f8b82', bgMask: 'slab', innerPx: 2048, outerPad: 0, skirt: 0 };
         await prepareSourceContext(ctx,{replaceNativeSourceIds:['r20085315']});
         const g = ctx.ground, d = ctx.data;
         // plaza level around the Needle base (flat), gentle elsewhere
         const plaza = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2; plaza.push([NEEDLE.x + Math.cos(a) * 34, NEEDLE.z + Math.sin(a) * 34]); }
         g.flatten(plaza, NEEDLE.y, 10);
         { const cc = d.ways.find((w) => w.id === 'w637649471'); if (cc) g.flatten(cc.pts.slice(0, -1), STATION_DECK, 6); } // the monorail concourse, at the deck level (see STATION_DECK)
-        ctx.terrainOpts = { bg: '#8f8b82', bgMask: 'slab', innerPx: 2048, outerPad: 0, skirt: 0 };
         ctx.treeLod = { cap: Infinity, near: 90, max: 700, force: true };
         { const c = []; for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; c.push([NEEDLE.x + Math.cos(a) * 26, NEEDLE.z + Math.sin(a) * 26]); } ctx.exclude.push(c); } // the Needle's OSM parts → hero model
         { const fw = d.areas.find((a) => a.id === 'w241876412'); if (fw) { const c = centroid(fw.poly); ctx.exclude.push(Array.from({ length: 16 }, (_, i) => [c[0] + Math.cos(i / 16 * Math.PI * 2) * 6.2, c[1] + Math.sin(i / 16 * Math.PI * 2) * 6.2])); } } // no generated tree in the fountain
         const bloomAt = sonicBloomLayout(d); // Sonic Bloom (OSM node 8442509712): no generated tree among the five stems
         if (bloomAt) ctx.exclude.push(Array.from({ length: 16 }, (_, i) => [bloomAt.x + Math.cos(i / 16 * Math.PI * 2) * 10, bloomAt.z + Math.sin(i / 16 * Math.PI * 2) * 10]));
         const needle = buildNeedle(ctx);
-        for (const id of ['w241876407', 'w394260006', 'w394260012']) glassCanopy(ctx, id); // the entrance canopies (all three mapped as glass roofs)
-        const chi = buildChihuly(ctx);
+        const posts = ctx.extras.queuePosts = [];
+        const canopies = ['w241876407', 'w394260006', 'w394260012'].map(id => glassCanopy(ctx, id, posts)).filter(Boolean);
+        const promenade = promenadeCanopy(ctx, posts);
+        if (promenade) canopies.push(promenade);
+        ctx.exclude.push(...canopies);
+        const gallery = prepareGallery(ctx);
+        const chi = buildChihuly(ctx, gallery);
+        if (gallery) buildGallery(ctx, gallery);
+        // Cut at the actual glazing. Otherwise sloping terrain triangles
+        // from the path poke through the slab along the west wall in snow.
+        (ctx.terrainOpts.cutouts ??= []).push(chi.glasshouse.rect);
+        g.addFloor(chi.glasshouse.rect, chi.glasshouse.y0);
         buildMonorail(ctx);
         mopopMetalMaterial(); // literal source solids remain ordinary museum context
         // MoPOP: the outline (way 161587742, 14.2 m, no colour) was drawn as a volume of its own and wrapped the seven coloured lobes
@@ -405,13 +573,30 @@ export default {
         ctx.skipBuildings.add('w394955907'); // the International Fountain's dome (roof:shape=dome): drawn by seattle-center-fountain.js
         ctx.skipBuildings.add(ARENA); // Climate Pledge Arena: its parts + the glass wall and fascia by seattle-center-heroes.js (round 3)
         const arenaP = arenaParts(d); // drawn by seattle-center-heroes.js with the arena (round 3)
-        ctx.osmBackdrop({ paint: {}, filter: (b) => !arenaP.has(b.id), style: (b) => MOPOP_PARTS.has(b.id) ? MOPOP_METAL : undefined,
+        const buildPacSciCanopies = preparePacSciCanopies(ctx);
+        const fisher = prepareFisherPavilion(ctx);
+        const hotel = hyattSource(d);
+        const gifts = prepareGiftShops(d);
+        buildPacSciBackdrop(ctx, { paint: {}, wallOpenings: [...chi.wallOpenings,...gifts.openings], filter: (b) => !arenaP.has(b.id), style: (b) => MOPOP_PARTS.has(b.id) ? MOPOP_METAL : hotel?.id === b.id ? 'industrial' : undefined,
             streetTreeOpts: { spacing: 12, prob: 0.7 }, areaTreeOpts: { conifer: 0.4 } });
+        buildHyatt(ctx, hotel);
+        buildAperture(ctx);
+        gifts.build(ctx);
+        buildPacSciCanopies();
+        fisher?.paintLanding();
+        chi.buildWalkway();
         ctx.extras.mopopSkin = mopopSkin(ctx);
         seattleCenterPlanting(ctx, { needle: { x: NEEDLE.x, z: NEEDLE.z, pavR: NL.pavR } }); // live OSM trees, the Armory's woods, the pavilion's beds
+        // Keep generated crowns out of the glazing and the covered walkway clear. Retain mapped trees.
+        ctx.trees = ctx.trees.filter(t => {
+            if (t.z < 19 || t.z > 47 || t.x < -106 || t.x > 21) return true;
+            if (!canopies.some(poly => inPoly(t.x, t.z, poly) || distPolyline(t.x, t.z, poly).d < 2.8)) return true;
+            return d.trees.some(([x, z]) => Math.hypot(x - t.x, z - t.z) < .2);
+        });
         const P = ctx.painter;
         P.circle(NEEDLE.x, NEEDLE.z, 30, '#b4afa6', 'slab'); P.circle(NEEDLE.x, NEEDLE.z, NL.pavR + 0.4, '#8d8a84', 'slab');
         chi.paint(P); // the Glasshouse floor and the paving to its doors, over the mapped garden areas
+        if (gallery) paintPromenade(ctx);
         buildFountain(ctx);
         // the International Fountain (OSM w35352476), west of the spot extract: the native ground grows to take it
         const intl = internationalFountain(ctx);
@@ -419,10 +604,9 @@ export default {
         sonicBloom(ctx, bloomAt);
         const heroes = seattleCenterHeroes(ctx);
         // the city around the grounds (seen from the deck: 360°) — real towers, blocks, ground, Elliott Bay + ferries, mountains
-        addSourceContext(ctx);
         // frame budget (frame-budget.js): the city as one multi-draw per material, culled per 120 m cell by the frustum and by
         // the skyline of the mapped solid blocks around the walker (nothing is hidden from the deck or the drone)
-        { const cityBatch = batchSourceContext(ctx);
+        { const { cityBatch } = addSourceContext(ctx);
           (ctx.extras.finishers ||= []).push(() => { if (!cityBatch) return;
             const cull = horizonCuller({ occluders: solidShells(ctx), items: cityBatch.items });
             const trunks = []; ctx.scene.traverse((o) => { if (o.isInstancedMesh && /^treeTrunks .* far$/.test(o.name)) trunks.push(o); }); const far = distanceHide(trunks, 500);
@@ -432,8 +616,17 @@ export default {
         addTraffic(ctx, { lanes: [{ pts: [[129, 160], [129, -20], [129, -174], [130, -219], [124, -305]], n: 3, speed: 10 }, { pts: [[124, -305], [130, -219], [129, -174], [129, -20], [129, 160]].map(([x, z]) => [x - 5, z]), n: 3, speed: 10 }, { pts: [[7, 120], [18, 108], [40, 83], [79, 34], [103, 6], [129, -20]], n: 2, speed: 10 }] });
         // ---- plaques (Needle 5, Chihuly 3) with artist / architect credits
         const S = d.spots, needleY = NEEDLE.y;
-        S['space-needle'].plaques.forEach((pl, i) => { const a = Math.PI / 2 + (i - 2) * 0.32, r = 26; ctx.plaque(pl, NEEDLE.x + Math.cos(a) * r, NEEDLE.z + Math.sin(a) * r, a - Math.PI / 2 + Math.PI, { credit: i === 0 ? 'Space Needle (1962): John Graham Jr., Edward E. Carlson, Victor Steinbrueck.' : null }); });
-        S['chihuly'].plaques.forEach((pl, i) => ctx.plaque(pl, chi.bb.x0 - 6 - i * 4, chi.bb.z1 + 6, Math.PI, { credit: 'Glass © Dale Chihuly — modelled in 3-D from public descriptions.', style: 'city' }));
+        S['space-needle'].plaques.forEach((pl, i) => {
+            const a = Math.PI / 2 + (i - 2) * .32, dx = 26 * Math.cos(a), dz = 26 * Math.sin(a);
+            // The printed +Z face and the reading prompt both face the pavilion.
+            ctx.plaque(pl, NEEDLE.x + dx, NEEDLE.z + dz, Math.atan2(-dx, -dz), {
+                credit: i === 0 ? 'Space Needle (1962): John Graham Jr., Edward E. Carlson, Victor Steinbrueck.' : null
+            });
+        });
+        S['chihuly'].plaques.forEach((pl, i) => {
+            const { x, z, yaw } = chi.plaques[i];
+            ctx.plaque(pl, x, z, yaw, { credit: 'Glass © Dale Chihuly — modelled in 3-D from public descriptions.', style: 'city' });
+        });
         void needleY;
         // ---- challenges
         ctx.challenge('space-needle', { r: 16, tol: 45, pitch: 60, cond: (s) => s.camera.getWorldDirection(new THREE.Vector3()).y > 0.42, condHint: 'Look straight up the legs.' });
@@ -459,7 +652,7 @@ export default {
                 { x: NEEDLE.x + 8, z: NEEDLE.z + 44, r: 4, n: 5, act: 'watch', look: [NEEDLE.x, NEEDLE.z], personas: ['tourist_de', 'tourist_ca', 'local'] },
                 { x: NEEDLE.x - 12, z: NEEDLE.z + 40, r: 0.5, n: 1, act: 'perform', look: [NEEDLE.x, NEEDLE.z + 34], personas: ['busker'], prop: 'guitar' },
                 { ...chi.glasshouse.axis(0.3), r: 5, n: 8, act: 'photo', look: [chi.cx, chi.cz], y: chi.y0, personas: ['tourist_us', 'tourist_kr', 'tourist_jp', 'tourist_cn', 'photographer'] },
-                { x: chi.sunC.x + 7, z: chi.sunC.z + 2, r: 2, n: 4, act: 'watch', look: [chi.sunC.x, chi.sunC.z], personas: ['tourist_us', 'tourist_de', 'kid'] },
+                { x: chi.watch[0], z: chi.watch[1], r: 1.1, n: 4, act: 'watch', look: [chi.sunC.x, chi.sunC.z], personas: ['tourist_us', 'tourist_de', 'kid'] },
                 { x: chi.staff.x, z: chi.staff.z, r: 0.3, n: 1, act: 'watch', look: chi.staff.look, personas: ['staff'] }, // beside the garden door
                 { x: 111.3, z: -73.5, r: 1.2, n: 3, act: 'watch', look: [111.3, -76], personas: ['local', 'tourist_us'] },
                 { x: -20, z: -78, r: 3, n: 6, act: 'watch', look: [-40, -86], personas: ['tourist_us', 'local', 'tech', 'kid'] },

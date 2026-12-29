@@ -8,80 +8,53 @@ import { pts, rect, ellipse, signedArea, centroid, bbox, offset, zAt, xAt, M } f
 import { P } from './footprints.js';
 import { flag, storeys, facadeQuad, edgeN } from './parts.js';
 import { A } from './anchors.js';
+import { athenaeumBase } from './athenaeum-front.js';
 
-// Ateneul Român (Albert Galleron, 1886-88) — 41 m to the top of the dome (OSM way 16291602), concert-hall
-// rotunda under a ribbed dome; Ionic hexastyle portico with pediment (Commons "Ateneo Rumano, Bucarest,
-// 2016-05-29, DD 73"): drum ring of oculi (round windows) between paired pilasters, dark grey-green dome with
-// dormers and gilded ribs, lantern; lower two-storey wings left and right of the portico.
-// Src: https://en.wikipedia.org/wiki/Romanian_Athenaeum ; OSM way 16291602
+// Ateneul Român. Use the 41 m overall height from w16291602 and the
+// George Enescu Foundation, and the horizontal dimensions from its component rings.
+// The 13 m dome rise puts the springing line at about 28 m.
 export function bAteneu(b) {
-    const S = '#f1ead9', TR = '#e5dbc6', D = '#5d6964', GOLD = '#d4b46a', WIN = '#56524a';
-    b.wall = S;
-    const cx = -4;
-    // rear block + side wings
-    const rear = rect(-33, -19, -12, 19); b.prism(rear, 0, 14, S, { topCol: '#cfc6b3' });
-    b.windows(rear, 0, 13, 6.2, WIN, { bay: 4, wf: 0.4, hf: 0.6, arch: true, minL: 6 }); b.cornice(rear, 13.4, 0.8, 0.6, TR);
-    for (const s of [-1, 1]) {
-        const w = rect(4, s > 0 ? 13 : -24.5, 24.5, s > 0 ? 24.5 : -13);
-        b.prism(w, 0, 13, S, { topCol: '#cfc6b3' }); b.windows(w, 0, 12.5, 6, WIN, { bay: 3.6, wf: 0.42, hf: 0.6, arch: true, minL: 5 });
-        b.cornice(w, 12.4, 0.8, 0.6, TR); b.colonnade(24.8, s * 14.5, 24.8, s * 23.5, 1.5, 10.5, 3, 0.45, '#f6f1e6', { seg: 6 });
+    const wall = '#eee2ca', trim = '#ded1ba', metal = '#63726f', gold = '#c19d57';
+    b.wall = wall;
+    athenaeumBase(b);
+    // Skylight over the rear hall follows w1192148712, behind the drum.
+    const rear = [[-11.74,-12.55],[-9.25,-.06],[-11.72,12.78],[-15.71,11.94],[-18.26,10.6],
+        [-20.45,8.73],[-22.16,6.41],[-23.29,3.77],[-23.81,.94],[-23.67,-1.94],[-22.89,-4.7],
+        [-21.51,-7.22],[-19.59,-9.36],[-17.24,-11.02],[-14.58,-12.09],[-12.65,-12.4]];
+    b.prism(rear, 14.21, 15, trim, { top:false });
+    b.cap(rear, 15, '#708189', [], 1, 'g');
+    // The drum and lantern are not concentric in the retained OSM source.
+    const cx = 8.21, cz = .08, segments = 20;
+    b.cyl(cx, 14.21, cz, 14.9, 14.9, 4.74, wall, 40);
+    b.cyl(cx, 18.95, cz, 15.32, 15.11, .69, trim, 40);
+    b.cyl(cx, 19.64, cz, 14.66, 14.66, 7.63, wall, 40);
+    b.cyl(cx, 27.27, cz, 15.21, 14.86, .73, trim, 40);
+    const profile = [[14.92,0],[14.2,2.62],[12.5,5.28],[9.45,7.75],[5.15,9.62],[2.25,10.13],[0,10.18]];
+    b.geo(new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), 60), metal, M(cx,28,cz));
+    for (let i = 0; i < segments; i++) {
+        const angle = i / segments * Math.PI * 2, mid = angle + Math.PI / segments;
+        const x = Math.cos(angle), z = Math.sin(angle), u = Math.cos(mid), v = Math.sin(mid);
+        const rot = Math.PI/2 - mid;
+        b.geo(new THREE.TorusGeometry(1.02, .18, 5, 16), trim, M(cx+u*14.74,23.51,cz+v*14.74,rot));
+        b.geo(new THREE.CircleGeometry(.94, 16), '#4b5152', M(cx+u*14.76,23.51,cz+v*14.76,rot),'g');
+        for (const side of [-1,1]) {
+            const a = angle+side*.026;
+            b.box(cx+Math.cos(a)*14.72,19.64,cz+Math.sin(a)*14.72,.41,7.63,.36,trim,{ry:Math.PI/2-a});
+        }
+        b.box(cx+u*14.53,28.07,cz+v*14.53,1.31,1.57,1.08,trim,{ry:rot});
+        b.box(cx+u*15.1,28.13,cz+v*15.1,.77,1.17,.08,'#434a47',{ry:rot});
+        b.pediment(cx+u*14.53,29.64,cz+v*14.53,1.56,.47,1.22,trim,rot);
+        // Straight pieces meet the profile exactly and never sag inside the dome.
+        for (let j = 1; j < profile.length-1; j++) {
+            const [r,h] = profile[j-1], [s,k] = profile[j];
+            b.strut([cx+x*r,28+h,cz+z*r],[cx+x*s,28+k,cz+z*s],.16,.13,gold);
+        }
     }
-    // rotunda: lower wall with arched windows, cornice, drum with oculi + paired pilasters
-    b.cyl(cx, 0, 0, 20.5, 21, 19, S, 28);
-    b.windows(ellipse(cx, 0, 21.2, 21.2, 14, Math.PI / 14), 1, 18, 8.5, WIN, { bay: 9.4, wf: 0.3, hf: 0.66, arch: true, minL: 4 });
-    b.cyl(cx, 19, 0, 21.8, 21.8, 1.4, TR, 28);
-    const drum = ellipse(cx, 0, 18, 18, 24, Math.PI / 24);
-    b.prism(drum, 20.4, 26.5, S, { top: false });
-    for (let i = 0; i < 12; i++) {
-        const a = (i + 0.5) / 12 * Math.PI * 2;
-        b.geo(new THREE.TorusGeometry(1.15, 0.28, 4, 10), TR, M(cx + Math.cos(a) * 18.15, 23.4, Math.sin(a) * 18.15, -a + Math.PI / 2));
-        b.cyl(cx + Math.cos(a) * 18.05, 23.4, Math.sin(a) * 18.05, 1.05, 1.05, 0.2, '#4b5560', 10, { rx: Math.PI / 2, ry: -a + Math.PI / 2 });
-        const a2 = i / 12 * Math.PI * 2;
-        for (const d of [-0.035, 0.035]) b.box(cx + Math.cos(a2 + d) * 18.25, 20.4, Math.sin(a2 + d) * 18.25, 0.5, 6.1, 0.5, TR);
-    }
-    b.cyl(cx, 26.5, 0, 19, 19, 1.2, TR, 24);
-    // ribbed dome with dormers, lantern
-    // OSM w16291602 height=41 includes the crown; the former estimated dome/lantern reached 47.4 m.
-    // Keep the documented total height. The distribution of the rise remains an explicit modelling estimate.
-    const roofScale = (41 - 27.7) / (47.4 - 27.7);
-    b.push(M(0, 27.7 * (1 - roofScale), 0, 0, 1, roofScale, 1));
-    const pr = [[18.2, 0], [17.5, 3.5], [15.6, 7], [12.4, 10], [8.2, 12.3], [3.6, 13.4], [0.01, 13.6]].map(([a, c]) => new THREE.Vector2(a, c));
-    b.geo(new THREE.LatheGeometry(pr, 24), D, M(cx, 27.7, 0));
-    for (let i = 0; i < 12; i++) {
-        const a = i / 12 * Math.PI * 2;
-        b.tube([[cx + Math.cos(a) * 18.3, 27.8, Math.sin(a) * 18.3], [cx + Math.cos(a) * 15.8, 34.6, Math.sin(a) * 15.8], [cx + Math.cos(a) * 8.4, 40, Math.sin(a) * 8.4], [cx + Math.cos(a) * 2.6, 41.2, Math.sin(a) * 2.6]], 0.3, GOLD, { seg: 4, radial: 3 });
-        const a3 = a + Math.PI / 12; b.box(cx + Math.cos(a3) * 16.5, 29.5, Math.sin(a3) * 16.5, 1.4, 2.2, 1.6, '#e8e1d0', { ry: -a3 });
-    }
-    b.cyl(cx, 41, 0, 2.2, 2.6, 2.6, '#e8e1d0', 10); b.dome(cx, 43.6, 0, 2.3, 1.8, D, 10); b.cyl(cx, 45.2, 0, 0.12, 0.25, 2.2, GOLD, 6);
-    b.pop();
-    // portico (+x): steps, Ionic hexastyle (+ return columns), entablature with the ATHENEUL ROMAN frieze, pediment
-    for (let i = 0; i < 4; i++) b.box(29 - i * 0.6, i * 0.5, 0, 12 - i * 1.2, 0.5, 30 - i * 0.4, '#ddd3bf');
-    b.box(14, 2, 0, 10, 13.2, 28, S);
-    // portico back wall: rusticated joints, two carved wooden doors with fanlights, five gold mosaic roundels
-    for (let k = 0; k < 6; k++) b.box(19.06, 2.2 + k * 1.15, 0, 0.08, 0.06, 26, '#dacfb8');
-    for (const z of [-4.8, 0, 4.8]) { b.box(19.1, 2, z, 0.3, 7.2, 3, TR); b.box(19.2, 2, z, 0.25, 5.4, 2.3, '#5a4128'); b.box(19.22, 7.4, z, 0.2, 1.5, 2.3, '#8a7a55', { mat: 'g' }); }
-    for (let i = 0; i < 5; i++) { const z = -9.6 + i * 4.8; b.cyl(19.15, 9.6, z, 1.15, 1.15, 0.2, TR, 14, { rz: Math.PI / 2 }); b.cyl(19.3, 9.6, z, 0.95, 0.95, 0.12, '#c9a24e', 14, { rz: Math.PI / 2, mat: 'g' }); }
-    const ionic = (x, z) => {                                                   // Attic base, fluted-looking 12-sided shaft, Ionic capital
-        b.box(x, 2, z, 1.9, 0.35, 1.9, TR); b.cyl(x, 2.35, z, 0.92, 0.98, 0.45, TR, 12);
-        b.cyl(x, 2.8, z, 0.66, 0.76, 10.2, '#f6f1e6', 12);
-        b.cyl(x, 13, z, 0.82, 0.7, 0.35, TR, 12);
-        for (const s2 of [-1, 1]) b.cyl(x, 13.05, z + s2 * 0.82, 0.36, 0.36, 1.7, '#efe8d8', 8, { rz: Math.PI / 2 });
-        b.box(x, 13.4, z, 1.75, 0.22, 2.05, TR);
-    };
-    for (let i = 0; i < 6; i++) ionic(26.2, -12 + i * 4.8);
-    for (const z of [-12, 12]) ionic(21.6, z);
-    // entablature: three-fascia architrave, frieze with the inscription, dentilled cornice
-    b.box(21, 13.62, 0, 12, 0.36, 28.6, TR); b.box(21.05, 13.98, 0, 12.1, 0.36, 28.7, TR); b.box(21.1, 14.34, 0, 12.2, 0.36, 28.8, TR);
-    b.box(21, 14.7, 0, 12, 1.2, 28.6, S);
-    b.text('ATHENEUL ROMAN', 27.02, 14.72, 0, Math.PI / 2, 0.74, '#a3926f');
-    for (let i = 0; i < 46; i++) b.box(27.2, 15.9, -14.35 + i * 0.638, 0.3, 0.28, 0.3, TR);
-    b.box(21.2, 16.18, 0, 12.6, 0.45, 29.6, TR);
-    b.pediment(21, 16.63, 0, 29, 5.3, 12, S, Math.PI / 2);
-    // raking cornices + acroteria (gilded lyres at the apex and corners)
-    const ang = Math.atan2(5.3, 14.5), Lr = Math.hypot(5.3, 14.5);
-    for (const s2 of [-1, 1]) b.box(21.3, 16.63 + 2.65 - 0.2, s2 * 7.25, 12.7, 0.55, Lr + 0.8, TR, { rx: s2 * ang });
-    for (const [z, y] of [[0, 22.1], [-14.6, 16.9], [14.6, 16.9]]) { b.box(26.5, y, z, 1, 0.5, 1, TR); b.box(26.5, y + 0.5, z, 0.25, 1.4, 0.9, '#b9974c', { mat: 'g' }); }
-    b.colPolygon(pts(P.ateneu[0]), { y1: 26.5 });
+    b.cyl(8.7,37.59,-.04,4.5,5.19,.78,trim,32);
+    b.cyl(8.7,38.37,-.04,4.51,4.51,.52,'#51646a',32);
+    b.dome(8.7,38.89,-.04,4.51,1.14,metal,32);
+    b.cyl(8.68,39.97,-.11,.62,.9,.52,trim,12);
+    b.cyl(8.68,40.49,-.11,.11,.21,.51,gold,8);
 }
 
 // Palatul Regal (Royal Palace, now MNAR; N. Nenciulescu 1927-37 rebuild) — OSM way 232472401 (250 x 86 m, flat roof).
@@ -297,7 +270,8 @@ export function bUnirea(b) {
     // louvre pitch and the banner size are estimates; the banner is a plain canvas (its advertising is not reproduced).
     const LIGHT='#d3d4d0',JOINT='#a4a7a5',DARK='#6a655d',SLAT='#817a70',sg=signedArea(p)>0?1:-1;
     b.prism(p,0,24,LIGHT,{topCol:'#aaa9a3'});
-    b.windows(p,0.3,4.9,4.8,'#415564',{bay:3.2,wf:0.9,hf:0.84,start:0.2,mat:'g',minL:4});
+    // Public shop windows below the existing tenant signs, excluding the rear loading courts.
+    b.windows(p,0.3,4.9,4.8,'#415564',{bay:3.2,wf:0.9,hf:0.84,start:0.2,mat:'g',minL:4,shops:{edges:[11,12,14,24],top:2.85}});
     for(const y of [9.9,14.4,18.9]) b.ring(offset(p,0.06),y,y+0.07,JOINT);
     for(let i=0;i<p.length;i++){
         const a=p[i],c=p[(i+1)%p.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<1.2)continue;
@@ -577,6 +551,7 @@ export function bARO(b) {
     b.wall = S;
     b.prism(p, 0, 33, S, { topCol: '#8d8a84' });
     b.prism(offset(p, 0.08), 0, 3.7, '#353d44', { mat: 'g', top: false });
+    b.shopRow(p, 16, { pitch: 5.6, gap: 0.4, off: 0.08, bottom: 0.18, top: 3.4 }); // Bd. Magheru, below the ribbon windows
     b.cornice(p, 3.7, 0.45, 0.6, LT);
     b.bands(p, 4.2, 33, 3.3, GL, { frac: 0.44, start: 1.1, mat: 'g', wall: null });
     for (let y = 4.2 + 0.75; y + 0.35 < 33; y += 3.3) b.ring(offset(p, 0.2), y, y + 0.35, LT);            // pale sill bands

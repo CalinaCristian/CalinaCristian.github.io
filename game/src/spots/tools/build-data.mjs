@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { BUC_CACHE, positiveBuildingTag } from './fetch-buc.mjs';
+import { BUC_CACHE, positiveBuildingTag, buildingCourtyards } from './fetch-buc.mjs';
 import { parseMeasure } from '../../building-roofs.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -151,7 +151,11 @@ export function compactBuilding(b, P, backdrop = false) {
             if (Object.keys(roofTags).length) o.roofTags = roofTags;
             if (b.amenity) o.amenity = b.amenity; if (b.shop) o.shop = b.shop; if (b.tourism) o.tourism = b.tourism;
             if (b.layer) o.layer = num(b.layer);
-            if (b.holes) o.holes = b.holes.map((h) => cleanPoly(h.map(([la, lo]) => P.xy(la, lo))));
+            // Existing cached extracts may repeat all of a relation's holes on each outer.
+            if (b.holes) {
+                const holes = buildingCourtyards(b.footprint, b.holes);
+                if (holes.length) o.holes = holes.map((h) => cleanPoly(h.map(([la, lo]) => P.xy(la, lo))));
+            }
             if (b.historic) o.historic = b.historic; if (b.religion) o.religion = b.religion;
             if (b['addr:street']) o.addr = `${b['addr:housenumber'] || ''} ${b['addr:street']}`.trim();
             for (const k of Object.keys(o)) if (o[k] === null || o[k] === false) delete o[k];

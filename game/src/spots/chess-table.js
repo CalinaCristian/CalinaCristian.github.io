@@ -12,7 +12,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { activityBlocked } from './participation.js';
 import { inCheck, sqName } from './chess-rules.js';
 import { chessBoard, pieceHeight, SQ } from './chess-board.js';
-import { boardHand, seatArm, crowdSeat } from './board-hands.js';
+import { boardHand, seatArm, boardOpponent, crowdSeat } from './board-hands.js';
 import { setCrowdReach } from '../crowd.js';
 import { chessDiagram } from './chess-diagram.js';
 import { castPeople, createVoice, panelLine, yawToward } from './spot-cast.js';
@@ -39,7 +39,7 @@ export function chessTable(ctx, { x, y, z }) {
     // the visitor sits on the east seat; the side they play is turned toward them (board.setOrientation)
     const board = chessBoard(ctx, { x, y, z, lamp: { x: x + 0.2, z: z - 1.8 } }), at = board.at;
     // ---- the regular (seated opposite) and an onlooker; both fictional
-    const SEAT = { x: x - .95, y: y - .8, z, yaw: -Math.PI / 2, scale: .97 }; // (the regular's place: his board hand hangs from this figure's shoulder)
+    const SEAT = boardOpponent(x, y, z, .97);
     const cast = castPeople(ctx, [
         { ...SEAT, pose: 'sit', phase: .7, dress: { top: '#5a4a3c', bottom: '#3b3a36', skin: '#d0aa88', hair: '#b9b6ae', acc: '#6b5a48' } },
         { x: x - 1.15, y: y - .8, z: z - 1.05, yaw: yawToward({ x: x - 1.15, z: z - 1.05 }, { x, z }), pose: 'stand', phase: 1.9, dress: { top: '#3f4c5a', bottom: '#4a4640', skin: '#c9a384', hair: '#77736c', acc: '#2f3338', flags: 4 } },

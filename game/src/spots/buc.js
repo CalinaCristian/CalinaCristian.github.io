@@ -19,7 +19,10 @@ export { facadeToward, oldTownTerraces, floodlight } from './buc-terraces.js';
 /** building style for Bucharest OSM buildings (osm.js façade styles) */
 export function bucStyle(b) {
     const k = b.k, h = b.h || (b.lv ? b.lv * 3.1 : 0), m = b.mat || '';
+    if (b.reviewedFloors && k === 'office') return 'office';
     if (/glass/.test(m) || (k === 'office' && h > 34) || h > 55) return 'office';
+    if (b.reviewedFloors >= 8 && k === 'apartments') return 'bloc';
+    if (b.reviewedFloors >= 4) return 'interwar';
     if (k === 'house' || k === 'detached' || k === 'villa' || k === 'semidetached_house') return h > 9 || (b.lv || 2) > 2 ? 'interwar' : 'eclectic';
     if (k === 'garage' || k === 'shed' || k === 'kiosk' || k === 'service' || k === 'roof') return 'concrete';
     if (k === 'church' || k === 'chapel' || k === 'cathedral' || k === 'monastery') return 'eclectic';
@@ -395,38 +398,6 @@ export function hedge(ctx, b, pts, { h = 1.1, w = 0.9, colour = '#3f5f2f' } = {}
     }
 }
 export { polyCollider, polyArea, centroid, inPoly, polyBox, offsetPolyline, polylineLength, alongPolyline, M, fitDraw };
-
-// ---------------------------------------------------------------------------- city filler beyond the OSM extract
-import { facadeMaterial, facadeStyle } from './osm.js';
-/**
- * low-cost city blocks in a ring around the OSM coverage (so the horizon reads as Bucharest, not grass):
- * jittered grid of 4–14-storey blocks with façade textures, none inside `avoid` polygons or near the data.
- * o: { ring = 650, spacing = 46, avoid = [], seed, tall = 0.25 }
- */
-export function cityFiller(ctx, o = {}) {
-    const d = ctx.data, r = rng(o.seed || 77), b = new GeoBatch(), mats = {};
-    let x0 = 1e9, z0 = 1e9, x1 = -1e9, z1 = -1e9;
-    for (const bd of d.buildings) for (const [x, z] of bd.poly) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
-    const ring = o.ring ?? 650, sp = o.spacing ?? 46, avoid = o.avoid || [];
-    const cols = { bloc: ['#d9d3c5', '#cfc8b8', '#e2dccd', '#bdb7aa', '#d8cdb5', '#c7cdc9'], eclectic: ['#e4dccb', '#dccfb4', '#d9c3a5', '#e6d3c3', '#cfc7b8'], office: ['#8fa3b6', '#6c7f92', '#a6b4c0'] };
-    for (let gx = x0 - ring; gx < x1 + ring; gx += sp) for (let gz = z0 - ring; gz < z1 + ring; gz += sp) {
-        if (gx > x0 - 30 && gx < x1 + 30 && gz > z0 - 30 && gz < z1 + 30) continue;
-        if (r() < 0.22) continue; // streets, squares, parks
-        const cx = gx + (r() - 0.5) * sp * 0.4, cz = gz + (r() - 0.5) * sp * 0.4;
-        if (avoid.some((p) => inPoly(cx, cz, p))) continue;
-        const dist = Math.max(x0 - cx, cx - x1, z0 - cz, cz - z1);
-        const style = r() < (o.tall ?? 0.25) * (dist > 250 ? 1.4 : 0.8) ? 'bloc' : r() < 0.85 ? 'eclectic' : 'office';
-        const lv = style === 'bloc' ? 8 + Math.floor(r() * 3) * (r() < 0.3 ? 1.5 : 1) : style === 'office' ? 10 + Math.floor(r() * 12) : 3 + Math.floor(r() * 4);
-        const h = lv * (style === 'bloc' ? 2.75 : style === 'office' ? 3.6 : 3.8), w = style === 'bloc' ? 36 + r() * 30 : 14 + r() * 22, dd = style === 'bloc' ? 11 + r() * 3 : 12 + r() * 14;
-        const a = (r() < 0.5 ? 0 : Math.PI / 2) + (r() - 0.5) * 0.25, c = Math.cos(a), s = Math.sin(a);
-        const poly = [[-w / 2, -dd / 2], [w / 2, -dd / 2], [w / 2, dd / 2], [-w / 2, dd / 2]].map(([u, v]) => [cx + u * c - v * s, cz + u * s + v * c]);
-        const y0 = ctx.ground.heightAt(cx, cz) - 0.5, col = r.pick(cols[style]);
-        b.add(wallGeometry(poly, y0, y0 + h, facadeStyle(style), y0, col), 'f-' + style, null, col); mats['f-' + style] = facadeMaterial(style);
-        b.flat(poly, y0 + h, '#8a8580', 'roofs');
-    }
-    const g = b.build('city-filler', { castShadow: false, matOverrides: mats }); ctx.add(g);
-    return g;
-}
 
 // ---------------------------------------------------------------------------- shop signs (one atlas = one draw call)
 /**

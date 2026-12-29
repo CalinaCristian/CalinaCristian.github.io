@@ -56,9 +56,42 @@ function clipJob(m) {
     return { id: m.id, clippedAreaM2: r.clippedAreaM2, issues: r.issues, faces: out };
 }
 
+const preparing = new Map();
 self.onmessage = (ev) => {
     const m = ev.data;
-    if (m.type === 'pack') { fetchDistrictPackText(m.url).then((text) => self.postMessage({ id: m.id, text }), (e) => self.postMessage({ id: m.id, error: String(e && e.stack || e) })); return; }
+    if (m.type === 'cancelPack') { preparing.get(m.id)?.abort(); return; }
+    if (m.type === 'facadeLayout') {
+        import('./spots/facade-layout.js').then(({ layoutSharedWalls }) => {
+            const layout = layoutSharedWalls(m);
+            self.postMessage({ id: m.id, ...layout }, [layout.uv.buffer, layout.seeds.buffer]);
+        }).catch(error => self.postMessage({ id: m.id, error: String(error?.stack || error) }));
+        return;
+    }
+    if (m.type === 'trollMesh') {
+        import('./spots/scenes/troll-rig.js').then(({ sculptTroll }) => {
+            const { meshes, buffers } = sculptTroll(m.body);
+            self.postMessage({ id:m.id, meshes }, buffers);
+        }).catch(e => self.postMessage({ id:m.id, error:String(e?.stack || e) }));
+        return;
+    }
+    if (m.type === 'handSkin') {
+        // Import only in the one idle worker chosen on desktop. Build without
+        // caching here because the message transfers all six backing buffers.
+        import('./hand-skin.js').then(({ buildHandSkin }) => {
+            const skin = buildHandSkin();
+            const buffers = Object.values(skin).filter(ArrayBuffer.isView).map(a => a.buffer);
+            self.postMessage({ id: m.id, skin }, buffers);
+        }).catch(e => self.postMessage({ id: m.id, error: String(e?.stack || e) }));
+        return;
+    }
+    if (m.type === 'pack') {
+        const controller = m.parts ? new AbortController() : null;
+        if (controller) preparing.set(m.id, controller);
+        fetchDistrictPackText(m.url, { signal: controller?.signal, parts: m.parts })
+            .then(text => self.postMessage({ id: m.id, text }), e => self.postMessage({ id: m.id, error: String(e?.stack || e) }))
+            .finally(() => preparing.delete(m.id));
+        return;
+    }
     try {
         if (m.type === 'reset') { roofs.clear(); specs.clear(); deckSpec = null; deckShared = null; deckDescents.clear(); deckPads.clear(); cuts = []; overlapLive = []; overlapIndex = new Map(); overlapCells = null; return; }
         if (m.type === 'roofMeshes') {

@@ -148,7 +148,7 @@ export class GuidePath {
         // round the people and cars that stand still (the guide, a queue, a parked car); if they close the way or the
         // place itself, the route is the one through the static world and the player steps round them
         this._around = this._standing(p);
-        this.plan = planGuideRoute(this.ground, this._around || s.spot.colliders, p, this.goal);
+        this.plan = planGuideRoute(this.ground, this._around || s.spot.colliders, p, this.goal, { ctx:s.spot.ctx });
         if (this.state !== 'routed') this.state = 'planning'; // (a replan keeps the old line until the new one is known)
         this.replanT = 1;
         if (now && !this.plan.done) this.plan.run(40);
@@ -158,7 +158,7 @@ export class GuidePath {
         const plan = this.plan, c = this.session.ctl; this.plan = null;
         this._through = false;
         if (!plan.path && this._around && plan.reason !== 'far' && plan.reason !== 'level') {
-            this._around = null; this._through = true; this.plan = planGuideRoute(this.ground, this.session.spot.colliders, this._from, this.goal);
+            this._around = null; this._through = true; this.plan = planGuideRoute(this.ground, this.session.spot.colliders, this._from, this.goal, { ctx:this.session.spot.ctx });
             if (!this.plan.done) return; return this._planned();
         }
         if (!plan.path) { this.state = 'none'; this.reason = plan.reason; this.track.set(null); this.ribbon.visible = false; Object.assign(this.failed, { x: c.x, z: c.z, y: c.y, t: 0 }); return; }

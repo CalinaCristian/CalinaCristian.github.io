@@ -20,12 +20,17 @@ import { meshSDF, sdfHeightmap, sdEllipsoid, sdCapsule, sdSphere, sdBox, smin, s
 
 /** places on him (troll-local metres) */
 export const TROLL = {
+    hairCenter: [0.15, 4.36, -0.12],
     eye: [0.64, 4.3, 1.3], lid: [0.64, 4.3, 1.06], mouth: [0.15, 3.3, 1.7], nostril: [0.15, 3.52, 1.95], headTop: [0.15, 5.74, -0.1],
     palm: [-3.42, 0.87, 2.42], elbowL: [-3.3, 1.2, 0.7], shoulderL: [-2.0, 2.45, -0.55], elbowR: [3.7, 2.4, 0.35], wristR: [3.0, 2.0, 1.95],
     beetle: { x: 3.3, y: 0.04, z: 1.7, yaw: 0.32, pitch: -0.05 },
     /** in the Beetle's own frame (front +z, the driver's side +x): the eye of someone in what is left of the driver's seat */
     seat: [0.3, 1.22, -0.46], wheel: [0.3, 0.93, 0.12], glovebox: [-0.3, 0.86, 0.3],
 };
+// The crown is uneven, with hair reaching 5.86 m. The mesher needs at
+// least one complete row of exterior samples above it to close the shell.
+export const TROLL_BODY_GRID = { min: [-5, -.25, -4.1], max: [4.9, 6, 3.9], cell: .07 };
+export const TROLL_WALK_GRID = { min: [-5.4, -.2, -4.1], max: [4.9, 5.9, 5], cell: .2, step: .06 };
 /** how far each part goes at 1 (rad) */
 export const REACH = { shrug: 0.17, lift: 0.085, grip: 0.1, tap: 0.5, curl0: 0.2, curl1: 0.36, thumb: 0.3, lid: 2.22 };
 const FL = [[-4.3, -0.55], [-3.68, -0.24], [-3.08, 0.06], [-2.52, 0.34]].map(([xb, dx]) => ({ k1: [xb + dx * 0.15, 0.55, 3.0], k2: [xb + dx * 0.55, 0.55, 3.8], k3: [xb + dx, 0.24, 4.55] }));
@@ -85,6 +90,7 @@ export function trollSDF() {
     };
     const fingerR = (i) => { const { k1, k2, k3 } = FR[i];
         return (x, y, z) => { let f = C(x, y, z, ...k1, ...k2, 0.25, 0.235); f = Math.min(f, C(x, y, z, ...k2, ...k3, 0.235, 0.205)); f = smin(f, S(x, y, z, ...k2, 0.26), 0.05); f = smin(f, S(x, y, z, ...k1, 0.27), 0.05); return knob(f, x, y, z); }; };
+    const [hairX, hairY, hairZ] = TROLL.hairCenter;
     const hair = (x, y, z) => {
         // body mass rising from the ground: torso, shoulders, neck
         let d = E(x, y, z, 0.1, 1.15, -1.05, 3.25, 2.45, 2.45);
@@ -93,7 +99,7 @@ export function trollSDF() {
         d = smin(d, E(x, y, z, 0.15, 3.2, -0.62, 1.95, 1.6, 1.6), 0.5);
         // hair cap over the skull (face carved out) + side locks + fringe over the left eye
         if (!far(x, y, z, 0.15, 3.7, 0.0, 3.1, d)) {
-            let hc = E(x, y, z, 0.15, 4.36, -0.12, 1.52, 1.42, 1.45);
+            let hc = E(x, y, z, hairX, hairY, hairZ, 1.52, 1.42, 1.45);
             hc = smax(hc, -E(x, y, z, 0.28, 3.86, 1.36, 1.0, 1.18, 1.12), 0.15);
             hc = smin(hc, C(x, y, z, -1.22, 4.4, 0.3, -1.65, 1.9, 0.62, 0.48, 0.62), 0.3);
             hc = smin(hc, C(x, y, z, 1.45, 4.4, 0.3, 1.85, 1.9, 0.6, 0.48, 0.62), 0.3);
@@ -271,41 +277,93 @@ function beetleInterior(T) {
 // ============================================================================
 //  buildTrollRig(ctx, { x, y, z }) → the troll in the scene, with its moving parts
 // ============================================================================
-export function buildTrollRig(ctx, at) {
-    const T = trollSDF(), col = trollColours(T), t0 = performance.now();
+// The pieces are rigid. Compute each surface in the same local coordinates
+// on either thread. The joint pivots and all animation stay with the scene.
+export function trollShapes(T = trollSDF()) {
+    const col = trollColours(T);
+    const box = (points, radius, cell = .06) => ({
+        min: [0,1,2].map(i => Math.min(...points.map(p => p[i] - radius))),
+        max: [0,1,2].map(i => Math.max(...points.map(p => p[i] + radius))), cell,
+    });
+    const part = (sdf, grid, color) => () => meshSDF(sdf, {...grid, color, ao: .42, aoSdf: T.rest});
+    const shapes = {
+        body: part(T.body, TROLL_BODY_GRID, col.body),
+        'thumb-l': part(T.thumbL, box(THUMB_L,.42), col.skin),
+        'shoulder-l': part(T.shoulderL, box([TROLL.elbowL,TROLL.shoulderL],1.5,.08), col.body),
+        'forearm-r': part(T.forearmR, box([TROLL.elbowR,TROLL.wristR],1,.08), col.body),
+        'hand-r': part(T.handR, {min:[1.6,1.2,1.3], max:[4.5,2.5,3.2], cell:.07}, col.skin),
+        beetle: part(T.beetle, {min:[1.6,-.2,-1.2], max:[4.9,1.9,4], cell:.07}, col.beetle),
+    };
+    FL.forEach(({k1,k2,k3}, i) => {
+        shapes[`finger-l${i}a`] = part(T.fingerL[i][0], box([k1,k2],.44), col.skin);
+        shapes[`finger-l${i}b`] = part(T.fingerL[i][1], box([k2,k3],.42), col.skin);
+    });
+    FR.forEach(({k1,k2,k3}, i) => {
+        shapes[`finger-r${i}`] = part(T.fingerR[i], box([k1,k2,k3],.36), col.skin);
+    });
+    return shapes;
+}
+
+// One task for the large body grid and one for all the smaller pieces.
+// Only typed arrays cross the worker boundary. No extra asset download.
+export function sculptTroll(bodyOnly) {
+    const meshes = {}, buffers = [];
+    for (const [key, build] of Object.entries(trollShapes())) {
+        if ((key === 'body') !== bodyOnly) continue;
+        const g = build(), { position, normal, color } = g.attributes;
+        const arrays = [position.array, normal.array, color.array, g.index.array];
+        meshes[key] = { arrays, stats: g.userData.stats };
+        for (const a of arrays) buffers.push(a.buffer);
+    }
+    return { meshes, buffers };
+}
+
+export function restoreTrollMesh({ arrays, stats }) {
+    const g = new THREE.BufferGeometry();
+    for (const [i,key] of ['position','normal','color'].entries())
+        g.setAttribute(key, new THREE.BufferAttribute(arrays[i], 3));
+    g.setIndex(new THREE.BufferAttribute(arrays[3], 1));
+    g.computeBoundingSphere();
+    g.computeBoundingBox();
+    g.userData.stats = stats;
+    return g;
+}
+
+export function buildTrollRig(ctx, at, prepared) {
+    const T = trollSDF(), t0 = performance.now();
+    const parts = trollShapes(T);
     const root = new THREE.Group(); root.name = 'troll'; root.position.set(at.x, at.y, at.z);
     const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0 });
     let tris = 0;
     /** a rigid piece: a group at its joint, the mesh inside it still in troll-local coordinates */
-    const piece = (name, sdf, min, max, pivot, parent, colour, cell = 0.07) => {
-        const geo = meshSDF(sdf, { min, max, cell, ao: 0.42, aoSdf: T.rest, color: colour });
+    const piece = (name, pivot, parent) => {
+        const geo = prepared?.[name] ? restoreTrollMesh(prepared[name]) : parts[name]();
         const g = new THREE.Group(); g.name = 'troll-' + name; g.userData.pivot = pivot;
         const pp = parent?.userData.pivot || [0, 0, 0]; g.position.set(pivot[0] - pp[0], pivot[1] - pp[1], pivot[2] - pp[2]);
         const m = new THREE.Mesh(geo, material); m.name = 'troll-' + name + '-mesh'; m.position.set(-pivot[0], -pivot[1], -pivot[2]); m.castShadow = true; m.receiveShadow = true; g.add(m);
         (parent || root).add(g); tris += geo.userData.stats.tris; g.userData.mesh = m; return g;
     };
-    const box = (pts, r) => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const p of pts) for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], p[k] - r); hi[k] = Math.max(hi[k], p[k] + r); } return [lo, hi]; };
     // ---- the body
-    const body = piece('body', T.body, [-5.0, -0.25, -4.1], [4.9, 5.75, 3.9], [0, 0, 0], null, col.body);
+    const body = piece('body', [0, 0, 0]);
     body.userData.mesh.name = 'troll';
     // ---- the open hand: two segments per finger and the thumb
-    const fingersL = T.fingerL.map((f, i) => {
-        const { k1, k2, k3 } = FL[i], dx = k2[0] - k1[0], dz = k2[2] - k1[2], l = Math.hypot(dx, dz), axis = new THREE.Vector3(-dz / l, 0, dx / l);
-        const a = piece(`finger-l${i}a`, f[0], ...box([k1, k2], 0.44), k1, null, col.skin, 0.06), bb = piece(`finger-l${i}b`, f[1], ...box([k2, k3], 0.42), k2, a, col.skin, 0.06);
+    const fingersL = FL.map(({k1,k2}, i) => {
+        const dx = k2[0] - k1[0], dz = k2[2] - k1[2], l = Math.hypot(dx, dz), axis = new THREE.Vector3(-dz / l, 0, dx / l);
+        const a = piece(`finger-l${i}a`, k1), bb = piece(`finger-l${i}b`, k2, a);
         return { a, b: bb, axis };
     });
-    const thumbL = piece('thumb-l', T.thumbL, ...box(THUMB_L, 0.42), THUMB_L[0], null, col.skin, 0.06);
+    const thumbL = piece('thumb-l', THUMB_L[0]);
     { const dx = THUMB_L[2][0] - THUMB_L[0][0], dz = THUMB_L[2][2] - THUMB_L[0][2], l = Math.hypot(dx, dz); thumbL.userData.axis = new THREE.Vector3(-dz / l, 0, dx / l); }
     // ---- the left shoulder: turns about the elbow
-    const shoulder = piece('shoulder-l', T.shoulderL, ...box([TROLL.elbowL, TROLL.shoulderL], 1.5), TROLL.elbowL, null, col.body, 0.08);
+    const shoulder = piece('shoulder-l', TROLL.elbowL);
     { const v = new THREE.Vector3(TROLL.shoulderL[0] - TROLL.elbowL[0], 0, TROLL.shoulderL[2] - TROLL.elbowL[2]).normalize(); shoulder.userData.axis = new THREE.Vector3(-v.z, 0, v.x); }
     // ---- the right arm from the elbow: forearm, hand, fingers, and the car it holds
     const arm = new THREE.Group(); arm.name = 'troll-arm-r'; arm.userData.pivot = TROLL.elbowR; arm.position.set(...TROLL.elbowR); root.add(arm);
     { const v = new THREE.Vector3(TROLL.wristR[0] - TROLL.elbowR[0], 0, TROLL.wristR[2] - TROLL.elbowR[2]).normalize(); arm.userData.axis = new THREE.Vector3(-v.z, 0, v.x); }
-    piece('forearm-r', T.forearmR, ...box([TROLL.elbowR, TROLL.wristR], 1.0), TROLL.elbowR, arm, col.body, 0.08);
-    piece('hand-r', T.handR, [1.6, 1.2, 1.3], [4.5, 2.5, 3.2], TROLL.elbowR, arm, col.skin);
-    const fingersR = T.fingerR.map((f, i) => piece(`finger-r${i}`, f, ...box([FR[i].k1, FR[i].k2, FR[i].k3], 0.36), FR[i].k1, arm, col.skin, 0.06));
-    const car = piece('beetle', T.beetle, [1.6, -0.2, -1.2], [4.9, 1.9, 4.0], TROLL.elbowR, arm, col.beetle);
+    piece('forearm-r', TROLL.elbowR, arm);
+    piece('hand-r', TROLL.elbowR, arm);
+    const fingersR = FR.map(({k1}, i) => piece(`finger-r${i}`, k1, arm));
+    const car = piece('beetle', TROLL.elbowR, arm);
     // (the car's own frame, for what is inside it and for whoever sits there)
     const cabin = new THREE.Group(); cabin.name = 'troll-beetle-frame'; cabin.rotation.order = 'YXZ';
     cabin.position.set(T.BP.x - TROLL.elbowR[0], T.BP.y - TROLL.elbowR[1], T.BP.z - TROLL.elbowR[2]); cabin.rotation.set(-T.BP.pitch, T.BP.yaw, 0); arm.add(cabin);
@@ -424,7 +482,7 @@ export function buildTrollRig(ctx, at) {
     rig.fingerTip = tip;
     rig.tris = tris; rig.ms = Math.round(performance.now() - t0);
     // the walkable top surface (hand, Beetle, shoulders, head) at rest → Ground surface with steep cells as walls
-    const hm = sdfHeightmap(T.rest, { min: [-5.4, -0.2, -4.1], max: [4.9, 5.9, 5.0], cell: 0.2, step: 0.06 });
+    const hm = sdfHeightmap(T.rest, TROLL_WALK_GRID);
     ctx.ground.addHeightmap(hm, at.x, at.y, at.z, 0, { maxSlope: 1.6, bottom: at.y - 0.5 });
     return rig;
 }

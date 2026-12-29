@@ -53,8 +53,39 @@ function glazingMaterial() {
     return m;
 }
 
+// Jaga Climate Systems' installation view shows a white header, a linear
+// grille and a passage with glazed doors on its east side. The exhibition
+// hall beyond this threshold is outside the walkable Glasshouse.
+function galleryPortal(b, at, yaw, floor, top, half) {
+    const white = '#e6e8e5', aluminium = '#a1abac', dark = '#283137';
+    const head = Math.min(3.26, top - .6), divider = half * .31;
+    const box = (left, right, bottom, height, depth, back, colour, key = 'paint') => {
+        const [x, z] = at((left + right) / 2, back + depth / 2);
+        b.box(x, floor + bottom, z, right - left, height, depth, colour, key, yaw);
+    };
+    box(-half, half, head, top-head, .53, .04, white);
+    for (const s of [-half, divider, half-.19]) box(s,s+.19,0,head,.53,.04,white);
+    box(-half+.28,divider-.22,head+.21,.17,.025,.57,aluminium);
+    for (let i = 0; i < 3; i++) box(-half+.29,divider-.23,head+.23+i*.052,.027,.018,.595,dark);
+    // Dark central recess, tall transom and the paired leaves beside it.
+    box(-half+.19,divider,.01,head-.01,.04,.045,'#1e272d','darkglass');
+    for (let i = 0; i <= 5; i++) {
+        const x = -half+.23 + (half+divider-.27)*i/5;
+        box(x-.025,x+.025,.03,head-.03,.055,.085,dark);
+    }
+    box(-half+.19,divider,head-.6,.055,.06,.085,dark);
+    const left = divider+.19, right = half-.19, centre = (left+right)/2;
+    box(left,right,.02,head-.02,.064,.12,'#536a70','darkglass');
+    for (const x of [left+.03,centre,right-.03]) box(x-.032,x+.032,0,2.59,.068,.184,aluminium);
+    for (const base of [.04,2.57]) box(left,right,base,.085,.07,.184,aluminium);
+    for (const sign of [-1,1]) {
+        const x = centre+sign*.115;
+        box(x-.02,x+.02,.88,.48,.071,.2,white);
+    }
+}
+
 /** @returns the hall's frame, sizes, doors and routes; see buildChihuly for what the scene does with them */
-export function buildGlasshouse(ctx, gh) {
+export function buildGlasshouse(ctx, gh, gallery = null) {
     const g = ctx.ground;
     // ---- the mapped rectangle: long axis u (pointing south), v = east of it
     const ring = gh.poly; let L = 0, ux = 0, uz = 1;
@@ -111,10 +142,13 @@ export function buildGlasshouse(ctx, gh) {
     }
     // gables: a pane per column and row, cut by the arch
     const GROWS = [...ROWS, 10.0, H];
+    // The exhibition hall closes the lower north gable. The clerestory
+    // above its low connector still looks out to the sky.
+    const link = gallery ? gallery.ceiling - y0 : 0, portal = 2 * col;
     for (const end of [-1, 1]) for (let c = 0; c < ARC; c++) {
         const bA = -HW + c * col, bB = bA + col, door = end > 0 && Math.abs((bA + bB) / 2) < dS.half;
         for (let r = door ? 1 : 0; r < GROWS.length - 1; r++) {
-            const yb = GROWS[r], tA = Math.min(GROWS[r + 1], prof(bA)), tB = Math.min(GROWS[r + 1], prof(bB)); if (tA <= yb + 0.01 && tB <= yb + 0.01) continue;
+            const yb = Math.max(GROWS[r], end < 0 ? link : 0), tA = Math.min(GROWS[r + 1], prof(bA)), tB = Math.min(GROWS[r + 1], prof(bB)); if (tA <= yb + 0.01 && tB <= yb + 0.01) continue;
             quad(W3(end * HL, bA, yb), W3(end * HL, bB, yb), W3(end * HL, bB, Math.max(tB, yb)), W3(end * HL, bA, Math.max(tA, yb)), col, Math.max(tA, tB) - yb, yb < 2 ? yb : null);
         }
     }
@@ -139,6 +173,29 @@ export function buildGlasshouse(ctx, gh) {
 
     // ---- steel: arched frames on the bay lines, glazing bars between them, purlins, transoms, gable mullions
     const b = new GeoBatch(), fine = new GeoBatch();
+    // The heated slab is a separate surface just below the door thresholds.
+    // Outdoor pavement around it retains its weather shader. The flush
+    // grilles share edges with the slab, so they cannot fight for depth.
+    const floor = (start, end, left, right, tone, key = 'concrete') => {
+        b.flat([at(start, left), at(start, right), at(end, right), at(end, left)], y0, tone, key);
+    };
+    const slab = '#77726a', edge = HW - .42, trim = HW - .16;
+    floor(-HL, HL, -edge, edge, slab);
+    // 173 ft of trench convectors (Jaga). Estimate a run on each long
+    // side, split around the west entrance. See seattle-glasshouse-floor.md.
+    const run = (173 * .3048 + dW.w) / 4;
+    for (const sign of [-1, 1]) {
+        const strip = (a, end, l, r, col, key) => floor(a, end, sign * l, sign * r, col, key);
+        strip(-HL, HL, trim, HW, slab);
+        strip(-HL, -run, edge, trim, slab);
+        strip(run, HL, edge, trim, slab);
+        const spans = sign === 1 ? [[-run, run]] : [[-run, dW.c - dW.half], [dW.c + dW.half, run]];
+        if (sign < 0) strip(dW.c - dW.half, dW.c + dW.half, edge, trim, slab);
+        const step = (trim - edge) / 13;
+        for (const [a, end] of spans) for (let k = 0; k < 13; k++) {
+            strip(a, end, edge + k * step, edge + (k + 1) * step, k % 2 ? '#373737' : '#898783', 'metal');
+        }
+    }
     const rib = (a, r, B, n) => { for (let k = 0; k < nodes.length - 1; k++) B.rod(W3(a, ...nodes[k]), W3(a, ...nodes[k + 1]), r, STEEL, 'metal', n); for (const s of [-1, 1]) B.rod(W3(a, s * HW, 0), W3(a, s * HW, EAVE), r, STEEL, 'metal', n); };
     for (let i = 0; i <= NB; i++) rib(-HL + i * bay, i === 0 || i === NB ? 0.1 : 0.085, b, 6);
     for (let i = 0; i < NB; i++) { const a = -HL + (i + 0.5) * bay; // glazing bars at the half bays (not through the open doorway)
@@ -149,9 +206,12 @@ export function buildGlasshouse(ctx, gh) {
     for (const y of ROWS.slice(1, -1)) for (const s of [-1, 1]) fine.rod(W3(-HL, s * HW, y), W3(HL, s * HW, y), 0.035, STEEL, 'metal', 4); // wall transoms
     for (const end of [-1, 1]) {
         for (let c = 1; c < ARC; c++) { const bb = -HW + c * col, door = end > 0 && Math.abs(bb) < dS.half - 0.01; // gable mullions (the middle one stops at the door head)
-            (c % 2 ? fine : b).rod(W3(end * HL, bb, door ? HEAD : 0), W3(end * HL, bb, prof(bb)), c % 2 ? 0.035 : 0.06, STEEL, 'metal', c % 2 ? 4 : 5); }
+            const start = end < 0 && Math.abs(bb) < portal - .01 ? link : 0;
+            (c % 2 ? fine : b).rod(W3(end * HL, bb, door ? HEAD : start), W3(end * HL, bb, prof(bb)), c % 2 ? 0.035 : 0.06, STEEL, 'metal', c % 2 ? 4 : 5); }
         for (const y of GROWS.slice(1, -1)) { const half = y <= EAVE ? HW : (() => { let lo = 0, hi = HW; for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (prof(m) > y) lo = m; else hi = m; } return lo; })();
-            fine.rod(W3(end * HL, -half, y), W3(end * HL, half, y), y === EAVE ? 0.06 : 0.035, STEEL, 'metal', 4); }
+            if (end < 0 && y < link) {
+                for (const s of [-1, 1]) fine.rod(W3(-HL, s * portal, y), W3(-HL, s * half, y), .035, STEEL, 'metal', 4);
+            } else fine.rod(W3(end * HL, -half, y), W3(end * HL, half, y), y === EAVE ? 0.06 : 0.035, STEEL, 'metal', 4); }
     }
     // ---- sill: a concrete kerb with a steel cap under every wall, open at the two doors
     const kerbRun = (pa, pb) => { const dx = pb[0] - pa[0], dz = pb[1] - pa[1], len = Math.hypot(dx, dz), ry = Math.atan2(-dz, dx), mx = (pa[0] + pb[0]) / 2, mz = (pa[1] + pb[1]) / 2;
@@ -161,6 +221,11 @@ export function buildGlasshouse(ctx, gh) {
         [at(HL, HW), at(HL, dS.w / 2)], [at(HL, -dS.w / 2), at(HL, -HW)],
         [at(HL, -HW), at(dW.c + dW.w / 2, -HW)], [at(dW.c - dW.w / 2, -HW), at(-HL, -HW)],
     ];
+    if (gallery) {
+        walls.shift();
+        for (const s of [-1, 1]) kerbRun(at(-HL, s * portal), at(-HL, s * HW));
+        galleryPortal(b, (u, depth) => at(-HL + depth, u), Math.atan2(ux, uz), y0, link, portal);
+    }
     for (const [pa, pb] of walls) kerbRun(pa, pb);
     // ---- the entrances
     for (const d of doors) { const q = d.w / 4, [ox, oz] = d.out, [lx, lz] = d.along, ry = Math.atan2(-lz, lx), P = (s, o = 0) => [d.x + lx * s + ox * o, d.z + lz * s + oz * o];
@@ -193,6 +258,7 @@ export function buildGlasshouse(ctx, gh) {
         [at(HL, HW), at(HL, dS.clear)], [at(HL, -dS.clear), at(HL, -HW)],
         [at(HL, -HW), at(dW.c + dW.clear, -HW)], [at(dW.c - dW.clear, -HW), at(-HL, -HW)],
     ];
+    if (gallery) solid.shift(); // the connector polygon owns this shared wall
     for (const [pa, pb] of solid) wallC(pa, pb);
 
     // ---- routes: through the hall from one door to the other, joined to the mapped paths at both ends

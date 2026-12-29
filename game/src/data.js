@@ -300,7 +300,7 @@ export const ACHIEVEMENTS = [
     { id: 'postcards-all', cat: 'photo', icon: '🗂️', title: 'Postcard collector', desc: 'Completed the postcard challenge of every available tourist spot.', target: 24 },
     { id: 'photo-roll', cat: 'photo', icon: '🧾', title: '24 exposures', desc: 'Took 24 photos: one roll of film.', target: 24 },
     // ---- On foot
-    { id: 'foot-first', cat: 'foot', icon: '🚶', title: 'Stretch your legs', desc: 'Got out of the car (Enter).' },
+    { id: 'foot-first', cat: 'foot', icon: '🚶', title: 'Stretch your legs', desc: 'Got out of the car.' },
     { id: 'foot-km', cat: 'foot', icon: '👟', title: 'One kilometre', desc: 'Walked 1 km (streets and tourist spots both count).', target: 1000, unit: 'm' },
     { id: 'foot-office', cat: 'foot', icon: '🚪', title: 'Walk-in', desc: 'Walked into a CV office on foot.' },
     { id: 'foot-jump', cat: 'foot', icon: '🦘', title: 'Hop', desc: 'Jumped (Space, on foot).' },

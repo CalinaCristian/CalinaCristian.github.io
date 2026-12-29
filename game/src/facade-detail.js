@@ -15,24 +15,37 @@ import * as THREE from '../vendor/three.module.min.js';
 export const FACADE_DETAIL_GLSL = /* glsl */`
 float fdH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float fdN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(fdH(i), fdH(i + vec2(1.0, 0.0)), f.x), mix(fdH(i + vec2(0.0, 1.0)), fdH(i + vec2(1.0, 1.0)), f.x), f.y); }
-// 1 on a line at every integer of x, half width w (units of x), anti-aliased over fw (the pixel footprint in units of x)
-float fdLine(float x, float w, float fw){ float d = abs(fract(x + 0.5) - 0.5); return 1.0 - smoothstep(w, w + max(fw, 1e-4) * 1.5, d); }
+// Cross-section through a joint, in course units. The lower bevel faces the sky, then the recessed seam and
+// the undercut above it are in shade. Filter both edges of each strip so thin grooves lose contrast with distance
+// instead of widening into dark stripes. Vertical joints have no sun-facing lip.
+float fdJoint(float x, float w, float footprint, float lip) {
+    vec3 d = vec3(fract(x + 0.5) - 0.5);
+    vec3 edges = vec3(-2.6, -1.0, 1.45) * w;
+    float blur = max(0.45 * w, 0.65 * footprint);
+    vec3 bands = smoothstep(edges - blur, edges + blur, d);
+    return (bands.y - bands.z) - lip * (bands.x - bands.y);
+}
 // c: wall colour; kind as above; u, y: metres along / up the wall from its base; fu, fy: metres per pixel along u / y;
 // bay: bay coordinate (1 per bay) and its pixel footprint fb; st: storey coordinate (1 per storey) and fs
 vec3 facadeDetail(vec3 c, float kind, float u, float y, float fu, float fy, float bay, float fb, float st, float fs) {
     float mpp = max(fu, fy), fade = 1.0 - smoothstep(0.05, 0.12, mpp);
     if (fade <= 0.0) return c;
     float n = fdN(vec2(u, y) * 1.9) * 0.55 + fdN(vec2(u * 0.21, y * 0.29)) * 0.45, k = 1.0 + (n - 0.5) * (kind > 3.5 ? 0.05 : 0.09);
+    // Grain in the render coat, slightly coarser on precast concrete. Fade before it becomes subpixel.
+    if (kind < 3.5 && mpp < 0.025) {
+        vec2 p = mat2(0.8, 0.6, -0.6, 0.8) * vec2(u, y) + n * 0.12;
+        float grain = fdH(floor(p * (kind > 2.5 ? 25.0 : 36.0)));
+        k *= 1.0 + (grain - 0.5) * 0.075 * (1.0 - smoothstep(0.007, 0.025, mpp));
+    }
     if (kind > 0.5 && kind < 1.5) {
         float row = floor(y / 0.6), bu = u / 1.2 + 0.5 * mod(row, 2.0);
-        float j = max(fdLine(y / 0.6, 0.016, fy / 0.6), fdLine(bu, 0.008, fu / 1.2));
-        k *= (0.955 + 0.075 * fdH(vec2(floor(bu), row))) * (1.0 - 0.26 * j);
+        float bed = fdJoint(y / 0.6, 0.016, fy / 0.6, 0.46), endJoint = fdJoint(bu, 0.008, fu / 1.2, 0.0);
+        k *= (0.955 + 0.075 * fdH(vec2(floor(bu), row))) * (1.0 - 0.34 * bed) * (1.0 - 0.22 * endJoint);
     } else if (kind > 1.5 && kind < 2.5 && st < 0.92) {
-        float j = fdLine(y / 0.45, 0.045, fy / 0.45);
-        k *= 1.0 - 0.3 * j;
+        k *= 1.0 - 0.37 * fdJoint(y / 0.45, 0.045, fy / 0.45, 0.48);
     } else if (kind > 2.5 && kind < 3.5) {
-        float j = max(fdLine(st, 0.006, fs), max(fdLine(bay, 0.005, fb), fdLine(st - 0.28, 0.004, fs) * 0.6));
-        k *= (0.97 + 0.05 * fdH(vec2(floor(bay), floor(st)))) * (1.0 - 0.22 * j);
+        float courses = fdJoint(st, 0.006, fs, 0.34) + 0.6 * fdJoint(st - 0.28, 0.004, fs, 0.34);
+        k *= (0.97 + 0.05 * fdH(vec2(floor(bay), floor(st)))) * (1.0 - 0.30 * courses) * (1.0 - 0.20 * fdJoint(bay, 0.005, fb, 0.0));
     }
     k *= 1.0 - 0.12 * (1.0 - smoothstep(0.0, 1.4, y)); // grime and splash at the base
     return c * mix(1.0, k, fade);
@@ -67,9 +80,21 @@ export function patchSpotFacade(m) {
                 if (lum > 0.5) diffuseColor.rgb = facadeDetail(diffuseColor.rgb, ${kind.toFixed(1)}, bay * fdBay, st * fdFloor, fdW.x * 4.0 * fdBay, fdW.y * 4.0 * fdFloor, bay, fdW.x * 4.0, st, fdW.y * 4.0);
             }
             #endif`);
+        // Three applies the building's vertex colour *after* map_fragment.
+        // Restore the blue glass only on the visible storeys, preserving the
+        // plain plinth on slopes and the distance fade in patchWindowLights.
+        if (S.brick) sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+            #ifdef USE_MAP
+            {
+                float fdGlass = smoothstep(.003, .015, sampledDiffuseColor.b - sampledDiffuseColor.r);
+                float fdCells = max(length(dFdx(vMapUv)), length(dFdy(vMapUv))) * 4.0;
+                fdGlass *= step(0., vMapUv.y) * (1. - smoothstep(.3, .8, fdCells));
+                diffuseColor.rgb = mix(diffuseColor.rgb, sampledDiffuseColor.rgb, fdGlass);
+            }
+            #endif`);
     };
     const key = m.customProgramCacheKey?.bind(m);
-    m.customProgramCacheKey = () => (key ? key() : '') + '|facade-detail-' + kind;
+    m.customProgramCacheKey = () => (key ? key() : '') + '|facade-detail-3-' + kind + (S.brick ? '-brick2' : '');
     m.needsUpdate = true;
     return true;
 }

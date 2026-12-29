@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { Crowd } from './people.js';
 import { SpotUI, SpotMap } from './ui.js';
 import { SpotSound } from './sound.js';
+import { activityBlocked, onActivityCancel } from './participation.js';
 import { LocalWalker } from './walker.js';
 import { offered, availability, offerName } from './activity-offer.js';
 import { GuideBike, leadSpeed, GUIDE_RIDE } from './guide-bike.js';
@@ -56,7 +57,8 @@ export class SpotSession {
         this.ui.setTitle(spot.name, `${placeLabel(spot)} · walk-only bonus`);
         this.ui.setHelp('WASD walk · Shift run · Space jump · E interact · G drone · P camera · click to look (Esc releases)');
         if (spot.crowd) spot.crowd.o.bubbles = this.ui.bubbles;
-        this.sound = new SpotSound({ audio: host.audio });
+        this.sound = new SpotSound({ audio: host.audio, crowd: spot.crowd });
+        if (this.sound.busker) onActivityCancel(spot.ctx, this.sound.busker.pause);
         for (const so of spot.sounds) this.sound.add(so.kind, so.x, so.z, so.radius, so.gain);
         spot.ctx.session = this;
         this._updateChallengeText();
@@ -627,7 +629,7 @@ export class SpotSession {
             if (p.y < (this.spot.ctx.minY ?? -80)) this.ctl.teleport(this.spot.spawn.x, this.spot.spawn.z, this.spot.spawn.heading);
         } else this.ui.prompt(null);
         this.ui.update(this.camera);
-        this.sound.update(dt, p.x, p.z);
+        this.sound.update(dt, p.x, p.z, this.camera, this.sound.busker && activityBlocked(this));
     }
     /** people and cars are solid at any ground height (onfoot.js only checks obstacles near y = 0, see spec 15 Requests) */
     _pushOut() {

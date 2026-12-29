@@ -11,24 +11,28 @@
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, M, rng, canvas, canvasTexture, inPoly, clamp, smooth, headingFromBearing, offsetPolyline, alongPolyline, polylineLength, distPolyline, lerp, polyBox } from '../kit.js';
 import { meshSDF, sdEllipsoid, sdCapsule, sdSphere, smin, smax, noise3 } from '../sdf.js';
-import { neonSign, signBoard, latticeFrame, clockFace, canopy, stall, totemPole, railing } from '../props.js';
+import { signBoard, canopy, stall, totemPole, railing } from '../props.js';
 import { addTraffic } from '../cars.js';
 import { buildingStyle, wallGeometry, facadeMaterial, facadeStyle } from '../osm.js';
 import { seaActivity, seaWheel, seaBackdrop, signAtlas } from './sea-common.js';
 import { coinDrop } from '../coin-drop.js';
 import {prepareSourceContext,addSourceContext} from '../source-context.js';
-import { SURVEY, profile, gradeStreets, gradeWesternEastBank } from './pike-place-streets.js';
+import { SURVEY, profile, gradeStreets, gradeWesternEastBank, marketRoadOptions } from './pike-place-streets.js';
 import { marketWestMaterial, prepareWestSide, westFaceDressing, westSideSigns } from './pike-place-westface.js';
 import { skyBridge, SKYBRIDGE_ID } from './pike-place-skybridge.js';
 import { prepareLower, buildLower, GUM } from './pike-place-lower.js';
 import { prepareHalls, buildHalls, HALLS } from './pike-place-market.js';
 import { buildShopSigns } from './pike-place-shops.js';
+import { buildDoyle } from './pike-doyle.js';
+import { buildThompson } from './pike-thompson.js';
 import { addStarbucksCoffee } from './pike-starbucks.js';
 import { addRachelLuck } from './pike-rachel.js';
 import { marketFloors, floorWalls } from './pike-place-floors.js';
 import { buildFishToss } from './pike-place-fish.js';
+import { farmTables } from './pike-farm-tables.js';
 import { prepareFacades, buildFacades, FACADE_IDS } from './pike-place-facades.js';
-import { batchSourceContext, horizonCuller, solidShells, onRenderCamera, distanceHide, boxDistanceHide } from '../frame-budget.js';
+import { shopPane, shopPaneMaterial } from '../shop-pane.js';
+import { horizonCuller, solidShells, onRenderCamera, distanceHide, boxDistanceHide } from '../frame-budget.js';
 
 // ---------------------------------------------------------------------------- street profile (OSM centrelines; levels surveyed: pike-place-streets.js)
 const PIKE_PLACE = [[-50, 33], [-60, 25], [-76, 10], [-91, -3], [-95, -6], [-103, -14], [-126, -34], [-141, -48], [-148, -53], [-151, -56], [-172, -75], [-179, -81], [-263, -155], [-270, -161]];
@@ -70,23 +74,122 @@ function buildRachel(ctx) {
 }
 
 // ---------------------------------------------------------------------------- the PUBLIC MARKET CENTER sign + clock, FARMERS MARKET, MEET THE PRODUCER
+// Offset channel letters and a recessed, ticked dial. See tourist-seattle-review.md.
+// The two maps keep the red painted channels separate from the narrow lit tubes.
+function marketNeon(surface, light, geometry, name, day = .38) {
+    const material = new THREE.MeshStandardMaterial({
+        map: canvasTexture(surface), emissiveMap: canvasTexture(light), emissive: 0xffffff,
+        emissiveIntensity: day, side: THREE.DoubleSide, alphaTest: .33, roughness: .48,
+    });
+    material.userData.dayGlow = day;
+    material.userData.nightGlow = 3.1;
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = name;
+    return mesh;
+}
+
+function marketLetters() {
+    const paths = {
+        P: 'M4 100V0H20C64 0 60 54 18 54H4',
+        U: 'M3 0V72C3 109 51 109 51 72V0',
+        B: 'M4 100V0H21C55 0 55 46 20 46H4 M20 46C62 46 60 100 21 100H4',
+        L: 'M4 0V100H51', I: 'M26 0V100',
+        C: 'M51 4C-11 -26 -15 125 51 96',
+        M: 'M1 100V0L27 70L53 0V100', A: 'M0 100L27 0L54 100M10 67H44',
+        R: 'M4 100V0H20C64 0 60 54 18 54H4M22 54L54 100',
+        K: 'M4 0V100M52 0L5 57M29 28L55 100',
+        E: 'M51 0H4V100H51M4 48H45', T: 'M0 0H54M27 0V100',
+        N: 'M3 100V0L51 100V0',
+    };
+    const face = canvas(1550, 960), glow = canvas(1550, 960);
+    const paint = face.getContext('2d'), tube = glow.getContext('2d');
+    for (const [word, start, top, step, height] of [
+        ['PUBLIC', 327, 42, 171, 1.96], ['MARKET', 83, 363, 187, 2.26], ['CENTER', 296, 700, 177, 2.21],
+    ]) {
+        for (let i = 0; i < word.length; i++) {
+            const path = new Path2D(paths[word[i]]);
+            for (const [g, width, colour] of [
+                [paint, 18, '#680f1a'], [paint, 15, '#c42431'], [paint, 3.5, '#ff7563'],
+                [tube, 15, '#7e0612'], [tube, 5, '#fd3022'], [tube, 2.3, '#ffe6bd'],
+            ]) {
+                g.save();
+                g.translate(start + i * step, top);
+                g.scale(2, height);
+                g.lineCap = 'square'; g.lineJoin = 'bevel';
+                g.strokeStyle = colour; g.lineWidth = width; g.stroke(path);
+                g.restore();
+            }
+        }
+    }
+    return marketNeon(face, glow, new THREE.PlaneGeometry(15.5, 9.6), 'neon:PUBLIC MARKET CENTER');
+}
+
+function marketClock() {
+    const face = canvas(512, 512), glow = canvas(512, 512);
+    const time = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hourCycle: 'h23',
+        hour: 'numeric', minute: 'numeric' }).formatToParts(new Date());
+    const h = Number(time.find(p => p.type === 'hour').value), min = Number(time.find(p => p.type === 'minute').value);
+    for (const c of [face, glow]) {
+        const g = c.getContext('2d'), lit = c === glow;
+        const disc = (radius, color) => {
+            g.beginPath(); g.arc(0, 0, radius, 0, 2 * Math.PI); g.fillStyle = color; g.fill();
+        };
+        g.translate(256, 256);
+        disc(256, lit ? '#250405' : '#faf4eb');
+        disc(174, lit ? '#430706' : '#b1a7a4');
+        disc(161, lit ? '#530706' : '#e6dfdb');
+        g.font = 'bold 49px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        for (let i = 0; i < 60; i++) {
+            const a = i * Math.PI / 30;
+            g.save(); g.rotate(a); g.fillStyle = lit ? '#000' : '#343338'; g.fillRect(-10, -256, 20, 14); g.restore();
+            if (i % 5 === 0) {
+                g.fillStyle = lit ? '#ff7750' : '#ad1322';
+                g.fillText(String(i / 5 || 12), 205 * Math.sin(a), -205 * Math.cos(a));
+            }
+        }
+        for (const [angle, length, w] of [[(h + min / 60) * Math.PI / 6, 145, 13], [min * Math.PI / 30, 210, 10]]) {
+            g.save(); g.rotate(angle); g.fillStyle = lit ? '#ff5535' : '#bf1828';
+            g.beginPath(); g.moveTo(-w, 49); g.lineTo(-w, 32); g.lineTo(-5, 19);
+            g.lineTo(-w, 18 - length); g.lineTo(0, -length); g.lineTo(w, 18 - length);
+            g.lineTo(5, 19); g.lineTo(w, 32); g.lineTo(w, 49); g.closePath(); g.fill();
+            g.lineWidth = 3; g.strokeStyle = lit ? '#ffdfb2' : '#f07362'; g.stroke(); g.restore();
+        }
+        disc(22, lit ? '#fc4733' : '#bb1720');
+    }
+    return marketNeon(face, glow, new THREE.CircleGeometry(1.9, 64), 'clock', .045);
+}
+
 function buildSigns(ctx, roofY) {
     const grp = new THREE.Group(); grp.name = 'market-signs';
     const b = new GeoBatch();
     const yaw = 2.36; // faces up Pike St toward 1st Ave (bearing ≈ 45°)
     const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     const base = { x: SIGN.x, z: SIGN.z, y: roofY };
-    // black X-braced frame, three rows of red letters, clock to the right of MARKET
-    latticeFrame(b, base.x - fx * 0.3, base.y, base.z - fz * 0.3, 15.5, 9.6, yaw, { cols: 5, r: 0.08 });
-    const rows = [['PUBLIC', 7.15, 8.6, -1.2], ['MARKET', 4.25, 10.8, -2.1], ['CENTER', 1.35, 10.8, -2.1]];
-    for (const [t, yy, w, du] of rows) {
-        const s = neonSign([{ text: t }], w, 2.75, { color: '#d7262b', glow: '#ff2d24', day: 0.3, night: 3.5, font: (q) => `900 ${q}px "Arial Black", "Helvetica Neue", Arial, sans-serif`, stroke: 3 });
-        s.position.set(base.x + rx * du + fx * 0.15, base.y + yy + 1.25, base.z + rz * du + fz * 0.15); s.rotation.y = yaw; grp.add(s);
+    const point = (u, h, d = -.12) => [base.x + rx*u + fx*d, base.y + h, base.z + rz*u + fz*d];
+    const steel = (a, end, r) => b.rod(a, end, r, '#202126', 'metal', 5);
+    for (const u of [-6.55, .72, 6.15]) {
+        steel(point(u, 0), point(u, 9.05), .08);
+        steel(point(u, 0, -2.1), point(u, 9.05), .045);
     }
-    const clock = clockFace(2.8); clock.position.set(base.x + rx * 4.6 + fx * 0.2, base.y + 5.6 + 1.25, base.z + rz * 4.6 + fz * 0.2); clock.rotation.y = yaw; grp.add(clock);
-    const back = new THREE.Mesh(new THREE.CircleGeometry(1.5, 40), new THREE.MeshStandardMaterial({ color: '#1c1d1f', side: THREE.DoubleSide })); back.position.copy(clock.position).addScaledVector(new THREE.Vector3(fx, 0, fz), -0.05); back.rotation.y = yaw; grp.add(back);
-    // FARMERS MARKET neon over the arcade entrance just north of the sign (orange-red letters, green border)
-    const fm = signBoard('FARMERS MARKET', 12.5, 1.35, { bg: '#1f3a2c', fg: '#ff5a2c', font: (s) => `700 ${s}px "Futura", "Century Gothic", sans-serif`, glow: 0.35, night: 2.6, draw: (x, w, h) => { x.strokeStyle = '#f4efe2'; x.lineWidth = h * 0.045; x.strokeRect(h * 0.07, h * 0.07, w - h * 0.14, h - h * 0.14); } }); // Street View: red letters on a dark green band, pale border
+    for (const h of [.28, 1.55, 3.6, 5.9, 7.14, 8.16, 9.05]) steel(point(-7, h), point(7, h), .05);
+    for (const u of [-6.55, 6.15]) steel(point(u, 9.05), point(-u * .63, 0), .035);
+    for (const u of [-5, -3, -1, 1, 3, 5]) steel(point(u, 0), point(u, 9), .018);
+    const letters = marketLetters(), clock = marketClock();
+    letters.position.set(...point(0, 4.8, .05)); clock.position.set(...point(5.5, 4.8, .23));
+    letters.rotation.y = clock.rotation.y = yaw;
+    b.rod(point(5.5, 4.8, -.08), point(5.5, 4.8, .22), 1.92, '#29292c', 'metal', 56);
+    grp.add(letters, clock);
+    // Arcade entrance. The painted surround remains dark beneath the paired neon borders.
+    const fm = signBoard('FARMERS MARKET', 12.5, 1.35, {
+        bg: '#a2a39a', fg: '#b41613', font: s => `500 ${s}px "Century Gothic", sans-serif`,
+        frame: '#263930', glow: .12, night: .68,
+        draw: (x, w, h) => {
+            for (const [inset, line, colour] of [[.04,.09,'#263930'], [.075,.016,'#ff6b50'], [.1,.016,'#8ed759']]) {
+                x.strokeStyle = colour; x.lineWidth = h * line;
+                x.strokeRect(h * inset, h * inset, w - 2*h*inset, h - 2*h*inset);
+            }
+        },
+    });
     const fmP = alongPolyline(PIKE_PLACE, 13.5), fmY = profileY(13.5) + 4.5;
     fm.position.set(fmP.x - fmP.tz * -4.72 + 0, fmY, fmP.z + fmP.tx * -4.72); fm.rotation.y = Math.atan2(-fmP.tz * 1, fmP.tx * 1) + Math.PI; grp.add(fm);
     fm.rotation.y = Math.atan2(-fmP.tz, fmP.tx); // face east (out of the arcade toward Pike Place)
@@ -97,7 +200,16 @@ function buildSigns(ctx, roofY) {
         for (const u of [-4.4, 0, 4.4]) b.box(x + Math.cos(yaw2) * u - nx * 0.12, y, z - Math.sin(yaw2) * u - nz * 0.12, 0.12, 0.6, 0.12, '#222', 'metal'); }
     // PIKE PLACE FISH board over the fish counter (under the arcade at the corner)
     const pf = signBoard('PIKE PLACE FISH', 5.6, 0.85, { bg: '#efe6cc', fg: '#2b2b2b', font: (s) => `700 ${s}px Georgia, "Times New Roman", serif`, glow: 0.05, night: 0.5 });
-    const fp = alongPolyline(PIKE_PLACE, 9.6); pf.position.set(fp.x - fp.tz * -3.4, profileY(9.6) + 3.1, fp.z + fp.tx * -3.4); pf.rotation.y = Math.atan2(-fp.tz, fp.tx); grp.add(pf);
+    // Hang from the same offset canopy and grade as the two ice counters.
+    // The old road-centre offset put the board out over the street.
+    const fp = alongPolyline(offsetPolyline(OPEN_FRONT, -4.6), 8), floor = ppAt(fp.x, fp.z).y;
+    pf.position.set(fp.x + fp.tz * 1.15, floor + 2.7, fp.z - fp.tx * 1.15);
+    pf.rotation.y = Math.atan2(-fp.tz, fp.tx);
+    for (const s of [-2.2, 2.2]) {
+        const x = pf.position.x + s*fp.tx, z = pf.position.z + s*fp.tz;
+        b.rod([x, floor+3.1, z], [x, ppAt(x,z).y+3.65, z], .022, '#273c32', 'metal', 5);
+    }
+    grp.add(pf);
     // LA SALLE HOTEL vertical blade on the building south of the sign
     const ls = signBoard('LA SALLE HOTEL', 4.2, 0.7, { bg: '#1d2a2a', fg: '#f3efe2', font: (s) => `700 ${s}px Georgia, serif`, glow: 0.1, night: 1.4 });
     ls.position.set(SIGN.x - 9.5, roofY - 1.2, SIGN.z + 9.0); ls.rotation.set(0, yaw + Math.PI / 2, Math.PI / 2); grp.add(ls);
@@ -107,7 +219,7 @@ function buildSigns(ctx, roofY) {
 }
 
 // ---------------------------------------------------------------------------- market arcade (west side of Pike Place) — hero façade over the OSM footprints
-function buildArcade(ctx, names = []) {
+function buildArcade(ctx, tables, names = []) {
     const g = ctx.ground, b = new GeoBatch(), r = rng(31);
     const front = offsetPolyline(OPEN_FRONT, -4.6); // canopy edge line (west side): the open front at the sign corner (north of it the halls are closed: pike-place-market.js)
     const yS = (x, z) => ppAt(x, z).y;
@@ -120,7 +232,8 @@ function buildArcade(ctx, names = []) {
         const p = alongPolyline(front, s), nx = p.tz, nz = -p.tx; // pointing west into the arcade (−side)
         const x = p.x - p.tz * -1.8, z = p.z + p.tx * -1.8, yaw = Math.atan2(-nx, -nz);
         const kind = s < 13 ? 'fish' : (k % 4 === 2 ? 'flowers' : 'produce');
-        stall(b, x, yS(p.x, p.z), z, yaw, { w: 3.3, kind, seed: k + 3, bare: kind === 'fish' });
+        if (kind === 'fish') stall(b, x, yS(p.x, p.z), z, yaw, { w: 3.3, kind, bare: true });
+        else tables.add(b, { x, y: yS(p.x, p.z), z, yaw, w: 3.3, kind, seed: k + 3, arcade: true });
         if (kind === 'fish') (ctx.extras.fishStalls ||= []).push({ x, y: yS(p.x, p.z), z, yaw, w: 3.3 }); // Pike Place Fish lays its own salmon on this ice (pike-place-fish.js)
         // the vendor's board hangs from the canopy beam over the stall, facing the street (real OSM vendor names, note 51)
         if (kind !== 'fish') { const nm = names[k] || (kind === 'flowers' ? 'Fresh Flowers' : ['Fresh Produce', 'Local Fruit', 'Washington Apples', 'Farm Vegetables'][k % 4]);
@@ -134,7 +247,7 @@ function buildArcade(ctx, names = []) {
     // hanging lamps under the canopy (warm at night)
     for (const l of lamps) { b.rod([l.x, l.y + 0.6, l.z], [l.x, l.y + 0.15, l.z], 0.012, '#222', 'metal', 4); b.sphere(l.x, l.y, l.z, 0.16, 0.12, 0.16, '#fff2c8', 'glow'); }
     // the arcade building behind: storeys with cream stucco + green trim (Leland Hotel / Main Arcade), market interior dark behind
-    ctx.add(b.build('arcade'), signAtlas(boardItems, { name: 'stall-boards' }));
+    ctx.add(b.build('arcade', { matOverrides: { farm: tables.material } }), signAtlas(boardItems, { name: 'stall-boards' }));
     // a few warm light pools under the canopy (not one per lamp: note 50, blown-out floor)
     ctx.lampPoints.push(...lamps.filter((_, i) => i % 5 === 2).map((l) => ({ x: l.x, z: l.z, y: l.y - 3.1, h: 3.0, noPost: true })));
 }
@@ -152,9 +265,14 @@ function buildStarbucks(ctx) {
     // storefront: dark brown wood frame, big windows, transom; 2-storey building above it is the OSM extrusion
     const b = new GeoBatch(), rx = Math.cos(yaw), rz = -Math.sin(yaw);
     b.box(x, y, z, 6.2, 3.25, 0.3, '#4a2c1e', 'wood', yaw);
-    for (const u of [-1.9, 1.9]) b.box(x + rx * u + fx * 0.16, y + 0.6, z + rz * u + fz * 0.16, 1.9, 2.3, 0.05, '#20313a', 'darkglass', yaw);
+    for (const u of [-1.9, 1.9]) {
+        shopPane(ctx, b, x + rx * u + fx * .185, y + .6, z + rz * u + fz * .185, yaw, 1.9, 2.3, 0);
+        b.box(x + rx * u + fx * .20, y + 2.4, z + rz * u + fz * .20, 1.9, .065, .06, '#4a2c1e', 'wood', yaw);
+    }
     b.box(x + fx * 0.16, y, z + fz * 0.16, 1.3, 2.4, 0.06, '#2b1a12', 'wood', yaw);
-    grp.add(b.build('starbucks-front'));
+    b.box(x + fx * .198, y + .78, z + fz * .198, .94, 1.38, .012, '#1f3237', 'glass', yaw);
+    b.box(x + rx * .54 + fx * .228, y + .92, z + rz * .54 + fz * .228, .035, .31, .052, '#bb9659', 'metal', yaw);
+    grp.add(b.build('starbucks-front', { matOverrides: { 'pp-shop': shopPaneMaterial() } }));
     // Street View: a pale band along the canopy's edge over the front with the name in plain dark capitals
     const word = signBoard('S T A R B U C K S', 5.6, 0.6, { bg: '#f1ede2', fg: '#2a2a2a', depth: 0.06, font: (s) => `800 ${s}px "Helvetica Neue", Arial, sans-serif`, glow: 0.05, night: 0.9 });
     word.position.set(x + fx * 2.45, y + 3.42, z + fz * 2.45); word.rotation.y = yaw; grp.add(word);
@@ -219,6 +337,9 @@ function buildGlobeLamps(ctx) {
 export default {
     env: { fogFar: 3200 },
     async build(ctx) {
+        // The Western Ave wood silo is gone in the Feb 2026 street views (research/pike-western-silo.md).
+        // Keep its source identity in both plans so the surrounding city cannot draw it a second time.
+        ctx.retiredSourceIds = new Set(['w232079818']);
         await prepareSourceContext(ctx,{heroSourceIds:['w12903132']}); // The existing source-named Needle model is already visible across the city.
         const g = ctx.ground, d = ctx.data, sp = ctx.spot('pike-place');
         // ---- ground: Pike Place, Pike St, Post Alley at their real levels; Elliott Bay below the bluff
@@ -249,18 +370,13 @@ export default {
         // panorama iFZRr4o9WP2yFdlbuLUkeQ shows a garage wall there. The parking style stays (building=parking).
         { const gp = ctx.data.buildings.find((b) => b.id === 'w184870422'); if (gp && gp.k === 'parking') delete gp.amenity; }
         const westStyle = prepareWestSide(ctx); // (r3-sea-spots-b-5) Western Ave west side, Market Place One / Two (pike-place-westface.js)
-        // Pike Place and lower Pike St are wider than the one tagged lane (the brick runs kerb to kerb: 9.2 m and 10 m,
-        // measured on the aerial image) and level with the market's walks: no raised kerb where the stalls spill out.
-        { const PP = new Set(['w13526138', 'w1382688147']), PS = new Set(['w8071901']);
-            ctx.roadOpts = { width: (w) => (PP.has(w.id) ? 9.2 : PS.has(w.id) ? 10 : null), sides: (w) => (PP.has(w.id) || PS.has(w.id) ? [null, null] : null),
-                flat: [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => [-50 + Math.cos(i * Math.PI / 6) * 17, 33 + Math.sin(i * Math.PI / 6) * 17])], // (the brick apron where Pike St meets Pike Place)
-                look: { cell: 0 } }; } // (one street mesh: this scene is the closest to the draw-call budget)
+        ctx.roadOpts = marketRoadOptions(ctx.terrainOpts.innerStep);
         ctx.osmBackdrop({ paint: {}, shopStyle: 'bucshop', streetTreeOpts: { spacing: 14, prob: 0.5, kinds: ['primary', 'secondary', 'tertiary'] }, lampOpts: { kinds: ['primary', 'secondary', 'tertiary'] }, style: (b) => westStyle(b) || (/hotel|apartments/.test(b.k) && (b.h || 0) < 25 ? 'brick' : buildingStyle(b, true)) });
         buildGlobeLamps(ctx);
         { const W = profile(SURVEY.western); skyBridge(ctx, { roadYAt: (x, z) => W.at(x, z).y }); } // the green truss over Western Ave (sea-spots-a-13)
         const P = ctx.painter;
         P.line(PIKE_PLACE, 17, '#a39e93', 'slab'); P.line(PIKE_PLACE, 9.2, '#8c4b39', 'brick', { cap: 'butt' }); // (under the street geometry, roads.js)
-        P.line(PIKE_ST.slice(2), 10, '#8c4b39', 'brick', { cap: 'butt' });
+        P.line(SURVEY.pikeSt, 9.4, '#8c4b39', 'brick', { cap: 'butt' }); // keep the blurred underpaint inside the 10 m brick street
         P.line(POST_ALLEY_S, 5.4, '#6f6a66', 'cobble');
         const lower = buildLower(ctx, { seaActivity });
         // hero arcade replacing the Main Arcade footprints: storeys drop down the bluff to the west (below street level),
@@ -291,12 +407,15 @@ export default {
             ctx.add(bb.build('main-arcade', { matOverrides: { 'f-brick': facadeMaterial('brick'), 'f-apartment': marketWestMaterial() } }));
             marketFloors(ctx, floors); floorWalls(ctx, walls);
         }
-        buildHalls(ctx, { line: PIKE_PLACE, at: ppAt });
+        const tables = farmTables();
+        buildHalls(ctx, { line: PIKE_PLACE, at: ppAt }, tables);
         { const W = profile(SURVEY.western); ctx.extras.westFace = westFaceDressing(ctx, W); ctx.extras.westSideSigns = westSideSigns(ctx, W); } // colonnade + lettering, PARKING sign
-        buildFacades(ctx, { at: ppAt }, { low: HALL_IDS }); // each market building's own front
-        buildArcade(ctx);
+        buildFacades(ctx, { at: ppAt }, { low: HALL_IDS, tables }); // each market building's own front
+        buildArcade(ctx, tables);
+        tables.disposeTemplates();
         // every mapped business at its own frontage; the hero storefronts below carry their own signs
-        buildShopSigns(ctx, { skip: (p) => (/starbucks/i.test(p.name) && Math.hypot(p.x - STARBUCKS.x, p.z - STARBUCKS.z) < 12) || /^(Pike Place Fish Market|Market Theater|Ghost Alley Espresso)$/.test(p.name),
+        const doyle = buildDoyle(ctx), thompson = buildThompson(ctx);
+        buildShopSigns(ctx, { skip: (p) => doyle?.has(p.id) || thompson?.(p) || (/starbucks/i.test(p.name) && Math.hypot(p.x - STARBUCKS.x, p.z - STARBUCKS.z) < 12) || /^(Pike Place Fish Market|Market Theater|Ghost Alley Espresso)$/.test(p.name),
             // awnings along Pike Place and Pike St (Street View: green-and-white stripes on the Corner Market and the Sanitary Market)
             awning: (W) => { const mx = (W.ax + W.bx) / 2, mz = (W.az + W.bz) / 2; if (HALL_IDS.has(W.host.id) || (FACADE_IDS.has(W.host.id) && !/^(w206858876|w206858888)$/.test(W.host.id)) || /^(w1190291980|w231360587)$/.test(W.host.id) || Math.min(distPolyline(mx, mz, PIKE_PLACE).d, distPolyline(mx, mz, PIKE_ST).d) > 17) return null;
                 return /^(w206858876|w206858888)$/.test(W.host.id) ? 'stripe' : ['#2f5a44', '#7a2e1d', '#1f3a52', '#3b3b3b'][Math.abs(Math.round(mx * 7 + mz * 3)) % 4]; } });
@@ -309,18 +428,15 @@ export default {
         // Elliott Bay view: the Great Wheel at Pier 57 (≈ 370 m south of MarketFront)
         { const w = ctx.ll(47.60617, -122.3425), wh = seaWheel(w.x, -33.5, w.z, -0.35, { spin: true }); ctx.add(wh.group); ctx.onUpdate((dt, s) => wh.update(dt, s.nightK, s.t)); }
         // the city + bay context: downtown towers beyond the OSM extract, ferries on the Bainbridge run, port cranes, the Olympics
-        addSourceContext(ctx);
-        const cityBatch = batchSourceContext(ctx); // one multi-draw per material, culled per 120 m cell (frame-budget.js)
+        const { cityBatch } = addSourceContext(ctx); // one multi-draw per material, culled per 120 m cell (frame-budget.js)
         // … and not submitted at all while a cell is wholly behind the nearer blocks' skyline (in the market's streets most of
         // the city is): recomputed from the rendering camera, so the camera, the drone and captures get their own answer
         (ctx.extras.finishers ||= []).push(() => { if (!cityBatch) return;
             const cull = horizonCuller({ occluders: solidShells(ctx), items: [...cityBatch.items, ...(ctx.extras.facadeItems || [])] });
             // far-LOD trunks of the mapped city trees: under a pixel wide beyond 500 m, their crowns stay
             const trunks = []; ctx.scene.traverse((o) => { if (o.isInstancedMesh && /^treeTrunks .* far$/.test(o.name)) trunks.push(o); }); const far = distanceHide(trunks, 500);
-            // round 3 (r2-sea-spots-b-5): the market's flower baskets and planters (market halls, facades, arcade: 98 k
-            // triangles of sub-metre pieces) are not submitted while the camera is more than 70 m from every one of them —
-            // the drone; at street level they are always drawn
-            const plants = []; ctx.scene.traverse((o) => { if ((o.isMesh || o.isBatchedMesh) && /^(market-halls|market-facades|arcade):plant$/.test(o.name)) plants.push(o); }); const flora = boxDistanceHide(plants, 70);
+            // Hide baskets, planters and farm-table detail beyond 70 m. The wood counters remain visible.
+            const plants = []; ctx.scene.traverse((o) => { if ((o.isMesh || o.isBatchedMesh) && /^(market-halls|market-facades|arcade):(plant|farm)$/.test(o.name)) plants.push(o); }); const flora = boxDistanceHide(plants, 70);
             ctx.extras.horizonCull = cull.stats; ctx.extras.trunkLod = far.stats; ctx.extras.plantLod = flora.stats; onRenderCamera(ctx.scene, (cam) => { cull.update(cam); far.update(cam); flora.update(cam); }); });
         ctx.extras.seaBackdrop = seaBackdrop(ctx, { clear: 330, needle: true, towers: false, bay: false, eyeY: 1.6 });
         // MarketFront viewpoint railing

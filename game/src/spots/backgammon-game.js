@@ -14,7 +14,7 @@ import { makeCrowd, setCrowdReach } from '../crowd.js';
 import { activityFlow, activityBlocked } from './participation.js';
 import { createGame, rollDice, legalMoves, applyMove, confirmTurn, chooseTurn, pipCount, gameResult, checkerRoutes, rollLuck } from './backgammon-engine.js';
 import { createBanter, analyse, callRoll, TALK } from './backgammon-banter.js';
-import { boardHand, seatArm, crowdSeat, smooth } from './board-hands.js';
+import { boardHand, seatArm, boardOpponent, crowdSeat, smooth } from './board-hands.js';
 import { FACES, faceUp, tumble, HAND_ROLL, shakeKnocks, throwPath, pathAt } from './dice-throw.js';
 
 const CSS = `.sp-participation.bg-game{left:50%;right:auto;transform:translateX(-50%);bottom:12px;width:min(900px,calc(100vw - 24px));padding:8px 12px;background:#182027ee;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"dice text nav" "more more more";column-gap:12px;align-items:center}
@@ -99,9 +99,9 @@ export function backgammonGame(ctx, { x, y, z, source, onDone }) {
     const people = makeCrowd({ max: 2, city: 'bucharest', rng: () => 0.5 }); people.count = 2;
     people.dress(0, { top: '#43594b', bottom: '#4b443d', skin: '#cda886', hair: '#a9a7a0', acc: '#82684d', flags: 0 });
     let doruPose = 'sit', reachT = 0, doruOut = false;
-    const DSEAT = { x: x - 0.95, y: y - 0.8, z, yaw: -Math.PI / 2, scale: 0.98 }; // (Doru's place: his board hand hangs from this figure's shoulder)
-    const seatDoru = (pose) => { if (pose === doruPose) return; doruPose = pose; people.set(0, { x: x - 0.95, y: y - 0.8, z, yaw: -Math.PI / 2, pose, amp: 0, phase: 1.4, scale: 0.98 }); };
-    people.set(0, { x: x - 0.95, y: y - 0.8, z, yaw: -Math.PI / 2, pose: 'sit', amp: 0, phase: 1.4, scale: 0.98 });
+    const DSEAT = boardOpponent(x, y, z, .98);
+    const seatDoru = (pose) => { if (pose === doruPose) return; doruPose = pose; people.set(0, { ...DSEAT, pose, amp: 0, phase: 1.4 }); };
+    people.set(0, { ...DSEAT, pose: 'sit', amp: 0, phase: 1.4 });
     const kib = { x: x - 1.3, z: z + 1.0 };
     people.dress(1, { top: '#5d5f66', bottom: '#3d3a36', skin: '#d2b091', hair: '#8f8d88', acc: '#3b4148', flags: 4 });
     people.set(1, { x: kib.x, y: y - 0.8, z: kib.z, yaw: Math.atan2(kib.x - x, kib.z - z), pose: 'stand', amp: 0, phase: 0.6, scale: 1 });

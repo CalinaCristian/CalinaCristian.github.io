@@ -8,6 +8,7 @@ import { CAR_COLORS, makeParkedCars, vehicleSize } from './vehicles.js';
 import { groundPose, poseQuaternion, wheelPoints } from './car-pose.js';
 import { batchWaterChunks } from './water-batch.js';
 import { cullMergedCells } from './cell-frustum.js';
+import { walkSurfaceIndex } from './walk-surface.js';
 import { buildTramTrenchCutter } from './tram-trench.js';
 import { BoxGrid, CELL, shoulderOf } from './world-shared.js';
 
@@ -43,9 +44,12 @@ export function buildFinalMeshes(ctx) {
     const VIEW = { far: 2700, props: 1200 };
     const cullR = VIEW.far + CELL * 0.71;
     let cx = 0, cz = 0;
-    // (2026-11-07, world-visual) draw calls: the flat / cheap layers of neighbouring cells are merged into super-cells
-    // (2×2 cells = 500 m; the far backdrop 4×4) — fewer meshes for the same pixels; solid buildings stay per cell (culling)
-    const SUPER = { area: 4, grass: 4, pave: 4, sport: 4, roof: 4, backdrop: 4, ground: 2, road: 2, pad: 2, marks: 2, water: 4, signs: 4, spill: 4, solid: 2, detail: 1, fine: 1 };
+    // Batch ground and road surfaces like the other flat layers. Each camera still culls the original
+    // 250 m cell spans below. Keep the smaller batches for buildings and distance-limited markings.
+    const SUPER = { area: 4, grass: 4, pave: 4, sport: 4, roof: 4, backdrop: 4, ground: 4, road: 4, pad: 4, marks: 2, water: 4, signs: 4, spill: 4, solid: 2, detail: 1, fine: 1 };
+    // Dense solid cells can straddle the main, mirror and shadow views. Test
+    // smaller contiguous runs inside each cell without splitting draw calls.
+    const blockTriangles = { ground: 64, grass: 64, solid: 32, detail: 32, fine: 64, roof: 64, marks: 48, backdrop: 96 };
     const supers = new Map();
     const superOf = (c, layer, page = 0) => {
         const K = SUPER[layer], I = Math.floor(c.i / K), J = Math.floor(c.j / K), key = layer + page + ':' + I + ',' + J;
@@ -61,7 +65,7 @@ export function buildFinalMeshes(ctx) {
             if (c[layer].empty) continue;
             if (['area', 'grass', 'pave', 'sport', 'ground'].includes(layer)) c[layer] = tramTrench.cut(c[layer]);
             const o = superOf(c, layer);
-            if (['solid', 'roof', 'area', 'grass', 'pave', 'sport', 'ground', 'road', 'pad', 'marks'].includes(layer)) {
+            if (blockTriangles[layer] || ['area', 'pave', 'sport', 'road', 'pad'].includes(layer)) {
                 const mb = c[layer], box = new THREE.Box3().setFromArray(mb.p.subarray(0, mb.vc * 3));
                 (o.parts ||= []).push({ start: o.ic || 0, count: mb.ic, bounds: [...box.min.toArray(), ...box.max.toArray()] });
             }
@@ -70,12 +74,14 @@ export function buildFinalMeshes(ctx) {
         c.signs.forEach((mb, k) => { if (!mb || mb.empty) return; superAdd(superOf(c, 'signs', k), mb); });
         if (c.spill && !c.spill.empty) superAdd(superOf(c, 'spill'), c.spill);
     }
+    const paving = walkSurfaceIndex();
     const addSuper = (o, mat, cast, name) => {
         if (o.pending) { o.mb.appendAll(o.pending); for (const mb of o.pending) mb.release(); o.pending = null; }
         cx = o.I * o.K + o.K / 2 - 0.5; cz = o.J * o.K + o.K / 2 - 0.5; // (addMesh centres at (cx + 0.5) · CELL)
         const m = addMesh(o.mb, mat, cast, `${name} ${o.I},${o.J}`); if (!m) return null;
         if(['ground','road','pad'].includes(o.layer))fallbackApertures.addGeometry(m.geometry,'road-floor');
-        if (o.parts) cullMergedCells(m, o.parts, { blockTriangles: o.layer === 'ground' || o.layer === 'grass' ? 64 : 0 });
+        if (o.layer === 'ground') paving.add(m.geometry);
+        if (o.parts) cullMergedCells(m, o.parts, { blockTriangles: blockTriangles[o.layer] });
         const extra = CELL * (o.K - 1) * 0.71; m.userData.cull = (m.userData.cull || cullR) + extra;
         return m;
     };
@@ -174,7 +180,17 @@ export function buildFinalMeshes(ctx) {
         cellsGroup.add(pg);
     }
     for (const m of vegetation.treeCrownMeshes.concat(vegetation.treeTrunkMeshes)) { cellsGroup.add(m); tris += (m.userData.always ? m.instanceMatrix.count : m.count) * (m.geometry.index.count / 3); }
-    { const hMat = new THREE.MeshLambertMaterial({ vertexColors: true }); hMat.name = 'horizon'; const hm = addMesh(horizon, hMat, false, 'horizon'); if (hm) { hm.userData.always = true; hm.frustumCulled = true; } }
+    const hMat = new THREE.MeshLambertMaterial({ vertexColors: true }); hMat.name = 'horizon';
+    const hm = addMesh(horizon, hMat, false, 'horizon');
+    if (hm) {
+        hm.userData.always = true;
+        // The skyline is built in angular order. The bounding sphere of
+        // the full ring contains every camera, but most arcs are off screen.
+        hm.geometry.computeBoundingBox();
+        const b = hm.geometry.boundingBox;
+        cullMergedCells(hm, [{ start: 0, count: hm.geometry.index.count,
+            bounds: [...b.min.toArray(), ...b.max.toArray()] }], { blockTriangles: 96 });
+    }
     let waterMesh = addMesh(bigWater, waterMat, false, 'water-big'); if (waterMesh) shoreFoam(waterMesh);
     if (waterMesh && (waterMesh.geometry.index?.count || waterMesh.geometry.attributes.position.count) > 15000) {
         // A single lake/river mesh spanning the district defeats frustum culling:
@@ -226,6 +242,6 @@ export function buildFinalMeshes(ctx) {
     // The viewer is world.camera if set, else the widest perspective camera found in the scene.
     const _v = new THREE.Vector3();
     return {
-        _v, cullR, kerbParked, tramTrench, waterMesh, get tris() { return tris; },
+        _v, cullR, kerbParked, tramTrench, waterMesh, walkSurface: paving.walkSurface, get tris() { return tris; },
     };
 }

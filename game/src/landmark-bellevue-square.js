@@ -49,6 +49,8 @@ export function buildBellevueSquare(b, outline, macys) {
             for (let j = 0; j < n; j++) {
                 const t0 = j / n + pw, t1 = (j + 1) / n - pw;
                 for (const [lo, hi] of [[.4, 4.3], [4.6, 8.8]]) b.quad(at(t0, lo, .055), at(t1, lo, .055), at(t1, hi, .055), at(t0, hi, .055), glass, 'g', [nx, 0, nz]);
+                const [x, , z] = at((t0 + t1) / 2, .4, .055);
+                b.shop(x, z, nx, nz, .4, 4.3, (t1 - t0) * L);
                 b.quad(at(t0, 4.3, .06), at(t1, 4.3, .06), at(t1, 4.6, .06), at(t0, 4.6, .06), frame, 'm', [nx, 0, nz]);
             }
             for (let j = 0; j <= n; j++) { // proud brick columns at the bay joints
@@ -61,6 +63,7 @@ export function buildBellevueSquare(b, outline, macys) {
             // Existing shop-level glazing, bounded by each real wall segment.
             const t = Math.min(.35 / L, .15);
             b.quad(at(t, .5, .055), at(1 - t, .5, .055), at(1 - t, 3.7, .055), at(t, 3.7, .055), glass, 'g', [nx, 0, nz]);
+            if (nz < -.9) b.shopRow(outline, i, { pitch: 7.5, gap: .74, off: .055, bottom: .5, top: 3.7 });
         }
     });
     b.colPolygon(outline, { y1: H });

@@ -16,8 +16,17 @@ import { districtMaskSegments, normalizeSourceMapEnds } from './district-boundar
 import { carParkOf, reviewedCarParkHeight } from './car-parks.js';
 import { fuelStationRow } from './fuel-look.js';
 import { WILBURTON_STATION } from './bellevue-guideway.js';
+import { applyBrioHeights } from './bellevue-brio.js';
 import { applyBuildingReview } from './building-review.js';
+import { keepPatriaCourtyard } from './patria-parts.js';
+import { addLeuUpperFloors } from './landmarks/leu-a.js';
+import { applySourceColours } from './building-colours.js';
+import { WALL_TAGS } from './district-wall-tags.js';
+import { BUILDING_TAG_SUPPLEMENT } from './building-tag-supplement.js';
 import { applyEntranceCanopies } from './underpass-mouths.js';
+import { applySeatacCanopies } from './seatac-canopies.js';
+import { applySeatacMemorial } from './seatac-memorial.js';
+import { applyBoardingRamp } from './seatac-walkway.js';
 import { applyFuelCanopyReview } from './fuel-canopy-review.js';
 import { BoxGrid, Y, centroid, isMotorwayTrunk, landmarksModule, setProgress, shoulderOf, signedArea, tick, undelta } from './world-shared.js';
 
@@ -139,7 +148,8 @@ export async function buildBuildingsLandmarks(ctx) {
                         tramGrades.report.renderedRoofPieces = (tramGrades.report.renderedRoofPieces || 0) + 1; tramGrades.report.renderedTriangles += 8;
                     }
                     const ballast = quad(1.4, Y.ballast + y0 + (supported ? .001 : 0), Y.ballast + y1 + (supported ? .001 : 0));
-                    (supported ? c.road : c.ground).face4(...ballast, ballastCol, [0, 1, 0], -1, ballast.map(p => [p[0] * .3, p[2] * .3]));
+                    // The road material reads UVs as lane wear. Ballast never carries car tracks.
+                    (supported ? c.road : c.ground).face4(...ballast, ballastCol, [0, 1, 0], -1, ballast.map(() => [0, 0]));
                     for (const offset of [-.72, .72]) {
                         const hw = .045, yy = Y.road + Y.mark + .006;
                         c.marks.face4([a[0] + nx * (offset + hw), yy + (grade.heightAtWorld?.(a[0]+nx*(offset+hw),a[1]+nz*(offset+hw))??y0), a[1] + nz * (offset + hw)], [b[0] + nx * (offset + hw), yy + (grade.heightAtWorld?.(b[0]+nx*(offset+hw),b[1]+nz*(offset+hw))??y1), b[1] + nz * (offset + hw)],
@@ -265,7 +275,20 @@ export async function buildBuildingsLandmarks(ctx) {
         if (dwellingRestyled.length) console.info('[world] dwellings drawn as residential blocks, not glass:', dwellingRestyled.length);
     }
     // ---- street-level review rows by OSM id (round 2 fidelity pass; game/src/building-review.js): reviewed storeys / style / colour
-    const buildingReviewAudit = applyBuildingReview({ key: city.id + '-' + distId, bRecs });
+    const buildingReviewAudit = applyBuildingReview({ key: city.id + '-' + distId, bRecs, buildingSourceTags: data.buildingSourceTags });
+    const districtKey = city.id + '-' + distId;
+    const wallTags = WALL_TAGS[districtKey], additions = BUILDING_TAG_SUPPLEMENT[districtKey];
+    applyBrioHeights(districtKey, bRecs, data.buildingSourceTags, additions);
+    for (const b of bRecs) {
+        const match = wallTags && wallTags[b.sourceId];
+        // Only recognise a legacy swatch if the original pack still agrees with the OSM dossier.
+        const verified = match && B_OFF === 9 && str(data.buildings[b.i][7]) === match ? match : '';
+        const source = data.buildingSourceTags?.[b.sourceId], original = data.buildingRoofProfiles?.[b.i]?.originalOSM;
+        const extra = additions?.[b.sourceId];
+        applySourceColours(b, source, original, verified, extra);
+        const roofMaterial = source?.['roof:material'] || original?.['roof:material'] || extra?.['roof:material'];
+        if (roofMaterial) b.roofMaterial = roofMaterial;
+    }
     // (r2-world-guideway) Wilburton's roof w615292866 (building=train_station, layer=1, no min_height) came out of the pack as a
     // 7.8 m windowed block on the ground round the guideway; bellevue-guideway.js draws the station at deck level instead
     if (distId === 'bellevue') for (const b of bRecs) if (data.buildingIds?.[b.derivedFrom ?? b.i] === WILBURTON_STATION.replacesSource) { b.skip = true; b.replacedBy = 'wilburton-station'; }    // ---- height sanity (2026-11-07, world-visual): the data build gives every untagged large footprint outside the old
@@ -306,6 +329,9 @@ export async function buildBuildingsLandmarks(ctx) {
         if (heightFixes.length) console.info('[world] height sanity:', heightFixes.length, 'buildings re-estimated', heightFixes.slice(0, 8));
     }
     for (const b of bRecs) { const rh = reviewedCarParkHeight(b.sourceId, b.heightSourceCode); if (rh && (!b.roofProfile || (b.roofProfile.shape === 'flat' && b.roofProfile.heightSource === 'style estimate'))) { b.h = rh; if (b.roofProfile) b.roofProfile = { ...b.roofProfile, totalM: rh, eavesM: rh, heightSource: 'street-level review estimate' }; } } // (r2: car-park storeys counted from the street: car-parks.js)
+    applySeatacCanopies(districtKey, bRecs, data.buildingSourceTags);
+    applySeatacMemorial(districtKey, bRecs, data.buildingSourceTags);
+    applyBoardingRamp(districtKey, bRecs, data.buildingSourceTags);
     const fuelCanopyReview = applyFuelCanopyReview(city.id + '-' + distId, bRecs, data.buildingIds); // (r2: reviewed open fuel roofs the pack draws as blocks: fuel-canopy-review.js)
     const entranceCanopies = applyEntranceCanopies(city.id + '-' + distId, bRecs, data.buildingIds); // (grozavesti-7: an OSM roof over a metro entrance is an open canopy, underpass-mouths.js)
     coveredRoadModels.useNativeRibbons(ribbons);
@@ -420,7 +446,7 @@ export async function buildBuildingsLandmarks(ctx) {
         if (kerbClipped.clipped.length) console.info('[world] footprints clipped back to the sidewalk line:', kerbClipped.clipped.length);
     }
     for (const b of bRecs) {
-        if (!bBad(b.ring, b)) continue;
+        if (b.underground || !bBad(b.ring, b)) continue;
         if (data.buildingGeometryPolicy === 'source') {
             clearanceAudit.push({ source: data.buildingIds?.[b.i] || b.i, before: b.area, after: b.area, conflict: true, resolution: 'source-footprint-preserved' });
             continue;
@@ -535,6 +561,7 @@ export async function buildBuildingsLandmarks(ctx) {
             outlineParts.outlines++; if (outlineParts.samples.length < 40) outlineParts.samples.push({ outline: data.buildingIds?.[o.i] || o.i, parts: [...inside].map(p => data.buildingIds?.[p.i] || p.i), coverage: +(covered / n).toFixed(3), estimatedH: o.h });
         }
     }
+    if (districtKey === 'bucharest-unirii') keepPatriaCourtyard(bRecs, data.buildingSourceTags);
     // ---- overlapping source buildings (building-overlap.js): a lower building is cut to stop at a taller one's walls
     const overlapCuts = { pairs: 0, cut: 0, removedM2: 0, skipped: {}, samples: [] };
     {
@@ -554,17 +581,19 @@ export async function buildBuildingsLandmarks(ctx) {
         overlapCuts.removedM2 = Math.round(overlapCuts.removedM2);
     }
     for(const b of bRecs)if(b.derivedFrom!==undefined)configurePassages(b);
+    addLeuUpperFloors(districtKey, data, bRecs);
     // (spec 10 load budget) the source roofs the building loop will mesh (a roof profile, no prepared roof surface) are
     // meshed in the build workers meanwhile, from the ring, holes and profile each building has now; the loop uses one only
     // while the building still has those same objects (else it meshes the roof itself, as before)
-    const roofPrefetch = buildPool ? buildPool.roofMeshes(bRecs.filter(b => !b.skip && !b.canopy && b.roofProfile && !data.buildingRoofSurfaces?.[b.i]).map(b => ({ key: b, ring: b.ring, holes: b.holes, profile: b.roofProfile }))).catch(err => (console.warn('[world] roof workers failed, meshing here', err), null)) : null;
+    const roofPrefetch = buildPool ? buildPool.roofMeshes(bRecs.filter(b => !b.skip && !b.canopy && !b.seatacMemorial && b.roofProfile && !data.buildingRoofSurfaces?.[b.i]).map(b => ({ key: b, ring: b.ring, holes: b.holes, profile: b.roofProfile }))).catch(err => (console.warn('[world] roof workers failed, meshing here', err), null)) : null;
     const buildingIndex = (index, x, z) => {
         const b = bRecs[index];
         if (b?.assemblyParts) return b.assemblyParts.find(i => { const p = bRecs[i]; return p.minH === 0 && pointInPolygon(x ?? b.c[0], z ?? b.c[1], p.ring); }) ?? b.assemblyPrimary;
         return b?.coveredBy ?? index;
     };
     const bGrid = new BoxGrid(32);
-    for (const b of bRecs) bGrid.insert(b.x0, b.z0, b.x1, b.z1, b);
+    // Street-level queries also use this grid to test overhead cover, including replaced outlines.
+    for (const b of bRecs) if (!b.underground) bGrid.insert(b.x0, b.z0, b.x1, b.z1, b);
     const buildingAt = (x, z) => { let r = null; bGrid.each(x, z, x, z, (b) => { if (!r && !b.skip && x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1 && pointInPolygon(x, z, b.ring) && !b.holes.some(h => pointInPolygon(x, z, h))) r = b; }); return r; };
 
     // landmarks (another module; optional)

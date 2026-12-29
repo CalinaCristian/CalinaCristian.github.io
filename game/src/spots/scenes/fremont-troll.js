@@ -16,6 +16,14 @@ import { GeoBatch, M, rng, mat, textPlane, canvas, canvasTexture, inPoly, smooth
 import { meshSDF, sdEllipsoid, sdCapsule, sdSphere, smin, noise3 } from '../sdf.js';
 import { buildTrollRig } from './troll-rig.js';
 import { addTrollPlay } from './troll-activities.js';
+import { north36Fronts } from './fremont-homes.js';
+import { replacementHomes } from './fremont-replacement-homes.js';
+import { north35Backdrop } from './fremont-north-35th.js';
+import { reserveWatershedRoof } from './fremont-watershed.js';
+import { reserveAlleyRoof } from './fremont-alley-roof.js';
+import { reserveFremontAlley } from './fremont-carport.js';
+import { reserveLinden } from './fremont-linden.js';
+import { whitman3615 } from './fremont-whitman.js';
 import { addTraffic } from '../cars.js';
 import { bench } from '../osm.js';
 import { applyFineDem } from './fine-dem.js';
@@ -51,6 +59,28 @@ function archShape(x0, x1, ys, crown, top, n = 18) {
     s.lineTo(x1, top); s.lineTo(x0, top); s.closePath();
     return s;
 }
+// WSDOT's 8 ft 9 in outer screen stands just beyond the original railing.
+// Thin pickets share one cutout instead of thousands of separate cylinders.
+const SCREEN_H = (8 * 12 + 9) * .0254;
+function bridgeScreen() {
+    const c = canvas(512, 512), g = c.getContext('2d');
+    g.fillStyle = '#4d5253';
+    for (let i = 0; i < 20; i++) {
+        const x = (i + .5) * 512 / 20, top = i % 2 ? 9 : 0;
+        g.fillRect(x - 2, top, 4, 512 - top);
+    }
+    g.fillRect(0, 17, 512, 14);
+    g.fillStyle = '#858583';
+    g.fillRect(0, 305, 512, 14);
+    g.fillRect(0, 354, 512, 6);
+    g.fillRect(0, 461, 512, 6);
+    for (let i = 0; i < 16; i++) g.fillRect(i*32 + 12, 318, 8, 194);
+    const screen = new THREE.MeshStandardMaterial({ map: canvasTexture(c, { repeat: true }), roughness: .64,
+        metalness: .32, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    screen.forceSinglePass = true;
+    return screen;
+}
+
 function buildBridge(ctx) {
     const b = new GeoBatch(), g = ctx.ground;
     const concrete = (x, y, z, nx, ny, nz) => { // stained concrete: vertical rust/water streaks, darker low down
@@ -106,9 +136,17 @@ function buildBridge(ctx) {
         }
         for (const gx of [-16, -11.5, -6, -1.5]) { const gg = new THREE.BoxGeometry(0.55, 0.9, z1 - z); const p = gg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + (p.getZ(i) > 0 ? u1 : u0) - 0.45); gg.computeVertexNormals(); b.add(gg, 'concrete', M(gx, 0, (z + z1) / 2), concrete); gg.dispose(); }
         for (const ex of [DECK.x0 + 0.2, DECK.x1 - 0.2]) {
-            const pg = new THREE.BoxGeometry(0.35, 1.0, z1 - z); const p = pg.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) + (p.getZ(i) > 0 ? u1 : u0) + 1.65); pg.computeVertexNormals(); b.add(pg, 'concrete', M(ex, 0, (z + z1) / 2), concrete); pg.dispose();
-            for (let zz = z; zz < z1; zz += 2.5) b.box(ex, UNDER(zz) + 2.1, zz, 0.08, 2.4, 0.08, '#3d4246', 'metal');
-            b.box(ex, UNDER(z + 7.5) + 4.45, z + 7.5, 0.06, 0.06, z1 - z, '#3d4246', 'metal');
+            const y0 = u0 + DECK_T, y1 = u1 + DECK_T, repeats = (z1 - z) / 2.5;
+            const outer = ex + (ex < 0 ? -.13 : .13);
+            b.quad([outer,y0,z], [outer,y1,z1], [outer,y1 + SCREEN_H,z1], [outer,y0 + SCREEN_H,z],
+                '#ffffff', 'aurora-screen', [0,0, repeats,0, repeats,1, 0,1]);
+            b.rod([ex,y0 + 1.04,z], [ex,y1 + 1.04,z1], .07, '#898984', 'metal', 6);
+            b.rod([outer,y0 + SCREEN_H - .12,z], [outer,y1 + SCREEN_H - .12,z1], .04, '#44494b', 'metal', 4);
+            for (let zz = z; zz < z1; zz += 2.5) {
+                const foot = UNDER(zz) + DECK_T;
+                b.box(ex, foot, zz, .26, 1.14, .26, concrete, 'concrete');
+                b.box(outer, foot, zz, .08, SCREEN_H - .09, .08, '#4c5052', 'metal');
+            }
         }
     }
     // north abutment where the deck meets the embankment: a wall across the full width, from below the bank to the
@@ -120,7 +158,8 @@ function buildBridge(ctx) {
     // the main span far south: two tall piers + cantilever truss silhouette over the ship canal
     for (const pz of [470, 615]) { const gy = -30; for (const sx of [-15, -1]) b.box(sx, gy, pz, 3.2, UNDER(pz) - gy, 4, '#9a978f', 'concrete'); }
     for (let z = 470; z < 760; z += 9) { const top = UNDER(z) + 1.2 + 9 * Math.sin(Math.PI * clamp((z - 470) / 290, 0, 1)); for (const sx of [DECK.x0 + 0.6, DECK.x1 - 0.6]) { b.rod([sx, UNDER(z) + 1.2, z], [sx, top, z + 4.5], 0.18, '#5e6b6e', 'steel', 5); b.rod([sx, top, z + 4.5], [sx, UNDER(z + 9) + 1.2, z + 9], 0.18, '#5e6b6e', 'steel', 5); } }
-    const grp = b.build('aurora-bridge');
+    const grp = b.build('aurora-bridge', { matOverrides: { 'aurora-screen': bridgeScreen() } });
+    grp.getObjectByName('aurora-bridge:aurora-screen').castShadow = false;
     ctx.add(grp);
     // the deck is a solid you can't stand under-and-through: no collider needed except piers (above)
     return grp;
@@ -264,7 +303,7 @@ function buildFloodlights(ctx) {
 // ============================================================================
 export default {
     env: { fogFar: 2600 },
-    async build(ctx) {
+    async build(ctx, preparedTroll) {
         const g = ctx.ground, d = ctx.data, sp = ctx.spot('fremont-troll');
         // ---- real levels round the Troll and the bridge end (the 20 m research grid smeared the embankment)
         applyFineDem(g, TROLL_DEM, { fade: 8 });
@@ -280,7 +319,18 @@ export default {
         P.poly([[-50, -147], [-50, -58], [39, -38], [39, -161]], '#55703a', 'grass');
         P.poly([[DECK.x0, ABUT_Z], [DECK.x1, ABUT_Z], [DECK.x1, -42], [DECK.x0, -45]], '#6f6a60', 'dirt');
         P.poly([[DECK.x0 - 4, -42], [DECK.x0, -42], [DECK.x0, 160], [DECK.x0 - 4, 160]], '#3f5a2e', 'grass');
-        ctx.osmBackdrop({ paint: { sidewalks: true }, streetTreeOpts: { spacing: 13, prob: 0.6 }, areaTreeOpts: { conifer: 0.55 } });
+        const equipment = reserveWatershedRoof(ctx);
+        const alleyRoof = reserveAlleyRoof(ctx);
+        const alley = reserveFremontAlley(ctx);
+        const linden = reserveLinden(ctx);
+        north35Backdrop(ctx, { paint: { sidewalks: true }, streetTreeOpts: { spacing: 13, prob: 0.6 }, areaTreeOpts: { conifer: 0.55 } });
+        equipment?.();
+        alleyRoof?.();
+        alley?.();
+        linden?.();
+        whitman3615(ctx);
+        north36Fronts(ctx);
+        replacementHomes(ctx);
         // Troll's Knoll + embankments: trees, ivy / blackberry / fern shrubs (none under the deck)
         {
             const knoll = [[-50, -147], [-50, -58], [39, -38], [39, -161]], rr = rng(77);
@@ -306,7 +356,9 @@ export default {
         P.poly([[TX - 6, TZ + 7.6], [TX + 5, TZ + 7.6], [TX + 4, TZ + 3.5], [TX - 5, TZ + 3.2]], '#9a958c', 'slab');
         P.custom((x, T, k, isMask) => { if (isMask) return; const rr = rng(9); for (let i = 0; i < 900; i++) { const [px, py] = T(TX - 9 + rr() * 18, TZ - 3 + rr() * 10.5); const v = 70 + rr() * 90; x.fillStyle = `rgba(${v},${v * 0.95},${v * 0.88},0.35)`; x.fillRect(px, py, Math.max(1, k * 0.05), Math.max(1, k * 0.05)); } });
         // ---- hero
-        const rig = buildTrollRig(ctx, { x: TX, y: TY, z: TZ }); ctx.extras.troll = { rig, mesh: rig.parts.body.userData.mesh, tris: rig.tris, ms: rig.ms, T: rig.T };
+        const meshes = await preparedTroll;
+        const rig = buildTrollRig(ctx, { x: TX, y: TY, z: TZ }, meshes);
+        ctx.extras.troll = { rig, mesh: rig.parts.body.userData.mesh, tris: rig.tris, ms: rig.ms, T: rig.T, prepared: Object.keys(meshes || {}).length };
         buildBridge(ctx);
         buildBays(ctx);
         const { stairTop } = buildSurrounds(ctx);

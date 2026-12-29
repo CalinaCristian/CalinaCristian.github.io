@@ -10,7 +10,7 @@ import { OTP_ROOF_ZONES, OTP_ARRIVALS_PROFILE } from '../landmark-otp-roofs.js';
 import { footprintCells } from '../building-parts.js';
 import { pts, rect, signedArea, bbox, offset, zAt, xAt, M } from './kit.js';
 import { P } from './footprints.js';
-import { airliner, C, storeys, nearestFacade, entrance } from './parts.js';
+import { airliner, C, storeys, nearestFacade, entrance, edgeN } from './parts.js';
 
 // Sky Tower (Floreasca City Center, 2012) — 137 m, 37 floors, tallest building in Romania (OSM way 219622660:
 // height 137, levels 37, colour #3960DA). Lens/ellipse plan, blue glass with white floor-slab lines, the glass
@@ -84,6 +84,8 @@ export function bPromenada(b) {
     for(const [t,x,h,col] of [['DOUGLAS',-78.6,0.5,'#f4f4f4'],['HERVIS',-72.6,0.62,'#ffffff'],['ZARA',-68.1,0.85,'#f4f4f4'],['C&A',-64.4,0.85,'#f4f4f4'],['H&M',-61.2,1.0,'#e50010']])
         b.text(t,x,10.75-h/2,zf+0.1,0,h,col,{d:0.03});
     b.box(-71,0.3,zf,13,3.4,0.12,'#2b3138',{mat:'g'});
+    // Only the café has a street-level display. The glazed mall entrance remains a lobby.
+    for (const x of [-74.25, -67.75]) b.shop(x, zf + 0.06, 0, 1, 0.3, 3.7, 6.4, 0);
     b.text('STARBUCKS COFFEE',-71,4.1,zf-0.06,0,0.5,'#1e3932');
     b.text('PROMENADA',-25,8.4,zf-0.06,0,0.8,'#28568a');
     [['#2f6eb5'],['#f39200'],['#d6336c'],['#7ab800'],['#f2c300'],['#00a0c6'],['#8e44ad'],['#e03c31']].forEach(([col],i)=>b.box(-16.5,3.2+i*1.15,zf-0.06,3.4,0.85,0.12,col));
@@ -243,27 +245,76 @@ export function bOpera(b) {
     b.colPolygon(p,{y1:21});
 }
 
-// Hermes Business Campus (Pipera, 2009) — OSM: Clădirea A 9 levels (way 533147567), B+C with a courtyard
-// (458259608) and the smaller building 231123137 (levels unmapped: 7 assumed). Blue-green curtain walls with
-// white spandrel lines and aluminium fins, recessed glazed ground floors, rooftop plant boxes, "HERMES" sign.
-// Src: https://www.openstreetmap.org/way/533147567 (Clădirea A, 9 levels)
+// The detached P+1E hall on the east side has an opaque east wall and
+// two window rows facing the boulevard. See research/pipera-yard.md.
+function hermesHall(b, ring, holes, top, source) {
+    const wall = source?.colour || '#abb1b9';
+    const bands = [.16, .64].map(t => ({lo:t*top, hi:(t+.29)*top, colour:'#46525b', material:'g'}));
+    const strips = (i, length) => {
+        const [nx,nz] = edgeN(ring,i);
+        if (nx < .8 && nz < .8) return [{ lo:0, hi:length, colour:wall }];
+        return facadePiers(length, 4.35, .21, .09, wall);
+    };
+    facadePanels(ring,0,top,{wall,bands,strips},(q,c,m,n)=>b.quad(...q,c,m,n));
+    for (const hole of holes) facadePanels(hole,0,top,{wall,inward:true},(q,c,m,n)=>b.quad(...q,c,m,n));
+    b.cap(ring,top,source?.roofColour || '#62636a',holes);
+    b.cornice(ring,top-.19,.19,.08,'#535962');
+    // The hall is nearly square in the local campus frame. Limit the
+    // three staggered rooflights to the surveyed, unbroken footprint.
+    const {x0,x1,z0,z1} = bbox([ring]), w=x1-x0, d=z1-z0;
+    if (ring.length === 4 && !holes.length && Math.abs(signedArea(ring)) > .96*w*d && w>30 && d>30) {
+        for (const [u,v,len] of [[.22,.31,.44],[.51,.73,.44],[.78,.30,.29]]) {
+            const x=x0+u*w, z=z0+v*d, span=len*d;
+            b.box(x,top,z,3.36,.18,span+.2,'#cecfcf');
+            b.hip(x,top+.18,z,span,3.2,1.06,'#87939e',{ry:Math.PI/2,ridge:span/2,mat:'g'});
+            for (let i=0;i<=8;i++) for (const side of [-1,1]) {
+                b.box(x+.8*side,top+.71,z+span*(i/8-.5),1.96,.065,.075,'#e2e3e3',{rz:-side*.585});
+            }
+        }
+    }
+    b.colPolygon(ring,{holes,y1:top});
+}
+
+// Hermes Business Campus — OSM w533147567 and r6774709 have 9 levels. The latter retains its
+// w321641496 courtyard. The height of the smaller w231123137 is an estimate.
+// West Group Architecture https://www.anuala.ro/en/projects/2016/101/
+// Schüco structural glazing https://al-promt.com/references/hermes_business_campus
+// Exterior photos https://www.spatii-de-birouri.ro/en/bucharest-hermes-business-campus
 export function bHermes(b, ctx = {}) {
     const fallback=P.hermes.map(pts), ids=['w533147567','w231123137','r6774709'];
     const sources=ids.map(id=>ctx.sourceBuildings?.[id]?.[0]);
     const ps=sources.map((source,i)=>source?.ring||fallback[i]);
-    const heights=[36,28,32.4];
-    // Fresh OSM gives9levels to bothA andB+C. Untagged metre heights and the
-    // smaller block's7-storey rhythm remain explicit estimates. Owner: adventum.eu/asset/hermes-business-campus/.
+    const heights=[36,9,32.4];
     for(let i=0;i<3;i++) {
         const source=sources[i],holes=source?.holes||(i===2?[fallback[3]]:[]),top=source?.h??heights[i];
-        const levels=source?.levels|| (i===1?7:9),gf=4.5,fh=(top-gf)/Math.max(1,levels-1);
+        if (i===1) {
+            hermesHall(b,ps[i],holes,top,source);
+            continue;
+        }
+        const levels=source?.levels||9,gf=4.5,fh=(top-gf)/Math.max(1,levels-1);
         b.prism(offset(ps[i],-.6),0,gf,'#3f5664',{mat:'g',top:false,holes});
         b.pilasters(ps[i],0,gf,8,.4,.3,'#a8adb0',{});
-        const bands=[];
-        for(let y=gf+.9;y+fh*.58<=top-.3;y+=fh)bands.push({lo:y,hi:y+fh*.58,colour:'#6d8796',material:'g'});
+        // Dark spandrels, a narrow aluminium sill and reflective vision glass. Group the fine
+        // vertical joints into larger bays for street distance. Pitch and tones are estimates.
+        const wall = source?.colour || (i===0 ? '#485e88' : '#4b7480'), bands = [];
+        for (let y = gf + 0.9; y + fh * 0.58 <= top - 0.3; y += fh) {
+            bands.push({ lo: y - 0.08, hi: y, colour: '#b3b6b9' });
+            bands.push({ lo: y, hi: y + fh * 0.58, colour: i===0 ? '#324b5f' : '#243742', material: 'g' });
+        }
         const emit=(quad,colour,material,normal)=>b.quad(...quad,colour,material,normal);
-        facadePanels(ps[i],gf,top,{wall:'#b3b6b9',bands,strips:(_,length)=>facadePiers(length,9,.9,.025,'#596f7d',3)},emit);
-        for(const hole of holes)facadePanels(hole,gf,top,{wall:'#b3b6b9',bands,inward:true},emit);
+        // Reserve the finer divisions for the boulevard side (+X in the campus frame).
+        const strips = (edge, length) => {
+            const front=edgeN(ps[i],edge)[0]>.8;
+            const piers=facadePiers(length,front ? 4.8 : 14.4,.1,0,'#34434d');
+            if (front && i===0) {
+                // The vertical light strip is left of centre when seen from the boulevard.
+                const t=ps[i][edge][1]<ps[i][(edge+1)%ps[i].length][1] ? .60 : .40;
+                piers.unshift({lo:(t-.04)*length,hi:(t+.04)*length,colour:'#a2baca'});
+            }
+            return piers;
+        };
+        facadePanels(ps[i], gf, top, { wall, bands, strips }, emit);
+        for (const hole of holes) facadePanels(hole, gf, top, { wall, bands, inward: true }, emit);
         b.cap(ps[i],top,source?.roofColour||'#979d9f',holes);
         b.cornice(ps[i],top-.15,.15,.035,'#c9cdcf');
         b.colPolygon(ps[i],{holes,y1:top});

@@ -83,6 +83,13 @@ const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _f = V(), _g = V(), _h =
 const SIDE_COLOUR = ['#58b7ff', '#ffb347'], SIDE_NAME = ['left', 'right'];
 const HOLD_NAMES = ['knuckles', 'knuckles', 'wrist', 'forearm', 'elbow', 'upper arm', 'upper arm', 'shoulder', 'neck', 'hair', 'head', 'crown'];
 
+// The straight path from the crown to the hubcap cuts through the forehead.
+// Follow the cap at the interpolated eye radius, also on the return slide.
+export function overBrow(out, from, to, center, k) {
+    const radius = (1 - k) * from.distanceTo(center) + k * to.distanceTo(center);
+    return out.lerpVectors(from, to, k).sub(center).setLength(radius).add(center);
+}
+
 /**
  * @param ctx scene context
  * @param rig the troll (troll-rig.js)
@@ -143,7 +150,13 @@ export function addTrollPlay(ctx, rig, at) {
     const walkerQuat = (heading, pitch, out) => out.setFromEuler(_eu.set(pitch, heading, 0, 'YXZ'));
     const headingTo = (x, z, tx, tz) => Math.atan2(-(tx - x), -(tz - z));
     const putView = (s) => { s.ctl.rig.position.copy(view.pos); s.ctl.rig.quaternion.copy(view.quat); s.ctl.x = view.pos.x; s.ctl.z = view.pos.z; _m.compose(view.pos, view.quat, ONE); inv.copy(_m).invert(); };
-    const glide = (k) => { const e = smooth(k); view.pos.lerpVectors(from.pos, to.pos, e); view.quat.slerpQuaternions(from.quat, to.quat, e); };
+    const headCenter = W(TROLL.hairCenter, V());
+    const glide = (k, aroundHead) => {
+        const e = smooth(k);
+        if (aroundHead) overBrow(view.pos, from.pos, to.pos, headCenter, e);
+        else view.pos.lerpVectors(from.pos, to.pos, e);
+        view.quat.slerpQuaternions(from.quat, to.quat, e);
+    };
     const grabFrom = () => { from.pos.copy(view.pos); from.quat.copy(view.quat); };
     /** a hand in the scene: knuckles at p on a hold of radius `tube`, the back of the hand along n, the wrist toward `back` */
     const placeHand = (side, p, n, back, curl, tube = 0.03) => { const q = hands.pose[side], sx = side ? 1 : -1;
@@ -281,7 +294,13 @@ export function addTrollPlay(ctx, rig, at) {
     }
     /** start a glide of the camera from where it is to `to` (already filled in): R.glide = { t, dur, then } */
     const startGlide = (R, dur, then) => { grabFrom(); R.glide = { t: 0, dur, then }; };
-    const stepGlide = (R, dt) => { const G = R.glide; if (!G) return false; G.t += dt; glide(G.t / G.dur); if (G.t >= G.dur) { R.glide = null; G.then?.(); } return true; };
+    const stepGlide = (R, dt) => {
+        const G = R.glide; if (!G) return false;
+        const aroundHead = R.kind === 'climb' && (R.phase === 'to-pry' || R.phase === 'slide' || (R.phase === 'down' && R.downFrom > 9));
+        G.t += dt; glide(G.t / G.dur, aroundHead);
+        if (G.t >= G.dur) { R.glide = null; G.then?.(); }
+        return true;
+    };
     const intoView = (s) => { s.camera.getWorldPosition(view.pos); s.camera.getWorldQuaternion(view.quat); };
 
     // ---------------------------------------------------------------------------------------- 1 · Up the Troll

@@ -8,6 +8,35 @@ import { GeoBatch, makeCanvasTexture } from './util.js';
 // ============================================================================
 
 const BOX = new THREE.BoxGeometry(1, 1, 1);
+
+// Daytime depth in the existing generic shop window. The blue component of
+// the glazing is also the night mask. Keep metal edges and the sill neutral.
+export function paintStoreGlass(ctx, x, y, w, h, bay) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(w / 100, h / 100);
+    const rect = (colour, ...box) => { ctx.fillStyle = colour; ctx.fillRect(...box); };
+    const tint = ctx.createLinearGradient(0, 0, 0, 100);
+    for (const [t, c] of [[0, '#43586e'], [.11, '#849eb5'], [.43, '#57748b'], [.48, '#3f5975'], [.86, '#384965'], [1, '#263950']]) tint.addColorStop(t, c);
+    rect(tint, 0, 0, 100, 100);
+    // Reflected street skyline, rear wall, ceiling lights and grazing reflections.
+    for (let i = 0; i < 5; i++) {
+        const top = 20 + ((3 * i + 7 * bay) % 11);
+        rect('rgba(21,34,52,.20)', i * 20, top, 20, 47 - top);
+        rect('rgba(217,209,182,.13)', i * 20 + 2, 49, 15, 31);
+        rect('rgba(33,37,46,.35)', i * 20, 49, 2, 36);
+    }
+    for (const u of [16, 66]) {
+        rect('rgba(245,227,196,.28)', u - 2, 12, 23, 4);
+        rect('rgba(255,247,213,.72)', u, 13, 19, 1.6);
+    }
+    rect('rgba(17,23,32,.42)', 0, 80, 100, 4);
+    rect('rgba(215,220,227,.55)', 0, 79, 100, 1);
+    rect('rgba(15,18,21,.6)', 0, 0, 100, 5);
+    rect('rgba(15,18,21,.4)', 0, 5, 4, 95);
+    rect('rgba(238,241,241,.48)', 98, 0, 2, 100);
+    ctx.restore();
+}
 const PYR = new THREE.ConeGeometry(0.72, 1, 4); PYR.rotateY(Math.PI / 4); // square pyramid roof, base 1x1
 
 /** Projecting facade slab with outward faces. `back` keeps a balcony parapet a thin plate rather than a solid room.
@@ -45,18 +74,83 @@ const PALETTE = {
 };
 const SHOP_COLORS = ['#c0392b', '#2c3e50', '#16a085', '#f39c12', '#8e44ad', '#2980b9', '#d35400', '#27ae60'];
 
+/** Two curtain-wall layouts shared by the district and archetype atlases. Bake the joinery and shade of the
+ *  floor slab into the existing tile. The moving reflection and office lighting still come from solidMaterial.
+ *  Keep every stroke inside the tile: a seal spilling into a neighbouring tile can become a spurious night window. */
+export function paintCurtainWall(ctx, x, y, { tower, silver }) {
+    const floors = tower ? 4 : 2, step = 256 / floors, pane = 64;
+    const head = tower ? 5 : 12, sill = step - head, height = sill - head;
+    const fill = (color, u, v, w, h) => { ctx.fillStyle = color; ctx.fillRect(x + u, y + v, w, h); };
+    const coating = silver ? ['#c1cfd9', '#aebfcc', '#8e9fac'] :
+        tower ? ['#afc7ce', '#90afbb', '#718c9a'] : ['#a7baca', '#91a3b5', '#6e808f'];
+    for (let row = 0; row < floors; row++) {
+        const v = row * step;
+        // Split the opaque spandrel across the storey boundary, outside the panes lit at night.
+        fill(silver ? '#727e89' : '#667887', 0, v, 256, step);
+        fill('rgba(0,0,0,0.22)', 0, v, 256, 2);
+        fill('rgba(255,255,255,0.16)', 0, v + 2, 256, 1);
+        const glass = ctx.createLinearGradient(x, y + v + head, x, y + v + sill);
+        glass.addColorStop(0, coating[0]); glass.addColorStop(0.54, coating[1]); glass.addColorStop(1, coating[2]);
+        fill(glass, 0, v + head, 256, height);
+        for (let col = 0; col < 4; col++) {
+            const u = col * pane, index = (row * 7 + col * 5 + (silver ? 1 : 0)) % 13;
+            // Small coating differences, with a partially drawn shade behind a few panes.
+            fill('rgba(0,0,0,' + index * 0.004 + ')', u, v + head, pane, height);
+            if (index < 3) {
+                const drop = Math.round(height * (0.23 + index * 0.15));
+                fill('rgba(233,226,205,0.20)', u + 3, v + head, pane - 6, drop);
+                fill('rgba(34,46,56,0.24)', u + 3, v + head + drop, pane - 6, 1);
+            }
+        }
+        // Aluminium rails, dark gaskets and a narrow overhang casting shade into the top of the glazed bay.
+        fill('#c7cfd5', 0, v + head - 2, 256, 2);
+        fill('rgba(14,24,30,0.30)', 0, v + head, 256, 2);
+        fill('rgba(14,24,30,0.10)', 0, v + head + 2, 256, tower ? 2 : 4);
+        fill('#d4dce1', 0, v + sill, 256, 2);
+        fill('rgba(0,0,0,0.26)', 0, v + sill + 2, 256, 2);
+        for (let col = 0; col < 4; col++) {
+            const u = col * pane;
+            if (tower && col % 2) { // the intermediate mullion stops at the spandrel
+                fill('#707e89', u - 2, v + head, 4, height);
+                fill('#c3cdd3', u - 1, v + head, 2, height);
+            } else {
+                fill('#58656e', u, v, 3, step);
+                fill('#bbc6ce', u, v, 2, step);
+                const end = (u || 256);
+                fill('#56616a', end - 3, v, 3, step);
+                fill('#e5e9ec', end - 2, v, 2, step);
+            }
+        }
+    }
+}
+
+/** Soft occlusion around an existing opening. Draw before the glass, and in neutral greys so the night atlas
+ *  still detects only the pane. The actual reveal is parallax shaded by the facade material up close. */
+export function paintWindowTrim(ctx, x, y, w, h) {
+    ctx.fillStyle = 'rgba(0,0,0,0.08)';
+    ctx.fillRect(x - 4, y - 4, w + 8, h + 8);
+    ctx.fillStyle = 'rgba(0,0,0,0.24)';
+    ctx.fillRect(x - 1.5, y - 2, w + 3, h + 3);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x, y, w, h); // preserve the backing of translucent glass
+    ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.fillRect(x - 5, y + h + 1, w + 10, 2);
+    const shadow = ctx.createLinearGradient(0, y + h + 3, 0, y + h + 11);
+    shadow.addColorStop(0, 'rgba(0,0,0,0.21)'); shadow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = shadow; ctx.fillRect(x - 4, y + h + 3, w + 8, 8);
+}
+
 export function makeTextures() {
     const T = {};
     const tex = (name, draw, w = 256, h = 256) => { const t = makeCanvasTexture(w, h, draw); t.wrapS = t.wrapT = THREE.RepeatWrapping; T[name] = t; return t; };
-    const win = (ctx, w, h, { cols, rows, ww, wh, frame = 'rgba(255,255,255,0.35)', glass = 'rgba(35,55,85,0.78)', sill = true }) => {
+    const win = (ctx, w, h, { cols, rows, ww, wh, frame = 'rgba(255,255,255,0.35)', glass = 'rgba(35,55,85,0.78)' }) => {
         ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
         const cw = w / cols, ch = h / rows;
         for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
             const x = i * cw + cw * (1 - ww) / 2, y = j * ch + ch * (1 - wh) / 2;
             ctx.fillStyle = frame; ctx.fillRect(x - 2, y - 2, cw * ww + 4, ch * wh + 4);
+            paintWindowTrim(ctx, x, y, cw * ww, ch * wh);
             ctx.fillStyle = glass; ctx.fillRect(x, y, cw * ww, ch * wh);
             ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.fillRect(x, y, cw * ww, ch * wh * 0.18);
-            if (sill) { ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(x - 3, y + ch * wh, cw * ww + 6, 3); }
         }
     };
     // interwar modernism: wide horizontal windows, strong floor bands
@@ -68,7 +162,7 @@ export function makeTextures() {
     // communist bloc: small windows, concrete panel seams
     tex('bloc', (ctx, w, h) => { win(ctx, w, h, { cols: 4, rows: 2, ww: 0.5, wh: 0.48, glass: 'rgba(30,40,60,0.8)', frame: 'rgba(255,255,255,0.25)' }); ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 2; for (let i = 0; i <= 4; i++) { ctx.beginPath(); ctx.moveTo(i * w / 4, 0); ctx.lineTo(i * w / 4, h); ctx.stroke(); } for (let j = 0; j <= 2; j++) { ctx.beginPath(); ctx.moveTo(0, j * h / 2); ctx.lineTo(w, j * h / 2); ctx.stroke(); } });
     // glass curtain wall
-    tex('glass', (ctx, w, h) => { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { ctx.fillStyle = (i + j) % 2 ? 'rgba(20,40,65,0.55)' : 'rgba(40,70,100,0.5)'; ctx.fillRect(i * w / 4 + 2, j * h / 2 + 2, w / 4 - 4, h / 2 - 4); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(i * w / 4 + 2, j * h / 2 + 2, w / 4 - 4, 8); } });
+    tex('glass', ctx => paintCurtainWall(ctx, 0, 0, { tower: false, silver: false }));
     // houses / villas
     tex('house', (ctx, w, h) => { win(ctx, w, h, { cols: 3, rows: 1, ww: 0.42, wh: 0.5, frame: 'rgba(255,255,255,0.7)', glass: 'rgba(50,70,95,0.7)' }); });
     // shopfronts at ground level
@@ -82,11 +176,11 @@ export function makeTextures() {
             const x0 = i * sw;
             ctx.fillStyle = FASCIA[(i * 3 + 1) % FASCIA.length]; ctx.fillRect(x0 + 2, 0, sw - 4, 18);
             ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x0 + 2, 0, sw - 4, 2); ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x0 + 2, 16, sw - 4, 2);
-            const g = ctx.createLinearGradient(0, 22, 0, h - 10); g.addColorStop(0, 'rgba(150,180,205,0.75)'); g.addColorStop(0.5, 'rgba(70,90,110,0.8)'); g.addColorStop(1, 'rgba(40,50,60,0.85)');
             const door = i % 2 === 0 ? x0 + sw * 0.66 : x0 + sw * 0.08, dw = sw * 0.24;
-            ctx.fillStyle = g; ctx.fillRect(x0 + 6, 22, sw - 12, h - 32);
+            paintStoreGlass(ctx, x0 + 6, 22, sw - 12, h - 32, i);
             ctx.fillStyle = 'rgba(25,28,32,0.95)'; ctx.fillRect(door, 24, dw, h - 26);                    // recessed door
             ctx.fillStyle = 'rgba(120,140,160,0.5)'; ctx.fillRect(door + 4, 30, dw - 8, h - 46);           // its glass
+            ctx.fillStyle = '#bec3c5'; ctx.fillRect(door + dw - 8, 72, 2, 17); // pull
             ctx.fillStyle = '#22252a';                                                                   // mullions + sill
             for (const f of [0.33, 0.5]) { const mx = x0 + 6 + (sw - 12) * f; if (mx < door - 3 || mx > door + dw + 3) ctx.fillRect(mx - 1.5, 22, 3, h - 32); }
             ctx.fillRect(x0 + 6, h - 12, sw - 12, 4); ctx.fillRect(x0 + 6, 22, sw - 12, 3);

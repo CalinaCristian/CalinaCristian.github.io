@@ -78,6 +78,24 @@ const BUILDING_KEYS = ['building', 'building:part', 'building:levels', 'building
 
 export const positiveBuildingTag = (value) => value != null && !['', 'no', 'false', '0'].includes(String(value).trim().toLowerCase());
 
+// An OSM inner belongs to its enclosing outer, not to every footprint in
+// the relation. Check the original coordinates, before decimetre rounding.
+// Include shared boundary nodes (a courtyard may touch at one vertex).
+export function buildingCourtyards(outer, inners) {
+    function covers([x, y]) {
+        let inside = false;
+        for (let i = 0, j = outer.length - 1; i < outer.length; j = i++) {
+            const [ax, ay] = outer[j], [bx, by] = outer[i];
+            if (x >= Math.min(ax, bx) && x <= Math.max(ax, bx) &&
+                y >= Math.min(ay, by) && y <= Math.max(ay, by) &&
+                Math.abs((bx - ax) * (y - ay) - (by - ay) * (x - ax)) <= 1e-16) return true;
+            if ((ay > y) !== (by > y) && x < ax + (bx - ax) * (y - ay) / (by - ay)) inside = !inside;
+        }
+        return inside;
+    }
+    return inners.filter(h => h.length >= 3 && h.every(covers));
+}
+
 export function convert(json, box, sceneId) {
     const inCore = (pts) => { let la = 0, lo = 0; for (const p of pts) { la += p[0]; lo += p[1]; } la /= pts.length; lo /= pts.length; const c = box.core, m = 40 / 111132; return la > c.s - m && la < c.n + m && lo > c.w - m * 1.4 && lo < c.e + m * 1.4; };
     const out = { spot: sceneId, source: 'Overpass API (OpenStreetMap), fetched ' + new Date().toISOString().slice(0, 10) + '; © OpenStreetMap contributors, ODbL 1.0', buildings: [], backdrop_buildings: [], ways: [], areas: [], trees: [], furniture: {}, pois: [] };
@@ -97,7 +115,7 @@ export function convert(json, box, sceneId) {
             }
             continue;
         }
-        let polys = null, line = null;
+        let polys = null, line = null, inner = [];
         if (el.type === 'way' && el.geometry) {
             const g = ll(el.geometry);
             const closed = g.length > 3 && g[0][0] === g[g.length - 1][0] && g[0][1] === g[g.length - 1][1];
@@ -106,8 +124,7 @@ export function convert(json, box, sceneId) {
             if (t.type !== 'multipolygon' && !positiveBuildingTag(t.building) && !positiveBuildingTag(t['building:part'])) continue;
             polys = rings(el.members, 'outer');
             if (!polys.length) continue;
-            const inner = rings(el.members, 'inner');
-            if (inner.length) t.__inner = inner;
+            inner = rings(el.members, 'inner');
         }
         const id = (el.type === 'way' ? 'w' : 'r') + el.id;
         if ((positiveBuildingTag(t.building) || positiveBuildingTag(t['building:part'])) && polys) {
@@ -117,7 +134,8 @@ export function convert(json, box, sceneId) {
                 for (const [k,v] of Object.entries(t)) if (k.startsWith('roof:') || k.startsWith('building:')) o[k] = v;
                 o.height_m = t.height ? parseFloat(t.height) : null;
                 o.footprint = polys[i];
-                if (t.__inner) o.holes = t.__inner;
+                const holes = buildingCourtyards(o.footprint, inner);
+                if (holes.length) o.holes = holes;
                 (inCore(polys[i]) ? out.buildings : out.backdrop_buildings).push(o);
             }
             continue;
@@ -129,7 +147,7 @@ export function convert(json, box, sceneId) {
                 const o = { id: polys.length > 1 ? id + '_' + i : id };
                 for (const [k, v] of Object.entries(t)) if (!k.startsWith('__') && !/^(source|check_date|wikidata|wikipedia|wikimedia|website|opening_hours|phone|image)/.test(k)) o[k] = v;
                 o.outline = polys[i];
-                if (t.__inner) o.holes = t.__inner;
+                if (inner.length) o.holes = inner;
                 out.areas.push(o);
             }
             if (t.barrier && line) out.ways.push({ id: id + '_b', barrier: t.barrier, line, height: t.height });

@@ -9,6 +9,9 @@
 //  Keys are the lower-case brand / name exactly as data.brands keys them.
 // ============================================================================
 
+import { BUCHAREST_SIGNS } from './storefront-bucharest.js';
+import { SEATTLE_SIGNS } from './storefront-seattle.js';
+
 const BRAND_REVIEW = {
     'bucharest-otopeni': {
         // otopeni-1: the research palette (white / blue / orange) is not Rompetrol's; both stations on DN1 show a white board
@@ -34,7 +37,10 @@ const BRAND_REVIEW = {
 
 /** data.brands with this district's reviewed rows applied (a new object; the pack is not mutated) */
 export function reviewBrands(key, brands = {}) {
-    const rows = BRAND_REVIEW[key]; if (!rows) return brands;
+    // Local, observed boards take priority over a chain's usual palette.
+    const photos = BUCHAREST_SIGNS[key] || SEATTLE_SIGNS[key];
+    if (!photos && !BRAND_REVIEW[key]) return brands;
+    const rows = { ...photos, ...BRAND_REVIEW[key] };
     const out = { ...brands };
     for (const [k, r] of Object.entries(rows)) if (out[k] || r.add) out[k] = r.colours.length >= 4 ? r.colours : [...r.colours, ...(out[k]?.slice(3) || [])];
     return out;

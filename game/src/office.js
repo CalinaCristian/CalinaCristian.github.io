@@ -327,27 +327,28 @@ export class Office {
             turn += (inp.keys.has('ArrowRight') ? 1 : 0) - (inp.keys.has('ArrowLeft') ? 1 : 0);
             if (!inp.keys.size && inp.touch.steer) turn = inp.touch.steer;
             this.heading -= turn * 1.9 * dt;
-            if (!mouse && !turn && Math.abs(fwd) > 0) this.pitch = damp(this.pitch, 0, 2, dt);
+
             const run = inp.shift ? 2 : 1, sp = 3.2 * run;
             const fx = -Math.sin(this.heading), fz = -Math.cos(this.heading), rx = -fz, rz = fx;
             let wx = fx * fwd + rx * side, wz = fz * fwd + rz * side; const wl = Math.hypot(wx, wz); if (wl > 1) { wx /= wl; wz /= wl; }
             const k = 1 - Math.exp(-(this.jumpY > 0 ? 2 : 10) * dt);
             this.vx += (wx * sp - this.vx) * k; this.vz += (wz * sp - this.vz) * k;
-            this.vel = Math.hypot(this.vx, this.vz);
+            const ox = this.x, oz = this.z;
             this.x += this.vx * dt; this.z += this.vz * dt;
             this.collide();
+            this.vel = Math.hypot(this.x - ox, this.z - oz) / Math.max(dt, 1e-4);
             if (inp.take('Space') && this.jumpY <= 0) { this.vy = 3.4; this.audio.blip?.(330, 0.04, 0.04); }
         }
         if (this.vy !== 0 || this.jumpY > 0) { this.vy -= 9.8 * dt; this.jumpY += this.vy * dt; if (this.jumpY <= 0) { this.jumpY = 0; this.vy = 0; } }
-        const bob = this.jumpY > 0 ? 0 : Math.sin(this.t * 7 * (this.vel > 4 ? 1.4 : 1)) * 0.02 * Math.min(1.6, this.vel / 3);
+        if (panel) this.vel = 0;
         if (this.talking && this.frame) { // conversation framing: ~2.2 m from the NPC, eye level, NPC above / left of the dialogue box
             const f = this.frame, k = f.snap ? 1 : 1 - Math.exp(-5 * dt); f.snap = false; // cut to the conversation shot, then hold
             this.x += (f.x - this.x) * k; this.z += (f.z - this.z) * k;
-            this.heading = angleLerp(this.heading, f.heading, k); this.pitch += (f.pitch - this.pitch) * k; this.vx = this.vz = 0;
+            this.heading = angleLerp(this.heading, f.heading, k); this.pitch += (f.pitch - this.pitch) * k; this.vx = this.vz = this.vel = 0;
         }
-        this.camRig.position.set(this.x, 1.62 + this.jumpY + bob, this.z);
+        this.body.step(dt, { x: this.x, y: 0, z: this.z, jumpY: this.jumpY, heading: this.heading, pitch: this.pitch, vx: this.vx, vz: this.vz, vel: this.vel, rig: this.camRig, camera: this.camera }, 1.62);
         this.camRig.rotation.set(this.pitch, this.heading, 0, 'YXZ');
-        this.body.step(dt, { x: this.x, y: 0, z: this.z, jumpY: this.jumpY, heading: this.heading, pitch: this.pitch, vx: this.vx, vz: this.vz, vel: this.vel, rig: this.camRig, camera: this.camera });
+        this.camRig.position.set(this.x, 1.62 + this.jumpY + this.body.bob, this.z);
         this.camera.fov = damp(this.camera.fov, 70, 5, dt); this.camera.updateProjectionMatrix();
         // NPC: idle / talking, turns toward the player when near
         const n = this.npc, dN = Math.hypot(this.x - n.x, this.z - n.z);

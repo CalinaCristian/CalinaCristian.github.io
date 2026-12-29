@@ -113,10 +113,22 @@ function createBuildPool(size = Math.max(1, Math.min(6, ((typeof navigator !== '
         overlap(from, to, opts) { return this.job({ type: 'overlap', from, to, opts }); },
         /** fetch a district pack and decode it to its JSON text (district-pack.js) → Promise<string> */
         packText(url) { return this.job({ type: 'pack', url }).then((r) => r.text); },
-        job(msg, lane = state) {
+        /** Menu-only speculative pack. Aborting this fetch must leave all other build jobs intact. */
+        async packParts(url, signal) {
+            const worker = pick(), id = next;
+            const cancel = () => worker.w.postMessage({ type: 'cancelPack', id });
+            signal.addEventListener('abort', cancel, { once: true });
+            try { return (await this.job({ type: 'pack', url, parts: true }, [worker])).text; }
+            finally { signal.removeEventListener('abort', cancel); }
+        },
+        job(msg, lane = state, transfer = []) {
             if (failed) return Promise.reject(failed);
             const s = pick(lane), id = next++; s.busy++;
-            return new Promise((resolve, reject) => { pending.set(id, { resolve, reject }); s.w.postMessage({ ...msg, id }); });
+            return new Promise((resolve, reject) => {
+                pending.set(id, { resolve, reject });
+                try { s.w.postMessage({ ...msg, id }, transfer); }
+                catch (error) { pending.delete(id); s.busy--; reject(error); }
+            });
         },
         /** forget the previous build's data (roofs, cuts, records) before a new build */
         reset() { batch = []; batchSpecs = new Map(); for (const s of state) { s.specs.clear(); s.w.postMessage({ type: 'reset' }); } },

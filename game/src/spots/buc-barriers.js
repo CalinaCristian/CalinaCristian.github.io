@@ -38,7 +38,8 @@ function cross(ax, az, bx, bz, cx, cz, dx, dz) {
 /**
  * @param ctx scene context
  * @param o { skip: ids the scene draws itself, pad: m beyond the walk extents (default 120), inside(x, z): extra filter,
- *            wallCol, fenceCol, name }
+ *            opening: {id,x,z,half} for a photographed break along one way, wallCol, fenceCol, name,
+ *            survey: mapped way IDs to include beyond the crop with estimated height and optional plinth }
  * @returns stats (also in ctx.extras.osmBarriers)
  */
 export function osmBarriers(ctx, o = {}) {
@@ -51,7 +52,7 @@ export function osmBarriers(ctx, o = {}) {
     const bgrid = new Map();
     for (const q of d.buildings) { if (!q.poly || q.poly.length < 3 || q.part) continue; const bb = polyBox(q.poly); for (let i = Math.floor(bb.x0 / 32); i <= Math.floor(bb.x1 / 32); i++) for (let j = Math.floor(bb.z0 / 32); j <= Math.floor(bb.z1 / 32); j++) { const k = i * 100003 + j; let a = bgrid.get(k); if (!a) bgrid.set(k, a = []); a.push(q.poly); } }
     const inBuilding = (x, z) => (bgrid.get(Math.floor(x / 32) * 100003 + Math.floor(z / 32)) || []).some((p) => inPoly(x, z, p));
-    const ok = (x, z) => near(x, z) && !hero(x, z) && (!o.inside || o.inside(x, z));
+    const ok = (x, z, surveyed) => (surveyed || near(x, z)) && !hero(x, z) && (!o.inside || o.inside(x, z));
     // walkable segments in a 16 m grid (a barrier segment only tests the cells it passes)
     const CELL = 16, grid = new Map(), cellsOf = (ax, az, bx, bz) => { const out = []; for (let i = Math.floor(Math.min(ax, bx) / CELL); i <= Math.floor(Math.max(ax, bx) / CELL); i++) for (let j = Math.floor(Math.min(az, bz) / CELL); j <= Math.floor(Math.max(az, bz) / CELL); j++) out.push(i * 100003 + j); return out; };
     for (const w of d.ways) {
@@ -97,13 +98,25 @@ export function osmBarriers(ctx, o = {}) {
         const id = base(w.id);
         if (skip.has(id)) { stats.skipped++; continue; }
         if (areaIds.has(id) && k !== 'fence' && k !== 'hedge') continue; // the area prism above is the same object
-        if (!w.pts.some(([x, z]) => ok(x, z))) continue;
-        const h = num(w.height) ?? DEFAULT_H[k], h0 = num(w.min_height) ?? 0; if (w.height) stats.tagged++;
+        const survey = o.survey?.[w.id];
+        if (!w.pts.some(([x, z]) => ok(x, z, survey))) continue;
+        const h = num(w.height) ?? survey?.height ?? DEFAULT_H[k];
+        const h0 = num(w.min_height) ?? survey?.plinth ?? 0;
+        if (w.height) stats.tagged++;
         // openings: mapped walkable ways crossing the line, mapped gates on it
         const segs = [];
         for (let i = 1; i < w.pts.length; i++) {
             const [ax, az] = w.pts[i - 1], [bx, bz] = w.pts[i], L = Math.hypot(bx - ax, bz - az); if (L < 0.05) continue;
             const cut = [];
+            // A photographed opening in a particular mapped run. Keep
+            // the break in both the rendered fence and its collision line.
+            if (o.opening && o.opening.id === w.id) {
+                const { x, z, half } = o.opening;
+                const ux = (bx - ax) / L, uz = (bz - az) / L;
+                const s = (x - ax) * ux + (z - az) * uz;
+                if (s >= 0 && s <= L && Math.abs((x - ax) * uz - (z - az) * ux) < 4)
+                    cut.push([s, half]);
+            }
             const tested = new Set();
             for (const c of cellsOf(ax, az, bx, bz)) for (const sg of grid.get(c) || []) { if (tested.has(sg)) continue; tested.add(sg); const t = cross(ax, az, bx, bz, sg[0], sg[1], sg[2], sg[3]); if (t !== null) cut.push([t * L, sg[4]]); }
             for (const [gx, gz] of gates) { const ux = (bx - ax) / L, uz = (bz - az) / L, s = (gx - ax) * ux + (gz - az) * uz; if (s < -0.5 || s > L + 0.5) continue; if (Math.abs((gx - ax) * uz - (gz - az) * ux) < 1.0) cut.push([s, 1.4]); }

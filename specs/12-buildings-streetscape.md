@@ -62,6 +62,13 @@ R12.6e Ordinary buildings read as buildings at street level without changing wha
     wall, restarting at every corner).
 R12.7 Budget per district: ≤ 1.5 M visible triangles, ≤ 400 draw calls at high, including traffic and the mirror.
 
+## Ground-floor shop interiors
+
+Use the sign fitted to the actual opening first. For unsigned district units, use mapped tenants
+on the same footprint within eight metres of the opening, then a neutral display.
+Keep the furnishings in 3D with stable layouts as the camera moves. The source anchors
+identify businesses. Furniture, room divisions and decor are illustrative.
+
 ## Acceptance
 - Research coverage ≥ 90 % of buildings fronting chapter routes applied.
 - `tools/osm/building-audit.py`, inside the playable area: 100 % of OSM footprints matched, median centroid offset 0 m,

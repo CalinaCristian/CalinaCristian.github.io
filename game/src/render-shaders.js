@@ -273,7 +273,8 @@ const WET_STREAK = (arr, n, spot) => `
     }
     #endif`;
 export function patchSurface(mat, U) {
-    return chainPatch(mat, 'wxsurf3', (sh) => {
+    const paved = mat.name === 'paved-areas';
+    return chainPatch(mat, paved ? 'wxsurf4-paved' : 'wxsurf4', (sh) => {
         Object.assign(sh.uniforms, U);
         sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWxPos;')
             .replace('#include <project_vertex>', '#include <project_vertex>\nvWxPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -296,11 +297,41 @@ export function patchSurface(mat, U) {
                 }
                 diffuseColor.rgb *= 1.0 - uWet * (0.42 + 0.25 * wxPud) * wxUpK;
                 if (uSnow > 0.0) {
-                    // verges / roofs / squares: patchy cover growing with depth; driven carriageways (uSnowFlat): an even
-                    // grey slush film only, never blotches
-                    float n = wxN(vWxPos.xz * 0.45) * 0.6 + wxN(vWxPos.xz * 2.1) * 0.4;
-                    float sn = mix(clamp((uSnow * 1.35 - n * (1.0 - uSnow * 0.7)) * 2.2, 0.0, 1.0), uSnow * 0.45, uSnowFlat) * wxUpK;
-                    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.89, 0.93), sn);
+                    // Keep the even slush film on carriageways, markings and pitches.
+                    float sn = uSnow * 0.45;
+                    vec3 snowTint = vec3(0.86, 0.89, 0.93);
+                    if (uSnowFlat < 0.5) {
+                        float wear = ${paved ? '0.80' : '0.0'}, relief = 1.0;
+                        #ifdef SPOT_SNOW
+                            wear = spotSnowFoot;
+                            relief = mix(1.0, clamp(spotSnowRelief, 0.52, 1.12), 0.78 * wear);
+                        #endif
+                        // Snow gathers in irregular patches. Depth moves the deposition front
+                        // across the same world-space field. Even at full depth, foot traffic
+                        // exposes stones and compresses the remaining snow into greyer slush.
+                        vec2 w = vWxPos.xz, fp = fwidth(w);
+                        float pixel = max(fp.x, fp.y);
+                        // Cross the clumps with a finer, rotated layer. Fade each before its
+                        // spacing drops below a pixel, including at grazing view angles.
+                        vec2 crystals = mat2(0.8, 0.6, -0.6, 0.8) * w;
+                        float clump = (wxN(w * 8.7 + 4.9) - 0.5) * (1.0 - smoothstep(0.035, 0.115, pixel));
+                        float grain = (wxN(crystals * 27.0 + 19.7) - 0.5) * (1.0 - smoothstep(0.011, 0.037, pixel));
+                        float field = 0.60 * wxN(w * 0.49) + 0.40 * wxN(w * 2.1 + 7.3) + 0.28 * clump + 0.18 * grain;
+                        float depth = min(1.0, uSnow);
+                        float edge = mix(0.29, 0.49, wear) + 0.56 * (1.0 - depth);
+                        float aa = 0.035 + 0.13 * smoothstep(0.0, 0.07, pixel);
+                        float cover = smoothstep(edge - aa, edge + aa, field);
+                        sn = mix(depth * mix(0.14, 0.035, wear), mix(0.96, 0.88, wear), min(1.0, 1.6 * depth) * cover);
+                        // A narrow damp seam beneath a bright lip. Deep drifts bury joints;
+                        // the broken, compacted edges still follow the stone relief.
+                        float lip = (1.0 - smoothstep(0.0, 0.075 + aa, abs(field - edge))) * (1.0 - smoothstep(0.02, 0.07, pixel));
+                        diffuseColor.rgb *= 1.0 - 0.24 * lip * (1.0 - cover) * depth * wxUpK;
+                        relief = mix(relief, 1.0, smoothstep(0.38, 0.96, sn));
+                        snowTint = mix(snowTint, vec3(0.68, 0.71, 0.74), wear);
+                        snowTint *= relief * (0.96 + 0.18 * clump + 0.48 * grain + 0.16 * lip * cover);
+                    }
+                    sn *= wxUpK;
+                    diffuseColor.rgb = mix(diffuseColor.rgb, snowTint, sn);
                     wxPud *= 1.0 - sn;
                 }
             }`)

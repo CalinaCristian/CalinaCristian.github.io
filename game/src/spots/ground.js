@@ -8,6 +8,8 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { clamp, canvas, canvasTexture, inPoly, polyBox, distSeg } from './kit.js';
 import { subtractConvex, triangulate } from '../building-overlap.js';
+import { cellViewMesh } from './frame-budget.js';
+import { pathIndex, PATH_GLSL } from './path-surface.js';
 
 /** three box-blur passes per axis (≈ Gaussian with σ ≈ r cells), clamped edges */
 function boxBlur3(src, nx, nz, r) {
@@ -61,7 +63,9 @@ export class Ground {
         if(surround){
             const cx=clamp(x,t.x0,t.x0+(t.nx-1)*t.d),cz=clamp(z,t.z0,t.z0+(t.nz-1)*t.d);
             if(cx!==x||cz!==z){const far=surround.heightAt(x,z);if(Number.isFinite(far)){
-                const u=clamp(Math.hypot(x-cx,z-cz)/(surround.transitionM||t.d),0,1),blend=u*u*(3-2*u);
+                const u=clamp(Math.hypot(x-cx,z-cz)/(surround.transitionM||t.d),0,1);
+                if(u===1)return far; // the native DEM contributes nothing beyond the transition
+                const blend=u*u*(3-2*u);
                 return this.raw(cx,cz)*(1-blend)+far*blend;
             }}
         }
@@ -323,14 +327,14 @@ export class Ground {
 const MASK = { brick: [255, 0, 0], cobble: [120, 0, 0], slab: [0, 255, 0], wood: [0, 120, 0], grass: [0, 0, 255], dirt: [0, 0, 120], asphalt: [0, 0, 0], none: [0, 0, 0] };
 
 export class Painter {
-    constructor() { this.ops = []; }
+    constructor(ways = []) { this.ops = []; this.ways = ways; }
     poly(poly, color, mask = 'none', holes = null) { if (poly?.length > 2) this.ops.push({ t: 'poly', poly, color, mask, holes }); return this; }
-    line(pts, w, color, mask = 'none', o = {}) { if (pts?.length > 1) this.ops.push({ t: 'line', pts, w, color, mask, dash: o.dash || null, cap: o.cap || 'round', join: o.join || 'round' }); return this; }
+    line(pts, w, color, mask = 'none', o = {}) { if (pts?.length > 1) this.ops.push({ t: 'line', pts, w, color, mask, path: !!o.path, border: o.border || 0, dash: o.dash || null, cap: o.cap || 'round', join: o.join || 'round' }); return this; }
     circle(x, z, r, color, mask = 'none') { this.ops.push({ t: 'circle', x, z, r, color, mask }); return this; }
     /** custom: fn(ctx, toPx(x,z)→[px,py], scale px/m, isMask) */
     custom(fn) { this.ops.push({ t: 'fn', fn }); return this; }
     /** replay onto a colour canvas and a mask canvas covering [x0,z0]–[x0+W, z0+H] */
-    render(x0, z0, W, H, colorPx, maskPx, bg = '#6b7a4f', bgMask = 'grass') {
+    render(x0, z0, W, H, colorPx, maskPx, bg = '#6b7a4f', bgMask = 'grass', omit = null) {
         const out = [];
         for (const [px, isMask] of [[colorPx, false], [maskPx, true]]) {
             if (!px) { out.push(null); continue; }
@@ -339,6 +343,7 @@ export class Painter {
             g.fillStyle = isMask ? rgba(MASK[bgMask]) : bg; g.fillRect(0, 0, px, ph);
             g.lineCap = 'round'; g.lineJoin = 'round';
             for (const o of this.ops) {
+                if (omit?.has(o)) continue;
                 if (o.t === 'fn') { g.save(); o.fn(g, T, k, isMask); g.restore(); continue; }
                 const col = isMask ? rgba(MASK[o.mask] || MASK.none) : o.color;
                 if (!col) continue;
@@ -362,6 +367,29 @@ export class Painter {
 }
 function rgba(m) { return `rgb(${m[0]},${m[1]},${m[2]})`; }
 
+// Bake small contact shadows into the existing colour map before the first upload. Only the final
+// trunk and lamp colliders participate, so omitted trees and meshless light sources leave no mark.
+export function bakeGroundContacts(image, bounds, trunks, posts) {
+    const ctx = image.getContext('2d'), scale = image.width / (bounds.x1 - bounds.x0);
+    let stamp;
+    for (const objects of [trunks, posts]) for (const { x, z, r } of objects) {
+        const radius = (0.32 + r * 2.7) * scale;
+        if (!(radius > 0.5)) continue;
+        const u = (x - bounds.x0) * scale, v = (z - bounds.z0) * scale;
+        if (u < 0 || u >= image.width || v < 0 || v >= image.height) continue;
+        if (!stamp) {
+            stamp = canvas(32, 32);
+            const g = stamp.getContext('2d'), shade = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+            shade.addColorStop(0, 'rgba(14, 12, 11, 0.42)');
+            shade.addColorStop(0.36, 'rgba(14, 12, 11, 0.20)');
+            shade.addColorStop(1, 'rgba(14, 12, 11, 0)');
+            g.fillStyle = shade;
+            g.fillRect(0, 0, 32, 32);
+        }
+        ctx.drawImage(stamp, u - radius, v - radius, radius * 2, radius * 2);
+    }
+}
+
 /**
  * Paving detail shared by the terrain splat and the street geometry (roads.js): `spotPaving(mk, w, dist, rot)` is the
  * brightness of brick / pavers (mk.r = 1, running bond 0.20 x 0.10 m; setts at mk.r = 0.47) and of concrete slabs with
@@ -371,25 +399,40 @@ export const GROUND_DETAIL_GLSL = `
             float sH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
             float sN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
                 return mix(mix(sH(i), sH(i+vec2(1,0)), f.x), mix(sH(i+vec2(0,1)), sH(i+vec2(1,1)), f.x), f.y); }
+            // Metres from the nearest joint. Shade its recess and the narrow chamfer on the stone.
+            // Fade the bevel before it becomes subpixel and filter the joint across a pixel.
+            float spotJoint(vec2 f, vec2 size, float halfGap, float pixel){
+                vec2 edge = min(f, 1.0 - f) * size;
+                float d = min(edge.x, edge.y);
+                float blur = max(0.5 * pixel, halfGap * 0.45);
+                float groove = smoothstep(halfGap - blur, halfGap + blur, d);
+                float bevel = (1.0 - smoothstep(halfGap, halfGap * 2.4, d)) * (1.0 - smoothstep(0.005, 0.02, pixel));
+                return groove * (1.0 + 0.14 * bevel);
+            }
             float spotPaving(vec3 mk, vec2 w, float dist, vec2 uBrickRot){
+                vec2 fp = fwidth(w);
+                float pixel = max(fp.x, fp.y);
                 float near = 1.0 - smoothstep(18.0, 45.0, dist), mid = 1.0 - smoothstep(35.0, 110.0, dist);
                 float k = 1.0;
                 if (mk.r > 0.02) {
                     float cob = 1.0 - smoothstep(0.55, 0.75, mk.r); // half-weight red = cobbles / setts
                     vec2 q = vec2(dot(w, uBrickRot), dot(w, vec2(-uBrickRot.y, uBrickRot.x)));
-                    vec2 b = q / mix(vec2(0.205, 0.102), vec2(0.16, 0.13), cob); b.x += 0.5 * mod(floor(b.y), 2.0);
+                    vec2 size = mix(vec2(0.205, 0.102), vec2(0.16, 0.13), cob);
+                    vec2 b = q / size; b.x += 0.5 * mod(floor(b.y), 2.0);
                     vec2 f = fract(b), id = floor(b);
-                    float mortar = smoothstep(0.0, 0.07, f.x) * smoothstep(1.0, 0.93, f.x) * smoothstep(0.0, 0.12, f.y) * smoothstep(1.0, 0.88, f.y);
+                    float mortar = spotJoint(f, size, mix(0.005, 0.008, cob), pixel);
                     float tint = 0.82 + 0.3 * sH(id) - 0.08 * step(0.8, sH(id + 7.0));
-                    float br = mix(0.62, tint, mortar);
+                    float br = mix(mix(0.58, tint, mortar), 0.90, smoothstep(0.014, 0.060, pixel));
                     k *= mix(1.0, br, clamp(mk.r * 1.6, 0.0, 1.0) * mix(0.35, 1.0, near));
                 }
                 if (mk.g > 0.02) {
                     float wood = 1.0 - smoothstep(0.55, 0.75, mk.g);
-                    vec2 f = fract(w / mix(vec2(1.52), vec2(0.14, 6.0), wood)), id = floor(w / 1.52);
-                    float j = smoothstep(0.0, 0.012, f.x) * smoothstep(1.0, 0.988, f.x) * smoothstep(0.0, 0.012, f.y) * smoothstep(1.0, 0.988, f.y);
-                    float sl = (0.95 + 0.1 * sH(id)) * mix(0.78, 1.0, j);
-                    sl *= 0.97 + 0.06 * sN(w * 6.0);
+                    vec2 size = mix(vec2(1.52), vec2(0.14, 6.0), wood);
+                    vec2 tile = w / size;
+                    float j = spotJoint(fract(tile), size, mix(0.009, 0.003, wood), pixel);
+                    float sl = (0.94 + 0.12 * sH(floor(tile))) * mix(0.68, 1.0, j);
+                    sl *= 0.96 + 0.08 * sN(w * mix(vec2(6.0), vec2(38.0, 1.4), wood));
+                    sl = mix(sl, 0.99, smoothstep(0.025, mix(0.14, 0.06, wood), pixel));
                     k *= mix(1.0, sl, mk.g * mix(0.3, 1.0, mid));
                 }
                 return k;
@@ -397,10 +440,16 @@ export const GROUND_DETAIL_GLSL = `
 // ============================================================================
 //  Ground material: splat colour × procedural detail by mask (brick, slabs, grass, asphalt)
 // ============================================================================
-export function groundMaterial(colorTex, maskTex, { brickAngle = 0, name = 'groundPlane' } = {}) {
+export function groundMaterial(colorTex, maskTex, { brickAngle = 0, name = 'groundPlane', paths = null } = {}) {
     const m = new THREE.MeshStandardMaterial({ map: colorTex, roughness: 0.93, metalness: 0 });
     m.name = name;
     const U = { uMask: { value: maskTex }, uBrickRot: { value: new THREE.Vector2(Math.cos(brickAngle), Math.sin(brickAngle)) } };
+    if (paths) {
+        U.uPaths = { value: paths.texture };
+        U.uPathGrid = { value: paths.grid };
+        m.userData.pathStats = paths.stats;
+    }
+    m.addEventListener('dispose', () => { maskTex?.dispose(); paths?.texture.dispose(); });
     m.userData.spotU = U;
     m.onBeforeCompile = (sh) => {
         Object.assign(sh.uniforms, U);
@@ -408,11 +457,16 @@ export function groundMaterial(colorTex, maskTex, { brickAngle = 0, name = 'grou
             .replace('#include <project_vertex>', '#include <project_vertex>\nvSpotW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
         sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
             varying vec3 vSpotW; uniform sampler2D uMask; uniform vec2 uBrickRot;
-            ${GROUND_DETAIL_GLSL}`)
+            // The weather patch runs after the map pass. Reuse its filtered
+            // joints and the mapped path edges without another texture lookup.
+            #define SPOT_SNOW
+            float spotSnowFoot = 0.80, spotSnowRelief = 1.0;
+            ${GROUND_DETAIL_GLSL}\n${paths ? PATH_GLSL : ''}`)
             .replace('#include <map_fragment>', `#include <map_fragment>
             {
                 vec4 mk = texture2D(uMask, vMapUv);
                 vec2 w = vSpotW.xz;
+                ${paths ? 'spotPath(w, diffuseColor.rgb, mk.rgb);' : ''}
                 float dist = length(vSpotW - cameraPosition);
                 float near = 1.0 - smoothstep(18.0, 45.0, dist), mid = 1.0 - smoothstep(35.0, 110.0, dist);
                 float k = 1.0;
@@ -430,16 +484,19 @@ export function groundMaterial(colorTex, maskTex, { brickAngle = 0, name = 'grou
                     float aN = 0.9 + 0.12 * sN(w * 0.8) + 0.1 * (sH(floor(w * 30.0)) - 0.5) * near;
                     k *= mix(1.0, aN, asph);
                 }
+                spotSnowFoot *= 1.0 - smoothstep(0.50, 0.95, mk.b);
+                spotSnowRelief = k;
                 diffuseColor.rgb *= k;
             }`);
     };
-    m.customProgramCacheKey = () => 'spotGround1';
+    m.customProgramCacheKey = () => paths ? 'spotGroundPaths1' : 'spotGround2';
     return m;
 }
 
 /**
  * Terrain meshes: an inner patch (fine grid, high-res splat) and an outer apron (coarse grid, low-res splat)
  * with the inner rectangle cut out. Returns { group, inner, outer, materials[] }.
+ * A scene using its own surround has no apron (outer is null).
  */
 export function buildTerrain(ground, painter, { inner, outer, innerPx = 2048, outerPx = 1024, innerStep = 2, outerStep = 8, bg = '#6b7a4f', bgMask = 'grass', brickAngle = 0, skirt = 0, skirtY = null, skirtColor = null, cutouts = [] }) {
     // Cutouts (rings of [x, z] inside the inner box, e.g. a lake): the inner grid is cut exactly along them, so a scene can
@@ -450,9 +507,10 @@ export function buildTerrain(ground, painter, { inner, outer, innerPx = 2048, ou
     const mats = [];
     const mk = (box, px, step, hole) => {
         const W = box.x1 - box.x0, H = box.z1 - box.z0;
-        const [cc, mc] = painter.render(box.x0, box.z0, W, H, px, Math.round(px / 2), bg, bgMask);
+        const paths = hole || !painter.ops ? null : pathIndex(painter.ops, painter.ways || [], box);
+        const [cc, mc] = painter.render(box.x0, box.z0, W, H, px, Math.round(px / 2), bg, bgMask, paths?.strokes);
         const ct = canvasTexture(cc, { aniso: 8 }), mt = canvasTexture(mc, { srgb: false, aniso: 4 });
-        const m = groundMaterial(ct, mt, { brickAngle }); mats.push(m);
+        const m = groundMaterial(ct, mt, { brickAngle, paths }); mats.push(m);
         const nx = Math.round(W / step), nz = Math.round(H / step);
         const pos = [], uv = [], idx = [], vid = new Int32Array((nx + 1) * (nz + 1)).fill(-1);
         const insideHole = (x, z) => hole && x > hole.x0 + 0.01 && x < hole.x1 - 0.01 && z > hole.z0 + 0.01 && z < hole.z1 - 0.01;
@@ -464,11 +522,11 @@ export function buildTerrain(ground, painter, { inner, outer, innerPx = 2048, ou
         const cuts = hole ? [] : cutTris, free = new Map();
         const freeVert = (x, z) => { const key = Math.round(x * 1000) + ',' + Math.round(z * 1000); let v = free.get(key); if (v === undefined) { v = pos.length / 3; pos.push(x, ground.heightAt(x, z), z); uv.push((x - box.x0) / W, 1 - (z - box.z0) / H); free.set(key, v); } return v; };
         const sArea = p => { let s = 0; for (let k = 0; k < p.length; k++) { const [x1, z1] = p[k], [x2, z2] = p[(k + 1) % p.length]; s += x1 * z2 - x2 * z1; } return s; };
-        for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+        const emit = (i, j) => {
             const xa = box.x0 + i * W / nx, za = box.z0 + j * H / nz, xb = xa + W / nx, zb = za + H / nz;
-            if (insideHole((xa + xb) / 2, (za + zb) / 2)) continue;
+            if (insideHole((xa + xb) / 2, (za + zb) / 2)) return;
             const hits = cuts.length ? cuts.filter(q => q.x1 > xa && q.x0 < xb && q.z1 > za && q.z0 < zb) : null;
-            if (!hits?.length) { const a = vert(i, j), b = vert(i + 1, j), c = vert(i + 1, j + 1), d = vert(i, j + 1); idx.push(a, d, b, b, d, c); continue; }
+            if (!hits?.length) { const a = vert(i, j), b = vert(i + 1, j), c = vert(i + 1, j + 1), d = vert(i, j + 1); idx.push(a, d, b, b, d, c); return; }
             // the cell's two triangles minus every cutout triangle over it; corners keep their grid vertex, made only when a
             // kept piece uses them (a corner inside the cut would be an unused vertex with a zero normal: sea-spots-a-9)
             const cv = { [`${xa},${za}`]: [i, j], [`${xb},${za}`]: [i + 1, j], [`${xb},${zb}`]: [i + 1, j + 1], [`${xa},${zb}`]: [i, j + 1] };
@@ -485,13 +543,35 @@ export function buildTerrain(ground, painter, { inner, outer, innerPx = 2048, ou
                         const t = [id(p[0]), id(p[k]), id(p[k + 1])]; if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) continue; idx.push(...(flip ? [t[0], t[2], t[1]] : t)); }
                 }
             }
+        };
+        // Keep adjacent grid cells together in the index. A tile shares its seam
+        // vertices (and normals) with its neighbours, including at lake cutouts.
+        const tiled = nx * nz >= 12000, tile = tiled ? 24 : Math.max(nx, nz), cells = [];
+        for (let z = 0; z < nz; z += tile) for (let x = 0; x < nx; x += tile) {
+            const start = idx.length, endX = Math.min(nx, x + tile), endZ = Math.min(nz, z + tile);
+            for (let j = z; j < endZ; j++) for (let i = x; i < endX; i++) emit(i, j);
+            if (!tiled || start === idx.length) continue;
+            let lo = Infinity, hi = -Infinity;
+            for (let k = start; k < idx.length; k++) {
+                const y = pos[idx[k] * 3 + 1]; lo = Math.min(lo, y); hi = Math.max(hi, y);
+            }
+            const bounds = new THREE.Box3(new THREE.Vector3(box.x0 + x * W / nx, lo, box.z0 + z * H / nz),
+                new THREE.Vector3(box.x0 + endX * W / nx, hi, box.z0 + endZ * H / nz));
+            cells.push({ start, count: idx.length - start, it: { box: bounds.expandByScalar(0.01) } });
         }
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
         const pos32 = g.attributes.position.array;
         g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
         g.computeVertexNormals();
-        const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.name = 'groundPlane';
+        const mesh = cells.length ? cellViewMesh(g, m, cells) : new THREE.Mesh(g, m);
+        mesh.receiveShadow = true; mesh.name = 'groundPlane';
+        // Picking and downward probes can look outside the last camera's view.
+        if (cells.length) mesh.raycast = function (ray, hits) {
+            const view = this.geometry;
+            try { this.geometry = g; THREE.Mesh.prototype.raycast.call(this, ray, hits); }
+            finally { this.geometry = view; }
+        };
         // The walking floor must use these same Float32 triangles, rather than
         // evaluating a curved modifier between their vertices. That analytic
         // surface can sit above or below the pavement actually drawn here.
@@ -509,10 +589,13 @@ export function buildTerrain(ground, painter, { inner, outer, innerPx = 2048, ou
         };
         return mesh;
     };
-    const i = mk(inner, innerPx, innerStep, null), o = mk(outer, outerPx, outerStep, inner); // (cutouts: inner grid only)
-    i.name = 'terrain-inner'; o.name = 'terrain-outer';
-    ground.renderedHeightAt = (x, z) => i.userData.heightAt(x, z) ?? o.userData.heightAt(x, z);
-    grp.add(i, o);
+    // An outer box identical to the hole has zero triangles. Skip painting
+    // both of its textures when a measured city surround already fills it.
+    const apron = outer.x0 !== inner.x0 || outer.z0 !== inner.z0 || outer.x1 !== inner.x1 || outer.z1 !== inner.z1;
+    const i = mk(inner, innerPx, innerStep, null), o = apron ? mk(outer, outerPx, outerStep, inner) : null;
+    i.name = 'terrain-inner'; grp.add(i);
+    if (o) { o.name = 'terrain-outer'; grp.add(o); }
+    ground.renderedHeightAt = (x, z) => i.userData.heightAt(x, z) ?? o?.userData.heightAt(x, z) ?? null;
     if (skirt > 0) { // a far apron disc so the horizon never shows a gap
         const g = new THREE.RingGeometry(Math.max(outer.x1 - outer.x0, outer.z1 - outer.z0) * 0.7, skirt, 48, 1); g.rotateX(-Math.PI / 2);
         const cx = (outer.x0 + outer.x1) / 2, cz = (outer.z0 + outer.z1) / 2;

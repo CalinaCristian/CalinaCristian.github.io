@@ -17,12 +17,14 @@
 // invisible stop or a crowd finding. Writes <out>/results.json and, per group, a picture from the walker's eye with a JSON beside it.
 // The visit boundary is a game limit: every open stretch of it must have the edge line drawn on the ground (`edge`).
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
-const { chromium } = require('playwright');
+// The SkyBridge is solid scenery, including its concrete pier on Western Ave.
+// The old "sky" prefix discarded the whole group before any triangle test.
+const ignoredMesh = /^(waypoint-route|tour-route|sky(?!bridge)|bubble)/i;
+module.exports = { ignoredMesh };
 const arg = (k, d) => { const a = process.argv.find((q) => q === `--${k}` || q.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(k.length + 3) : true) : d; };
 const root = path.resolve(arg('root', path.join(__dirname, '../../..'))), out = path.resolve(arg('out', '/tmp/tourist-invisible-walls'));
 const HOURS = String(arg('hours', '12,23')).split(',').map(Number), STEP = +arg('step', 0.5), RADIUS = +arg('radius', 160), SHOTS = +arg('shots', 6);
 const RIDE = !!arg('ride', false), STREETS = !!arg('streets', false), CROWD = arg('crowd', false) === true ? 3 : +arg('crowd', 0);
-fs.mkdirSync(out, { recursive: true });
 
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.gz': 'application/gzip', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
 const server = http.createServer((req, res) => {
@@ -46,7 +48,8 @@ function recordColliderOrigins() {
 }
 
 /** in the page: tools shared by the sweep, the re-test and the played probes */
-async function install() {
+async function install(ignore) {
+    const ignoredMesh = new RegExp(ignore, 'i');
     const s = game.spot, S = s.spot, g = S.ground, ex = S.ctx.extras, ctl = s.ctl, THREE = await import('/game/vendor/three.module.min.js');
     const { collideBuildings } = await import('/game/src/world-collide.js');
     const W = window.__walls = { THREE, collide: (await import('/game/src/spots/walker.js')).collide };
@@ -63,7 +66,7 @@ async function install() {
     // ---- what is drawn: visible triangles in a box
     const shown = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
     const seeable = (m) => !!m && m.visible !== false && m.colorWrite !== false && !(m.transparent && m.opacity < 0.05);
-    const skip = (o) => { for (let a = o; a; a = a.parent) if (/^(waypoint-route|tour-route|sky|bubble)/i.test(a.name || '') || a === S.crowd?.group) return true; return false; };
+    const skip = (o) => { for (let a = o; a; a = a.parent) if (ignoredMesh.test(a.name || '') || a === S.crowd?.group) return true; return false; };
     W.meshes = () => { const list = []; S.scene.updateMatrixWorld(true); S.scene.traverse((o) => { if (!o.isMesh || !o.geometry?.attributes?.position || !shown(o) || skip(o)) return; const m = o.material; if (!(Array.isArray(m) ? m.some(seeable) : seeable(m))) return; list.push(o); }); return list; };
     const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()], im = new THREE.Matrix4(), mw = new THREE.Matrix4(), bs = new THREE.Sphere(), bb = new THREE.Box3(), tri = new THREE.Triangle();
     /** calls cb(ax, ay, az, bx, by, bz, cx, cy, cz, mesh) for the world triangles of `mesh` whose bounds meet `box` (null: all) */
@@ -243,7 +246,9 @@ function lookAt({ x, z, y }) {
     return false;
 }
 
-(async () => {
+if (require.main === module) (async () => {
+    const { chromium } = require('playwright');
+    fs.mkdirSync(out, { recursive: true });
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     const base = `http://127.0.0.1:${server.address().port}/game/?q=low`;
     const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -257,7 +262,7 @@ function lookAt({ x, z, y }) {
         await page.goto(base); await page.waitForFunction(() => window.game?.achievements);
         const okSpot = await page.evaluate(async ([id, hour]) => { game.setRoamHour(hour); game.setRoamSeason('summer'); game.setRoamWeather('clear'); const ok = await game.enterSpot(id); game.audio?.setMuted?.(true); return ok !== false && !!game.spot; }, [id, hour]);
         if (!okSpot) throw new Error(`could not open ${id}`);
-        const info = await page.evaluate(install); await page.evaluate(() => step(40));
+        const info = await page.evaluate(install, ignoredMesh.source); await page.evaluate(() => step(40));
         return { context, page, errors, info };
     };
     try {

@@ -4,6 +4,7 @@
 //  names world.js still owns or assigns later are read / written through `__live`)
 // ============================================================================
 import { pointInPolygon } from './util.js';
+import { coverPiperaCourts, tennisNet } from './pipera-sports.js';
 import { rgb } from './geobuild.js';
 import { AREA_SPORT, emitBankedTrack, emitRugbyLeague } from './sport-areas.js';
 import { AREA_Y, Y, props, signedArea } from './world-shared.js';
@@ -35,6 +36,8 @@ export function makeDressSports(ctx) {
         const SPORT = /^(pitch|turf|clay|hard)$/, sportAreas = areas.filter(o => SPORT.test(o.kind) && o.size >= 60);
         const holdsOthers = (a) => sportAreas.some(o => o !== a && o.size < a.size * 0.85 && pointInPolygon((o.x0 + o.x1) / 2, (o.z0 + o.z1) / 2, a.outer));
         const DECK = rgb('#d6d0c3'), LIP = rgb('#ebe7de');
+        const club = ctx.city?.id === 'bucharest' && ctx.distId === 'pipera';
+        if (club) coverPiperaCourts(ctx);
         for (const a of areas) {
             // (round 3 review, Otopeni Ramada w1322339467 / w706499892: small pools were flat cyan decals with no rim; only
             // rectangular pools of 60 m² and more had a painted coping) every mapped pool gets, along its own outline, a
@@ -112,7 +115,11 @@ export function makeDressSports(ctx) {
                     L2(-HL, -HW, HL, -HW); L2(-HL, HW, HL, HW); L2(-HL, -HW, -HL, HW); L2(HL, -HW, HL, HW); L2(-HL, -HS, HL, -HS); L2(-HL, HS, HL, HS);
                     L2(-6.4, -HS, -6.4, HS); L2(6.4, -HS, 6.4, HS); L2(-6.4, 0, 6.4, 0);
                     const [nx0, nz0] = P(u0, v0 - HW - 0.9), [nx1, nz1] = P(u0, v0 + HW + 0.9);
-                    c.detail.wall(nx0, nz0, nx1, nz1, base + 0.05, base + 0.95, ux, uz, NET); c.detail.wall(nx1, nz1, nx0, nz0, base + 0.05, base + 0.95, -ux, -uz, NET);
+                    if (club && a.kind === 'clay') tennisNet(c.detail, nx0, nz0, nx1, nz1, base, NET, POST);
+                    else {
+                        c.detail.wall(nx0, nz0, nx1, nz1, base + 0.05, base + 0.95, ux, uz, NET);
+                        c.detail.wall(nx1, nz1, nx0, nz0, base + 0.05, base + 0.95, -ux, -uz, NET);
+                    }
                     for (const [px, pz] of [[nx0, nz0], [nx1, nz1]]) c.detail.box(px, base, pz, 0.08, 1.07, 0.08, 0, POST);
                 }
                 const corners = [P(-hl, -hw), P(hl, -hw), P(hl, hw), P(-hl, hw)];

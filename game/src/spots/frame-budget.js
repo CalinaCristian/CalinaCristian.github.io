@@ -46,26 +46,25 @@ export function compactMaterialGroups(root) {
 }
 
 /**
- * The literal source city context as one multi-draw per material (see the header). Call after addSourceContext(ctx).
- * Falls back to the original chunk meshes when the browser has no WEBGL_multi_draw (checked on the first update).
+ * Build the literal source city directly into its visible cells. A different
+ * THREE layout requests the coarse fallback. Without WEBGL_multi_draw we
+ * reuse the same packed cells and update one dynamic index per material.
  * @returns {{ items: {mesh, id, box:THREE.Box3}[], meshes: THREE.BatchedMesh[] } | null}
  */
-export function batchSourceContext(ctx, { cellM = 120 } = {}) {
+export function batchSourceContext(ctx, { centre, materialFor, cellM = 120 }) {
     const state = ctx.extras.sourceContext, group = state?.group; if (!group) return null;
     // The zero-copy table below is written into THREE.BatchedMesh's own records (r170 layout). On any other layout the
     // city stays as the builder's 800 m chunk meshes: slower, never wrong (frame-budget.test.mjs pins the vendored layout).
     if (!batchedInternals()) { state.batched = { cellM, items: 0, triangles: 0, fallback: 'BatchedMesh layout is not the r170 one: 800 m chunk meshes' }; return null; }
-    const p = state.packet, omit = state.visualOmitIds || state.modelOmitIds, centre = new Map();
-    for (const b of p.data.buildings) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of b.poly) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; } centre.set(b.id, [(x0 + x1) / 2, (z0 + z1) / 2]); }
-    const old = group.children.slice(), matOf = new Map(); for (const m of old) matOf.set(m.name.split(':')[1], m.material);
+    const p = state.packet, omit = state.visualOmitIds || state.modelOmitIds, rendered = new Set();
     const meshes = [], items = [], v = new THREE.Vector3(); let triangles = 0;
     group.updateMatrixWorld(true);
     for (const batch of p.batches) {
-        const material = matOf.get(batch.key); if (!material) continue;
         const cells = new Map(); let total = 0;
-        for (const r of batch.sourceRanges) { if (omit.has(r.source)) continue; const c = centre.get(r.source); if (!c) continue;
-            const key = Math.floor(c[0] / cellM) + ',' + Math.floor(c[1] / cellM), a = cells.get(key) || []; a.push(r); cells.set(key, a); total += r.count; }
+        for (const r of batch.sourceRanges) { if (omit.has(r.source)) continue; const c = centre.get(r.source); if (!c) throw Error('Unknown cached source owner');
+            const key = Math.floor(c.x / cellM) + ',' + Math.floor(c.z / cellM), a = cells.get(key) || []; a.push(r); cells.set(key, a); total += r.count; rendered.add(r.source); }
         if (!total) continue;
+        const material = materialFor(batch.key);
         const pos = batch.attributes.position.array, vcount = pos.length / 3, index = new (vcount > 65535 ? Uint32Array : Uint16Array)(total);
         const geo = new THREE.BufferGeometry(); for (const [k, a] of Object.entries(batch.attributes)) geo.setAttribute(k, new THREE.BufferAttribute(a.array, a.itemSize)); geo.setIndex(new THREE.BufferAttribute(index, 1));
         const bm = new THREE.BatchedMesh(cells.size, 1, 1, material);
@@ -86,12 +85,11 @@ export function batchSourceContext(ctx, { cellM = 120 } = {}) {
         bm.computeBoundingBox(); bm.computeBoundingSphere();
         meshes.push(bm);
     }
-    for (const m of old) group.remove(m);
     for (const m of meshes) group.add(m);
+    state.renderedSourceIds = [...rendered]; state.renderedTriangles = triangles;
     state.meshChunks = meshes.length; state.batched = { cellM, items: items.length, triangles };
     let checked = false;
     ctx.onUpdate((dt, s) => { if (checked) return; const r = s?.r3d?.renderer; if (!r) return; checked = true;
-        for (const m of old) m.geometry.dispose();
         if (r.extensions.has('WEBGL_multi_draw')) return;
         // no WEBGL_multi_draw (Firefox): one plain mesh per material whose index holds only the cells in view (frustum +
         // skyline), rewritten when that set changes — the same culling and draw calls as the multi-draw, at the cost of
@@ -108,11 +106,19 @@ export function batchSourceContext(ctx, { cellM = 120 } = {}) {
  * The packed index is rebuilt (and only its used range uploaded) when the visible set changes.
  */
 export function dynamicIndexMesh(bm, cells) {
-    const src = bm.geometry.index.array, dyn = new src.constructor(src.length), geo = new THREE.BufferGeometry();
-    for (const [k, a] of Object.entries(bm.geometry.attributes)) geo.setAttribute(k, a);
-    const ia = new THREE.BufferAttribute(dyn, 1); ia.setUsage(THREE.DynamicDrawUsage); geo.setIndex(ia); geo.setDrawRange(0, 0);
-    const m = new THREE.Mesh(geo, bm.material); m.name = bm.name; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;
+    const m = cellViewMesh(bm.geometry, bm.material, cells);
+    m.name = bm.name; m.frustumCulled = false;
     m.userData.sourceContext = true; m.userData.sourceTriangleCount = bm.userData.sourceTriangleCount;
+    return m;
+}
+
+/** One draw over static world-space vertices. Cells refer to contiguous index ranges
+ * and world boxes. Keep the complete geometry available to the scene audit. */
+export function cellViewMesh(full, material, cells) {
+    const src = full.index.array, dyn = new src.constructor(src.length), geo = new THREE.BufferGeometry();
+    for (const [k, a] of Object.entries(full.attributes)) geo.setAttribute(k, a);
+    const ia = new THREE.BufferAttribute(dyn, 1); ia.setUsage(THREE.DynamicDrawUsage); geo.setIndex(ia); geo.setDrawRange(0, 0);
+    const m = new THREE.Mesh(geo, material);
     const fr = new THREE.Frustum(), pm = new THREE.Matrix4(), on = new Uint8Array(cells.length), stats = { rebuilds: 0, cells: cells.length, drawn: 0 };
     let built = false;
     m.onBeforeRender = (renderer, scene, camera) => {
@@ -123,7 +129,7 @@ export function dynamicIndexMesh(bm, cells) {
         let at = 0, n = 0; for (let i = 0; i < cells.length; i++) if (on[i]) { const c = cells[i]; dyn.set(src.subarray(c.start, c.start + c.count), at); at += c.count; n++; }
         geo.setDrawRange(0, at); ia.clearUpdateRanges(); if (at) ia.addUpdateRange(0, at); ia.needsUpdate = true; built = true; stats.rebuilds++; stats.drawn = n;
     };
-    m.userData.dynamicIndex = stats; m.userData.auditGeometry = bm.geometry; // (the audit reads every cell, not the packed view)
+    m.userData.dynamicIndex = stats; m.userData.auditGeometry = full;
     return m;
 }
 /** the BatchedMesh records batchSourceContext() fills by hand exist with the r170 shape (probed on a throw-away batch) */

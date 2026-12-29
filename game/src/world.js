@@ -28,12 +28,16 @@ import { buildWorldApi } from './world-api.js';
 import { buildWorldFinish } from './world-finish.js';
 import { buildStreetscape } from './world-streetscape.js';
 import { buildFacadeDetail } from './world-facade-detail.js';
+import { addShopInteriors } from './shop-interiors.js';
+import { landmarkShopBays } from './landmarks/shops.js';
 import { buildPois } from './world-pois.js';
 import { makeDressSports } from './world-sports.js';
 import { buildRaisedEdges } from './world-raised-edges.js';
 import { buildAreasWater } from './world-areas-water.js';
 import { buildBridgeTramSignals } from './world-bridge-tram-signals.js';
 import { loadDistrictGraph } from './world-district-graph.js';
+export { preloadDistrict } from './world-district-graph.js';
+export { cancelDistrictPreload } from './district-preload.js';
 import { layContraflowLanes } from './contraflow-bus.js';
 
 // ============================================================================
@@ -75,13 +79,13 @@ async function buildDistrictWorld(city, renderer, opts = {}) {
     const {
         EG, US, buildPool, country, data, distCfg, distId, earlyAtlas,
         edgeGrid, edges, env, group, inDistrictLL, nodeArr, nodes, researchTrees,
-        rng, roads, sceneryDeckGrid, str, t0,
+        rng, roads, sceneryDeckGrid, str, t0, preparedRoadAids,
     } = await loadDistrictGraph({
         city, opts,
     });
     let surfCells = null;
     // (world road graph: world-road-graph.js)
-    const __buildRoadGraphAids = buildRoadGraphAids({
+    const __buildRoadGraphAids = preparedRoadAids || buildRoadGraphAids({
         EG, data, distCfg, edgeGrid, edges, nodeArr, str,
     });
     const {
@@ -448,7 +452,10 @@ async function buildDistrictWorld(city, renderer, opts = {}) {
     if (!distCfg?.kerbTapers && !distCfg?.rampTapers) { // (those districts taper their kerb steps below, world.js kerbTapers)
         const WIDTH_RUN_M_PER_M = 12;
         const roadLaneW = new Map(roads.map(rd => [rd.index, rd.laneW]));
-        const ok = e => e.oneway && e.bridge && !e.virtual && !e.tunnel && !e.roadWidthSource && !e.madeTwoWay && !e.contraflowBus && Math.min(e.ya || 0, e.yb || 0) > .15 && !e.taperL && !e.taperR && !e.rampTaper && !!e.name;
+        // Basarab w314448326 already narrows beside the tram at +6 cm. Start its
+        // taper at the ramp foot so the right lane doesn't step sideways by 1.09 m.
+        const onDeck = e => Math.min(e.ya || 0, e.yb || 0) > .15 || e.sourceBridgeGrade?.modelId === 'pasaj-west-northbound-ascent';
+        const ok = e => e.oneway && e.bridge && !e.virtual && !e.tunnel && !e.roadWidthSource && !e.madeTwoWay && !e.contraflowBus && onDeck(e) && !e.taperL && !e.taperR && !e.rampTaper && !!e.name;
         const nextOf = e => {
             const n = e.b, outs = n.edges.filter(f => f !== e && f.a === n && ok(f) && f.name === e.name && f.lanesF === e.lanesF); if (outs.length !== 1) return null;
             const f = outs[0]; if (n.edges.filter(g => g !== f && g.b === n && ok(g) && g.name === f.name).length !== 1) return null;
@@ -916,7 +923,7 @@ async function buildDistrictWorld(city, renderer, opts = {}) {
     const {
         dressSports,
     } = makeDressSports({
-        areas, buildingAt, cellOf, landmarks, lmGrounds, onRibbon, sportAreaLog, sportsColl,
+        areas, buildingAt, cellOf, landmarks, lmGrounds, onRibbon, sportAreaLog, sportsColl, city, distId,
         __live: {
             get pitchesDressed() { return pitchesDressed; }, set pitchesDressed(v) { pitchesDressed = v; },
         },
@@ -970,12 +977,14 @@ async function buildDistrictWorld(city, renderer, opts = {}) {
         tmpM, treeAdditions, treeBuildingClearance, treeCount, treeDeckClearance, treeList, treeNear, treesOSM,
         treesRows, useInst, vegetation, waterTreeConflicts,
     } = __buildStreetscape;
+    __buildFacadeDetail.shopBays.push(...landmarkShopBays(landmarks, LANDMARKS, data));
+    addShopInteriors(group, __buildFacadeDetail.shopBays, solidMat.userData.uClosed);
     try { const W2 = __buildRaisedEdges.WATER_API = __buildRaisedEdges.WATER_API || await import('./water.js'); __buildStreetscape.waterMat = W2.makeWaterMaterial({ deep: US ? '#1d3340' : '#2b3a33', shallow: US ? '#3a5563' : '#46564a', flow: [0.25, 0.08] }); __buildStreetscape.waterMat.depthWrite = false; } catch (err) { console.warn('water.js unavailable', err); }
     if (!__buildStreetscape.waterMat) __buildStreetscape.waterMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18, metalness: 0.15, depthWrite: false });
     // (world finish: world-finish.js)
     const {
         allColl, allEdges, collGrid, districts, fallbackReady, flightBoundary, insideDistrict, sky,
-        spawn, stats, waterMesh,
+        spawn, stats, waterMesh, walkSurface,
     } = buildWorldFinish({
         ASPHALT, LANDMARKS, US, WATER_API: __buildRaisedEdges.WATER_API, __buildPaintSetup, __buildRibbons, __buildRoadGraphAids, __buildStreetFurniture,
         addPropColl, areas, assemblyAudit, assemblyRejected, atlas, bDropped, bGrid, bRecs,
@@ -1011,7 +1020,14 @@ async function buildDistrictWorld(city, renderer, opts = {}) {
     /** calls cb(height) for every drivable surface (carriageway + shoulder + sidewalk, junction pads) covering (x, z) */
     function surfacesAt(x, z, cb, prefer = null, carriagewayOnly = false, exclude = null) {
         let seen = null; // (made for the first edge near enough: four in five that the grid cells hold are not)
-        sceneryDeckGrid.each(x, z, x, z, deck => { if (pointInPolygon(x, z, deck.poly)) cb(deck.roofHeightAt(x, z),false,deck); });
+        // A 32 m bridge cell can contain dozens of narrow deck strips. Test
+        // their insertion bounds before crossing every edge of each polygon.
+        const size = sceneryDeckGrid.cell;
+        const decks = sceneryDeckGrid.cell_(Math.floor(x / size), Math.floor(z / size));
+        if (decks) for (const deck of decks) {
+            if (Math.abs(x - deck.x) > deck.r + 1e-6 || Math.abs(z - deck.z) > deck.r + 1e-6) continue;
+            if (pointInPolygon(x, z, deck.poly)) cb(deck.roofHeightAt(x, z),false,deck);
+        }
         if (!carriagewayOnly && cornerPolys.length) { // a raised junction corner: the only surface there (cb(h, raised))
             let hc = null, hcDeck = false; cornerGrid.each(x, z, x, z, (cp) => { if (hc === null && x >= cp.x0 && x <= cp.x1 && z >= cp.z0 && z <= cp.z1 && pointInPolygon(x, z, cp.p)) { hc = Y.road + Y.kerb + padHeightAt(cp.n, x, z); hcDeck = !!cp.deck; } });
             if (hc !== null && !onRibbon(x, z, 0, hcDeck ? ribbonsAtLevel(x, z, hc - Y.road - Y.kerb) : RIB_ONLY)) { cb(hc, true); return; }
@@ -1076,7 +1092,7 @@ async function buildDistrictWorld(city, renderer, opts = {}) {
         nearestEdge, nodeArr, nodeLight, obbPoly, onRibbon, parapetOwnership, pois, polyOnRibbon,
         raisedTop, ribbons, segsCross, sharedBridgeMeshAudit, sharedBridgeProfile, sideExtra, sky, spawn,
         stats, surfacesAt, tmpM, tramDeckSupportAt, tramDecks, tramGrades, trams, treeList,
-        vegetation, walls, waterMesh, widthAsphalt, widthSide, yAlong,
+        vegetation, walls, waterMesh, walkSurface, widthAsphalt, widthSide, yAlong,
     });
     void renderer;
     world.ready = fallbackReady.then(fallback => { stats.fallbackGround = fallback.report; });

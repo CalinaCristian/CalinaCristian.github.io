@@ -26,6 +26,8 @@
 // ============================================================================
 import * as THREE from '../../vendor/three.module.min.js';
 import { GeoBatch, canvas, canvasTexture, textPlane } from './kit.js';
+import { spaceBaseShop } from './space-base-shop.js';
+import { NEEDLE_FINISH } from '../needle-finishes.js';
 import { NEEDLE, stairY, WAIST, RING_Y, RING_R, DEG, lerp, pol, EL_AZ, LEG_AZ, yawX, TAU, hexR, lathe, Tris, sector } from './space-needle-frame.js';
 export { NEEDLE } from './space-needle-frame.js';
 
@@ -155,13 +157,13 @@ function buildStructure(b, T, hi) {
         // plate rungs between the two beams, each tied back to the core (spacing estimated from Street View)
         for (const y of [8.5, 17, 25.5, 44, 52.5, 70.5, 79, 87.5, 95]) {
             const p = legPose(y), L = 2 * p.d - p.width + 0.12; if (L < 0.3) continue;
-            b.box(ca * p.R, y - 0.75, sa * p.R, L, 1.5, p.depth * 0.6, WHITE, 'struct', ry);
+            b.box(ca * p.R, y - 0.75, sa * p.R, L, 1.5, p.depth * 0.6, NEEDLE_FINISH.legs, 'struct', ry);
             if (hi || y % 17 === 0) b.rod([ca * 3.2, y, sa * 3.2], [ca * (p.R - p.depth / 2), y, sa * (p.R - p.depth / 2)], 0.2, WHITE2, 'struct', 4);
         }
         // concrete pedestals under the beams
         for (const s of [-1, 1]) { const p = legPose(0), az = a + s * p.phi; b.box(Math.cos(az) * p.r, -0.6, Math.sin(az) * p.r, p.depth + 1.1, 1.5, p.width + 0.9, '#c4c1b8', 'concrete', yawX(Math.cos(az), Math.sin(az))); }
     }
-    T.into(b, 'struct', WHITE);
+    T.into(b, 'struct', NEEDLE_FINISH.legs);
     // ---- core: an open hexagonal steel frame (ring beams every 10 ft, cross-braced towards the legs) round the stair
     const CR = 3.3, V = (k) => pol(CR, k * 60 * DEG), top = 148.6;
     for (let k = 0; k < 6; k++) { const [x, , z] = V(k); b.box(x, 0, z, 0.36, top, 0.36, WHITE2, 'struct', -k * 60 * DEG); }
@@ -189,7 +191,7 @@ function buildStructure(b, T, hi) {
     for (const l of LEG_AZ) { // the three short faces behind the legs: white spandrel, window band, roof edge
         const c = Math.cos(l), s = Math.sin(l), hw = DL / Math.cos(30 * DEG) - Math.tan(30 * DEG) * 10.4 + 0.02, P = (u, y) => [c * 10.4 - s * u, y, s * 10.4 + c * u], n = [c, 0, s];
         T.quad(P(-hw, Y0), P(hw, Y0), P(hw, YG), P(-hw, YG), n).into(b, 'struct', WHITE);
-        T.quad(P(-hw, YG), P(hw, YG), P(hw, YR), P(-hw, YR), n).into(b, 'sky', '#24364a');
+        T.quad(P(-hw, YG), P(hw, YG), P(hw, YR), P(-hw, YR), n).into(b, 'sky', NEEDLE_FINISH.skyline);
         const Q = (u, y) => [c * 10.7 - s * u, y, s * 10.7 + c * u]; T.quad(Q(-hw - 0.2, YR), Q(hw + 0.2, YR), Q(hw + 0.2, Y1), Q(-hw - 0.2, Y1), n).into(b, 'struct', WHITE);
     }
     for (const e of EL_AZ) {
@@ -199,7 +201,7 @@ function buildStructure(b, T, hi) {
         const faces = [[P(-DH, VO, 0), P(DH, VO, 0), out], [P(DH, VO, 0), P(DH, DL, 0), sideN(1)], [P(-DH, DL, 0), P(-DH, VO, 0), sideN(-1)]];
         for (const [A, B, n] of faces) {
             const at = (p, y) => [p[0], y, p[2]];
-            T.quad(at(A, YG), at(B, YG), at(B, YR), at(A, YR), n).into(b, 'sky', '#24364a');
+            T.quad(at(A, YG), at(B, YG), at(B, YR), at(A, YR), n).into(b, 'sky', NEEDLE_FINISH.skyline);
             T.quad(at(A, YS), at(B, YS), at(B, YG), at(A, YG), n).into(b, 'struct', WHITE);
             const L = Math.hypot(B[0] - A[0], B[2] - A[2]), m = Math.round(L / 1.37);
             if (hi) for (let i = 0; i <= m; i++) { const x = lerp(A[0], B[0], i / m) + n[0] * 0.03, z = lerp(A[2], B[2], i / m) + n[2] * 0.03; b.box(x, YG, z, 0.07, YR - YG, 0.07, WHITE, 'struct', ry); }
@@ -250,13 +252,13 @@ function buildTopHouse(b, T, hi, interior) {
     }
     T.into(b, 'struct', WHITE);
     // sill out to the fin tips, the slab edge between the two levels
-    lathe(T, [[L.turnR1, 152.15], [16.7, 152.15], [16.7, 152.4], [L.loupeWallR - 0.05, 152.4]], N);
-    lathe(T, [[15.95, L.loupeCeil], [16.7, 156.3], [16.7, L.deckY], [L.deckOutR + 0.12, L.deckY]], N);
+    lathe(T, [[L.turnR1, 152.15], [16.7, 152.15], [16.7, 152.4], [L.loupeWallR - 0.05, 152.4]], N).into(b, 'struct', NEEDLE_FINISH.sill);
+    lathe(T, [[L.loupeTopR, L.loupeCeil], [16.7, 156.3], [16.7, L.deckY], [L.deckOutR + 0.12, L.deckY]], N);
     T.into(b, 'struct', WHITE);
     // glazing of the 500 ft level: 48 panels leaning out (r 15.5 at the floor, OSM)
     const wallKey = interior ? 'gWall' : 'band', wallCol = interior ? '#ffffff' : '#2b3d4c';
-    lathe(T, [[L.loupeWallR, 152.4], [15.95, L.loupeCeil]], N).into(b, wallKey, wallCol);
-    for (let i = 0; i < 48; i += hi ? 1 : 2) { const a = (i + 0.5) / 48 * TAU; b.rod(pol(L.loupeWallR + 0.03, a, 152.4), pol(15.98, a, L.loupeCeil), 0.055, WHITE, 'struct', 4); }
+    lathe(T, [[L.loupeWallR, L.loupeY], [L.loupeTopR, L.loupeCeil]], N).into(b, wallKey, wallCol);
+    for (let i = 0; i < 48; i += hi ? 1 : 2) { const a = (i + 0.5) / 48 * TAU; b.rod(pol(L.loupeWallR + 0.03, a, L.loupeY), pol(L.loupeTopR + 0.03, a, L.loupeCeil), 0.055, WHITE, 'struct', 4); }
     if (!interior) { // closed model: the underside of the glass floor and the deck are plain surfaces
         lathe(T, [[10.0, 152.2], [L.turnR1, 152.2]], N).into(b, 'band', '#1f2c36');
         lathe(T, [[L.deckOutR + 0.12, L.deckY], [L.deckInR, L.deckY]], N).into(b, 'struct', '#cfd1cc');
@@ -306,8 +308,8 @@ function buildInterior(grp, Mt) {
     // dark ceiling: little to mirror in the glass — with the stairwell left open over the flight to the observation level
     // (owner 2026-11-15, "why do I see a roof here": the stair climbed into a closed ceiling)
     const SW = L.stair, swR = SW.r1 + 0.05, swSpan = SW.a1 - SW.a0, swRest = Math.max(8, Math.round(N * (TAU - swSpan) / TAU)), swN = Math.max(4, N - swRest);
-    lathe(T, [[L.coreR, L.loupeCeil], [15.95, L.loupeCeil]], swRest, SW.a1, SW.a0 + TAU);
-    lathe(T, [[swR, L.loupeCeil], [15.95, L.loupeCeil]], swN, SW.a0, SW.a1).into(b, 'int', '#6b6862');
+    lathe(T, [[L.coreR, L.loupeCeil], [L.loupeTopR, L.loupeCeil]], swRest, SW.a1, SW.a0 + TAU);
+    lathe(T, [[swR, L.loupeCeil], [L.loupeTopR, L.loupeCeil]], swN, SW.a0, SW.a1).into(b, 'int', '#6b6862');
     // the stairwell through the slab: plaster linings up to the observation floor, a timber band round the opening
     lathe(T, [[L.coreR, L.loupeCeil], [L.coreR, YD]], swN, SW.a0, SW.a1);                                          // core side
     lathe(T, [[swR, YD], [swR, L.loupeCeil]], swN, SW.a0, SW.a1);                                                  // outer side
@@ -566,19 +568,23 @@ export function needlePavilion() {
     for (let i = 0; i < 48; i++) {
         const a0 = i / 48 * TAU, a1 = (i + 1) / 48 * TAU, mid = (a0 + a1) / 2, isDoor = Math.abs(Math.atan2(Math.sin(mid - door), Math.cos(mid - door))) < dHalf;
         lathe(T, [[L.pavR, isDoor ? 2.5 : 0.25], [L.pavR, H]], 2, a0, a1).into(b, 'pGlass', isDoor ? '#31504c' : '#1c322f');
-        const y0 = Math.abs(a0 - door) < 0.01 ? 2.5 : 0.25; b.box(...pol(L.pavR + 0.02, a0, y0), 0.09, H - y0, 0.14, FR, 'metal', -a0);
+        // The paired entrance panels share a clear transom carrying the sign.
+        if (Math.abs(a0 - door) > 0.01) b.box(...pol(L.pavR + 0.02, a0, .25), 0.09, H - .25, 0.14, FR, 'metal', -a0);
     }
-    sector(T, L.pavR - 0.12, L.pavR + 0.08, 0, TAU, 0, 0.25, N).into(b, 'concrete', '#9c9a94');
+    sector(T, L.pavR - 0.12, L.pavR + 0.08, door + dHalf, door + TAU - dHalf, 0, 0.25, N - 4).into(b, 'concrete', '#9c9a94');
     sector(T, L.pavR - 0.02, L.pavR + 0.07, 0, TAU, 2.5, 2.62, N).into(b, 'metal', FR);
     sector(T, L.drumR - 0.2, L.pavR + 0.55, 0, TAU, H, H + 0.5, N).into(b, 'paint', '#cfd2d0');
     lathe(T, [[L.pavR + 0.5, H + 0.58], [L.drumR - 0.2, H + 0.58]], N).into(b, 'roofs', '#8d9194');
     // entrance (south, where OSM footway 1136496123 meets the footprint): open doorway in a steel portal
     for (const sg of [-1, 1]) b.box(...pol(L.pavR + 0.03, door + sg * dHalf, 0), 0.16, 2.5, 0.22, '#3a3f42', 'metal', -door);
     b.box(...pol(L.pavR + 0.03, door, 2.5), 0.22, 0.16, 5.1, '#3a3f42', 'metal', -door);
-    // what shows through the glass: floor, a back wall round the drum, display plinths
+    // The elevator is used at the threshold. The shop behind it is scenery.
     lathe(T, [[L.pavR - 0.1, 0.03], [L.drumR, 0.03]], N).into(b, 'pInt', '#b9b4aa');
     lathe(T, [[L.drumR + 0.6, 0.03], [L.drumR + 0.6, H]], N).into(b, 'pInt', '#e9e4d8');
-    for (let i = 0; i < 18; i++) { const a = (i + 0.5) / 18 * TAU; if (L.legAz.some((l) => Math.abs(Math.atan2(Math.sin(a - l), Math.cos(a - l))) < 0.3)) continue; const [x, , z] = pol(16.4, a); b.box(x, 0.03, z, 2.4, 1.1 + (i % 3) * 0.3, 0.8, ['#d9d2c2', '#2f4858', '#b0483a'][i % 3], 'pInt', -a + Math.PI / 2); }
+    spaceBaseShop(b);
+    const welcome = textPlane('SPACEBASE', 1.42, .34, { bg: '#214757', fg: '#ffefc9', glow: true, ppm: 190 });
+    welcome.position.set(0, 2.57, 10.50);
+    grp.add(welcome);
     for (let i = 0; i < 48; i++) { const [x, , z] = pol(17.2, (i + 0.5) / 48 * TAU); b.cyl(x, H - 0.06, z, 0.09, 0.04, '#fff0d2', 'glow', 6); }
     // upper drum: glass leaning in to a white cap; open in the middle where the core and the three cars pass
     lathe(T, [[L.drumR, H + 0.5], [8.35, L.drumTop]], N).into(b, 'dGlass', '#7fa6a8');

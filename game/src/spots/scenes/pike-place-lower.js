@@ -18,6 +18,7 @@ import { neonSign, signBoard, railing } from '../props.js';
 import { wallGeometry, facadeMaterial, facadeStyle } from '../osm.js';
 import { SURVEY, profile } from './pike-place-streets.js';
 import { addGumMark } from './pike-gum-mark.js';
+import { shopPane, shopPaneMaterial } from '../shop-pane.js';
 
 // ---------------------------------------------------------------------------- plan (OSM building corners)
 const E0 = [-16.1, 30.7], DIR = [-0.8512, 0.5248], NOR = [0.5248, 0.8512]; // Economy Market north wall: 1st Ave corner, direction down the ramp, normal into the building
@@ -54,14 +55,17 @@ function wallTile(seed, { gum = 1, posters = false, tone = [112, 58, 46] } = {})
     const bw = Math.round(0.215 * ppm), bh = Math.round(0.072 * ppm);
     for (let yy = 0; yy < S; yy++) {
         const row = Math.floor(yy / bh), my = yy % bh < 2;
+        const grime = 1 - 0.18 * (yy / S > 0.86 ? (yy / S - 0.86) / 0.14 : 0);
         for (let xx = 0; xx < S; xx++) {
             const o = (yy * S + xx) * 4, bx = xx + (row % 2) * (bw >> 1), mortar = my || bx % bw < 2;
-            const id = Math.floor(bx / bw) * 7919 + row * 104729, t = ((id * 2654435761) >>> 0) / 4294967296, g = (((xx * 12.9898 + yy * 78.233) * 43758.5453) % 1 + 1) % 1;
-            const k = (mortar ? 0.62 : 0.74 + 0.36 * t) * (0.94 + 0.12 * g) * (1 - 0.18 * (yy / S > 0.86 ? (yy / S - 0.86) / 0.14 : 0)); // grime toward the pavement
+            const id = Math.floor(bx / bw) * 7919 + row * 104729, t = ((id * 2654435761) >>> 0) / 4294967296;
+            const noise = (xx * 12.9898 + yy * 78.233) * 43758.5453, g = noise - Math.floor(noise);
+            const k = (mortar ? 0.62 : 0.74 + 0.36 * t) * (0.94 + 0.12 * g) * grime;
             D[o] = tone[0] * k; D[o + 1] = tone[1] * k * (mortar ? 1.25 : 1); D[o + 2] = tone[2] * k * (mortar ? 1.3 : 1); D[o + 3] = 255;
         }
     }
-    const put = (px, py, col, a = 1) => { if (py < 0 || py >= S) return; const o = (py * S + ((px % S) + S) % S) * 4; D[o] = D[o] + (col[0] - D[o]) * a; D[o + 1] = D[o + 1] + (col[1] - D[o + 1]) * a; D[o + 2] = D[o + 2] + (col[2] - D[o + 2]) * a; };
+    // S is a power of two. Wrap the integer dab coordinates at either seam.
+    const put = (px, py, col, a = 1) => { if (py < 0 || py >= S) return; const o = (py * S + (px & (S - 1))) * 4; D[o] = D[o] + (col[0] - D[o]) * a; D[o + 1] = D[o + 1] + (col[1] - D[o + 1]) * a; D[o + 2] = D[o + 2] + (col[2] - D[o + 2]) * a; };
     if (posters) { // paste-ups above the gum: paper rectangles with ink blocks (abstract)
         for (let i = 0; i < 7; i++) {
             const w = Math.round((0.3 + r() * 0.55) * ppm), h = Math.round((0.35 + r() * 0.6) * ppm), px = Math.floor(r() * S), py = Math.floor((1 - (2.55 + r() * 1.3) / 4.2) * S) - (h >> 1);
@@ -150,7 +154,7 @@ export function buildLower(ctx, { seaActivity }) {
     // ---- walls along the ring
     const b = new GeoBatch(), gumQ = new Quads(), brickQ = new Quads(), muralQ = new Quads();
     const TOPY = 3.4, MURAL_H = 4.2; let muralLen = 0; for (const [a, bb, kind] of EDGES) if (kind === 'retain') muralLen += Math.hypot(P[bb][0] - P[a][0], P[bb][1] - P[a][1]);
-    let muralS = 0, gumS = 0; const gumWalls = [], windows = [];
+    let muralS = 0, gumS = 0, railStart = STAIR.uLand; const gumWalls = [], windows = [];
     for (const [ka, kb, kind] of EDGES) {
         if (kind === 'open') continue;
         const A = P[ka], B = P[kb], L = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / L, uz = (B[1] - A[1]) / L;
@@ -170,6 +174,9 @@ export function buildLower(ctx, { seaActivity }) {
                 b.box((x0 + x1) / 2 - nx * 0.14, Math.min(top0, top1) - 0.02, (z0 + z1) / 2 - nz * 0.14, L / n + 0.02, Math.abs(top1 - top0) + 0.14, 0.34, '#9a968e', 'concrete', Math.atan2(ux, uz) + Math.PI / 2); // coping
                 const u = (x0 - E0[0]) * DIR[0] + (z0 - E0[1]) * DIR[1]; if (u > STAIR.uLand - 0.3 && u < STAIR.uTop + 0.3) collide = false;                       // the stair lands here
                 if (Math.max(top0 - f0, top1 - f1) < 0.45) collide = false;
+                // The guard begins where the retaining edge first blocks the
+                // body, including the short drop beside the information canopy.
+                if (collide) railStart = Math.min(railStart, u);
             } else if (kind === 'gum' || kind === 'alleyGum' || kind === 'alley') {
                 top0 = top1 = cov ? CEIL : TOPY;
                 const gum = kind !== 'alley' || s0 < 7, gh = 4.2;
@@ -201,7 +208,8 @@ export function buildLower(ctx, { seaActivity }) {
     }
     // deck edge over the ramp + the top of the retaining wall: railings (the stair landing stays open)
     { const yUp = (x, z) => Math.max(plazaY - 2, g.heightAt(x + NOR[0] * -0.6, z + NOR[1] * -0.6));
-        railing(b, [along(U_TOP + 5, WALL - 0.14), along(STAIR.uLand - 0.25, WALL - 0.14)], yUp, { h: 1.07 }); railing(b, [along(STAIR.uTop + 0.25, WALL - 0.14), along(U_DECK, WALL - 0.14)], yUp, { h: 1.07 });
+        if (railStart < STAIR.uLand - 0.25) railing(b, [along(railStart, WALL - 0.14), along(STAIR.uLand - 0.25, WALL - 0.14)], yUp, { h: 1.07 });
+        railing(b, [along(STAIR.uTop + 0.25, WALL - 0.14), along(U_DECK, WALL - 0.14)], yUp, { h: 1.07 });
         const edge = [P.rDeck, P.econ]; railing(b, edge, () => plazaY, { h: 1.07 });
         for (let i = 1; i < edge.length; i++) ctx.collider({ wall: true, ax: edge[i - 1][0], az: edge[i - 1][1], bx: edge[i][0], bz: edge[i][1], y0a: plazaY - 0.1, y1a: plazaY + 1.2, y0b: plazaY - 0.1, y1b: plazaY + 1.2, nx: -DIR[0], nz: -DIR[1] }); }
 
@@ -258,14 +266,20 @@ export function buildLower(ctx, { seaActivity }) {
         mq.position.set((P.rDeck[0] + P.econ[0]) / 2 - 1.2 - DIR[0] * 0.2, plazaY - 0.1, (P.rDeck[1] + P.econ[1]) / 2 - 0.7 - DIR[1] * 0.2); mq.rotation.y = Math.atan2(-DIR[0], -DIR[1]); grp.add(mq);
         const es = signBoard('GHOST ALLEY ESPRESSO', 3.4, 0.5, { bg: '#1a1714', fg: '#f1e7cf', glow: 0.2, night: 1.6 }), ex = (P.nookN[0] + P.nookS[0]) / 2 + 0.12, ez = (P.nookN[1] + P.nookS[1]) / 2, ey = floorY(ex + 0.5, ez);
         es.position.set(ex, ey + 2.75, ez); es.rotation.y = Math.PI / 2; grp.add(es);
-        b.box(ex, ey + 0.95, ez + 0.9, 0.05, 1.35, 1.7, '#f0c98a', 'glow', 0); b.box(ex, ey, ez - 1.4, 0.06, 2.1, 0.95, '#3a2a1e', 'wood', 0); b.box(ex + 0.25, ey, ez + 0.9, 0.5, 0.95, 1.9, '#2a221c', 'wood', 0); // lit serving window, door, counter
+        // Preserve the serving hatch, counter and door on the lower level.
+        // The coffee display faces east along the hatch's original front.
+        shopPane(ctx, b, ex + .025, ey + .95, ez + .9, Math.PI / 2, 1.7, 1.35, 0);
+        for (const side of [-1, 1]) b.box(ex, ey + .95, ez + .9 + side * .89, .15, 1.35, .08, '#3a2a1e', 'wood');
+        b.box(ex, ey + 2.3, ez + .9, .15, .08, 1.86, '#3a2a1e', 'wood');
+        b.box(ex, ey, ez - 1.4, .06, 2.1, .95, '#3a2a1e', 'wood');
+        b.box(ex + .25, ey, ez + .9, .5, .95, 1.9, '#2a221c', 'wood');
         const th = neonSign([{ text: 'MARKET THEATER' }], 3.4, 0.5, { color: '#d81f26', glow: '#ff2a2a', day: 0.35, night: 3 }); const d0 = windows.find((w) => w.kind === 'alleyGum' && Math.abs(w.s - 13.2) < 0.7);
         if (d0) { th.position.set(d0.x + d0.nx * 0.12, d0.f + 3.05, d0.z + d0.nz * 0.12); th.rotation.y = Math.atan2(d0.nx, d0.nz); grp.add(th); }
         const [sx, sz] = [-44.6, 46.6], sy = floorY(sx, sz); b.cyl(sx, sy, sz, 0.04, 3.1, '#5c6066', 'metal', 8); ctx.circle(sx, sz, 0.08, 3, { y: sy });
         const pa = signBoard('Post Alley', 0.95, 0.24, { bg: '#1f6b3a', fg: '#ffffff', depth: 0.02, font: (s) => `700 ${s}px Helvetica, Arial, sans-serif` }); pa.position.set(sx, sy + 2.95, sz); pa.rotation.y = Math.atan2(-DIR[0], -DIR[1]); grp.add(pa);
         const ow = signBoard('ONE WAY', 0.75, 0.26, { bg: '#111111', fg: '#ffffff', depth: 0.02, font: (s) => `800 ${s}px Helvetica, Arial, sans-serif` }); ow.position.set(sx, sy + 2.35, sz); ow.rotation.y = Math.atan2(-DIR[0], -DIR[1]); grp.add(ow);
     }
-    grp.add(b.build('lower-level', { matOverrides: { 'f-brick': facadeMaterial('brick') } }));
+    grp.add(b.build('lower-level', { matOverrides: { 'f-brick': facadeMaterial('brick'), 'pp-shop': shopPaneMaterial() } }));
     ctx.add(grp);
 
     // ---- leave your mark: a heart or an initial in eight pieces (pike-gum-mark.js)

@@ -6,47 +6,185 @@
 //    the individual tube lengths, angles and the pile's arrangement are estimates inside that envelope (deterministic).
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
-import { rng } from '../kit.js';
+
 import { buildBuildings } from '../osm.js';
+import { spotWallData } from '../wall-review.js';
 import { signBoard } from '../props.js';
 
 const FT = 0.3048, IN = 0.0254;
 export const ILIAD = { ll: [47.6193785, -122.3500573], n: 41, dMin: 48 * IN, dMax: 64 * IN, H: 45 * FT, W: 60 * FT, D: 30 * FT };
 
-/** the tubes as [x, y, z (centre, local; x along the 60 ft length), yaw, tilt (0 = lying), length, diameter].
- *  Street View (panoramas LUaNF3kzF_XhFiy0kx43bA looking 278°, RB_2Feewsyx_qfiPQNLcaA looking 17°): an open arcade you
- *  walk under — upright tubes as legs in two rows along the length, one leaning out at the north end, and a tangle of
- *  lying and tilted tubes with oblique cut ends on top of them. The split (8 legs + 1 leaning + 32 on top), their
- *  heights and angles are estimates read from those views; deterministic. */
-export function iliadPile({ seed = 1984 } = {}) {
-    const r = rng(seed), out = [], I = ILIAD, d = () => I.dMin + (I.dMax - I.dMin) * r();
-    const legH = 6.2;
-    for (let i = 0; i < 8; i++) { const row = i % 2 ? 1 : -1, x = -I.W / 2 + 1.6 + (I.W - 4.5) * (Math.floor(i / 2) / 3) + (r() - 0.5) * 1.2, h = legH + (r() - 0.5) * 1.4;
-        out.push([x, h / 2, row * (I.D / 2 - 1.6) + (r() - 0.5) * 0.8, 0, Math.PI / 2, h, d()]); }
-    { const h = 8.5, lean = 0.42, dd = d(); out.push([I.W / 2 - 1.2 - Math.sin(lean) * h / 2, Math.cos(lean) * h / 2 + Math.sin(lean) * dd / 2, 0.8, 0, Math.PI / 2 - lean, h, dd]); } // the leaning tube at the end
-    for (let i = 9; i < I.n; i++) {
-        const k = (i - 9) / (I.n - 10), layer = r(), len = 3.5 + 5.5 * r(), dd = d(), tilt = (r() - 0.5) * (0.5 + 1.1 * layer);
-        const half = Math.abs(Math.sin(tilt)) * len / 2 + dd / 2, y = Math.min(I.H - half, legH + 0.4 + half + layer * 3.2);
-        const x = -I.W / 2 + 1.5 + (I.W - 3) * k + (r() - 0.5) * 2, z = (r() - 0.5) * (I.D - 2.2);
-        out.push([x, y, z, (r() - 0.5) * 1.6, tilt, len, dd]);
-    }
-    return out;
+// Fixed tube endpoints in local metres (+x north, +z east), outside diameter
+// in inches and the two cut slopes. The two Seattle Office of Arts & Culture
+// photos constrain the silhouettes, the exposed mouths and the sloping strut.
+// https://publicartarchive.org/art/Olympic-Iliad/2ca9e98d
+// https://seattlecenter.com/explore/arts/public-art
+// The archive has no fabrication drawings. Back-side joints are inferred.
+const STEEL = [
+    // Feet of the arch, including the paired uprights and the diagonal toe.
+    [-8,0,-1, -7.9,5.5,-1, 58,0,.95],
+    [-1.7,0,-3.2, -1.65,7.4,-3.2, 61,0,-.28],
+    [4.8,0,-2.8, 4.9,6.7,-2.8, 58,0,.54],
+    [6.35,0,-1.95, 6.2,8.4,-1.95, 64,0,-.45],
+    [1.4,0,3, 5.48,7.87,2.89, 64,0,1.17],
+    // Low southern fan and the diagonal run up to the crown.
+    [-8,3.85,.28, -4.4,6.65,.19, 64,-1.29,.29],
+    [-7.2,2.9,-1.3, -3.55,6.8,-1.6, 59,.7,-.52],
+    [-7.33,4.6,-2.32, -4.7,7.1,-1.78, 49,-.88,.68],
+    [-6.5,4.99,1.34, -3.22,8.65,1.02, 53,-1.23,.39],
+    [-5.66,3.93,.27, -1.87,8.01,.21, 55,-1.02,.71],
+    [-5.13,5.08,-2.08, -1.85,8.44,-2.28, 56,-.76,.62],
+    [-4.85,6.16,2.14, -.95,9.38,1.69, 55,-1.43,.32],
+    [-4.49,6.94,-.37, .28,9.6,.05, 62,.17,-.6],
+    [-4.55,6.85,-2.25, -1.5,9.5,-.62, 48,-.42,.82],
+    [-3.24,5.35,.82, -.57,9.84,.96, 57,-1.39,.4],
+    [-3,5.4,-1.54, -1.66,9.15,-1.18, 60,-.21,-.5],
+    [-2.93,6.89,1.96, .35,9.12,1.71, 54,-.78,.27],
+    [-2.96,7.02,-2.49, -.76,5.6,-2.45, 53,.29,-.5],
+    // Long cross members, and the distinct upwards-facing flared ends.
+    [-4.29,8.8,1.74, -2.8,9.24,-3.07, 60,0,-.42],
+    [-3.44,11.79,-.36, -.04,8.19,-.91, 58,-.4,.42],
+    [-3.05,8.74,-2.7, -.22,10.13,-1.83, 54,-.51,.55],
+    [-2.45,8.73,1.88, 1.46,9.27,.92, 51,-.53,.26],
+    [-1.56,8.06,-.82, -1.75,10.9,2.37, 52,.12,1.25],
+    [-1.16,8.2,-2.53, .44,12.82,-1.87, 64,.6,.44],
+    [-.48,10.51,-.92, -.48,10.17,3.32, 60,-.32,1.38],
+    [-.86,8.14,2.5, 1.44,10.53,.64, 49,-1.12,.52],
+    [.26,8.43,1.1, 3.36,10.89,2.09, 64,-1.12,1.33],
+    [.57,8.65,-1.52, 4.62,12.06,-1.25, 58,-.37,.25],
+    [.16,8.55,-2.8, 3.87,10.16,-2.67, 57,.65,.74],
+    [1.23,9.25,.29, 4.26,11.25,.26, 58,-.37,-.68],
+    // Northern return, crossing the strut at different depths.
+    [.47,6.49,-2.14, 3.81,4.58,-2.24, 52,-1.26,.64],
+    [1.95,7.88,1.52, 5.45,8.22,1.43, 60,-.3,.5],
+    [2.2,7.35,-.8, 5.93,9.74,-.57, 58,-.65,.48],
+    [2.9,10.76,1.27, 5.49,9.3,.9, 52,.9,-.28],
+    [3.92,6.11,.43, 6.51,9.42,1.59, 61,-.56,.91],
+    [3.88,3.53,2.08, 6.76,4.87,1.82, 61,-.25,1.34],
+    [3.83,4.7,-1.67, 6.49,3.81,-2.3, 53,.44,-.68],
+    [4.48,6.26,-2.19, 7.2,5.48,-1.1, 49,-.52,.38],
+    [5.41,7.47,-2.34, 7.95,9.34,-2.28, 61,-.63,.61],
+    [5.9,7.39,-2.75, 6.69,8.46,1.3, 52,-.17,-.45],
+    [5.91,6.19,.07, 7.88,7.4,.34, 59,-1.1,1.02],
+];
+
+const steps = 32;
+function tube([x,y,z,X,Y,Z,d,cutA,cutB], scale) {
+    const base = new THREE.Vector3(x,y,z).multiply(scale), tip = new THREE.Vector3(X,Y,Z).multiply(scale);
+    const axis = tip.clone().sub(base).normalize();
+    const side = new THREE.Vector3().crossVectors(axis,new THREE.Vector3(0,1,0)).normalize();
+    const up = new THREE.Vector3().crossVectors(side,axis);
+    const ring = (end, inside=false) => {
+        const slope = end ? cutB : cutA;
+        const towardLawn = y > 0 && Math.abs(axis.z)<.72;
+        const cut = !end && y===0 ? -up.y/axis.y : towardLawn ? .32*slope : slope;
+        const across = towardLawn ? (end?-1:1)*Math.sign(side.z)*Math.abs(slope)*.90 : 0;
+        const radius = d*IN/2-(inside ? .047 : 0);
+        const rimNormal = axis.clone().addScaledVector(up,-cut).addScaledVector(side,-across).normalize().multiplyScalar(end?1:-1);
+        const out = [];
+        for (let i=0; i<steps; i++) {
+            const a=i*2*Math.PI/steps, h=Math.cos(a), s=Math.sin(a);
+            const normal = up.clone().multiplyScalar(h).addScaledVector(side,s);
+            const point = (end ? tip : base).clone().addScaledVector(normal,radius).addScaledVector(axis,radius*(h*cut+s*across));
+            out.push({point, normal:inside ? normal.negate() : normal, rimNormal, h});
+        }
+        return out;
+    };
+    return {base,tip,ring,d:d*IN};
 }
 
-function olympicIliad(ctx, { yaw = Math.PI / 2 } = {}) { // (long axis north–south: the panorama from the east sees it end to end)
-    const p = ctx.ll(...ILIAD.ll), g = ctx.ground, y0 = g.heightAt(p.x, p.z);
-    const geo = new THREE.CylinderGeometry(0.5, 0.5, 1, 18, 1, true); geo.rotateZ(Math.PI / 2); // unit tube along x
-    const m = new THREE.MeshStandardMaterial({ color: '#c41e24', roughness: 0.45, metalness: 0.25, side: THREE.DoubleSide }); m.name = 'olympic-iliad';
-    const pile = iliadPile(), im = new THREE.InstancedMesh(geo, m, pile.length); im.name = 'olympic-iliad'; im.castShadow = true; im.receiveShadow = true;
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = Math.cos(yaw), sn = Math.sin(yaw);
-    pile.forEach(([x, y, z, ty, tilt, len, d], i) => {
-        const wx = p.x + x * c + z * sn, wz = p.z - x * sn + z * c;
-        v.set(wx, y0 + y, wz); q.setFromEuler(e.set(0, ty + yaw, tilt, 'YXZ')); s.set(len, d, d); m4.compose(v, q, s); im.setMatrixAt(i, m4);
-        if (tilt > 1.0) ctx.circle(wx, wz, d / 2 + 0.05, y0 + Math.sin(tilt) * len); // the upright legs are solid; you walk under the arcade
+// Fit endpoint centres only. Scaling the completed sculpture would turn
+// the circular sections into ellipses and change the nominal diameters.
+function fitSteel() {
+    const scale = new THREE.Vector3(1,1,1), box = new THREE.Box3();
+    const target = new THREE.Vector3(ILIAD.W,ILIAD.H,ILIAD.D);
+    for(let i=0;i<8;i++) {
+        box.makeEmpty();
+        const members = STEEL.map(row=>tube(row,scale));
+        for(const t of members) for (const end of [false,true])
+            for (const v of t.ring(end)) box.expandByPoint(v.point);
+        const size = box.getSize(new THREE.Vector3());
+        if(size.distanceTo(target)<.00001 || i===7) {
+            const centre = box.getCenter(new THREE.Vector3());
+            centre.y = box.min.y;
+            for (const t of members) {t.base.sub(centre); t.tip.sub(centre);}
+            return members;
+        }
+        scale.multiply(target.clone().divide(size));
+    }
+}
+let fitted;
+export function iliadPile() {
+    return (fitted ??= fitSteel()).map(({base,tip,d})=>{
+        const centre=base.clone().lerp(tip,.5), dir=tip.clone().sub(base), len=dir.length();
+        return [...centre.toArray(),Math.atan2(-dir.z,dir.x),Math.asin(dir.y/len),len,d];
     });
-    im.computeBoundingSphere(); ctx.add(im);
+}
+
+// A single indexed mesh. Each wall has an inside, outside and a rolled edge.
+export function iliadSteel(footOffsets = null) {
+    const P=[], N=[], C=[], I=[];
+    for (const member of (fitted ??= fitSteel())) {
+        const offset = footOffsets?.get(member);
+        const ring=(end,inside,rim) => {
+            for (const {point,normal,rimNormal,h} of member.ring(end,inside)) {
+                if (!end && offset) point.add(offset);
+                const k=rim ? 1.17 : inside ? .34 : .91+.09*h;
+                P.push(...point.toArray()); N.push(...(rim ? rimNormal : normal).toArray()); C.push(k,k,k);
+            }
+        };
+        const surface=(draw) => {
+            const base=P.length/3;
+            draw();
+            for(let i=0;i<steps;i++) {
+                const a=base+i, b=base+(i+1)%steps;
+                I.push(a,b,a+steps,b,b+steps,a+steps);
+            }
+        };
+        surface(()=>{ring(false,false,false); ring(true,false,false);});
+        surface(()=>{ring(true,true,false); ring(false,true,false);});
+        surface(()=>{ring(false,true,true); ring(false,false,true);});
+        surface(()=>{ring(true,false,true); ring(true,true,true);});
+    }
+    const geo=new THREE.BufferGeometry();
+    for(const [name,data] of [['position',P],['normal',N],['color',C]]) geo.setAttribute(name,new THREE.Float32BufferAttribute(data,3));
+    geo.setIndex(I); geo.computeBoundingBox();
+
+    return geo;
+}
+
+function olympicIliad(ctx, { yaw = Math.PI / 2 } = {}) {
+    const p = ctx.ll(...ILIAD.ll), g = ctx.ground, y0 = g.heightAt(p.x, p.z);
+    const c=Math.cos(yaw), sn=Math.sin(yaw);
+    // The lawn drops towards the south. Fit each horizontal cut to the
+    // lowest point on its rim with 2 cm of cover for terrain interpolation.
+    // Sliding along the tube axis preserves its radius and upper joint.
+    const offsets = new Map();
+    for (const member of (fitted ??= fitSteel())) {
+        const {base,tip,d} = member;
+        if (base.y >= .001) continue;
+        let footY = Infinity;
+        for (const {point:{x,z}} of member.ring(false)) {
+            footY = Math.min(footY, g.heightAt(p.x+x*c+z*sn, p.z-x*sn+z*c));
+        }
+        footY -= .02;
+        const offset = tip.clone().sub(base).multiplyScalar((footY-y0-base.y)/(tip.y-base.y));
+        offsets.set(member,offset);
+        const foot = base.clone().add(offset), height = tip.y-foot.y;
+        // Keep the space below the arch open to visitors.
+        for (const h of (Math.abs(tip.x-base.x)>1 ? [0,.75,1.5] : [0])) {
+            const {x:u,z:v}=foot.clone().lerp(tip,h/height);
+            ctx.circle(p.x+u*c+v*sn,p.z-u*sn+v*c,d*.5+.025,h ? 2 : height,{y:footY,source:'n3211770187'});
+        }
+    }
+    const geo = iliadSteel(offsets);
+    const m = new THREE.MeshStandardMaterial({ color: '#da2926', vertexColors: true, roughness: .33, metalness: .19 });
+    const mesh = new THREE.Mesh(geo,m); mesh.name = m.name = 'olympic-iliad'; mesh.castShadow = true; mesh.receiveShadow = true;
+    mesh.rotation.y=yaw; mesh.position.set(p.x,y0,p.z);
+    ctx.add(mesh);
     return { x: p.x, z: p.z, y0 };
 }
+
 
 // ---------------------------------------------------------------------------- Climate Pledge Arena (OSM w25123756)
 // Round 3. OSM: building=stadium, height 35 (the total top), and its building:parts: the roof w411521517 (white,
@@ -65,7 +203,7 @@ export function arenaParts(d) { const bd = d.buildings.find((q) => q.id === AREN
     return out; }
 function inPolyXZ(x, z, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const xi = p[i][0], zi = p[i][1], xj = p[j][0], zj = p[j][1]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; }
 function climatePledgeArena(ctx) {
-    const d = ctx.data, bd = d.buildings.find((q) => q.id === ARENA); if (!bd) return null;
+    const d = spotWallData(ctx.data), bd = d.buildings.find((q) => q.id === ARENA); if (!bd) return null;
     const g = ctx.ground, parts = arenaParts(d), roofPart = d.buildings.find((q) => q.id === 'w411521517');
     const y0 = Math.min(...bd.poly.map(([x, z]) => g.heightAt(x, z))), EAVE = roofPart?.minH ?? 8;
     // the parts, natively (source plan), untagged colours white

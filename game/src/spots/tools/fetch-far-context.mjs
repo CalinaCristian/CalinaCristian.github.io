@@ -6,6 +6,9 @@
 //  own frame (x east, z south, metres from the scene origin, same projection as build-data.mjs).
 //
 //  usage:  node game/src/spots/tools/fetch-far-context.mjs --scene=arcul-de-triumf [--radius=3000] [--raw=<file>]
+//  For the three central Bucharest skylines use --buildings=<combined Overpass JSON>
+//  and --radius=1500 --near=900 --min=180. Request building ways and multipolygon
+//  building relations with out geom in (44.412,26.066,44.451,26.117).
 //
 //  Nothing here is drawn up close: far-context.js builds one low-detail layer from it. Kept out: every building the
 //  visit already has (by id, and everything inside the box of its own buildings), buildings under `--min` m² beyond
@@ -18,6 +21,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { buildingColour } from '../../building-colours.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const arg = (k, d) => { const a = process.argv.find((q) => q.startsWith(`--${k}=`)); return a ? a.slice(k.length + 3) : d; };
@@ -69,8 +73,13 @@ function joinRings(parts) {
 }
 const q1 = (p) => p.map(([x, z]) => [Math.round(x * 10) / 10, Math.round(z * 10) / 10]);
 
-const json = overpass(QUERY, raw); json.elements = [...json.elements.filter((e) => e.type === 'way'), ...overpass(RELATIONS, raw && raw.replace(/(\.json)?$/, '-relations.json')).elements];
+const buildings = arg('buildings', null);
+const json = buildings ? JSON.parse(fs.readFileSync(buildings, 'utf8')) : overpass(QUERY, raw);
+if (json.remark || !json.elements.length) throw Error(json.remark || 'Missing Overpass elements');
+if (!buildings) json.elements = [...json.elements.filter((e) => e.type === 'way'), ...overpass(RELATIONS, raw && raw.replace(/(\.json)?$/, '-relations.json')).elements];
 const have = new Set(data.buildings.map((b) => b.id));
+const memberWays = new Set(json.elements.filter(e => e.type === 'relation' && e.tags?.building)
+    .flatMap(e => (e.members || []).filter(m => m.role === 'outer').map(m => 'w' + m.ref)));
 let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
 for (const b of data.buildings) for (const [x, z] of b.poly) { bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); bz0 = Math.min(bz0, z); bz1 = Math.max(bz1, z); }
 const inNear = (c) => c[0] > bx0 && c[0] < bx1 && c[1] > bz0 && c[1] < bz1;
@@ -78,13 +87,18 @@ const out = { schema: 1, scene, radius: R, near: { x0: +bx0.toFixed(1), x1: +bx1
 const stats = { elements: json.elements.length, small: 0, inside: 0 };
 for (const e of json.elements) {
     const t = e.tags || {}, id = (e.type === 'way' ? 'w' : 'r') + e.id;
+    if (buildings && (!t.building || memberWays.has(id) || /^(roof|canopy|construction|ruins|demolished)$/.test(t.building))) continue;
     const outer = e.type === 'way' ? (e.geometry ? [e.geometry] : []) : joinRings((e.members || []).filter((m) => m.role === 'outer' && m.geometry).map((m) => m.geometry));
     if (t.building) {
         if (have.has(id) || t.building === 'no' || t.location === 'underground') continue;
         for (const g of outer) { if (g.length < 4) continue; let p = ring(g); if (Math.hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]) < .05) p = p.slice(0, -1); else if (e.type !== 'way') continue;
             const c = centre(p), d = Math.hypot(c[0], c[1]), a = area(p); if (d > R) continue; if (inNear(c)) { stats.inside++; continue; } if (a < 25 || (d > NEAR && a < MIN)) { stats.small++; continue; }
+            if (buildings && (a < 90 || p.some(inNear))) continue;
             p = simplifyRing(p, d > NEAR ? 1.5 : .6); if (p.length < 3) continue;
             const h = num(t.height), lv = num(t['building:levels']), rec = { id, p: q1(p) }; if (h) rec.h = +h.toFixed(1); else if (lv) rec.l = lv; if (t.name && a > 1500) rec.n = t.name;
+            const wall = buildingColour(t, 'building'), roof = buildingColour(t, 'roof');
+            if (wall) rec.c = wall;
+            if (roof) rec.rc = roof;
             out.buildings.push(rec); if (t.name && (a > 4000 || (h || 0) > 40)) out.named.push({ id, name: t.name, x: +c[0].toFixed(0), z: +c[1].toFixed(0), h: h || null }); }
         continue;
     }
@@ -96,6 +110,10 @@ for (const e of json.elements) {
         out[kind].push({ id, p: q1(p), ...(t.name ? { n: t.name } : {}), ...(kind === 'green' ? { k: t.leisure || t.landuse || t.natural } : {}) }); }
 }
 out.source = { api: 'Overpass API (OpenStreetMap)', fetched: new Date().toISOString().slice(0, 10), bbox, attribution: '© OpenStreetMap contributors (ODbL 1.0)' };
+if (buildings) {
+    out.source.bbox = arg('bbox', '44.412,26.066,44.451,26.117');
+    out.source.fetched = json.osm3s.timestamp_osm_base.slice(0, 10);
+}
 const file = path.join(ROOT, 'game/data/spots', scene + '-far.json.gz');
 fs.writeFileSync(file, zlib.gzipSync(JSON.stringify(out), { level: 9 }));
 console.log(JSON.stringify({ ...stats, buildings: out.buildings.length, roads: out.roads.length, rails: out.rails.length, water: out.water.length, green: out.green.length, named: out.named.length, bytes: fs.statSync(file).size, file: path.relative(ROOT, file) }));

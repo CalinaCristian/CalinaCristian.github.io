@@ -81,9 +81,9 @@ export class LocalWalker {
     get fz() { return -Math.cos(this.heading); }
     get speed() { return this.vel; }
     groundAt(x, z, y) { return this.groundAtFn ? this.groundAtFn(x, z, y) : 0; }
-    enter(x, z, heading = 0, y = null) { this.x = x; this.z = z; this.heading = heading; this.pitch = 0; this.y = y ?? this.groundAt(x, z, 0); if (!this.rig.parent) this.scene.add(this.rig); if (this.body.group.parent !== this.scene) this.scene.add(this.body.group); this.rig.add(this.camera); this.camera.position.set(0, 0, 0); this.camera.rotation.set(0, 0, 0); this.active = true; this.place(); }
+    enter(x, z, heading = 0, y = null) { this.x = x; this.z = z; this.heading = heading; this.pitch = this.vx = this.vz = this.vy = this.jumpY = this.vel = 0; this.body.reset(); this.y = y ?? this.groundAt(x, z, 0); if (!this.rig.parent) this.scene.add(this.rig); if (this.body.group.parent !== this.scene) this.scene.add(this.body.group); this.rig.add(this.camera); this.camera.position.set(0, 0, 0); this.camera.rotation.set(0, 0, 0); this.active = true; this.place(); }
     exit() { this.active = false; this.body.group.removeFromParent(); this.rig.remove(this.camera); this.rig.removeFromParent(); }
-    teleport(x, z, heading = this.heading) { this.x = x; this.z = z; this.heading = heading; this.vx = this.vz = 0; this.y = this.groundAt(x, z, this.y); this.place(); }
+    teleport(x, z, heading = this.heading) { this.x = x; this.z = z; this.heading = heading; this.vx = this.vz = this.vel = 0; this.body.reset(); this.y = this.groundAt(x, z, this.y); this.place(); }
     update(dt) {
         if (!this.active) { // held by an activity: standing where the walker stopped, the eye still on it (`still`), the body stays; else it hides
             const r = this.rig.position; if (this.still && this.camera.parent === this.rig && Math.hypot(r.x - this.x, r.z - this.z) < 0.3 && Math.abs(r.y - this.y - EYE) < 0.3) this.body.step(Math.min(dt, 0.05), { x: this.x, y: this.y, z: this.z, jumpY: 0, heading: this.heading, pitch: this.pitch, vx: 0, vz: 0, vel: 0, rig: this.rig, camera: this.camera });
@@ -124,10 +124,14 @@ export class LocalWalker {
         this.vel = Math.hypot(this.x - ox, this.z - oz) / Math.max(dt, 1e-4);
         if ((inp.take?.('Space') || this.auto?.jump) && this.jumpY <= 0) { this.vy = JUMP_V; if (this.auto) this.auto.jump = false; }
         if (this.vy !== 0 || this.jumpY > 0) { this.vy -= G * dt; this.jumpY += this.vy * dt; if (this.jumpY <= 0) { this.jumpY = 0; this.vy = 0; } }
-        this.place(); this.body.step(dt, this);
+        const landed = this.body.step(dt, this, EYE, this.x - ox, this.z - oz);
+        this.place();
+        if (landed) this.audio?.blip?.(this.vel > 3 ? 170 : 140, 0.025, 0.015);
     }
     place() {
-        const bob = this.jumpY > 0 ? 0 : Math.sin(this.t * 7.5 * (this.vel > 3 ? 1.35 : 1)) * 0.025 * Math.min(1.6, this.vel / 2);
+        // A crowd may push the walker again after this frame's leg pose.
+        this.body.group.position.set(this.x, this.y + this.jumpY, this.z);
+        const bob = this.body.bob;
         this.rig.position.set(this.x, this.y + EYE + this.jumpY + bob, this.z); this.rig.rotation.set(this.pitch, this.heading, 0, 'YXZ');
     }
 }

@@ -99,6 +99,23 @@ an activity fires `game.emit('activity', { spot, id })` / `dmcv:activity`; activ
 
 ## Seattle context cache
 
+Selecting Fremont on the map lets the existing build workers prepare the sculpture while the scene downloads.
+One job samples the body and another samples the 17 smaller pieces. The visit builds missing pieces locally.
+The scene attaches all joints and calculates the same walkable surface in either case.
+
+Selecting Pike Place or the Space Needle on the map can preload the shared Seattle files on eligible desktops.
+The large render file stays compressed until entry. A short-lived worker then expands and hashes it while the page
+rebuilds the source profiles. Leaving the selection releases the idle worker. With no worker available the page reads
+the same download directly. Both paths validate the source, geometry and consumer scripts before using a packet.
+
+On capable desktops the build pool lays out the large Seattle window batches during scene construction.
+Only slices of the position, UV and index arrays leave the page. The original packet stays attached.
+Failed or late layouts use the same calculation on the page. The two visits share the completed UVs
+and room lighting seeds. The standard night masks use their measured lit cells to avoid synchronous
+canvas reads during entry. Dedicated or resized atlases retain the pixel scan.
+  After changing a façade tile, run `node game/dev/harness/spot-window-masks.cjs` to compare the
+  selected cells and coverage with the actual Chromium canvas pixels.
+
 `game/data/spots/seattle-context-render.bin.gz` records the SHA-256 of the scripts it was built with
 (`game/data/spots/seattle-context-manifest.json` → `nativeGeometryConsumerHashes`: `spots/osm.js`,
 `spots/source-buildings.js`, `spots/kit.js`, `spots/source-context-data.js`, `spots/context-array-codec.js`,

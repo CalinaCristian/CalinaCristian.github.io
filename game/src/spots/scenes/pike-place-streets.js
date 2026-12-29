@@ -9,7 +9,7 @@
 //  Virginia are the steep blocks; the steep cobbled piece at Pike St is the separate ramp along the Economy Market
 //  that dives under the market into Post Alley (the Gum Wall), which keeps falling to Union St.
 // ============================================================================
-import { distPolyline, lerp } from '../kit.js';
+import { distPolyline, lerp, smooth, polyBox } from '../kit.js';
 
 export const SURVEY = {
     pikeSt: [[-9.9, 13.9, -0.42], [-22.5, 15.9, -0.53], [-25.4, 17.8, -0.67], [-50.3, 33, -1.22]],
@@ -42,6 +42,33 @@ const BANDS = [
     ['pikePlace', 22, 5], ['postAlleyN', 12, 3], // (the alley is 5 m wide; the band reaches under its buildings)
 ];
 
+// Include the brick intersection where the grade turns from 1st Ave onto
+// Pike. Coarse street triangles here let the sloped ground poke through.
+const MARKET_HILLS = new Set(['w62412695', 'w1027523813', 'w1275882965', 'w8111083', 'w1027523810', 'w206880348',
+    'w1027523805', 'w1027523806', 'w1027523808', 'w8071901', 'w105493444', 'w354215257']);
+export const marketHill = way => MARKET_HILLS.has(way.id);
+
+// Red brick continues across the fork up to the walk at the information
+// canopy. Join the two OSM centre lines at their crossings of the brick
+// footways w550806360 / w1151100351. See research/pike-first-fork.md.
+const FORK = [[-9.9, 13.9], [-25.4, 17.8], [-19.4, 26.3], [-17, 24.5]];
+const pikePlace = w => w.id === 'w13526138' || w.id === 'w1382688147';
+export function marketRoadOptions(gridStep = 2) {
+    return {
+        // Kerb-to-kerb widths from the aerial. The market walks meet the street flush.
+        width: w => pikePlace(w) ? 9.2 : w.id === 'w8071901' ? 10 : null,
+        sides: w => pikePlace(w) || w.id === 'w8071901' ? [null, null] : null,
+        continuousPaving: pikePlace, // Pine and Stewart end at the edge of the brick street
+        surface: w => w.id === 'w1027523808' ? { c: '#8c4b39', pat: [1, 0] } : null,
+        apron: w => w.id === 'w8071901' ? FORK : null,
+        // The descending cobbles have their own exact floor in buildLower.
+        // A second surface here would span the trench at the upper market level.
+        skip: w => w.id === 'w52563652',
+        flat: [Array.from({ length: 12 }, (_, i) => [-50 + Math.cos(i * Math.PI / 6) * 17, 33 + Math.sin(i * Math.PI / 6) * 17])],
+        look: { cell: 0, followGrid: marketHill, gridStep }, // retain a single shared street mesh
+    };
+}
+
 /**
  * Grade every street of the market to its surveyed profile (flat across, linear between the survey points).
  * Call before ctx.osmBackdrop(): the lots between the streets then settle onto these levels.
@@ -50,6 +77,19 @@ export function gradeStreets(ground) {
     for (const [name, w, edge] of BANDS) {
         const line = SURVEY[name], ys = new Map(line.map(([x, z, y]) => [x + ',' + z, y]));
         ground.corridor(line.map(([x, z]) => [x, z]), w, edge, (x, z) => ys.get(x + ',' + z));
+    }
+    // Post Alley crosses these hills. Applying the alley's entire 12 m flat
+    // band last cut a plateau into the hill and forced the missing rise into
+    // a few metres on either side. Keep the surveyed grade across each road
+    // and feather the adjoining lots. Leave the brick market frontage level.
+    for (const line of [SURVEY.pine, SURVEY.stewart, SURVEY.virginia.slice(0, -2)]) {
+        const hill = profile(line), b = polyBox(hill.pts);
+        ground.mod((x, z, h) => {
+            if (x < b.x0 - 10 || x > b.x1 + 10 || z < b.z0 - 10 || z > b.z1 + 10) return h;
+            const q = hill.at(x, z);
+            const weight = (1 - smooth(4, 10, q.d)) * smooth(4, 11, hill.len - q.s);
+            return lerp(h, q.y, weight);
+        });
     }
     // Post Alley south of the market (beyond the exact floor built by pike-place-lower.js): between buildings, so the
     // band is wider than the alley and its banks stay inside them

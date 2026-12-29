@@ -97,7 +97,7 @@ export function buildWorldFinish(ctx) {
         waterMat,
     });
     const {
-        _v, cullR, kerbParked, tramTrench, waterMesh,
+        _v, cullR, kerbParked, tramTrench, waterMesh, walkSurface,
     } = __buildFinalMeshes;
     let viewerCam = null, lastCull = null;
     // shops closing at night: the share of shutters down follows the district's local hour (render's simulated clock;
@@ -323,6 +323,6 @@ export function buildWorldFinish(ctx) {
     console.info('[world]', city.id, stats);
     return {
         allColl, allEdges, collGrid, districts, fallbackReady, flightBoundary, insideDistrict, sky,
-        spawn, stats, waterMesh,
+        spawn, stats, waterMesh, walkSurface,
     };
 }

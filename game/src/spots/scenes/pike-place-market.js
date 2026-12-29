@@ -11,7 +11,7 @@
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, polyArea, inPoly } from '../kit.js';
 import { triangulate } from '../../building-overlap.js';
-import { neonSign, latticeFrame, stall } from '../props.js';
+import { neonSign, latticeFrame } from '../props.js';
 import { wallGeometry, facadeMaterial, facadeStyle } from '../osm.js';
 import { marketWestMaterial } from './pike-place-westface.js';
 import { marketFloors } from './pike-place-floors.js';
@@ -30,7 +30,7 @@ const OPEN_UNTIL = 26; // m along Pike Place from Pike St: the open market front
 export function prepareHalls(ctx) { for (const id of Object.keys(HALLS)) ctx.skipBuildings.add(id); }
 
 /** @param {{ line:number[][], at:(x,z)=>{s,d,y} }} street Pike Place centreline + level */
-export function buildHalls(ctx, street) {
+export function buildHalls(ctx, street, tables) {
     const g = ctx.ground, b = new GeoBatch(), grp = new THREE.Group(); grp.name = 'market-halls';
     const cream = '#e9dfc6', green = '#3d6a4d', dark = '#1b1815';
     let bays = 0; const floors = [];
@@ -104,12 +104,13 @@ export function buildHalls(ctx, street) {
             for (const [x, z] of C) { b.cyl(x, y, z, 0.022, top - y, '#c9ccce', 'metal', 6); ctx.circle(x, z, 0.06, 2.2, { y }); }
             for (let k = 0; k < 4; k++) { const [ax, az] = C[k], [bx, bz] = C[(k + 1) % 4]; b.quad([ax, top, az], [bx, top, bz], [c.x, apex, c.z], [c.x, apex, c.z], col, 'fabric'); b.quad([bx, top, bz], [ax, top, az], [c.x, apex, c.z], [c.x, apex, c.z], col, 'fabric');
                 b.quad([ax, top - 0.26, az], [bx, top - 0.26, bz], [bx, top, bz], [ax, top, az], col, 'fabric'); b.quad([bx, top - 0.26, bz], [ax, top - 0.26, az], [ax, top, az], [bx, top, bz], col, 'fabric'); }
-            stall(b, c.x, y, c.z, c.yaw + Math.PI, { w: 2.5, kind: ['produce', 'flowers', 'produce'][n % 3], seed: 70 + n }); ctx.box(c.x, c.z, 1.3, 0.6, c.yaw, { prop: true, h: 0.85 });
+            tables.add(b, { x: c.x, y, z: c.z, yaw: c.yaw, w: 2.5, kind: n % 3 === 1 ? 'flowers' : 'produce', seed: 70 + n });
+            ctx.box(c.x, c.z, 1.3, 0.6, c.yaw, { prop: true, h: 0.85 });
         }
         for (const s of [33, 36.2, 47.5, 50.7, 61.5, 64.7]) { const q = west(s, 6.1), y = street.at(q.x, q.z).y; b.cyl(q.x, y, q.z, 0.07, 0.95, '#e8c21c', 'paint', 10); ctx.circle(q.x, q.z, 0.1, 0.95, { y }); }
         ctx.extras.marketHalls = { tents: n };
     }
-    grp.add(b.build('market-halls', { matOverrides: { 'f-apartment': marketWestMaterial() } })); // round 3: white walls, red steel sash (pike-place-westface.js)
+    grp.add(b.build('market-halls', { matOverrides: { 'f-apartment': marketWestMaterial(), farm: tables.material } })); // round 3: white walls, red steel sash (pike-place-westface.js)
     ctx.add(grp);
     marketFloors(ctx, floors);
     ctx.extras.marketHalls = { ...ctx.extras.marketHalls, bays };

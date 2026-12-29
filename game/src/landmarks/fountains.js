@@ -83,7 +83,9 @@ function centreOnMedian(ring, ctx) {
     const shift = (dP - dM) / 2; if (Math.abs(shift) < 0.02 || Math.abs(shift) > 2.5) return ring;
     return ring.map(([x, z]) => [x + nx * shift, z + nz * shift]);
 }
-export function bFountains(b, ctx) {
+// A walking scene can supply projected OSM polygons, individual level datums and
+// the actual nozzle points. The district keeps its existing landmark-local rings.
+export function bFountains(b, ctx, basins = null) {
     b.waterFootprints = [];
     const P = [], N = [], U = [], CO = [], J = [], I = [];
     const spray = rgb('#eef6fb');
@@ -97,38 +99,56 @@ export function bFountains(b, ctx) {
     let n = 0;
     const sa = (q) => { let A = 0; for (let i = 0; i < q.length; i++) { const [x1, z1] = q[i], [x2, z2] = q[(i + 1) % q.length]; A += x1 * z2 - x2 * z1; } return A; };
     const wind = Math.sign(sa(ellipse(0, 0, 2, 1, 8)));
-    for (const [basinIndex, flat] of FOUNTAIN_RINGS.entries()) {
-        let ring = []; for (let i = 0; i < flat.length; i += 2) ring.push([flat[i], flat[i + 1]]);
+    for (const [basinIndex, item] of (basins ?? FOUNTAIN_RINGS).entries()) {
+        const basin = basins ? item : null, y = basin?.datum ?? 0;
+        let ring = basin ? basin.ring.slice() : [];
+        if (!basin) for (let i = 0; i < item.length; i += 2) ring.push([item[i], item[i + 1]]);
         if (Math.sign(sa(ring)) !== wind) ring.reverse();
-        ring = centreOnMedian(ring, ctx);
+        if (!basin) ring = centreOnMedian(ring, ctx);
         // principal axis + size of the real basin (OSM outline)
         let cx = 0, cz = 0; for (const [x, z] of ring) { cx += x; cz += z; } cx /= ring.length; cz /= ring.length;
         let sxx = 0, szz = 0, sxz = 0; for (const [x, z] of ring) { sxx += (x - cx) ** 2; szz += (z - cz) ** 2; sxz += (x - cx) * (z - cz); }
         const ang = 0.5 * Math.atan2(2 * sxz, sxx - szz), ux = Math.cos(ang), uz = Math.sin(ang);
         let lmin = 1e9, lmax = -1e9, wmax = 0; for (const [x, z] of ring) { const l = (x - cx) * ux + (z - cz) * uz, w = Math.abs(-(x - cx) * uz + (z - cz) * ux); lmin = Math.min(lmin, l); lmax = Math.max(lmax, l); wmax = Math.max(wmax, w); }
         const L = lmax - lmin, Wd = wmax * 2, plaza = Math.abs(cx) < 100 && Wd > 12;
-        const outer = ring.map(p => [...p]), inner = offset(ring, -0.7); // (owner L24 / register #30: the kerb stood 0.35 m outside the OSM outline, up to 0.27 m into the carriageway: it now lies on and inside the literal outline)
-        b.waterFootprints.push({ sourceId: FOUNTAIN_SOURCE_IDS[basinIndex], ring: outer.map(p => [...p]) });
-        b.ring(outer, 0, 0.6, '#a5a29b'); b.ring(inner, 0.35, 0.6, '#a5a29b', { inward: true }); b.lip(inner, outer, 0.6, '#b4b1a9', 1);   // granite kerb on the real outline
-        b.ring(inner, 0.12, 0.35, '#8fb9bf', { inward: true });
-        b.cap(inner, 0.12, '#6f8f93', [], 1);
-        b.cap(inner, 0.35, '#4fb0c0', [], 1, 'fw');
-        const jets = plaza ? [-L * 0.2, L * 0.2] : L > 22 ? [-L * 0.27, 0, L * 0.27] : [0];
-        for (const j of jets) {
-            const jx = cx + j * ux, jz = cz + j * uz, h = plaza ? (L > 40 ? 14 : 8) : L > 22 && j === 0 ? 9 : L > 22 ? 4 : 2.5;
-            const seed = hash(++n), r0 = 0.08 + h * 0.01, r1 = 0.18 + h * 0.025, R = Math.min(0.6 + h * 0.16, Wd * 0.42, 3.2);
-            add(new THREE.CylinderGeometry(r1, r0, h, 8, 1, true).translate(0, h / 2, 0), jx, 0.35, jz, 0, seed, h);
-            const sk = [[0.05, h + 0.35], [R * 0.35, h * 0.98], [R * 0.7, h * 0.82], [R * 0.92, h * 0.55], [R, 0.05]].map(([a2, c]) => new THREE.Vector2(a2, c));
-            add(new THREE.LatheGeometry(sk, 10), jx, 0.35, jz, 1, seed, h);
-            add(new THREE.RingGeometry(0.05, R * 1.12, 16, 2).rotateX(-Math.PI / 2), jx, 0.37, jz, 2, seed, h);
+        // Keep the kerb inside the mapped outline. The plaza's small notches
+        // around the glass dividers need a narrower lip than the median pools.
+        const outer = ring, inner = offset(ring, basin ? -0.32 : -0.7);
+        b.waterFootprints.push({ sourceId: basin?.sourceId ?? FOUNTAIN_SOURCE_IDS[basinIndex], ring: outer.map(p => [...p]) });
+        const surface = y + 0.35, rim = y + 0.6;
+        b.ring(outer, basin?.bottom ?? 0, rim, '#a5a29b');
+        b.ring(inner, surface, rim, '#a5a29b', { inward: true });
+        b.lip(inner, outer, rim, '#b4b1a9', 1);
+        b.ring(inner, y + 0.12, surface, '#8fb9bf', { inward: true });
+        b.cap(inner, y + 0.12, basin?.tile ?? '#6f8f93', [], 1);
+        b.cap(inner, surface, '#4fb0c0', [], 1, 'fw');
+        const jets = basin?.jets ?? (plaza ? [-L * 0.2, L * 0.2] : L > 22 ? [-L * 0.27, 0, L * 0.27] : [0]).map(j => ({
+            x: cx + j * ux, z: cz + j * uz, h: plaza ? (L > 40 ? 14 : 8) : L > 22 && j === 0 ? 9 : L > 22 ? 4 : 2.5,
+        }));
+        for (const {x: jx, z: jz, h} of jets) {
+            // The plaza has densely spaced rows of jets. Slim the columns
+            // and use a lighter spray profile for these small individual jets.
+            const seed = hash(++n), r0 = (0.08 + h * 0.01) * (basin ? 0.5 : 1), r1 = (0.18 + h * 0.025) * (basin ? 0.5 : 1);
+            const R = Math.min(0.6 + h * 0.16, Wd * 0.42, basin ? 1.1 : 3.2);
+            add(new THREE.CylinderGeometry(r1, r0, h, basin ? 5 : 8, 1, true).translate(0, h / 2, 0), jx, surface, jz, 0, seed, h);
+            const profile = basin ? [[0.05, h + 0.15], [R * 0.7, h * 0.82], [R, 0.05]]
+                : [[0.05, h + 0.35], [R * 0.35, h * 0.98], [R * 0.7, h * 0.82], [R * 0.92, h * 0.55], [R, 0.05]];
+            add(new THREE.LatheGeometry(profile.map(([r, v]) => new THREE.Vector2(r, v)), basin ? 6 : 10), jx, surface, jz, 1, seed, h);
+            add(new THREE.RingGeometry(0.05, R * 1.12, basin ? 8 : 16, basin ? 1 : 2).rotateX(-Math.PI / 2), jx, surface + 0.02, jz, 2, seed, h);
         }
     }
+    if (!I.length) return;
+    // The shared jet shader pulses local vertex heights about zero. Keep
+    // the spray close to that origin even below Old Town's terrain datum.
+    const jetOrigin = basins ? basins.reduce((sum, pool) => sum + pool.datum + 0.35, 0) / basins.length : 0;
+    if (jetOrigin) for (let i = 1; i < P.length; i += 3) P[i] -= jetOrigin;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(CO, 3));
     g.setAttribute('aJ', new THREE.Float32BufferAttribute(J, 3)); g.setIndex(I);
     g.computeBoundingSphere(); g.computeBoundingBox();
     const mesh = new THREE.Mesh(g, fountainMaterials().jet); mesh.name = 'fountain-jets'; mesh.renderOrder = 2;
+    mesh.position.y = jetOrigin;
     mesh.onBeforeRender = (r) => fountainTick(r);
     b.extras.push(mesh);
 }

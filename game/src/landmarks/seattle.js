@@ -4,6 +4,7 @@
 // ============================================================================
 import * as THREE from '../../vendor/three.module.min.js';
 import { SEATAC_AIRCRAFT } from '../landmark-seatac-aircraft.js';
+import { NEEDLE_FINISH } from '../needle-finishes.js';
 import { DEPARTURES_CURB, GARAGE_STRUCTURE, structureCollider, boundaryBand, garagePosts, coveredCurbCells, coveredCurbPosts, emitGarageSkybridges, terminalBridgeEntries, emitTerminalLowerStructure } from '../landmark-seatac-structure.js';
 import { US_FOOTPRINTS as U, US_SOURCE_TAGS as UT } from '../landmark-us-source.js';
 import { emitUSLandmarkTerrain } from '../landmark-us-terrain.js';
@@ -32,11 +33,11 @@ export function bSpaceNeedle(b) {
     for (const a of legs) {
         for (const side of [-1, 1]) {
             const line = []; for (let i = 0; i <= 24; i++) { const y = i / 24 * 146.7, p = pose(y); line.push(at(p.r, a + side * p.phi, y)); }
-            b.tube(line, 0.62, W, { seg: 30, radial: 4 });
+            b.tube(line, 0.62, NEEDLE_FINISH.legs, { seg: 30, radial: 4 });
             const p0 = pose(0), f = at(p0.r, a + side * p0.phi, 0); b.col(f[0], f[2], 1, 1, 0, { y0: 0, y1: 8 }); b.box(f[0], -0.3, f[2], 2.4, 1.1, 2.4, '#cfcfca');
         }
-        for (const y of [8.5, 17, 25.5, 44, 52.5, 70.5, 79, 87.5, 95]) { const p = pose(y); b.strut(at(p.r, a - p.phi, y), at(p.r, a + p.phi, y), 0.7, 1.5, W); }
-        for (let y = 104; y <= 122; y += 3) { const p = pose(y); b.strut(at(p.r, a - p.phi, y), at(p.r, a + p.phi, y), 0.3, 3.05, W); } // the plate through the waist
+        for (const y of [8.5, 17, 25.5, 44, 52.5, 70.5, 79, 87.5, 95]) { const p = pose(y); b.strut(at(p.r, a - p.phi, y), at(p.r, a + p.phi, y), 0.7, 1.5, NEEDLE_FINISH.legs); }
+        for (let y = 104; y <= 122; y += 3) { const p = pose(y); b.strut(at(p.r, a - p.phi, y), at(p.r, a + p.phi, y), 0.3, 3.05, NEEDLE_FINISH.legs); } // the plate through the waist
         b.strut(at(3.1, a, 62.5), at(pose(62).R + 0.5, a, 62.5), 4.6, 3.0, W); // 200 ft platform
     }
     // open hexagonal core round the glazed stair, ring beams every 20 ft; three gold elevator cars
@@ -50,16 +51,16 @@ export function bSpaceNeedle(b) {
     // 100 ft level: truncated triangle + a wing over each elevator side (window band under a white roof, stepped hull)
     const hex = [], P = (e, u, v) => [Math.cos(e) * v - Math.sin(e) * u, Math.sin(e) * v + Math.cos(e) * u];
     for (const e of lifts) hex.push(P(e, -8.2, 6.6), P(e, 8.2, 6.6));
-    b.prism(hex, 30.48, 33.9, W); b.prism(hex, 33.9, 36.1, GL, { mat: 'g' }); b.prism(hex, 36.1, 36.576, W);
+    b.prism(hex, 30.48, 33.9, W); b.prism(hex, 33.9, 36.1, NEEDLE_FINISH.skyline, { mat: 'g' }); b.prism(hex, 36.1, 36.576, W);
     for (const e of lifts) {
         const q = (v0, v1, g = 0) => [P(e, -8.2 - g, v0), P(e, 8.2 + g, v0), P(e, 8.2 + g, v1 + g), P(e, -8.2 - g, v1 + g)];
         b.prism(q(6.6, 9.2), 30.6, 31.3, CREAM); b.prism(q(6.6, 11.8), 31.3, 32.0, CREAM); b.prism(q(6.6, 14.4), 32.0, 33.9, W);
-        b.prism(q(6.6, 14.4), 33.9, 36.1, GL, { mat: 'g' }); b.prism(q(6.7, 14.4, 0.35), 36.1, 36.576, W);
+        b.prism(q(6.6, 14.4), 33.9, 36.1, NEEDLE_FINISH.skyline, { mat: 'g' }); b.prism(q(6.7, 14.4, 0.35), 36.1, 36.576, W);
     }
     // top house: ring beam and drum, 24 fins under the glass floor, the two glazed rings, halo, roof, spire
     b.cyl(0, 146.0, 0, 10.45, 10.45, 1.4, W, 32, { open: true }); b.cyl(0, 147.4, 0, 10.0, 10.0, 4.8, W, 32, { open: true }); b.cyl(0, 147.4, 0, 5.6, 9.35, 2.1, '#2b3034', 24, { open: true });
     for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; b.strut(at(10.0, a, 149.9), at(16.7, a, 151.6), 0.2, 1.5, W); }
-    b.cyl(0, 152.0, 0, 16.7, 10.0, 0.12, '#33444f', 32); b.cyl(0, 152.15, 0, 16.7, 16.7, 0.25, W, 32, { open: true });
+    b.cyl(0, 152.0, 0, 16.7, 10.0, 0.12, '#33444f', 32); b.cyl(0, 152.15, 0, 16.7, 16.7, 0.25, NEEDLE_FINISH.sill, 32, { open: true });
     b.cyl(0, 152.4, 0, 15.95, 15.5, 3.5, GL, 32, { mat: 'g', open: true });
     b.cyl(0, 155.9, 0, 16.7, 15.95, 0.4, W, 32, { open: true }); b.cyl(0, 156.3, 0, 16.7, 16.7, 2.2, W, 32);
     b.cyl(0, 157.32, 0, 20.9, 20.9, 0.07, '#f4f5f1', 40); b.cyl(0, 157.15, 0, 21, 21, 0.42, '#e0dccb', 40, { open: true });

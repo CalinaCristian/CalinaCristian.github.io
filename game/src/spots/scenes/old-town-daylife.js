@@ -4,7 +4,7 @@
 // street or a building: the microphone is held in the visitor's hand. propKit (small held meshes) is shared
 // with old-town-activities.js; the hand that holds them is the player's own (first-person-hands.js).
 import * as THREE from '../../../vendor/three.module.min.js';
-import { makeHeldHands } from '../../first-person-hands.js';
+import { propHands } from '../prop-hands.js';
 import { distPolyline, canvas, disposeTree } from '../kit.js';
 import { facadeToward, bucActivity } from '../buc.js';
 import { activityFlow } from '../participation.js';
@@ -27,9 +27,9 @@ export function propKit() {
     return { mat, mesh, cyl };
 }
 
-function micProp(k) {
+function micProp(k, ctx) {
     const root = new THREE.Group(); root.name = 'held-microphone'; root.visible = false;
-    const mic = new THREE.Group(); root.add(mic); const hands = makeHeldHands(); root.add(hands.mesh); // (the player's own hands: first-person-hands.js)
+    const mic = new THREE.Group(); root.add(mic); const hands = propHands(ctx, root);
     k.cyl(mic, .017, .013, .17, '#1c1d20', 0, .04, 0, 12, { roughness: .4, metalness: .5 });
     k.mesh(mic, new THREE.SphereGeometry(.03, 14, 10), k.mat('#8d9197', { roughness: .35, metalness: .85 }), 0, .15, 0);
     k.cyl(mic, .019, .019, .012, '#c9a85a', 0, .125, 0, 12, { metalness: .7, roughness: .3 });
@@ -70,7 +70,7 @@ function karaokeVoice(sound) {
 export function buildOldTownDaylife(ctx, { focused }) {
     const d = ctx.data, g = ctx.ground, flow = activityFlow(ctx), k = propKit();
     const parking = new THREE.Group(); parking.name = 'old-town-held-props'; ctx.add(parking);
-    const props = { mic: micProp(k) };
+    const props = { mic: micProp(k, ctx) };
     for (const p of Object.values(props)) parking.add(p.root);
     let hour = 12, clockT = 0; const voices = new Set();
     ctx.onUpdate((dt, s) => { clockT -= dt; if (clockT <= 0) { hour = s._conditions().hour; clockT = 1; } });

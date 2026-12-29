@@ -146,13 +146,18 @@ function swayPatch(mat, U) {
     mat.customProgramCacheKey = () => 'willow-sway';
 }
 
-/** instanced willows: list [{ x, z, y?, s?, c? }] → { group, crowns[], colliders[], update(dt, x, z, windKmh?) } */
-export function buildWillows(list, ground, { seed = 11, near = 70 } = {}) {
-    const G = geos(), grp = new THREE.Group(), N = Math.max(1, list.length); grp.name = 'willows';
+export function willowMaterials() {
     const U = { t: { value: 0 }, amp: { value: 0.09 } };
     const crownMat = new THREE.MeshLambertMaterial({ color: '#ffffff', vertexColors: true }); crownMat.name = 'treeCrowns'; crownMat.defines = { WILLOW_CROWN: 1 };
     const trunkMat = new THREE.MeshLambertMaterial({ color: '#75634f' });
     swayPatch(crownMat, U); swayPatch(trunkMat, U);
+    return { U, crownMat, trunkMat };
+}
+
+/** instanced willows: list [{ x, z, y?, s?, c? }] → { group, crowns[], colliders[], update(dt, x, z, windKmh?) } */
+export function buildWillows(list, ground, { seed = 11, near = 70 } = {}) {
+    const G = geos(), grp = new THREE.Group(), N = Math.max(1, list.length); grp.name = 'willows';
+    const { U, crownMat, trunkMat } = willowMaterials();
     const crown = new THREE.InstancedMesh(G.crown, crownMat, N), trunk = new THREE.InstancedMesh(G.trunk, trunkMat, N), crownLow = new THREE.InstancedMesh(G.crownLow, crownMat, N), trunkLow = new THREE.InstancedMesh(G.trunkLow, trunkMat, N);
     crown.name = 'treeCrowns willow'; crownLow.name = 'treeCrowns willow low'; trunk.name = 'treeTrunks'; trunkLow.name = 'treeTrunks low';
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), colliders = [], mats = [], cols = [];

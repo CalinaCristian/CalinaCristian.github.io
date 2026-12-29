@@ -40,12 +40,12 @@ const CSS = `
 #spot-ui .sp-toast b{display:block}
 #spot-ui .sp-help{position:absolute;left:12px;bottom:10px;font-size:11px;opacity:.6;max-width:calc(100vw - 24px)}
 #spot-ui .sp-bubbles{position:absolute;inset:0;overflow:hidden}
-#spot-ui .bubble{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#111;padding:7px 12px;border-radius:14px;font-size:14px;font-weight:700;white-space:normal;min-width:min(180px,60vw);max-width:min(300px,70vw);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:sp-pop .25s ease-out}
+#spot-ui .bubble{position:absolute;left:0;top:0;transform-origin:center bottom;background:#fff;color:#111;padding:7px 12px;border-radius:14px;font-size:14px;font-weight:700;white-space:normal;width:max-content;min-width:min(180px,60vw);max-width:min(300px,70vw);text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.3);animation:sp-pop .25s ease-out}
 #spot-ui .bubble::after{content:'';position:absolute;left:calc(50% + var(--tx,0px));bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
 #spot-ui .bubble.angry{background:#fca5a5}#spot-ui .bubble.angry::after{border-top-color:#fca5a5}
 #spot-ui .bubble.friendly{background:#e0f2fe}#spot-ui .bubble.friendly::after{border-top-color:#e0f2fe}
 #spot-ui .bubble small{display:block;opacity:.72;font-size:.85em;font-weight:500;margin-top:2px;font-style:italic}
-@keyframes sp-pop{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}
+@keyframes sp-pop{from{opacity:0}}
 #spot-ui .sp-mini{position:absolute;right:12px;bottom:12px;width:168px;height:168px;border-radius:14px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.75);pointer-events:auto;cursor:pointer;background:#1c2125}
 #spot-ui .sp-mini canvas{width:100%;height:100%;display:block}
 #spot-ui .sp-mini b{position:absolute;left:6px;top:4px;font:700 10px system-ui;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.5px}
@@ -333,10 +333,14 @@ export class BubbleLayer {
     constructor(el) { this.el = el; this.list = []; this.v = new THREE.Vector3(); this.cp = new THREE.Vector3(); }
     say(target, text, sub = '', cls = '', lang = '') {
         const b = document.createElement('div'); b.className = 'bubble ' + (cls || '');
+        b.style.visibility = 'hidden'; // wait for the first projection
         const main = document.createElement('span'); main.textContent = text; if (lang) main.lang = lang; b.appendChild(main);
         if (sub) { const s = document.createElement('small'); s.textContent = sub; s.lang = 'en'; b.appendChild(s); }
         this.el.appendChild(b);
         const dur = 3200 + Math.min(4000, (text.length + sub.length) * 45);
+        // A guide can replace a line before its timer expires. The old node
+        // must not evict a live speaker or reserve space above the new line.
+        if (this.list.length >= 5) this.list = this.list.filter(item => item.el.isConnected !== false);
         this.list.push({ target, el: b, until: performance.now() + dur });
         while (this.list.length > 5) this.list.shift().el.remove();
         return b;
@@ -345,13 +349,14 @@ export class BubbleLayer {
         const now = performance.now(), w = innerWidth, h = innerHeight;
         camera.getWorldPosition(this.cp);
         this.list = this.list.filter((b) => {
+            if (b.el.isConnected === false) return false;
             if (now > b.until) { b.el.remove(); return false; }
             const t = b.target; this.v.set(t.x, t.y ?? 2.4, t.z).project(camera);
             const seen = this.v.z < 1 && Math.abs(this.v.x) < 1.1 && Math.abs(this.v.y) < 1.1;
             // the speaker the player is dealing with (data-prio: the guide, an activity's partner) is still read when he is
             // out of the picture: his bubble waits at the edge of the screen on his side (behind the camera: at the bottom)
             const pin = !seen && !!b.el.dataset.prio, vis = seen || pin;
-            b.el.style.display = vis ? 'block' : 'none';
+            if (!vis) b.el.style.visibility = 'hidden';
             if (vis) {
                 const d = Math.hypot(t.x - this.cp.x, (t.y ?? 0) - this.cp.y, t.z - this.cp.z), back = this.v.z >= 1;
                 const nx = pin ? clamp(back ? -this.v.x : this.v.x, -1, 1) : this.v.x, ny = pin ? (back ? -1 : clamp(this.v.y, -1, 1)) : this.v.y;
@@ -363,12 +368,14 @@ export class BubbleLayer {
         // a bubble that still collides after moving up is hidden; every bubble is clamped inside the viewport (never squeezed)
         const vis = this.list.filter((b) => b.vis).sort((a, b) => ((b.el.dataset.prio ? 1 : 0) - (a.el.dataset.prio ? 1 : 0)) || a.d - b.d), placed = []; let crowdN = 0;
         for (const b of vis) {
-            const prio = !!b.el.dataset.prio; if (!prio && crowdN >= 3) { b.el.style.display = 'none'; continue; }
-            const bw = (b.el.offsetWidth || 180) * b.sc, bh = (b.el.offsetHeight || 40) * b.sc, x = Math.min(w - bw / 2 - 8, Math.max(bw / 2 + 8, b.sx)); let y = Math.min(h - 8, Math.max(bh + 8, b.sy)), ok = false;
+            const prio = !!b.el.dataset.prio; if (!prio && crowdN >= 3) { b.el.style.visibility = 'hidden'; continue; }
+            const bw = (b.el.offsetWidth || 180) * b.sc, bh = ((b.el.offsetHeight || 40) + 8) * b.sc, x = Math.min(w - bw / 2 - 8, Math.max(bw / 2 + 8, b.sx)); let y = Math.min(h - 8, Math.max(bh + 8, b.sy)), ok = false;
             for (let k = 0; k < 6; k++) { const hit = placed.find((q) => Math.abs(q.x - x) < (q.w + bw) / 2 + 8 && y > q.y - q.h - 8 && y - bh < q.y + 8); if (!hit) { ok = true; break; } y = hit.y - hit.h - 8; if (y - bh < 4) break; }
-            if (!ok) { b.el.style.display = 'none'; continue; }
+            if (!ok) { b.el.style.visibility = 'hidden'; continue; }
             placed.push({ x, y, w: bw, h: bh }); if (!prio) crowdN++;
-            b.el.style.left = x.toFixed(1) + 'px'; b.el.style.top = y.toFixed(1) + 'px'; b.el.style.transform = `translate(-50%,-100%) scale(${b.sc.toFixed(3)})`;
+            // Translation must not change the available line width, or restart the entry animation.
+            b.el.style.transform = `translate3d(${x}px,${y - 8 * b.sc}px,0) translate(-50%,-100%) scale(${b.sc})`;
+            b.el.style.visibility = '';
             b.el.style.setProperty('--tx', (Math.max(-bw / 2 + 14, Math.min(bw / 2 - 14, b.sx - x)) / b.sc).toFixed(1) + 'px'); // the tail leans toward its speaker
         }
     }

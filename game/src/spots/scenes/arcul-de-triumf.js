@@ -9,6 +9,17 @@ import { ARC_SOURCE_PARTS } from '../../landmark-arcul-source.js';
 import { collideBuildings } from '../../world-collide.js';
 import { arcRaceCourse, arcRoundabout, arcActiveCarriageway, arcPlaquePlacements } from './arcul-layout.js';
 import { createArcActivities } from './arcul-activities.js';
+import { arcChains } from './arcul-chains.js';
+import { prepareStartKiosk } from './arcul-kiosk.js';
+import { prepareAthleticsStand } from './arcul-grandstand.js';
+import { prepareElias } from './arcul-elias.js';
+import { athleticsTrack, drawAthleticsLanes } from './arcul-track.js';
+import { aliaResidence, averescuStyle } from './arcul-alia.js';
+import { kiseleffVillas } from './arcul-kiseleff.js';
+import { addArcOffices } from './arcul-offices.js';
+import { addSontu } from './arcul-sontu.js';
+import { prepareArcHomes } from './arcul-homes.js';
+import { prepareVillage } from './arcul-village.js';
 import { parkWoods, dropMedianTrees, businessSigns, thinTrees, farCanopy } from './buc-green.js';
 import { osmBarriers } from '../buc-barriers.js';
 import { osmPlaces } from '../buc-places.js';
@@ -28,6 +39,7 @@ const INSCRIPTIONS = [
 ];
 
 export default {
+    finishTerrain: drawAthleticsLanes,
     // (edgeM: the haze that hides the edge of the content; the far context reaches 3 km from the Arc)
     env: { fogFar: 3000, edgeM: 8000, ambientCity: .25, groundAlbedo: .12 },
     async build(ctx) {
@@ -35,6 +47,11 @@ export default {
         const arch=d.buildings.find(b=>b.id==='w217851530');
         if(!arch)throw Error('Missing literal Arc footprint');
         ctx.skipBuildings.add(arch.id);for(const q of ARC_SOURCE_PARTS)ctx.skipBuildings.add(q.id);
+        const buildKiosk = prepareStartKiosk(ctx);
+        const buildStand = prepareAthleticsStand(ctx);
+        const buildElias = prepareElias(ctx);
+        const buildHomes = prepareArcHomes(ctx);
+        const buildVillage = prepareVillage(ctx);
         const firstRoad=d.ways.find(w=>w.id===roundabout.sourceWays[0]);
         // Share the native road painter's width estimate, without moving any
         // literal source vertex or width tag. Grade only the real public island.
@@ -52,15 +69,37 @@ export default {
         ctx.terrainOpts={bg:'#707c54',bgMask:'grass',innerPx:2048,innerStep:3,outerStep:16,outerPad:700,skirtY:FAR_Y,skirtColor:'#84877b'};
         {const CP=placeLandmark(ctx,'casapresei',{y:FAR_Y,collide:false}),DT=d.terrain;
             ctx.extras.farContext=await buildFarContext(ctx,{scene:'arcul-de-triumf',y:FAR_Y,groundAt:(x,z)=>Math.abs(x-AR.x)<TB&&Math.abs(z-AR.z)<TB?g.heightAt(x,z):null,
+                nearTurf:new Set(d.areas.filter(a=>a.leisure==='pitch'||a.id==='w23554303').map(a=>a.id)),
                 skip:(b)=>!!CP&&(b.id==='r15922160'||Math.hypot(b.p[0][0]-CP.x,b.p[0][1]-CP.z)<60),
                 treeBox:{x0:DT.x0,z0:DT.z0,x1:DT.x0+(DT.nx-1)*DT.d,z1:DT.z0+(DT.nz-1)*DT.d}});
             ctx.extras.farContext.casaPresei=CP&&{x:CP.x,z:CP.z,y:FAR_Y};}
+        // The aerial views show a continuous hard apron. Lay its base under
+        // the mapped gravel, paving stones and the asphalt service route so
+        // small gaps between those polygons don't expose the grass backdrop.
+        ctx.painter.poly(island,'#aca89f','slab');
         // No generated ground-floor shopfronts here: the square is villas, embassies,
         // sports grounds and the park (Street View 2026-11-12); mapped businesses get name boards below.
         // (r3) Kiseleff lamps in the official panoramas (44.46606, 26.07864 and 44.46766, 26.07788): light grey poles with one
         // curved arm and a disc head (single-arm style kept, colour corrected); the double-arm columns of the old note were not seen.
-        bucBackdrop(ctx,{urban:false,species:{plane:.55,linden:.3,chestnut:.15},doubleCentre:true,lampStyle:'cobra',lampColor:'#9a9fa4',lampH:10,lampPad:30,
+        // The mapped access bends inside the villa court. The default 9.2 m
+        // carriageway plus two pavements cut into Vila 5. The gate photograph
+        // shows an unmarked drive (estimated width, see research/averescu.md).
+        const drive = w => w.id === 'w908994664';
+        ctx.roadOpts.width = w => ctx.roadOpts.extraWays?.includes(w) ? w.width : drive(w) && !w.width ? 5.6 : null;
+        ctx.roadOpts.sides = w => drive(w) ? [null,null] : null;
+        ctx.roadOpts.markings = w => !drive(w);
+        bucBackdrop(ctx,{urban:false,style:averescuStyle,species:{plane:.55,linden:.3,chestnut:.15},doubleCentre:true,lampStyle:'cobra',lampColor:'#9a9fa4',lampH:10,lampPad:30,
             treeLod:{cap:3200,max:420},lampOpts:{spacing:34,kinds:['primary','secondary']},streetTreeOpts:{spacing:8.5,prob:.92,kinds:['primary','secondary','tertiary']}});
+        aliaResidence(ctx);
+        kiseleffVillas(ctx);
+        addArcOffices(ctx);
+        const sontuSigns=addSontu(ctx);
+        buildStand?.();
+        buildElias();
+        const parked=buildHomes();
+        buildVillage();
+        const track = athleticsTrack(d);
+        if (track) ctx.painter.poly(track.poly,'#a75041','asphalt',track.holes);
         // (round 4, r3-buc-spots-nth-6) Round the roundabout the round-3 panorama notes (44.46767, 26.07788) show tall masts
         // with several heads, not the single-arm Kiseleff lamp: the road lamps the backdrop put along the circular carriageway
         // become eight masts on its outer verge (16 m, four heads; count, height and head layout are estimates; no lamp
@@ -101,6 +140,7 @@ export default {
         // (r3) far trees are cheap culled instances (farCanopy below): keep the whole estimated density.
         ctx.extras.arcTreeBudget=thinTrees(ctx,{budget:3400,far:.6,keep:t=>sourceTrees.has(Math.round(t.x*10)+','+Math.round(t.z*10)),core:(x,z)=>Math.hypot(x-AR.x,z-AR.z)<300});
         const edge=new GeoBatch();for(let i=1;i<island.length;i++)edge.rod([island[i-1][0],floor+.07,island[i-1][1]],[island[i][0],floor+.07,island[i][1]],.08,'#bbb7ad','stone',4);
+        ctx.extras.arcChains = arcChains(ctx, edge);
         ctx.add(edge.build('source-roundabout-inner-kerb'));
         // The mapped mast belongs to the monument roof: literal source node
         //11056553808 has min_height27/height31. The hero owns that same record;
@@ -123,7 +163,7 @@ export default {
             {pts:way('w281701377'),n:6,speed:12},{pts:offsetPolyline(way('w281701377'),3.2),n:6,speed:12},
             {pts:offsetPolyline(way('w229373804'),4.8),n:4,speed:12},
             {pts:prezan,n:Math.max(4,Math.round(polylineLength(prezan)/70)),speed:10,stops:[{...prezanStop,closed:()=>false}]}];
-        const traffic=addTraffic(ctx,{lanes});ctx.extras.arcAmbientTraffic=traffic;
+        const traffic=addTraffic(ctx,{lanes,parked,merge:true});ctx.extras.arcAmbientTraffic=traffic;
         const credits=[null,null,'Architect Petre Antonescu; sculptors Ion Jalea, Constantin Baraschi, Mac Constantinescu, Dimitrie Paciurea (1935–36).','Medallions of King Ferdinand and Queen Maria restored after 1989.',null];
         // Game interpretation plaques sit beside the mapped walks, outside the
         // actual race centreline and carriageway; they claim no surveyed signs.
@@ -141,7 +181,7 @@ export default {
         const NAMES={south:'the dedication over the arch',north:'King Ferdinand\'s entry, 1922',east:'"Glory to those who prepared the unity"',west:'"Glory to those who achieved the unity"'};
         for(const ins of INSCRIPTIONS){const p=faces[ins.face];ctx.interactables.push({kind:'inscription',...p,y:floor,r:2.3,label:`Read ${NAMES[ins.face]}`,use:s=>{read.add(ins.face);s.ui.toast(ins.ro,ins.en);}});}
         const activities=createArcActivities(ctx,{floor,arch:AR,local,onRoad,blocked:(x,z,r)=>!!collideBuildings(ctx.colliders,x,z,r,floor+.2),traffic:{cars:traffic.cars,lanes}});
-        ctx.extras.arcBusinessSigns=businessSigns(ctx,{name:'arc-business-signs'});
+        ctx.extras.arcBusinessSigns=businessSigns(ctx,{name:'arc-business-signs',skip:sontuSigns});
         // Frame cost: only the 900 trees nearest the walkable extent stay in the stock builder (about its original budget).
         // (round 4, r3-buc-spots-nth-5) no one-lump far crowns here: Kiseleff north of the museum and the Charles de Gaulle
         // entrance, 410–460 m from the walk extents, are walkable and the lean crown read faceted there
@@ -152,7 +192,8 @@ export default {
         const photo=way('w1571030032')[0];
         if(photo){const bearing=(Math.atan2(AR.x-photo[0],photo[1]-AR.z)*180/Math.PI+360)%360;ctx.challenge('arcul-de-triumf',{view:[AR.x,AR.z],x:photo[0],z:photo[1],heading:bearing,pitch:11,r:8,tol:20});}
         // (round 4) the mapped walls, fences and hedges this scene does not draw itself (buc-barriers.js)
-        osmBarriers(ctx);
+        const opening = buildKiosk?.();
+        osmBarriers(ctx, { opening });
         // (round 4) mapped unnamed waterfalls, viewpoints and playgrounds (buc-places.js)
         osmPlaces(ctx);
         ctx.crowdCfg={personas:{local_young:3,local_elder:1.5,tourist_de:1.5,tourist_it:1.5,kid:.6,local_parent:1},walkers:26,paths:ctx.footLines(),groups:[

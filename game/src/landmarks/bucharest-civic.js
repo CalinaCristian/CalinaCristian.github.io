@@ -89,9 +89,10 @@ export function bCathedral(b) {
     const HW = 48; // OSM primary height52 includes the4m nave roof; do not add a roof above52.
     b.prism(offset(outer, 2.5), 0, 1.4, '#cfc6b4', { topCol: '#d9d1c1' });                      // stylobate
     b.prism(outer, 1.4, HW, S, { topCol: TR });
-    b.windows(outer, 1.4, 9, 7.6, '#6d6a62', { bay: 4.4, wf: 0.5, hf: 0.7, start: 1.2, arch: true, minL: 7 });     // ground-floor arcade
-    b.windows(outer, 9, 33, 8, WIN, { bay: 4.6, wf: 0.36, hf: 0.5, start: 1.6, arch: true, minL: 9 });              // tall arched windows
-    b.windows(outer, 33.2, 39.6, 6.4, NI, { bay: 2.3, wf: 0.6, hf: 0.62, start: 1, arch: true, minL: 9 });          // band of blind niches (ocnițe)
+    const skipWest = i => outer[i][0] < -60 && outer[(i + 1) % outer.length][0] < -60;
+    b.windows(outer, 1.4, 9, 7.6, '#6d6a62', { bay: 4.4, wf: 0.5, hf: 0.7, start: 1.2, arch: true, minL: 7, skip: skipWest });
+    b.windows(outer, 9, 33, 8, WIN, { bay: 4.6, wf: 0.36, hf: 0.5, start: 1.6, arch: true, minL: 9, skip: skipWest });
+    b.windows(outer, 33.2, 39.6, 6.4, NI, { bay: 2.3, wf: 0.6, hf: 0.62, start: 1, arch: true, minL: 9, skip: skipWest });
     b.cornice(outer, 9, 0.6, 0.5, GOLDR); b.cornice(outer, 32.6, 0.6, 0.4, TR); b.cornice(outer, HW - 0.6, 1, 0.9, TR);
     // round corner turrets with gilded domes at the ends of the arms
     for (const [x, z] of [[-58.5, -13.5], [-58.5, 13.5], [6.5, -31], [21.5, -31], [6.5, 31], [21.5, 31], [-31, -24], [-31, 24]]) {
@@ -127,7 +128,9 @@ export function bCathedral(b) {
     b.prism(base,HW,58.8,S,{top:false});b.windows(base,HW,58.8,10.8,NI,{bay:2.6,wf:0.6,hf:0.6,start:2,arch:true});
     b.sourceRoof(base,58.8,4,GOLDR,3,{mansard:true});
     const low=source.lowerDrum;
-    b.prism(low,62.8,69.8,S,{top:false});b.windows(low,63,69.5,6.5,WIN,{bay:6,wf:0.3,hf:0.6,start:1,arch:true,minL:0.5});
+    // The mapped lower drum w1282747249 extends over the sloping shoulders of
+    // w1282747246. Close the exposed underside at the mansard's crest.
+    b.prism(low,62.8,69.8,S,{top:false,bottom:true});b.windows(low,63,69.5,6.5,WIN,{bay:6,wf:0.3,hf:0.6,start:1,arch:true,minL:0.5});
     b.sourceRoof(low,69.8,2,GOLDR,2,{mansard:true});
     drum(mx,mz,71.8,97.8,14.25,16,0.6,source.drum);
     // Keep the ribbed dome/lantern/cross detail while applying the explicit mapped127.05m envelope.
@@ -149,14 +152,42 @@ export function bCathedral(b) {
     b.cornice(bq,63.5,1,0.8,TR);drum(bx,bz,64.5,78,11.4,12,0.6);
     const by=domeG(bx,78,bz,11.4,8.5,16,2.6);cross(bx,by,bz,4.5); // dome/cross rise remains a photo-led estimate
     for (const [x, y, z, r, h, sg, lan] of domesLater) { const y2 = domeG(x, y, z, r, h, sg, lan); cross(x, y2 - 0.2, z, 2.4); }
-    // west gable: semicircular pediment with a rose window above the porch
-    b.geo(new THREE.CylinderGeometry(9, 9, 1.2, 16, 1, false, 0, Math.PI), S, M(-60.6, HW, 0, 0, 1, 1, 1, Math.PI / 2, Math.PI / 2));
-    b.cyl(-61.4, 31, 0, 3, 3, 0.4, '#6b7480', 14, { rz: Math.PI / 2 }); b.geo(new THREE.TorusGeometry(3.2, 0.35, 4, 14), TR, M(-61.5, 31, 0, Math.PI / 2));
-    // open west porch (pridvor): arcade of stone columns under a gilded roof
+    // West elevation, Commons National Cathedral of Romania (2025 November).
+    // Between the two turrets the projecting screen carries a tall arched
+    // light, five smaller windows and a rose above them. Dimensions estimated.
+    // A half cylinder with its local axis along X gives the rounded gable.
+    const west = -61.55, roseY = 45.4;
+    b.box(-60.85, 1.4, 0, 1.4, roseY - 1.4, 19.6, S);
+    b.geo(new THREE.CylinderGeometry(7, 7, 1.4, 20, 1, false, 0, Math.PI), S, M(-60.85, roseY, 0, 0, 1, 1, 1, 0, Math.PI / 2));
+    const arch = (z, foot, spring, radius, glass, face = west) => {
+        for (const [x, r, colour] of [[face - .12, radius + .35, TR], [face - .24, radius, glass]]) {
+            b.box(x, foot, z, .24, spring - foot, 2 * r, colour);
+            b.cylX(x - .01, spring, z, r, .24, colour, 16);
+        }
+    };
+    arch(0, 19.65, 30, 2.85, '#333a43');
+    for (const z of [-13.5, 13.5]) {
+        for (const y of [20, 28, 38]) arch(z, y, y + 3.4, .84, WIN, -62.04);
+        for (const y of [16, 34, 43.5]) b.cyl(-58.5, y, z, 3.78, 3.78, .42, TR, 10);
+    }
+    for (const z of [-1.4, 0, 1.4]) b.box(west - .4, 19.65, z, .12, 12.7, .11, '#827765');
+    for (let i = 1; i <= 6; i++) b.box(west - .42, 19.65 + i * 1.75, 0, .12, .11, 5.7, '#827765');
+    for (const z of [-6, -3, 0, 3, 6]) arch(z, 36.7, 39.6, .91, WIN);
+    for (const y of [35.4, 36.1, 41.4]) b.box(west - .27, y, 0, .64, .3, 19.8, TR);
+    const rim = (y, radius, width, colour, arc = Math.PI * 2) =>
+        b.geo(new THREE.TorusGeometry(radius, width, 5, 24, arc), colour, M(west - .15, y, 0, -Math.PI / 2));
+    rim(30, 4.5, .65, TR, Math.PI);
+    rim(30, 5.1, .2, GOLD, Math.PI);
+    rim(roseY, 6.95, .23, GOLD, Math.PI);
+    b.cylX(west - .24, roseY, 0, 2.42, .56, WIN, 24);
+    rim(roseY, 2.58, .28, TR);
+    for (let i = 0; i < 6; i++) b.box(west - .56, roseY - .05, 0, .12, .1, 4.75, '#938677', { rx: i * Math.PI / 6 });
+    // Seven porch arches spring from the eight capitals below them.
     const px = -60.5;
     b.box(px - 6, 0, 0, 13, 1.4, 34, '#cfc6b4');
-    b.colonnade(px - 11.5, -15, px - 11.5, 15, 1.4, 11, 7, 0.7, '#f4f0e6', { capital: TR, seg: 8 });
-    b.archWall(32, 5, 0.8, [-11.25, -3.75, 3.75, 11.25].map(x => ({ x, w: 5.4, h: 3.6 })), S, M(px - 11.5, 10, 0, Math.PI / 2));
+    b.colonnade(px - 11.5, -15.4, px - 11.5, 15.4, 1.4, 8.6, 8, .54, S, { capital: TR, seg: 10 });
+    b.archWall(32, 5, 1.1, [-3, -2, -1, 0, 1, 2, 3].map(i => ({ x: i * 4.4, w: 3.35, h: 2.4 })), S, M(px - 11.5, 10, 0, Math.PI / 2));
+    for (const z of [-4.4, 0, 4.4]) arch(z, 1.4, 7.8, 1.52, '#302823');
     b.box(px - 6, 15, 0, 13.5, 1, 34.5, TR);
     b.hip(px - 6, 16, 0, 34.5, 13.5, 3.5, GOLDR, { ry: Math.PI / 2 });
     b.colPolygon(outer, { y1: HW }); b.col(px - 6, 0, 6.5, 17);

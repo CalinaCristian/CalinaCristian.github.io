@@ -11,13 +11,35 @@
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, M, rng, headingFromBearing, centroid, polyBox, inPoly, polyArea, offsetPolyline, distPolyline } from '../kit.js';
-import { bucBackdrop, osmPoly, cityFiller, signAtlas, bucActivity, palisade } from '../buc.js';
+import { bucBackdrop, osmPoly, signAtlas, bucActivity, palisade } from '../buc.js';
 import { freeBoat, reachableWater } from '../free-boat.js';
+import { centralFronts } from './central-offices.js';
+import { domnitaAnastasia, domnitaWays } from './domnita-anastasia.js';
+import { prepareEforie } from './eforie-balconies.js';
+import { prepareSplai } from './splai-petrom.js';
+import { prepareRadissonCourt } from './cismigiu-radisson.js';
+import { prepareCalvineum } from './cismigiu-calvineum.js';
+import { prepareMonteCarlo } from './cismigiu-monte-carlo.js';
+import { prepareBandstand } from './cismigiu-bandstand.js';
+import { prepareCourts } from './cismigiu-courts.js';
+import { apaNovaFront } from './apa-nova.js';
+import { prepareSchituCourt } from './schitu-court.js';
+import { prepareWestApartments, prepareParkResidence } from './cismigiu-apartments.js';
+import { prepareBrezoianuPark } from './brezoianu-park.js';
+import { prepareDonaWing } from './dona-wing.js';
+import { addStirbei } from './stirbei.js';
+import { addEliade } from './eliade.js';
+import { addKogalniceanu, kogalniceanuBackdrop } from './cismigiu-kogalniceanu.js';
+import { addVenezia, veneziaBackdrop } from './hotel-venezia.js';
+import { addPoiana } from './poiana-narciselor.js';
+import { addElisabeta } from './elisabeta-south.js';
 import { chessPuzzle } from '../chess-puzzle.js';
 import { skateRink } from '../skate-rink.js';
 import { castPeople, createVoice, panelLine, yawToward } from '../spot-cast.js';
-import { bench } from '../osm.js';
+import { parkFurniture, parkPathLook, drawParkSeats } from './cismigiu-furniture.js';
 import { clockFace, railing } from '../props.js';
+import { podulDeNuc } from './podul-de-nuc.js';
+import { podulMare } from './podul-mare.js';
 import { shortWaterRoute, dryLanding } from '../water-route.js';
 import { backgammonGame } from '../backgammon-game.js';
 import { addBikeRental } from '../bike.js';
@@ -27,18 +49,57 @@ import { osmPlaces } from '../buc-places.js';
 
 // Signed distance to a ring (m; > 0 outside, < 0 inside), sampled on a grid round it and read back bilinearly. Beyond the
 // grid, `far` (positive: outside). Rows use a scanline for inside/outside.
-function ringDistance(ring, { pad = 14, res = 0.75, far = 1e3 } = {}) {
-    const bb = polyBox(ring), x0 = bb.x0 - pad, z0 = bb.z0 - pad, nx = Math.ceil((bb.x1 - bb.x0 + 2 * pad) / res) + 1, nz = Math.ceil((bb.z1 - bb.z0 + 2 * pad) / res) + 1;
-    const D = new Float32Array(nx * nz), n = ring.length, seg = [];
-    for (let k = 0; k < n; k++) { const [ax, az] = ring[k], [bx, bz] = ring[(k + 1) % n], ex = bx - ax, ez = bz - az; seg.push([ax, az, ex, ez, ex * ex + ez * ez || 1e-9]); }
-    for (let j = 0; j < nz; j++) {
-        const z = z0 + j * res, xs = [];
-        for (const [ax, az, ex, ez] of seg) { const bz = az + ez; if ((az > z) !== (bz > z)) xs.push(ax + ex * (z - az) / ez); }
-        xs.sort((a, b) => a - b);
-        for (let i = 0, c = 0; i < nx; i++) {
-            const x = x0 + i * res; while (c < xs.length && xs[c] < x) c++;
-            let best = 1e18; for (const [ax, az, ex, ez, l2] of seg) { const t = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / l2)), dx = x - ax - ex * t, dz = z - az - ez * t, d2 = dx * dx + dz * dz; if (d2 < best) best = d2; }
-            D[i + j * nx] = Math.sqrt(best) * (c % 2 ? -1 : 1);
+export function ringDistance(ring, { pad = 14, res = 0.75, far = 1e3 } = {}) {
+    const bb = polyBox(ring), x0 = bb.x0 - pad, z0 = bb.z0 - pad;
+    const nx = Math.ceil((bb.x1 - bb.x0 + 2 * pad) / res) + 1, nz = Math.ceil((bb.z1 - bb.z0 + 2 * pad) / res) + 1;
+    const D = new Float32Array(nx * nz);
+    const edges = ring.map(([ax,az],i) => {
+        const [bx,bz] = ring[(i+1)%ring.length], ex = bx-ax, ez = bz-az;
+        return {ax, az, ex, ez, l2: ex*ex + ez*ez || 1e-9, centre2:0};
+    });
+    function distance2(x, z, e) {
+        const px = x-e.ax, pz = z-e.az;
+        const t = Math.max(0, Math.min(1, (px*e.ex + pz*e.ez) / e.l2));
+        const dx = px-e.ex*t, dz = pz-e.ez*t;
+        return dx*dx + dz*dz;
+    }
+
+    // A sample is at most R from its tile centre. The closest edge there
+    // is at most d + R away at the sample, and any edge beyond d + 2R
+    // at the centre must be farther. Keep ties and round the bound out.
+    const side = 8, diameter = Math.SQRT2 * (side-1) * res;
+    const nearby = [];
+    for (let row=0; row<nz; row+=side) for (let col=0; col<nx; col+=side) {
+        const x = x0 + (col + (side-1)/2)*res, z = z0 + (row + (side-1)/2)*res;
+        let nearest = Infinity;
+        for (const edge of edges) {
+            edge.centre2 = distance2(x,z,edge);
+            if (edge.centre2 < nearest) nearest = edge.centre2;
+        }
+        const limit = (Math.sqrt(nearest) + diameter + 1e-8) ** 2;
+        nearby.length = 0;
+        for (const edge of edges) if (edge.centre2 <= limit) nearby.push(edge);
+        const endRow = Math.min(row+side,nz), endCol = Math.min(col+side,nx);
+        for (let j=row; j<endRow; j++) for (let i=col; i<endCol; i++) {
+            const sx = x0 + i*res, sz = z0 + j*res;
+            let best = Infinity;
+            for (let k=0; k<nearby.length; k++) best = Math.min(best,distance2(sx,sz,nearby[k]));
+            D[i + j*nx] = Math.sqrt(best);
+        }
+    }
+    // Inside/outside still needs all crossings of each row, including
+    // distant segments. As before, a sample exactly on a crossing uses <.
+    const xs = [];
+    for (let j=0; j<nz; j++) {
+        const z = z0 + j*res;
+        xs.length = 0;
+        for (const {ax, az, ex, ez} of edges)
+            if ((az > z) !== (az+ez > z)) xs.push(ax + ex*(z-az)/ez);
+        xs.sort((a,b)=>a-b);
+        for (let i=0, c=0; i<nx; i++) {
+            const x = x0 + i*res;
+            while (c<xs.length && xs[c]<x) c++;
+            if (c%2) D[i + j*nx] = -D[i + j*nx];
         }
     }
     return (x, z) => {
@@ -67,6 +128,36 @@ export const BOAT_LINES = {
     done: ['V-ați descurcat. Mai rar, pe-aici.', "You managed. That's rarer than you'd think."],
 };
 const WRITERS = ['Mihai Eminescu', 'Ion Creangă', 'Ion Luca Caragiale', 'Vasile Alecsandri', 'George Coșbuc', 'Alexandru Vlahuță', 'Bogdan Petriceicu Hasdeu', 'Duiliu Zamfirescu', 'Titu Maiorescu', 'Nicolae Bălcescu', 'Alexandru Odobescu', 'Ștefan Octavian Iosif'];
+
+// La Șahiști is a single mapped attraction, not six surveyed table positions.
+// Run the two estimated rows parallel to w39517732 (1.05 m south per 3.4 m
+// east), with the middle table of the near row on the node, clear of the kerb.
+export function drawChessTables(ctx, b, ch) {
+    // All park grades are in place. Apply the backdrop's street settlement
+    // now so the stools and both games share the final walking surface.
+    ctx.ground.settle();
+    const tables = [];
+    for (let i = 0; i < 6; i++) {
+        const col = i % 3 - 1, x = ch.x + col * 3.4, z = ch.z + col * 1.05 + Math.floor(i / 3) * 3.6;
+        const y = ctx.ground.heightAt(x, z);
+        b.cyl(x, y, z, .22, .72, '#b8b3a8', 'concrete', 8);
+        b.box(x, y + .72, z, .95, .08, .95, '#cfcac0', 'concrete');
+        // Backgammon (index 2) and the chess problem (4) supply their own boards.
+        if (i !== 2 && i !== 4) {
+            b.box(x, y + .805, z, .6, .01, .6, '#3a3a3a', 'paint');
+            for (let rank = 0; rank < 8; rank++) for (let file = 0; file < 8; file++) if ((rank + file) % 2 === 0)
+                b.box(x + (file - 3.5) * .075, y + .816, z + (rank - 3.5) * .075, .075, .003, .075, '#e8e4d8', 'paint');
+        }
+        for (const s of [-1, 1]) {
+            const sx = x + s * .95;
+            b.box(sx, y, z, .4, .45, .4, '#b8b3a8', 'concrete');
+            ctx.box(sx, z, .2, .2, 0, { prop: true, y, h: .45 });
+        }
+        ctx.box(x, z, .55, .55, 0, { prop: true, y, h: .8 });
+        tables.push({ x, z, y });
+    }
+    return tables;
+}
 
 export default {
     env: { fogFar: 2600, ambientCity: 0.2, groundAlbedo: 0.1 },
@@ -139,8 +230,7 @@ export default {
             const x = q.cx + nx * 3.3, z = q.cz + nz * 3.3, P = (u, v) => [q.cx + tx * u + nx * v, q.cz + tz * u + nz * v];
             return { x, z, heading: Math.atan2(nx, nz), n: 6, pad: [P(-3.6, 1.4), P(3.6, 1.4), P(3.6, 4.7), P(-3.6, 4.7)] };
         })();
-        // footbridges over the lake (OSM bridge ways), note 35: smooth arched decks (walkable surface follows the arch), white
-        // stone fascia girders, continuous cast-iron railings; the lakeside railing opens where a bridge or a path meets the shore
+        // Footbridges over the lake follow the mapped ways. Podul de Nuc has an asphalt deck and sculpted cement rails.
         const bridges = lake ? d.ways.filter((w) => w.bridge && w.bridge !== 'no' && ['footway', 'path', 'pedestrian'].includes(w.k) && w.pts.some(([x, z]) => inPoly(x, z, lake) || distPolyline(x, z, [...lake, lake[0]]).d < 8 || swanWater(x, z))) : [];
         const shorePaths = d.ways.filter((w) => ['footway', 'path', 'pedestrian', 'steps'].includes(w.k) && !(w.bridge && w.bridge !== 'no'));
         // (round 3, 2026-11-13) a deck is as wide as its mapped man_made=bridge outline where one holds it (Podul Mare
@@ -151,6 +241,9 @@ export default {
             const pts = w.pts, Ltot = (() => { let L = 0; for (let k = 1; k < pts.length; k++) L += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); return L; })(); if (Ltot < 2) continue;
             const mid = pts[Math.floor(pts.length / 2)], ol = outlines.find((a) => inPoly(mid[0], mid[1], a.poly) || inPoly((pts[0][0] + pts[pts.length - 1][0]) / 2, (pts[0][1] + pts[pts.length - 1][1]) / 2, a.poly));
             const olW = ol ? Math.abs(polyArea(ol.poly)) / Math.max(1, Ltot) : null, beam = (ol?.['bridge:structure'] || BRIDGE_STRUCTURE[ol?.id]) === 'beam';
+            const walnut = podulDeNuc.matches(w, ol), main = podulMare.matches(w, ol);
+            const finish = walnut ? podulDeNuc : main ? podulMare :
+                { deck: '#b9ada0', fascia: '#eeeae1', soffit: '#cfc8bb', material: 'stone' };
             const ya = g.heightAt(...pts[0]), yb = g.heightAt(...pts[pts.length - 1]), rise = beam ? 0.3 : Math.min(1.6, 0.5 + Ltot * 0.06), W = olW ? Math.max(2.2, Math.min(7, olW)) : 2.8;
             bridgeInfo.push({ way: w.id, outline: ol?.id || null, name: ol?.name || null, W: +W.toFixed(2), beam });
             const samp = []; { let acc = 0; for (let k = 1; k < pts.length; k++) { const [ax, az] = pts[k - 1], [bx, bz] = pts[k], L = Math.hypot(bx - ax, bz - az); const n = Math.max(1, Math.ceil(L / 0.6)); for (let q = (k === 1 ? 0 : 1); q <= n; q++) { const t = q / n; samp.push({ x: ax + (bx - ax) * t, z: az + (bz - az) * t, s: acc + L * t }); } acc += L; } }
@@ -160,14 +253,20 @@ export default {
             for (let k = 1; k < samp.length; k++) {
                 const A = samp[k - 1], B = samp[k], hw = W / 2;
                 const P = (q, sd, dy) => [q.x + q.nx * sd * hw, q.y + dy, q.z + q.nz * sd * hw];
-                b.quad(P(A, 1, 0), P(B, 1, 0), P(B, -1, 0), P(A, -1, 0), '#b9ada0', 'stone'); b.quad(P(A, -1, 0), P(B, -1, 0), P(B, 1, 0), P(A, 1, 0), '#b9ada0', 'stone');
+                if (main) podulMare.pave(b, A, B, W, P);
+                else b.quad(P(A, 1, 0), P(B, 1, 0), P(B, -1, 0), P(A, -1, 0), finish.deck, finish.material);
+                b.quad(P(A, -1, 0), P(B, -1, 0), P(B, 1, 0), P(A, 1, 0), finish.deck, finish.material);
+                if (walnut) podulDeNuc.curb(b, A, B, hw, P);
                 const dA = 0.35 + (1 - Math.sin(Math.max(0, Math.min(1, A.s / Ltot)) * Math.PI)) * 0.25, dB = 0.35 + (1 - Math.sin(Math.max(0, Math.min(1, B.s / Ltot)) * Math.PI)) * 0.25;
-                for (const sd of [-1, 1]) { const a0 = P(A, sd * 1.04, 0.08), b0 = P(B, sd * 1.04, 0.08), a1 = P(A, sd * 1.04, -dA), b1 = P(B, sd * 1.04, -dB); b.quad(a1, b1, b0, a0, '#eeeae1', 'stone'); b.quad(a0, b0, b1, a1, '#eeeae1', 'stone'); }
-                b.quad(P(A, -1.04, -dA), P(B, -1.04, -dB), P(B, 1.04, -dB), P(A, 1.04, -dA), '#cfc8bb', 'stone');
+                for (const sd of [-1, 1]) { const a0 = P(A, sd * 1.04, 0.08), b0 = P(B, sd * 1.04, 0.08), a1 = P(A, sd * 1.04, -dA), b1 = P(B, sd * 1.04, -dB); b.quad(a1, b1, b0, a0, finish.fascia, finish.material); b.quad(a0, b0, b1, a1, finish.fascia, finish.material); }
+                b.quad(P(A, -1.04, -dA), P(B, -1.04, -dB), P(B, 1.04, -dB), P(A, 1.04, -dA), finish.soffit, finish.material);
             }
             for (const sd of [-1, 1]) {
-                const rp = samp.map((q) => [q.x + q.nx * sd * (W / 2 - 0.08), q.z + q.nz * sd * (W / 2 - 0.08)]), yOf = (x, z) => { let bi = 0, bd = 1e9; rp.forEach(([px, pz], k) => { const dd = (px - x) ** 2 + (pz - z) ** 2; if (dd < bd) { bd = dd; bi = k; } }); return samp[bi].y; };
-                railing(b, rp, yOf, { h: 1.05, post: 1.2, color: '#1f2a26', r: 0.025 });
+                const railEdge = main ? podulMare.clearWidth / 2 : W / 2 - .08;
+                const rp = samp.map((q) => [q.x + q.nx * sd * railEdge, q.z + q.nz * sd * railEdge]), yOf = (x, z) => { let bi = 0, bd = 1e9; rp.forEach(([px, pz], k) => { const dd = (px - x) ** 2 + (pz - z) ** 2; if (dd < bd) { bd = dd; bi = k; } }); return samp[bi].y; };
+                if (walnut) podulDeNuc.railing(b, rp, samp, sd);
+                else if (main) podulMare.railing(b, ctx, rp, samp, sd);
+                else railing(b, rp, yOf, { h: 1.05, post: 1.2, color: '#1f2a26', r: 0.025 });
                 for (let k = 1; k < rp.length; k++) { const [ax, az] = rp[k - 1], [bx, bz] = rp[k]; ctx.collider({ wall: true, ax, az, bx, bz, y0a: samp[k - 1].y - 0.3, y1a: samp[k - 1].y + 1.1, y0b: samp[k].y - 0.3, y1b: samp[k].y + 1.1, x: (ax + bx) / 2, z: (az + bz) / 2, r: Math.hypot(bx - ax, bz - az) / 2 + 0.5 }); }
             }
             const deck = [...samp.map((q) => [q.x + q.nx * (W / 2 - 0.1), q.z + q.nz * (W / 2 - 0.1)]), ...samp.map((q) => [q.x - q.nx * (W / 2 - 0.1), q.z - q.nz * (W / 2 - 0.1)]).reverse()];
@@ -175,6 +274,8 @@ export default {
             w._samp = samp;
         }
         ctx.extras.bridges = bridgeInfo;
+        const monte = prepareMonteCarlo(ctx, lake, shoreY);
+        const bandstand = prepareBandstand(ctx);
         // lake edge: a granite kerb (0.45 m coping, a vertical face down into the water, darker below the waterline) on a dark
         // lake bed; a low cast-iron railing on the coping, open at the landing, the bridge heads and paths reaching the shore;
         // weeping willows on the banks, leaning over the water
@@ -182,6 +283,7 @@ export default {
             const n = lake.length, Oc = ringOffset(lake, 0.45), yTop = shoreY + 0.07, yBed = level - 1.25, kerb = new GeoBatch();
             for (let i = 0; i < n; i++) {
                 const P0 = lake[i], P1 = lake[(i + 1) % n], O0 = Oc[i], O1 = Oc[(i + 1) % n], V = ([x, z], y) => [x, y, z];
+                if (monte?.glazed((P0[0]+P1[0])/2, (P0[1]+P1[1])/2)) continue;
                 kerb.quad(V(P0, yTop), V(P1, yTop), V(O1, yTop), V(O0, yTop), '#bdb6a8', 'stone'); kerb.quad(V(O0, yTop), V(O1, yTop), V(P1, yTop), V(P0, yTop), '#bdb6a8', 'stone');
                 for (const [ya, yb, c] of [[yTop, level + 0.1, '#a9a294'], [level + 0.1, yBed, '#4c4b40']]) { kerb.quad(V(P0, ya), V(P1, ya), V(P1, yb), V(P0, yb), c, 'stone'); kerb.quad(V(P0, yb), V(P1, yb), V(P1, ya), V(P0, ya), c, 'stone'); }
                 kerb.quad(V(O0, yTop), V(O1, yTop), V(O1, shoreY - 0.3), V(O0, shoreY - 0.3), '#a59e90', 'stone'); kerb.quad(V(O0, shoreY - 0.3), V(O1, shoreY - 0.3), V(O1, yTop), V(O0, yTop), '#a59e90', 'stone');
@@ -213,7 +315,15 @@ export default {
                 if (half > .9) { lw.splice(k.i + 1, 0, [k.cx - ux * half, k.cz - uz * half], [k.cx + ux * half, k.cz + uz * half]); rinkSite.shore = { x: k.cx, z: k.cz, ux, uz, y: yTop, level, w: half * 2 }; } }
             const open = (x, z) => (rinkSite?.shore && Math.hypot(x - rinkSite.shore.x, z - rinkSite.shore.z) < rinkSite.shore.w / 2 - .04) || (landing && Math.hypot(x - landing.x, z - landing.z) < 8) || bridges.some((w) => distPolyline(x, z, w.pts).d < 2.6) || shorePaths.some((w) => { const e0 = w.pts[0], e1 = w.pts[w.pts.length - 1]; return [e0, e1].some(([ex, ez]) => Math.hypot(ex - x, ez - z) < 2.2) && distPolyline(x, z, w.pts).d < 1.8; });
             let run = []; const flush = () => { if (run.length >= 2) { railing(b, run, () => yTop, { h: 0.75, post: 2.4, color: '#22292a', r: 0.022 }); for (let i = 1; i < run.length; i++) { const [ax, az] = run[i - 1], [bx, bz] = run[i]; ctx.collider({ wall: true, ax, az, bx, bz, y0a: level - 3, y1a: level + 4, y0b: level - 3, y1b: level + 4, x: (ax + bx) / 2, z: (az + bz) / 2, r: Math.hypot(bx - ax, bz - az) / 2 + 0.5 }); } } run = []; };
-            for (let i = 0; i < lw.length; i++) { const [x, z] = lw[i]; if (open(x, z)) { flush(); continue; } if (i > 0 && open((x + lw[i - 1][0]) / 2, (z + lw[i - 1][1]) / 2)) flush(); run.push([x, z]); }
+            for (let i = 0; i < lw.length; i++) {
+                const [x, z] = lw[i];
+                if (open(x, z)) { flush(); continue; }
+                if (i > 0) {
+                    const mx = (x + lw[i-1][0]) / 2, mz = (z + lw[i-1][1]) / 2;
+                    if (open(mx,mz) || monte?.glazed(mx,mz)) flush();
+                }
+                run.push([x,z]);
+            }
             flush();
             // willows: about every 14 m of bank, 2.2-3.4 m back from the kerb (their curtains hang out over the water)
             const ends = shorePaths.flatMap(w => [w.pts[0], w.pts[w.pts.length - 1]]), back0 = ringOffset(lake, 1);
@@ -229,6 +339,7 @@ export default {
         const rink = osmPoly(d, 'w1508293151');
         // (the rink itself, its boards, skaters and attendant: skate-rink.js, built below once its plaque has a place)
         // the Writers' Rotunda: 12 busts on plinths round a paved circle
+        const park = osmPoly(d, 'w16291869'), furniture = park && parkFurniture(d,park);
         const rot = d.pois.find((p) => p.id === 'n473428600') || { x: -162.6, z: 27.1 };
         // (fidelity pass 2026-11-12) OSM maps the twelve busts one by one (nodes 10877381995–10877399406): they stand on a ring
         // of about 21 m radius, not 10.5 m, and the twelfth writer is B. P. Hasdeu (the scene had Delavrancea). Each bust now
@@ -238,23 +349,11 @@ export default {
         { const y = g.heightAt(rot.x, rot.z); ctx.painter.custom((x, T, k) => { const [px, py] = T(rot.x, rot.z); x.fillStyle = '#b8b0a2'; x.beginPath(); x.arc(px, py, (rotR + 3) * k, 0, 7); x.fill(); x.fillStyle = '#6c8a44'; x.beginPath(); x.arc(px, py, (rotR - 4.5) * k, 0, 7); x.fill(); });
             rotBusts.forEach(({ name: nm, x, z }) => { const yaw = Math.atan2(rot.x - x, rot.z - z); b.box(x, y, z, 0.7, 1.75, 0.7, '#d8d4cb', 'stone', yaw); b.box(x, y + 1.75, z, 0.82, 0.1, 0.82, '#e4e0d7', 'stone', yaw); b.sphere(x, y + 2.02, z, 0.42, 0.2, 0.24, '#f1efe9', 'stone', 10, 6); b.cyl(x, y + 2.1, z, 0.08, 0.16, '#f1efe9', 'stone', 8); b.sphere(x, y + 2.42, z, 0.15, 0.19, 0.17, '#f1efe9', 'stone', 10, 8); ctx.circle(x, z, 0.5, 2.8); signs.push({ x: x + Math.sin(yaw) * 0.42, y: y + 1.05, z: z + Math.cos(yaw) * 0.42, yaw, w: 0.78, h: 0.24, text: nm.toUpperCase(), bg: '#d8d4cb', fg: '#2a2a2a', border: false }); });
             const angs = rotBusts.map((q) => Math.atan2(q.z - rot.z, q.x - rot.x)).sort((m, n) => m - n);
-            for (let i = 0; i < 12; i++) { const a0 = angs[i], a1 = i < 11 ? angs[i + 1] : angs[0] + Math.PI * 2; if (a1 - a0 < 0.3) continue; const a = (a0 + a1) / 2; bench(b, rot.x + Math.cos(a) * (rotR + 0.6), y, rot.z + Math.sin(a) * (rotR + 0.6), Math.atan2(-Math.cos(a), -Math.sin(a)), '#6e5a42', '#2e3236'); } }
+            for (let i = 0; i < 12; i++) { const a0 = angs[i], a1 = i < 11 ? angs[i + 1] : angs[0] + Math.PI * 2; if (a1 - a0 < 0.3) continue; const a = (a0 + a1) / 2; furniture?.extra(rot.x + Math.cos(a) * (rotR + 0.6), rot.z + Math.sin(a) * (rotR + 0.6), Math.atan2(-Math.cos(a), -Math.sin(a)), 'rotunda'); } }
         // "La Șahiști": concrete chess tables, players, onlookers
         const ch = d.pois.find((p) => p.id === 'n473428599') || { x: -134.5, z: 78.6 };
-        const chessTables = [];
-        {
-            const y = g.heightAt(ch.x, ch.z);
-            for (let i = 0; i < 6; i++) {
-                const x = ch.x + (i % 3) * 3.4 - 3.4, z = ch.z + Math.floor(i / 3) * 3.6 - 1.8;
-                b.cyl(x,y,z,.22,.72,'#b8b3a8','concrete',8);b.box(x,y+.72,z,.95,.08,.95,'#cfcac0','concrete');
-                // Table2 keeps its source concrete base and two seats; the
-                // scene-owned full backgammon board replaces its chess paint.
-                // Table 5 (index 4) is set for the chess problem: chess-puzzle.js paints its board with a1 at the visitor's left.
-                if(i!==2&&i!==4){b.box(x,y+.805,z,.6,.01,.6,'#3a3a3a','paint');for(let rank=0;rank<8;rank++)for(let file=0;file<8;file++)if((rank+file)%2===0)b.box(x+(file-3.5)*.075,y+.816,z+(rank-3.5)*.075,.075,.003,.075,'#e8e4d8','paint');}
-                for(const s of [-1,1])b.box(x+s*.95,y,z,.4,.45,.4,'#b8b3a8','concrete');
-                ctx.box(x,z,.55,.55,0,{prop:true,h:.8});chessTables.push([x,z]);
-            }
-        }
+        const chessTables = drawChessTables(ctx, b, ch);
+        const spectators = { x: ch.x, z: chessTables[4].z + 2.2, r: 2.5 };
         // French Heroes monument, Sissi Stefanidi spring, the pole clock at the Regina Elisabeta gate
         const fh = d.pois.find((p) => p.id === 'n473428601'); if (fh) { const y = g.heightAt(fh.x, fh.z); b.box(fh.x, y, fh.z, 3.2, 1.0, 3.2, '#bdb6a8', 'stone'); b.box(fh.x, y + 1, fh.z, 2.2, 3.2, 1.6, '#d6cfc0', 'stone'); b.sphere(fh.x, y + 4.8, fh.z, 0.55, 0.9, 0.5, '#3f4a3c', 'bronze', 10, 8); ctx.box(fh.x, fh.z, 1.6, 1.6, 0, { y0: y - 1, y1: y + 6 }); }
         const ck = d.pois.find((p) => p.id === 'n10864971740'); if (ck) { const y = g.heightAt(ck.x, ck.z); b.cyl(ck.x, y, ck.z, 0.12, 4.2, '#25332c', 'metal', 8); b.box(ck.x, y + 4.2, ck.z, 0.9, 0.9, 0.9, '#25332c', 'metal'); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, c = clockFace(0.78, { timeZone: 'Europe/Bucharest', ink: '#1d1d1d', ring: '#1d1d1d' }); c.position.set(ck.x + Math.sin(a) * 0.46, y + 4.65, ck.z + Math.cos(a) * 0.46); c.rotation.y = a; ctx.add(c); } signs.push({ x: ck.x, y: y + 5.45, z: ck.z + 0.46, yaw: 0, w: 1.2, h: 0.28, text: 'CIȘMIGIU', bg: '#25332c', fg: '#e8d9a8', border: false }); ctx.circle(ck.x, ck.z, 0.2, 5); }
@@ -268,13 +367,69 @@ export default {
                 else if (q.historic === 'memorial' && ['stele', 'war_memorial'].includes(q.memorial)) { const y = g.heightAt(q.x, q.z); b.box(q.x, y, q.z, 1.6, 0.3, 1.0, '#bdb6a8', 'stone', yaw); b.box(q.x, y + 0.3, q.z, 1.1, 2.3, 0.5, '#d6cfc0', 'stone', yaw); ctx.box(q.x, q.z, 0.8, 0.5, yaw, { y0: y - 1, y1: y + 2.8 }); plate({ ...q, x: q.x - Math.sin(yaw) * 0.1, z: q.z - Math.cos(yaw) * 0.1 }, yaw, 1.5, 0.9); }
                 else if (q.amenity === 'fountain') { const y = g.heightAt(q.x, q.z); b.box(q.x, y, q.z, 1.8, 0.5, 1.2, '#bdb6a8', 'stone', yaw); b.box(q.x - Math.sin(yaw) * 0.35, y + 0.5, q.z - Math.cos(yaw) * 0.35, 1.5, 1.5, 0.45, '#d6cfc0', 'stone', yaw); b.box(q.x + Math.sin(yaw) * 0.2, y + 0.5, q.z + Math.cos(yaw) * 0.2, 1.0, 0.06, 0.5, '#4d6a70', 'water', yaw); ctx.box(q.x, q.z, 0.9, 0.6, yaw, { y0: y - 1, y1: y + 2 }); plate(q, yaw, 1.7, 1.2); } }
         }
-        ctx.add(b.build('cismigiu'));
+        const matOverrides = b.parts.has('mare-setts') ? { 'mare-setts': podulMare.paving() } : {};
+        ctx.add(b.build('cismigiu', { matOverrides }));
         const SA = signAtlas(signs, { name: 'cismigiu-signs', night: 0.3 }); if (SA) ctx.add(SA);
         // ground, dense old trees, lamps, benches (OSM benches + rows along the lake)
         ctx.terrainOpts = { bg: '#6a8444', bgMask: 'grass', innerPx: 2048, innerStep: 2, outerStep: 16, outerPad: 600, cutouts: lake ? [lake] : [] };
         ctx.roadOpts = { pad: 90, look: { cell: 96 } }; // (street geometry only near the park: the canopy leaves little of the triangle budget)
-        bucBackdrop(ctx, { lampStyle: 'lantern', lampColor: '#22262a', lampH: 4.2, lampPad: 5, treeLod: { cap: 1800, max: 380 }, lampOpts: { spacing: 26, kinds: ['footway', 'path', 'pedestrian'] }, streetTreeOpts: { kinds: ['secondary', 'tertiary'], prob: 0.6 }, areaTreeOpts: { kinds: ['wood', 'forest', 'park'], density: 1 / 140, conifer: 0.08 } });
-        const park = osmPoly(d, 'w16291869');
+        ctx.roadOpts.detailWays = new Set(domnitaWays);
+        // The shared backdrop still owns bins, other furniture and seats
+        // outside the garden. Only park benches use the row layout below.
+        const finishEforie = prepareEforie(ctx);
+        const finishSplai = prepareSplai(ctx);
+        const finishRadisson = prepareRadissonCourt(ctx);
+        const finishChapel = prepareCalvineum(ctx);
+        const finishSchitu = prepareSchituCourt(ctx);
+        const west = prepareWestApartments(ctx);
+        const finishResidence = prepareParkResidence(ctx);
+        const finishBrezoianu = prepareBrezoianuPark(ctx);
+        const finishDona = prepareDonaWing(ctx);
+        const courts = prepareCourts(ctx);
+        if (furniture) ctx.data = furniture.backdrop;
+        try {
+            ctx.data = veneziaBackdrop(kogalniceanuBackdrop(ctx.data));
+            if (courts) ctx.data = courts.backdrop(ctx.data);
+            bucBackdrop(ctx, { wallOpenings:west?.openings, lampStyle: 'lantern', lampColor: '#22262a', lampH: 4.2, lampPad: 5, treeLod: { cap: 1800, near: 55, max: 165 }, lampOpts: { spacing: 26, kinds: ['footway', 'path', 'pedestrian'] }, streetTreeOpts: { kinds: ['secondary', 'tertiary'], prob: 0.6 }, areaTreeOpts: { kinds: ['wood', 'forest', 'park'], density: 1 / 140, conifer: 0.08 } });
+        } finally { ctx.data = d; }
+        centralFronts(ctx);
+        domnitaAnastasia(ctx);
+        finishEforie?.();
+        finishSplai?.();
+        finishRadisson?.();
+        finishChapel?.();
+        monte?.finish();
+        bandstand?.finish();
+        finishSchitu?.();
+        west?.finish();
+        finishResidence?.();
+        finishBrezoianu?.();
+        finishDona?.();
+        addStirbei(ctx);
+        addKogalniceanu(ctx);
+        addVenezia(ctx);
+        addEliade(ctx);
+        addPoiana(ctx);
+        addElisabeta(ctx);
+        courts?.finish();
+        apaNovaFront(ctx);
+        if (furniture) {
+            // Only add the estimated lakeside seats on dry land with the
+            // entire bench clear of paved paths, kerbs and mapped furniture.
+            if (lake) {
+                const line = offsetPolyline([...lake, lake[0]], polyArea(lake)>0 ? -4.2 : 4.2);
+                for (let i=3; i<line.length; i+=9) {
+                    const [x,z] = line[i], [u,v] = line[i-1];
+                    if (monte?.contains(x,z)) continue;
+                    if (Math.hypot(x-ch.x,z-ch.z)<8 || lakeD(x,z)<1.4 || swanWater(x,z)) continue;
+                    furniture.extra(x,z,Math.atan2(u-x,v-z)+Math.PI/2,'lake');
+                }
+            }
+            const batch = new GeoBatch();
+            drawParkSeats(ctx,batch,furniture.seats);
+            ctx.add(batch.build('cismigiu-benches'));
+            ctx.extras.parkFurniture = { seats:furniture.seats, bins:furniture.bins, summary:furniture.summary };
+        }
         // (round 2, 2026-11-12) The garden's front on Bd. Regina Elisabeta is closed by a green iron railing on a low
         // stone base, with the trees right behind it (Street View from Bd. Regina Elisabeta 59, looking east). OSM maps
         // only its three pieces round the gate recess (ways 1478446281 / 1478446287 / 1478446288, fence_type=metal);
@@ -291,15 +446,20 @@ export default {
         // OSM: asphalt 3 m, paving 2.6 m, setts 2.4 m); low green hoop borders along the lawn edges, as in Bucharest parks.
         if (park) {
             const pr = rng(77), pb = polyBox(park);
-            ctx.painter.custom((x, T, k) => { x.save(); x.beginPath(); park.forEach(([wx, wz], i) => { const [px, py] = T(wx, wz); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.closePath(); x.clip();
+            ctx.painter.custom((x, T, k, isMask) => { if (isMask) return; x.save(); x.beginPath(); park.forEach(([wx, wz], i) => { const [px, py] = T(wx, wz); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.closePath(); x.clip();
                 for (let i = 0; i < 2600; i++) { const wx = pb.x0 + pr() * (pb.x1 - pb.x0), wz = pb.z0 + pr() * (pb.z1 - pb.z0), [px, py] = T(wx, wz), rr = (2 + pr() * 7) * k;
                     x.fillStyle = pr() < 0.55 ? `rgba(48,74,30,${0.05 + pr() * 0.07})` : pr() < 0.6 ? `rgba(150,150,80,${0.05 + pr() * 0.06})` : `rgba(110,140,60,${0.05 + pr() * 0.06})`; x.beginPath(); x.ellipse(px, py, rr, rr * (0.5 + pr() * 0.5), pr() * 3, 0, 7); x.fill(); }
                 x.restore(); });
-            const parkWays = d.ways.filter((w) => ['footway', 'path', 'pedestrian'].includes(w.k) && !(w.bridge && w.bridge !== 'no') && w.pts.length > 1 && w.pts.some(([x, z]) => inPoly(x, z, park)));
-            const look = (w) => w.surface === 'sett' ? { W: 2.4, c: '#8a847a', m: 'cobble' } : /paving|concrete/.test(w.surface || '') ? { W: 2.6, c: '#aaa497', m: 'slab' } : w.surface === 'dirt' ? { W: 1.6, c: '#9c8a6c', m: 'dirt' } : { W: 3.0, c: '#5d5d58', m: 'asphalt' };
-            for (const w of parkWays) { const L2 = look(w); ctx.painter.line(w.pts, L2.W + 0.36, '#bdb7aa', 'slab'); }
-            for (const w of parkWays) { const L2 = look(w); ctx.painter.line(w.pts, L2.W, L2.c, L2.m); }
-            if (bikeDock) ctx.painter.poly(bikeDock.pad, '#aaa497', 'slab');
+            const parkWays = furniture.ways, look = parkPathLook;
+            if (bikeDock) {
+                // The flush rectangular pad meets the alley without a stone lip.
+                const [a,b,c,d] = bikeDock.pad, mid = (p,q) => [(p[0]+q[0])/2,(p[1]+q[1])/2];
+                ctx.painter.line([mid(a,d),mid(b,c)], Math.hypot(a[0]-d[0],a[1]-d[1]), '#aaa497', 'slab', { path: true, cap: 'butt' });
+            }
+            for (const w of parkWays) {
+                const { W, c, m, border } = look(w);
+                ctx.painter.line(w.pts, W, c, m, { path: true, border });
+            }
             // hoop borders: a strip of overlapping low hoops (alpha-tested), 0.45 m off the kerb, broken where another alley,
             // a bridge or the lake comes close
             const hoopTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x = c.getContext('2d'); x.clearRect(0, 0, 256, 64); x.strokeStyle = '#ffffff'; x.lineWidth = 3.2;
@@ -315,8 +475,10 @@ export default {
                 for (const sd of [-1, 1]) { const line = offsetPolyline(w.pts, sd * off); let run = [];
                     const flush = () => { for (let i = 1; i < run.length; i++) { const [ax, az] = run[i - 1], [bx, bz] = run[i], l = Math.hypot(bx - ax, bz - az), ya = g.heightAt(ax, az), yb = g.heightAt(bx, bz); hoopM += l; hb.quad([ax, ya, az], [bx, yb, bz], [bx, yb + 0.32, bz], [ax, ya + 0.32, az], '#ffffff', 'hoop', [0, 0, l / 0.5, 0, l / 0.5, 1, 0, 1]); } run = []; };
                     for (let i = 1; i < line.length; i++) { const [ax, az] = line[i - 1], [bx, bz] = line[i], l = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(l / 1)); for (let q = (i === 1 ? 0 : 1); q <= n; q++) { const x = ax + (bx - ax) * q / n, z = az + (bz - az) * q / n;
-                        const ok = inPoly(x, z, park) && clearOf(x, z, w) && !(lakeD && lakeD(x, z) < 1.5) && !bridges.some((bw) => distPolyline(x, z, bw.pts).d < 4) && !(bikeDock && Math.hypot(x - bikeDock.x, z - bikeDock.z) < 4.6);
-                        if (ok) run.push([x, z]); else flush(); } }
+                        const ok = inPoly(x, z, park) && clearOf(x, z, w) && !furniture.blockedHoop(x,z) && !(lakeD && lakeD(x, z) < 1.5) && !bridges.some((bw) => distPolyline(x, z, bw.pts).d < 4) && !(bikeDock && Math.hypot(x - bikeDock.x, z - bikeDock.z) < 4.6);
+                        // Leave an opening from the alley to the chess tables.
+                        const entrance = w.id === 'w39517732' && sd > 0 && Math.hypot(x - ch.x, z - ch.z) < 5.5;
+                        if (ok && !entrance && !monte?.contains(x,z) && !bandstand?.hasApron(x,z)) run.push([x, z]); else flush(); } }
                     flush(); } }
             if (hoopM) { ctx.add(hb.build('cismigiu-hoop-borders', { castShadow: false, matOverrides: { hoop: hoopMat } })); ctx.extras.hoopBordersM = Math.round(hoopM); }
         }
@@ -333,9 +495,18 @@ export default {
         const view = (t) => { const a = (320 * Math.PI) / 180, fx = Math.sin(a), fz = -Math.cos(a), u = (t.x - shore.x) * fx + (t.z - shore.z) * fz; if (u < -3 || u > 120) return true; const v = Math.abs((t.x - shore.x) * fz - (t.z - shore.z) * fx); return v > 3 + u * 0.18; };
         ctx.trees = ctx.trees.filter(view);
         ctx.extras.shore = shore;
-        // benches in pairs along the lake path
-        if (lake) { const bb2 = new GeoBatch(), L = offsetPolyline([...lake, lake[0]], polyArea(lake) > 0 ? -4.2 : 4.2); for (let i = 3; i < L.length; i += 9) { const [x, z] = L[i], [x2, z2] = L[i - 1], a = Math.atan2(x2 - x, z2 - z) + Math.PI / 2, y = g.heightAt(x, z); if (Math.hypot(x - ch.x, z - ch.z) < 8) continue; bench(bb2, x, y, z, a); ctx.box(x, z, 0.9, 0.3, a, { prop: true, h: 0.45 }); } ctx.add(bb2.build('lake-benches')); }
-        cityFiller(ctx, { ring: 600 });
+        if (furniture) {
+            ctx.trees = ctx.trees.filter(t => !furniture.blockedTree(t,spectators) ||
+                d.trees.some(([x,z]) => t.x===x && t.z===z));
+            // At forks generated lamps can land on adjacent walks or in
+            // the trees beside the tables. Keep mapped and bridge lights.
+            const chessTrees = ctx.trees.filter(t => Math.hypot(t.x-ch.x,t.z-ch.z)<10);
+            ctx.lampPoints = ctx.lampPoints.filter(p => p.noPost || !inPoly(p.x,p.z,park) ||
+                d.furniture.street_lamp.some(([x,z]) => p.x===x && p.z===z) ||
+                (!furniture.blockedPost(p.x,p.z) && !chessTrees.some(t=>Math.hypot(t.x-p.x,t.z-p.z)<.55)));
+        }
+        monte?.clearInferredProps();
+        bandstand?.clearInferredProps();
         // plaques, fun, postcard
         const PL = sp.plaques;
         if (ck) ctx.plaque(PL[0], ck.x + 3, ck.z - 3, Math.PI, { style: 'park', credit: 'Laid out by Wilhelm Mayer (from 1847), completed by Franz Harrer.' });
@@ -356,8 +527,8 @@ export default {
                 if (rinkApi.gangway) ctx.interactables.push({ kind: 'skating', x: rinkApi.gangway.landing.x, z: rinkApi.gangway.landing.z, source: 'w1508293151', r: 1.8, label: 'Step onto the ice (winter)', cond: s => winterSeason(s) && !rinkApi.active(), use: s => rinkApi.start(s) }); } }
         ctx.plaque(PL[3], rot.x + rotR + 4.5, rot.z + 2, Math.PI / 2, { style: 'bronze', credit: 'Writers\' Rotunda (1943); busts by several sculptors.' });
         ctx.plaque(PL[4], -40, 40, Math.PI / 2, { style: 'park' });
-        { const [x,z]=chessTables[4];chessPuzzle(ctx,{x,z,y:g.heightAt(ch.x,ch.z)+.8,source:ch.id,onDone:s=>bucActivity(s,'cismigiu','chess-problem','♟️ Mat în două','You solved the regular\'s problem before his clock ran out and won the bet at La Șahiști.'),onGame:s=>bucActivity(s,'cismigiu','chess-game','♟️ O partidă la La Șahiști','You played the regular a whole game of chess and did not lose.')}); }
-        { const [x,z]=chessTables[2];backgammonGame(ctx,{x,z,y:g.heightAt(ch.x,ch.z)+.8,source:ch.id,onDone:s=>bucActivity(s,'cismigiu','backgammon','🎲 A match at La Șahiști','You bore off all fifteen checkers and beat Doru, a park regular.')}); }
+        { const {x,z,y}=chessTables[4];chessPuzzle(ctx,{x,z,y:y+.8,source:ch.id,onDone:s=>bucActivity(s,'cismigiu','chess-problem','♟️ Mat în două','You solved the regular\'s problem before his clock ran out and won the bet at La Șahiști.'),onGame:s=>bucActivity(s,'cismigiu','chess-game','♟️ O partidă la La Șahiști','You played the regular a whole game of chess and did not lose.')}); }
+        { const {x,z,y}=chessTables[2];backgammonGame(ctx,{x,z,y:y+.8,source:ch.id,onDone:s=>bucActivity(s,'cismigiu','backgammon','🎲 A match at La Șahiști','You bore off all fifteen checkers and beat Doru, a park regular.')}); }
         if (bikeDock) { ctx.extras.bikeRental = addBikeRental(ctx, { x: bikeDock.x, z: bikeDock.z, heading: bikeDock.heading, n: bikeDock.n, name: 'Cișmigiu bike stand', colour: '#2f8f46' }); ctx.extras.bikeRentalSource = { sourced: false, estimatedLayout: true, x: bikeDock.x, z: bikeDock.z, displayedBikes: bikeDock.n }; }
         // activity: the boatman's errand from the landing to Podul Mare and back (the rink replaces the boats in winter)
         if (lake) {
@@ -411,8 +582,11 @@ export default {
             personas: { local_elder: 3.5, local_young: 3, local_parent: 2, kid: 1.4, tourist_fr: 1, tourist_it: 1 },
             walkers: 40, paths: ctx.footLines(),
             groups: [
-                ...chessTables.slice(0, 4).filter((_,i)=>i!==2).flatMap(([x, z]) => [{ x: x - 0.95, z, r: 0.05, n: 1, act: 'sit', yaw: Math.PI / 2, personas: ['local_elder'] }, { x: x + 0.95, z, r: 0.05, n: 1, act: 'sit', yaw: -Math.PI / 2, personas: ['local_elder'] }]),
-                { x: ch.x, z: ch.z + 4, r: 2.5, n: 6, act: 'watch', look: [ch.x, ch.z], personas: ['local_elder', 'local_elder', 'local_young'] },
+                ...chessTables.slice(0, 4).filter((_,i)=>i!==2).flatMap(({ x, z, y }) => [-1, 1].map(s => ({
+                    x: x + s * 0.95, z, y, r: 0, n: 1, act: 'sit', fixedYaw: true,
+                    yaw: -s * Math.PI / 2, personas: ['local_elder'],
+                }))),
+                { ...spectators, n: 6, act: 'watch', look: [ch.x, ch.z], personas: ['local_elder', 'local_elder', 'local_young'] },
                 { x: rot.x + 6, z: rot.z - 5, r: 3, n: 4, act: 'photo', look: [rot.x, rot.z], personas: ['tourist_fr', 'tourist_it', 'local_young'] },
                 { x: -40, z: 30, r: 3, n: 5, act: 'watch', look: [-60, 20], personas: ['kid', 'local_parent'] },
                 { x: -10, z: 120, r: 0.3, n: 1, act: 'watch', personas: ['vendor'] },

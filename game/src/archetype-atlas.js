@@ -3,6 +3,7 @@
 //  (split out of archetypes.js, spec 22)
 // ============================================================================
 import { makeCanvasTexture, makeRng } from './util.js';
+import { paintCurtainWall, paintStoreGlass } from './buildings.js';
 
 /** the archetype facade atlas (1024²: 16 tiles of 256 px), colours near white where the vertex colour should tint */
 export function archetypeAtlas() {
@@ -59,19 +60,7 @@ export function archetypeAtlas() {
             for (let i = 0; i <= 3; i++) fill('rgba(255,255,255,0.18)', x + i * 85.3 - 2, y, 4, S);
         }
         // 4 curtain wall: 4 modules × 2 storeys; vision glass + opaque spandrel band, aluminium mullions / transoms
-        { const [x, y] = at(4); fill('rgb(160,174,188)', x, y, S, S);
-            for (let f = 0; f < 2; f++) {
-                const fy = y + f * 128;
-                for (let m = 0; m < 4; m++) {
-                    const gr = ctx.createLinearGradient(x + m * 64, fy, x + m * 64 + 30, fy + 96);
-                    gr.addColorStop(0, 'rgb(186,198,210)'); gr.addColorStop(1, 'rgb(146,160,176)');
-                    ctx.fillStyle = gr; ctx.fillRect(x + m * 64, fy, 64, 98);
-                    fill('rgb(100,110,122)', x + m * 64, fy + 98, 64, 30); // spandrel
-                }
-                fill('rgb(222,226,230)', x, fy + 96, S, 4); fill('rgb(210,214,218)', x, fy + 126, S, 2);
-            }
-            for (let m = 0; m <= 4; m++) fill('rgb(226,230,234)', x + m * 64 - 2, y, 4, S);
-        }
+        paintCurtainWall(ctx, ...at(4), { tower: false, silver: true });
         // 5 panel: blank metal / composite cladding (malls, retail boxes): large panels, fine joints
         { const [x, y] = at(5); fill(g(236), x, y, S, S);
             for (let j = 0; j < 4; j++) for (let i = 0; i < 2; i++) fill(g(230 + Math.floor(R() * 14)), x + i * 128 + 1, y + j * 64 + 1, 126, 62);
@@ -84,8 +73,7 @@ export function archetypeAtlas() {
             for (let u = 0; u < 4; u++) {
                 const ux = x + u * 64;
                 fill('rgb(30,32,36)', ux, y, 64, 34); // fascia (dark: not lit as a sign band)
-                const gr = ctx.createLinearGradient(ux, y + 38, ux + 20, y + 238); gr.addColorStop(0, 'rgb(150,176,200)'); gr.addColorStop(0.45, 'rgb(104,134,164)'); gr.addColorStop(1, 'rgb(84,112,140)');
-                ctx.fillStyle = gr; ctx.fillRect(ux + 4, y + 38, 56, 200);
+                paintStoreGlass(ctx, ux + 4, y + 38, 56, 200, u);
                 fill('rgb(46,48,52)', ux + 4, y + 84, 56, 4); // transom
                 fill('rgb(46,48,52)', ux + 31, y + 88, 2, 150); // mullion
                 fill('rgba(255,255,255,0.12)', ux + 8, y + 92, 10, 140);
@@ -127,20 +115,7 @@ export function archetypeAtlas() {
             fill('rgba(0,0,0,0.12)', x, y + 236, S, 20);
         }
         // 12 curtain wall, unitised (towers): 2 modules × 4 storeys, thin spandrels, intermediate mullion
-        { const [x, y] = at(12); fill('rgb(150,166,176)', x, y, S, S);
-            for (let f = 0; f < 4; f++) {
-                const fy = y + f * 64;
-                for (let m = 0; m < 2; m++) {
-                    const gr = ctx.createLinearGradient(x + m * 128, fy, x + m * 128 + 60, fy + 52);
-                    gr.addColorStop(0, 'rgb(176,192,202)'); gr.addColorStop(1, 'rgb(138,156,168)');
-                    ctx.fillStyle = gr; ctx.fillRect(x + m * 128, fy, 128, 52);
-                    fill('rgb(108,118,128)', x + m * 128, fy + 52, 128, 12);
-                    fill('rgb(214,218,222)', x + m * 128 + 63, fy, 2, 52);
-                }
-                fill('rgb(220,224,228)', x, fy + 50, S, 3);
-            }
-            for (let m = 0; m <= 2; m++) fill('rgb(226,230,234)', x + m * 128 - 2, y, 4, S);
-        }
+        paintCurtainWall(ctx, ...at(12), { tower: true, silver: true });
         // 13 parking deck: slab edge, open level (dark, not glass: no rooms / lit windows), columns, parapet
         { const [x, y] = at(13); fill(g(222), x, y, S, S); speckle(x, y, S, S, 700, 0.06, 2);
             const oy = y + 26, oh = 134; // opening (v 0.37–0.9 of the level)

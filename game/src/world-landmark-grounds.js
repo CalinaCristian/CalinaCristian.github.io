@@ -5,6 +5,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { distPointSeg, landmarkHelpers, makeRng, pointInPolygon } from './util.js';
 import { geometrySurface } from './building-parts.js';
+import { WALL_TONES } from './building-wall-tones.js';
 import { roofMesh } from './building-roofs.js';
 import { triangulate } from './triangulate.js';
 import { bakeLiveSourceSurface, sourceSurfaceEligible, validateSourceSurface } from './building-surface-cache.js';
@@ -12,6 +13,8 @@ import { clipBuildingDetailRange } from './building-detail-range.js';
 import { rgb } from './geobuild.js';
 import { scenerySourceProfile } from './scenery-source.js';
 import { BoxGrid, undelta } from './world-shared.js';
+import { groundDistrictMountain } from './district-mountains.js';
+import { isPlazaBridge, plazaSupports } from './pipera-plaza.js';
 
 export function buildLandmarkGrounds(ctx) {
     const {
@@ -45,6 +48,10 @@ export function buildLandmarkGrounds(ctx) {
             const under = (x, z) => { let hit = false; grid.each(x, z, x, z, o => { if (!hit && o !== b && o.minH < b.minH - .3 && o.h >= b.minH - .6 && pointInPolygon(x, z, o.ring)) hit = true; }); return hit; };
             const samples = [[cx, cz], ...b.ring.map(p => inset(p, 1))];
             if (samples.filter(([x, z]) => under(x, z)).length >= samples.length * .4) continue;
+            if (isPlazaBridge(b)) {
+                plazaSupports(b, cellOf, floatingSupport, onRibbon, isWater);
+                continue;
+            }
             // a volume more than 8 m up with nothing under it is a source part whose lower storeys are not mapped (not a 60 m stilt
             // frame): it is drawn down to the ground
             if (b.minH > 8 && samples.some(([x, z]) => onRibbon(x, z, 1) || isWater(x, z))) continue; // (a building spanning a street or water: a real passage over it)
@@ -155,7 +162,7 @@ export function buildLandmarkGrounds(ctx) {
                 const local = ([x, z]) => { const dx = (x - p.x) / scale, dz = (z - p.z) / scale; return [dx * c - dz * s, dx * s + dz * c]; };
                 ctx.sourceBuildings = Object.fromEntries((lm.sourceIds || []).map(sourceId => [sourceId, (sourceBuildingRecs.get(sourceId) || []).map(b => ({
                     sourceId, ring: b.ring.map(local), holes: b.holes.map(h => h.map(local)), h: b.h, minH: b.minH, levels: b.levels, roof: b.roof,
-                    colour: b.colour, roofColour: b.roofColour, roofProfile: b.roofProfile, rawHeight: b.roofProfile?.originalOSM?.height ?? b.roofProfile?.raw?.height, heightSource: b.roofProfile?.heightSource, heightSourceCode: data.buildingInfo?.[b.i * 5 + 4],
+                    colour: b.sourceColour || WALL_TONES[sourceId] || b.colour, roofColour: b.roofColour, roofProfile: b.roofProfile, rawHeight: b.roofProfile?.originalOSM?.height ?? b.roofProfile?.raw?.height, heightSource: b.roofProfile?.heightSource, heightSourceCode: data.buildingInfo?.[b.i * 5 + 4],
                     provenance: 'precise district source geometry; inverse landmark yaw and projection scale; dimensions retain their recorded source/estimate code',
                 }))]));
             }
@@ -173,7 +180,15 @@ export function buildLandmarkGrounds(ctx) {
             // models are authored at 1:1 → match the world's x/z scale (1 in every district pack)
             const lk = data.proj.scale / (res.authoredScale || 1);
             if (lk !== 1 && !lm.backdrop) { res.mesh.scale.x *= lk; res.mesh.scale.z *= lk; }
-            if (lm.backdrop) { lmGroup.add(res.mesh); res.mesh.traverse(o => { if (o.isMesh) o.frustumCulled = false; }); continue; }
+            if (lm.backdrop) {
+                lmGroup.add(res.mesh);
+                res.mesh.traverse(o => {
+                    if (!o.isMesh) return;
+                    o.frustumCulled = false;
+                    groundDistrictMountain(o);
+                });
+                continue;
+            }
             res.mesh.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
             lmGroup.add(res.mesh);
             const names = (lm.osmNames || []).map(s => s.toLowerCase());

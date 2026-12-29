@@ -79,6 +79,12 @@ export async function buildAreasWater(ctx) {
         if (kind === 'water') waterGrid.insert(x0, z0, x1, z1, area);
         if (kind === 'park' || kind === 'forest' || kind === 'grass' || kind === 'cemetery') parkGrid.insert(x0, z0, x1, z1, area);
     }
+    // SEA's packed OSM polygons cover individual stands. The FAA ramp
+    // fragments fill the gaps through the same paving and trench cuts.
+    if (city.id === 'seattle' && distId === 'seatac') {
+        const { seatacAprons } = await import('./seatac-aprons.js');
+        areas.push(...seatacAprons(data.proj));
+    }
     const inArea = (a, x, z) => x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1 && pointInPolygon(x, z, a.outer) && !a.holes.some(h => pointInPolygon(x, z, h));
     const isWater = (x, z) => { let w = false; waterGrid.each(x, z, x, z, (a) => { if (!w && inArea(a, x, z)) w = true; }); return w; };
     // nothing stands in water / fountain basins (play-test note 17): `m` = margin for the basin rim / coping

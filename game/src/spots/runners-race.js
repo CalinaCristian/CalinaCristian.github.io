@@ -10,8 +10,8 @@ import { Crowd } from './people.js';
 import { collide } from './walker.js';
 import { bucActivity } from './buc.js';
 
-/** half the width of the marked lane; how far to each side of its centre the two runners keep; from how far the course shows */
-const LANE_HALF_M=1.5,RIVAL_LANE_M=.85,SHOW_COURSE_M=45;
+/** Half the marked lane width and the runners' offsets from its centre. */
+const LANE_HALF_M=1.5,RIVAL_LANE_M=.85;
 
 export function runnersRace(ctx,course,{floor,owner=ctx,spot,activity,title,help,wonTitle,lostBody='Walk back to the start and try again.',
     returningBody='They are walking back to the start.',name='race-opponents',routeName='virtual-race-course',seed=1936,personas=['local_young','tourist_it'],raceOpts,
@@ -67,13 +67,26 @@ export function runnersRace(ctx,course,{floor,owner=ctx,spot,activity,title,help
     /** "↑ 14 m": where the next checkpoint (or the finish) is, when it is not in front of the camera */
     const pointer=(s,q)=>{const p=course.at(q.nextCheckpoint),c=s.ctl,dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),turn=Math.atan2(Math.sin(Math.atan2(-dx,-dz)-(c.heading||0)),Math.cos(Math.atan2(-dx,-dz)-(c.heading||0)));
         if(Math.abs(turn)<.6||d<1.5)return'';return` · ${q.nextCheckpoint>=q.length-.01?'finish':'checkpoint'} ${['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(turn/(Math.PI/4))%8+8)%8]} ${Math.round(d)} m`;};
-    const start0=course.at(0);
+    function clearCourse() {
+        overlay.visible=false;
+        marker.visible=false;
+        race=null;
+        returning=positions.some((p,i)=>Math.abs(p-grid[i])>.001);
+    }
     function beginRace(s) {
         if(returning){s.ui.toast('The runners are returning',returningBody);return;}
         const engine=createRace(course,raceOpts);let awarded=false;
         const began=flow.begin(s,{title,lockWalker:false,action,
             help: typeof help === 'function' ? help() : help,
-            actioned(_s,r){if(engine.snapshot().state==='ready'&&engine.start(s.position)){r.button.hidden=true;s.input?.keys?.clear?.();}},
+            actioned(_s,r){
+                // The two waiting runners and the interaction prompt mark the start.
+                // Only a successful start puts virtual paint on the square.
+                if(engine.start(s.position)){
+                    overlay.visible=true;
+                    r.button.hidden=true;
+                    s.input?.keys?.clear?.();
+                }
+            },
             update(dt,_s,r){
                 if(dt>0)engine.tick(dt,s.position,{canAdvanceRival:(_p,_r,i,next)=>clearRival(laneAt(next,i),i,s.position)});
                 const q=engine.snapshot();race=engine;onState?.(q,s);
@@ -84,15 +97,13 @@ export function runnersRace(ctx,course,{floor,owner=ctx,spot,activity,title,help
                 if(q.state==='won'&&!awarded){awarded=true;flow.complete();}
                 else if(q.state==='lost'){s.ui.toast('The runners won this one',q.reason+'. '+lostBody);flow.cancel('race-lost');}
             },
-            complete(){marker.visible=false;bucActivity(s,spot,activity,wonTitle,wonBody(Math.round(course.length),engine.snapshot().elapsed.toFixed(1)));race=null;returning=true;},
-            cancel(){engine.cancel();race=null;marker.visible=false;returning=true;},
+            complete(){clearCourse();bucActivity(s,spot,activity,wonTitle,wonBody(Math.round(course.length),engine.snapshot().elapsed.toFixed(1)));},
+            cancel(){engine.cancel();clearCourse();},
         });
         if(began){session=s;race=engine;}
     }
     ctx.onUpdate((dt,s)=>{
         const q=race?.snapshot();
-        // the course shows while it is raced and to whoever stands near its start (so the start line can be found)
-        overlay.visible=!!q||(!returning&&Math.hypot(s.position.x-start0.x,s.position.z-start0.z)<SHOW_COURSE_M&&Math.abs(s.position.y-floor)<3);
         if(q){for(let i=0;i<positions.length;i++)positions[i]=q.rivals[i].progress;}
         else if(returning){
             let ready=true;for(let i=0;i<positions.length;i++){
@@ -111,9 +122,8 @@ export function runnersRace(ctx,course,{floor,owner=ctx,spot,activity,title,help
             if(p.speed>.01)p.tyaw=Math.atan2(p.x-oldX,p.z-oldZ);
             p.yaw+=Math.atan2(Math.sin(p.tyaw-p.yaw),Math.cos(p.tyaw-p.yaw))*Math.min(1,dt*8);p.phase+=dt*p.speed*4.6;
         }
-        rivals.update(dt,null,null);
-        void s;
+        rivals.update(dt,null,s.camera);
     });
-    (ctx.extras.sceneCleanups||=[]).push(()=>{race?.cancel();rivals.dispose();rivals.group.removeFromParent();ctx.extras.obstacles=previousObstacles;});
+    (ctx.extras.sceneCleanups||=[]).push(()=>{race?.cancel();clearCourse();session=null;rivals.dispose();rivals.group.removeFromParent();ctx.extras.obstacles=previousObstacles;});
     return {begin:beginRace,opponents:rivals,get race(){return race?.snapshot()||null;},get returning(){return returning;},get session(){return session;}};
 }

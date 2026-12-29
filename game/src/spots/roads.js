@@ -14,6 +14,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { isMotorRoad, roadWidth, onGround } from './osm.js';
 import { subtractConvex } from '../building-overlap.js';
+import { clipMarkingHalfPlane } from '../road-markings.js';
 import { roadSurfaceMaterials, KERB_M, MARK, ASPHALT } from '../road-surface.js';
 import { GROUND_DETAIL_GLSL } from './ground.js';
 
@@ -114,21 +115,29 @@ export function roadLanes(w, W = roadWidth(w)) {
  * @param {object} data scene data (ways, furniture.traffic_signals)
  * @param {{ skipWays?:Set, detail:{x0,z0,x1,z1}, far:{x0,z0,x1,z1}, US?:boolean,
  *   skip?:(w)=>boolean, width?:(w)=>number|null, surface?:(w)=>({c,pat})|null, sides?:(w)=>[string|null,string|null]|null,
- *   markings?:(w)=>boolean, flat?:number[][][] }} o
+ *   detailWays?:Set<string>, markings?:(w)=>boolean, continuousPaving?:(w)=>boolean, apron?:(w)=>number[][]|null, flat?:number[][][] }} o
  *   detail: where kerbs and sidewalks are built; far: where carriageways and markings are. `flat`: rings inside which
  *   nothing is raised (a square that is level with its street).
+ *   `apron`: convex paving adjoining a way. Clip it like a junction disc, keeping traffic on the mapped lanes.
  */
 export function planSpotRoads(data, o) {
     const US = !!o.US, skip = o.skipWays || new Set(), inBox = (b, x, z) => x >= b.x0 && x <= b.x1 && z >= b.z0 && z <= b.z1;
     const roads = [];
-    for (const w of data.ways || []) {
+    // A scene may supply individual surveyed ways beyond the regular road
+    // radius. Preserve the source pack and prefer any newer imported record.
+    const source = data.ways || [];
+    const extra = o.extraWays?.filter(w => !source.some(v => v.id === w.id));
+    for (const w of extra?.length ? source.concat(extra) : source) {
         if (skip.has(w.id) || !isMotorRoad(w.k) || !onGround(w) || w.area === 'yes' || !w.pts || w.pts.length < 2 || o.skip?.(w)) continue;
         const pts = w.pts.filter((p, i) => !i || Math.hypot(p[0] - w.pts[i - 1][0], p[1] - w.pts[i - 1][1]) > 0.05); if (pts.length < 2) continue;
-        if (!pts.some((p) => inBox(o.far, p[0], p[1]))) continue;
+        // Only explicit mapped approaches extend the crop. A patch of paving
+        // at a junction does not change which lanes exist.
+        const detailed = !!o.detailWays?.has(w.id);
+        if (!detailed && !pts.some((p) => inBox(o.far, p[0], p[1])) && !extra?.includes(w)) continue;
         const W = o.width?.(w) || roadWidth(w), surf = o.surface?.(w) || roadSurface(w, US);
         const sides = o.sides?.(w) || roadSides(w).map((s) => (s === 'kerb' && surf.pat[0] > 0 && !THROUGH.has(w.k) ? null : s)); // (a brick / setts side street with separately mapped sidewalks: paved flush, no lone kerb stone; a through road keeps its kerb)
         const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-        roads.push({ w, pts, cum, W, hw: W / 2, rank: RANK[w.k] ?? 2, surf, sides, lanes: roadLanes(w, W), M: mitres(pts), n: roads.length });
+        roads.push({ w, pts, cum, W, hw: W / 2, rank: RANK[w.k] ?? 2, continuous: !!o.continuousPaving?.(w), surf, sides, lanes: roadLanes(w, W), M: mitres(pts), n: roads.length, detailed });
     }
     // ---- way ends (junction nodes)
     const nodes = new Map(), nk = (p) => Math.round(p[0] * 20) + ',' + Math.round(p[1] * 20);
@@ -142,11 +151,13 @@ export function planSpotRoads(data, o) {
     // ---- shapes: carriageway (C), kerb stone (K), sidewalk slab (S); all convex
     const shapes = { C: [], K: [], S: [] }, push = (cls, poly, r, i, extra = null) => { if (Math.abs(area2(poly)) < 1e-3) return; shapes[cls].push({ poly, bb: boxOf(poly), r, i, cls, ...extra }); };
     for (const r of roads) {
+        const apron = o.apron?.(r.w);
+        if (apron?.length >= 3 && isConvexRing(apron)) push('C', apron, r, -1);
         for (let i = 0; i < r.pts.length - 1; i++) {
             const a = r.pts[i], b = r.pts[i + 1], mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
-            if (!inBox(o.far, mx, mz) && !inBox(o.far, a[0], a[1]) && !inBox(o.far, b[0], b[1])) continue;
+            if (!r.detailed && !inBox(o.far, mx, mz) && !inBox(o.far, a[0], a[1]) && !inBox(o.far, b[0], b[1]) && !extra?.includes(r.w)) continue;
             push('C', bandQuad(r.pts, r.M, i, -r.hw, r.hw), r, i);
-            if (!inBox(o.detail, mx, mz)) continue;
+            if ((!r.detailed || apron) && !inBox(o.detail, mx, mz)) continue;
             for (const side of [-1, 1]) {
                 const mode = r.sides[side < 0 ? 0 : 1]; if (!mode) continue;
                 const k0 = r.hw, k1 = r.hw + KERB_W, s1 = r.hw + SIDEWALK_W;
@@ -157,13 +168,16 @@ export function planSpotRoads(data, o) {
     }
     // a junction node: the carriageway and sidewalk between way ends that meet at an angle
     for (const n of nodes.values()) {
-        if (!inBox(o.far, n.x, n.z)) continue;
+        const detailed = n.ends.some(r => r.detailed);
+        if (!detailed && !inBox(o.far, n.x, n.z)) continue;
         const top = n.ends.reduce((a, r) => (r.hw > a.hw ? r : a), n.ends[0]);
         if (n.ends.length > 1) push('C', disc(n.x, n.z, top.hw), top, -1);
-        if (n.ends.length > 1 && inBox(o.detail, n.x, n.z) && top.sides.includes('walk')) push('S', disc(n.x, n.z, top.hw + SIDEWALK_W, 18), top, -1);
+        if (n.ends.length > 1 && (detailed || inBox(o.detail, n.x, n.z)) && top.sides.includes('walk')) push('S', disc(n.x, n.z, top.hw + SIDEWALK_W, 18), top, -1);
     }
     // ---- pieces: later shapes give way to earlier ones (higher class first), so nothing overlaps
-    const order = (a, b) => (a.i < 0) - (b.i < 0) || b.r.rank - a.r.rank || a.r.n - b.r.n || a.i - b.i; // (node discs last: they only fill what no way covers)
+    // A continuous paved street keeps its whole width where the mapped
+    // centreline of a side street ends. This never changes lane priority.
+    const order = (a, b) => (a.i < 0) - (b.i < 0) || b.r.continuous - a.r.continuous || b.r.rank - a.r.rank || a.r.n - b.r.n || a.i - b.i;
     const grids = { C: new Grid(20), K: new Grid(20), S: new Grid(20) }, pieces = { C: [], K: [], S: [] };
     const own = (a, b) => a.r === b.r && a.i >= 0 && b.i >= 0 && Math.abs(a.i - b.i) === 1 && a.side === b.side && !a.poly.square && !b.poly.square; // mitred neighbours abut exactly
     const cut = (sh, against) => {
@@ -207,7 +221,7 @@ export function planSpotRoads(data, o) {
             else { const n = Math.max(1, Math.ceil(L / 4)); for (let k = 0; k < n; k++) spans.push([L * k / n, L * (k + 1) / n]); }
             for (const [u0, u1] of spans) {
                 const mx = a[0] + tx * (u0 + u1) / 2, mz = a[1] + tz * (u0 + u1) / 2;
-                if (!inBox(o.far, mx, mz) || crossing(r, mx, mz, tx, tz)) continue;
+                if ((!r.detailed && !inBox(o.far, mx, mz)) || crossing(r, mx, mz, tx, tz)) continue;
                 const p0 = [a[0] + tx * u0, a[1] + tz * u0], p1 = [a[0] + tx * u1, a[1] + tz * u1];
                 marks.push({ q: [[p0[0] - nx, p0[1] - nz], [p1[0] - nx, p1[1] - nz], [p1[0] + nx, p1[1] + nz], [p0[0] + nx, p0[1] + nz]], c: col });
             }
@@ -308,8 +322,23 @@ export function planSpotRoads(data, o) {
                 r.lanes.forEach((x, k) => { if (x.dir !== dir) return; const c = Math.abs(x.off - mean) + (used.has(r.n + ':' + k) ? 50 : 0); if (c < bc) { bc = c; best = k; } });
                 if (best !== null) { used.add(r.n + ':' + best); g.off = r.lanes[best].off; }
             }
-            const out = [];
-            pts.forEach((p, i) => { const q = info[i], off = q ? by.get(q.sg.r).off : null, k = off === null ? 0 : off - q.lat, v = off === null ? p : [p[0] - q.sg.tz * k, p[1] + q.sg.tx * k], last = out[out.length - 1]; if (!last || Math.hypot(v[0] - last[0], v[1] - last[1]) > 0.5) out.push(v); });
+            // An isolated sample can snap across a divided boulevard and straight back
+            // (the east side of Piața Constituției). Reject reversals over 120° created
+            // by snapping, keeping any turn already present in the source route.
+            const reversal = (a, b, c) => {
+                const x = b[0] - a[0], z = b[1] - a[1], u = c[0] - b[0], v = c[1] - b[1];
+                return x * u + z * v < -0.5 * Math.hypot(x, z) * Math.hypot(u, v);
+            };
+            const out = [], source = [];
+            pts.forEach((p, i) => {
+                const q = info[i], off = q ? by.get(q.sg.r).off : null, k = off === null ? 0 : off - q.lat;
+                const v = off === null ? p : [p[0] - q.sg.tz * k, p[1] + q.sg.tx * k];
+                if (out.length > 1 && reversal(out.at(-2), out.at(-1), v) && !reversal(source.at(-2), source.at(-1), p)) {
+                    out.pop(); source.pop();
+                }
+                const last = out.at(-1);
+                if (!last || Math.hypot(v[0] - last[0], v[1] - last[1]) > 0.5) { out.push(v); source.push(p); }
+            });
             if (out.length > 1) l.pts = out;
         }
         return lanes;
@@ -320,6 +349,30 @@ export function planSpotRoads(data, o) {
 function inPolyAny(x, z, p) { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > z) !== (p[j][1] > z) && x < (p[j][0] - p[i][0]) * (z - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; return c; }
 
 // ---------------------------------------------------------------------------- 3D: the plan draped on the terrain
+// An adaptive fan can still cross a change of grade inside a triangle. On
+// steep streets explicitly requested by the scene, intersect each convex top
+// with the same grid cells and / diagonal that buildTerrain() emits. Every
+// resulting triangle lies on a single terrain plane, at the normal road lift.
+function splitByTerrain(poly, box, step, emit) {
+    const W = box.x1 - box.x0, H = box.z1 - box.z0;
+    const dx = W / Math.round(W / step), dz = H / Math.round(H / step);
+    const strips = (p, axis, origin, d, visit) => {
+        const b = boxOf(p), lo = Math.floor((b[axis] - origin) / d), hi = Math.ceil((b[axis + 2] - origin) / d);
+        for (let i = lo; i < hi; i++) {
+            const a = origin + i * d;
+            const slice = clipMarkingHalfPlane(clipMarkingHalfPlane(p, q => q[axis] - a), q => a + d - q[axis]);
+            if (slice.length) visit(slice, a);
+        }
+    };
+    strips(poly, 0, box.x0, dx, (col, x) => strips(col, 1, box.z0, dz, (cell, z) => {
+        const side = p => (p[0] - x) / dx + (p[1] - z) / dz - 1;
+        for (const sign of [1, -1]) {
+            const part = clipMarkingHalfPlane(cell, p => sign * side(p));
+            if (part.length) emit(part);
+        }
+    }));
+}
+
 class Soup {
     constructor() { this.pos = []; this.col = []; this.uv = []; this.pat = []; this.nrm = []; this.run = []; this.idx = []; this.n = 0; this.cache = new Map(); this.runFn = null; }
     /** a vertex of a top surface, shared by position within one colour */
@@ -328,7 +381,15 @@ class Soup {
         if (i === undefined) { const gx = T(x - 0.6, z) - T(x + 0.6, z), gz = T(x, z - 0.6) - T(x, z + 0.6), L = Math.hypot(gx, 1.2, gz); i = this.v(x, y, z, c, pat, gx / L, 1.2 / L, gz / L); this.cache.set(k, i); } // (the terrain's own slope: the street takes the light as its ground does)
         return i;
     }
-    v(x, y, z, c, pat, nx, ny, nz) { this.pos.push(x, y, z); this.col.push(c[0], c[1], c[2]); this.uv.push(x * 0.125, z * 0.125); this.pat.push(pat[0] * 255, pat[1] * 255); this.nrm.push(nx, ny, nz); if (this.runFn) this.run.push(...this.runFn(x, z)); else this.run.push(x, z); return this.n++; }
+    v(x, y, z, c, pat, nx, ny, nz) {
+        this.pos.push(x, y, z); this.col.push(c[0], c[1], c[2]);
+        const w = this.wear;
+        if (w) this.uv.push(((x - w.a[0]) * w.sg[0] + (z - w.a[1]) * w.sg[1]) / w.width + w.n / 2, w.n);
+        else this.uv.push(0, 0);
+        this.pat.push(pat[0] * 255, pat[1] * 255); this.nrm.push(nx, ny, nz);
+        if (this.runFn) this.run.push(...this.runFn(x, z)); else this.run.push(x, z);
+        return this.n++;
+    }
     geometry(withPat) {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
@@ -342,7 +403,7 @@ class Soup {
 }
 /**
  * @param {object} plan planSpotRoads result
- * @param {{ heightAt:(x,z)=>number, brickAngle?:number, sidewalk?:string, kerb?:string, cell?:number }} o heightAt = the rendered terrain
+ * @param {{ heightAt:(x,z)=>number, brickAngle?:number, sidewalk?:string, kerb?:string, cell?:number, followGrid?:(way)=>boolean, gridStep?:number, outer?:object, outerStep?:number }} o heightAt = the rendered terrain
  * @returns {{ group:THREE.Group, surfaces:THREE.Mesh[], marks:THREE.Mesh[], tris:number, materials:THREE.Material[], dispose():void }}
  */
 export function buildSpotRoads(plan, o) {
@@ -352,7 +413,20 @@ export function buildSpotRoads(plan, o) {
     const soupAt = (poly, M = soups) => { const k = cell ? Math.floor(poly[0][0] / cell) + ',' + Math.floor(poly[0][1] / cell) : ''; let q = M.get(k); if (!q) M.set(k, q = new Soup()); return q; };
     const fine = (x, z) => x >= det.x0 - 30 && x <= det.x1 + 30 && z >= det.z0 - 30 && z <= det.z1 + 30;
     /** a convex ring as a fan, split until every edge follows the terrain (and is short enough to take its light) */
-    const drape = (soup, poly, yOff, col, pat, key) => {
+    const drape = (soup, poly, yOff, col, pat, key, road) => {
+        // Beyond the inner terrain the 16 m grid can easily crest through a
+        // 3 cm asphalt layer. Split surveyed approaches on its actual planes.
+        if (o.outer && road?.detailed) {
+            const [x0,z0,x1,z1] = boxOf(poly);
+            if (x0>det.x1 || x1<det.x0 || z0>det.z1 || z1<det.z0) {
+                splitByTerrain(poly, o.outer, o.outerStep ?? 8, p => drape(soup, p, yOff, col, pat, key));
+                return;
+            }
+        }
+        if (road && o.followGrid?.(road.w)) {
+            splitByTerrain(poly, det, o.gridStep ?? 2, p => drape(soup, p, yOff, col, pat, key));
+            return;
+        }
         const up = area2(poly) > 0; // x east, z south: a ring with positive shoelace area faces down as wound → flip
         const emit = (a, b, c, depth) => {
             const ed = [[a, b], [b, c], [c, a]]; let worst = -1, score = 0;
@@ -370,18 +444,30 @@ export function buildSpotRoads(plan, o) {
     };
     // sidewalks: concrete flags with joints across the walk (US); asphalt behind a granite kerb (Bucharest)
     const sidewalk = hex(o.sidewalk || (plan.US ? '#b3afa6' : '#7f7d78')), swPat = o.sidewalkPat || (plan.US ? [0, 1] : [0, 0]), kerb = hex(o.kerb || (plan.US ? '#b7b3aa' : '#aeaba4')), kerbFace = shade(kerb, 0.86), back = shade(sidewalk, 0.8);
-    for (const p of plan.pieces.C) drape(soupAt(p.poly), p.poly, ROAD_Y, hex(p.r.surf.c), p.r.surf.pat, 'c' + p.r.surf.c);
-    for (const p of plan.pieces.K) drape(soupAt(p.poly), p.poly, ROAD_Y + KERB_M, kerb, [0, 0], 'k');
+    for (const p of plan.pieces.C) {
+        const S = soupAt(p.poly), r = p.r, n = r.lanes.length;
+        // Lane centres come from the same layout as the moving cars. Leave junction discs, setts,
+        // service alleys and streets without an explicit lane count alone.
+        if (p.i >= 0 && (r.surf.c === ASPHALT.US || r.surf.c === ASPHALT.RO) && r.w.k !== 'service' &&
+            n >= 2 && n === parseInt(r.w.lanes, 10)) {
+            const width = Math.abs(r.lanes[1].off - r.lanes[0].off);
+            if (width >= 2.5) S.wear = { n, width, a: r.pts[p.i], sg: r.M.seg[p.i] };
+        }
+        drape(S, p.poly, ROAD_Y, hex(r.surf.c), r.surf.pat, S.wear ? 'lane' + r.n : 'c' + r.surf.c, r);
+        S.wear = null;
+    }
+    for (const p of plan.pieces.K) drape(soupAt(p.poly), p.poly, ROAD_Y + KERB_M, kerb, [0, 0], 'k', p.r);
     for (const p of plan.pieces.S) { // (the joints run along and across the street the sidewalk belongs to)
         const r = p.r, i = p.i, a = i >= 0 ? r.pts[i] : null, sg = i >= 0 ? r.M.seg[i] : null, S = soupAt(p.poly);
         S.runFn = a ? (x, z) => [r.cum[i] + (x - a[0]) * sg[1] - (z - a[1]) * sg[0], (x - a[0]) * sg[0] + (z - a[1]) * sg[1] - r.hw] : null;
-        drape(S, p.poly, ROAD_Y + KERB_M, sidewalk, swPat, 's' + r.n + ':' + i); S.runFn = null;
+        drape(S, p.poly, ROAD_Y + KERB_M, sidewalk, swPat, 's' + r.n + ':' + i, r); S.runFn = null;
     }
     // ---- the faces of the raised pieces: the kerb toward a carriageway, a plain edge toward the verge
     const face = (S, a, b, nx, nz, col, y0, y1) => { // a → b along the top edge, outward normal (nx, nz); lit half as the top, so a shaded kerb is not a black line
         nx *= 0.6; nz *= 0.6;
         const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 5)); let prev = null;
-        for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n, t = T(x, z), cur = [S.v(x, t + y1, z, col, [0, 0], nx, 0.8, nz), S.v(x, t + y0, z, col, [0, 0], nx, 0.8, nz)];
+        const bottom = col === kerbFace ? shade(col, 0.68) : col;
+        for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n, t = T(x, z), cur = [S.v(x, t + y1, z, col, [0, 0], nx, 0.8, nz), S.v(x, t + y0, z, bottom, [0, 0], nx, 0.8, nz)];
             if (prev) S.idx.push(prev[0], prev[1], cur[0], cur[0], prev[1], cur[1]); prev = cur; }
     };
     for (const cls of ['K', 'S']) for (const p of plan.pieces[cls]) {
@@ -413,21 +499,29 @@ export function buildSpotRoads(plan, o) {
     const rail = hex(MARK.rail), ballast = hex(MARK.ballast);
     for (const r of plan.rails) { if (r.ballast) drape(soupAt(r.q), r.q, ROAD_Y - 0.01, ballast, [0, 0], 'b'); else quad(soupAt(r.q, markSoups), r.q, ROAD_Y + MARK_Y - (r.bed ? 0 : 0.01), rail); }
     // ---- meshes: the district road and marking materials, plus the paving pattern of the visits' ground shader
-    const mats = roadSurfaceMaterials(o.noise), group = new THREE.Group(); group.name = 'spot-roads';
-    for (const m of [mats.groundMat, mats.padMat]) m.dispose();
-    const rot = new THREE.Vector2(Math.cos(o.brickAngle || 0), Math.sin(o.brickAngle || 0));
-    mats.roadMat.onBeforeCompile = (sh) => {
-        sh.uniforms.uBrickRot = { value: rot };
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aPat; attribute vec2 aRun; varying vec2 vPat; varying vec2 vRun; varying vec3 vSpotW;')
-            .replace('#include <project_vertex>', '#include <project_vertex>\nvPat = aPat; vRun = aRun; vSpotW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vPat; varying vec2 vRun; varying vec3 vSpotW; uniform vec2 uBrickRot;\n${GROUND_DETAIL_GLSL}`)
-            .replace('#include <map_fragment>', '#include <map_fragment>\n{ float spotD = length(vSpotW - cameraPosition); diffuseColor.rgb *= spotPaving(vec3(vPat.x, 0.0, 0.0), vSpotW.xz, spotD, uBrickRot) * spotPaving(vec3(0.0, vPat.y, 0.0), vRun, spotD, uBrickRot); }');
-    };
-    mats.roadMat.customProgramCacheKey = () => 'spotRoad1';
+    const mats = spotRoadMaterials(o.noise, o.brickAngle), group = new THREE.Group(); group.name = 'spot-roads';
     const mesh = (soup, mat, name, pat) => { if (!soup.idx.length) return null; const m = new THREE.Mesh(soup.geometry(pat), mat); m.name = name; m.receiveShadow = true; m.castShadow = false; m.matrixAutoUpdate = false; m.updateMatrix(); group.add(m); return m; };
     let tris = 0; const surfaces = [], marks = [];
     for (const q of soups.values()) { const m = mesh(q, mats.roadMat, 'road surfaces', true); if (m) { m.renderOrder = 2; surfaces.push(m); tris += q.idx.length / 3; } }
     for (const q of markSoups.values()) { const m = mesh(q, mats.marksMat, 'road markings', false); if (m) { m.renderOrder = 4; m.userData.noFloor = true; marks.push(m); tris += q.idx.length / 3; } }
     return { group, surfaces, marks, tris, materials: [mats.roadMat, mats.marksMat],
         dispose() { mats.noise.dispose(); mats.roadMat.dispose(); mats.marksMat.dispose(); } };
+}
+
+// The menu uses the same shader recipe without constructing a road mesh.
+export function spotRoadMaterials(noise, brickAngle = 0) {
+    const mats = roadSurfaceMaterials(noise);
+    for (const m of [mats.groundMat, mats.padMat]) m.dispose();
+    const rot = new THREE.Vector2(Math.cos(brickAngle), Math.sin(brickAngle));
+    const street = mats.roadMat.onBeforeCompile;
+    mats.roadMat.onBeforeCompile = (sh) => {
+        street(sh);
+        sh.uniforms.uBrickRot = { value: rot };
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 aPat; attribute vec2 aRun; varying vec2 vPat; varying vec2 vRun; varying vec3 vSpotW;')
+            .replace('#include <project_vertex>', '#include <project_vertex>\nvPat = aPat; vRun = aRun; vSpotW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec2 vPat; varying vec2 vRun; varying vec3 vSpotW; uniform vec2 uBrickRot;\n${GROUND_DETAIL_GLSL}`)
+            .replace('#include <map_fragment>', '#include <map_fragment>\n{ float spotD = length(vSpotW - cameraPosition); diffuseColor.rgb *= spotPaving(vec3(vPat.x, 0.0, 0.0), vSpotW.xz, spotD, uBrickRot) * spotPaving(vec3(0.0, vPat.y, 0.0), vRun, spotD, uBrickRot); }');
+    };
+    mats.roadMat.customProgramCacheKey = () => 'spotRoad2';
+    return mats;
 }

@@ -12,14 +12,23 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { CITIES } from '../cities.js';
 import { MENU_ORDER, MENU_AVAILABLE, RECOMMENDED_SPOTS, PARK_WALKS } from '../spot-availability.js';
 export { MENU_AVAILABLE } from '../spot-availability.js';
-import { Ground, Painter, buildTerrain } from './ground.js';
+import { Ground, Painter, buildTerrain, bakeGroundContacts } from './ground.js';
 import { buildWillows } from './willow.js';
 import { patchSpotFacade } from '../facade-detail.js';
-import { finishContextFacades } from './facade-finish.js';
+import { finishContextFacades, prepareSharedFacades } from './facade-finish.js';
+import { finishBrickMap } from './brick-finish.js';
+import { buildFarContext, loadFarContext } from './far-context.js';
+import { sharedBuildPool } from '../build-pool.js';
+import { spotWallData, spotHeightData } from './wall-review.js';
+import { civicWallData } from './source-facade.js';
+import { indexShopTenants, visitShopBays } from './shop-pane.js';
+import { openMixedShops } from './mixed-shops.js';
+import { addFremontSigns } from './fremont-shop-signs.js';
+import { addShopInteriors } from '../shop-interiors.js';
 import { canopyPosts } from './canopy-posts.js';
 import { withoutExtraFurniture, buildPicnicTables, buildFlagpoles } from './furniture-extra.js';
 import { planSpotRoads, buildSpotRoads } from './roads.js';
-import { paintOSM, buildBuildings, buildTrees, buildLamps, buildFurniture, roadLampPoints, streetTrees, areaTrees, waterPlane, polyCollider, streetBands, carriagewayTest } from './osm.js';
+import { paintOSM, buildBuildings, buildTrees, buildLamps, buildFurniture, roadLampPoints, streetTrees, areaTrees, waterPlane, polyCollider, streetBands, carriagewayTest, facadeStyle } from './osm.js';
 import { Crowd } from './people.js';
 import { plaqueMesh } from './ui.js';
 import { colliderIndex, collide } from './walker.js';
@@ -78,6 +87,75 @@ export const SPOTS = SPOTS_ALL.filter((s) => s.available || showAll).sort((a,b) 
 export const spotById = (id) => SPOTS_ALL.find((s) => s.id === id) || DEV_SPOTS.find((s) => s.id === id) || null;
 
 const DATA_URL = (scene) => new URL(`../../data/spots/${scene}.json`, import.meta.url).href;
+// Several pins can share one scene. Only hold the last choice, and hand its
+// mutable JSON to one visit only (loadSpot adds dialogue and scene metadata).
+const hasSurround = scene => scene === 'pike-place' || scene === 'seattle-center';
+const mappedSkyline = new Set(['buc-parliament', 'buc-old-town', 'cismigiu']);
+let pendingSpot, pendingSurround;
+// Overlap the two independent mesh jobs with the Fremont download and the
+// construction of the neighbourhood. Keep no references after the visit.
+export function prepareTroll(pool = sharedBuildPool()) {
+    if (!pool) return null;
+    const job = async body => {
+        try { return (await pool.job({ type:'trollMesh', body })).meshes; }
+        catch { return null; } // the rig builds any missing pieces locally
+    };
+    return Promise.all([job(true), job(false)]).then(([body, limbs]) => ({ ...body, ...limbs }));
+}
+export function cancelSpotPreload(nextScene) {
+    pendingSpot?.controller.abort();
+    pendingSpot = null;
+    if (!hasSurround(nextScene)) { pendingSurround?.abort(); pendingSurround = null; }
+}
+async function sceneData(scene, signal) {
+    // Fetch only the skyline belonging to this visit, in parallel with its near data.
+    const [data, skyline] = await Promise.all([nearData(scene, signal),
+        mappedSkyline.has(scene) ? loadFarContext(scene, signal) : null]);
+    if (skyline) data.skyline = skyline;
+    return data;
+}
+async function nearData(scene, signal) {
+    const r = await fetch(DATA_URL(scene), signal ? { signal, priority:'low' } : undefined);
+    if (!r.ok) throw new Error(`spot data ${scene}: HTTP ${r.status}`);
+    return r.json();
+}
+function surround(scene, prime = false) {
+    if (!hasSurround(scene)) return null;
+    // Both Seattle destinations use the same bytes. A committed visit takes
+    // ownership even when the low-priority requests are still in flight.
+    const signal = prime ? (pendingSurround ??= new AbortController()).signal : null;
+    if (!prime) pendingSurround = null;
+    return import('./source-context.js').then(m => signal ? m.primeSourceContext(signal) : m.preloadSourceContext());
+}
+export function preloadSpot(id, { selected = false } = {}) {
+    const entry = spotById(id);
+    if (!entry || typeof AbortController === 'undefined') return Promise.resolve(false);
+    const scene = entry.scene || id;
+    if (selected) surround(scene, true)?.catch(() => {}); // retried on a committed visit
+    if (pendingSpot?.scene === scene) {
+        if (selected && scene === 'fremont-troll') pendingSpot.troll ??= prepareTroll();
+        return pendingSpot.ready;
+    }
+    cancelSpotPreload(scene);
+    const job = pendingSpot = { scene, controller:new AbortController() };
+    if (selected && scene === 'fremont-troll') job.troll = prepareTroll();
+    job.data = sceneData(scene,job.controller.signal).catch(() => null);
+    job.ready = Promise.all([job.data, import(`./scenes/${scene}.js`), extraDialogue()])
+        .then(([data]) => !!data, () => false).then(ok => {
+            if (!ok && pendingSpot === job) cancelSpotPreload();
+            return ok;
+        });
+    return job.ready;
+}
+function takeSceneData(scene, supplied) {
+    if (!supplied && pendingSpot?.scene === scene) {
+        const {data} = pendingSpot;
+        pendingSpot = null;
+        return data.then(value => value ?? sceneData(scene));
+    }
+    cancelSpotPreload(scene);
+    return supplied ?? sceneData(scene);
+}
 // extra city-wide crowd lines + culture tips shared with the city on foot (data/dialogue.json, after round 6)
 let _extraTalk = null;
 export const extraDialogue = () => (_extraTalk ??= fetch(new URL('../../data/dialogue.json', import.meta.url).href).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
@@ -96,7 +174,7 @@ class SceneContext {
         { const W = Object.values(data.spots).flatMap((s) => s.extent?.polygon || []); if (W.length) { const b = polyBox(W); this.ground.pendingConform.bounds = { x0: b.x0 - 220, z0: b.z0 - 220, x1: b.x1 + 220, z1: b.z1 + 220 }; } }
         /** (x, z, margin) → inside a ground-level carriageway? (lamps, trees, furniture are clipped against it) */
         this.onRoad = carriagewayTest(data);
-        this.painter = new Painter();
+        this.painter = new Painter(data.ways);
         this.colliders = []; this.plaques = []; this.interactables = []; this.challenges = []; this.updaters = []; this.nightHooks = [];
         this.lampPoints = []; this.lampOpts = {}; this.trees = []; this.crownMeshes = []; this.grassMaterials = []; this.roofMaterials = [];
         this.sounds = []; this.spawns = {}; this.crowdCfg = null; this.exclude = []; this.skipBuildings = new Set(); this.skipWays = new Set(); this.skipAreas = new Set();
@@ -151,15 +229,29 @@ class SceneContext {
         // the painted bars would only show beside the carriageway, on the verge
         const R = this.roads, F = R?.far, drawn = R ? (w) => w.pts.some((p, i) => { const q = w.pts[i + 1] || p, n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]))); for (let k = 0; k <= n; k++) { const x = p[0] + (q[0] - p[0]) * k / n, z = p[1] + (q[1] - p[1]) * k / n; if (x >= F.x0 && x <= F.x1 && z >= F.z0 && z <= F.z1 && R.inCarriage(x, z)) return true; } return false; }) : null;
         const paintSkip = drawn ? new Set([...this.skipWays, ...d.ways.filter((w) => (w.footway === 'crossing' || (w.k === 'footway' && w.crossing)) && w.pts?.length > 1 && drawn(w)).map((w) => w.id)]) : this.skipWays;
-        paintOSM(this.painter, d, { skipWays: paintSkip, skipAreas: this.skipAreas, skipBuildings: this.skipBuildings, ...o.paint }); // (osm.js is hashed into the Seattle context cache: left as it is)
+        // Retire only isolated volumes. Keep them in the signed source plan and omit them at emission
+        // (mesh, roof and collider together). Unlike a hero replacement this must not absorb other parts.
+        const retired = this.retiredSourceIds;
+        const paintBuildings = retired ? new Set([...this.skipBuildings, ...retired]) : this.skipBuildings;
+        paintOSM(this.painter, d, { skipWays: paintSkip, skipAreas: this.skipAreas, skipBuildings: paintBuildings, ...o.paint });
         // a replaced building takes its parts with it, also the ones that overhang its outline by a rounding sliver (hero-parts.js)
         const replaced = replacedBuildingParts(d.buildings, this.skipBuildings);
-        const B = buildBuildings(d, this.ground, { skip: replaced, preserveSources:o.preserveSources, wallOpenings:o.wallOpenings, exclude: ex, urban: o.urban ?? true, style: o.style, filter: o.filter, shopStyle: o.shopStyle });
+        const B = buildBuildings(civicWallData(spotWallData(d)), this.ground, { skip: replaced, reuseSceneSourceIds: retired, preserveSources:o.preserveSources, wallOpenings:o.wallOpenings, exclude: ex, urban: o.urban ?? true, style: o.style, filter: o.filter, shopStyle: o.shopStyle });
+        if (retired) {
+            const { reusedSceneSourceIds, reusedVolumes, ...stats } = B.sourceGeometry;
+            B.sourceGeometry = { ...stats, retiredSourceIds: reusedSceneSourceIds, retiredVolumes: reusedVolumes };
+        }
+        B.urban = o.urban ?? true;
         this.add(B.group); this.colliders.push(...B.colliders); this.extras.buildings = B;
         { const P = canopyPosts(d, this.ground, B.sourceMembers, { skip: replaced }); if (P.group) { this.add(P.group); this.colliders.push(...P.colliders); } this.extras.canopyPosts = P.posts; }
         if (o.trees !== false) {
             this.trees.push(...d.trees.filter(([x, z]) => !ex.some((p) => inPoly(x, z, p))).map(([x, z, lt]) => ({ x, z, kind: lt === 'needleleaved' ? 'con' : 'broad' })));
-            if (o.streetTrees !== false) this.trees.push(...streetTrees(d, { exclude: ex, skip: this.skipWays, ...(o.streetTreeOpts || {}) }));
+            if (o.streetTrees !== false) {
+                const row = streetTrees(d, { exclude: ex, skip: this.skipWays, ...(o.streetTreeOpts || {}) });
+                // Apply local survey exclusions after seeded placement so a
+                // single cleared doorway cannot reshuffle any other street.
+                this.trees.push(...(o.keepStreetTree ? row.filter(o.keepStreetTree) : row));
+            }
             if (o.areaTrees !== false) this.trees.push(...areaTrees(d, { exclude: ex, ...(o.areaTreeOpts || {}) }));
         }
         if (o.lamps !== false) {
@@ -218,9 +310,13 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     const entry = spotById(id); if (!entry) throw new Error('unknown spot ' + id);
     const sceneId = entry.scene || id;
     opts.onProgress?.('Loading ' + entry.name + '…');
-    const [data, mod, xtra] = await Promise.all([
-        opts.data ? Promise.resolve(opts.data) : fetch(DATA_URL(sceneId)).then((r) => { if (!r.ok) throw new Error(`spot data ${sceneId}: HTTP ${r.status}`); return r.json(); }),
+    const troll = sceneId === 'fremont-troll' ? (pendingSpot?.troll ?? prepareTroll()) : undefined;
+    const [data, mod, xtra, packet] = await Promise.all([
+        takeSceneData(sceneId, opts.data),
         import(`./scenes/${sceneId}.js`), extraDialogue(),
+        // Start the shared Seattle surround alongside the selected visit. Other
+        // scenes (including Fremont) never request either large context asset.
+        surround(sceneId),
     ]);
     { const X = xtra?.[data.city === 'bucharest' ? 'bucharest' : 'seattle']; if (X && !data._xtra) { data._xtra = true; // (spot JSONs are cached by the host: merge once)
         data.dialogueGeneral = { ...(data.dialogueGeneral || {}), lines: [...(data.dialogueGeneral?.lines || []), ...(X.lines || []).filter((l) => l.ctx !== 'street' && l.src !== 'spots' && !l.spot)] };
@@ -228,10 +324,19 @@ export async function loadSpot(id, renderer = null, opts = {}) {
         for (const l of X.lines || []) { const s = l.spot && data.spots?.[l.spot]; if (s) { const { spot, ...line } = l; (s.dialogue ??= { lines: [] }).lines.push(line); } }
         data.talkTips = X.culture || []; } } // (player-facing tips: the spots' own `culture` notes are writing guidance for the lines)
     const tFetch = performance.now();
-    const ctx = new SceneContext(data, id);
+    const layout = packet?.batches && !globalThis.__rawFacades && !renderer?.lean &&
+        !(globalThis.navigator?.deviceMemory <= 4) && !(globalThis.navigator?.hardwareConcurrency <= 3)
+        ? prepareSharedFacades(packet.batches, sharedBuildPool(), facadeStyle) : null;
+    const ctx = new SceneContext(spotHeightData(data), id);
     if (opts.legacyGround) { ctx.ground.pendingConform = null; ctx.ground._settled = true; } // dev A/B: the pre-round-5 raw DEM ground
     const def = mod.default || mod;
-    await def.build(ctx);
+    renderer?._arrival?.beforeBuild?.();
+    await def.build(ctx, troll);
+    if (mappedSkyline.has(sceneId)) {
+        const skyline = data.skyline ?? await loadFarContext(sceneId);
+        ctx.extras.farContext = await buildFarContext(ctx, { data: skyline,
+            y: ctx.ground.heightAt(0, 0), groundAt: (x, z) => ctx.ground.heightAt(x, z), cell: 750 });
+    }
     if (ctx.flagpoleExclude) { const F = buildFlagpoles(data, ctx.streetGround, ctx.scene, { exclude: ctx.flagpoleExclude }); if (F.group) ctx.add(F.group); ctx.colliders.push(...F.colliders); }
     const tBuild = performance.now();
     // ---- standard finish: terrain, trees, lamps, crowd, spawn
@@ -241,8 +346,10 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     const outer = T.outer || { x0: inner.x0 - m8(outerPad), z0: inner.z0 - m8(outerPad), x1: inner.x1 + m8(outerPad), z1: inner.z1 + m8(outerPad) };
     const terr = buildTerrain(ctx.ground, ctx.painter, { inner, outer, innerPx: T.innerPx || 2048, outerPx: T.outerPx || 1024, innerStep: T.innerStep || 2, outerStep: T.outerStep || 8, bg: T.bg || '#617242', bgMask: T.bgMask || 'grass', brickAngle: T.brickAngle || 0, skirt: T.skirt ?? 6000, skirtY: T.skirtY ?? null, skirtColor: T.skirtColor ?? null, cutouts: T.cutouts || [] });
     ctx.add(terr.group); ctx.extras.terrain = terr; ctx.extras.terrainBox = inner;
+    def.finishTerrain?.(ctx);
     // the streets, draped on the terrain as it is drawn (roads.js)
-    if (ctx.roads) { const t0 = performance.now(), R = buildSpotRoads(ctx.roads, { heightAt: (x, z) => ctx.ground.drawnHeightAt(x, z), brickAngle: T.brickAngle || 0, ...(ctx.roadOpts.look || {}) });
+    if (ctx.roads) { const t0 = performance.now(), R = buildSpotRoads(ctx.roads, { heightAt: (x, z) => ctx.ground.drawnHeightAt(x, z),
+        outer, outerStep: T.outerStep || 8, brickAngle: T.brickAngle || 0, ...(ctx.roadOpts.look || {}) });
         ctx.add(R.group); ctx.extras.roads = { ...ctx.roads.stats, triangles: R.tris, planMs: ctx.roads.planMs, buildMs: Math.round(performance.now() - t0) }; }
     // optional tree budget + dynamic LOD (ctx.treeLod = { cap, near, max }): beyond `cap` the trees farthest from every
     // member extent are dropped; the `max` trees within `near` m of the viewer get the full crown, the rest a low one
@@ -266,9 +373,18 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     }
     ctx.add(trees.group); ctx.colliders.push(...trees.colliders); ctx.crownMeshes.push(...trees.crowns);
     // facade surface detail (stone, rusticated bases, panel joints, plaster) on every facade material of the spot
-    ctx.scene.traverse((o) => { for (const m of !o.material ? [] : Array.isArray(o.material) ? o.material : [o.material]) patchSpotFacade(m); });
+    ctx.scene.traverse((o) => {
+        for (const m of !o.material ? [] : Array.isArray(o.material) ? o.material : [o.material]) {
+            finishBrickMap(m);
+            patchSpotFacade(m);
+        }
+    });
     // context façades: whole storeys and bays, plain gables, night windows per building, far look (facade-finish.js)
-    if (!globalThis.__rawFacades) ctx.extras.facadeFinish = finishContextFacades(ctx.scene); // (dev A/B: __rawFacades = the façades and house roofs as built before 2026-11-15)
+    if (!globalThis.__rawFacades) ctx.extras.facadeFinish = finishContextFacades(ctx.scene, ctx.data.buildings,
+        ctx.extras.sourceContext?.packet?.batches, layout ? await layout() : undefined);
+    const tenants = indexShopTenants(ctx.data);
+    ctx.extras.mixedShops = openMixedShops(ctx, tenants);
+    addFremontSigns(ctx, ctx.extras.mixedShops);
     // note 29: no lamp post or tree inside a carriageway (scene points included; `keepOnRoad: true` keeps a deliberate one)
     { const n0 = ctx.lampPoints.length;
         if (!globalThis.__spotsLegacy) ctx.lampPoints = ctx.lampPoints.filter((p) => p.noPost || p.keepOnRoad || !ctx.onRoad(p.x, p.z, 0.25));
@@ -278,6 +394,7 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     // `rot` given on a noPost point puts the light pool under the head (render.js head offset), as for the generated posts
     { const np = ctx.lampPoints.filter((p) => p.noPost), ex = lamps.lamps.slice(lamps.lamps.length - np.length); ex.forEach((l, i) => { l.noPost = true; if (np[i].rot != null) l.rot = np[i].rot; }); }
     ctx.add(lamps.group); ctx.colliders.push(...lamps.colliders);
+    bakeGroundContacts(terr.inner.material.map.image, inner, trees.colliders, lamps.colliders);
     // a bike stand near the arrival of every large spot that has none of its own (spot-bikes.js)
     addSpotBikes(ctx, id, spotById(id)?.city);
     // props need their base height (walkers jump onto low props)
@@ -325,6 +442,10 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     }
     const vegetation = { treeCrownMeshes: ctx.crownMeshes, grassMaterials: ctx.grassMaterials, groundMaterials: [...terr.materials, ...(ctx.extras.sourceGroundMaterials || [])], roofMaterials: ctx.roofMaterials };
     ctx.scene.userData.vegetation = vegetation;
+    // Resolve display openings after façade UVs settle. Keep shop furniture
+    // out of floor probes, colliders and the authored walk-in interiors.
+    ctx.extras.shopBayCount = addShopInteriors(ctx.scene, visitShopBays(ctx, tenants))?.userData.bays || 0;
+    delete ctx.extras.shopBays;
     // frame budget: scene hooks that need the finished scene, then one draw call per material of a multi-material mesh
     // (a sign board or plaque was 6-7 calls per pass; same pixels) — frame-budget.js
     for (const f of ctx.extras.finishers || []) f(ctx);
@@ -373,5 +494,6 @@ export async function startSpot(id, host) {
     const spot = await loadSpot(id, host.r3d, { onProgress: host.onProgress, legacyGround: host.legacyGround });
     const s = new SpotSession(spot, host);
     await s.start();
+    await host.r3d.prepareArrival?.();
     return s;
 }

@@ -13,8 +13,43 @@
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, M, hash2, headingFromBearing, centroid, polyBox, inPoly, distPolyline, canvas, canvasTexture, fitDraw, obb, polyArea } from '../kit.js';
-import { bucStyle, bucBackdrop, classicFacade, classicWalls, balustradeMaterial, cityFiller, placeLandmark, signAtlas, oldTownTerraces, facadeToward, bucActivity } from '../buc.js';
+import { bucStyle, bucBackdrop, classicFacade, classicWalls, balustradeMaterial, placeLandmark, signAtlas, oldTownTerraces, facadeToward, bucActivity } from '../buc.js';
+import { SHARED_CENTRE, UNMEASURED_OVERLAP } from '../shared-centre.js';
+import { addElisabeta } from './elisabeta-south.js';
+import { addBratianu } from './bratianu-east.js';
+import { addPasajNorth } from './pasaj-north.js';
 import { sourceFacadeFrame } from '../source-facade.js';
+import { spotWallData } from '../wall-review.js';
+import { facadeStoreys } from '../facade-finish.js';
+import { alignShopSigns } from '../mixed-shops.js';
+import { lipscaniShopTrim, lipscaniCovered } from './lipscani-shops.js';
+import { smardan33 } from './smardan-33.js';
+import { prepareSmardan } from './smardan-fronts.js';
+import { prepareLipscaniCorner } from './lipscani-corner.js';
+import { prepareCovaci } from './covaci-corner.js';
+import { smardanHotel } from './smardan-hotel.js';
+import { gemenii } from './gemenii.js';
+import { centralFronts } from './central-offices.js';
+import { domnitaAnastasia, domnitaWays } from './domnita-anastasia.js';
+import { prepareEforie } from './eforie-balconies.js';
+import { prepareSplai } from './splai-petrom.js';
+import { withColtea } from './coltea.js';
+import { withNifon } from './nifon.js';
+import { hangLights } from './old-town-lights.js';
+import { prepareFranceza } from './old-town-franceza.js';
+import { francezaNine } from './franceza-nine.js';
+import { prepareCrossings } from './unirii-crossings.js';
+import { buildUniriiWater } from './unirii-water.js';
+import { prepareVigilentei } from './vigilentei.js';
+import { ivoAndricYard } from './ivo-andric.js';
+import { prepareBloc110 } from './bloc-110.js';
+import { prepareDoamnei } from './doamnei.js';
+import { prepareFilitti } from './filitti.js';
+import { cornerTerrain, prepareUniriiCorners } from './unirii-corners.js';
+import { prepareUniversitySteps } from './university-steps.js';
+import { prepareMosilorEnclosure } from './mosilor-enclosure.js';
+import { prepareHanulVerde } from './old-town-hanul-verde.js';
+import { prepareTei } from './old-town-hanul-cu-tei.js';
 import { buildSecretWcpBar } from './wcp-secret-bar.js';
 import { createVenueActivities } from '../venue-activities.js';
 import { collide } from '../walker.js';
@@ -27,7 +62,7 @@ import { walkBoundary, markVisitExits } from '../walk-boundary.js';
 import {freddoFrontagePlan,oldTownGlazing} from './freddo-look.js';
 import { buildOldTownDaylife } from './old-town-daylife.js';
 import { poiSigns } from '../buc-streetscape.js';
-import { caleaVictoriei, bnrLipscani, maccaPortal, maccaGlassRoof, withoutShopfront, courtyardSigns } from './ot-fronts.js';
+import { caleaVictoriei, bnrLipscani, maccaPortal, maccaGlassRoof, withoutShopfront, courtyardSigns, colteiMarket } from './ot-fronts.js';
 import { osmBarriers } from '../buc-barriers.js';
 import { grow, buildCarusel, buildManuc, buildCurteaVeche, buildStavropoleos, simplifyRing } from './old-town-landmarks.js';
 
@@ -57,14 +92,17 @@ function ironRailMaterial() { // wrought-iron balcony railing: bars, a scroll ba
     IRON = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.6, color: '#ffffff' }); IRON.name = 'ot-iron'; IRON.userData.shared = true;
     return IRON;
 }
-function oldTownFronts(ctx, { exclude = [] } = {}) {
+function oldTownFronts(ctx, { exclude = [], fitted } = {}) {
     const d = ctx.data, g = ctx.ground, b = new GeoBatch();
     const ways = d.ways.filter((w) => ['pedestrian', 'living_street', 'footway', 'residential'].includes(w.k) && OT_NAMES.test(w.name || ''));
     const exts = Object.values(d.spots).map((s) => s.extent.polygon);
     const nearWay = (x, z) => { let best = 1e9; for (const w of ways) { const q = distPolyline(x, z, w.pts); if (q.d < best) best = q.d; } return best; };
     const rails = new GeoBatch(), built = [];
-    for (let bd of d.buildings) {
-        if (bd.part || ctx.skipBuildings.has(bd.id) || /church|roof|kiosk|chapel/.test(bd.k || '') || (bd.h || 0) > 26) continue;
+    // Use the same commercial floor and storey count as the finished walls.
+    for (const bd of spotWallData(d).buildings) {
+        if (bd.id==='w658273515' && bd.estimatedHeight===19) continue; // fitted Blănari bays
+        if (lipscaniCovered(bd) || fitted.has(bd.id)) continue;
+        if (bd.part || ctx.skipBuildings.has(bd.id) || ctx.retiredSourceIds?.has(bd.id) || /church|roof|kiosk|chapel/.test(bd.k || '') || (bd.h || 0) > 26) continue;
         const p = polyArea(bd.poly) > 0 ? bd.poly : [...bd.poly].reverse(), [cx, cz] = centroid(p);
         // Native source solids/parts/holes/roofs stay in the shared renderer.
         // These optional historic trim details never replace a building.
@@ -75,12 +113,19 @@ function oldTownFronts(ctx, { exclude = [] } = {}) {
         // (owner, 2026-11-11: "that balcony looks broken") Trim and balconies follow the facade actually drawn on this building
         // (decorated fronts are drawn 'eclectic'): its shop floor, storey height and window bays. They used an invented 4.4 m
         // ground floor, 3.7 m storeys and 3.4 m bays, so balconies stood between windows and under the sills.
-        const F=sourceFacadeFrame(bd,record,{style:'eclectic'}),SF=F.S.floor,first=F.shop?F.upperBase:gmax+SF,GF=first-gmax;
-        const lv=Math.max(1,Math.floor((top-first)/SF+1e-6)),light='#f2ede2';
+        const F=sourceFacadeFrame(bd,record,{style:'eclectic'});
+        const start = F.shop ? F.upperBase : gmax, height = gmax+record.profile.eavesM-start;
+        if (height <= 0) continue;
+        const rows = facadeStoreys(height, F.S.floor, +(bd.lv ?? bd.reviewedFloors)-Number(F.shop)), SF = height/rows;
+        const first=F.shop?start:gmax+SF,GF=first-gmax;
+        const lv=rows-Number(!F.shop),light='#f2ede2';
         // Ornament sizes and balcony repetition are explicit visual estimates;
         // literal source mass/roof heights and every geometry member win.
-        if(record.height>7)b.prism(grow(p,.12),gmax+GF-.12,gmax+GF+.08,light,'stone',{noTop:true});
-        b.prism(grow(p,.18),top-.22,top,light,'stone',{noTop:true,bottom:true});
+        if (bd.id !== 'w1560544905' && bd.id !== 'w1560544908') {
+            if(record.height>7)b.prism(grow(p,.12),gmax+GF-.12,gmax+GF+.08,light,'stone',{noTop:true});
+            const cornice = bd.estimatedRoof ? gmax+record.profile.eavesM : top;
+            b.prism(grow(p,.18),cornice-.22,cornice,light,'stone',{noTop:true,bottom:true});
+        }
         // 3-D balconies with wrought-iron railings on the street side (first floor, where the façade row has a balconette)
         for (let i = 0; i < p.length; i++) {
             const [ax, az] = p[i], [bx, bz] = p[(i + 1) % p.length], L = Math.hypot(bx - ax, bz - az); if (L < 6.5) continue;
@@ -90,7 +135,7 @@ function oldTownFronts(ctx, { exclude = [] } = {}) {
             const n = Math.max(1, Math.round(L / F.S.bay)), bw = L / n, span = n >= 3 && hash2(mx, mz) < 0.45 ? 3 : 1, c0 = Math.floor((n - span) / 2);
             for (const fl of lv >= 3 && hash2(mz, mx) < 0.5 ? [1, 2] : [1]) {
                 if (fl === 2 && span === 3) continue;
-                if (fl * SF > top - first + 1e-6) continue; // (the storey must exist on the drawn facade)
+                if (fl > lv) continue; // the storey must exist below the eaves
                 const yb = first + (fl - 1) * SF + 0.05, u0 = (c0 + 0.12) * bw, u1 = (c0 + span - 0.12) * bw, w = u1 - u0, uc = (u0 + u1) / 2, D = 0.8;
                 const px = ax + ux * uc + nx * D / 2, pz = az + uz * uc + nz * D / 2, yaw = Math.atan2(ux, uz);
                 b.box(px + nx * 0.03, yb - 0.14, pz + nz * 0.03, D - 0.04, 0.16, w, light, 'stone', yaw);
@@ -112,20 +157,26 @@ function oldTownFronts(ctx, { exclude = [] } = {}) {
 // height (≈ 5.6 m) with a gentle sag, lit at night. Every line ends on a façade bracket; no line is drawn without walls on both sides.
 function rayFacade(blds, px, pz, dx, dz, maxD) {
     let best = null;
-    for (const { p, bb } of blds) {
+    for (const wall of blds) {
+        const { p, bb } = wall;
         if (Math.max(px, px + dx * maxD) < bb.x0 - 1 || Math.min(px, px + dx * maxD) > bb.x1 + 1 || Math.max(pz, pz + dz * maxD) < bb.z0 - 1 || Math.min(pz, pz + dz * maxD) > bb.z1 + 1) continue;
         for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
             const [ax, az] = p[j], [bx, bz] = p[i], ex = bx - ax, ez = bz - az, den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
             const t = ((ax - px) * ez - (az - pz) * ex) / den, u = ((ax - px) * dz - (az - pz) * dx) / den;
-            if (t > 0.5 && t < maxD && u >= 0 && u <= 1 && (!best || t < best.t)) best = { t, x: px + dx * t, z: pz + dz * t };
+            if (t > 0.5 && t < maxD && u >= 0 && u <= 1 && (!best || t < best.t)) best = { t, x: px + dx * t, z: pz + dz * t, wall };
         }
     }
     return best;
 }
 function festoons(ctx, ways, { spacing = 5.5, height = 5.6 } = {}) {
-    const d = ctx.data, g = ctx.ground, b = new GeoBatch(), bulbs = new GeoBatch(), out = [];
-    const blds = d.buildings.filter((x) => !x.part).map((x) => ({ p: x.poly, bb: polyBox(x.poly) }));
-    const bulbGeo = new THREE.OctahedronGeometry(0.05, 0);
+    const d = ctx.data, g = ctx.ground, out = [];
+    // The lamp brackets must land on masonry even at one-storey shops.
+    const blds = d.buildings.filter(x => !x.part && !ctx.retiredSourceIds?.has(x.id)).map(x => ({p:x.poly,bb:polyBox(x.poly),source:x}));
+    function eave(wall) {
+        if (wall.eave != null) return wall.eave;
+        const r = sourceRecord(wall.source,0,g);
+        return wall.eave = r.datum+r.profile.eavesM;
+    }
     for (const w of ways) {
         if (!/Lipscani|Gabroveni|Șelari|Smârdan|Covaci|Franceză|Hanul cu Tei|Stavropoleos|Poștei|Blănari|Băcani/.test(w.name || '') || w.k === 'residential') continue;
         let acc = spacing * 0.5;
@@ -136,20 +187,15 @@ function festoons(ctx, ways, { spacing = 5.5, height = 5.6 } = {}) {
                 const cx = ax + ux * acc, cz = az + uz * acc;
                 const A = rayFacade(blds, cx, cz, nx, nz, 11), B = rayFacade(blds, cx, cz, -nx, -nz, 11);
                 if (!A || !B || A.t + B.t < 3.5 || A.t + B.t > 18) continue;
-                const y = g.heightAt(cx, cz) + height, span = A.t + B.t, sag = 0.18 + span * 0.035;
-                const pts = []; for (let q = 0; q <= 10; q++) { const t = q / 10; pts.push([A.x + (B.x - A.x) * t, y - Math.sin(t * Math.PI) * sag, A.z + (B.z - A.z) * t]); }
-                for (let q = 1; q < pts.length; q++) b.rod(pts[q - 1], pts[q], 0.008, '#121212', 'metal', 3);
-                for (const [P, s] of [[A, 1], [B, -1]]) { b.box(P.x - nx * s * 0.12, y - 0.05, P.z - nz * s * 0.12, 0.05, 0.08, 0.24, '#1a1a1a', 'metal', Math.atan2(nx, nz)); }
-                const nb = Math.max(4, Math.round(span / 0.55));
-                for (let q = 1; q < nb; q++) { const t = q / nb, x = A.x + (B.x - A.x) * t, z = A.z + (B.z - A.z) * t, yy = y - Math.sin(t * Math.PI) * sag - 0.09; bulbs.add(bulbGeo, 'bulb', M(x, yy, z, 0, 0, 0, 0.9, 1.25, 0.9), '#fff4d6'); b.cyl(x, yy + 0.04, z, 0.012, 0.05, '#121212', 'metal', 4); }
-                out.push({ A, B, y });
+                const pavement = g.heightAt(cx,cz), span = A.t+B.t, sag = .18+span*.035;
+                const y = Math.min(pavement+height, eave(A.wall)-.14, eave(B.wall)-.14);
+                if (y-sag-.16 < pavement+3) continue;
+                out.push({ A:{x:A.x,z:A.z,t:A.t}, B:{x:B.x,z:B.z,t:B.t}, y });
             }
             acc -= L;
         }
     }
-    const bm = new THREE.MeshStandardMaterial({ color: '#fff3d8', emissive: new THREE.Color('#ffc978'), emissiveIntensity: 0.15, roughness: 0.25 }); bm.name = 'festoon-bulbs'; bm.userData.dayGlow = 0.15; bm.userData.nightGlow = 3.2;
-    ctx.add(b.build('festoon-cables', { castShadow: false }));
-    ctx.add(bulbs.build('festoon-bulbs', { castShadow: false, matOverrides: { bulb: bm } }));
+    hangLights(ctx,out);
     return out;
 }
 
@@ -178,8 +224,19 @@ export default {
         ctx.challenge=(id,o={})=>{const sp=id==='old-town-lipscani'?spL:null;return sp && focused(o.x??sp.photo.iconic.x,o.z??sp.photo.iconic.z)?challenge(id,o):null;};
         // a flat old town (bare-earth grid) — smooth the DEM noise
         const T0 = g.heightAt(0, 0); g.mod((x, z, h) => T0 + (h - T0) * 0.35);
+        // Reserve the mapped parts before assigning fallback levels to their enclosing outline.
+        const finishSteps = prepareUniversitySteps(ctx);
+        const finishMosilor = prepareMosilorEnclosure(ctx);
+        const finishBloc110 = prepareBloc110(ctx);
+        const finishDoamnei = prepareDoamnei(ctx);
         // most old-town buildings have no height in OSM: 2–5 storeys (uneven skyline), lantern-lit ground floors
-        for (const bd of d.buildings) if (!bd.part && !bd.h && !bd.lv && bd.k !== 'church' && bd.k !== 'roof') { const hsh = Math.abs(Math.sin(bd.poly[0][0] * 12.9898 + bd.poly[0][1] * 78.233) * 43758.5453) % 1; bd.estimatedLevels = 2 + Math.floor(hsh * 4); }
+        for (const bd of d.buildings) {
+            if (bd.part || bd.h || bd.lv || bd.estimatedHeight || bd.estimatedLevels ||
+                bd.k==='church' || bd.k==='roof' || ctx.skipBuildings.has(bd.id) ||
+                SHARED_CENTRE[bd.id] || UNMEASURED_OVERLAP.has(bd.id)) continue;
+            const hsh = Math.abs(Math.sin(bd.poly[0][0] * 12.9898 + bd.poly[0][1] * 78.233) * 43758.5453) % 1;
+            bd.estimatedLevels = 2 + Math.floor(hsh * 4);
+        }
         // (r3) the Macca-Vilacrosse block (r19924112, no height in OSM): three storeys over the Eugeniu Carada portal
         // (Street View 2022-10); an estimate like the rest, but no longer a random one that could cut the portal
         { const pb = d.buildings.find((x) => x.id === 'r19924112'); if (pb && !pb.h && !pb.lv) pb.estimatedLevels = 3; }
@@ -224,10 +281,35 @@ export default {
               b.flat(top, yr, SL, 'roofs');
               b.box(-111, ye, -73.9, 5.2, 3.4, 2.6, '#e4dccb', 'stone'); b.add(new THREE.ConeGeometry(3.7, 2.6, 4), 'roofs', M(-111, ye + 3.4 + 1.3, -73.9, 0, Math.PI / 4, 0, 1, 1, 0.5), SL);
               b.cyl(-121.4, ye, -73.8, 1.1, 2.2, '#e4dccb', 'stone', 8); b.add(new THREE.ConeGeometry(1.35, 5.2, 8), 'roofs', M(-121.4, ye + 2.2 + 2.6, -73.8), SL); } ctx.poly(caruB.poly, { y0: y - 1, y1: y + 22 }); ctx.add(b.build('caru-cu-bere', { matOverrides: { [fac.key]: fac.mat } })); void o; }
-        const OT = oldTownFronts(ctx);
+        const finishEforie = prepareEforie(ctx);
+        // The far crop bisects the tracks by the surveyed Moșilor frontage.
+        // Finish these short mapped runs, including the footway at the doors.
+        ctx.roadOpts.detailWays = new Set(['w236434387','w236434681','w236434386',...domnitaWays]);
+        if (finishBloc110) for (const id of ['w23485337','w23484595','w690300601','w305920984']) ctx.roadOpts.detailWays.add(id);
+        const finishSplai = prepareSplai(ctx);
+        // The narrow walk at 62–68 has bollards. Keep inferred trees
+        // out of its shop doors. Preserve all source trees.
+        const shop=d.buildings.find(b=>b.id==='w1111615327' && b.estimatedHeight===10);
+        const keepStreetTree=shop ? t=>distPolyline(t.x,t.z,[shop.poly[0],shop.poly[1]]).d>4 : null;
+        const finishHanulVerde = prepareHanulVerde(ctx);
+        const finishFranceza = prepareFranceza(ctx);
+        const finishCrossings = prepareCrossings(ctx);
+        const finishVigilentei = prepareVigilentei(ctx);
+        const filitti = prepareFilitti(ctx);
+        const corners = prepareUniriiCorners(ctx);
+        // Match the final building datum before placing street trim. The
+        // backdrop's own settle() call is idempotent. No more terrain
+        // modifiers are registered between here and the building pass.
+        g.settle();
+        const smardan = prepareSmardan(ctx);
+        const lipscani=prepareLipscaniCorner(ctx);
+        const covaci=prepareCovaci(ctx);
+        const fitted=new Set([...smardan.fitted,...lipscani.fitted,...covaci.fitted,...(corners?.ids || [])]);
+        const OT = oldTownFronts(ctx, {fitted, exclude:filitti?.ids.map(id=>d.buildings.find(b=>b.id===id).poly)});
+        for(const id of lipscani.fitted) OT.decoratedIds.add(id);
         const FRONT=freddoFrontagePlan(ctx);ctx.extras.freddoFrontage=FRONT;
         // ground: shared-surface grey granite setts over every pedestrian street (no kerbs), slab bands
-        ctx.terrainOpts = { bg: '#8f8b84', bgMask: 'cobble', innerPx: 2048, innerStep: 3, outerStep: 16, outerPad: 700 };
+        ctx.terrainOpts = { bg: '#8f8b84', bgMask: 'cobble', innerPx: 2048, innerStep: 3, ...cornerTerrain(ctx.innerBox()) };
         // (r3) shopEvidence: false — every Old Town street front is a shop, bar or restaurant (Lipscani & co.): the
         // shopfront-needs-a-mapped-business rule of the other Bucharest scenes does not apply here.
         // (r3) The Old National Bank (w1210146218) has no shop floor: Street View 2022-10 from Lipscani shows a rusticated
@@ -235,14 +317,49 @@ export default {
         // (round 4, r3-buc-spots-ot-4) Hanul cu Tei (r19931391): OSM building:levels=4, but the official 2022-10 panorama
         // from Lipscani shows a two-storey inn with deep timber eaves (the 1833 inn). Documented look exception: drawn with 2
         // levels (the data keeps OSM's 4); the eaves follow below. Eave depth and colour are estimates.
-        const HCT = d.buildings.find((x) => x.id === 'r19931391'); if (HCT) HCT.lv = 2;
-        withoutShopfront(ctx, ['w1210146218'], () => bucBackdrop(ctx, { shopEvidence: false, wallOpenings:FRONT?[FRONT.opening]:[],lampStyle: 'lantern', lampColor: '#191b1c', lampH: 4.4, lampPad: 15, treeLod: { cap: 1600, max: 400 }, lampOpts: { spacing: 24, kinds: ['pedestrian', 'living_street'] }, streetTreeOpts: { kinds: ['primary', 'secondary', 'tertiary'], prob: 0.5 }, style: (bd) => (OT.decoratedIds.has(bd.id) || bd.k === 'church' || HERO_STONE.has(bd.id) ? 'eclectic' : bucStyle(bd)) }));
+        const HCT = d.buildings.find((x) => x.id === 'r19931391');
+        const tei = prepareTei(ctx, HCT);
+        if (HCT) HCT.lv = 2;
+        // ARCEN street photos show offices and a courtyard here. Keep the
+        // glazing and furniture off the rear wing and the Eforie frontage.
+        const nonRetail = [...(filitti?.ids || []),...(corners?.ids || []),...d.buildings.filter(lipscaniCovered).map(b=>b.id),
+            'w1210146218','w1474722948','w1075487130','w232361474',
+            'w172051237','w1472869050','w1410523444','w1476369526',
+            'w1111615361','w1111615360','w1111615359','w1111615366','w1111615365','w1111615332','w198139730','w1453038823'];
+        const backdrop=() => withoutShopfront(ctx, nonRetail, () => bucBackdrop(ctx, { shopEvidence: false, wallOpenings:FRONT?[FRONT.opening,...covaci.openings]:covaci.openings,lampStyle: 'lantern', lampColor: '#191b1c', lampH: 4.4, lampPad: 15, treeLod: { cap: 1600, max: 400 }, lampOpts: { spacing: 24, kinds: ['pedestrian', 'living_street'] }, keepStreetTree, streetTreeOpts: { kinds: ['primary', 'secondary', 'tertiary'], prob: 0.5 }, style: (bd) => (OT.decoratedIds.has(bd.id) || bd.k === 'church' || HERO_STONE.has(bd.id) ? 'eclectic' : bucStyle(bd)) }));
+        withColtea(ctx, () => withNifon(ctx, backdrop));
+        addElisabeta(ctx);
+        addBratianu(ctx);
+        addPasajNorth(ctx);
         // (r3) Calea Victoriei at CEC / the History Museum, the Bank's Lipscani front, the Macca-Vilacrosse portal (ot-fronts.js)
         caleaVictoriei(ctx); bnrLipscani(ctx);
+        gemenii(ctx);
+        centralFronts(ctx);
+        domnitaAnastasia(ctx);
+        finishEforie?.();
+        finishFranceza?.();
+        francezaNine(ctx);
+        finishVigilentei?.();
+        ivoAndricYard(ctx);
+        finishBloc110?.();
+        finishDoamnei?.();
+        finishSteps?.();
+        finishMosilor?.();
+        buildUniriiWater(ctx);
+        finishCrossings?.();
+        finishSplai?.();
         // (round 4) the mapped walls, fences, hedges and plinths (osmBarriers); the CEC garden railing is ot-fronts' own
-        osmBarriers(ctx, { skip: ['w657976539', 'w657976540'], pad: 60 });
+        osmBarriers(ctx, { skip: ['w657976539', 'w657976540'], pad: 60, survey: {
+            w23782121_b: { height:2.2, plinth:.82 }, // Sf. Gheorghe
+            w1171521053: { height:2.2, plinth:.58 }, // Colțea
+            w1551709868: { height:2.1 }, // Splai
+        } });
         if (HCT) { const rec = sourceRecord(HCT, 0, g), top = rec.datum + rec.height, eb = new GeoBatch();
+            const neighbour = d.buildings.find(lipscaniCovered);
             for (const ring of [HCT.poly, ...(HCT.holes || [])]) for (let i = 0; i < ring.length; i++) { const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length], L = Math.hypot(bx - ax, bz - az); if (L < 1) continue;
+                // No projecting eave on the inn's shared party wall at no. 61.
+                if (neighbour && [neighbour.poly[1],neighbour.poly[2]].every(([x,z]) =>
+                    Math.min(Math.hypot(x-ax,z-az),Math.hypot(x-bx,z-bz))<.01)) continue;
                 const yaw = Math.atan2(bx - ax, bz - az), k = (i % 3) * 0.04; eb.box((ax + bx) / 2, top - 0.45 - k, (az + bz) / 2, 2.0 + k * 1.5, 0.3, L + 0.9, '#4b3527', 'wood', yaw); } // under the roof edge; neighbours differ by 4 cm (no coplanar faces)
             ctx.add(eb.build('hanul-cu-tei-eaves')); ctx.extras.hanulCuTei = { levels: 2, osmLevels: 4, eaveTop: +top.toFixed(2) }; }
         { const pb = d.buildings.find((x) => x.id === 'r19924112'); if (pb) { const rec = sourceRecord(pb, 0, g); maccaPortal(ctx, { sourceTop: rec.datum + rec.height }); } }
@@ -259,8 +376,10 @@ export default {
         // terraces + shop signs from OSM (bars, restaurants, cafés, shops along the pedestrian lanes)
         const inside = (x, z) => Object.values(d.spots).some((s) => inPoly(x, z, s.extent.polygon));
         const TR = oldTownTerraces(ctx, { inside, seed: 3, prioritySources: ['n1416523788', 'n7613023091', 'n10775260925'],canopies:{n1416523788:{colour:'#30382f',glass:true}} });
-        TR.signs=TR.signs.filter(s=>s.source!=='n1416523788');
+        TR.signs=TR.signs.filter(s=>s.source!=='n1416523788' && !tei?.inside.has(s.source));
+        smardan33(ctx, TR.signs);
         ctx.extras.sourceFrontages = { signs: TR.signs, terraces: TR.terraces };
+        finishHanulVerde?.(TR.terraces);
         ctx.add(TR.group); ctx.lampPoints.push(...TR.lamps.filter((_, i) => i % 2 === 0));
         // Real OSM POIs, on their existing street-facing footprint. Camera-held props only:
         // no invented kiosk/interior, source footprint, terrace or collision changes.
@@ -276,11 +395,16 @@ export default {
         // wall is taken). The five strip clubs / massage parlours stay unnamed on purpose; Freddo keeps its own front.
         { const have = new Set(TR.signs.map((s) => s.source));
             const X = poiSigns(ctx, { inside: focused, taken: TR.signs, max: 48, seed: 5, streets: d.ways.filter((w) => ['pedestrian', 'living_street'].includes(w.k) && !w.tunnel),
-                accept: (p) => !have.has(p.id) && p.id !== 'n1416523788' && p.amenity !== 'stripclub' && (!!p.shop || ['restaurant', 'bar', 'cafe', 'pub', 'fast_food', 'ice_cream', 'nightclub', 'bank', 'theatre', 'arts_centre'].includes(p.amenity) || ['hotel', 'hostel', 'museum', 'gallery'].includes(p.tourism)) });
+                accept: (p) => !have.has(p.id) && !tei?.inside.has(p.id) && p.id !== 'n1416523788' && p.amenity !== 'stripclub' && (!!p.shop || ['restaurant', 'bar', 'cafe', 'pub', 'fast_food', 'ice_cream', 'nightclub', 'bank', 'theatre', 'arts_centre'].includes(p.amenity) || ['hotel', 'hostel', 'museum', 'gallery'].includes(p.tourism)) });
             signs.push(...X.signs); ctx.extras.extraVenueSigns = { signs: X.signs.map((s) => ({ source: s.source, text: s.text })), skipped: X.skipped }; }
+        filitti?.finish(signs);
+        corners?.finish(signs);
+        smardan.finish(signs);
+        lipscani.finish(signs);
         if (caruB) signs.push({ x: -111, y: g.heightAt(-111, -71.5) + 5.4, z: -71.4, yaw: 0, w: 6.2, h: 1.0, text: "CARU' CU BERE", bg: '#2a1d14', fg: '#e8c870', font: (q) => `700 ${q}px "Times New Roman", serif` });
-        // Hanul cu Tei (Lipscani 63–65 → Blănari 14, 1833): the arched gateways of the inn's passage, painted lettering over the arch
-        { const blds = d.buildings.filter((x) => !x.part).map((x) => ({ p: x.poly, bb: polyBox(x.poly) })), hb = new GeoBatch();
+        // Both mapped vaulted passages lead to the shop galleries of Hanul cu Tei.
+        if (tei) tei.finish(signs);
+        else { const blds = d.buildings.filter((x) => !x.part).map((x) => ({ p: x.poly, bb: polyBox(x.poly) })), hb = new GeoBatch();
           for (const [px, pz, sz] of [[208.2, -56, -1], [212.8, -127, 1]]) {
             const A = rayFacade(blds, px, pz, 1, 0, 6), B = rayFacade(blds, px, pz, -1, 0, 6); if (!A || !B) continue;
             const y = g.heightAt(px, pz), x0 = B.x, x1 = A.x, w = x1 - x0, cxm = (x0 + x1) / 2, zf = pz + sz * 0.4, rr = w / 2 - 0.35;
@@ -291,20 +415,54 @@ export default {
             ctx.lampPoints.push({ x: cxm, z: zf, h: 3.0, noPost: true });
           }
           ctx.add(hb.build('hanul-cu-tei')); }
-        const SA = signAtlas(signs.slice(0, 128), { name: 'shop-signs' }); if (SA) ctx.add(SA);
+        (ctx.extras.finishers ||= []).push(() => {
+            lipscaniShopTrim(ctx,signs);
+            const SA = signAtlas(signs.slice(0, 128), { name: 'shop-signs' }); if (SA) ctx.add(SA);
+        });
         // (r2) The rest of the old town is seen from the walk (down Selari, Smardan and the passages) and had shopfronts
         // without a single name. Mapped, named venues on Lipscani west, Smardan south, Selari, Covaci, Franceza, Gabroveni
         // and Stavropoleos get a name board on their own building (OSM names only; no terraces or interiors are added).
         { const have = new Set(signs.map((q) => q.source)), outer = (x, z) => !focused(x, z) && x > -135 && x < 300 && z > -112 && z < 245;
           const O = poiSigns(ctx, { inside: outer, taken: signs, max: 110, seed: 9, streets: d.ways.filter((w) => ['pedestrian', 'living_street', 'residential', 'tertiary'].includes(w.k) && !w.tunnel && w.pts.length > 1),
-              accept: (q) => !have.has(q.id) && q.amenity !== 'stripclub' && q.shop !== 'massage' && q.shop !== 'erotic' && (!!q.shop || ['restaurant', 'bar', 'cafe', 'pub', 'fast_food', 'ice_cream', 'nightclub', 'bank', 'theatre', 'arts_centre', 'pharmacy'].includes(q.amenity) || ['hotel', 'hostel', 'museum', 'gallery', 'guest_house'].includes(q.tourism)) });
+              accept: (q) => !have.has(q.id) && !tei?.inside.has(q.id) && q.amenity !== 'stripclub' && q.shop !== 'massage' && q.shop !== 'erotic' && (!!q.shop || ['restaurant', 'bar', 'cafe', 'pub', 'fast_food', 'ice_cream', 'nightclub', 'bank', 'theatre', 'arts_centre', 'pharmacy'].includes(q.amenity) || ['hotel', 'hostel', 'museum', 'gallery', 'guest_house'].includes(q.tourism)) });
           // (r3) Hanul cu Tei (r19931391): the passage is the inn's courtyard (a hole of the multipolygon), so the outer-wall
           // sign pass skipped the two mapped shops seen up the passage from Lipscani: Mom Art (n10775260927) and Cele Trei
           // Grații (n10775962190) now get their boards on the courtyard walls
-          { const had = new Set([...have, ...O.signs.map((q) => q.source)]), ids = ['n10775260927', 'n10775962190'].filter((id) => !had.has(id));
-            const CS = courtyardSigns(ctx, 'r19931391', ids, [...signs, ...O.signs]); O.signs.push(...CS); O.skipped.push(...ids.filter((id) => !CS.some((q) => q.source === id))); }
-          const OA = signAtlas(O.signs, { name: 'shop-signs-outer' }); if (OA) ctx.add(OA);
-          ctx.extras.outerVenueSigns = { signs: O.signs.map((q) => ({ source: q.source, text: q.text, x: q.x, z: q.z, yaw: q.yaw })), skipped: O.skipped }; }
+          { const had = new Set([...have, ...O.signs.map((q) => q.source)]), ids = (tei ? [...tei.inside] : ['n10775260927', 'n10775962190']).filter((id) => !had.has(id));
+            // Opposite shopfronts are separated by just over 3 m. Test
+            // clearance along each wall without suppressing the other side.
+            const CS = tei ? ids.flatMap(id => courtyardSigns(ctx, 'r19931391', [id]))
+                : courtyardSigns(ctx, 'r19931391', ids, [...signs, ...O.signs]);
+            if (tei) for (const board of CS) {
+                board.y = g.heightAt(board.x, board.z)+3.02;
+                board.h = .48;
+                board.w = Math.min(3.35,board.w);
+            }
+            O.signs.push(...CS); O.skipped.push(...ids.filter((id) => !CS.some((q) => q.source === id))); }
+          covaci.finish(O.signs);
+          smardanHotel(ctx,signs,O.signs);
+          (ctx.extras.finishers ||= []).push(() => {
+              // Colței 22 lies outside the pedestrian core. Seat its lightbox
+              // only on the mapped opening, using the ARCEN 12849 lettering.
+              const market = 'n14028218100';
+              const opening = ctx.extras.mixedShops.find(o=>o.id===market && o.source==='w1069684982');
+              if (opening && !have.has(market) && !O.signs.some(s=>s.source===market)) {
+                  O.signs.push({ source:market, text:'Mini Market', bg:'#f7f5ed', fg:'#bf3032',
+                      font:q=>'bold '+q+'px Arial, sans-serif', border:false, w:3.27, h:.51 });
+              }
+              const aligned = alignShopSigns(O.signs, ctx.extras.mixedShops, signs);
+              const pub = finishHanulVerde && aligned.find(s => s.source === 'n1416623901');
+              if (pub) Object.assign(pub, { bg:'#222229', fg:'#f8f6ed', border:false, font:q=>'700 '+q+'px Arial, sans-serif' });
+              const board = aligned.find(s=>s.source===market);
+              if (opening && board) {
+                  board.y = opening.base + .852*opening.height;
+                  colteiMarket(ctx,opening,board);
+              }
+              const OA = signAtlas(aligned, { name: 'shop-signs-outer' }); if (OA) ctx.add(OA);
+              const ids = new Set(aligned.map(q => q.source));
+              const skipped = O.skipped.concat(O.signs.filter(q => !ids.has(q.source)).map(q => q.source));
+              ctx.extras.outerVenueSigns = { signs: aligned, skipped };
+          }); }
         // festoon string lights strung between façade brackets (note 25: replaces the loose overhead cables)
         const FEST = festoons(ctx, OT.ways);
         void FEST;
@@ -314,7 +472,6 @@ export default {
         let hourNow = 12, hourT = 0; ctx.onUpdate((dt, s) => { hourT -= dt; if (hourT <= 0) { hourNow = s._conditions().hour; hourT = 1; } });
         const CARU = CARU_TABLES ? buildCaruMici(ctx, { ...CARU_TABLES, hour: () => hourNow }) : null; ctx.extras.caruMici = CARU;
         ctx.extras.caruselErrand = CA?.interior ? buildCaruselErrand(ctx, CA) : null;
-        cityFiller(ctx, { ring: 600 });
         // plaques
         const PL = spL.plaques, PS = spS.plaques, gy = (x, z) => g.heightAt(x, z);
         if (CA) { const f = CA.front; ctx.plaque(PL[5], f.x + f.nz * 9.5 + f.nx * 1.2, f.z - f.nx * 9.5 + f.nz * 1.2, f.yaw, { style: 'city', credit: '2015 refit: architects Square One (Ana Petrescu & Ramona Iliescu); the 1860s building restored by the Cărturești chain.' }); }
@@ -330,6 +487,23 @@ export default {
         if (caruB) ctx.plaque(PS[2], -104, -67.5, Math.PI, { style: 'city' });
         ctx.plaque(PS[3], -212, -82, -Math.PI / 2, { style: 'city', credit: 'Architect Paul Gottereau (1897–1900).' });
         ctx.plaque(PS[4], -212, -32, -Math.PI / 2, { style: 'city', credit: 'Post Palace (1894–1900), architect Alexandru Săvulescu.' });
+        // Narrow freestanding reading plates on the far side of the district
+        // can skip both passes. Their locations and interactions stay active.
+        const plaqueEye=new THREE.Vector3(), look=new THREE.Vector3();
+        const streetLights=['festoon-bulbs','festoon-cables'].map(name=>ctx.scene.getObjectByName(name)).filter(Boolean);
+        ctx.onUpdate((dt,s)=>{
+            s.camera.getWorldPosition(plaqueEye);
+            // Inside the bookshop the street is visible only through the
+            // front. Keep all exterior props when looking out or up.
+            let inward=false;
+            if(CA && plaqueEye.y<CA.y0+15 && inPoly(plaqueEye.x,plaqueEye.z,CA.poly)){
+                s.camera.getWorldDirection(look);
+                inward=look.x*CA.front.nx+look.z*CA.front.nz<-.6 && look.y<.4;
+            }
+            for(const group of streetLights)group.visible=!inward;
+            for(const p of ctx.plaques)
+                p.mesh.visible=!inward && plaqueEye.distanceToSquared(p.mesh.position)<120*120;
+        });
         // Public outdoor details require actual look/capture inputs. An exterior
         // source footprint does not establish present-day access to the ruins.
         if(CV.church){const ru=d.buildings.find(b=>b.id==='w658220894'),edge=ru?distPolyline(CV.bust.x+4,CV.bust.z+4,[...ru.poly,ru.poly[0]]):null;
@@ -351,7 +525,7 @@ export default {
         // (the terrace in front of Freddo is the club's: its seats are taken only while the club is open, see the update below)
         const clubTerrace = (q) => FRONT && Math.hypot(q.x - FRONT.x, q.z - FRONT.z) < 10;
         const freeSeats = new Set(CARU_TABLES ? CARU_TABLES.tables[CARU_TABLES.table].seats : []), takenSeats = new Set(CARU_TABLES ? CARU_TABLES.tables[CARU_TABLES.neighbour].seats : []);
-        [...TR.seats].sort((a, b) => dist0(a) - dist0(b)).slice(0, 130).forEach((q, i) => { if (!freeSeats.has(q) && (i % 3 !== 2 || takenSeats.has(q))) groups.push({ x: q.x, z: q.z, r: 0.01, n: 1, act: 'sit', yaw: q.yaw, y: q.y, fixedYaw: true, club: clubTerrace(q), personas: ['local_young', 'tourist_uk', 'tourist_it', 'tourist_us', 'local_parent', 'local_elder'] }); });
+        [...TR.seats].sort((a, b) => dist0(a) - dist0(b)).slice(0, 130).forEach((q, i) => { if (!freeSeats.has(q) && (i % 3 !== 2 || takenSeats.has(q))) groups.push({ x: q.x, z: q.z, r: 0, n: 1, act: 'sit', seat: q, yaw: q.yaw, y: q.y, fixedYaw: true, club: clubTerrace(q), personas: ['local_young', 'tourist_uk', 'tourist_it', 'tourist_us', 'local_parent', 'local_elder'] }); });
         if (ST) groups.push({ x: ST.x + 4, z: -67.5, r: 2.6, n: 8, act: 'photo', look: [ST.x, ST.z], personas: ['tourist_de', 'tourist_fr', 'tourist_us'] }, { x: ST.x + 8.5, z: -66.5, r: 0.3, n: 1, act: 'guide', look: [ST.x + 4, -67.5], personas: ['tour_guide'] });
         if (caruB) groups.push({ line: [[-106.4, -69.8], [-102, -69.4], [-98, -69.1], [-93, -68.8]], n: 9, act: 'queue', personas: ['tourist_de', 'tourist_us', 'local_young', 'tourist_fr', 'tourist_uk'] });
         if (CA) groups.push({ x: CA.front.x + CA.front.nx * 4, z: CA.front.z + CA.front.nz * 4, r: 2.5, n: 5, act: 'photo', look: [CA.front.x, CA.front.z], personas: ['tourist_it', 'tourist_us', 'local_young'] }, { x: CA.ecx, z: CA.ecz, r: 3, n: 5, act: 'watch', personas: ['local_young', 'tourist_uk', 'tourist_fr'] });

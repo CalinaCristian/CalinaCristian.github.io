@@ -33,6 +33,20 @@ R15.5 Each spot loads in < 3 s, has ≤ 1 M unique scene triangles and runs at 6
 (including shadow passes) are recorded separately from unique geometry; a warm cache or software-GL timing does not
 prove the cold hardware target.
 
+The seven visit files store the local building geometry computed after terrain settlement and landmark replacement.
+Run `node --test game/dev/spot-native-cache.test.mjs` to check that first entry reuses each plan. On a miss, check the
+site’s replacement IDs, elevations and profiles. Rebuild the affected plans with `game/dev/harness/tourist-source-bake.cjs`
+against a local server for the same checkout. Check that only `buildingGeometry` changed and rerun the first-entry
+tests. The Seattle surround has its own source and render files and is independent of these per-visit plans.
+
+For the [houses near the Arc](../game/research/arc-homes.md) and [Village Museum](../game/research/arc-village.md),
+preserve the source footprints and the separation between observed finishes. Keep unverified elevations and
+heights identified as estimates. Recheck custom geometry when the shape, level count or roof tags change.
+For [Cișmigiu floor counts](../game/research/cismigiu-floors.md), exclude basements and count an occupied
+mansard once in the silhouette. End the main wall rows at the cornice. Keep derived heights labelled as estimates.
+The [Glasshouse and enclosed observation floors](../game/research/seattle-glasshouse-floor.md) stay dry
+in snow while the open observation ring stays exposed.
+
 R15.6 **Living crowds with chat bubbles**: tourists, locals, vendors, guides, buskers and staff react with chat bubbles
 when the player walks up, bumps into them, takes their photo or idles nearby, plus ambient chatter. The bubble of the
 guide or of an activity's partner (Doru at the table board) stays readable when he is out of the picture: it waits at
@@ -286,7 +300,8 @@ R15.11 **Visit content**:
 - **Arcul de Triumf — the crossing.** The visit starts on the park side, where the mapped footway to the island (OSM
   w1186890185) begins. `arcul-crossing`: walk it to the island over the Prezan entry and the circular carriageway. Each
   carriageway is a stage with its own pedestrian phase, one at a time, so the walker waits again on the refuge; the
-  cars of a stage stop at its mapped signal for that phase and pass on its red. Fictional locals wait and cross both
+  cars of a stage stop at its mapped signal for that phase and pass on its red. A vehicle queued past the stop line
+  with room to brake before the crossing waits there until the pedestrian phase ends. Fictional locals wait and cross both
   ways on the same phases, keep to the right and never push the walker; whoever waits at a kerb steps off when its
   green comes.
   - **What the walker is told.** A pedestrian head stands at both kerbs of every stage, facing the walker on the other
@@ -343,6 +358,10 @@ R15.11 **Visit content**:
   the game has (Casa Presei Libere) stands on its mapped place instead of its prism. The haze (`env.edgeM`) fades
   the layer out before its edge. The frame budget (1.5 M triangles, 400 draw calls) holds on the terrace and on the
   ground with the layer in.
+- Parliament, Old Town and Cișmigiu use a buildings-only skyline within 1.5 km. Exclude the near
+  extract and reuse the OSM identities for heights and colours. Preload only the chosen scene's
+  skyline alongside its near data. The [wall evidence guide](../game/research/wall-evidence.md)
+  distinguishes near buildings, distant silhouettes and purpose-built landmarks.
 - The four carved inscriptions are read where they are carved and are not listed as activities.
 - **Palace of the Parliament.** Two activities at any hour and season, a third in season:
   - `ghici-cat`: join the tour group on the square. The guide asks five of the palace's figures; two tourists guess
@@ -355,8 +374,9 @@ R15.11 **Visit content**:
     by day and at night, on a desktop and on a phone: a lit lane with chevrons along the whole straight, a start line
     with the two runners on it either side of the lane and in view of the visitor walking up, a gate that pulses at
     the next checkpoint, a tape between two posts over a chequered band at the finish, and an arrow with the
-    distance in the status line whenever the next checkpoint is not ahead. It shows during the race and to whoever
-    stands within 45 m of the start. Strolling, losing or cancelling never awards it.
+    distance in the status line whenever the next checkpoint is not ahead. The two runners and the nearby prompt
+    identify the start. The overlay appears only when the visitor starts the countdown and disappears as soon as
+    the race ends or is cancelled. Strolling, losing or cancelling never awards it.
   - `vin-fiert`: the Christmas market is a documented exception to OSM (`game/research/bucharest-spots.md`). Its
     huts, tree and people are drawn, solid and offered only from 27 November to 27 December; the stall serves 12-22
     (listed under "Opens later" outside those hours). Huts are generic: no vendor names, signs or prices. The mug is

@@ -101,8 +101,9 @@ export function stall(b, x, y, z, yaw, { w = 3.2, kind = 'produce', seed = 1, ba
     // counter body
     { const [px, pz] = P(0, 0); b.box(px, y, pz, w, 0.82, 1.1, kind === 'fish' ? '#7a7d80' : '#6b4a2f', kind === 'fish' ? 'steel' : 'wood', yaw); }
     if (kind === 'fish') {
+        if (bare) return; // Pike's sloped trays, ice and cards are one batch with the fish.
         const [px, pz] = P(0, 0.05); b.boxC(px, y + 0.9, pz, w - 0.1, 0.12, 1.0, '#f2f5f7', 'plastic', yaw, -0.22); // ice
-        for (let i = 0; !bare && i < Math.round(w * 4); i++) { // (bare: the scene lays its own fish on the ice)
+        for (let i = 0; i < Math.round(w * 4); i++) {
             const u = -w / 2 + 0.25 + r() * (w - 0.5), v = -0.35 + r() * 0.7, [fx, fz] = P(u, v), crab = r() < 0.35;
             if (crab) b.sphere(fx, y + 1.0 + v * -0.2, fz, 0.13, 0.05, 0.11, '#d0552c', 'plastic', 8, 5);
             else b.sphere(fx, y + 1.0 + v * -0.2, fz, 0.07, 0.05, 0.32, r() < 0.5 ? '#e0805a' : '#aab3ba', 'plastic', 8, 5);

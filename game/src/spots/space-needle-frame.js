@@ -13,7 +13,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 /** levels, radii and the interior layout shared with the visit scene (colliders, walk surfaces, activities) */
 export const NEEDLE = {
     legAz: LEG_AZ, elAz: EL_AZ, top: 184.4, skyline: 30.5, cabR: 4.25, cabBaseY: 5.12, shaftR: 5.6,
-    loupeY: 152.4, loupeCeil: 155.9, coreR: 6.2, turnR0: 10.2, turnR1: 14.6, loupeWallR: 15.5,
+    loupeY: 152.4, loupeCeil: 155.9, coreR: 6.2, turnR0: 10.2, turnR1: 14.6, loupeWallR: 15.5, loupeTopR: 15.95,
     deckY: 158.5, deckCeil: 161.3, deckInR: 13.7, deckOutR: 16.4, haloR: 21,
     doorAz: [45, 135, 225, 315].map((d) => d * DEG), doorHalf: 1.0,
     stair: { r0: 6.25, r1: 8.05, a0: 292 * DEG, a1: 361 * DEG, steps: 34 },

@@ -160,7 +160,7 @@ export function createArchetypes(env) {
     /** residential-pipeline buildings with a research spec: real ground-floor height / storeys / colour / shopfronts */
     function tweak(b) {
         const s = b.spec;
-        if ((s.a === 'sr' || s.a === 'mx' || s.units > 0) && b.h > 6) { b.flags |= 1; b.gfh = clamp(s.gfh || 4.2, 3.4, 5.5); b.shopFaces = streetFaces(b).map(f => f.street); }
+        if (!b.reviewedNoShopfront && (s.a === 'sr' || s.a === 'mx' || s.units > 0) && b.h > 6) { b.flags |= 1; b.gfh = clamp(s.gfh || 4.2, 3.4, 5.5); b.shopFaces = streetFaces(b).map(f => f.street); }
         if (!b.colour && s.hex) b.colour = s.hex;
         if (s.st > 0 && (s.flags & 2) && !b.levels && b.hSrc >= 2) { const h2 = Math.round(((s.gfh || 3.3) + (s.st - 1) * 3.2 + 0.6) * 10) / 10; if (Math.abs(h2 - b.h) > 1.5) { b.h = h2; stats.heightFixed++; } b.levels = s.st; }
         stats.tweaked++;
@@ -221,6 +221,7 @@ export function createArchetypes(env) {
         for (let v = v0; v < mb.vc; v++) mb.n[v * 3 + 1] = -1;
         for (let i = mb.ic - 6; i < mb.ic; i += 3) { const t = mb.i[i + 1]; mb.i[i + 1] = mb.i[i + 2]; mb.i[i + 2] = t; }
     }
+    let shopBands = null;
     /** wall band on one edge in the archetype atlas (u continues around the corner; v from the band's base) */
     const band = (e, y0, y1, tile, col, { vBase = y0, fh = 3.5, s0 = 0, s1 = e.L, off = 0, mb = null, uW = null, vH: vh = null } = {}) => {
         if (y1 - y0 < 0.05 || s1 - s0 < 0.05) return;
@@ -233,6 +234,8 @@ export function createArchetypes(env) {
         // parapet, a storey height that did not divide) is plain wall — never a window row sliced by the roof line
         if (fl && !vh) { const top = vBase + Math.floor((y1 - vBase) / fh + 0.05) * fh; if (y1 - top > 0.05 && top > y0 + 0.05) { (mb || mbOf(e.ax, e.az)).wall(x0, z0, x1, z1, top, y1, e.nx, e.nz, col); y1 = top; } }
         (mb || mbOf(e.ax, e.az)).wall(x0, z0, x1, z1, y0, y1, e.nx, e.nz, col, (e.s0 + s0) / uw, (e.s0 + s1) / uw, (y0 - vBase) / vH, (y1 - vBase) / vH, tile);
+        if (shopBands && !off && y0 < .5 && (tile === AT.front || tile === AT.store))
+            shopBands.push({ k: e.k, nx: e.nx, nz: e.nz, y: y0, h: y1 - y0, tile, s0: e.s0, lo: s0, hi: s1 });
         stats.walls++;
     };
     /** a wall band in the city's own atlas (plain plaster / city window styles) into the cell's solid mesh */
@@ -721,6 +724,9 @@ export function createArchetypes(env) {
     // ------------------------------------------------------------------ emit (one building, from world.js)
     function emit(b, c, brng) {
         if (!b.arch || b.skip) return null;
+        // The same glazing tiles also represent civic and office lobbies.
+        // Only retail bands and units with explicit sign evidence get displays.
+        shopBands = /^(store|shop1|resi|mall|box|market|drive)$/.test(b.arch) ? [] : null;
         const E = streetFaces(b), M = mainEdge(b, E);
         const y0 = Math.max(0, b.minH) + 0.18;
         let r = null;
@@ -744,7 +750,7 @@ export function createArchetypes(env) {
         stats.tris += (c.detail.ic - d0 + c.solid.ic - s0) / 3; // (+ the archetype-atlas walls, counted in finish())
         b.signY = r.signY;
         if (b._li != null && M) stats.list[b._li].push(Math.round((M.ax + M.bx) / 2), Math.round((M.az + M.bz) / 2), +M.nx.toFixed(2), +M.nz.toFixed(2), +M.free.toFixed(1), M.road, Math.round(b.h)); // (main front: QA poses)
-        return { h: r.h, roof: !!r.roof, signed: !!b._signed };
+        return { h: r.h, roof: !!r.roof, signed: !!b._signed, shops: shopBands };
     }
 
     /** build the archetype-atlas wall meshes (material = the city's facade shader with this atlas) */

@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { disposeTree } from './kit.js';
 import { bucActivity } from './buc.js';
-import { makeHeldHands } from '../first-person-hands.js';
+import { propHands } from './prop-hands.js';
 import { LevelLiquid, halbaProp, HALBA, makeCrumbs, bake, at, heldMesh, bakedMaterial, toMouth, sipPose, pulse, headNod, steadyHeld, smooth } from './eat-drink.js';
 
 const CSS = `.sp-venue{position:absolute;left:20px;bottom:24px;width:min(400px,calc(100vw - 24px));box-sizing:border-box;padding:14px 16px;background:rgba(19,24,27,.97);border:1px solid #d6b76b;border-radius:14px;color:#fff;pointer-events:auto;box-shadow:0 8px 30px #0007;font:14px/1.4 system-ui}.sp-venue h2{font-size:17px;margin:0 0 2px}.sp-venue small{display:block;color:#d6d3c9}.sp-venue p{margin:9px 0}.sp-venue progress{width:100%;height:8px;accent-color:#fbbf24}.sp-venue nav{display:flex;gap:8px;margin-top:10px}.sp-venue button{min-height:44px;padding:9px 14px;border:0;border-radius:8px;background:#fbbf24;color:#201a0c;font:700 14px system-ui;cursor:pointer}.sp-venue button:disabled{background:#494c4c;color:#ddd;cursor:default}.sp-venue button[data-cancel]{background:#3d454b;color:#fff}.sp-venue button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(max-width:600px),(max-height:500px){.sp-venue{left:12px;top:106px;bottom:auto;padding:10px 12px}.sp-venue p{margin:5px 0}.sp-venue nav{margin-top:6px}}`;
@@ -15,12 +15,12 @@ const SHOT_IN = { r0: .033, r1: .05, y0: .031, y1: .133 }, SHOT_FULL = .78, BEER
 const BEER_LEFT = [.52, .24, 0], HEAD = [.17, .1, .06, .03];
 const SHOT_TIME = [1.5, 1.2, 1.3], BEER_TIME = [1.6, 1.2, 1.3, 1.3, 1.5];
 
-function props() {
+function props(ctx) {
     const root = new THREE.Group(); root.name = 'venue-held-props'; root.visible = false;
     const glassy = (o = {}) => new THREE.MeshStandardMaterial({ color: '#d3e8ec', transparent: true, opacity: .2, roughness: .1, side: THREE.DoubleSide, depthWrite: false, ...o }), solid = bakedMaterial({ roughness: .3 });
     // the player's own hands (first-person-hands.js: the same arms as on the steering wheel and the bike) close round
     // whatever is held; the arms run back to the camera
-    const hands = makeHeldHands(); root.add(hands.mesh);
+    const hands = propHands(ctx, root);
     const shot = new THREE.Group(); shot.name = 'shot-and-hand'; root.add(shot);
     const glass = heldMesh(shot, new THREE.CylinderGeometry(.054, .035, .115, 18, 1, true), glassy(), 'shot-glass'); glass.position.y = .078; glass.renderOrder = 3;
     heldMesh(shot, bake([[new THREE.CylinderGeometry(.036, .036, .012, 18), '#b4d0d7', at(0, .025, 0)], [new THREE.TorusGeometry(.054, .003, 4, 18), '#e0f3f5', at(0, .136, 0, Math.PI / 2)]]), solid, 'shot-foot-and-rim');
@@ -36,7 +36,7 @@ function props() {
 
 export function createVenueActivities(ctx) {
     const owner = new THREE.Group(); owner.name = 'old-town-venue-activities'; ctx.add(owner);
-    const p = props(); owner.add(p.root);
+    const p = props(ctx); owner.add(p.root);
     let run = null, disposed = false, lastCancel = null;
     const shotSteps = ['Pour the shot', 'Raise it: Noroc!', 'Drink the shot'];
     const beerSteps = ['Pull the tap', 'Raise it: Noroc!', 'A long drink', 'Another one', 'Finish the halbă'];

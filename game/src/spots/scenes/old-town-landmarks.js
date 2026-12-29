@@ -133,20 +133,87 @@ function buildManuc(ctx) {
     const fac = classicFacade('manuc', [{ t: 'rect', w: 0.28, top: 0.3, bottom: 0.2, cornice: false }, { t: 'rect', w: 0.3, top: 0.22, cornice: false }, { t: 'rect', w: 0.28, cornice: false }, { t: 'rect', w: 0.3, cornice: false }], { bay: 3.4, floor: 4.6, lit: 0.6 });
     const b = new GeoBatch(), WALL = '#f2efe7', WOOD = '#3b2a1e';
     classicWalls(b, fac, outer, y0, y0 + H, WALL, y0);
-    if (hole) classicWalls(b, fac, [...hole].reverse(), y0, y0 + H, WALL, y0);
+    if (hole) {
+        // wallGeometry normalises both ring orders to face outwards. The inn's
+        // gallery looks into its courtyard, so reverse the finished triangles.
+        const inside = wallGeometry(hole, y0, y0 + H, fac.S, y0, WALL), idx = inside.index.array;
+        for (let i = 0; i < idx.length; i += 3) [idx[i], idx[i + 1]] = [idx[i + 1], idx[i]];
+        inside.computeVertexNormals();
+        b.add(inside, fac.key, null, WALL);
+        inside.dispose();
+    }
     // deep dark timber eave + roof (ring roof: two slopes to a ridge between the outer wall and the courtyard)
-    const eo = grow(outer, 1.3); b.prism(eo, y0 + H - 0.1, y0 + H + 0.35, WOOD, 'wood', { noTop: true, bottom: true });
-    if (hole) { const ei = grow(hole, -1.3); b.prism(hole, y0 + H - 0.1, y0 + H + 0.35, WOOD, 'wood', { noTop: true }); void ei; }
-    const so = simplifyRing(outer, 2.5), eoS = grow(so, 1.3), roofCol = '#5b4c40';
-    // (r2) a fixed 5.8 m inward offset crossed itself at the short edges of the rounded corners (spikes over the gate): each
-    // ridge point now sits half-way to the opposite wall of the wing
-    const mid = (ring, other, fallback) => other ? ring.map(([x, z]) => { const q = distPolyline(x, z, [...other, other[0]]); return [(x + q.cx) / 2, (z + q.cz) / 2]; }) : fallback();
-    const ridgeO = mid(so, hole, () => grow(so, -5.8));
-    const strip = (A, Bp, ya, yb) => { for (let i = 0; i < A.length; i++) { const j = (i + 1) % A.length; b.quad([A[i][0], ya, A[i][1]], [A[j][0], ya, A[j][1]], [Bp[j][0], yb, Bp[j][1]], [Bp[i][0], yb, Bp[i][1]], roofCol, 'roofs'); b.quad([A[j][0], ya, A[j][1]], [A[i][0], ya, A[i][1]], [Bp[i][0], yb, Bp[i][1]], [Bp[j][0], yb, Bp[j][1]], roofCol, 'roofs'); } };
-    strip(eoS, ridgeO, y0 + H + 0.35, y0 + H + 4.2);
-    if (hole) { const sh = simplifyRing(hole, 2.5), hi = grow(sh, -1.4), ridgeI = mid(sh, outer, () => grow(sh, 5.8)); strip(hi, ridgeI, y0 + H + 0.35, y0 + H + 4.2); }
-    // courtyard galleries: wooden posts + upper balustrade round the courtyard
-    if (hole) { const gi = grow(hole, -2.2); for (let i = 0; i < gi.length; i++) { const [ax, az] = gi[i], [bx, bz] = gi[(i + 1) % gi.length], L = Math.hypot(bx - ax, bz - az); const n = Math.max(1, Math.round(L / 2.8)); for (let k = 0; k < n; k++) { const x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n; b.box(x, y0, z, 0.24, H, 0.24, WOOD, 'wood'); ctx.circle(x, z, 0.16, 3); } b.rod([ax, y0 + 4.6 + 1.0, az], [bx, y0 + 4.6 + 1.0, bz], 0.06, WOOD, 'wood', 4); b.rod([ax, y0 + 4.6, az], [bx, y0 + 4.6, bz], 0.18, WOOD, 'wood', 4); for (let k = 0; k <= n * 4; k++) { const t = k / (n * 4); b.box(ax + (bx - ax) * t, y0 + 4.6, az + (bz - az) * t, 0.05, 1.0, 0.05, WOOD, 'wood'); } } }
+    const eo = grow(outer, 1.3), innerEave = hole && grow(hole, -2.5), roofCol = '#655c50';
+    b.prism(eo, y0 + H - 0.1, y0 + H + 0.35, WOOD, 'wood', { noTop: true, bottom: !hole });
+    if (hole) {
+        // The open sky in RO B Manuc Inn inside.jpg extends to the gallery
+        // eaves. Cap only the wings, preserving the mapped courtyard.
+        const points = ring => ring.map(([x, z]) => new THREE.Vector2(x, z));
+        const outline = new THREE.Shape(points(eo));
+        outline.holes.push(new THREE.Path(points(innerEave)));
+        const soffit = new THREE.ShapeGeometry(outline);
+        b.add(soffit, 'wood', M(0, y0 + H - .1, 0, Math.PI / 2), WOOD);
+        soffit.dispose();
+        for (let i = 0; i < innerEave.length; i++) {
+            const [x, z] = innerEave[i], [u, v] = innerEave[(i + 1) % innerEave.length], y = y0 + H;
+            b.quad([x, y - .1, z], [x, y + .35, z], [u, y + .35, v], [u, y - .1, v], WOOD, 'wood');
+        }
+    }
+    // Give both pitches the same ridge. Independently offsetting the two
+    // contours leaves gaps wherever the courtyard and street corners differ.
+    if (hole) {
+        const cut = outer.length >> 1;
+        const corners = [...simplify(outer.slice(0, cut + 1), 3).slice(0, -1),
+            ...simplify([...outer.slice(cut), outer[0]], 3).slice(0, -1)];
+        const rim = [...hole, hole[0]], ridge = corners.map(([x, z]) => {
+            const q = distPolyline(x, z, rim);
+            return [(x + q.cx) / 2, (z + q.cz) / 2];
+        });
+        const slope = (outerRing, innerRing, outerRise, innerRise) => {
+            const vectors = ring => ring.map(([x,z]) => new THREE.Vector2(x,z));
+            const faces = THREE.ShapeUtils.triangulateShape(vectors(outerRing), [vectors(innerRing)]);
+            const verts = [...outerRing, ...innerRing].flatMap(([x,z], i) =>
+                [x, y0 + H + (i < outerRing.length ? outerRise : innerRise), z]);
+            const roof = new THREE.BufferGeometry();
+            roof.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+            roof.setIndex(faces.flatMap(([a,c,d]) => [a,d,c]));
+            roof.computeVertexNormals();
+            b.add(roof, 'roofs', null, roofCol);
+            roof.dispose();
+        };
+        slope(eo, ridge, .35, 4.2);
+        slope(ridge, innerEave, 4.2, .35);
+    } else b.flat(eo, y0 + H + .35, roofCol, 'roofs');
+    // Timber gallery with a plank deck, balusters and shallow white arches.
+    if (hole) {
+        const gi = grow(hole, -2.2), deckY = y0 + 4.6;
+        for (let i = 0; i < gi.length; i++) {
+            const [ax, az] = gi[i], [bx, bz] = gi[(i + 1) % gi.length], L = Math.hypot(bx - ax, bz - az);
+            const n = Math.max(1, Math.round(L / 2.8));
+            const pt = (t, y) => [ax + (bx - ax) * t, y, az + (bz - az) * t];
+            // grow starts its output at the second input point.
+            const [x1, z1] = hole[(i + 1) % hole.length], [x2, z2] = hole[(i + 2) % hole.length];
+            for (const [at, up] of [[deckY, true], [deckY - .14, false]]) {
+                const a = pt(0, at), c = pt(1, at), d = [x2, at, z2], e = [x1, at, z1];
+                if (up) b.quad(a, e, d, c, WOOD, 'wood');
+                else b.quad(a, c, d, e, WOOD, 'wood');
+            }
+            for (let k = 0; k < n; k++) {
+                const [x, , z] = pt(k / n, y0);
+                b.box(x, y0, z, .24, H, .24, WOOD, 'wood');
+                ctx.circle(x, z, .16, 3);
+                if (L / n < 1) continue;
+                const lower = t => pt((k + t) / n, y0 + H - 1.1 + .76 * Math.sqrt(Math.max(0, 4 * t * (1 - t))));
+                for (let j = 0; j < 8; j++) {
+                    const a = j / 8, c = (j + 1) / 8;
+                    b.quad(lower(a), pt((k + a) / n, y0 + H), pt((k + c) / n, y0 + H), lower(c), WALL, 'stone');
+                }
+            }
+            b.rod(pt(0, deckY + 1), pt(1, deckY + 1), .06, WOOD, 'wood', 4);
+            b.rod(pt(0, deckY), pt(1, deckY), .18, WOOD, 'wood', 4);
+            for (let k = 0; k < n * 8; k++) b.box(...pt(k / (n * 8), deckY), .05, 1, .05, WOOD, 'wood');
+        }
+    }
     // the gate on Str. Franceză (north wing) + "HANUL MANUC" letters
     // the gate: on the outer wall edge nearest Str. Franceză at x ≈ 200 (north wing), passage straight through to the courtyard
     let gate = { x: 199.5, z: 167.5 }, gn = { x: 0, z: -1 }, bestD = 1e9;
@@ -205,7 +272,7 @@ function buildCurteaVeche(ctx) {
 // ---------------------------------------------------------------------------- Stavropoleos (1724)
 function friezeTexture() {
     const c = canvas(1024, 128), x = c.getContext('2d'), r = rng(17);
-    x.fillStyle = '#c99a4e'; x.fillRect(0, 0, 1024, 128); x.fillStyle = '#2b4a6b'; x.fillRect(0, 0, 1024, 10); x.fillRect(0, 118, 1024, 10);
+    x.fillStyle = '#655b48'; x.fillRect(0, 0, 1024, 128); x.fillStyle = '#823f31'; x.fillRect(0, 0, 1024, 10); x.fillRect(0, 118, 1024, 10);
     for (let i = 0; i < 8; i++) { const cx = 64 + i * 128; x.fillStyle = '#e8d7a8'; x.beginPath(); x.arc(cx, 64, 50, 0, 7); x.fill(); x.fillStyle = '#7a2f22'; x.beginPath(); x.arc(cx, 64, 45, 0, 7); x.fill(); x.fillStyle = '#2d4c6e'; x.beginPath(); x.arc(cx, 64, 40, 0, 7); x.fill();
         x.fillStyle = '#e5c364'; x.beginPath(); x.arc(cx, 50, 16, 0, 7); x.fill(); x.fillStyle = '#d9b48c'; x.beginPath(); x.arc(cx, 52, 10, 0, 7); x.fill(); // halo + face
         x.fillStyle = r() < 0.5 ? '#8a3324' : '#3f5f3a'; x.beginPath(); x.moveTo(cx - 22, 104); x.quadraticCurveTo(cx, 54, cx + 22, 104); x.fill();
@@ -213,10 +280,10 @@ function friezeTexture() {
         x.fillStyle = '#e8d7a8'; for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(cx + 64, 20 + k * 22, 4, 0, 7); x.fill(); } }
     return canvasTexture(c, { repeat: true });
 }
-function porchTexture() { // the carved stone porch: five lobed (trefoil) arches on carved columns, foliate spandrels
+function porchTexture() { // Four lobed arches across the front, the fifth opening visible from the street is on the return.
     const c = canvas(1024, 512), x = c.getContext('2d');
     x.fillStyle = '#d8c7a2'; x.fillRect(0, 0, 1024, 512);
-    const n = 5, w = 1024 / n;
+    const n = 4, w = 1024 / n;
     for (let i = 0; i < n; i++) { const cx = i * w + w / 2, top = 120, bot = 512, aw = w * 0.74;
         x.fillStyle = '#2f2a24'; x.beginPath(); x.moveTo(cx - aw / 2, bot); x.lineTo(cx - aw / 2, top + 70); x.arc(cx - aw / 4, top + 70, aw / 4, Math.PI, Math.PI * 1.5); x.arc(cx, top + 30, aw / 4.2, Math.PI * 1.15, Math.PI * 1.85); x.arc(cx + aw / 4, top + 70, aw / 4, Math.PI * 1.5, 0); x.lineTo(cx + aw / 2, bot); x.fill();
         x.strokeStyle = '#a8895a'; x.lineWidth = 6; x.stroke();
@@ -229,27 +296,59 @@ function buildStavropoleos(ctx) {
     ctx.skipBuildings.add(ch.id);
     const p = ch.poly, o = obb(p), y = Math.min(...p.map(([x, z]) => g.heightAt(x, z))) - 0.1, b = new GeoBatch();
     const fac = classicFacade('stavropoleos', [{ t: 'arch', w: 0.24, top: 0.3, bottom: 0.18, cornice: false }, { t: 'niches', n: 2, cornice: false }, { t: 'blank' }, { t: 'blank' }], { bay: 2.8, floor: 2.9, lit: 0.25 });
-    const WALL = '#d9c59c', SHINGLE = '#4d3b2e'; // (r2) Street View: ochre plaster, dark timber-shingle roofs, not red tile
+    // Commons 4, Strada Stavropoleos, Bucharest (Romania) and Stavropoleos Monastery.
+    const WALL = '#ede0c9', TILE = '#874b39';
     classicWalls(b, fac, p, y, y + 5.6, WALL, y);
     // painted frieze of saint medallions all round under the eaves
     const fm = new THREE.MeshStandardMaterial({ map: friezeTexture(), roughness: 0.8 }); fm.map.repeat.set(1, 1);
-    const fz = new GeoBatch(); fz.add(wallGeometry(p, y + 5.6, y + 7.1, { bay: 1.5 / 4 * 8 / 4 * 2, floor: 1.5 / 4 }, y + 5.6, '#ffffff'), 'frieze', null, '#ffffff');
-    // deep eaves + red clay-tile hipped roof
-    b.prism(grow(p, 1.2), y + 7.1, y + 7.45, '#5a3a24', 'wood', { noTop: true, bottom: true });
-    b.add(new THREE.CylinderGeometry(Math.SQRT1_2 * 0.35, Math.SQRT1_2, 1, 4).rotateY(Math.PI / 4), 'roofs', M(o.cx, y + 7.45 + 1.1, o.cz, 0, -o.angle, 0, o.len + 2.4, 2.2, o.wid + 2.4), SHINGLE);
+    // Keep the frieze continuous over the short OSM edges around the apses.
+    // Snapping to a full window bay on each used to squash two saints into
+    // segments as short as 15 cm.
+    const fz = new GeoBatch(), band = wallGeometry(p, y + 5.6, y + 7.1, { bay: 3, floor: 1.5 / 4 }, y + 5.6, '#ffffff');
+    const { position, uv } = band.attributes;
+    let u = 0;
+    for (let i = 0; i < position.count; i += 4) {
+        uv.setX(i, u); uv.setX(i + 3, u);
+        u += Math.hypot(position.getX(i + 1) - position.getX(i), position.getZ(i + 1) - position.getZ(i)) / 12;
+        uv.setX(i + 1, u); uv.setX(i + 2, u);
+    }
+    fz.add(band, 'frieze'); band.dispose();
+    // deep eaves with a dark timber underside and a red-brown tiled roof
+    // The porch is narrower than the apses. Carry the roof along those
+    // returns rather than cantilevering its corners over the street.
+    const eaves = grow(p, .82);
+    b.prism(eaves, y + 7.1, y + 7.45, '#5a3a24', 'wood', { noTop: true, bottom: true });
     // tower over the nave: octagonal drum with painted panels, tiled helmet roof, cross
     const tx = o.cx + o.ux * o.len * 0.05, tz = o.cz + o.uz * o.len * 0.05;
+    const hip = ([x,z]) => [tx + .18 * (x - tx), y + 9.65, tz + .18 * (z - tz)];
+    const perimeter = polyArea(eaves) > 0 ? eaves : [...eaves].reverse();
+    for (let i = 0; i < perimeter.length; i++) {
+        const a = perimeter[i], c = perimeter[(i + 1) % perimeter.length];
+        b.quad([a[0], y + 7.45, a[1]], hip(a), hip(c), [c[0], y + 7.45, c[1]], TILE, 'roofs');
+    }
     const oct = []; for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * Math.PI * 2; oct.push([tx + Math.cos(a) * 2.6, tz + Math.sin(a) * 2.6]); }
-    classicWalls(b, fac, oct, y + 8.2, y + 11.0, WALL, y + 8.2);
-    fz.add(wallGeometry(oct, y + 11.0, y + 12.2, { bay: 0.3, floor: 0.3 }, y + 11, '#ffffff'), 'frieze', null, '#ffffff');
+    b.prism(oct, y + 8.1, y + 8.95, WALL, 'stone', { noTop: true });
+    classicWalls(b, fac, oct, y + 8.95, y + 11.85, WALL, y + 8.95);
+    b.prism(oct, y + 11.85, y + 12.2, WALL, 'stone', { noTop: true });
+    b.prism(grow(oct, .1), y + 11.9, y + 12.2, '#8c6245', 'stone', { noTop: true });
     b.prism(grow(oct, 0.8), y + 12.2, y + 12.5, '#5a3a24', 'wood', { noTop: true, bottom: true });
-    b.add(new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 'roofs', M(tx, y + 12.5, tz, 0, 0, 0, 3.0, 2.4, 3.0), SHINGLE);
-    b.cyl(tx, y + 14.9, tz, 0.3, 0.6, SHINGLE, 'roofs', 8, 0.6); b.box(tx, y + 15.4, tz, 0.12, 1.8, 0.12, '#c9a24e', 'bronze'); b.box(tx, y + 16.5, tz, 0.9, 0.1, 0.1, '#c9a24e', 'bronze');
-    // the porch (west end): open, five lobed arches on carved columns — a carved canvas on the west face + real columns
+    b.add(new THREE.SphereGeometry(1, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2), 'roofs', M(tx, y + 12.5, tz, 0, 0, 0, 3.0, 2.4, 3.0), TILE);
+    b.cyl(tx, y + 14.9, tz, 0.3, 0.6, TILE, 'roofs', 8, 0.6); b.box(tx, y + 15.4, tz, 0.12, 1.8, 0.12, '#483a31', 'bronze'); b.box(tx, y + 16.5, tz, 0.9, 0.1, 0.1, '#483a31', 'bronze');
+    // The projected west wall is narrower than the transept's bounding box.
     const wx = o.cx - o.ux * o.len / 2, wz = o.cz - o.uz * o.len / 2, wyaw = Math.atan2(-o.ux, -o.uz);
     const pm = new THREE.MeshStandardMaterial({ map: porchTexture(), roughness: 0.75 });
-    const porch = new THREE.Mesh(new THREE.PlaneGeometry(o.wid * 0.98, 5.6), pm); porch.position.set(wx - o.ux * 0.08, y + 2.8, wz - o.uz * 0.08); porch.rotation.y = wyaw; ctx.add(porch);
-    for (let i = 0; i <= 5; i++) { const t = -0.5 + i / 5, cx = wx - o.ux * 0.35 + (-o.uz) * t * o.wid * 0.94, cz = wz - o.uz * 0.35 + o.ux * t * o.wid * 0.94; b.cyl(cx, y, cz, 0.24, 0.5, '#cdb68a', 'stone', 8); b.cyl(cx, y + 0.5, cz, 0.17, 3.0, '#d8c7a2', 'stone', 10); b.cyl(cx, y + 3.5, cz, 0.3, 0.45, '#cdb68a', 'stone', 8, 1.4); }
+    const front = p.filter(([x,z]) => (x - wx) * o.ux + (z - wz) * o.uz < .25)
+        .map(([x,z]) => (z - wz) * o.ux - (x - wx) * o.uz);
+    const lo = Math.min(...front), hi = Math.max(...front), mid = (lo + hi) / 2;
+    const porch = new THREE.Mesh(new THREE.PlaneGeometry(hi - lo, 5.6), pm);
+    porch.position.set(wx - o.ux * .08 - o.uz * mid, y + 2.8, wz - o.uz * .08 + o.ux * mid);
+    porch.rotation.y = wyaw; ctx.add(porch);
+    for (let i = 0; i <= 4; i++) {
+        const t = lo + .2 + (hi - lo - .4) * i / 4, cx = wx - o.ux * .35 - o.uz * t, cz = wz - o.uz * .35 + o.ux * t;
+        b.cyl(cx, y, cz, .24, .5, '#cdb68a', 'stone', 8);
+        b.cyl(cx, y + .5, cz, .17, 3, '#d8c7a2', 'stone', 10);
+        b.cyl(cx, y + 3.5, cz, .3, .45, '#cdb68a', 'stone', 8, 1.4);
+    }
     ctx.poly(p, { y0: y - 1, y1: y + 18 });
     ctx.add(fz.build('stavropoleos-frieze', { matOverrides: { frieze: fm } }));
     // (round 4, r3-buc-spots-ot-1) The churchyard boundary is OSM's: plinths and piers (w657432484, w1181448687–698) and

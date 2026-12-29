@@ -67,6 +67,42 @@ function onePerKind(meshes) {
 
 // ---------------------------------------------------------------------------
 export class Renderer3D {
+    // A quick start can arrive before the dwell timer, or with a different
+    // clock selection. Correct an existing guess while the world is built.
+    confirmArrival(place, tod) {
+        if (this._primeRequest || this._arrival) this.primeArrival(place,tod,true);
+    }
+    // Link the active full-screen passes in the same parallel batch as the
+    // arrival scene. Only the last pass writes to the screen, which has a
+    // different colour conversion. Register no new materials or draw calls.
+    _primePost(geometry) {
+        const passes = this.composer.passes.filter(p => p.enabled !== false &&
+            p !== this.renderPass && p !== this.cockpitDisplays.capturePass && p !== this.gtaoPass);
+        if (!passes.length) return;
+        const r = this._renderer, scene = new THREE.Scene(), camera = new THREE.OrthographicCamera();
+        const mesh = new THREE.Mesh(geometry, []);
+        scene.add(mesh);
+        const last = passes.pop();
+        const output = last === this.smaaPass ? [last.materialBlend] : passMaterials(last);
+        mesh.material = passes.flatMap(passMaterials);
+        if (last === this.smaaPass) mesh.material.push(last.materialEdges, last.materialWeights);
+        r.setRenderTarget(this.composer.readBuffer);
+        r.compile(scene,camera);
+        mesh.material = output;
+        r.setRenderTarget(null);
+        r.compile(scene,camera);
+    }
+    async primeArrival(place, tod, confirmed = false, selected = false) {
+        const request = this._primeRequest = {};
+        try {
+            const [{primeArrival}, surfaces] = await Promise.all([
+                import('./arrival-programs.js'),
+                place.kind !== 'spot' ? null : place.id === 'old-town-lipscani'
+                    ? import('./spots/old-town-arrival.js') : import('./spots/arrival-surfaces.js'),
+            ]);
+            if (this._primeRequest === request) primeArrival(this,place,tod,confirmed,{ selected, addSurfaces:surfaces?.addVisitSurfaces });
+        } catch (e) { console.warn('[render] menu warm-up', e); }
+    }
     /**
      * @param {HTMLCanvasElement} canvas
      * @param {{quality?: 'auto'|'low'|'medium'|'high'|'ultra', renderer?: THREE.WebGLRenderer, autoGauges?: boolean, envLighting?: number}} opts
@@ -142,6 +178,11 @@ export class Renderer3D {
         this.composer = new EffectComposer(r);
         this.renderPass = new RenderPass(null, null);
         this.outputPass = new OutputPass();
+        // OutputPass normally picks these defines only at its first render.
+        // Seed the same variant for compile() while the scene downloads.
+        const tone = r.toneMapping === THREE.NeutralToneMapping ? 'NEUTRAL_TONE_MAPPING'
+            : r.toneMapping === THREE.ACESFilmicToneMapping ? 'ACES_FILMIC_TONE_MAPPING' : 'AGX_TONE_MAPPING';
+        this.outputPass.material.defines = { SRGB_TRANSFER:'', [tone]:'' };
         this.finalPass = new ShaderPass(FinalShader);
         this.bloomPass = null; this.smaaPass = null; this.fxaaPass = null; this.gtaoPass = null;
         this.cockpitDisplays = new CockpitDisplays(r, this.composer);
@@ -229,6 +270,52 @@ export class Renderer3D {
         this._settle = 2;
         this._lastStatsNow = null;
         this._fpsAcc = 0; this._fpsN = 0; this.stats.fps = 0; this.stats.frameMs = 0;
+    }
+
+    // Start linking the first view's programs together. Drawing immediately
+    // makes the driver wait for one material at a time, even in the mirror.
+    // Keep the real scene as lighting/fog source, without traversing every
+    // hidden mesh in a whole district or drawing a second copy of the scene.
+    async prepareArrival() {
+        this._primeRequest = null;
+        const {scene, camera, _renderer:r} = this;
+        if (!scene || !camera || !r.compile) return;
+        const target = r.getRenderTarget(), face = r.getActiveCubeFace(), mip = r.getActiveMipmapLevel();
+        const first = r.info.programs.length;
+        try {
+            scene.updateMatrixWorld();
+            camera.updateWorldMatrix(true, false);
+            const view = new THREE.Frustum().setFromProjectionMatrix(
+                new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
+                camera.coordinateSystem, camera.reversedDepth);
+            const batch = {
+                traverseVisible() {}, // lights are collected from scene
+                traverse(visit) {
+                    scene.traverseVisible(o => {
+                        // Other layers also render during the first frame (mirrors).
+                        if (!o.geometry || !o.material) return;
+                        if (!o.frustumCulled || (o.isSprite ? view.intersectsSprite(o) : view.intersectsObject(o))) visit(o);
+                    });
+                },
+            };
+            r.setRenderTarget(this.tier.post === 'off' ? null : this.composer.readBuffer);
+            r.compile(batch, camera, scene);
+            r.getContext().flush();
+        } catch (e) {
+            console.warn('[render] arrival warm-up', e);
+            return;
+        } finally {
+            r.setRenderTarget(target, face, mip);
+        }
+        if (!r.extensions.get('KHR_parallel_shader_compile')) return;
+        const programs = r.info.programs.slice(first);
+        // Give independent work a few frames to overlap. Waiting for every
+        // background link here delays the passes still needed for frame one.
+        const until = performance.now() + 100;
+        while (this.scene === scene && performance.now() < until && !r.getContext().isContextLost()
+            && programs.some(p => p.isReady && !p.isReady())) {
+            await new Promise(resolve => setTimeout(resolve, 16));
+        }
     }
 
     // ------------------------------------------------------------------ time of day
@@ -584,6 +671,8 @@ export class Renderer3D {
         if (this.tier.post === 'off') this.cockpitDisplays.renderLow(scene, camera, this.outputPass);
         else this.composer.render(dt);
         this.cockpitDisplays.render(scene, camera);
+        // The real materials now hold their own references to linked programs.
+        if (this._arrival) { this._arrival.release(); this._arrival = null; }
         this.displayStats = this.cockpitDisplays.stats;
         // stats
         const info = this._renderer.info;
@@ -723,6 +812,8 @@ export class Renderer3D {
         }
     }
     dispose() {
+        this._primeRequest = null;
+        this._arrival?.release(); this._arrival = null;
         this._cancelEnvJob(); this._disposeEnvScene();
         this.cockpitDisplays.dispose();
         this._wxGen++; this.snow?.dispose();

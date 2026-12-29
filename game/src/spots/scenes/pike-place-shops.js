@@ -10,6 +10,9 @@
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, inPoly, distSeg, clamp, hash2 } from '../kit.js';
 import { signAtlas } from './sea-common.js';
+import { CORNER_ID } from './pike-corner.js';
+import { triangleSign } from './pike-triangle.js';
+import { sanitarySign } from './pike-sanitary.js';
 
 // in the live OSM database on 2026-11-12, not in the extract, on a block this scene models: [name, x, z, kind, level]
 const ADDED = [
@@ -59,9 +62,21 @@ const BRANDS = [
     [/^Lowell's/, '#1c3f6e', '#f4e7c3', 2], [/^The Athenian/, '#7a1f1f', '#f3e3b8', 0], [/^Pike Place Bar/, '#7a2e1d', '#ffe9c4', 0], [/^Matt's in the Market/, '#f3efe4', '#2b2b2b', 4], [/^Maximilien/, '#1d2d50', '#f0e2b6', 2],
     [/^Beecher/, '#ece4cf', '#2b2b2b', 0], [/^Ma[ií]z/, '#f2e8cf', '#2f2a26', 5], [/^Old Stove/, '#1e1e1e', '#f29b38', 5], [/^Inn at the Market/, '#22303f', '#e9d8a6', 0], [/^Zig Zag/, '#141414', '#e7c558', 2],
 ];
-const signStyle = (biz, pal) => { const hit = BRANDS.find(([re]) => re.test(biz.name)), k = Math.floor(hash2(biz.x * 3.1 + biz.name.length, biz.z * 1.7) * 997) % FONTS.length, [font, caps] = FONTS[hit ? hit[3] : k];
+// Lettering and tones estimated from local storefront photos. Keep each treatment tied to the
+// named node. The colour behind the Salt & Straw letters represents the dark glazing.
+const SHOP_FRONTS = {
+    // https://seacut.com/pages/contact
+    n2397461025: { name: 'Seattle Cutlery', bg: '#eee6d6', fg: '#202121', font: FONTS[3][0] },
+    // https://www.axios.com/local/seattle/2025/11/10/salt-straw-opens-near-pike-place-market
+    n2169065768: { name: 'Salt & Straw', bg: '#213739', fg: '#f3ead6', font: FONTS[0][0] },
+};
+export function marketSignStyle(biz) {
+    const front = SHOP_FRONTS[biz.id];
+    if (front && front.name === biz.name) return { text: biz.name.toUpperCase(), bg: front.bg, fg: front.fg, font: front.font, h: 0.56 };
+    const pal = palette(biz), hit = BRANDS.find(([re]) => re.test(biz.name)), k = Math.floor(hash2(biz.x * 3.1 + biz.name.length, biz.z * 1.7) * 997) % FONTS.length, [font, caps] = FONTS[hit ? hit[3] : k];
     let text = biz.name.replace(/\s+-\s+.*$/, ''); if (caps) text = text.toUpperCase();
-    return { text, font, bg: hit ? hit[1] : pal[0], fg: hit ? hit[2] : pal[1], h: hit ? 0.56 : 0.44 + 0.04 * (k % 4) }; };
+    return { text, font, bg: hit ? hit[1] : pal[0], fg: hit ? hit[2] : pal[1], h: hit ? 0.56 : 0.44 + 0.04 * (k % 4) };
+}
 const palette = (b) => { const set = b.kind === 'cafe' ? PAL.cafe : FOOD.test(b.kind) ? PAL.food : STAY.test(b.kind) ? PAL.stay : PAL.shop; return set[Math.floor(hash2(b.x, b.z) * set.length) % set.length]; };
 
 /**
@@ -97,9 +112,13 @@ export function buildShopSigns(ctx, o = {}) {
         // interior tenant and gets no sign
         if (biz.level >= 0 && pick.open) { const top = Math.max(...cands.map((c) => c.front));
             if (pick.front < top - 12) { rows.push({ name: biz.name, placed: false, why: `interior tenant: nearest open wall is ${(top - pick.front).toFixed(1)} m below the building's street front` }); continue; } }
-        const lv = clamp(Math.round(biz.level), -1, 4), key = host.id + ':' + pick.i + ':' + lv;
+        const lv = clamp(Math.round(biz.level), -1, 4);
+        // The upper tenants share a directory over the canopy. Placing their
+        // plates at floor height covered the glazing and the historic name.
+        const directory = host.id === CORNER_ID && lv > 0;
+        const key = host.id + ':' + pick.i + ':' + (directory ? 'directory' : lv);
         if (!walls.has(key)) walls.set(key, { ...pick, lv, host, items: [] });
-        walls.get(key).items.push({ biz, t: pick.t });
+        walls.get(key).items.push({ biz, t: pick.t, lv });
     }
     const items = [], aw = new GeoBatch();
     for (const W of walls.values()) {
@@ -114,16 +133,24 @@ export function buildShopSigns(ctx, o = {}) {
             const c = []; let end = 0.2; its.forEach((it, i) => { c[i] = Math.max(it.t, end + ws[i] / 2); end = c[i] + ws[i] / 2 + gap; });
             let lim = W.L - 0.2; for (let i = its.length - 1; i >= 0; i--) { c[i] = Math.min(c[i], lim - ws[i] / 2); lim = c[i] - ws[i] / 2 - gap; }
             its.forEach((it, i) => {
-                const x = W.ax + W.ux * c[i] + W.nx * 0.16, z = W.az + W.uz * c[i] + W.nz * 0.16, gy = yAt(x + W.nx * 1.4, z + W.nz * 1.4);
-                const y = gy + (W.lv > 0 ? 3.9 * W.lv + 2.3 : 3.2) + row * 0.62, [bg, fg] = palette(it.biz);
-                const st = signStyle(it.biz, [bg, fg]);
-                items.push({ text: st.text, w: ws[i], h: W.lv > 0 ? 0.42 : st.h, x, y, z, yaw: Math.atan2(W.nx, W.nz), bg: st.bg, fg: st.fg, font: st.font });
-                const kind = W.lv === 0 && row === 0 ? o.awning?.(W) : null;
+                const tri = triangleSign(ctx.extras.facades?.triangle, W.host.id, it.biz);
+                const market = sanitarySign(ctx.extras.facades?.sanitary,W,it), out = market?.out ?? tri?.out ?? .16, u=market?.u ?? c[i];
+                const x = W.ax + W.ux * u + W.nx * out, z = W.az + W.uz * u + W.nz * out, gy = yAt(x + W.nx * 1.4, z + W.nz * 1.4);
+                const y = tri?.y ?? gy + (market?.above ?? (W.lv <= 0 ? 3.2 : W.host.id === CORNER_ID ? 4.18 : 3.9 * W.lv + 2.3)) + row * 0.62;
+                const st = marketSignStyle(it.biz);
+                if (market) for (const side of [-1,1]) {
+                    const dx=x+W.ux*market.w*.35*side, dz=z+W.uz*market.w*.35*side;
+                    const top=ctx.extras.facades.sanitary.ceiling;
+                    aw.rod([dx,y+market.h*.43,dz],[dx,top-.04,dz],.016,'#453735','paint',5);
+                    aw.rod([dx,top-.04,dz],[dx-W.nx*.32,top-.04,dz-W.nz*.32],.016,'#453735','paint',5);
+                }
+                items.push({ text: tri ? it.biz.name.toUpperCase() : st.text, w: market?.w ?? tri?.w ?? ws[i], h: market?.h ?? tri?.h ?? (W.lv > 0 ? 0.42 : st.h), x, y, z, yaw: Math.atan2(W.nx, W.nz), bg: market?.bg ?? tri?.bg ?? st.bg, fg: market?.fg ?? tri?.fg ?? st.fg, font: tri ? FONTS[0][0] : st.font });
+                const kind = !market && W.lv === 0 && row === 0 ? o.awning?.(W) : null;
                 if (kind) { const n = Math.max(1, Math.round((ws[i] + 0.5) / 0.55)), w = (ws[i] + 0.5) / n; // a canvas awning under the sign, in stripes
                     for (let q = 0; q < n; q++) { const u = c[i] - (ws[i] + 0.5) / 2 + q * w, ax = W.ax + W.ux * u, az = W.az + W.uz * u, bx = ax + W.ux * w, bz = az + W.uz * w, col = kind === 'stripe' ? (q % 2 ? '#f3efe2' : '#2f6b48') : kind;
                         aw.quad([bx + W.nx * 0.1, y - 0.3, bz + W.nz * 0.1], [ax + W.nx * 0.1, y - 0.3, az + W.nz * 0.1], [ax + W.nx * 1.25, y - 0.85, az + W.nz * 1.25], [bx + W.nx * 1.25, y - 0.85, bz + W.nz * 1.25], col, 'fabric');
                         aw.quad([bx + W.nx * 1.25, y - 0.85, bz + W.nz * 1.25], [ax + W.nx * 1.25, y - 0.85, az + W.nz * 1.25], [ax + W.nx * 1.25, y - 1.05, az + W.nz * 1.25], [bx + W.nx * 1.25, y - 1.05, bz + W.nz * 1.25], col, 'fabric'); } }
-                rows.push({ name: it.biz.name, placed: true, host: W.host.id, name2: W.host.name || '', level: W.lv, x: +x.toFixed(1), z: +z.toFixed(1), y: +y.toFixed(1), moved: +Math.hypot(x - it.biz.x, z - it.biz.z).toFixed(1), open: W.open });
+                rows.push({ name: it.biz.name, placed: true, host: W.host.id, name2: W.host.name || '', level: tri?.level ?? it.lv, x: +x.toFixed(1), z: +z.toFixed(1), y: +y.toFixed(1), moved: +Math.hypot(x - it.biz.x, z - it.biz.z).toFixed(1), open: W.open });
             });
         }
     }

@@ -18,7 +18,7 @@ export function buildWorldApi(ctx) {
         nearestEdge, nodeArr, nodeLight, obbPoly, onRibbon, parapetOwnership, pois, polyOnRibbon,
         raisedTop, ribbons, segsCross, sharedBridgeMeshAudit, sharedBridgeProfile, sideExtra, sky, spawn,
         stats, surfacesAt, tmpM, tramDeckSupportAt, tramDecks, tramGrades, trams, treeList,
-        vegetation, walls, waterMesh, widthAsphalt, widthSide, yAlong,
+        vegetation, walls, waterMesh, walkSurface, widthAsphalt, widthSide, yAlong,
     } = ctx;
     const world = {
         camera: null, // optional: set to the main camera for distance culling (auto-detected otherwise)
@@ -92,7 +92,7 @@ export function buildWorldApi(ctx) {
         /** invisible collision walls {ax, az, bx, bz, y0a, y1a, y0b, y1b, nx, nz, kind: rail|embank|trench|guard, edge} (also in world.buildings) */
         walls,
         /** carriageway polygons {e | node, poly}, and the ribbon test used by every placement: onRibbon(x, z, r) → ribbon | null */
-        ribbons, onRibbon, boundarySupport,
+        ribbons, onRibbon, boundarySupport, walkSurface,
         /**
          * Traffic density multiplier for a local hour (0–24, fractional ok), from the city's daily curve
          * (city.traffic.hourly, TomTom-style: RO peaks 07–10 / 16–19 ×1.6, 22–05 ×0.25; US lower).

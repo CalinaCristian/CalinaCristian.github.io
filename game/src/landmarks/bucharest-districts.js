@@ -6,6 +6,8 @@ import { facadePanels, facadePiers } from '../facade-panels.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import { pts, centroid, offset, M } from './kit.js';
 import { P2 } from './footprints.js';
+import { rosettiAnnex } from './rosetti-hall.js';
+import { rosettiCourts } from './rosetti-courts.js';
 import { flag, facadeQuad, edgeN, faceEdge, curtainTower, nearestFacade, entrance } from './parts.js';
 
 // Calea Călărașilor 101 (GTS Global Intelligence, 2015 CV stop) — OSM w245117704: listed (LMI B-II-m-B-18379) single-storey
@@ -161,10 +163,7 @@ export function bRosetti(b) {
         for (let i = 0; i < h.length; i++) { const [ax, az] = h[i], [bx, bz] = h[(i + 1) % h.length], L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 1.2);   // cladding seams
             const ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, ry = Math.atan2(ux, uz);
             for (let k = 1; k < n; k++) { const x = ax + ux * L * k / n + nx * 0.1, z = az + uz * L * k / n + nz * 0.1; b.box(x, 7.4, z, 0.04, 4.7, 0.04, '#cdb23d', { ry }); } }
-        const g = nearestFacade(h, 40, -60), ry = Math.atan2(g.nx, g.nz), tx = -g.nz, tz = g.nx;   // east face (the yard on Garibaldi)
-        { const x = g.x + g.nx * 2.4, z = g.z + g.nz * 2.4; b.box(x, 0, z, 13, 4.2, 4.8, SA, { ry }); b.box(x, 4.2, z, 13.4, 0.3, 5.1, '#d9d4c8', { ry });
-            b.box(x + g.nx * 2.42, 0.6, z + g.nz * 2.42, 12.2, 2.0, 0.04, '#4f5a60', { ry, mat: 'g' }); }   // salmon entrance block with its glazing
-        entrance(b, { x: g.x + g.nx * 4.85 + tx * 3.5, z: g.z + g.nz * 4.85 + tz * 3.5, nx: g.nx, nz: g.nz }, { w: 1.8, h: 2.4, frame: '#e9e6de', door: '#5f6b72' });
+        rosettiAnnex(b, nearestFacade(h, 40, -60), SA);
         b.colPolygon(h, { y1: 12.5 }); }
     // the school gym west of the north wing (OSM w544207404, untagged; the world drew a 4-storey block): one hall measured
     // on the aerial — a long dark low-pitched roof, short shadow ≈ 6.5 m; plastered walls, a band of high windows, a door
@@ -197,53 +196,7 @@ export function bRosetti(b) {
     // the sports ground between the hall and Verdi (not mapped in OSM; measured on the aerial mosaic, 2026-11-08): a blue
     // tartan surround, an artificial-turf mini-football pitch (≈ 22 × 39 m) with a red court at its north end, and a second
     // red court to the west of it
-    { const lineQ = (a, c, w, y, col) => { const dx = c[0] - a[0], dz = c[1] - a[1], L = Math.hypot(dx, dz) || 1, nx = -dz / L * w / 2, nz = dx / L * w / 2;
-            b.quad([a[0] + nx, y, a[1] + nz], [c[0] + nx, y, c[1] + nz], [c[0] - nx, y, c[1] - nz], [a[0] - nx, y, a[1] - nz], col, 'm', [0, 1, 0]); };
-        const outline = (q, y, col, w = 0.1) => { for (let i = 0; i < q.length; i++) lineQ(q[i], q[(i + 1) % q.length], w, y, col); };
-        const mid = (a, c, t = 0.5) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t];
-        const turf = pts([28.8, -127.7, 50.9, -122.6, 43.3, -84.8, 21.2, -89.9]), north = pts([30.8, -143.6, 55.3, -137.2, 50.9, -122.6, 28.8, -127.7]);
-        const west = pts([0.8, -119, 19.8, -115.6, 19.4, -91, 0.4, -94.6]);
-        const track = offset([north[0], north[1], turf[2], turf[3]], 3.2);
-        b.cap(track, 0.06, '#3f6fb0'); b.cap(turf, 0.09, '#3f8a3a'); b.cap(north, 0.09, '#c4553d'); b.cap(west, 0.07, '#c4553d');
-        const tin = offset(turf, -0.9); outline(tin, 0.12, '#f2f2ee');
-        const h0 = mid(tin[0], tin[3]), h1 = mid(tin[1], tin[2]); lineQ(h0, h1, 0.1, 0.12, '#f2f2ee');                    // halfway line
-        { const cx = (h0[0] + h1[0]) / 2, cz = (h0[1] + h1[1]) / 2; for (let k = 0; k < 20; k++) { const a0 = k / 20 * Math.PI * 2, a1 = (k + 1) / 20 * Math.PI * 2; lineQ([cx + 3 * Math.cos(a0), cz + 3 * Math.sin(a0)], [cx + 3 * Math.cos(a1), cz + 3 * Math.sin(a1)], 0.1, 0.12, '#f2f2ee'); } }
-        for (const [e0, e1, s0, s1] of [[tin[0], tin[1], tin[3], tin[2]], [tin[3], tin[2], tin[0], tin[1]]]) {             // penalty areas (6 m deep, 12 m wide)
-            const L = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]), a = mid(e0, e1, 0.5 - 6 / L), c = mid(e0, e1, 0.5 + 6 / L), d0 = mid(e0, s0, 6 / Math.hypot(s0[0] - e0[0], s0[1] - e0[1])), dz = [d0[0] - e0[0], d0[1] - e0[1]];
-            const a2 = [a[0] + dz[0], a[1] + dz[1]], c2 = [c[0] + dz[0], c[1] + dz[1]]; lineQ(a, a2, 0.1, 0.12, '#f2f2ee'); lineQ(a2, c2, 0.1, 0.12, '#f2f2ee'); lineQ(c2, c, 0.1, 0.12, '#f2f2ee');
-            const gm = mid(e0, e1), ux = (e1[0] - e0[0]) / L, uz = (e1[1] - e0[1]) / L, ry = Math.atan2(ux, uz);           // a small goal on the goal line
-            for (const sg of [-1, 1]) b.box(gm[0] + ux * sg * 1.5, 0.09, gm[1] + uz * sg * 1.5, 0.08, 2.0, 0.08, '#f4f4f4');
-            b.box(gm[0], 2.05, gm[1], 0.08, 0.08, 3.08, '#f4f4f4', { ry }); }
-        for (const q of [north, west]) { const qi = offset(q, -1.2); outline(qi, 0.11, '#f2f2ee'); lineQ(mid(qi[0], qi[3]), mid(qi[1], qi[2]), 0.1, 0.11, '#f2f2ee'); }
-        // basketball hoops at the ends of the red courts (2026-11-08, owner: "the hoops are gone from Rosetti"): a pole 1.2 m
-        // behind the end line, an arm, the white backboard with its target square, an orange rim and a net; none at an end
-        // that runs into the football pitch
-        const inQ = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, zi] = P[i], [xj, zj] = P[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) c = !c; } return c; };
-        b.basketballCourt = { courts: [] };
-        for (const q of [north, west]) {
-            const L01 = Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]), L12 = Math.hypot(q[2][0] - q[1][0], q[2][1] - q[1][1]);
-            const ends = L01 > L12 ? [mid(q[1], q[2]), mid(q[3], q[0])] : [mid(q[0], q[1]), mid(q[2], q[3])];
-            const cx = (ends[0][0] + ends[1][0]) / 2, cz = (ends[0][1] + ends[1][1]) / 2;
-            const court = { polygon: q, center: [cx, q === west ? 0.07 : 0.09, cz], hoops: [] };
-            b.basketballCourt.courts.push(court);
-            for (const E of ends) {
-                const dx = cx - E[0], dz = cz - E[1], dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl, ry = Math.atan2(ux, uz);
-                if (inQ(E[0] - ux * 1.2, E[1] - uz * 1.2, turf) || inQ(E[0] + ux * 1.5, E[1] + uz * 1.5, turf)) continue;
-                const P = (t) => [E[0] + ux * t, E[1] + uz * t], [px, pz] = P(0), [ax, az] = P(1.2), [bx, bz] = P(2.4), [rx, rz] = P(2.65), [tx, tz] = P(2.43);
-                // Gameplay reads these same authored metres through the model's world transform.
-                court.hoops.push({ rim: [rx, 3.045, rz], radius: 0.23, wire: 0.015,
-                    board: [bx, 3.125, bz], normal: [ux, uz], width: 1.8, height: 1.05, thickness: 0.05 });
-                b.cyl(px, 0.09, pz, 0.07, 0.085, 3.35, '#3a3d42', 8);
-                b.box(ax, 3.2, az, 0.1, 0.1, 2.4, '#3a3d42', { ry });                                       // arm
-                b.box(bx, 2.6, bz, 1.8, 1.05, 0.05, '#f2f2f0', { ry });                                     // backboard
-                for (const [w2, h2, y2, o2] of [[0.59, 0.04, 2.9, 0], [0.59, 0.04, 3.31, 0], [0.04, 0.45, 2.9, -0.275], [0.04, 0.45, 2.9, 0.275]])
-                    b.box(tx - uz * o2, y2, tz + ux * o2, w2, h2, 0.02, '#c2410c', { ry });                 // target square
-                b.box(bx + ux * 0.1, 3.0, bz + uz * 0.1, 0.06, 0.06, 0.2, '#e8590c', { ry });               // rim bracket
-                b.cyl(rx, 3.03, rz, 0.23, 0.23, 0.03, '#e8590c', 14, { open: true });                        // rim
-                b.cyl(rx, 2.62, rz, 0.22, 0.14, 0.41, '#ededea', 8, { open: true });                         // net
-            }
-        }
-        b.grounds.push(track, west); }
+    rosettiCourts(b, offset);
 }
 
 // BOB / "BOB Tower" (Globalworth, Bd. Dimitrie Pompeiu 6A, 2008; DB Global Technology 2017 CV stop) — OSM w55450549;
@@ -366,7 +319,9 @@ export function bTheLandmark(b) {
     const stoneTop = 4.2 + 4 * 3.6, glassTop = stoneTop + 3.6, top = 29.4;
     for (const p of ps) {
         b.prism(p, 0, stoneTop, ST, { topCol: '#cfc8ba' });
-        b.windows(p, 0, 4.2, 4.2, '#5f7780', { bay: 5.2, wf: 0.8, hf: 0.82, start: 0.15, mat: 'g', minL: 3, off: 0.06 });   // glazed ground floor between the piers
+        // The café units open to the courtyard. Leave the street-side office entrance and lobby glass intact.
+        b.windows(p, 0, 4.2, 4.2, '#5f7780', { bay: 5.2, wf: 0.8, hf: 0.82, start: 0.15, mat: 'g', minL: 3, off: 0.06,
+            shops: { edges: [3, 5], pier: 0.61 } });
         b.windows(p, 4.2, stoneTop, 3.6, '#4a575e', { bay: 2.6, wf: 0.56, hf: 0.74, start: 0.45, mat: 'g', minL: 3, off: 0.06 });
         b.pilasters(p, 0, stoneTop, 5.2, 0.6, 0.3, ST, {});
         b.cornice(p, 4.2, 0.3, 0.2, ST); b.cornice(p, stoneTop - 0.3, 0.3, 0.25, ST);
@@ -406,7 +361,27 @@ export function bEuropeHouse(b) {
     // slate it was, and the south-east end over Bd. Lascăr Catargiu is a rounded volume of grey bands between ribbon windows
     // (was a plain light-grey panelled box). Band pitch is an estimate; the rounding is not modelled.
     const [p] = P2.europehouse.map(pts), GL = '#56778f', FR = '#6d7880', BASE = '#8d8c88';
-    b.prism(p, 0, 5.5, BASE, { top: false }); b.bands(p, 0.4, 5, 4.6, '#3f4f58', { frac: 0.8, wall: BASE, pitch: 4.8, start: 0.4 });
+    // Westfourth / V. Arsene, Bucharest Architecture Annual, exterior views 02–04:
+    // https://www.anuala.ro/proiecte/2003/arhitectura/a03/
+    // The long NE frontage on Lascăr Catargiu has a glazed lobby and a high transom.
+    // Align its estimated bays with the curtain wall above. The rear retains its broad piers.
+    const street = faceEdge(p, [1, -1], 60);
+    facadePanels(p, 0, 5.5, {
+        wall: BASE,
+        bands: [
+            { lo: 0.25, hi: 3.4, colour: '#3f4f58', material: 'g' },
+            { lo: 3.54, hi: 5.15, colour: GL, material: 'g' },
+        ],
+        strips: (i, length) => i === street ? facadePiers(length, 1.6, 0.09, 0, FR) : facadePiers(length, 4.8, 1.95, 0, BASE),
+    }, (quad, colour, material, normal) => {
+        b.quad(...quad, colour, material, normal);
+        // The mobile shop's mapped location is just inside the NE face.
+        // Use the panes SE of the office canopy, below the transom.
+        const [a, c, top] = quad, x = (a[0] + c[0]) / 2;
+        if (material === 'g' && a[1] === 0.25 && normal[2] < -0.8 && x > 23 && x < 28) {
+            b.shop(x, (a[2] + c[2]) / 2, normal[0], normal[2], a[1], top[1], Math.hypot(c[0] - a[0], c[2] - a[2]));
+        }
+    });
     curtainTower(b, p, 5.5, 44, { glass: GL, spandrel: '#2f3b46', mullion: FR, pitch: 1.6, mw: 0.08, md: 0.12, fh: 3.4, frac: 0.82, start: 0.3 });
     b.cornice(p, 5.4, 0.5, 0.35, FR);
     // charcoal wedge at the NW end (along the slab axis), rising to ≈ 56 m with a sloped top
@@ -440,6 +415,8 @@ export function bHalaTraian(b) {
     b.prism(p, 0, H, CR, { topCol: '#8d9295' });
     b.windows(p, 5.4, H - 0.8, 4.6, WIN, { bay: 3.4, wf: 0.4, hf: 0.62, start: 0.9, minL: 5 });       // first-floor windows
     b.prism(offset(p, 0.08), 0, 4.6, '#3a4248', { mat: 'g', top: false });                             // shopfronts
+    // Same pitch as the striped stone piers below. Leave the main arched entry and red fascia clear.
+    for (const i of [1, 2, 3]) b.shopRow(p, i, { pitch: 5, gap: 1.25, off: 0.08, bottom: 0.16, top: 3.45 });
     b.cornice(p, 4.7, 0.5, 0.35, CR); b.cornice(p, H - 0.4, 0.8, 0.55, CR);
     // banded piers: red/cream stripes every 0.75 m on piers at ~5 m pitch
     for (let i = 0; i < p.length; i++) {

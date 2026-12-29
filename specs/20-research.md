@@ -27,7 +27,11 @@ Research the kept areas in depth so the visuals match reality as closely as poss
 | research-sea-spots | Seattle tourist spots (spec 15), list justified with evidence |
 
 ## Sources & etiquette
-OSM tags (building:levels, building:colour, roof:*, building:material, shop/amenity/brand, lanes, turn:lanes, lanes:bus, cycleway, sidewalk, surface, lit, natural=tree, railway=tram, trolley_wire) from api.openstreetmap.org (tiles: `tools/osm/README.md`); Wikipedia (en/ro), Wikivoyage, Wikimedia Commons categories, KartaView open imagery (Mapillary needs a token — skip), brand store locators, transit agencies (STB, King County Metro, Sound Transit), city open data (Seattle SDOT, Bellevue GIS), TomTom Traffic Index. Rate-limit (≥ 1.5 s between Wikimedia requests, descriptive User-Agent).
+Check OSM tags for buildings (`building:levels`, `building:colour`, `roof:*`, `building:material`), businesses (`shop`, `amenity`, `brand`), roads (`lanes`, `turn:lanes`, `lanes:bus`, `cycleway`, `sidewalk`, `surface`, `lit`), trees (`natural=tree`) and public transport (`railway=tram`, `trolley_wire`).
+
+Use OSM tags from api.openstreetmap.org (tiles in `tools/osm/README.md`), Wikipedia (en/ro), Wikivoyage, Wikimedia Commons categories, KartaView, brand store locators, transit agencies (STB, King County Metro, Sound Transit), city open data (Seattle SDOT, Bellevue GIS) and TomTom Traffic Index. Keep the descriptive User-Agent and allow at least 1.5 seconds between Wikimedia requests.
+
+Mapillary public imagery can inform wall observations with locally configured read access. Record the contributor, image permalink, capture month and visible feature as described in the [wall evidence guide](../game/research/wall-evidence.md). Keep credentials, signed URLs and photo files out of source control and builds.
 
 ## Acceptance
 - Every chapter-route street and every fronting building covered (log coverage %).

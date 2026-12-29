@@ -1,3 +1,13 @@
+export const signName = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+// A site name can qualify a brand, but a shared first word does not identify
+// a tenant (e.g. SEATAC Coffee & Deli and SEATAC Airport Grocery, w433205176).
+export function sameFascia(a, b) {
+    const x = signName(a), y = signName(b);
+    if (!x || !y) return false;
+    return x === y || (' ' + x + ' ').includes(' ' + y + ' ') || (' ' + y + ' ').includes(' ' + x + ' ');
+}
+
 // Fit an inferred fascia along its existing source wall. Names/POIs are unchanged.
 // Reserve complete opaque boards, including padding, instead of centre distances.
 export function fitFacadeSign(wall, wanted, occupied) {

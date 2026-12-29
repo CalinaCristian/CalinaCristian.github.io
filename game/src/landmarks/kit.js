@@ -4,6 +4,7 @@
 // ============================================================================
 import * as THREE from '../../vendor/three.module.min.js';
 import { makeDinamoPaintTexture } from '../landmark-pitch-paint.js';
+import { courtMaterial } from './rosetti-courts.js';
 import { fountainTick, FOUNTAIN_WATER, fountainMaterials } from './fountain-water.js';
 
 // ---------------------------------------------------------------------------
@@ -12,16 +13,19 @@ import { fountainTick, FOUNTAIN_WATER, fountainMaterials } from './fountain-wate
 let MATS = null;
 /** (2026-11-08, owner: "account for weather?") the matte landmark material: the renderer gives its up-facing surfaces (roofs,
  *  stands, courts, the stadium pitch) the same snow / wet look as the streets */
-export function landmarkSurfaceMaterials() { const M = materials(); return [M.m, M.fl, M.nb, M.paint].filter(Boolean); }
-export function materials() {
+export function landmarkSurfaceMaterials() { const M = materials(); return [M.m, M.fl, M.nb, M.paint, M.court].filter(Boolean); }
+// Arrival can link the façade programs without creating either sports texture.
+export function landmarkShellMaterials() {
     if (MATS) return MATS;
     MATS = {
         m: new THREE.MeshLambertMaterial({ vertexColors: true }),                                   // masonry / matte
         g: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.28, metalness: 0.35 }), // glass / metal
+        foyer: new THREE.MeshStandardMaterial({ vertexColors:true, roughness:.16, metalness:.24, transparent:true, opacity:.36, depthWrite:false }),
         w: new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.72, depthWrite: false }), // water
         f: new THREE.MeshLambertMaterial({ vertexColors: true, fog: false }),                       // far backdrops (mountains)
         e: new THREE.MeshBasicMaterial({ vertexColors: true }),                                     // self-lit: lobby glow, lit signage
     };
+    MATS.foyer.name = 'rosetti-entrance-glass';
     MATS.m.name = 'landmark-masonry'; MATS.w.name = 'landmark-water'; MATS.f.name = 'landmark-backdrop'; MATS.f.userData.hazeHidden = true; MATS.e.name = 'landmark-glow';
     // (after round 6) glass at night: lit office floors behind the panes (≈ 30 % of panes, warm / cool, mullions, some blinds),
     // averaged to an even glow where panes get sub-pixel — glass towers (Hermes, Sky Tower, Bellevue) were dark stripes
@@ -106,6 +110,12 @@ export function materials() {
     const nb = new THREE.MeshLambertMaterial({ vertexColors: true, emissive: new THREE.Color('#3f7fff'), emissiveIntensity: 0 });
     nb.name = 'landmark-nightlight'; nb.userData.nightEmissive = 2.2; nb.userData.nightGlow = 2.2; nb.userData.dayGlow = 0;
     MATS.nb = nb;
+    return MATS;
+}
+
+export function materials() {
+    const { fl } = landmarkShellMaterials();
+    if (MATS.court) return MATS;
     // Filtered coverage preserves subpixel field paint. This cache owns the alpha
     // texture; sceneResources retains landmark materials/textures between worlds.
     const paint = fl.clone();
@@ -114,6 +124,7 @@ export function materials() {
     paint.polygonOffset = true; paint.polygonOffsetFactor = paint.polygonOffsetUnits = -1;
     paint.name = 'landmark-pitch-paint'; paint.userData.shared = true;
     MATS.paint = paint;
+    MATS.court = courtMaterial();
     return MATS;
 }
 
@@ -385,6 +396,31 @@ export class Builder {
     }
 
     // ---- facade detail helpers (all cheap: 2 tris per window / 6 per pilaster) ----
+    /** Ground-floor display on the same plane and in the same model frame as quad().
+     * Keep these as placements until the district can batch all its landmarks. */
+    shop(x, z, nx, nz, bottom, top, width, slot) {
+        if (width < 1.5 || top <= bottom) return;
+        // Split very wide low openings so furniture stays in proportion.
+        const height = top - bottom, count = Math.ceil(width / (height * 2.1)), span = width / count;
+        for (let i = 0; i < count; i++) {
+            const along = (i + 0.5) * span - width / 2;
+            (this.shopBays ??= []).push({
+                x: (x + this.ox + nz * along) * this.hs, y: bottom, z: (z + this.oz - nx * along) * this.hs,
+                yaw: Math.atan2(nx, nz), width: span * this.hs, height, slot,
+            });
+        }
+    }
+    /** Divide only selected stretches of continuous glass, leaving the piers clear. */
+    shopRow(p, i, { pitch, gap, off, bottom, top, slot }) {
+        const [ax, az] = p[i], [bx, bz] = p[(i + 1) % p.length], length = Math.hypot(bx - ax, bz - az);
+        if (length < gap + 1.5) return;
+        const count = Math.max(1, Math.round(length / pitch)), sign = Math.sign(signedArea(p));
+        const nx = sign * (bz - az) / length, nz = -sign * (bx - ax) / length;
+        for (let j = 0; j < count; j++) {
+            const t = (j + 0.5) / count;
+            this.shop(ax + (bx - ax) * t + nx * off, az + (bz - az) * t + nz * off, nx, nz, bottom, top, length / count - gap, slot);
+        }
+    }
     /**
      * Window grid on every edge of polygon p (holes: o.inward). One quad per window, floors of height fh from
      * y0 (+o.start) to y1, bays of ~o.bay metres. o.wf / o.hf = window width / height as a fraction of the bay
@@ -408,6 +444,10 @@ export class Builder {
                     if (o.skip && o.skip(i, j, f, k)) continue;
                     const ya = y0 + start + f * fh, yb = ya + fh * hf, wm = paneMat(mat, col, cx, cz, ya, yb);
                     this.quad([x0, ya, z0], [x1, ya, z1], [x1, yb, z1], [x0, yb, z0], col, wm, hint); n++;
+                    if (f === 0 && o.shops?.edges.includes(i)) {
+                        const clear = Math.min(hw * 2, L / k - 2 * (o.shops.pier ?? 0));
+                        this.shop(cx, cz, nx, nz, ya, Math.min(yb, o.shops.top ?? yb), clear, o.shops.slot);
+                    }
                     if (o.arch) {  // round head approximated by a trapezoid cap
                         const ys = yb + hw * 0.72, k2 = 0.38;
                         this.quad([x0, yb, z0], [x1, yb, z1], [x1 - dx * hw * k2, ys, z1 - dz * hw * k2], [x0 + dx * hw * k2, ys, z0 + dz * hw * k2], col, wm, hint);
@@ -523,6 +563,7 @@ export class Builder {
     /** merge everything into meshes */
     finish(o = {}) {
         const group = new THREE.Group(), MT = materials();
+        if (this.shopBays) group.userData.shopBays = this.shopBays;
         let tris = 0;
         for (const [k0, b] of Object.entries(this.bk)) {
             if (!b.p.length) continue;
@@ -540,7 +581,7 @@ export class Builder {
                 const releaseBasin = () => { FOUNTAIN_WATER.delete(mesh); g.removeEventListener('dispose', releaseBasin); };
                 g.addEventListener('dispose', releaseBasin);
             }
-            mesh.castShadow = k !== 'w' && k !== 'f' && k !== 'e' && k !== 'fw'; mesh.receiveShadow = k !== 'f' && k !== 'e' && k !== 'fw';
+            mesh.castShadow = k !== 'w' && k !== 'f' && k !== 'e' && k !== 'fw' && k !== 'foyer'; mesh.receiveShadow = k !== 'f' && k !== 'e' && k !== 'fw';
             group.add(mesh);
             tris += b.p.length / 9;
         }

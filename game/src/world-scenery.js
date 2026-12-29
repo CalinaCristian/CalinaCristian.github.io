@@ -129,6 +129,9 @@ float rfLine(float x, float w, float fw){ float d = abs(fract(x + 0.5) - 0.5); r
                     bGrid.each(ix - 22, iz - 22, ix + 22, iz + 22, (b) => { if (b.skip || b.area < 25) return; const d2 = polyDist(ix, iz, b.ring); if (d2 < bd) { bd = d2; best = b; } }); return best; };
                 const hash01 = (n) => { const x = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }; // (deterministic per building)
                 const kindOf = (b) => { if (!b) return null; const hh = hash01(b.i * 7919 + 17);
+                    // Axinte Uricariul, street photographs show the houses at the pavement.
+                    // Skip only the inferred garden enclosure on that side, including its collider.
+                    if (b.reviewedOpenSouth && e.nz * sd < -.9) return null;
                     if (b.style === 'bloc' || b.h > 10.5 || b.area > 450) return hh < 0.55 ? null : ['low', '#2f3a33'];
                     const tone = ['#2f3a33', '#1f2326', '#4a4f55', '#26292c'][Math.floor(hash01(b.i * 104729 + 3) * 4)], plaster = ['#d8cfbf', '#c9c2b4', '#e6dfd2', '#bfb8aa'][Math.floor(hash01(b.i * 1299709 + 5) * 4)];
                     return hh < 0.5 ? ['rail', tone] : hh < 0.72 ? ['hedge', '#355e2e'] : hh < 0.92 ? ['wallrail', plaster, tone] : ['wall', plaster]; };

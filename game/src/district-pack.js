@@ -129,7 +129,7 @@ function deriveOut(value) {
     if (!rings.length) return value;
     return { ...value, buildings, [DERIVED]: { legacyRings: rings } };
 }
-function deriveIn(value) {
+export function restoreDistrictRings(value) {
     if (!value || typeof value !== 'object' || !(DERIVED in value)) return value;
     const d = value[DERIVED]; delete value[DERIVED];
     for (const i of d.legacyRings || []) { const row = value.buildings[i], ring = value.buildingFootprints[i]; if (!row || row.length !== LEGACY_HEAD || !ring) throw new Error('district pack: bad derived ring ' + i); for (const v of legacyRing(ring)) row.push(v | 0); }
@@ -236,9 +236,9 @@ export const isGzip = (u8) => !!u8 && u8.length > 2 && u8[0] === 31 && u8[1] ===
 /** decode pack bytes (not gzipped) back into the JSON value */
 export const decodeDistrictPack = (u8) => parseDistrictPackText(decodeDistrictPackText(u8));
 /** JSON.parse of decodeDistrictPackText's text, with the derived parts rebuilt: the district object */
-export const parseDistrictPackText = (text) => deriveIn(JSON.parse(text));
+export const parseDistrictPackText = (text) => restoreDistrictRings(JSON.parse(text));
 /** pack bytes (not gzipped) → the JSON text JSON.parse turns into the district object (a worker can do this part) */
-function decodeDistrictPackText(u8) {
+function decodeDistrictPackText(u8, parts = false) {
     if (!isDistrictPack(u8)) throw new Error('not a district pack');
     const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), count = dv.getUint32(8, true);
     if (count !== SECTIONS) throw new Error('district pack: unknown section count ' + count);
@@ -327,6 +327,9 @@ function decodeDistrictPackText(u8) {
     };
     const putNumText = (t, v) => { if (t === T.INT || t === T.F64) putNum(v); else putDec(lastK, t - T.INT); };
     const B = (c) => { room(1); buf[bp++] = c; }, Q = 34, COMMA = 44;
+    // Menu preparation can parse one group of complete root fields per idle
+    // slice. Record boundaries as we write, never scan JSON or split a value.
+    const ends = [];
     const write = (field, inArray) => {
         const t = u8[tp++];
         if (t >= T.INT && t <= T.F64) { putNumText(t, num(t, field * CLASSES, -1, 0)); return; }
@@ -339,7 +342,10 @@ function decodeDistrictPackText(u8) {
             case T.OBJ: {
                 const sh = uv(), keys = shapes[sh], sk = shapeKeys[sh], kf = fields.keys(field, sh, keys);
                 B(123);
-                for (let i = 0; i < keys.length; i++) { if (i) B(COMMA); put(sk[i]); write(kf[i], false); }
+                for (let i = 0; i < keys.length; i++) {
+                    if (parts && field === 0 && i && bp - (ends.at(-1) || 0) >= 512 * 1024) ends.push(bp);
+                    if (i) B(COMMA); put(sk[i]); write(kf[i], false);
+                }
                 B(125); return;
             }
             case T.ROWREF: { const r = rowList[target()]; if (!r || !inArray) throw new Error('district pack: bad row reference'); B(91); for (let i = 0; i < r.length; i++) { if (i) B(COMMA); putNum(r[i]); } B(93); return; }
@@ -366,6 +372,16 @@ function decodeDistrictPackText(u8) {
     };
     write(0, false);
     if (tp !== sec[2][1] || up !== sec[3][1] || ip !== sec[4][1] || fi !== nf || rp !== sec[7][1]) throw new Error('district pack: trailing data');
+    if (parts) {
+        if (!ends.length) return [dec.decode(buf.subarray(0, bp))];
+        let start = 1;
+        ends.push(bp - 1);
+        return ends.map(end => {
+            const part = '{' + dec.decode(buf.subarray(start, end)) + '}';
+            start = end + 1;
+            return part;
+        });
+    }
     return dec.decode(buf.subarray(0, bp));
 }
 
@@ -377,10 +393,12 @@ async function inflate(u8) {
 /** district data file name for a city / district: '<city>-<district>.bin.gz' (the legacy corridor maps stay JSON) */
 export const districtFile = (cityId, districtId) => districtId ? `${cityId}-${districtId}.bin.gz` : `${cityId}.json`;
 /** fetch and decode a district pack (served gzipped as is, or inflated by a server that sent Content-Encoding) */
-export async function fetchDistrictPackText(url) {
-    const res = await fetch(url);
+export async function fetchDistrictPackText(url, { signal, parts = false } = {}) {
+    const res = await fetch(url, { signal });
     if (!res.ok) throw new Error(`district data HTTP ${res.status}: ${url}`);
-    return decodeDistrictPackText(await inflate(new Uint8Array(await res.arrayBuffer())));
+    const bytes = await inflate(new Uint8Array(await res.arrayBuffer()));
+    if (signal?.aborted) throw new Error('district preparation cancelled');
+    return decodeDistrictPackText(bytes, parts);
 }
 export async function fetchDistrictPack(url) {
     const res = await fetch(url);

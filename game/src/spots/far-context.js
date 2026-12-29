@@ -13,6 +13,7 @@
 // ============================================================================
 import * as THREE from '../../vendor/three.module.min.js';
 import { inPoly, rng } from './kit.js';
+import { spotWallColour } from './wall-review.js';
 
 const WALLS = ['#d9d3c5', '#cfc8b8', '#e2dccd', '#bdb7aa', '#d8cdb5', '#c7cdc9', '#d9c3a5', '#cbbfae'], ROOFS = ['#8a8580', '#7d7873', '#96644f', '#8d6a58', '#77797c'];
 const GLASS = ['#8fa3b6', '#7b8fa3', '#a6b4c0'];
@@ -26,8 +27,8 @@ export function farHeight(b) {
     const a = Math.abs(area(b.p)); return (a < 130 ? 2 : a < 420 ? 3 : a < 1600 ? 4 : 5) * 3.1 + 1 + (hash(b.id) % 3);
 }
 
-export async function loadFarContext(scene) {
-    const r = await fetch(new URL(`../../data/spots/${scene}-far.json.gz`, import.meta.url)); if (!r.ok) throw Error(`far context ${scene}: HTTP ${r.status}`);
+export async function loadFarContext(scene, signal) {
+    const r = await fetch(new URL(`../../data/spots/${scene}-far.json.gz`, import.meta.url), { signal }); if (!r.ok) throw Error(`far context ${scene}: HTTP ${r.status}`);
     let bytes = new Uint8Array(await r.arrayBuffer());
     if (bytes[0] === 31 && bytes[1] === 139) bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
     return JSON.parse(new TextDecoder().decode(bytes));
@@ -37,8 +38,9 @@ class Soup { // positions + colours + indices of one merged mesh
     constructor() { this.pos = []; this.col = []; this.idx = []; this.n = 0; }
     v(x, y, z, c) { this.pos.push(x, y, z); this.col.push(c.r, c.g, c.b); return this.n++; }
     poly(p, y, c) { const base = this.n; for (const [x, z] of p) this.v(x, y, z, c); const tri = THREE.ShapeUtils.triangulateShape(p.map(([x, z]) => new THREE.Vector2(x, z)), []);
-        const up = area(p) < 0; // (x east, z south: a ring with negative signed area faces up as it is)
-        for (const t of tri) this.idx.push(base + t[0], base + t[up ? 1 : 2], base + t[up ? 2 : 1]); }
+        // Earcut normalises the winding. In the XZ plane a positive signed area
+        // points down, even when the source OSM ring was drawn clockwise.
+        for (const [a, b, d] of tri) this.idx.push(base + a, base + d, base + b); }
     strip(p, w, y, c) { for (let i = 0; i + 1 < p.length; i++) { const [ax, az] = p[i], [bx, bz] = p[i + 1], L = Math.hypot(bx - ax, bz - az); if (L < .01) continue; const nx = -(bz - az) / L * w / 2, nz = (bx - ax) / L * w / 2;
             const a = this.v(ax + nx, y, az + nz, c), b = this.v(ax - nx, y, az - nz, c), d = this.v(bx - nx, y, bz - nz, c), e = this.v(bx + nx, y, bz + nz, c); this.idx.push(a, d, b, a, e, d); } }
     mesh(name, mat) { if (!this.n) return null; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
@@ -60,7 +62,11 @@ export async function buildFarContext(ctx, o) {
     const flat = new Soup();
     for (const w of data.water) flat.poly(w.p, y + .5, col('#5c7d93'));
     const GREEN = { park: '#63774a', garden: '#677b4d', wood: '#55693f', forest: '#55693f', grass: '#72864f', meadow: '#768a52', pitch: '#6d8c4e', stadium: '#6d8c4e', cemetery: '#6a7a55' };
-    for (const g of data.green) flat.poly(g.p, y + (g.k === 'pitch' ? 1.3 : .9), col(GREEN[g.k] || '#63774a'));
+    // The far layer has a constant altitude. A second copy of a near
+    // sports ground can sit above the real terrain and bury lane markings.
+    // Keep the polygons for named views and the tree exclusion below.
+    for (const g of data.green) if (!o.nearTurf?.has(g.id))
+        flat.poly(g.p, y + (g.k === 'pitch' ? 1.3 : .9), col(GREEN[g.k] || '#63774a'));
     for (const r of data.rails) flat.strip(r.p, 3.2, y + 1.6, col('#5b554e'));
     for (const r of data.roads) flat.strip(r.p, r.ln ? Math.max(6.5, r.ln * 3.3) : (ROAD_W[r.k] || 8) * (r.o ? .6 : 1), y + 1.9, col('#63666a'));
     add(flat.mesh('far-ground', flatMat));
@@ -70,7 +76,9 @@ export async function buildFarContext(ctx, o) {
         if (o.skip?.(b)) continue; const p = b.p, n = p.length; let cx = 0, cz = 0; for (const q of p) { cx += q[0] / n; cz += q[1] / n; }
         const key = Math.floor(cx / cell) + ':' + Math.floor(cz / cell); let S = cells.get(key); if (!S) cells.set(key, S = new Soup());
         const h = farHeight(b), hsh = hash(b.id), g0 = o.groundAt?.(cx, cz), base = (g0 ?? y) - 1.5, top = (g0 ?? y) + h;
-        const wall = col(h > 45 && (hsh & 3) ? GLASS[hsh % GLASS.length] : WALLS[hsh % WALLS.length], .92 + ((hsh >> 5) % 9) / 100), roof = col(ROOFS[(hsh >> 9) % ROOFS.length]);
+        const tint = spotWallColour(b);
+        const wall = tint ? col(tint) : col(h > 45 && (hsh & 3) ? GLASS[hsh % GLASS.length] : WALLS[hsh % WALLS.length], .92 + ((hsh >> 5) % 9) / 100);
+        const roof = col(b.rc || ROOFS[(hsh >> 9) % ROOFS.length]);
         if (!b.h && !b.l) stats.estimatedHeights++; stats.buildings++;
         const ccw = area(p) < 0;
         for (let i = 0; i < n; i++) { const [ax, az] = p[i], [bx, bz] = p[(i + 1) % n];

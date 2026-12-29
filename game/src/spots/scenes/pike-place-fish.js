@@ -15,6 +15,7 @@ import { GeoBatch, alongPolyline, distPolyline } from '../kit.js';
 import { activityBlocked } from '../participation.js';
 import { createFishShow, fishOpen, arcPoint, FISH_HOURS, CAST, SHOW } from '../fish-toss.js';
 import { salmonKit, createSalmon, FISH_SCALE } from '../fish-model.js';
+import { fishAtlas, fishDisplay } from './pike-fish-display.js';
 import { addFishCatch } from './pike-fish-catch.js';
 
 const SIGHT = 40, EARSHOT = 14; // the show runs within sight; its calls are bubbles only this close
@@ -51,19 +52,23 @@ export function buildFishToss(ctx, { line, seaActivity }) {
 
     // ---- one static batch: the wrapping counter against the back wall (white paper, the scale, a roll of paper, three
     //      wrapped parcels), the totes, and the salmon laid out on the ice (shingled, heads to the customers)
-    const kit = salmonKit(), stalls = ctx.extras.fishStalls || [], PER = 11;
-    { const b = new GeoBatch(), yaw = Math.atan2(wrap.tx, wrap.tz) + Math.PI / 2, y = yAt(wrap);
+    const kit = salmonKit(fishAtlas()), stalls = ctx.extras.fishStalls || [];
+    // The 3.6 m work surface runs along the arcade, under the scale, paper and parcels.
+    { const b = new GeoBatch(), yaw = Math.atan2(wrap.tx, wrap.tz), y = yAt(wrap);
         b.box(wrap.x, y, wrap.z, 0.8, 0.92, 3.6, '#d9d6cf', 'steel', yaw); b.box(wrap.x, y + 0.92, wrap.z, 0.82, 0.03, 3.62, '#f4f1e8', 'paint', yaw);
         b.box(wrap.x - wrap.tx * 0.9, y + 0.95, wrap.z - wrap.tz * 0.9, 0.35, 0.25, 0.35, '#c9ccce', 'metal', yaw);
+        b.box(wrap.x - wrap.tx * 0.9, y + 1.2, wrap.z - wrap.tz * 0.9, 0.41, 0.025, 0.42, '#727b7f', 'steel', yaw);
+        for (const side of [-1, 1]) b.box(wrap.x - wrap.tx * 1.55 + fwd.x * 0.26 * side, y + 0.95, wrap.z - wrap.tz * 1.55 + fwd.z * 0.26 * side, 0.018, 0.11, 0.07, '#525a60', 'steel', yaw);
         b.rod([wrap.x - wrap.tx * 1.55 + fwd.x * 0.25, y + 1.03, wrap.z - wrap.tz * 1.55 + fwd.z * 0.25], [wrap.x - wrap.tx * 1.55 - fwd.x * 0.25, y + 1.03, wrap.z - wrap.tz * 1.55 - fwd.z * 0.25], 0.075, '#f4f1e8', 'paint', 10);
         for (let i = 0; i < 3; i++) b.box(wrap.x + wrap.tx * (0.25 + i * 0.42) - fwd.x * 0.05 * i, y + 0.95, wrap.z + wrap.tz * (0.25 + i * 0.42) - fwd.z * 0.05 * i, 0.17, 0.085, 0.46, '#efe4cc', 'paint', yaw + 0.3 - i * 0.25);
         ctx.box(wrap.x, wrap.z, 0.4, 1.8, yaw, { prop: true, h: 0.95 });
         const ty = Math.atan2(fwd.x, fwd.z);
         for (let i = 0; i < 3; i++) { const p = stow[i], y0 = yAt(p); b.box(p.x, y0, p.z, 0.62, 0.3, 0.42, '#5d6a72', 'plastic', ty); b.box(p.x, y0 + 0.3, p.z, 0.56, 0.035, 0.36, '#eef4f7', 'plastic', ty); ctx.box(p.x, p.z, 0.31, 0.21, ty, { prop: true, h: 0.34 }); }
-        stalls.forEach((st, k) => { const c = Math.cos(st.yaw), sn = Math.sin(st.yaw);
-            for (let i = 0; i < PER; i++) { const n = k * PER + i, h = Math.sin(n * 12.9898) * 43758.5453, r = h - Math.floor(h), u = -st.w / 2 + 0.3 + i * (st.w - 0.6) / (PER - 1), v = 0.03 + (r - 0.5) * 0.1, sc2 = 1 + r * 0.12;
-                b.add(kit.laid, 'plastic', _m.compose(_v.set(st.x + c * u + sn * v, st.y + 1.04 - v * 0.2, st.z - sn * u + c * v), _q1.setFromEuler(_e.set(0.17, st.yaw + 0.6 + (r - 0.5) * 0.14, Math.PI / 2, 'YXZ')), _s.set(sc2, sc2, sc2)), _c.setRGB(1.3 + r * 0.1, 1.33 + r * 0.07, 1.4)); } }); // (lifted: the ice lies in the canopy's shade)
-        ctx.add(b.build('fish-wrap-counter')); }
+        // Jack's display shares the salmon kit and batch. Toss positions
+        // and interaction limits belong to Pike Place Fish alone.
+        const tray = ctx.extras.facades?.sanitary?.tray;
+        fishDisplay(b, tray ? [...stalls,tray] : stalls, kit);
+        ctx.add(b.build('fish-wrap-counter', { matOverrides: { fish: kit.material } })); }
 
     // ---- the fish that move: three that fly, slots for the ones that end up lying where they were dropped, flecks of ice water
     const SPARE = 8, display = new THREE.InstancedMesh(kit.whole, kit.material, SPARE); display.name = 'fish-dropped'; display.frustumCulled = false; display.count = 0; ctx.add(display);
@@ -175,7 +180,6 @@ export function buildFishToss(ctx, { line, seaActivity }) {
     return { throwers, catcher, crew, poi, s0 };
 }
 
-const _c = new THREE.Color();
 /** the stall's own one-shots through the spot's audio (procedural, like sound.js): 'slap' 'cheer' 'ooh' 'groan' 'laugh';
  *  anything else is one of sound.js's own. Silent when the spot's sound is muted or not started. */
 export function fishSound(snd, kind, v = 1) {

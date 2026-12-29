@@ -10,6 +10,7 @@ import * as THREE from '../../../vendor/three.module.min.js';
 import { rng, canvas, canvasTexture, GeoBatch } from '../kit.js';
 import { facadeStyle } from '../osm.js';
 import { signBoard } from '../props.js';
+import { spotWallColour } from '../wall-review.js';
 
 let MAT = null;
 export function marketWestMaterial() {
@@ -56,7 +57,12 @@ const WEST_SIDE_LOOKS = {
 };
 /** before ctx.osmBackdrop(): colours / storeys of the west-side blocks; returns the style hook for their ids */
 export function prepareWestSide(ctx) {
-    for (const b of ctx.data.buildings) { const L = WEST_SIDE_LOOKS[b.id]; if (!L) continue; b.c = L.c; if (L.h) { b.h = L.h; b.lv = L.lv; } }
+    for (const b of ctx.data.buildings) {
+        const L = WEST_SIDE_LOOKS[b.id];
+        if (!L) continue;
+        if (!spotWallColour(b)) b.c = L.c;
+        if (L.h) { b.h = L.h; b.lv = L.lv; }
+    }
     return (b) => WEST_SIDE_LOOKS[b.id]?.style;
 }
 

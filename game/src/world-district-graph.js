@@ -5,14 +5,20 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { distPointSeg, makeRng } from './util.js';
 import { makeAtlas, nightAtlas } from './world-materials.js';
-import { districtFile, fetchDistrictPack, parseDistrictPackText } from './district-pack.js';
+import { fetchDistrictPack, parseDistrictPackText } from './district-pack.js';
+import { claimDistrict, districtURL, finishDistrictPack, prepareDistrict } from './district-preload.js';
 import { sharedBuildPool } from './build-pool.js';
 import { VEHICLE_KINDS, vehicleSize } from './vehicles.js';
 import { projector } from './cities.js';
 import { reviewBrands } from './brand-review.js';
 import { garageDeckRoads } from './garage-decks.js';
+import { seatacPumpAisles } from './seatac-pump-aisles.js';
 import { BoxGrid, CLASS_RANK, TRAFFIC_MUL, setProgress, setRESEARCHBRANDS, tick } from './world-shared.js';
 import { contraflowBusLanes, contraflowEdge } from './contraflow-bus.js';
+
+export function preloadDistrict(city, districtId) {
+    return prepareDistrict(city, districtId, buildDistrictRoads);
+}
 
 export async function loadDistrictGraph(ctx) {
     const {
@@ -26,18 +32,19 @@ export async function loadDistrictGraph(ctx) {
     if (!distCfg) throw new Error(`unknown district ${city.id}:${distId}`);
     const inDistrictLL = (lat, lon, m = 0.0015) => (lat >= distCfg.bbox[0] - m && lat <= distCfg.bbox[2] + m && lon >= distCfg.bbox[1] - m * 1.4 && lon <= distCfg.bbox[3] + m * 1.4);
     // a lossless binary pack (game/src/district-pack.js, spec 10 size / load budget)
-    const url = new URL(`../data/${districtFile(city.id, distId)}`, import.meta.url).href;
+    const url = districtURL(city, distId), prepared = claimDistrict(url, distCfg);
     // (spec 10 load budget) workers for the pure passes; null without module workers: then all runs here.
     // A worker fetches the pack and writes its JSON text; JSON.parse here gives the same object as fetchDistrictPack.
     const buildPool = sharedBuildPool();
     buildPool?.reset();
     let data = null;
-    const packText = buildPool ? buildPool.packText(url) : null;
+    const packText = !prepared && buildPool ? buildPool.packText(url) : null;
     // (spec 10 load budget) the facade atlas and its night data do not depend on the place: they are painted while the
     // worker decodes the pack (canvas textures only; the materials are made where they were)
     const earlyAtlas = (() => { try { const atlas = makeAtlas(); let night = null; try { night = nightAtlas(atlas); } catch (e) { /* solidMaterial reports it */ } return { atlas, night }; } catch (e) { return null; } })();
     // and the traffic's vehicle models (vehicles.js keeps one per kind and city, built the same whenever it is asked first)
-    if (packText) try { for (const kind of VEHICLE_KINDS) vehicleSize(kind, city.id); } catch (e) { /* made where they were */ }
+    if (buildPool) try { for (const kind of VEHICLE_KINDS) vehicleSize(kind, city.id); } catch (e) { /* made where they were */ }
+    if (prepared) try { data = await finishDistrictPack(prepared); } catch (e) { /* retry a failed speculative pack below */ }
     if (packText) try { data = parseDistrictPackText(await packText); } catch (e) { console.warn('[world] pack worker failed, decoding here', e); }
     if (!data) data = await fetchDistrictPack(url);
     // field research (spec 20): street-tree notes per street, baked by tools/osm into data.streetTrees
@@ -56,6 +63,17 @@ export async function loadDistrictGraph(ctx) {
     const group = new THREE.Group();
     group.name = 'world';
     const sceneryDeckGrid = new BoxGrid(32); // surfacesAt is also called before scenery geometry is emitted
+    const roadData = prepared?.graph || buildDistrictRoads(data);
+    return {
+        ...roadData, US, buildPool, country, data, distCfg, distId, earlyAtlas,
+        env, group, inDistrictLL, researchTrees, rng, sceneryDeckGrid, t0,
+        preparedRoadAids: prepared?.aids,
+    };
+}
+
+// Pure district state. No mutation of city projection, global palettes or an
+// active world while a different destination is being considered.
+function buildDistrictRoads(data) {
     const S = data.strings;
     const str = (i) => (i >= 0 ? S[i] : '');
 
@@ -75,10 +93,11 @@ export async function loadDistrictGraph(ctx) {
     }
     const edges = [];
     const seenPair = new Set();
+    const pumpAisles = seatacPumpAisles(data,nodeArr);
     const roads = data.roads.map((r, ri) => {
         const cls = data.classes[r[1]];
         const flags = r[8];
-        const shared = data.sharedLanes?.[ri], width = data.roadWidths?.[ri];
+        const shared = data.sharedLanes?.[ri] ?? pumpAisles?.get(ri), width = data.roadWidths?.[ri];
         return {
             index: ri, name: str(r[0]), type: cls, lanesF: r[2], lanesB: r[3], median: shared ? 0 : width ? ((flags & 1) ? -width.widthM : width.medianM) : r[4] / 10, laneW: shared ? shared.widthM / 2 : width?.laneWidthM ?? r[5] / 10, sidewalk: r[6] / 10,
             sharedLane: !!shared, sharedLaneWidthM: shared?.widthM, sharedLaneSource: shared,
@@ -90,7 +109,6 @@ export async function loadDistrictGraph(ctx) {
             contraflow: (flags & 1) && !shared ? contraflowBusLanes(data.roadSourceGeometry?.[ri]?.tags, r[2]) : null, // (a bus lane against the one-way: contraflow-bus.js)
         };
     });
-    const unnamed = US ? '' : '';
     const garageDecks = garageDeckRoads(data); // (h-seatac-garage: car-park deck aisles, garage-decks.js)
     for (const rd of roads) {
         if (garageDecks.has(rd.index)) continue;
@@ -107,7 +125,7 @@ export async function loadDistrictGraph(ctx) {
             const wL = rd.roadWidthSource?.leftM ?? (rd.oneway ? rd.lanesF * rd.laneW / 2 : median / 2 + rd.lanesB * rd.laneW);
             const e = {
                 id: edges.length, a, b, dirx, dirz, len, nx: -dirz, nz: dirx,
-                name: rd.name || unnamed, type: rd.type, road: rd.index,
+                name: rd.name || '', type: rd.type, road: rd.index,
                 lanesF: rd.lanesF, lanesB: rd.oneway ? 0 : rd.lanesB, lanes: Math.max(rd.lanesF, rd.oneway ? 0 : rd.lanesB), oneway: rd.oneway,
                 laneW: rd.laneW, median, wR, wL, halfW: Math.max(wR, wL), sidewalk: rd.sidewalk,
                 sharedLane: rd.sharedLane, sharedLaneWidthM: rd.sharedLaneWidthM, sharedLaneSource: rd.sharedLaneSource,
@@ -173,9 +191,5 @@ export async function loadDistrictGraph(ctx) {
     const EG = 40;
     const edgeGrid = new BoxGrid(EG);
     for (const e of edges) edgeGrid.insert(Math.min(e.a.x, e.b.x), Math.min(e.a.z, e.b.z), Math.max(e.a.x, e.b.x), Math.max(e.a.z, e.b.z), e);
-    return {
-        EG, US, buildPool, country, data, distCfg, distId, earlyAtlas,
-        edgeGrid, edges, env, group, inDistrictLL, nodeArr, nodes, researchTrees,
-        rng, roads, sceneryDeckGrid, str, t0,
-    };
+    return { EG, edgeGrid, edges, nodeArr, nodes, roads, str };
 }

@@ -2,6 +2,7 @@
 // visit, planned in slices with the walkability the player has (tour.js: walls, props, water, steps, the visit's edge),
 // and the player's progress along it. guide-path.js draws it; guide-route.test.mjs covers it.
 import { walkPathJob, walkHeight, walkSegment } from './tour.js';
+import { parkGuideGround } from './park-guide.js';
 
 /** how far a route may be: the longest walk inside one visit */
 export const GUIDE_MAX_M = 600;
@@ -69,7 +70,7 @@ export function reachHasGround(ground, colliders, x, z, radius) {
  * `path` is a list of [x, z] from the player's place to within the goal's reach, or null with a `reason`
  * ('far' | 'level' | 'start' | 'closed' | 'none').
  */
-export function planGuideRoute(ground, colliders, from, goal, { maxLength = GUIDE_MAX_M } = {}) {
+export function planGuideRoute(ground, colliders, from, goal, { maxLength = GUIDE_MAX_M, ctx } = {}) {
     const plan = { done: true, path: null, reason: 'none', run: () => true }, radius = goal.radius ?? 1.5;
     if (Math.hypot(goal.x - from.x, goal.z - from.z) > maxLength + radius) { plan.reason = 'far'; return plan; }
     if (Number.isFinite(goal.floorY)) {
@@ -80,14 +81,31 @@ export function planGuideRoute(ground, colliders, from, goal, { maxLength = GUID
     if (!start) { plan.reason = 'start'; return plan; }
     if (!reachHasGround(ground, colliders, goal.x, goal.z, radius)) { plan.reason = 'closed'; return plan; }
     // (the end stands on the place's own floor: a wide reach also covers the street above a sunken lane)
-    const job = walkPathJob(ground, colliders, start[0], start[1], goal.x, goal.z, { radius, maxLength, endY: goal.floorY, endTolerance: sameFloorTolerance(radius) });
+    const preferred = parkGuideGround(ground, ctx, ...start, goal.x, goal.z);
+    const options = { radius, maxLength, endY: goal.floorY, endTolerance: sameFloorTolerance(radius) };
+    const search = (g, opts) => walkPathJob(g, colliders, ...start, goal.x, goal.z, opts);
+    // One bounded alley search. Blocked paths and disconnected steps must
+    // still offer the ordinary safe walking route if one exists.
+    let job = preferred ? search(preferred, { ...options, cell: 1.25, greed: 1.2 }) : search(ground, options);
+    let tryingAlleys = !!preferred;
     const finish = () => {
+        if (tryingAlleys && !job.path) {
+            tryingAlleys = false;
+            job = search(ground, options);
+            if (!job.done) return;
+        }
         plan.done = true; plan.path = job.path;
         if (plan.path && (start[0] !== from.x || start[1] !== from.z)) plan.path.unshift([from.x, from.z]);
         if (plan.path) plan.reason = '';
     };
     plan.done = false;
-    plan.run = (ms = Infinity) => { if (!plan.done && job.run(ms)) finish(); return plan.done; };
+    plan.run = (ms = Infinity) => {
+        while (!plan.done && job.run(ms)) {
+            finish();
+            if (ms !== Infinity) break; // a fallback starts on its own slice
+        }
+        return plan.done;
+    };
     if (job.done) finish();
     return plan;
 }

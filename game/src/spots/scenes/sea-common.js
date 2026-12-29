@@ -27,6 +27,7 @@
 // Coordinates: scene metres (x east, z south, y up, y = 0 at data.origin.elev).
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
+import { patchSeaWater } from '../seattle-shaders.js';
 import { GeoBatch, M, rng, clamp, smooth, lerp, inPoly, canvas, canvasTexture, fitDraw } from '../kit.js';
 import { LANDMARKS, buildLandmark } from '../../landmarks.js';
 import { sourceMountain } from '../source-landmark.js';
@@ -470,9 +471,22 @@ function waterNormals() {
     const S = 256, c = canvas(S, S), x = c.getContext('2d'), img = x.createImageData(S, S), r = rng(17);
     // sum of a few periodic waves → height → normals (tileable)
     const waves = []; for (let i = 0; i < 14; i++) waves.push([Math.floor(1 + r() * 7) * (r() < 0.5 ? -1 : 1), Math.floor(1 + r() * 7) * (r() < 0.5 ? -1 : 1), r() * 6.28, 0.3 + r() * 0.7]);
-    const H = (u, v) => { let h = 0; for (const [a, b, ph, amp] of waves) h += Math.sin((a * u + b * v) * Math.PI * 2 / S + ph) * amp / Math.hypot(a, b); return h; };
+    // Each wave depends on an integer phase a*u+b*v. Sample that range once
+    // and accumulate in the original order and precision. The one-pixel rim
+    // retains the exact central differences at both edges of the tile.
+    const stride = S + 2, heights = new Float64Array(stride * stride);
+    for (const [a, b, ph, amp] of waves) {
+        const range = (Math.abs(a) + Math.abs(b)) * S, length = Math.hypot(a, b);
+        const samples = new Float64Array(2 * range + 1);
+        for (let k = -range; k <= range; k++) samples[k + range] = Math.sin(k * Math.PI * 2 / S + ph) * amp / length;
+        let i = 0;
+        for (let v = -1; v <= S; v++) for (let u = -1; u <= S; u++) heights[i++] += samples[a * u + b * v + range];
+    }
+    const n = new THREE.Vector3();
     for (let v = 0; v < S; v++) for (let u = 0; u < S; u++) {
-        const dx = H(u + 1, v) - H(u - 1, v), dy = H(u, v + 1) - H(u, v - 1), n = new THREE.Vector3(-dx * 2.2, -dy * 2.2, 1).normalize(), i = (v * S + u) * 4;
+        const k = (v + 1) * stride + u + 1, i = (v * S + u) * 4;
+        const dx = heights[k + 1] - heights[k - 1], dy = heights[k + stride] - heights[k - stride];
+        n.set(-dx * 2.2, -dy * 2.2, 1).normalize();
         img.data[i] = (n.x * 0.5 + 0.5) * 255; img.data[i + 1] = (n.y * 0.5 + 0.5) * 255; img.data[i + 2] = (n.z * 0.5 + 0.5) * 255; img.data[i + 3] = 255;
     }
     x.putImageData(img, 0, 0);
@@ -503,18 +517,8 @@ export function waterMaterial(ctx, { color = '#203540', rough = 0.22, opacity = 
     const nm = waterNormals().clone(); nm.needsUpdate = true; nm.wrapS = nm.wrapT = THREE.RepeatWrapping;
     const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.05, normalMap: nm, normalScale: new THREE.Vector2(0.3, 0.3), envMapIntensity: 1.0, transparent: opacity < 1, opacity, depthWrite: opacity >= 1 });
     m.name = name; m.userData.water = true;
-    const U = { uT: { value: 0 } };
-    m.onBeforeCompile = (sh) => { // second, slower normal layer at another scale and direction
-        sh.uniforms.uT = U.uT;
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uT;')
-            .replace('#include <normal_fragment_maps>', `
-            vec3 mapN = texture2D(normalMap, vNormalMapUv + vec2(uT * 0.011, uT * 0.006)).xyz * 2.0 - 1.0;
-            vec3 mapN2 = texture2D(normalMap, vNormalMapUv * 0.37 + vec2(-uT * 0.004, uT * 0.009)).xyz * 2.0 - 1.0;
-            mapN = normalize(vec3((mapN.xy + mapN2.xy) * normalScale, mapN.z * mapN2.z));
-            normal = normalize(tbn * mapN);`);
-    };
-    m.customProgramCacheKey = () => 'sea-water-v1';
-    ctx.onUpdate((dt, s) => { U.uT.value = s.t ?? (U.uT.value + dt); });
+    const time = patchSeaWater(m);
+    ctx.onUpdate((dt, s) => { time.value = s.t ?? (time.value + dt); });
     return m;
 }
 

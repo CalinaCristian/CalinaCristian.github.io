@@ -49,7 +49,7 @@ export default [
 [44.481049,26.114587,1428,"cvs",2,0,"#D8CDB8",32,"pl","","p",0,"","Bulevardul Dimitrie Pompeiu",0,""],
 [44.479162,26.101391,739,"cw",14,5,"#6F8C99",10,"cw","m","f",1,"Floreasca Tower","Calea Floreasca",0,""],
 [44.479703,26.110323,143,"sr",2,4.2,"#D8CDB8",0,"pl","","p",0,"BBQ & Grill","",0,""],
-[44.477963,26.12316,77,"ob",5,4.2,"#D9D2C3",8,"pl","","f",0,"Kaufland Grill","",0,"Kaufland Grill|e"],
+[44.477963,26.12316,77,"sr",1,4.2,"#69564A",6,"pn","","f",1,"Kaufland Grill","",0,"Kaufland Grill|e"],
 [44.481018,26.115893,136,"sr",1,4.2,"#D8CDB8",2,"pl","v","p",2,"","Bulevardul Dimitrie Pompeiu",0,""],
 [44.479276,26.107748,514,"un",5,4.2,"#D9D2C3",0,"pl","","p",0,"","",0,""],
 [44.477472,26.118939,767,"mx",12,3.8,"#E3E4E1",2,"pl","p","p",2,"Bl. 8","Strada Marin Preda",2021,""],

@@ -103,7 +103,7 @@ export const LANDMARKS = [
     L('grandhotel', 'bucharest', 'Grand Hotel Bucharest (ex-InterContinental)', ['Grand Hotel Bucharest', 'InterContinental', 'Hotel InterContinental'], 40, bGrandHotel),
     L('univ', 'bucharest', 'Palatul Universității', ['Universitatea din București', 'Palatul Universității'], 110, bUniv, { floodlit: true, masonry: true }),
     L('tnb', 'bucharest', 'Teatrul Național București', ['Teatrul Național', 'Teatrul Național București', 'Teatrul Național „Ion Luca Caragiale”'], 95, bTNB),
-    L('ateneu', 'bucharest', 'Ateneul Român', ['Ateneul Român'], 38, bAteneu, { floodlit: true, masonry: true }),
+    L('ateneu', 'bucharest', 'Ateneul Român', ['Ateneul Român'], 38, bAteneu, { floodlit: true }),
     L('regal', 'bucharest', 'Palatul Regal (MNAR)', ['Palatul Regal', 'Muzeul Național de Artă al României'], 130, bRegal, { floodlit: true, masonry: true }),
     L('victoria', 'bucharest', 'Palatul Victoria', ['Palatul Victoria'], 58, bVictoria, { floodlit: true, masonry: true }),
     L('cec', 'bucharest', 'Palatul CEC', ['Palatul Casei de Economii şi Consemnaţiuni', 'Palatul CEC'], 36, bCEC, { floodlit: true, masonry: true }),

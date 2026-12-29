@@ -30,11 +30,12 @@ function writeBounds(array, offset, box) { box.min.toArray(array, offset); box.m
 // Merged static meshes keep their original cell spans. Reject only complete
 // spans outside the current camera, preserving every attribute and index order.
 export function cullMergedCells(mesh, parts, { blockTriangles = 0 } = {}) {
-    if (parts.length < 2 || !mesh.geometry.index || mesh.geometry.groups.length) return null;
+    if (!parts.length || !mesh.geometry.index || mesh.geometry.groups.length) return null;
     const geometry = mesh.geometry, sourceIndex = geometry.index, canonical = sourceIndex.array, sourceRange = { ...geometry.drawRange };
     const output = new THREE.BufferAttribute(canonical.slice(), 1).setUsage(THREE.DynamicDrawUsage);
-    const blockSize = Number.isFinite(blockTriangles) && blockTriangles > 0 ? Math.max(64, Math.floor(blockTriangles)) : 0;
+    const blockSize = Number.isFinite(blockTriangles) && blockTriangles > 0 ? Math.max(32, Math.floor(blockTriangles)) : 0;
     const maxIndices = blockSize * 3, leafCount = parts.reduce((n, p) => n + (maxIndices && p.count > maxIndices ? Math.ceil(p.count / maxIndices) : 1), 0);
+    if (leafCount < 2) return null;
     const ranges = new Uint32Array(leafCount * 2), localCoarse = new Float64Array(parts.length * 6);
     const localFine = leafCount === parts.length ? localCoarse : new Float64Array(leafCount * 6);
     const cells = [], point = new THREE.Vector3(), box = new THREE.Box3();

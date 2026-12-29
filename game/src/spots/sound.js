@@ -1,13 +1,16 @@
 // ============================================================================
-//  Spot ambience (procedural WebAudio, no files): positional "sources" mixed
+//  Spot ambience (procedural WebAudio plus the busker recording): sources mixed
 //  by distance — traffic drone, bridge expansion-joint thumps, crowd murmur,
 //  water, wind, birds (crows / gulls / songbirds), market calls (bells). Hooks:
 //  spot.sound.add(kind, x, z, radius, gain); spot.sound.play(kind) one-shots.
 // ============================================================================
+import { buskerAudio } from './busker-audio.js';
+
 export class SpotSound {
-    /** @param {{audio?: {ctx, master}}} o  reuse the game's AudioContext when given */
+    /** @param {{audio?: {ctx, master}, crowd?:object}} o  reuse the game's AudioContext when given */
     constructor(o = {}) {
         this.host = o.audio || null; this.sources = []; this.ctx = null; this.started = false; this.t = 0; this.muted = false;
+        this.busker = buskerAudio(o.crowd);
         this._gesture = () => this.start();
         if (!this.host?.ctx) { addEventListener('pointerdown', this._gesture, { once: true }); addEventListener('keydown', this._gesture, { once: true }); }
         else this.start();
@@ -16,7 +19,8 @@ export class SpotSound {
     start() {
         if (this.started) return;
         try {
-            if (this.host?.ctx) { this.host.init?.(); this.ctx = this.host.ctx; this.out = this.ctx.createGain(); this.out.connect(this.host.master || this.ctx.destination); }
+            this.host?.init?.();
+            if (this.host?.ctx) { this.ctx = this.host.ctx; this.out = this.ctx.createGain(); this.out.connect(this.host.master || this.ctx.destination); }
             else { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; this.ctx = new AC(); this.out = this.ctx.createGain(); this.out.connect(this.ctx.destination); }
             this.out.gain.value = this.muted ? 0 : 0.7;
             const n = this.ctx.sampleRate * 2, buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate), d = buf.getChannelData(0);
@@ -39,8 +43,12 @@ export class SpotSound {
         s.next = 1 + Math.random() * 3;
     }
     /** listener position → per-source gains; schedules one-shot events */
-    update(dt, x, z) {
+    update(dt, x, z, camera, blocked = false) {
         if (!this.started || !this.ctx) return;
+        if (this.busker) {
+            if (blocked || this.muted || this.host?.muted || this.host?.volume === 0) this.busker.pause();
+            else this.busker.update(this.ctx, this.out, camera);
+        }
         this.t += dt;
         const now = this.ctx.currentTime;
         for (const s of this.sources) {
@@ -110,8 +118,9 @@ export class SpotSound {
         SHOTS[kind](K);
         setTimeout(() => { for (const n of live) n.disconnect(); pan?.disconnect(); }, (end + 0.3) * 1000);
     }
-    setMuted(m) { this.muted = m; if (this.out) this.out.gain.value = m ? 0 : 0.7; }
+    setMuted(m) { this.muted = m; if (m) this.busker?.pause(); if (this.out) this.out.gain.value = m ? 0 : 0.7; }
     dispose() {
+        this.busker?.dispose();
         removeEventListener('pointerdown', this._gesture); removeEventListener('keydown', this._gesture);
         for (const s of this.sources) s.node?.disconnect();
         this.out?.disconnect();

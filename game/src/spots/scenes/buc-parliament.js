@@ -25,12 +25,28 @@ import { runnersRace } from '../runners-race.js';
 import { addBikeRental } from '../bike.js';
 import { addChristmasMarket } from './palace-xmas.js';
 import { addPalaceQuiz } from './palace-quiz.js';
+import { prepareAntim } from './antim.js';
+import { prepareVigilentei } from './vigilentei.js';
+import { prepareBloc110 } from './bloc-110.js';
+import { prepareScoala128 } from './scoala-128.js';
+import { palaceTrafficLanes } from './palace-traffic.js';
 import { GeoBatch, M, rng, headingFromBearing, centroid, polyBox, inPoly, offsetPolyline, distPolyline, canvas, canvasTexture, fitDraw, obb } from '../kit.js';
+import { spotWallColour } from '../wall-review.js';
 import { clockFace } from '../props.js';
-import { bucBackdrop, classicFacade, classicWalls, balustrade, balustradeMaterial, flagpole, palisade, hedge, osmPoly, cityFiller, placeLandmark, bucActivity, signAtlas } from '../buc.js';
+import { bucBackdrop, classicFacade, classicWalls, balustrade, balustradeMaterial, flagpole, palisade, hedge, osmPoly, placeLandmark, bucActivity, signAtlas } from '../buc.js';
 import { addTraffic } from '../cars.js';
 import { mappedTreeSizes, alleyHedges, poiSigns } from '../buc-streetscape.js';
 import { stoneWall } from './buc-walls.js';
+import { izvorHotel } from './izvor-hotel.js';
+import { prepareArena } from './arena-centrala.js';
+import { preparePorticoes } from './cathedral-porticoes.js';
+import { prepareVeterinaryCampus } from './veterinary-campus.js';
+import { prepareIzvorGarage } from './izvor-garage.js';
+import { veterinaryRoofData } from './veterinary-roofs.js';
+import { addIzvorInstitute } from './izvor-institute.js';
+import { addAntimElevations } from './antim-elevations.js';
+import { addSabinelor } from './sabinelor.js';
+import { gemenii } from './gemenii.js';
 import { farCanopy } from './buc-green.js';
 import { osmBarriers } from '../buc-barriers.js';
 
@@ -40,7 +56,8 @@ const WALL_GATES = [[11503769707, 44.430371, 26.0861948], [1886695700, 44.430340
     [1886699986, 44.4247383, 26.0903566], [11503769687, 44.4247592, 26.0887471], [1886701044, 44.4248567, 26.0871692], [10847065657, 44.4249416, 26.0856521], [11503769681, 44.4254877, 26.0785811],
     [7580904584, 44.4267804, 26.0790983], [11503769702, 44.4280699, 26.0796012], [6242510588, 44.4289689, 26.0804165], [6242510591, 44.4294385, 26.0816726]];
 
-const CREAM = '#d9ccb2', CREAM2 = '#e3d8c2', ROOF = '#bdb6a7';
+// Daylit ivory wall and lighter projecting courses, Commons Palace București 23 BG.
+const CREAM = '#e9dfc9', CREAM2 = '#f0e8d8', ROOF = '#bdb6a7';
 /** x of a roughly N–S polyline at z (null outside its z range) */
 function xAtZ(pts, z) { for (let i = 1; i < pts.length; i++) { const [ax, az] = pts[i - 1], [bx, bz] = pts[i]; if ((az - z) * (bz - z) <= 0 && az !== bz) return ax + (bx - ax) * (z - az) / (bz - az); } return null; }
 /** closed polygon grown outward by d metres */
@@ -98,6 +115,22 @@ function palaceGround(ctx) {
     return { YP, w89, w49, w13, front, wall, terrace };
 }
 
+// In each bay local +X points outwards. The back of every jamb, sill,
+// pilaster, hood and keystone rests on or inside the opaque wall. Keep all
+// four returns. Long cornices overhang the corners and need closed boxes.
+const bayTrim = (() => {
+    const box = new THREE.BoxGeometry();
+    const { normal } = box.attributes;
+    const vertices = Array.from({ length: normal.count }, (_, i) => i).filter(i => normal.getX(i) >= 0);
+    const trim = new THREE.BufferGeometry();
+    for (const [name, attr] of Object.entries(box.attributes)) {
+        const values = vertices.flatMap(i => Array.from(attr.array.subarray(i * attr.itemSize, (i + 1) * attr.itemSize)));
+        trim.setAttribute(name, new THREE.Float32BufferAttribute(values, attr.itemSize));
+    }
+    trim.setIndex(Array.from(box.index.array, i => vertices.indexOf(i)).filter(i => i >= 0));
+    return trim;
+})();
+
 /**
  * note 61 / owner: modelled bays on top of the façade tiles — per storey a projecting cornice band, per bay edge a pair of
  * pilasters, per bay a window surround (jambs, head with keystone / pediment, sill) aligned with the tile's bays (wallGeometry
@@ -110,20 +143,33 @@ function modelledBays(b, poly, y0, nStoreys, floorH, bay, col, { winW = 0.34, ar
         const [ax, az] = p[i], [bx, bz] = p[(i + 1) % p.length], L = Math.hypot(bx - ax, bz - az); if (L < bay * 0.8) continue;
         const ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, yaw = Math.atan2(ux, uz), n = Math.max(1, Math.round(L / bay)), bw = L / n;
         const at = (u, d) => [ax + ux * u + nx * d, az + uz * u + nz * d];
+        const mounted = (x, y, z, w, h, d) => b.add(bayTrim, 'stone', M(x, y + h / 2, z, 0, yaw, 0, w, h, d), light);
         for (let f = 0; f < nStoreys; f++) {
             const yb = y0 + f * floorH, yt = yb + floorH;
             { const [cx, cz] = at(L / 2, 0.22); b.box(cx, yt - 0.6, cz, 0.44, 0.55, L + 0.4 + (i % 2) * 0.06, light, 'stone', yaw); b.box(cx, yt - 0.8, cz, 0.3, 0.2, L + 0.3 + (i % 2) * 0.06, shade, 'stone', yaw); } // storey cornice band
             for (let k = 0; k < n; k++) {
-                for (const s of [-1, 1]) { const [px, pz] = at(k * bw + s * 0.42, 0.16); if (k === 0 && s < 0) continue; b.box(px, yb + 0.1, pz, 0.32, floorH - 0.85, 0.42, light, 'stone', yaw); } // pilaster pair at the bay edge
+                for (const s of [-1, 1]) { const [px, pz] = at(k * bw + s * 0.42, 0.16); if (k === 0 && s < 0) continue; mounted(px, yb + 0.1, pz, 0.32, floorH - 0.85, 0.42); } // pilaster pair at the bay edge
                 const uc = (k + 0.5) * bw, ww = bw * winW + 0.5, wb = yb + floorH * 0.24, wt = yb + floorH * 0.72;
                 const [jx0, jz0] = at(uc - ww / 2, 0.12), [jx1, jz1] = at(uc + ww / 2, 0.12), [hx, hz] = at(uc, 0.14), [sx, sz] = at(uc, 0.16);
-                b.box(jx0, wb, jz0, 0.24, wt - wb, 0.22, light, 'stone', yaw); b.box(jx1, wb, jz1, 0.24, wt - wb, 0.22, light, 'stone', yaw);
-                b.box(sx, wb - 0.16, sz, 0.32, 0.16, ww + 0.5, light, 'stone', yaw); // sill
-                if (arch.includes(f)) b.box(hx, wt, hz, 0.3, 0.42, 0.42, light, 'stone', yaw); // keystone of the arched storeys
-                else { b.box(hx, wt, hz, 0.28, 0.22, ww + 0.4, light, 'stone', yaw); b.box(hx, wt + 0.22, hz, 0.36, 0.14, ww + 0.7, light, 'stone', yaw); } // lintel + projecting hood
+                mounted(jx0, wb, jz0, 0.24, wt - wb, 0.22); mounted(jx1, wb, jz1, 0.24, wt - wb, 0.22);
+                mounted(sx, wb - 0.16, sz, 0.32, 0.16, ww + 0.5); // sill
+                if (arch.includes(f)) mounted(hx, wt, hz, 0.3, 0.42, 0.42); // keystone of the arched storeys
+                else { mounted(hx, wt, hz, 0.28, 0.22, ww + 0.4); mounted(hx, wt + 0.22, hz, 0.36, 0.14, ww + 0.7); } // lintel + projecting hood
             }
         }
     }
+}
+// The two returns of w232360843 project about five metres beyond the
+// intermediate tier w283976783. Match its 0.8 m cornice depth and close the
+// soffit on the upper part's own outline, leaving the setbacks open.
+export function palaceCrown(b, fTop, cen, y2, y3, trim = b) {
+    b.prism(cen, y2 - 0.8, y2, CREAM2, 'stone', { noTop: true, bottom: true });
+    classicWalls(b, fTop, cen, y2, y3, CREAM, y2);
+    b.prism(grow(cen, 0.9), y3 - 1.1, y3, CREAM2, 'stone', { noTop: true });
+    b.flat(cen, y3, ROOF, 'roofs');
+    balustrade(b, grow(cen, 0.5), y3, 1.2, { closed: true, colour: '#efe8da' });
+    modelledBays(trim, cen, y2, 4, 6.75, 5.2, CREAM, { arch: [0, 3] });
+    for (const [x, z] of cen) b.box(x, y2, z, 2.2, y3 - y2 + 0.35, 2.2, CREAM2, 'stone');
 }
 function buildPalace(ctx, G) {
     const d = ctx.data, b = new GeoBatch(), YP = G.YP;
@@ -132,16 +178,16 @@ function buildPalace(ctx, G) {
     const outer = outerB.poly;
     const flood = '#ffcf94';
     const fWing = classicFacade('palace-wing', [
-        { t: 'arcade', rustic: true, pil: 'pair', w: 0.48 }, { t: 'arch', pil: 'pair', rail: true, w: 0.34, top: 0.28 },
-        { t: 'pediment', pil: 'pair', w: 0.32, top: 0.34 }, { t: 'arch', pil: 'pair', w: 0.3, top: 0.32, dentils: true },
-    ], { bay: 6.2, floor: 26.5 / 4, flood, floodK: 1.05, lit: 0.15 });
+        { t: 'arcade', rustic: true, pil: 'pair', w: 0.48 }, { t: 'rect', pil: 'pair', rail: true, w: 0.4, top: 0.22 },
+        { t: 'arch', pil: 'pair', w: 0.43, top: 0.2 }, { t: 'small', pil: 'pair', w: 0.28, top: 0.32, dentils: true },
+    ], { bay: 6.2, floor: (26.5 - .6) / 4, flood, floodK: 1.05, lit: 0.15 });
     const fTier = classicFacade('palace-tier', [
         { t: 'arch', pil: 'pair', w: 0.34, top: 0.26 }, { t: 'rect', pil: 'pair', w: 0.3, top: 0.32 },
         { t: 'arch', pil: 'pair', w: 0.32, rail: true, top: 0.28 }, { t: 'small', pil: 'pair', w: 0.28, top: 0.36, dentils: true },
     ], { bay: 5.6, floor: 28 / 4, flood, floodK: 1.05, lit: 0.15 });
     const fTop = classicFacade('palace-top', [
-        { t: 'arch2', pil: 'pair', w: 0.38 }, { t: 'rect', pil: 'pair', w: 0.3, top: 0.3 },
-        { t: 'arch', pil: 'pair', w: 0.34, top: 0.26 }, { t: 'arch', pil: 'pair', w: 0.3, top: 0.3, dentils: true },
+        { t: 'arch', pil: 'pair', w: 0.38 }, { t: 'rect', pil: 'pair', w: 0.3, top: 0.3 },
+        { t: 'small', pil: 'pair', w: 0.31, top: 0.26 }, { t: 'arch', pil: 'pair', w: 0.35, top: 0.2, dentils: true },
     ], { bay: 5.2, floor: 27 / 4, flood, floodK: 1.05, lit: 0.15 });
     const y1 = YP + 26.5, y2 = y1 + 28, y3 = y2 + 27;
     // plinth / terrace the palace stands on (stone, slightly larger than the footprint)
@@ -154,19 +200,18 @@ function buildPalace(ctx, G) {
     b.prism(grow(tier, 0.8), y2 - 0.8, y2, CREAM2, 'stone', { noTop: true });
     b.flat(tier, y2, ROOF, 'roofs');
     balustrade(b, grow(tier, 0.45), y2, 1.15, { closed: true, colour: '#efe8da' });
-    classicWalls(b, fTop, cen, y2, y3, CREAM, y2);
-    b.prism(grow(cen, 0.9), y3 - 1.1, y3, CREAM2, 'stone', { noTop: true });
-    b.flat(cen, y3, ROOF, 'roofs');
-    balustrade(b, grow(cen, 0.5), y3, 1.2, { closed: true, colour: '#efe8da' });
-    modelledBays(b, outer, YP + 0.6, 4, (y1 - YP - 0.6) / 4, 6.2, CREAM, { arch: [0, 1, 3] });
-    modelledBays(b, tier, y1, 4, 7, 5.6, CREAM, { arch: [0, 2] });
-    modelledBays(b, cen, y2, 4, 6.75, 5.2, CREAM, { arch: [0, 2, 3] });
+    // Keep every projecting window surround in the colour pass. Only
+    // the structural tiers, main cornices and portico need to cast the
+    // palace's shadow from the public square, hundreds of metres away.
+    const trim = new GeoBatch();
+    palaceCrown(b, fTop, cen, y2, y3, trim);
+    modelledBays(trim, outer, YP + 0.6, 4, (y1 - YP - 0.6) / 4, 6.2, CREAM, { arch: [0, 2] });
+    modelledBays(trim, tier, y1, 4, 7, 5.6, CREAM, { arch: [0, 2] });
+    ctx.add(trim.build('palace-trim', { castShadow: false }));
     // roof pavilion on the central block + its flagpole
     const [ccx, ccz] = centroid(cen);
     b.box(ccx, y3, ccz, 12, 3.2, 26, CREAM, 'stone'); b.box(ccx, y3 + 3.2, ccz, 13, 0.6, 27, CREAM2, 'stone');
     const roofFlag = flagpole(ccx, y3 + 3.8, ccz, 9, 'ro', { yaw: Math.PI * 0.9 }); ctx.add(roofFlag.group);
-    // corner piers of the central block (paired giant pilasters seen from the square)
-    for (const [x, z] of cen) b.box(x, y2, z, 2.2, y3 - y2 + 0.35, 2.2, CREAM2, 'stone');
     // ---- the east portico with the balcony (main entrance on the Bd. Unirii axis; OSM steps w178305826)
     const ax = -160, az = -10.5, PW = 54, PD = 15, py = YP + 4.2;
     b.box(ax + PD / 2, YP - 0.2, az, PD, 4.4, PW, '#d3c9b6', 'stone');                       // podium
@@ -182,7 +227,16 @@ function buildPalace(ctx, G) {
     b.box(ax + PD / 2 + 0.6, py + colH + 2.6, az, PD + 2, 0.5, PW + 3, '#f0eadf', 'stone');
     balustrade(b, [[ax + PD + 1.4, az - PW / 2 - 1.2], [ax + PD + 1.4, az + PW / 2 + 1.2]], py + colH + 3.1, 1.2, { colour: '#f4efe5' });
     // recessed doors behind the colonnade (dark bronze) + arcade wall
-    for (let i = 0; i < 5; i++) b.box(ax + 0.3, py, az + (i - 2) * 8.6, 0.4, 7.5, 4.2, '#3b342b', 'paint');
+    // The mapped wall runs diagonally behind the porch. Keep every door
+    // clear of its projecting trim, including the northernmost bay.
+    const east = outer.filter(([x,z]) => x > -170 && Math.abs(z) < 105);
+    for (let i = 0; i < 5; i++) {
+        const z = az + (i - 2) * 8.6, x = (xAtZ(east, z) ?? ax) + .85;
+        b.box(x, py, z, .55, 7.5, 4.2, '#433b32', 'paint');
+        b.add(new THREE.CylinderGeometry(2.1, 2.1, .57, 20), 'paint', M(x, py + 7.5, z, 0, 0, Math.PI / 2), '#433b32');
+        b.box(x + .33, py, z, .14, 9.5, .12, '#918264', 'metal');
+        b.box(x + .33, py + 7.4, z, .14, .14, 4.2, '#918264', 'metal');
+    }
     ctx.box(ax + PD / 2, az, PD / 2, PW / 2, 0, { y0: YP - 1, y1: py + 20 });
     // side ramps (driveway up to the portico)
     // collisions: palace footprint
@@ -239,6 +293,9 @@ function buildGardens(ctx, G, P) {
     for (let i = 1; i < G.wall.length; i++) { const A = G.wall[i - 1], B = G.wall[i], f = isFront(A) && isFront(B) ? 'front' : isNorth(A) && isNorth(B) ? 'north' : 'solid'; if (cur && cur.f === f) cur.pts.push(B); else runs.push(cur = { f, pts: [A, B] }); }
     let mats = {};
     const gates = WALL_GATES.map(([id, lat, lon]) => ({ id: 'n' + id, ...ctx.ll(lat, lon) })), wallInfo = { source: 'w94522653', gates: [], solidM: 0 };
+    // Wide vehicle entrance opposite the curved garage. The iron leaves
+    // retain their original collision policy. See research/izvor-garage.md.
+    gates.find(q => q.id === 'n6242510588').w = 9.6;
     ctx.extras.palaceWall = wallInfo;
     for (const run of runs) {
         if (run.f !== 'front') { const W = stoneWall(ctx, b, run.pts, run.f === 'north' ? { h: 0.6, grille: 1.75, bay: 4.4, gates, gateW: 5.2, endPier: false } : { h: 2.35, bay: 4.4, gates, gateW: 5.2, endPier: false }); mats = { ...mats, ...W.mats }; wallInfo.gates.push(...W.gates.map((q) => q.id)); wallInfo.solidM += Math.round(W.lengthM); continue; }
@@ -269,7 +326,7 @@ function buildMinistries(ctx) {
     for (const id of ['w41474365', 'w207162869']) {
         const bd = d.buildings.find((x) => x.id === id); if (!bd) continue; ctx.skipBuildings.add(id);
         const p = bd.poly; let y0 = 1e9; for (const [x, z] of p) y0 = Math.min(y0, g.heightAt(x, z)); y0 -= 0.3;
-        const col = '#e3dccb';
+        const col = spotWallColour(bd) || '#e3dccb';
         classicWalls(b, fGF, p, y0, y0 + 6.4, col, y0);
         classicWalls(b, fMid, p, y0 + 6.4, y0 + 29.4, col, y0 + 6.4);
         b.prism(grow(p, 0.6), y0 + 29.0, y0 + 29.6, '#ece6d8', 'stone', { noTop: true });
@@ -395,7 +452,6 @@ function buildCathedralModel(ctx, PY) {
 function polyArea2(p) { let a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += (p[j][0] - p[i][0]) * (p[j][1] + p[i][1]); return a / 2; }
 
 /** the cathedral piazza (granite slabs on the hill), the landmarks.js model, bell sounds */
-const placeLandmarkNote = 'landmarks.js bCathedral is not used here: its drum windows read as blue glass up close (spec 12 Request)';
 function buildCathedral(ctx) {
     const d = ctx.data, g = ctx.ground;
     const cat = d.buildings.find((x) => x.id === 'w232332568'); if (!cat) return null;
@@ -404,11 +460,10 @@ function buildCathedral(ctx) {
     ctx.skipBuildings.add(cat.id);
     const piazzaSource=d.areas.find(a=>a.id==='r16698908');
     const piazza=piazzaSource?.poly||[[-768,96],[-570,96],[-570,216],[-768,216]];
-    // The western building w1223607029 is outside the mapped esplanade. It
-    // remains a source building; the former rectangle incorrectly erased it.
+    // The four covered galleries west of the mapped piazza are separate ways.
     ctx.extras.cathedralContext={piazzaSource:piazzaSource?.source||null,piazza};
     const yc = g.heightAt(-654, 158);
-    const PY = Math.round(yc * 10) / 10; void placeLandmarkNote;
+    const PY = Math.round(yc * 10) / 10;
     g.flatten(piazza, PY, 18);
     const paintPiazza = () => {
         ctx.painter.poly(piazza, '#c8c2b6', 'slab');
@@ -439,21 +494,47 @@ export default {
         const g = ctx.ground, d = ctx.data, spP = ctx.spot('palace-parliament');
         const G = palaceGround(ctx);
         const C = buildCathedral(ctx);
+        const finishPorticoes = C && preparePorticoes(ctx,C.PY);
         const P = buildPalace(ctx, G);
         const GD = buildGardens(ctx, G, P);
         buildMinistries(ctx);
+        const finishArena = prepareArena(ctx);
+        const finishCampus = prepareVeterinaryCampus(ctx);
+        const finishGarage = prepareIzvorGarage(ctx);
+        const antim = prepareAntim(ctx);
+        const finishVigilentei = prepareVigilentei(ctx);
+        const finishBloc110 = prepareBloc110(ctx);
+        const finishScoala128 = prepareScoala128(ctx);
         const SQ = buildSquareProps(ctx);
         // square: granite setts (OSM parking area w219710325)
         const sq = osmPoly(d, 'w219710325');
         ctx.terrainOpts = { bg: '#7c8a55', bgMask: 'grass', innerPx: 2048, innerStep: 5, outerStep: 16, outerPad: 900 };
-        // (round 2) OSM way 393036569 is building=garages (the long curved block north-west of the cathedral, no height
-        // or levels). The style rules know `garage` only, so it stood as a four-storey windowed front over the wall on
-        // Strada Izvor, where a long low building shows (Street View, Aug 2024). One storey, plain walls.
-        for (const q of d.buildings) if (q.k === 'garages' && !q.h && !q.lv) { q.lv = 1; q.k = 'garage'; }
+        // Keep the low single-storey fallback on the other garage rows.
+        for (const q of d.buildings) if (q.k === 'garages' && q.h == null && q.lv == null &&
+            q.id !== 'w393036569' && !ctx.skipBuildings.has(q.id)) { q.lv = 1; q.k = 'garage'; }
         // the square is one paved surface (a car park most of the year): its mapped parking aisles are not asphalt strips
         if (sq) ctx.roadOpts = { skip: (w) => w.k === 'service' && w.pts.filter((p) => inPoly(p[0], p[1], sq)).length >= w.pts.length * 0.6 };
-        bucBackdrop(ctx, { treeLod: { cap: 6000, max: 240 }, lampPad: 25, lampStyle: 'candelabra', lampColor: '#2c2f2c', lampOpts: { spacing: 50, kinds: ['primary'] }, streetTreeOpts: { spacing: 10, prob: 0.8, kinds: ['primary', 'secondary', 'tertiary', 'residential'] } });
+        // Keep the planted rows. Small species batches also need low crowns
+        // beyond the square, particularly with the surrounding skyline visible.
+        const roofData = veterinaryRoofData(d,ctx.skipBuildings);
+        ctx.data = roofData;
+        try {
+            bucBackdrop(ctx, { ...antim?.options, treeLod: { cap: 6000, max: 240, near: 55, force: true }, lampPad: 25, lampStyle: 'candelabra', lampColor: '#2c2f2c', lampOpts: { spacing: 50, kinds: ['primary'] }, streetTreeOpts: { spacing: 10, prob: 0.8, kinds: ['primary', 'secondary', 'tertiary', 'residential'] } });
+        } finally { ctx.data = d; }
+        izvorHotel(ctx);
+        antim?.finish();
+        finishVigilentei?.();
+        finishBloc110?.();
+        const schoolSigns = finishScoala128?.() || [];
+        finishArena?.();
+        const campus = finishCampus?.(roofData);
+        addIzvorInstitute(ctx,roofData);
+        addAntimElevations(ctx);
+        addSabinelor(ctx);
+        const garageCars = finishGarage?.() || [];
+        const signed = new Set(gemenii(ctx).map(s => s.source));
         C?.paintPiazza();
+        finishPorticoes?.();
         if (sq) {
             ctx.painter.poly(sq, '#8e8a84', 'cobble');
             ctx.painter.custom((x, T, k, isMask) => { if (isMask) return; x.strokeStyle = 'rgba(240,238,230,0.55)'; x.lineWidth = Math.max(1, 0.12 * k); const bb = polyBox(sq); for (let px = bb.x0 + 6; px < bb.x1 - 4; px += 5.4) { for (let pz = bb.z0 + 8; pz < bb.z1 - 8; pz += 12) { if (!inPoly(px, pz, sq) || Math.abs(pz + 10) < 9) continue; const [a, c0] = T(px, pz), [, c1] = T(px, pz + 5); x.beginPath(); x.moveTo(a, c0); x.lineTo(a, c1); x.stroke(); } } });
@@ -477,8 +558,9 @@ export default {
         { const boxes = Object.values(d.spots).map((s) => polyBox(s.extent.polygon)), near = (x, z) => boxes.some((e) => x > e.x0 - 130 && x < e.x1 + 130 && z > e.z0 - 60 && z < e.z1 + 60); // the street fronts seen from the walks
             const closed = (p) => Object.keys(p).some((k) => /^(disused|abandoned|was)(:|$)/.test(k));
             const S = poiSigns(ctx, { inside: near, max: 60, accept: (p) => !closed(p) && (!!(p.shop && p.shop !== 'vacant') || ['restaurant', 'cafe', 'bar', 'pub', 'fast_food', 'ice_cream', 'bank', 'pharmacy', 'dentist', 'clinic', 'money_transfer', 'bicycle_rental'].includes(p.amenity) || p.tourism === 'hotel') });
+            S.signs = S.signs.filter(s => !signed.has(s.source));
             ctx.extras.venueSigns = { signs: S.signs.map((q) => ({ source: q.source, text: q.text })), skipped: S.skipped };
-            const SA = signAtlas(S.signs, { name: 'venue-signs', night: 0.7 }); if (SA) ctx.add(SA); }
+            const SA = signAtlas(S.signs.concat(campus?.signs || [], schoolSigns), { name: 'venue-signs', night: 0.7 }); if (SA) ctx.add(SA); }
         // clipped hedges along the mapped promenade alleys of Bd. Unirii (Street View, May 2025: both sides of the brick
         // alleys run between shoulder-high hedges under the trees). Not mapped in OSM: offsets and height are estimates.
         { const hb = new GeoBatch(), foot = d.ways.filter((w) => ['footway', 'path', 'pedestrian', 'cycleway', 'service', 'residential', 'primary', 'secondary', 'tertiary'].includes(w.k));
@@ -490,15 +572,8 @@ export default {
         // parked cars on the square (rows, most of the year it is a car park)
         const parked = [], r = rng(31);
         if (sq) { const bb = polyBox(sq); for (let px = bb.x0 + 10; px < bb.x1 - 8; px += 11) for (let pz = bb.z0 + 12; pz < bb.z1 - 12; pz += 2.6) { if (!inPoly(px, pz, sq) || !inPoly(px + 6, pz, sq) || Math.abs(pz + 10) < 9 || r() > 0.55) continue; for (const k of [0, 5.6]) if (r() < 0.8) parked.push({ x: px + k, z: pz + (r() - 0.5) * 0.3, yaw: Math.PI / 2 + (k ? Math.PI : 0) + (r() - 0.5) * 0.08 }); } }
-        // traffic: the ring around the square + Bd. Unirii
-        const way = (id) => d.ways.find((w) => w.id === id)?.pts || [];
-        const ring = [...way('w666686367'), ...way('w1138494722')].length ? [[30, 300], [24, 120], [28, -10], [34, -114], [52, -194], [56, -263]] : [];
-        cityFiller(ctx, { ring: 700 });
-        addTraffic(ctx, { merge: true, parked: parked.filter((q, i) => i % 2 === 0).slice(0, 60), lanes: [
-            { pts: ring, n: 4, speed: 11 }, { pts: [[60, -263], [56, -194], [52, -113], [106, -88], [151, -10], [151, 32], [106, 92], [48, 124], [20, 300]], n: 4, speed: 10 },
-            { pts: [[150, 40], [300, 50], [520, 52], [790, 60]], n: 4, speed: 13 }, { pts: [[790, -8], [520, -12], [300, -12], [152, -12]], n: 4, speed: 13 },
-            { pts: [[18, 330], [-250, 308], [-462, 291], [-650, 275], [-905, 232]], n: 3, speed: 12 }, { pts: [[-908, 251], [-649, 275], [-465, 291], [7, 309]].map(([x, z]) => [x, z - 5]), n: 3, speed: 12 },
-        ] });
+        addTraffic(ctx, { merge: true, parked: parked.filter((q, i) => i % 2 === 0).slice(0, 60).concat(campus?.parked || [],garageCars),
+            lanes: palaceTrafficLanes(d), mappedLanes: true });
         // flags + flag on the roof wave in the real wind
         ctx.onUpdate((dt, s) => { const w = s.r3d.weather?.windKmh ?? 12; for (const f of GD.flags) f.update(s.t, w); P.roofFlag.update(s.t, w); });
         // plaques: palace (along the square's west edge facing the palace)
@@ -564,7 +639,7 @@ export default {
                 { x: QUIZ.x, z: QUIZ.z, r: 2.5, n: 9, act: 'photo', look: [-200, -10], personas: ['tourist_uk', 'tourist_de', 'tourist_us', 'tourist_bg'], quiz: true },
                 { x: QUIZ.x - 4.2, z: QUIZ.z, r: 0.2, n: 1, act: 'guide', look: [QUIZ.x, QUIZ.z], personas: ['tour_guide'], prop: 'umbrella', quizGuide: true },
                 // people along the last metres of the axis strip, either side of it, looking at the palace (they cheer the runners)
-                { x: 64, z: -15.6, r: 1.5, n: 4, act: 'photo', look: [-160, -10], personas: ['tourist_bg', 'tourist_us', 'local_young'], finish: true },
+                { x: 62, z: -15.6, r: 1.5, n: 4, act: 'photo', look: [-160, -10], personas: ['tourist_bg', 'tourist_us', 'local_young'], finish: true },
                 { x: 72, z: -4.4, r: 1.5, n: 4, act: 'watch', look: [-160, -10], personas: ['local_young', 'local_parent', 'tourist_uk'], finish: true },
                 { x: 78, z: -15.8, r: 1.3, n: 3, act: 'watch', look: [-160, -10], personas: ['local_elder', 'local_parent', 'kid'], finish: true },
                 { x: 61, z: -4.2, r: 1.2, n: 3, act: 'photo', look: [-160, -10], personas: ['tourist_de', 'tourist_us', 'local_young'], finish: true },
@@ -574,8 +649,8 @@ export default {
                 { x: XMAS.x + 23, z: XMAS.z + 1, r: 1.6, n: 4, act: 'photo', look: [XMAS.x + 42, XMAS.z], personas: ['tourist_uk', 'tourist_de', 'local_young', 'tourist_us'], xmas: true },
                 { x: XMAS.x + 30, z: XMAS.z + 2.4, r: 1.2, n: 3, act: 'watch', look: [XMAS.x + 31.5, XMAS.z + 6.5], personas: ['local_young', 'local_parent', 'tourist_bg'], xmas: true },
                 { x: XMAS.x + 18, z: XMAS.z - 3.4, r: 0.6, n: 2, act: 'watch', look: [XMAS.x + 18, XMAS.z - 6.5], personas: ['local_elder', 'local_young'], xmas: true },
-                { x: 36, z: -42, r: 0.4, n: 1, act: 'watch', look: [-100, -42], personas: ['guard'] },
-                { x: 36, z: 46, r: 0.4, n: 1, act: 'watch', look: [-100, 46], personas: ['guard'] },
+                { x: 51, z: -42, r: 0.4, n: 1, act: 'watch', look: [-100, -42], personas: ['guard'] },
+                { x: 46, z: 46, r: 0.4, n: 1, act: 'watch', look: [-100, 46], personas: ['guard'] },
                 { x: cat.x - 70, z: cat.z + 34, r: 5, n: 8, act: 'watch', look: [cat.x, cat.z], personas: ['local_elder', 'local_parent', 'tourist_bg', 'tourist_us'], y: cat.PY },
                 { x: -742, z: 194, r: 2, n: 4, act: 'watch', look: [-742, 190], personas: ['local_elder', 'local_elder', 'local_parent'], y: cat.PY },
                 { x: cat.x - 95, z: cat.z + 10, r: 0.4, n: 1, act: 'guide', look: [cat.x - 70, cat.z + 34], personas: ['tour_guide'], y: cat.PY },
@@ -591,8 +666,9 @@ export default {
         { const dock = d.pois.find((p) => p.id === 'n11064727155' && p.amenity === 'bicycle_rental');
             if (dock) { ctx.extras.bikeRental = addBikeRental(ctx, { x: dock.x, z: dock.z, heading: Math.PI / 2, n: 6, name: 'I\'Velo', colour: '#d7262e' });
                 ctx.extras.bikeRentalSource = { sourced: true, id: dock.id, branch: dock.branch, capacity: +dock.capacity, x: dock.x, z: dock.z, displayedBikes: 6, estimated: 'row direction, bikes shown' }; } }
-        // spawn: the square by the clock looking at the palace
-        ctx.spawns['palace-parliament'] = { x: cl.x - 4, z: cl.z - 3, heading: headingFromBearing(268) };
+        // Start just inside the square, across the east carriageway from
+        // the clock. Leave room for both the guide and the arrival group.
+        ctx.spawns['palace-parliament'] = { x: cl.x - 20, z: cl.z - 6, heading: headingFromBearing(268) };
         // (round 2) The loader's cap kept the 1400 trees nearest the two walks and deleted the rest: Izvor park (308
         // mapped trees north of Bd. Națiunile Unite) and the streets beyond stood bare, where a tree line closes the
         // view (Street View, 2024). The same 1400 stay in the stock builder; all the others are drawn as far canopy.

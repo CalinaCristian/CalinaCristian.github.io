@@ -3,7 +3,7 @@
 //  (moved out of world.js' buildWorld, spec 22: the same statements, run as one step of the build;
 //  names world.js still owns or assigns later are read / written through `__live`)
 // ============================================================================
-import { facadeSignBoard, fitFacadeSign } from './facade-sign-layout.js';
+import { facadeSignBoard, fitFacadeSign, sameFascia, signName } from './facade-sign-layout.js';
 import { PASAJ_UNIRII_MODEL } from './pasaj-unirii-look.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { clamp, distPointSeg, pointInPolygon } from './util.js';
@@ -20,6 +20,47 @@ import { buildRoofAdsFuel } from './world-roofads-fuel.js';
 import { buildRailingNetwork } from './world-railing-network.js';
 import { buildFacadesGuards } from './world-facades-guards.js';
 import { buildExtrusion } from './world-extrusion.js';
+import { tenantDisplayId } from './district-shopfront.js';
+import { addRouteKiosks } from './route-kiosks.js';
+
+// Sign placement already knows the exact owner, edge and fitted span. Keep
+// those local coordinates, including the board's padding, so a sign cannot
+// remove a projection on the back wall, a neighbouring block or another floor.
+export function balconyClearance() {
+    const signs = new Map();
+    function reserve(owner, edge, centre, width, bottom, top) {
+        if (owner.style !== 'bloc') return;
+        if (!signs.has(owner)) signs.set(owner, []);
+        const spans = signs.get(owner)[edge] ||= [];
+        spans.push({ left: centre - width / 2 - .15, right: centre + width / 2 + .15,
+            bottom: bottom - .12, top: top + .12 });
+    }
+    function overlaps(owner, edge, centre, width, bottom, top) {
+        const spans = signs.get(owner)?.[edge];
+        if (!spans) return false;
+        for (const s of spans) if (top > s.bottom && bottom < s.top &&
+            centre + width / 2 > s.left && centre - width / 2 < s.right) return true;
+        return false;
+    }
+    return { reserve, overlaps };
+}
+
+// An existing enclosed balcony has a glazed front and two short returns above the parapet.
+// Reuse one framed window of the residential atlas (tile 11, four bays × two storeys).
+// This keeps the room, reflections and night lighting on the ordinary building shader.
+export function balconyWindows(mb, edge, left, right, bottom, top, bay, floor) {
+    if (right - left <= 0.16 || top <= bottom) return;
+    const { ax, az, ux, uz, nx, nz } = edge;
+    const point = (u, depth) => [ax + ux * u + nx * depth, az + uz * u + nz * depth];
+    const a = point(left, 0.02), b = point(right, 0.02), c = point(right, 1.02), d = point(left, 1.02);
+    const frame = rgb('#e4e3da'), u = ((bay % 4) + 0.5) / 4, v = ((floor % 2) + 0.5) / 2;
+    // 60% × 42% glass plus just the surrounding frame, leaving the rest of the wall on the building.
+    const pane = (p, q, x, z) => mb.wall(...p, ...q, bottom, top, x, z, frame, u - 0.081, u + 0.081, v - 0.117, v + 0.117, 11);
+    pane(d, c, nx, nz);
+    pane(a, d, -ux, -uz);
+    pane(c, b, ux, uz);
+    mb.flatQuad(...a, ...b, ...c, ...d, top, rgb('#a6a39c'), 0, -1);
+}
 
 export async function buildFacadeDetail(ctx) {
     const {
@@ -68,12 +109,13 @@ export async function buildFacadeDetail(ctx) {
     };
     const roofSignatureMatches = new Map(), roofSignatureMatch = (source) => { let m = roofSignatureMatches.get(source); if (!m) roofSignatureMatches.set(source, m = signatureMatcher(roofSignature(source))); return m; };
     // (world building extrusion: world-extrusion.js)
+    const clearance = balconyClearance();
     const __buildExtrusion = buildExtrusion({
         ARCH, addDetail, addFacadeSign, addNearDetail, addSignQuad, bGrid, bRecs, builderEpoch,
         buildingAt, carParkOutlines, cellOf, city, clipBuildingDetails, collision, convexRing, data,
         distId, edgesInBox, insetRing, isPark, lazyRoofMesh, nearestEdge, obbPoly, onRibbon,
         palette, polyDist, polyOnRibbon, prefetchedRoof, propColl, raisedTop, roofCols, roofProfileAudit,
-        roofSignatureMatch, signs, str, streetFacing, wallTris,
+        roofSignatureMatch, signs, str, streetFacing, treeClear, wallTris, group,
     });
     wallTris = __buildExtrusion.wallTris;
     buildPool?.flush(); // (the last clip jobs of the loop go out now; their results are spliced in below)
@@ -81,7 +123,8 @@ export async function buildFacadeDetail(ctx) {
     // reads those builders' contents: until then (passages, shops, trees) the builders are only appended to, and the
     // splice shifts what was appended after each range, as it did here
     {
-        const sourceBodies=bRecs.filter(b=>!b.skip&&b.passages?.length),unique=new Map();
+        // Skybridge's porte-cochère has an open underside and individual columns.
+        const sourceBodies=bRecs.filter(b=>!b.skip&&!b.skybridgeEntrance&&b.passages?.length),unique=new Map();
         for(const b of sourceBodies)for(const p of b.passages)unique.set(p.key,p);
         const interior=passageInterior([...unique.values()],sourceBodies.map(b=>({...b,h:b.roofProfile?.eavesM??b.h})));
         for(const w of interior.walls){const c=cellOf((w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2);c.solid.wall(...w.a,...w.b,w.y0,w.y1,...w.normal,rgb('#8e9190'));}
@@ -110,7 +153,7 @@ export async function buildFacadeDetail(ctx) {
      * mixed enclosures, AC units, satellite dishes; glass spandrel bands + podium canopies; rooftop parapets, HVAC units,
      * water tanks (RO), elevator overruns, antennas. Window positions follow the facade atlas grid (TILE_GRID).
      */
-    function addNearDetail(b, db, brng, wallCol, h, y0, shop, yShop, floorH, bayW, ccw, roofCol) {
+    function addNearDetail(b, db, brng, wallCol, h, y0, shop, yShop, floorH, bayW, ccw, roofCol, local) {
         const st = b.style, ring = b.ring, n = ring.length, pitched = b.roof !== 'flat' && b.roof !== 'dome' && b.roof !== 'mansard';
         const faces = streetFacing(b, ccw);
         const yTop = h, yFirst = shop ? yShop : y0;
@@ -172,8 +215,15 @@ export async function buildFacadeDetail(ctx) {
                     const yb = yFirst + f * floorH;
                     for (let i = 0; i < cols.length; i++) {
                         const s2 = cols[i], r = brng();
+                        // P25–P27 photographs in bucharest-facades.js show flush dorm windows.
+                        // Consume the same RNG sequence to preserve the roof and all other details.
+                        if (local?.type === 'dormitory') continue;
                         if (i % 2 === 0) {
                             const t = r < 0.12 ? (colType[i] === 'open' ? 'glazed' : 'open') : colType[i]; // (a few owners differ)
+                            // Skip the entire inferred assembly including the AC
+                            // and returns. The random draw above still happens.
+                            const top = t === 'open' ? yb + .97 : yb + floorH - .18;
+                            if (clearance.overlaps(b, k, s2, bayW * .9, yb - .1, top)) continue;
                             const front = colAcc[i] ? accent : t === 'clad' ? encl[i % encl.length] : neutral;
                             if (h <= 40) { // taller blocks retain the existing far silhouette in addDetail
                                 emitFacadeSlab(db, { ax, az, ux, uz, nx, nz, length:L }, s2, yb - 0.1, bayW * 0.9, 0.12, 1.1, neutral); // floor incl. soffit / side edges
@@ -181,18 +231,29 @@ export async function buildFacadeDetail(ctx) {
                                 // Balcony guards return to the facade at both ends;
                                 // capping only the thin front plate left these sides open.
                                 const left=Math.max(0,s2-bayW*.45),right=Math.min(L,s2+bayW*.45);
+                                // Sector 6 HCL 234/2023 describes glazing above an opaque parapet.
+                                // https://hcl.usr.ro/ps6/2023/h234. The particular bays are estimates.
+                                const enclosedGlass = !US && b.type === 'apartments' && t === 'glazed' && (!local || local.finish === 1);
                                 if(right-left>.16)for(const end of [left+.04,right-.04]) {
                                     emitFacadeSlab(db,{ax,az,ux,uz,nx,nz,length:L},end,yb+.02,.08,.95,1.02,front,{soffit:false});
-                                    if(t!=='open')emitFacadeSlab(db,{ax,az,ux,uz,nx,nz,length:L},end,yb+.97,.08,floorH-1.15,1.02,t==='glazed'?rgb('#71879a'):shadeRgb(front,.92),{soffit:false});
+                                    if(t!=='open' && !enclosedGlass)emitFacadeSlab(db,{ax,az,ux,uz,nx,nz,length:L},end,yb+.97,.08,floorH-1.15,1.02,t==='glazed'?rgb('#71879a'):shadeRgb(front,.92),{soffit:false});
                                 }
-                                if (t === 'glazed') slab(s2, yb + 0.97, bayW * 0.88, floorH - 1.15, 1.02, rgb('#71879a'));     // glazed upper part
+                                if (enclosedGlass) balconyWindows(db, { ax, az, ux, uz, nx, nz }, left, right, yb + 0.97, yb + floorH - 0.18, i, f);
+                                else if (t === 'glazed') slab(s2, yb + 0.97, bayW * 0.88, floorH - 1.15, 1.02, rgb('#71879a'));
                                 else if (t === 'clad') slab(s2, yb + 0.97, bayW * 0.88, floorH - 1.15, 1.04, shadeRgb(front, 0.92));
                             }
                             if (r > 0.82) { slab(s2 + bayW * 0.25, yb + 0.25, 0.75, 0.5, 1.32, rgb('#ececea')); slab(s2 + bayW * 0.25, yb + 0.33, 0.5, 0.32, 1.34, rgb('#55585c'), false); } // AC on the front
-                        } else if (r < 0.1) { slab(s2, yb + 0.15, 0.75, 0.5, 0.3, rgb('#ececea')); slab(s2, yb + 0.23, 0.5, 0.32, 0.32, rgb('#55585c'), false); } // AC under a window
-                        else if (r < 0.13) slab(s2, yb + floorH * 0.7, 0.55, 0.55, 0.14, rgb('#d6d6d0'), false); // dish
+                        } else if (r < 0.1) {
+                            if (clearance.overlaps(b, k, s2, .75, yb + .15, yb + .65)) continue;
+                            slab(s2, yb + .15, .75, .5, .3, rgb('#ececea'));
+                            slab(s2, yb + .23, .5, .32, .32, rgb('#55585c'), false);
+                        } else if (r < .13) {
+                            const y = yb + floorH * .7;
+                            if (!clearance.overlaps(b, k, s2, .55, y, y + .55)) slab(s2, y, .55, .55, .14, rgb('#d6d6d0'), false);
+                        }
                     }
                 }
+                if (local) continue; // The rendered finishes carry their own bands.
                 const [x0, z0] = P(0, 0.03), [x1, z1] = P(L, 0.03); // prefab panel joints (horizontal)
                 for (let f = 1; f <= floors; f++) { const y = yFirst + f * floorH - 0.03; if (y < yTop - 0.4) db.wall(x0, z0, x1, z1, y, y + 0.05, nx, nz, deep); }
             } else if (st === 'glass') {
@@ -248,15 +309,15 @@ export async function buildFacadeDetail(ctx) {
         if (st !== 'glass') strip(h - 0.75, 0.75, st === 'eclectic' ? 0.5 : 0.32, dark); // cornice
         if (st === 'interwar') { for (let y = y0 + (shop ? 4.2 : floorH * 2); y < h - 3; y += floorH * 2) strip(y, 0.22, 0.14, dark, faces); }
         if (st === 'eclectic' && h > 8) strip(y0 + 4.4, 0.35, 0.22, dark);
-        if (st === 'civic') { // colonnade under a projecting slab on street fronts
+        if (st === 'civic' && y0+6.6 < h-.75) { // only where the slab fits below the cornice
             for (let k = 0; k < n; k++) {
                 if (!faces[k]) continue;
                 const E = edgeN(k); if (E.L < 8) continue;
                 const off = 1.6;
                 for (let s2 = 2; s2 < E.L - 1.5; s2 += 4) mb.box(E.ax + E.ux * s2 + E.nx * off, y0, E.az + E.uz * s2 + E.nz * off, 0.8, 6, 0.8, Math.atan2(E.ux, E.uz), shadeRgb(wallCol, 1.04));
-                const ox = E.nx * (off + 0.6), oz = E.nz * (off + 0.6);
-                mb.wall(E.ax + ox, E.az + oz, E.bx + ox, E.bz + oz, y0 + 6, y0 + 6.6, E.nx, E.nz, dark);
-                mb.flatQuad(E.ax, E.az, E.bx, E.bz, E.bx + ox, E.bz + oz, E.ax + ox, E.az + oz, y0 + 6.6, dark, 0, -1);
+                // Close the sides and soffit. From the pavement a top-only
+                // surface left the front beam visibly detached from its posts.
+                emitFacadeSlab(mb,E,E.L/2,y0+6,E.L,.6,off+.6,dark,{back:0});
             }
         }
         if (st === 'bloc' && (h > 40 || (b.flags & 32))) { // distant silhouettes; lower buildings get one complete set in addNearDetail
@@ -268,6 +329,7 @@ export async function buildFacadeDetail(ctx) {
                 for (let f = (shop ? 2 : 1); f < floors; f++) {
                     const y = y0 + f * floorH;
                     for (let s2 = 1.2; s2 + 2.8 < E.L - 0.8; s2 += 6.2) {
+                        if (clearance.overlaps(b, k, s2 + 1.4, 2.8, y - .12, y + 1)) continue;
                         emitFacadeSlab(mb, E, s2 + 1.4, y - 0.12, 2.8, 0.12, 0.95, bc);
                         emitFacadeSlab(mb, E, s2 + 1.4, y, 2.8, 1.0, 0.95, bc, { back: 0.87, soffit: false });
                     }
@@ -288,7 +350,7 @@ export async function buildFacadeDetail(ctx) {
         if (shop) awnings();
         function awnings() {
             if (!shop) return;
-            const fc = faces || streetFacing(b, ccw);
+            const fc = b.shopFaces || faces || streetFacing(b, ccw);
             // (2026-11-08, Street View walk of Calea Floreasca) district worlds: most small shops in the old houses / blocks
             // have no awning — one front in three gets one, deterministic per building
             if (((b.i * 2654435761) >>> 0) % 3 !== 0) return;
@@ -322,7 +384,6 @@ export async function buildFacadeDetail(ctx) {
         out = out.replace(/(\s+(&|and|si|și|de|la|du|des|of|the|[-–—|,]))+$/i, '').trim();
         return out || t.slice(0, max);
     };
-    const normName = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     // (r2) pedestrian streets / footways from OSM (pedestrian-fronts.js): a business front on one is a street front too
     let pedGrid = null;
     const pedStreetNear = (x, z, maxR) => {
@@ -339,19 +400,43 @@ export async function buildFacadeDetail(ctx) {
     // let a primary-street face win) do not apply, and the anchor's own edge counts as a front even without a street
     // within reach of the normal test (it still may not face an adjoining building)
     function addUnitSign(b, x, z, text, kind, poiIndex = -1, anchored = false) {
-        if ((b.skip && !b.landmarkUnitSigns) || b.cv || (b.minH || 0) > 0.5 || b.h < 3) return;
+        if (poiIndex >= 0 && poiIndex === independentFlorist) return;
+        const source = { poiIndex, building: b.i, text, kind };
+        const skipped = status => { fasciaLayoutAudit.push({ ...source, status, x, z }); };
+        if (b.skip && !b.landmarkUnitSigns) return skipped('separate-building-model');
+        if (b.cv) return skipped('cv-building');
+        if ((b.minH || 0) > 0.5 || b.h < 3) return skipped('no-ground-floor');
+        const market = b.marketPlaque && text === 'MINI MARKET';
+        const aghires = b.aghiresPlaque && text === 'Shop&Go';
+        const salon = text === 'Hair Story by Amelie' ? b.mantuleasaPlaque :
+            text === 'La Magie Beauty Salon' ? b.salonPlaque : null;
+        const hotel = b.skybridgeEntrance && poiIndex === b.poiSign ? b.skybridgeEntrance : null;
+        if (aghires || market || salon || hotel) {
+            const { x, z, nx, nz, width, height, centreY } = aghires ? b.aghiresPlaque : market ? b.marketPlaque : salon || hotel;
+            const lettering = aghires ? 'Shop & Go' : market ? 'Mini Market' : hotel ? 'SKYBRIDGE' : text;
+            const bg = aghires ? '#303139' : market ? '#f7f5ed' : hotel ? '#42463e' : '#87603b';
+            const fg = aghires ? '#f8f7ef' : market ? '#bf3032' : hotel ? '#fffdf4' : '#ffedc6';
+            const s = signs.get(lettering, bg, fg, null, false, true);
+            if (!s) return skipped('atlas-full');
+            const hh = Math.min(height, width / s.aspect), y = centreY - hh / 2;
+            addSignQuad(cellOf(x, z), x, z, Math.atan2(nx, nz), 1, width, hh, centreY, s, 0);
+            fasciaLayoutAudit.push({ ...source, status: 'placed', lettering, original: { x, z, width }, x, z, nx, nz, width, height: hh, y, plaque: true });
+            facadeBoards.push(facadeSignBoard(x, z, nz, -nx, width, y, y + hh, text));
+            signedSpots.push([x, z, y]); unitSigns++;
+            return;
+        }
         // (r3-look-6, Parcare Unirea w184169515: "Spălătorie Unirea Etaj 7" drew two stacked boards at street level) a business
         // named for an upper floor has no street-level fascia; the building sign names the building
-        if (/\betaj(ul)?\s*[1-9]/i.test(text || '')) return;
+        if (/\betaj(ul)?\s*[1-9]/i.test(text || '')) return skipped('upper-floor');
         // (2026-11-08, owner: "Poke House duplicated") the building's own name sign already names this business
         // (2026-11-12: unless this POI owns that sign — b.poiSign — and places it here, over its own street front)
-        if ((b.flags & 2) && b.name && !(poiIndex >= 0 && b.poiSign === poiIndex)) { const a = normName(b.name), c2 = normName(text); if (a && c2 && (a.includes(c2) || c2.includes(a) || a.split(' ')[0] === c2.split(' ')[0])) return; }
+        if ((b.flags & 2) && b.name && b.poiSign !== poiIndex && sameFascia(b.name, text)) return skipped('shares-building-name');
         const ring = b.ring, ccw = signedArea(ring) > 0;
         const central = !anchored && kind === 'shop' && Math.abs(signedArea(ring)) >= 1500 && ring.every((p, k) => { const q = ring[(k + 1) % ring.length]; return distPointSeg(x, z, p[0], p[1], q[0], q[1]).d >= 10; });
         // (2026-11-12 render review, Romstal Otopeni w219767593) a store that IS the whole mapped building (its name is the
         // building's) is mapped at the centroid, which says nothing about its front: the board went on the blank wall facing
         // a lawn. Such a store signs the face toward the most important street (and its own car park), not the nearest wall.
-        const wholeStore = !anchored && kind === 'shop' && !!b.name && normName(b.name) === normName(text) && Math.abs(signedArea(ring)) >= 400;
+        const wholeStore = !anchored && kind === 'shop' && !!b.name && signName(b.name) === signName(text) && Math.abs(signedArea(ring)) >= 400;
         const streetRank = (e) => !e ? 0 : /^(trunk|primary)/.test(e.type) ? 30 : /^secondary/.test(e.type) ? 20 : /^tertiary/.test(e.type) ? 10 : e.type === 'service' ? -8 : 0;
         let best = null, bd = Infinity;
         for (let k = 0; k < ring.length; k++) {
@@ -368,11 +453,13 @@ export async function buildFacadeDetail(ctx) {
             const d = anchored ? Math.hypot(px - x, pz - z)
                 : wholeStore ? Math.hypot(px - x, pz - z) * 0.2 + ne.d * 0.5 - streetRank(ne.edge) - 30 * pf + (L < 8 ? 20 : 0)
                 : Math.hypot(px - x, pz - z) + ne.d * 0.3 - (central && L >= 12 ? 60 * pf : 0);
-            if (d < bd) { bd = d; best = { ax, az, bx, bz, L, nx, nz, t: (central || wholeStore) && L >= 12 && (pf || wholeStore) ? .5 : t }; }
+            if (d < bd) { bd = d; best = { k, ax, az, bx, bz, L, nx, nz, t: (central || wholeStore) && L >= 12 && (pf || wholeStore) ? .5 : t }; }
         }
-        if (!best) return;
+        if (!best) return skipped('no-open-frontage');
         const bs = (kind === 'vacant' ? ['#f2f2ef', '#b91c1c', null] : null) || brandStyle(text) || (kind === 'pharmacy' ? ['#15803d', '#ffffff', null] : kind === 'bank' ? ['#1e3a8a', '#ffffff', null] : ['#1f2937', '#f5f5f4', null]);
-        const s = signs.get(fasciaText((bs[3] || text).replace(/\s*\([^)]*\)/g, '').trim() || text), bs[0], bs[1], bs[2], false, true); if (!s) return; // (data.brands[k][3] = logo text; 32: "Trattoria Il Calcio Floreasca", "Mega Image Maison des Chefs" were cut mid-word at 24; a long name sets on two lines to stay readable)
+        const lettering = fasciaText((bs[3] || text).replace(/\s*\([^)]*\)/g, '').trim() || text);
+        const s = signs.get(lettering, bs[0], bs[1], bs[2], false, true);
+        if (!s) return skipped('atlas-full');
         const { ax, az, bx, bz, L, nx, nz } = best, tx = (bx - ax) / L, tz = (bz - az) / L;
         let w = Math.min(6.5, L - 0.8), hh = Math.min(0.7, w / s.aspect); w = Math.min(w, hh * s.aspect);
         const shop = (b.flags & 1) && b.h > 6, proud = shop ? 0.14 : 0.36; // (r2-builder) no shopfront band: the board stands proud of the window surrounds (0.32 m), which cut through the name
@@ -398,13 +485,16 @@ export async function buildFacadeDetail(ctx) {
         }
         y = clearPortal(b, mx, mz, w, y);
         const fitted = fitFacadeSign(best, { centre: tc, width: w, minWidth: Math.min(w, s.aspect * 0.3), y0: y - 0.1, y1: y + hh + 0.1 }, facadeBoards);
-        if (!fitted) { fasciaLayoutAudit.push({ text, building: b.i, status: 'no-clear-inferred-fascia-span', x, z }); return; }
+        if (!fitted) return skipped('no-clear-inferred-fascia-span');
         const original = { x: mx, z: mz, width: w };
         tc = fitted.centre; w = fitted.width; hh = Math.min(hh, w / s.aspect);
         mx = ax + tx * tc + nx * proud; mz = az + tz * tc + nz * proud;
-        fasciaLayoutAudit.push({ text, building: b.i, status: 'placed', original, x: mx, z: mz, width: w, height: hh, y, ...(slid ? { slid } : {}), ...(anchored ? { anchored: true } : {}) });
+        fasciaLayoutAudit.push({ ...source, status: 'placed', lettering, original, x: mx, z: mz, nx, nz, width: w, height: hh, y, ...(slid ? { slid } : {}), ...(anchored ? { anchored: true } : {}) });
         facadeBoards.push(facadeSignBoard(mx, mz, tx, tz, w + 0.5, y - 0.1, y + hh + 0.1, text));
+        clearance.reserve(b, best.k, tc, w + .5, y - .1, y + hh + .1);
         const cc = cellOf(mx, mz), white = [255, 255, 255], mbS = signMB(cc, s.page);
+        if (poiIndex >= 0) __buildExtrusion.shops.sign(cc.solid, b, best, tc, w + .5, y, proud,
+            tenantDisplayId(data, data.pois[poiIndex], str, kind, text), facadeBoards[facadeBoards.length - 1]);
         const lx = mx - tx * w / 2, lz = mz - tz * w / 2, rx = mx + tx * w / 2, rz = mz + tz * w / 2;
         // viewer outside looks along -n; their right-hand vector is (nz, -nx) = +t when the ring is ccw-out
         const [Lx, Lz, Rx, Rz] = (nz * tx - nx * tz) > 0 ? [lx, lz, rx, rz] : [rx, rz, lx, lz];
@@ -420,6 +510,7 @@ export async function buildFacadeDetail(ctx) {
             const bw = cross ? 0.8 : 1.1, bh = cross ? 0.8 : Math.max(0.28, 1.1 / s.aspect), by = y + hh + 0.4, off = 0.12 + bw / 2;
             const wx = mx - nx * proud + tx * (w / 2 + 0.7), wz = mz - nz * proud + tz * (w / 2 + 0.7), ex = wx + nx * off, ez = wz + nz * off;
             const ay0 = by + bh / 2 + 0.01, ay1 = ay0 + 0.05, out = 0.12 + bw + 0.06, arm = rgb('#2b2b2b');
+            clearance.reserve(b, best.k, tc + w / 2 + .7, .04, by - bh / 2, ay1);
             const A = (o, yy) => [wx + nx * o, yy, wz + nz * o];
             cc.solid.face4(A(0, ay0), A(out, ay0), A(out, ay1), A(0, ay1), arm, [tx, 0, tz]); cc.solid.face4(A(out, ay0), A(0, ay0), A(0, ay1), A(out, ay1), arm, [-tx, 0, -tz]);
             for (const sd of [1, -1]) addSignQuad(cc, ex, ez, Math.atan2(tx, tz), sd, bw, bh, by, cross || s, 0.012);
@@ -476,6 +567,7 @@ export async function buildFacadeDetail(ctx) {
         const i0 = mbS.v(lx, y, lz, nx, 0, nz, s.u0, s.v0, white), i1 = mbS.v(rx, y, rz, nx, 0, nz, s.u1, s.v0, white);
         const i2 = mbS.v(rx, y + hh, rz, nx, 0, nz, s.u1, s.v1, white), i3 = mbS.v(lx, y + hh, lz, nx, 0, nz, s.u0, s.v1, white);
         mbS.tri(i0, i1, i2); mbS.tri(i0, i2, i3); // (i0,i1,i2) normal = n by construction
+        clearance.reserve(b, best, L / 2, cvp ? w : Math.min(L * .96, w + .8), y - .12, y + hh + .12);
         if (!cvp) { // fascia board in the brand colour behind the letters + a projecting (blade) sign at the end of the front
             const sb = cellOf(b.c[0], b.c[1]).solid, bg = rgb(st[0]), pad = 0.12, tx = -nz, tz = nx; // tx/tz: along the wall
             const cx0 = (ax + bx) / 2 + nx * 0.06, cz0 = (az + bz) / 2 + nz * 0.06, bw2 = Math.min(L * 0.96, w + 0.8);
@@ -485,6 +577,7 @@ export async function buildFacadeDetail(ctx) {
                 const ex = (ax + bx) / 2 + tx * (bw2 / 2 + 0.6) + nx * 0.55, ez = (az + bz) / 2 + tz * (bw2 / 2 + 0.6) + nz * 0.55;
                 const bh = 0.75, by = y + hh + 0.35;
                 const bladeS = signs.get(b.name.slice(0, 14), st[0], st[1], st[2]);
+                if (bladeS) clearance.reserve(b, best, L / 2 + (ccw ? 1 : -1) * (bw2 / 2 + .6), .04, by - .4, by + .4);
                 if (bladeS) { sb.box(ex - nx * 0.45, by + bh / 2 - 0.03, ez - nz * 0.45, 0.04, 0.04, 1.0, Math.atan2(nx, nz), rgb('#2b2b2b')); addSignQuad(cellOf(b.c[0], b.c[1]), ex, ez, Math.atan2(tx, tz), 1, 0.8, Math.min(0.8, 0.8 / bladeS.aspect * 1.6), by, bladeS, 0.06); }
             }
         }
@@ -498,6 +591,11 @@ export async function buildFacadeDetail(ctx) {
             }
         }
     }
+    // Independent stands do not borrow the closest unrelated street wall.
+    const previousSigns = signedSpots.length;
+    const independentFlorist = addRouteKiosks({data, bRecs, str, signs, cellOf, addSignQuad, addPropColl,
+        nearestEdge, buildingAt, onRibbon, raisedTop, DY_SIDE, facadeBoards, fasciaLayoutAudit, signedSpots});
+    unitSigns += signedSpots.length - previousSigns;
     // (world roof ads and fuel: world-roofads-fuel.js)
     const {
         P, fuelForecourts, fuelLog, roofAdList, roofAds, transitShelterAudit,
@@ -511,6 +609,9 @@ export async function buildFacadeDetail(ctx) {
     { const V = data.vacant || []; let vac = 0;
       for (let i = 0; i + 2 < V.length; i += 3) { const bi = buildingIndex(V[i + 2], V[i] / 10, V[i + 1] / 10); if (bi >= 0 && bRecs[bi]) { addUnitSign(bRecs[bi], V[i] / 10, V[i + 1] / 10, US ? 'FOR LEASE' : 'DE ÎNCHIRIAT', 'vacant'); vac++; } }
       vacantUnits = vac; }
+    __buildExtrusion.finishBalconies();
+    buildPool?.flush();
+    __buildExtrusion.shops.finish(facadeBoards);
     /** a double/single sided sign quad at (x,z) rotated `ang` (local +z = facing), centre height y */
     function addSignQuad(c, x, z, ang, sd, w, h, y, s, thick = 0.1) {
         const fx = Math.sin(ang) * sd, fz = Math.cos(ang) * sd; // facing direction
@@ -558,6 +659,7 @@ export async function buildFacadeDetail(ctx) {
         roofAdList,
         roofAds,
         signedSpots,
+        shopBays: __buildExtrusion.shops.bays,
         tramRailings,
         transitShelterAudit,
         treeClear,

@@ -155,6 +155,28 @@ export function collideOne(b, x, z, radius, y, bodyHeight = 2) {
     return { nx: nx * c + nz * s, nz: -nx * s + nz * c, pen };
 }
 
+// A centre exactly on an edge has zero distance and therefore no radial
+// direction. Give the push a direction toward free space, including into
+// courtyard holes, independent of ring winding. At a vertex use the bisector.
+function boundaryPush(b, x, z, distance) {
+    for (const ring of [b.poly, ...(b.holes || [])]) {
+        let area = 0, nx = 0, nz = 0;
+        for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+            const [ax, az] = ring[j], [bx, bz] = ring[i];
+            area += ax * bz - az * bx;
+            const len = Math.hypot(bx - ax, bz - az);
+            if (len < 1e-8 || distPointSeg(x, z, ax, az, bx, bz).d > 1e-5) continue;
+            nx += (bz - az) / len;
+            nz -= (bx - ax) / len;
+        }
+        const len = Math.hypot(nx, nz);
+        if (len < 1e-8 || !area) continue;
+        const scale = Math.sign(area) * (ring === b.poly ? 1 : -1) * distance / len;
+        return { px: nx * scale, pz: nz * scale };
+    }
+    return null;
+}
+
 /**
  * Returns a push vector {px, pz, hit} or null. `buildings` may carry a spatial `.query(x, z, r, cb)`.
  * `y` (optional) = height of the body's base (e.g. player.y): walls (bridge railings, embankments, trench walls,
@@ -167,7 +189,13 @@ export function collideBuildings(buildings, x, z, radius, y, bodyHeight = 2) {
         const dx = x - b.x, dz = z - b.z;
         if (dx * dx + dz * dz > (b.r + radius) * (b.r + radius)) return;
         const r = collideOne(b, x, z, radius, y, bodyHeight);
-        if (r && r.pen > 0) { px += r.nx * r.pen; pz += r.nz * r.pen; hit = b; }
+        if (r && r.pen > 0) {
+            if (r.nx === 0 && r.nz === 0 && b.poly && !b.passageSolids) {
+                const push = boundaryPush(b, x, z, r.pen);
+                if (push) { px += push.px; pz += push.pz; }
+            } else { px += r.nx * r.pen; pz += r.nz * r.pen; }
+            hit = b;
+        }
     };
     if (buildings.query) buildings.query(x, z, radius + 2, test); else for (const b of buildings) test(b);
     return hit ? { px, pz, hit } : null;

@@ -37,6 +37,15 @@ const BRAND = [[/starbucks/i, '#00704a', '#ffffff'], [/raiffeisen/i, '#ffe600', 
     [/superbet/i, '#d5001c', '#ffffff'], [/radisson/i, '#3a3f44', '#ffffff'], [/intercontinental|athénée/i, '#2b2622', '#e8d9a8'], [/froo/i, '#e4002b', '#ffffff'], [/help net/i, '#00824a', '#ffffff'], [/shop&go/i, '#c8102e', '#ffffff']];
 const NEUTRAL = [['#1d2a24', '#f1e6c8'], ['#2a1d1a', '#e8c870'], ['#1a2230', '#ffffff'], ['#3b2a1e', '#f1e6c8'], ['#0f0f10', '#ffffff'], ['#5a1e22', '#f1e6c8'], ['#efe9dc', '#2a2a2a'], ['#23303a', '#e8e0cc']];
 
+// Estimates for two photographed entrances. Keep the POI name, even where the fascia
+// also contains a slogan or a second line. Neither style applies to other branches.
+const OLD_TOWN_FRONTS = {
+    // Strada Franceză 17, red on yellow https://dristor-kebap.placejoys.com/
+    n1731040881: { name: 'Dristor Kebap', bg: '#f8d43a', fg: '#b41d1d', font: q => `900 ${q}px "Arial Black", Arial, sans-serif` },
+    // Strada Căldărari, light lettering on charcoal https://matadornetwork.com/read/arts-trip-bucharest/
+    n4659051792: { name: 'The Urbanist', bg: '#242321', fg: '#f8f6ec', font: q => `700 ${q}px "Arial Narrow", Arial, sans-serif` },
+};
+
 /**
  * Name signs for mapped venues (POI nodes, or named buildings passed in `extra`) on the facade of the building that holds
  * them, on the side facing the nearest street. One sign per venue; a sign never overlaps another on the same front (it
@@ -83,6 +92,9 @@ export function poiSigns(ctx, o = {}) {
         if (!place) { skipped.push(p.id); continue; }
         const brand = BRAND.find(([re]) => re.test(text)), [bg, fg] = brand ? [brand[1], brand[2]] : r.pick(NEUTRAL);
         signs.push({ source: p.id, x: place.x + best.nx * 0.14, y: place.y, z: place.z + best.nz * 0.14, yaw: Math.atan2(best.nx, best.nz), w, h: Hs, text, bg, fg });
+        // Apply after the ordinary draw so every neighbouring venue keeps its seeded palette.
+        const front = OLD_TOWN_FRONTS[p.id];
+        if (front && front.name === text) Object.assign(signs[signs.length - 1], { bg: front.bg, fg: front.fg, font: front.font });
         taken.push({ x: place.x, z: place.z, w, y: place.y });
     }
     return { signs, skipped };

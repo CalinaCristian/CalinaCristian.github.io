@@ -4,12 +4,13 @@
 // ============================================================================
 import { UNDERPASS_COVER_POLICY } from './underpass-roof.js';
 import * as THREE from '../vendor/three.module.min.js';
-import { makeCanvasTexture } from './util.js';
+import { makeCanvasTexture, makeRng } from './util.js';
+import { seatacCarportRows } from './seatac-canopies.js';
 import { makeAtlas, solidMaterial } from './world-materials.js';
 import { roadSurfaceMaterials } from './road-surface.js';
 import { CAR_COLORS, makeParkedCars, vehicleSize } from './vehicles.js';
 import { assignSignalPhases } from './signals.js';
-import { parkingBodyOverlap, parkingPolygonsOverlap, parkingRowPose, resolveParkingLayout } from './parking-layout.js';
+import { parkingBodyOverlap, parkingPolygonsOverlap, parkingRowPose, parkingRuns, resolveParkingLayout } from './parking-layout.js';
 import { sidewalkWidth } from './sidewalk-source.js';
 import { BoxGrid, CELL, carProps, polysCross, setProgress, shoulderOf, tick } from './world-shared.js';
 
@@ -71,6 +72,24 @@ export async function buildParkingLights(ctx) {
     const carTris = useInst ? 260 : carKinds.reduce((s2, k) => { const pr = carProps(k, CAR_COLORS[0]); return s2 + (pr.index ? pr.index.length / 3 : 772); }, 0) / carKinds.length;
     const parkingClearance = { candidates: 0, retained: 0, outsideSourceLot: 0, raisedSidewalk: 0, buildingBody: 0, canopySupport: 0, measuredLots: [] };
     let parked = 0, lotSeeds = 0; const maxParked = Math.round(Math.min(city.id === 'bucharest' ? 2600 : 2000, 195000 / Math.max(1, carTris)));
+    const park = (a, box, kind, col) => {
+        const { x, z, angle:rot } = box;
+        const size = vehicleSize(kind, city.id);
+        box.hw = Math.max(box.hw, size.width / 2); box.hd = Math.max(box.hd, size.length / 2); box.r = Math.hypot(box.hw, box.hd);
+        const fp = obbPoly({ ...box, hw: box.hw + 0.1, hd: box.hd + 0.1 });
+        parkingClearance.candidates++;
+        const fits = parkingFits(a, fp), walk = fits && parkingOnWalk(fp), body = fits && !walk && parkingOnBuilding(fp), support = fits && !walk && !body && parkingOnSupport(fp);
+        if (!fits) parkingClearance.outsideSourceLot++;
+        else if (walk) parkingClearance.raisedSidewalk++;
+        else if (body) parkingClearance.buildingBody++;
+        else if (support) parkingClearance.canopySupport++;
+        else {
+            if (useInst) { const k2 = Math.floor(x / (CELL * 2)) + ',' + Math.floor(z / (CELL * 2)); let L = parkedLots.get(k2); if (!L) parkedLots.set(k2, L = []); L.push({ kind, color: col, x, y: 0.12, z, yaw: rot }); }
+            else cellOf(x, z).solid.geo(carProps(kind, col), x, 0.12, z, rot, 1, 1, 1, [255, 255, 255]);
+            propColl.push(box); parked++;
+            parkingClearance.retained++;
+        }
+    };
     for (const a of areas) {
         if (a.kind !== 'parking' || lotSeeds >= maxParked || a.size < 120) continue;
         // orientation: longest edge
@@ -84,9 +103,8 @@ export async function buildParkingLights(ctx) {
         let lotCount = 0;
         // (2026-11-08) lots in the scenery ring outside the playable area (reality-pass districts): a light fill, frame budget
         const lotFill = dmask && !dmask.at(cx, cz) ? 0.22 : 0.72, lotMax = 45;
-        for (let v = -R, row = 0; v < R; row++) {
-            const measuredRow = measured ? parkingRowPose(measured, row) : null;
-            for (let u = -R; u < R; u += measuredRow?.stallPitchM || 2.6) {
+        for (const {row,v,pose:measuredRow,start,count} of parkingRuns(R,measured,a.size >= 3000)) {
+            for (let u = start, j = 0; u < R && j < count; u += measuredRow?.stallPitchM || 2.6, j++) {
                 const x = cx + ux * u + vx * v, z = cz + uz * u + vz * v;
                 if (!inArea(a, x, z) || !inArea(a, x + vx * 2.6, z + vz * 2.6) || !inArea(a, x - vx * 2.6, z - vz * 2.6)) continue;
                 if (!rng.chance(lotFill) || (buildingAt(x, z)?.minH ?? Infinity) <= 2.1 || nearWater(x, z, 3.5) || nearDoor(x, z)) continue; // (never on a channel quay slope / in water)
@@ -97,25 +115,25 @@ export async function buildParkingLights(ctx) {
                 // Consume the original seed and paint choices even when rejected:
                 // removing an obstructing car must not shuffle the valid stalls.
                 lotSeeds++; lotCount++;
-                const size = vehicleSize(kind, city.id);
-                box.hw = Math.max(box.hw, size.width / 2); box.hd = Math.max(box.hd, size.length / 2); box.r = Math.hypot(box.hw, box.hd);
-                const fp = obbPoly({ ...box, hw: box.hw + 0.1, hd: box.hd + 0.1 });
-                parkingClearance.candidates++;
-                const fits = parkingFits(a, fp), walk = fits && parkingOnWalk(fp), body = fits && !walk && parkingOnBuilding(fp), support = fits && !walk && !body && parkingOnSupport(fp);
-                if (!fits) parkingClearance.outsideSourceLot++;
-                else if (walk) parkingClearance.raisedSidewalk++;
-                else if (body) parkingClearance.buildingBody++;
-                else if (support) parkingClearance.canopySupport++;
-                else {
-                    if (useInst) { const k2 = Math.floor(x / (CELL * 2)) + ',' + Math.floor(z / (CELL * 2)); let L = parkedLots.get(k2); if (!L) parkedLots.set(k2, L = []); L.push({ kind, color: col, x, y: 0.12, z, yaw: rot }); }
-                    else cellOf(x, z).solid.geo(carProps(kind, col), x, 0.12, z, rot, 1, 1, 1, [255, 255, 255]);
-                    propColl.push(box); parked++;
-                    parkingClearance.retained++;
-                }
+                park(a, box, kind, col);
                 if (lotSeeds >= maxParked || lotCount > lotMax) break;
             }
             if (lotSeeds >= maxParked || lotCount > lotMax) break;
-            v += row % 2 ? 7.5 : 5.2; // two rows back to back, then an aisle
+        }
+    }
+
+    // Each carport is a separate building footprint with no mapped surface
+    // lot. Use only spare vehicle capacity and keep the world RNG unchanged.
+    if (data.city === 'seattle' && data.district?.id === 'seatac') for (const a of seatacCarportRows(buildingAt)) {
+        if (areas.some(p => p.kind === 'parking' && parkingOverlap(a.outer,p.outer))) continue;
+        const local = makeRng(Number(a.sourceId.slice(1)));
+        for (const [x,z] of a.stalls) {
+            if (parked >= maxParked) break;
+            if (!local.chance(.54) || nearDoor(x,z) || nearWater(x,z,3.5)) continue;
+            const angle = local.chance(.8) ? Math.PI/2 : -Math.PI/2;
+            const box = { x, z, hw:.95, hd:2.3, angle, h:1.5, prop:true, kind:'parked', carportSourceId:a.sourceId };
+            if (polyOnRibbon(obbPoly({ ...box, hw:1.3, hd:2.7 })) || [-1.6,0,1.6].some(dx => onRibbon(x+dx,z,1.2))) continue;
+            park(a, box, local.pick(carKinds), local.pick(CAR_COLORS));
         }
     }
 

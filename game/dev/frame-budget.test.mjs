@@ -4,6 +4,46 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import { batchedInternals, compactMaterialGroups, dynamicIndexMesh, boxDistanceHide } from '../src/spots/frame-budget.js';
+import { buildTerrain, Ground } from '../src/spots/ground.js';
+
+test('a camera turn selects the complete new ground view, leaving offscreen probes and cutouts intact', () => {
+    const inner = { x0: -144, z0: -144, x1: 144, z1: 144 };
+    const ground = new Ground();
+    ground.mods.push((x, z) => x / 4 - z / 8);
+    const { inner: mesh } = buildTerrain(ground, { render: () => [{}, {}] }, {
+        inner, outer: inner, cutouts: [[[-5, -94], [5, -94], [5, -88], [-5, -88]]]
+    });
+    const full = mesh.userData.auditGeometry, view = mesh.geometry;
+    assert.equal(view.attributes.position, full.attributes.position);
+    const cam = new THREE.PerspectiveCamera(45, 1, 0.1, 500);
+    const cast = (o, z) => new THREE.Raycaster(new THREE.Vector3(0.3, 100, z), new THREE.Vector3(0, -1, 0)).intersectObject(o);
+    const drawn = new THREE.Mesh(view, mesh.material);
+    for (const sign of [1, -1, 1]) {
+        cam.position.set(0, 3, 0);
+        cam.lookAt(0, -sign * 12, sign * 96);
+        cam.updateMatrixWorld();
+        mesh.onBeforeRender(null, null, cam);
+        assert.ok(view.drawRange.count > 0 && view.drawRange.count < full.index.count);
+        for (const z of [47.99, 48.01, 96.1, 143.8]) {
+            assert.ok(cast(drawn, sign * z).length);
+            // The eye sits on a tile boundary. Its padding keeps both adjoining tiles.
+            if (z > 48) assert.equal(cast(drawn, -sign * z).length, 0);
+            const [hit] = cast(mesh, -sign * z);
+            assert.ok(Math.abs(hit.point.y - ground.renderedHeightAt(.3, -sign * z)) < 1e-5);
+            assert.equal(hit.object, mesh);
+            assert.equal(mesh.geometry, view);
+        }
+        assert.equal(cast(mesh, -90).length, 0);
+    }
+    const wide = new THREE.OrthographicCamera(-200, 200, 200, -200, .1, 600);
+    wide.position.set(0, 300, 0); wide.lookAt(0, 0, 0); wide.updateMatrixWorld();
+    mesh.onBeforeRender(null, null, wide);
+    assert.equal(view.drawRange.count, full.index.count);
+    assert.deepEqual(view.index.array, full.index.array);
+    const version = view.index.version;
+    mesh.onBeforeRender(null, null, wide);
+    assert.equal(view.index.version, version);
+});
 
 test('boxDistanceHide keeps a merged decoration mesh while the camera is near any part of it (r2-sea-spots-b-5)', () => {
     // two baskets 200 m apart in ONE mesh: a walker beside either one must get the mesh; a camera 90 m over them must not

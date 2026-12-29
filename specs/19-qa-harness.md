@@ -5,6 +5,9 @@ errors. Usage: [`game/dev/harness/README.md`](../game/dev/harness/README.md) and
 [`game/dev/harness/visual/README.md`](../game/dev/harness/visual/README.md).
 
 ## Logic harness
+The driving collision overlay requires both a loopback host and the explicit dev query flag. Production and a
+normal local preview must not show its hint or respond to its shortcut.
+
 R19.0 `npm run harness` drives the chapter districts in headless Chromium with per-frame invariants and a static road
 audit, and writes `game/dev/harness/report/latest.md` (not tracked). Its autopilot senses the player's actual body
 along a short swept steering corridor, not only the planned path.

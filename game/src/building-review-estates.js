@@ -1,0 +1,92 @@
+// Dominant wall tones only. Exact project matches, images, design estimates
+// and unreviewed neighbours are documented in game/research/building-review-estates.md.
+// Each group names specific OSM footprints, including separately mapped parts.
+const group = (ids, colour, note) => Object.fromEntries(ids.map(id => [id, { colour, note }]));
+
+export const ESTATE_REVIEW = {
+    'bucharest-floreasca': {
+        ...group(['w943792838', 'w903893105', 'w903893107', 'w903893106'], '#E0E0DD',
+            '102 The Address, Barbu Văcărescu 102. White frontage around dark recessed openings on the north, linking and south volumes.'),
+        ...group(['w242611591', 'w229828110', 'w242611590', 'w236470877', 'w236470808', 'w236470803',
+            'w236470647', 'w236470435', 'w229828111', 'w229828109', 'w229828108'], '#DCD9D0',
+            'Central Park, Dinu Vintilă. Light warm-grey balcony edges and pale walls on the three connected groups around the garden.'),
+        w373446540: { colour: '#C4B8A6', note: 'One Rahmaninov, Rahmaninov 50. Warm stone-coloured wall sections behind deep glazed terraces.' },
+        w544207415: { colour: '#DEDAD2', note: 'Dinamic City, Dâmbovicioarei 6–8. Light plaster and recessed darker windows above the shopfronts.' },
+        w245345960: { colour: '#7693A1', note: 'Grand Offices, Calea Floreasca 55. Blue reflective street frontage divided by narrow metal frames.' },
+        w418262950: { colour: '#AC7662', note: 'Ethos House, Calea Floreasca 240B. Exposed red brick above a limestone base, with pale cornices.' },
+        w388020157: { colour: '#738C98', note: 'BVO Offices, Barbu Văcărescu 241A. Grey-blue curtain wall behind white horizontal bands.' },
+        w162494220: { colour: '#82949A', note: 'Banu Antonache Office Center, Banu Antonache 40–44. Cool grey glazed frontage behind pale strip edges.' },
+    },
+    'bucharest-pipera': {
+        ...group(['w1228959250', 'w1228959257', 'w1228959258', 'w1228959259', 'w1228959251', 'w1340803905',
+            'w1340803906', 'w1228959252', 'w1228959255', 'w1340803907', 'w1340803908', 'w1228959254',
+            'w242637316'], '#E5E4DE',
+            'Laguna Residence, Intrarea Chefalului 11–13. Pale ivory walls contrasting with dark balcony and window frames.'),
+        ...group(['w1453910014', 'w1453910008', 'w1453910009', 'w1453910010', 'w1453910011', 'w1453910012',
+            'w1453910013'], '#E2DFD8',
+            'Nusco City II, Șoseaua Pipera. Warm off-white slab and wall bands against darker glazed terraces.'),
+        ...group(['w1301023439', 'w1301023438', 'w1301023440', 'w441853704'], '#E4E3DF',
+            'City Point, Avionului 52–70. Off-white apartment elevations with darker balcony recesses.'),
+        ...group(['r17678524', 'r17678525', 'w533147657'], '#7B909B',
+            'Green Court, Gara Herăstrău 4A. Blue-grey glazed office elevations with pale horizontal edges.'),
+        w533147566: { colour: '#698797', note: 'Gara Herăstrău 4B. Cool blue reflective cladding behind a light outer frame.' },
+        ...group(['w764534290', 'w766842566'], '#758D96',
+            'Equilibrium 1 and 2, Gara Herăstrău 2. Grey-blue reflective glass in narrow vertical frames.'),
+        ...group(['w534909515', 'w533139537', 'w534846636'], '#87979B',
+            'Oregon Park, Șoseaua Pipera 46–48. Cool grey window bands and pale horizontal slab edges.'),
+        ...group(['w263319934', 'w263322032'], '#799096',
+            'Floreasca Park, Șoseaua Pipera 43. Muted cool glazing within a pale horizontal grid.'),
+        w48573592: { colour: '#617987', note: 'AFI Park Floreasca, Calea Floreasca 169A. Dark blue-grey reflective facade.' },
+        w236041902: { colour: '#526B77', note: 'Nusco Tower, Șoseaua Pipera 42. Dark reflective panels with a slim pale perimeter.' },
+        w771247146: { colour: '#6F8994', note: 'Zone 313, Barbu Văcărescu 313–315. Blue-grey curtain wall behind thin vertical divisions.' },
+        w28992136: { colour: '#7B959F', note: 'Floreasca Tower, Calea Floreasca 175. Grey-blue reflective office facade.' },
+        r14710621: { colour: '#8B999E', note: 'Metroffice, Dimitrie Pompeiu 5–7. Silvery grey glazing with a regular pale grid.' },
+        w55450676: { colour: '#6D8D9E', note: 'Pipera Business Tower, Dimitrie Pompeiu. Blue office glass rising between light side strips.' },
+    },
+    'bucharest-otopeni': {
+        w303678275: { colour: '#D6BA65', note: 'Airport Plaza, Drumul Gării Odăii 1A. Yellow panels against strongly contrasting blue windows.' },
+        w216626527: { colour: '#A9B8BB', note: 'TAROM offices, Calea Bucureștilor 224F. Silvery horizontal bands around dark blue windows.' },
+    },
+    'bucharest-grozavesti': {
+        ...group(['w484666197', 'w484666138', 'w925541091', 'w925541092', 'w899866686', 'w899866687',
+            'w899866690', 'w899866689', 'w899866685', 'w899866684', 'w660494638', 'w660494639'], '#E2E2DE',
+            'Novum Politehnica, Splaiul Independenței 313B. Off-white wall planes over recessed dark balcony openings.'),
+        w1560168475: { colour: '#DCDCD9', sourceType: 'design', note: 'Novum Splai C13, Splaiul Independenței 313E. Pale grey and white walls with darker inset balconies.' },
+        ...group(['w1017418930', 'w1017418931', 'w1017418932', 'w577566800'], '#E2E0DC',
+            'Politehnica Park Residence, Economu Cezărescu 52. White wall strips with warm recessed sections.'),
+        ...group(['w925580399', 'w925580400', 'w925580401'], '#D7D7D4',
+            'Regie Residence, Alexandru Iacobescu 2–6. Pale grey apartment fronts beside darker glazing.'),
+        ...group(['w1218897249', 'w1215863684'], '#C9CBCB',
+            'Regie Residence phase two, Economu Cezărescu 34–42. Grey walls and contrasting light balcony bands.'),
+        ...group(['w649948399', 'w813656068', 'w813656067'], '#80949C',
+            'Campus 6.1, 6.2 and 6.3, Iuliu Maniu 6L and 6P. Grey-blue office glazing behind a light grid.'),
+        w742335932: { colour: '#DAD8D3', note: 'Cotroceni Smart Residence, Splaiul Independenței 202M. Light neutral facade and dark horizontal openings.' },
+        w166321511: { colour: '#E0DFD8', note: 'Orhideea Residence, Splaiul Independenței 145B. Off-white panels around rows of recessed glazed balconies.' },
+        w899792464: { colour: '#CFD2D1', note: 'Ibis Bucharest Politehnica, Splaiul Independenței 313A. Pale grey panels framing the dark room windows.' },
+    },
+    'bucharest-romana': {
+        w405520008: { colour: '#72919F', note: 'BRD Tower, Ion Mihalache 1–7. Blue-grey curtain wall with lighter edges to the curved elevation.' },
+        w967066303: { colour: '#687D89', note: 'Țiriac Tower, Buzești 82. Deep blue-grey glazed vertical bays.' },
+        w231737888: { colour: '#849BA4', note: 'Cascade Offices, Buzești 62–64. Light blue-grey reflective panels.' },
+        w210478775: { colour: '#748D97', note: 'Premium Point, Buzești 76–80. Blue-grey glass contrasted with lighter trim.' },
+        w256447438: { colour: '#68889B', note: 'Art Business Center, Buzești 50. Blue curtain wall with a pale border.' },
+        w180556809: { colour: '#8099A6', note: 'Cube Victoriei Center, Buzești 75–77. Cool glass panels in a light metal frame.' },
+        w529124246: { colour: '#DDD8CE', note: 'Vernescu Residence, Sfinții Voievozi 52–54. Pale ivory frontage set against dark inset windows.' },
+        w174856370: { colour: '#D2C3A8', note: 'Capital Plaza, Iancu de Hunedoara 54. Warm buff-coloured hotel frontage.' },
+    },
+    'bucharest-unirii': {
+        ...group(['w246137429', 'w246137430', 'w246137431', 'w246137420', 'w246137421'], '#D9CEB9',
+            'Unirii 15–23, south frontage west of the fountain. Warm light stone-coloured walls and pale cornices.'),
+        ...group(['w246137422', 'w246137423'], '#D6C7AB',
+            'Piața Unirii, paired blocks 14 and 15 facing the fountain. Warm cream walls behind the projecting bands.'),
+        w681541873: { colour: '#7893A1', note: 'Unirii View, Corneliu Coposu 6–8. Blue-grey glass bands against silvery horizontal edges.' },
+        w197841298: { colour: '#698796', note: 'Platinum Center, Olteni 2–4. Cool blue-grey curtain wall.' },
+        w177480226: { colour: '#B9BFC0', note: 'Muntenia Business Center, Splaiul Unirii 16. Light grey surrounds contrasting with dark windows.' },
+        w85319861: { colour: '#D3C8B8', note: 'CH Bucharest, Mircea Vodă 21. Pale warm wall sections against dark glazing.' },
+        w877912503: { colour: '#9E9892', note: 'Union Plaza, Unirii 47C. Muted grey-brown facade with dark glazed panels.' },
+    },
+};
+
+// These footprints also occur in the outer edge of a second district pack.
+ESTATE_REVIEW['bucharest-floreasca'].w174856370 = ESTATE_REVIEW['bucharest-romana'].w174856370;
+ESTATE_REVIEW['bucharest-pipera'].w418262950 = ESTATE_REVIEW['bucharest-floreasca'].w418262950;

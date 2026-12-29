@@ -24,7 +24,25 @@
 // ============================================================================
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, canvas, canvasTexture, distPolyline, inPoly } from '../kit.js';
+import { marketUpperFloor } from '../../coltei-market.js';
 import { flagpole, classicFacade, classicWalls, balustrade, balustradeMaterial } from '../buc.js';
+
+// ARCEN 12849, Colței 22. Two white casements above the shop, external
+// condensers, exposed lines and a shallow metal hood over the entrance.
+// Fit the measured bay in its own coordinates, +z toward the street.
+export function colteiMarket(ctx, opening, board) {
+    const b = new GeoBatch(), w = opening.width, h = opening.height;
+    const box = (x,y,z,dx,dy,dz,col) => b.box(x,y,z,dx,dy,dz,col,'stone');
+    marketUpperFloor(w,h,box,(x,y,z,r) =>
+        b.cyl(x,y-.008,z-.008,r,.016,'#41403d','stone',16,1,Math.PI/2));
+    const y=board.y-opening.base;
+    box(0,y-board.h/2-.014,.067,board.w+.04,board.h+.028,.12,'#635e58');
+    b.box(0,y-board.h/2-.067,.3,w-.22,.055,.56,'#615c56','stone',0,.125);
+    const front=b.build('coltei-mini-market');
+    front.position.set(opening.x,opening.base,opening.z);
+    front.rotation.y=board.yaw;
+    ctx.add(front);
+}
 
 // ---------------------------------------------------------------------------- iron railing (alpha-tested, vertex tinted)
 const RAIL_MATS = {};

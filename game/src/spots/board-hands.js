@@ -15,7 +15,7 @@
 // Fist: a loose fist round the dice (open = the fingers spread to throw).
 import * as THREE from '../../vendor/three.module.min.js';
 import { FirstPersonHands, handsMaterial, jointElbow } from '../first-person-hands.js';
-import { crowdArmPoints, crowdReachBody } from '../crowd.js';
+import { crowdArmPoints, crowdReachBody, seatedLift } from '../crowd.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const PINCH_BEND = [0.6, 0.6, 0.37], OTHERS = [1, 0.5, 0.45, 0.4], HOLDING = [1, 0.85, 0.85, 0.8]; // (index … little: how far each takes the bend; the others close on a second piece)
@@ -30,6 +30,12 @@ export function seatArm(at, right) {
     return { shoulder: () => S.copy(at), elbow: () => E.copy(at).addScaledVector(right, 0.3).addScaledVector(UP, -0.3) };
 }
 
+// Cișmigiu's two playable tables have the same 80 cm top and 45 cm seats.
+// The separate arm and the animated figure must share one body transform.
+export function boardOpponent(x, y, z, scale) {
+    return { x: x - .95, y: y - .8 + seatedLift(scale), z, yaw: -Math.PI / 2, scale };
+}
+
 /** an opponent's right arm, which is his own: a seated crowd figure ({ x, y, z, yaw, scale } as placed in the crowd) whose
  *  right arm the shader folds away in pose 'reach' (crowd.js). The board arm hangs from his real shoulder, the elbow falls
  *  down and a little back and out, and when the hand goes further than the arm reaches he leans over the table from the
@@ -38,9 +44,10 @@ export function seatArm(at, right) {
  *  the two arms change places in one frame with the hand in the same spot (game/dev/harness check in the capture). */
 export function crowdSeat(person) {
     const fwd = new THREE.Vector3(-Math.sin(person.yaw), 0, -Math.cos(person.yaw)), right = new THREE.Vector3(Math.cos(person.yaw), 0, -Math.sin(person.yaw)), a = crowdArmPoints(person, 0);
+    const lift = seatedLift(person.scale) / person.scale, body = e => crowdReachBody(e, lift);
     return {
-        person,
-        shoulder: (e, out) => out.copy(crowdArmPoints(person, crowdReachBody(e)).shoulder),
+        person, body,
+        shoulder: (e, out) => out.copy(crowdArmPoints(person, body(e)).shoulder),
         elbow: (S, out) => out.copy(S).addScaledVector(UP, -0.4).addScaledVector(right, 0.06).addScaledVector(fwd, -0.08),
         rest: a.palm.clone().addScaledVector(a.palm.clone().sub(a.wrist).normalize(), 0.04),
     };
@@ -98,6 +105,6 @@ export function boardHand(add, { arm, name = 'board-hand', toward, shoulder, elb
     return {
         mesh: hands.mesh, seat, go, update, frame, place: (p) => { at.copy(p); dirty = true; },
         get point() { return at; }, get busy() { return !!step && !step.hold; }, get idle() { return !step; }, get open() { return st.open; },
-        get triangles() { return hands.sideTris; }, get body() { return crowdReachBody(effort); }, get effort() { return effort; }, get root() { return q.shoulder; },
+        get triangles() { return hands.sideTris; }, get body() { return seat?.body?.(effort) ?? crowdReachBody(effort); }, get effort() { return effort; }, get root() { return q.shoulder; },
     };
 }

@@ -93,6 +93,7 @@ export async function buildRoofAdsFuel(ctx) {
             blocked: (px, pz, r, o) => (o?.serviceOk ? onRibbon(px, pz, r, notSvc) : onRibbon(px, pz, r)) ? 'carriageway' : buildingAt(px, pz) && buildingAt(px, pz) !== canopyRec ? 'building' : tramSweep?.circle(px, pz, r + 0.2, 0, 7) ? 'tram-sweep' : null,
             addCollider: (px, pz, r, kind) => propColl.push({ x: px, z: pz, r, hw: r, hd: r, angle: 0, poly: null, h: 3, prop: true, kind, estimated: true }), addSign: addSignQuad },
             { name: label, at: [x, z], ring: canopyRec?.ring || null, laneDir: lane ? [lane.edge.dirx, lane.edge.dirz] : null, street, streets, colours: bsF, review, look, pylonAt: pq ? [pq.x, pq.z] : null, lanes: lanes.map(q => [[q.a.x, q.a.z], [q.b.x, q.b.z]]),
+              pumpAisles: lanes.filter(q=>q.sharedLaneSource?.pumpAisle).map(q=>q.sharedLaneSource.sourceId),
               sign: signs.get((look?.text || label).slice(0, 18), sgn[0], sgn[1], sgn[2]), panel: signs.get(' ', '#15181c', '#15181c', null) }));
     };
     const transitShelterAudit = [];
@@ -276,7 +277,7 @@ export async function buildRoofAdsFuel(ctx) {
                 const ab = anchor ? near(anchor[0], anchor[1], 3) : null;
                 if (ab) { addUnitSign(ab, anchor[0], anchor[1], brand || name, kind, poiIndex, true); continue; }
                 const nb = near(x, z, brand || brandStyle(name) || kind === 'pharmacy' ? 30 : 16); // (unbranded: only a building at the point; a kiosk 20 m from any wall gets no fascia)
-                if (nb) addUnitSign(nb, x, z, brand || name, kind);
+                if (nb) addUnitSign(nb, x, z, brand || name, kind, poiIndex);
                 continue;
             }
             const bs = brandStyle(brand || name);

@@ -1,0 +1,32 @@
+{
+  "w441137464": {
+    "colour": "#948b84",
+    "source": "https://www.mapillary.com/app/?pKey=744152382918380&focus=photo",
+    "note": "Grozăvești, narrow blind gable at the Titulescu tram tracks between the tall apartment rows. Weathered warm grey render above a dark base with a single air conditioner. The pitched roof and central chimney distinguish it from the lower buildings to the right. View 87° at ~64 m from the mapped camera, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1097527674": {
+    "colour": "#bcb6ae",
+    "source": "https://www.mapillary.com/app/?pKey=892997908215857&focus=photo",
+    "note": "Grozăvești, Bloc Luther, mapped as construction. Pale warm grey infill between darker concrete slabs and piers on the stepped west face beside the Basarab flyover, with a yellow hoist and open window bays. This swatch describes only the unfinished building visible on 2021-02-12. The finished cladding is unverified. View 88° at ~106 m, 2021-02, Mapillary contributor rsandu."
+  },
+  "w539570117": {
+    "colour": "#88888d",
+    "source": "https://www.mapillary.com/app/?pKey=214234336908465&focus=photo",
+    "note": "Grozăvești, low end of the row below the Basarab flyover. Plain grey wall below a thin dark cap, with exposed reddish patches at the top. The taller gable rises immediately to its right and the glazed BCR offices are beyond. Estimate in winter shade. View 216° at ~21 m, 2021-02, Mapillary contributor rsandu."
+  },
+  "w905217304": {
+    "colour": "#32518a",
+    "source": "https://www.mapillary.com/app/?pKey=557741242517449&focus=photo",
+    "note": "Grozăvești, narrow industrial enclosure behind the metro entrance. Deep blue vertical end panel above the concrete fence, between the red-trimmed building and the glazed stair cover. The long blue side above the yellow pipe is also visible from the west in kaartcam’s 2019-01-17 view https://www.mapillary.com/app/?pKey=301534901550158&focus=photo. Only the exposed upper panels are visible. View 197° at ~48 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w813671397": {
+    "colour": "#99b5bb",
+    "source": "https://www.mapillary.com/app/?pKey=530163271488958&focus=photo",
+    "note": "Grozăvești, small detached bay behind OMV on Vasile Milea. Pale blue-grey upright side screen with a dark horizontal joint below the navy roof edge, just left of the white station shop. Only the screen is sampled. The same panel between the posts is visible through the trees in kaartcam’s view https://www.mapillary.com/app/?pKey=768280293880560&focus=photo. Approximate mapped bearing 129° at ~68 m, camera heading uncertain, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w413703563": {
+    "colour": "#e9dec3",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/189746/300093",
+    "note": "Grozăvești, small building between the long red-roofed wing and the square blue-roofed neighbour north of Enel. Oblique Esri World Imagery shows a cream west wall beneath the brown hipped roof, with dark openings and branches across its lower half. Estimate from the sunlit strips near tile pixels 74, 14 and 76, 33. Image date unavailable."
+  }
+}

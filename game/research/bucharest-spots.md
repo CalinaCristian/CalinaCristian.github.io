@@ -269,6 +269,20 @@ Coldplay, June 2024, antena3.ro; guitar case and hours are estimates).
 
 ## Arcul de Triumf (`arcul-de-triumf`)
 
+- **Iolanda Balaș-Söter athletics ground.** The [main grandstand](https://www.openstreetmap.org/way/860317045)
+  stands west of the [running track](https://www.openstreetmap.org/relation/11767145) in the
+  [sports ground](https://www.openstreetmap.org/way/23554303). Its OSM outline and
+  15 m height bound the model. [Digi Sport’s 2021 gallery](https://www.digisport.ro/galerie-foto/1/atletism/cum-arata-tribuna-fantoma-de-5-milioane-e-din-complexul-iolanda-balas-pe-care-muncitorii-au-abandonat-o-de-11-ani-1050103)
+  shows the vertical frames, silver panelling and recessed ground floor facing Bd. Mărăști.
+  The [2023 track view](https://www.digisport.ro/special/cum-arata-in-prezent-tribuna-fantoma-de-5-milioane-de-euro-din-bucuresti-din-bijuteria-promisa-a-ajuns-o-ruina-2550739)
+  shows uncovered concrete treads, the upper glazing and open trusses below the projecting roof.
+  The two ten-row terraces, access aisle, bay spacing, truss count, roof slope and finishes are estimates.
+  The model is a backdrop with one solid collision boundary around the mapped footprint.
+  The [Romanian Athletics Federation inventory, p. 22](https://bmrc2020.fra.ro/images/documente/Plan%20Strategic%20FRA%202023-2032.pdf#page=22)
+  lists eight lanes on the 400 m circuit. The red surface follows the mapped ring. The
+  [World Athletics rule 14.4](https://worldathletics.org/download/download?filename=e7faf2e8-0385-4686-bbd0-acdb5d958e8f.pdf)
+  nominal 1.22 m lanes with 5 cm white lines are fitted to the space between the two OSM edges.
+  The north bend narrows slightly. The polygonal lap length is approximate.
 - **Modelled (OSM):** the arch w217851530 (27 m on a 25 × 11.5 m base, opening 11 × 9.5 m, long axis 69.7°, passage along
   Kiseleff at 160°), roof w1191615181, passage w1191738378; landmark model `landmarks/bucharest-civic.js` `bArcul`.
 - **Inscriptions:** from Romanian Wikipedia, "Arcul de Triumf din București", section "Arhitectura monumentului" (accessed

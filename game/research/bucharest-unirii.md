@@ -383,6 +383,55 @@ w241369588, w241369345, w899314658, 44.4237, 26.1124) is 600 m outside the playa
 
 ## Documented exceptions
 
+- **Strada Columbelor 2, Corp 3.** The [annotated site plan](https://catalogbucuresti.info/img/21465/66713.jpg)
+  identifies [w1072534890](https://www.openstreetmap.org/way/1072534890) as the curved street wing,
+  separate from the long hall numbered 8. ARCEN Catalog București 21465 records one floor, 4 m and
+  a terrace. [Stefania Burlacu’s photograph](https://catalogbucuresti.info/img/21465/66931.jpg)
+  of 30 April 2022 shows a pale render, a grey plinth, a pair of small high windows and a group
+  of three farther around the bend. Their sizes and spacing are estimates along the mapped edges.
+  The lower ochre utility enclosure has no distinct footprint here.
+- **Calea Călărașilor 99, Corp 2.** ARCEN Catalog București 3708 identifies the rear house,
+  [w1173271586](https://www.openstreetmap.org/way/1173271586), as P+1+M. The
+  [street view over the derelict front house](https://catalogbucuresti.info/img/3708/12903.jpeg)
+  and the [view along the yard](https://catalogbucuresti.info/img/3708/12904.jpeg)
+  show two full floors, a tiled roof with a hip to the right, and two small rectangular dormers
+  (Alberto Groșescu, 11 February 2018). The model treats the listed 5 m as approximate eaves height.
+  The 2.2 m rise, simplified hip, dormer dimensions and lilac panel spacing are visual estimates.
+  Neither the street building nor the extension behind the house inherits this profile.
+- **Calea Călărașilor 99, street block.** ARCEN 3707 describes the
+  [old cottage](https://catalogbucuresti.info/img/3707/12897.jpeg) as a single floor in 2018.
+  The [street view](https://www.propertyindex.ro/uploads/2023/12/Calea-Calarasi-99-Patrimoniu-Arhitectural-Property-Index-2.jpg)
+  in the December 2023 Property INDEX gallery shows a replacement. A
+  [close view](https://www.propertyindex.ro/uploads/2023/12/Calea-Calarasi-99-Patrimoniu-Arhitectural-Property-Index-4.jpg)
+  shows the number 99. Its [east elevation](https://www.propertyindex.ro/uploads/2023/12/Calea-Calarasi-99-Patrimoniu-Arhitectural-Property-Index-3.jpg)
+  has recessed balconies where [w245117553](https://www.openstreetmap.org/way/245117553) steps in,
+  with the older lilac rear house visible beyond. A
+  [plan view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189760/300180)
+  shows the long flat roof south of the tiled hip. [RIEVA](https://rieva.ro/cladire/85238-calea-calarasilor-99)
+  corroborates the visible three floors. The source retains the literal OSM `building:levels=S+P`,
+  which provides no numeric level count to the district pack. Only the 12.8 m fallback profile is
+  replaced. The model estimates 10.1 m overall from the 8.23 m front and the proportions in the
+  frontal photo. The setbacks, railings and bay sizes are approximate. The district gate stays generic.
+
+- **Calea Călărașilor 65–67.** The [west aerial tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189761/300174)
+  and [east tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189761/300175)
+  show a narrow red roof at the seam, an open drive and then a wider roof. The [ARCEN street view](https://catalogbucuresti.info/img/3675/thumbnail/12791_300x300.jpeg)
+  confirms their order. The marker for no. 67 is one frontage west. Its listed heritage ID B-II-m-B-18361
+  belongs to [w236368847](https://www.openstreetmap.org/way/236368847). The model retains the mapped
+  single storey and gives its [restored street wall](https://catalogbucuresti.info/img/3675/thumbnail/12794_300x300.jpeg)
+  five windows with moulded heads and a low parapet. The [iron entrance](https://catalogbucuresti.info/img/3675/thumbnail/12793_300x300.jpeg)
+  spans the gap to [w236368856](https://www.openstreetmap.org/way/236368856), no. 65.
+  Compare the [2018 orange finish](https://catalogbucuresti.info/img/3673/thumbnail/12786_300x300.jpeg)
+  with the [grey street end](https://www.mapillary.com/app/?pKey=321561566042985&focus=photo) and
+  [buff return](https://www.mapillary.com/app/?pKey=1216733235464174&focus=photo) photographed by
+  jthnz in December 2019. The blank lower wall and single broad upper window identify the same house.
+  At the west end, [w236368849](https://www.openstreetmap.org/way/236368849) is a 3 m wide outline tagged
+  only as a building. The [metal entrance and courtyard](https://catalogbucuresti.info/img/3673/thumbnail/12787_300x300.jpeg)
+  and [westbound view](https://www.mapillary.com/app/?pKey=1120288531824654&focus=photo)
+  show no separate two-storey frontage. The [joint yard review](calarasi-yards.md) places the closed
+  gate behind the simulated sidewalk. Its 2.35 m jambs, the 7.2 m overall height of no. 65, the simplified
+  roof ends, parapet and ironwork are estimates. There is no wall colour observation for the gate.
+
 - **Planșeul Unirii works.** Since 2023 vehicles over 3.5 t are banned on the slab; its reconstruction started in 2024–25
   (final stage in summer 2026, completion expected end-2026), with restrictions round Pasajul Unirii; the fountain shows
   stopped at the end of June 2025 and the square's fountains were decommissioned [planseu_2026] [planseu_60pct]

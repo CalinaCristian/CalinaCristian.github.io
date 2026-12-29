@@ -1,0 +1,27 @@
+{
+  "w203592791": {
+    "colour": "#DFDDDA",
+    "source": "https://realkom.ro/img/attachment/5034/realkom-agentie-imobiliara-1-mai-oferta-vanzare-apartament-3-camere-arcul-de-triumf-641820d54c162.JPG",
+    "note": "Strada Nicolae Racotă 8, Bl. 76A, OSM address node n2390783031. Realkom listing 5034 explicitly gives number 8, fifth floor of ten. Its final exterior photo shows the corner of the rectangular tower between the tan end wall and the adjoining stepped balconies at 12–14. Light grey-white render beside the narrow vents and around the corner windows. The coral balcony panels and dark plinth are separate finishes. Estimate from the shaded wall, excluding the sunlit white glazing surrounds."
+  },
+  "w488056483": {
+    "colour": "#DCD3BF",
+    "source": "https://realkom.ro/img/attachment/5034/realkom-agentie-imobiliara-1-mai-oferta-vanzare-apartament-3-camere-arcul-de-triumf-641820d401dc4.JPG",
+    "note": "The stepped apartment block immediately east of Nicolae Racotă 8, by OSM address node n2390778818 (12–14). Realkom listing 5034, fifth-floor view out of no. 8 across the rear court towards Stolnicului. The near right-hand flank steps back twice, with the buff-banded block beyond and the rear garden in front. Pale cream wall between white balcony faces with faded turquoise strips. The exterior photo ending 641820d54c162.JPG shows the adjoining pale block to the right of Bl. 76A. Estimate of the courtyard wall only."
+  },
+  "w156987801": {
+    "colour": "#E7E7D9",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189697/300115",
+    "note": "Aleea Locotenent Aviator Gheorghe Stâlpeanu, Bl. 8. The two staggered wings north of the U-shaped block, beside OSM n3148343030. Esri World Imagery Wayback release 12718, oblique view. The exposed southwest end walls below the orange tiled hips show warm off-white plaster with small dark openings. Estimate from both visible end faces, excluding the tiles, eaves and clipped highlights. Release 64001 also shows the narrow pale returns. Direct sunlight limits colour precision and the main entrances are hidden."
+  },
+  "w156988005": {
+    "colour": "#F1E9D3",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189698/300114",
+    "note": "The large U-shaped footprint between Bl. 8 on Aleea Stâlpeanu and the back of Alia Apartments, west of Corp B. Esri World Imagery Wayback release 12718. The oblique view reveals the long courtyard elevation along the diagonal at upper right, with several rows of dark windows in a warm pale cream field below the dark flat roof. Estimate from plaster between openings only. Bright sunlight affects the tint and the outside elevations are not visible."
+  },
+  "w384221042": {
+    "colour": "#D6C6AC",
+    "source": "https://catalogbucuresti.info/img/8299/28777.jpg",
+    "note": "Rear hipped house on the Șonțu 2 plot, to the right of the arched villa at 2A in Ioana Bădoiu’s ARCEN photographs 28777 and 28778, 10 November 2019. The dark hipped roof between no. 2A and the orange roof of Uruguay 11 matches the east rectangle on Esri Wayback release 12718 tile 19/189695/300129. Warm sand-coloured wall under the hip, partly obscured by branches. This estimate excludes the low street annex at w384221043 and the red-framed arched villa itself."
+  }
+}

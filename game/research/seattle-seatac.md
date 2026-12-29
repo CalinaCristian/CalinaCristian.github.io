@@ -117,6 +117,8 @@ sidewalk and stands alone against the barrier. Colliders follow the wall and ban
 
 ## 6. Buildings, hotels and car parks
 
+The [district height ledger](seattle-building-heights.md) covers the full pack. The City of SeaTac building layer and a separate USGS LiDAR check support 741 height estimates, 675 published floor counts and 499 roof form changes. The hotel and route inventory below covers a smaller area.
+
 - **Hotels** get their own name as the sign and a windowed block facade (the "principal occupant" rule in
   `world-buildings.js`): Hilton (r5186200, white 3–4-storey wings behind trees), Radisson (w314940617, 7 storeys), Ramada
   (w374790721, cream stucco, arched windows), Red Roof Inn (w246328444, 4 storeys), Skybridge hotel (w246328436, 12-storey

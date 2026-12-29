@@ -1,0 +1,240 @@
+{
+  "w199684885": {
+    "colour": "#d1bf9f",
+    "source": "https://wikimapia.org/3899787/Camin-Leu-C",
+    "note": "Leu C, south of Leu A. Light beige wall around the rectangular openings."
+  },
+  "w32112188": {
+    "colour": "#e1ddce",
+    "source": "https://international.upb.ro/on-campus/accommodation",
+    "note": "The residence marked Leu A on the university accommodation page. Pale main walls at the stair entrance."
+  },
+  "w170952561": {
+    "colour": "#a06852",
+    "source": "https://wikimapia.org/5408350/ro/Corp-A-Facultatea-de-Electronic%C4%83-Telecomunica%C8%9Bii-%C8%99i-Tehnologia-Informa%C8%9Biei",
+    "note": "ETTI at Leu. The long brick upper block dominates the light concrete around the entry.",
+    "material": "brick"
+  },
+  "w246409113": {
+    "colour": "#ae684d",
+    "source": "https://www.spatii-de-birouri.ro/bucuresti-cotroceni-business-center",
+    "note": "Cotroceni Business Center. Red brick between dark window strips on the boulevard frontage at Iuliu Maniu 7.",
+    "material": "brick"
+  },
+  "w246409110": {
+    "colour": "#77868c",
+    "source": "https://www.spatii-comerciale-romania.ro/inchiriere-vanzare/bucuresti/sector/sector-6",
+    "note": "Samsung service frontage, Iuliu Maniu 7, seen beside the Dristor shop. Grey reflective glass."
+  },
+  "w309755453": {
+    "colour": "#c7ac91",
+    "source": "https://www.booking.com/hotel/ro/yesterday.en-gb.html",
+    "note": "Hotel Yesterday. Beige panels between reflective openings on the entrance elevation, with darker terracotta trim."
+  },
+  "w256806130": {
+    "colour": "#9a9da0",
+    "source": "https://travelminit.ro/sir-orhideea-hotel-bucuresti",
+    "note": "Sir Orhideea on Șoseaua Orhideelor. Grey panel field on the main façade."
+  },
+  "w303678264": {
+    "colour": "#64839a",
+    "source": "https://playresponsibly.ro/dezbateri/novomatic-nu-se-mandreste-cu-activitatea-din-romania-care-sunt-pietele-considerate-in-crestere-pentru-gigantul-austriac-1122",
+    "note": "Novomatic Romania. Reflective blue curtain wall on the office volume facing DN1.",
+    "material": "glass"
+  },
+  "w813193384": {
+    "colour": "#89a6a2",
+    "source": "https://ibani.stirileprotv.ro/transporturi/cand-va-fi-data-in-folosinta-linia-de-cale-ferata-gara-de-nord-aeroportul-otopeni-marti-s-au-facut-primele.html",
+    "note": "Rail station envelope. Green framing over light glazing, as also documented in bucharest-otopeni.md. Dedicated station geometry takes precedence."
+  },
+  "r16476195": {
+    "colour": "#869ba7",
+    "source": "https://stirileprotv.ro/stiri/actualitate/lucrarile-de-modernizare-la-aeroportul-otopeni-au-fost-receptionate-a-fost-construita-o-noua-cale-de-rulare-a-aeronavelor.html",
+    "note": "Airport parent outline. Blue-grey glazing below pale arched bays at departures. The estimate is for that frontage alone, not the airside fingers."
+  },
+  "w259171750": {
+    "colour": "#d96032",
+    "source": "https://panoramax.xyz/#focus=pic&seq=233a61e6-c60a-4959-b7d6-5673582df895&pic=d2fbbe55-cba3-4cc8-958a-54ba3d52ad13",
+    "note": "Northbound DN1, between Strada Zborului and the Ramada. Burnt orange ribbed roadside elevation with darker upper trim. Panoramax, ldubost, July 2026, CC BY-SA 4.0."
+  },
+  "w918040920": {
+    "colour": "#e6e3da",
+    "source": "https://panoramax.xyz/#focus=pic&seq=233a61e6-c60a-4959-b7d6-5673582df895&pic=215294ab-cf61-4c9c-9ffa-8c1ae49afae4",
+    "note": "East Rompetrol beside the footbridge. Pale shop wall with orange trim behind the pump canopy. Panoramax, ldubost, July 2026, CC BY-SA 4.0."
+  },
+  "w918040923": {
+    "colour": "#deded7",
+    "source": "https://panoramax.xyz/#focus=pic&seq=233a61e6-c60a-4959-b7d6-5673582df895&pic=444395d5-59a5-4616-b62b-c3fc7911bf65",
+    "note": "West Rompetrol shop. Off-white end wall with a broad dark lower band behind the pumps. Panoramax, ldubost, July 2026, CC BY-SA 4.0."
+  },
+  "w312546996": {
+    "colour": "#c2c4c5",
+    "source": "https://panoramax.xyz/#focus=pic&seq=233a61e6-c60a-4959-b7d6-5673582df895&pic=3ea7f716-1898-489b-9d94-7d24a1645a52",
+    "note": "First roadside volume north of the west Rompetrol. Alternating pale and light grey panels above continuous glass. Panoramax, ldubost, July 2026, CC BY-SA 4.0."
+  },
+  "w153453729": {
+    "colour": "#e9dfca",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/189737/300092",
+    "note": "Regie. U6. Pale warm finish on the west window grid above the trees. Oblique wall near tile pixel 239, 114. Esri World Imagery."
+  },
+  "w153453732": {
+    "colour": "#e4d1b6",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/189738/300092",
+    "note": "Regie. U5. Cream grid and light peach end return immediately south of U6. Oblique wall near tile pixel 232, 5. Esri World Imagery."
+  },
+  "w153453734": {
+    "colour": "#efe5d2",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/189738/300092",
+    "note": "Regie. U4. Sunlit pale west gable and warmer recessed end on the river side. Oblique wall near tile pixel 220, 176. Esri World Imagery."
+  },
+  "w153453736": {
+    "colour": "#eac5ac",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/189738/300093",
+    "note": "Regie. U3. Light peach return between sections at the bend on the river. Oblique wall near tile pixel 148, 223. Esri World Imagery."
+  },
+  "w153449931": {
+    "colour": "#d8d6c9",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/189737/300092",
+    "note": "Regie. P1. West-facing grid of light, cool piers over shadowed rows. Oblique wall near tile pixel 20, 221. Esri World Imagery."
+  },
+  "w153449934": {
+    "colour": "#ebdcc8",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/189738/300091",
+    "note": "Regie. P2. Warm off-white south face along the water, west of the P1 wing. Oblique wall near tile pixel 100, 95. Esri World Imagery."
+  },
+  "w1217774935": {
+    "colour": "#e8e6dd",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94874/150043",
+    "note": "Politehnica. Corp JE. Pale repeated uprights down the west-facing side of the long narrow spine. Oblique wall near tile pixel 17, 119. Esri World Imagery."
+  },
+  "w1217774940": {
+    "colour": "#e3e2d8",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94875/150042",
+    "note": "Politehnica. Corp JF. White rectangular bays facing the road at the south end. Oblique wall near tile pixel 227, 30. Esri World Imagery."
+  },
+  "w1217774937": {
+    "colour": "#e5d6c1",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94873/150044",
+    "note": "Politehnica. Corp JL. Warm pale window surrounds on the courtyard side of the eastern wing. Oblique wall near tile pixel 41, 255. Esri World Imagery."
+  },
+  "w191047731": {
+    "colour": "#dfd9ca",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94874/150043",
+    "note": "Politehnica. Corp JD. Pale narrow west-facing return beside the horizontal connecting gallery. Oblique wall near tile pixel 178, 97. Esri World Imagery."
+  },
+  "w1217713450": {
+    "colour": "#d4c3ab",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94874/150041",
+    "note": "Politehnica. Corp AN. Light buff narrow end strips and piers on the west side of the auditorium wing. Oblique wall near tile pixel 34, 224. Esri World Imagery."
+  },
+  "w28240564": {
+    "colour": "#e8dfd1",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94874/150044",
+    "note": "Politehnica. Sala Sport. Pale repeating window divisions at the end opposite the outdoor court. Oblique wall near tile pixel 195, 42. Esri World Imagery."
+  },
+  "w1068718499": {
+    "colour": "#e5dfd3",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94879/150047",
+    "note": "Iuliu Maniu. Geniului 2. Warm white uprights and pale bands facing the Leu court. Oblique wall near tile pixel 73, 190. Esri World Imagery."
+  },
+  "w452377555": {
+    "colour": "#ede3d4",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94878/150040",
+    "note": "Iuliu Maniu. 6C. Cream bay surrounds on the west gable across the narrow access from the forecourt. Oblique wall near tile pixel 99, 249. Esri World Imagery."
+  },
+  "w153453728": {
+    "colour": "#eddac4",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94869/150047",
+    "note": "Grozăvești. U2. Warm cream river-facing end with darker recess beside U3. Oblique wall near tile pixel 45, 144. Esri World Imagery."
+  },
+  "w153453727": {
+    "colour": "#eee3cd",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94869/150047",
+    "note": "Grozăvești. U1. Very pale end wall facing the Dâmbovița. Oblique wall near tile pixel 123, 152. Esri World Imagery."
+  },
+  "w740780913": {
+    "colour": "#53616a",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94869/150048",
+    "note": "Grozăvești. Slate glazing on the narrow northwest-facing side of the tower nearest the bridge. Oblique wall near tile pixel 31, 95. Esri World Imagery."
+  },
+  "w661134294": {
+    "colour": "#62727a",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94869/150048",
+    "note": "Grozăvești. Reflective grey-blue banding on the curved river side of the second volume. Oblique wall near tile pixel 29, 179. Esri World Imagery."
+  },
+  "w925541076": {
+    "colour": "#eae7df",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94870/150047",
+    "note": "Grozăvești. White grid of piers across stacked windows on the west face of the riverside building. Oblique wall near tile pixel 195, 162. Esri World Imagery."
+  },
+  "w442709750": {
+    "colour": "#e2c7a2",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94871/150047",
+    "note": "Grozăvești. Buff west bays beside the paved car park. Oblique wall near tile pixel 152, 75. Esri World Imagery."
+  },
+  "w442709748": {
+    "colour": "#d4c9af",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94871/150047",
+    "note": "Grozăvești. Light cream divisions around openings at the western end of the short southwest wing. Oblique wall near tile pixel 91, 114. Esri World Imagery."
+  },
+  "w741025125": {
+    "colour": "#e2d4bb",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94871/150048",
+    "note": "Grozăvești. Beige vertical fins on the short north block beside the curving boulevard. Oblique wall near tile pixel 27, 139. Esri World Imagery."
+  },
+  "w213364599": {
+    "colour": "#ece8dc",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94871/150048",
+    "note": "Grozăvești. Very pale uprights on the long west side facing the adjacent short block. Oblique wall near tile pixel 38, 200. Esri World Imagery."
+  },
+  "w80036986": {
+    "colour": "#e9dcc7",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94872/150048",
+    "note": "Grozăvești. Light cream window surrounds below the north-south red roof across the road. Oblique wall near tile pixel 210, 74. Esri World Imagery."
+  },
+  "w312139192": {
+    "colour": "#f1e7d5",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94872/150047",
+    "note": "Grozăvești. Light stucco-coloured west wall with a narrow stack of openings under the red tile roof. Oblique wall near tile pixel 142, 119. Esri World Imagery."
+  },
+  "w312139191": {
+    "colour": "#e7cbae",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94872/150047",
+    "note": "Grozăvești. Peach-coloured reveal along the narrow reverse side of the triangular block. Oblique wall near tile pixel 198, 109. Esri World Imagery."
+  },
+  "w925541074": {
+    "colour": "#e7e5df",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94872/150046",
+    "note": "Grozăvești. Bl. 1. Alternating pale piers and window strips over the courtyard. Oblique wall near tile pixel 218, 152. Esri World Imagery."
+  },
+  "w105581529": {
+    "colour": "#e0ddd3",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94872/150047",
+    "note": "Grozăvești. Bloc Enel. Narrow white divisions at the south end of the west elevation. Oblique wall near tile pixel 20, 228. Esri World Imagery."
+  },
+  "w105581401": {
+    "colour": "#e4e1d6",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94873/150045",
+    "note": "Grozăvești. UCECOM. Pale west gable visible through the gap at the bend. Oblique wall near tile pixel 60, 32. Esri World Imagery."
+  },
+  "w105581494": {
+    "colour": "#eae8e1",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94873/150046",
+    "note": "Grozăvești. Pale ordered bays on the western side of the Artifex building. Oblique wall near tile pixel 12, 43. Esri World Imagery."
+  },
+  "w105581427": {
+    "colour": "#e5dfd5",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94873/150045",
+    "note": "Grozăvești. Cămin Artifex. Bright plaster-coloured bays on the tall section above the trees. Oblique wall near tile pixel 176, 150. Esri World Imagery."
+  },
+  "w213364602": {
+    "colour": "#dfd5bd",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94873/150047",
+    "note": "Grozăvești. Southern university wing. Light ochre vertical rhythm at the southwest end. Oblique wall near tile pixel 82, 185. Esri World Imagery."
+  },
+  "w757056714": {
+    "colour": "#e2d9d4",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94873/150047",
+    "note": "Grozăvești. Grey-white west side with muted red accents between projecting white sections. Oblique wall near tile pixel 192, 230. Esri World Imagery."
+  }
+}

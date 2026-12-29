@@ -1,0 +1,9 @@
+# Three street fronts on Strada Știrbei Vodă
+
+The façades in the Cișmigiu visit follow Monica Buică’s 19 October 2019 photographs for ARCEN. The [inventory ledger](evidence/bucharest-visits/arcen.tsv) identifies the OSM buildings and records the published floor and height information. The three also use these heights in Romană. The individual street models currently appear in the visit.
+
+* [No. 23](https://catalogbucuresti.info/img/7411/26294.jpg), pin 7411, `w1465245673`. The 25 m block has a narrow glazed stair bay to the left, bars over the ground-floor windows and an overhang below four tiers of loggias to the right. The model uses three short faces for the curve and compresses the upper setback into two smaller window rows.
+* [No. 29](https://catalogbucuresti.info/img/7408/26284.jpg), pin 7408, `w1465245671`. The 16 m block has a warm masonry base, two stacks of balconies with short metal returns and two vertical groups of inset windows. The rounded balconies at the far left of the image belong to the next elevation. The low basement grilles use the existing OSM solid as their backing.
+* [Domus, No. 36](https://catalogbucuresti.info/img/7398/26253.jpg), pin 7398, `w185845393`. The photograph and [the building listing](https://www.spatii-de-birouri.ro/bucuresti-domus-business-center) support the ribbon windows and upper setback. The inventory gives 22 m. The six glazed rows over the undercroft have metal dividers and projecting shades. The entrance follows the street grade. The dark rear surface approximates a recessed lobby and preserves the solid collision boundary. The OSM classification remains unchanged.
+
+The reference photographs establish the arrangement. Opening dimensions, glass tint, railing spacing, weathering and depths are estimates. The original roof meshes remain in place. Changes are confined to the street elevations. The renders retain foreground trees even where they obscure the reference view.

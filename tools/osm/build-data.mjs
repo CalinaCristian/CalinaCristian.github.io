@@ -86,6 +86,7 @@ import { footprintCoverage, simpleFootprint, uncrossFootprint, bakeAssembly, bak
 import { sourceRing } from './source-footprints.mjs';
 import { sourcePartHeightReview } from './source-height-review.mjs';
 import { parseMeasure, makeRoofProfile, roofMesh, visibleRoofMesh, roofSignature } from '../../game/src/building-roofs.js';
+import { buildingColour, retainWayColours } from '../../game/src/building-colours.js';
 import { ShapeUtils, Vector2 } from '../../game/vendor/three.module.min.js';
 import { resolveRoadAccess } from '../../game/src/road-access.js';
 import { sourcePassages } from './source-passages.mjs';
@@ -130,16 +131,6 @@ const ROAD_CLASSES = ['motorway', 'motorway_link', 'trunk', 'trunk_link', 'prima
 const STYLES = ['interwar', 'eclectic', 'civic', 'bloc', 'glass', 'house', 'shop', 'plain', 'church'];
 const ROOFS = ['flat', 'pyramid', 'gabled', 'dome', 'hipped', 'skillion', 'mansard'];
 const FURN_KINDS = ['bench', 'waste_basket', 'bollard', 'post_box', 'bicycle_parking', 'drinking_water', 'fountain', 'fire_hydrant', 'recycling', 'telephone', 'vending_machine', 'picnic_table', 'advertising'];
-const CSS_COLOURS = { white: '#f2f0ea', black: '#2e2e2e', grey: '#9a9a96', gray: '#9a9a96', lightgrey: '#c9c8c3', lightgray: '#c9c8c3', darkgrey: '#5f5f5c', darkgray: '#5f5f5c', silver: '#b8bcc0',
-    red: '#a8513a', darkred: '#7a3326', maroon: '#7a2f2f', brown: '#7b5a43', darkbrown: '#5a4030', yellow: '#e3cb7a', lightyellow: '#efe2a8', beige: '#dccbaa', cream: '#efe6cc', ivory: '#efe9d8', tan: '#c9b08a',
-    orange: '#d38a52', blue: '#5b7ca3', lightblue: '#9db8d0', darkblue: '#34507a', green: '#6f8f5f', lightgreen: '#a5c08f', darkgreen: '#3f5f3a', pink: '#dba6a0', salmon: '#e09a80', terracotta: '#b5603e', sand: '#d8c49a', ochre: '#c89b4a', khaki: '#c3b57f', olive: '#80804a', gold: '#c8a54a', teal: '#3f7f7f', purple: '#7a5a8a', violet: '#8a6aa0' };
-function normColour(v) {
-    if (!v) return '';
-    v = String(v).trim().toLowerCase().split(';')[0];
-    if (/^#[0-9a-f]{6}$/.test(v)) return v;
-    if (/^#[0-9a-f]{3}$/.test(v)) return '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
-    return CSS_COLOURS[v.replace(/[\s_-]/g, '')] || '';
-}
 const MATERIAL_COLOUR = { brick: '#a65f45', stone: '#c9bfae', sandstone: '#d4c29a', limestone: '#ddd5c2', wood: '#9a7552', timber_framing: '#d9cdb5', metal: '#9ea4a9', concrete: '#b3b0a8', plaster: '#e4dccb', glass: '' };
 const POI_KINDS = SHARED_POI_KINDS; // (poi-kinds.mjs: append only, world.js reads kinds by index)
 const AREA_KINDS = ['water', 'park', 'grass', 'forest', 'scrub', 'pitch', 'cemetery', 'residential', 'industrial', 'commercial', 'retail', 'railway', 'parking', 'apron', 'runway', 'construction', 'track', 'clay', 'turf', 'hard', 'pool', 'yard'];
@@ -813,10 +804,12 @@ function buildCity(cityId, did) {
                 // (round 3, BACKLOG r2-builder-default-heights) the palette ESTIMATE of a guessed "glass curtain wall" style
                 // (#5e7f8c on Hotel Minerva) is only a colour for a building the build draws as glass: remembered here, dropped
                 // below once the style is known (reviewed `facade_hex` and tagged colours always stay)
-                if (!hex(rs.facade_hex) && !b.facade_hex && b.facade_hex_est && fc === b.facade_hex_est && /glass curtain/i.test(b.style_est || '') && t['building:colour'] == null) t.__glassEstimateColour = String(fc).toLowerCase();
-                ch = set('building:colour', fc) || ch;
+                if (!buildingColour(t, 'building')) {
+                    if (!hex(rs.facade_hex) && !b.facade_hex && b.facade_hex_est && fc === b.facade_hex_est && /glass curtain/i.test(b.style_est || '') && t['building:colour'] == null) t.__glassEstimateColour = String(fc).toLowerCase();
+                    ch = set('building:colour', fc) || ch;
+                }
                 ch = set('roof:shape', roofShape(rs.roof) ?? b.roof_shape ?? b.roofShape) || ch;
-                ch = set('roof:colour', b.roof_colour ?? b.roofColour) || ch;
+                if (!buildingColour(t, 'roof')) ch = set('roof:colour', b.roof_colour ?? b.roofColour) || ch;
                 ch = set('min_height', b.min_height) || ch;
                 if (ch) applied++;
             }
@@ -1231,9 +1224,9 @@ function buildCity(cityId, did) {
         let name = t.name || '';
         let brand = t.brand || '';
         if (t.tourism || t.historic || (h > 60)) flags |= 4;
-        let colour = normColour(t['building:colour'] || t['building:color']) || MATERIAL_COLOUR[(t['building:material'] || '').split(';')[0]] || '';
+        let colour = buildingColour(t, 'building') || MATERIAL_COLOUR[(t['building:material'] || '').split(';')[0]] || '';
         if (t.__glassEstimateColour && style !== 'glass' && String(colour).toLowerCase() === t.__glassEstimateColour) colour = ''; // (round 3: see the research enrichment)
-        let roofColour = normColour(t['roof:colour'] || t['roof:color']) || (/tile|clay/.test(t['roof:material'] || '') ? '#9c5a3c' : /metal|tin|copper/.test(t['roof:material'] || '') ? (t['roof:material'] === 'copper' ? '#6f9a86' : '#7d848a') : '');
+        let roofColour = buildingColour(t, 'roof') || (/tile|clay/.test(t['roof:material'] || '') ? '#9c5a3c' : /metal|tin|copper/.test(t['roof:material'] || '') ? (t['roof:material'] === 'copper' ? '#6f9a86' : '#7d848a') : '');
         if (!roofColour && rb.aerColour !== undefined) {
             const measurement = rb.aerColour;
             if (Number.isFinite(measurement.confidence) && measurement.confidence >= 0.65 && /^#[0-9a-f]{6}$/i.test(measurement.hex || '')) { roofColour = measurement.hex.toLowerCase(); aerialStats.colour++; }
@@ -1575,6 +1568,7 @@ function buildCity(cityId, did) {
         const literal = parseMeasure(t.height) > 0, osmHeight = parseMeasure((t.__originalDimensions || t).height) > 0;
         const heightSource = osmHeight ? 'OSM height' : t.__hRes === 1 ? (literal ? 'research height' : 'research storeys estimate') : t.__hRes === 2 ? 'research estimate' : num(t['building:levels']) > 0 ? 'OSM building:levels estimate' : 'style estimate';
         b.roofProfile = makeRoofProfile({ tags: t, ring: b.ring, holes: b.holes, triangulate: triangulateSourceRoof, shape: ROOFS[b.roof], height: b.h, minHeight: b.minH, heightSource, heightIsTotal: literal });
+        retainWayColours(b.roofProfile, t);
         b.h = b.roofProfile.totalM;
         outBuildingRoofProfiles[i] = b.roofProfile;
     }

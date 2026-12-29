@@ -1,0 +1,5 @@
+# Calea Moșilor, next to Cavafii Vechi 17
+
+[Way 1078908519](https://www.openstreetmap.org/way/1078908519) shares the return of [the corner building](https://www.openstreetmap.org/way/1078908518). The unnumbered property on the right of number 17 fits ARCEN inventory 3489. That 2017 survey describes one level with a flat terrace and estimates a height of 4 m from the opaque boundary. See Bogdan Romee’s [street photograph](https://catalogbucuresti.info/img/3489/12115.jpeg) and [view toward the corner](https://catalogbucuresti.info/img/3489/12116.jpeg), and the [Mapillary view](https://www.mapillary.com/app/?pKey=2878501209088577&focus=photo).
+
+The Old Town backdrop used to show an invented multi-storey shop. The model keeps the OSM ring, estimates the roof at 4 m above the uphill edge and places corrugated hoarding on the street faces. The empty sign panel is scenery and its dimensions are approximate. The second frame above the adjoining building falls outside this ring. The fence hides the building behind it. The roof surface, setbacks and actual wall finish remain uncertain. Keep the wall colour unresolved.

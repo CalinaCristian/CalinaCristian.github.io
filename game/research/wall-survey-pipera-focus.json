@@ -1,0 +1,22 @@
+{
+  "w547396762": {
+    "colour": "#ebe8de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/7110/19/189668/300154",
+    "note": "Strada Caierului 14. The square two-storey house on the west side of the lane, just above the roof turning west toward Țintea. The east wall beside the opening below the brown roof is off-white. In Esri World Imagery Wayback 12718 on the same tile the south return is also light. The brown sloping roof over the bright wall in the foreground near pixel (1260, 1790) of https://commons.wikimedia.org/wiki/File:Avia%C8%9Biei,_Bucharest,_Romania_-_panoramio_(1).jpg aligns with this outline. Lucian Duma, 3 June 2014, CC BY-SA 3.0, view 257° at about 146 m. Estimate from the exposed upper walls."
+  },
+  "w1284446106": {
+    "colour": "#eee9db",
+    "source": "https://commons.wikimedia.org/wiki/File:Avia%C8%9Biei,_Bucharest,_Romania_-_panoramio_(1).jpg",
+    "note": "West of the end of Strada Cerceilor, the footprint mapped as La Radu Voința. Near pixel (1100, 1440) of the 2592 × 1936 original, the warm off-white east gable is under a grey ridge, between the long tennis building and the cream house with a balcony against the cemetery trees. View 251° at about 234 m from the published camera position. The east–west ridge meeting the rear roof is also visible at the upper right of https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/11060/19/189669/300152 and left edge of tile 300153. Upper gable only. This does not establish the current terrace finish. Lucian Duma, 3 June 2014, Wikimedia Commons, CC BY-SA 3.0."
+  },
+  "w180556795": {
+    "colour": "#d6d4ce",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/7110/19/189720/300141",
+    "note": "Bl. 1, the long north–south five-storey block immediately north of Bl. I3 and west of the school. Light grey-white east wall around the repeated narrow windows, with darker recessed bays. The opposite long wall appears in strong sunlight to the left of the roof in Esri World Imagery Wayback 12718 on the same tile. Estimate from the east elevation in Wayback 7110."
+  },
+  "w912691435": {
+    "colour": "#e0dacf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/7110/19/189719/300141",
+    "note": "The southern arm of the school immediately east of Bl. 1, attached to the crosswise wing w912691434. In the lower right the warm off-white east wall frames long rows of windows facing the inner grounds. The south end and the visible lower part of this wall continue onto tile 189720/300141. Esri World Imagery Wayback 7110, sunlit wall only."
+  }
+}

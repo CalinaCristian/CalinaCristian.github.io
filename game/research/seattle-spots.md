@@ -82,8 +82,7 @@ looking at the sign). Pike Place is car-free in the scene by design: a car-free 
   panoramas.
 - Rachel (n3559896932; 36 × 66 × 16 in, 250 kg), Gum Wall (n2443738130, n2397493563; 2024: 54 ft × 8 ft, densest 0.5–2.4 m),
   original Starbucks (n2397461017, 1912 Pike Pl, east side, narrow front with pale band sign), Corner Market and Sanitary
-  Market (w206858876, w206858888, r5402577; 11.1 m; Corner Market buff with brick-red panels, round-arched top windows,
-  green canopy), MarketFront (w184870424) and its viewpoints, Victor Steinbrueck Park (w14026690) with its two poles at
+  Market (w206858876, w206858888), MarketFront (w184870424) and its viewpoints, Victor Steinbrueck Park (w14026690) with its two poles at
   their nodes (n3211770167 Farmer's Pole 50 ft, n3211770169 untitled, height not mapped). Also matched: Beecher's, Mr. D's,
   Sur La Table and Cafe Campagne on Post Alley, the POST ALLEY banner, brick paving.
 - Steinbrueck Park is level at −5.7 relative: the DEM gives 30.7–31.5 m at 24 points over the whole park.

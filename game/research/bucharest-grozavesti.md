@@ -1,5 +1,8 @@
 # Bucharest — Grozăvești & Politehnica (`grozavesti`): research dossier
 
+[Building sections for Politehnica metro, The ARC and Leu A](grozavesti-sections.md)
+document the underground station, floor counts and estimated roof heights.
+
 The reference for why the Grozăvești district looks the way it does: facts about the real place, their sources, the
 estimates the game makes where no source exists, and the places where it knowingly differs from OSM.
 

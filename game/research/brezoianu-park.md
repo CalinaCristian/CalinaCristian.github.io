@@ -1,0 +1,12 @@
+# Ion Brezoianu 53B and the second building on parcel 55
+
+The [OSM outline](https://www.openstreetmap.org/way/232501826) has one straight side along Grădina Cișmigiu. Both inventory points fall inside that outline. [The garden view](https://catalogbucuresti.info/img/8494/29291.jpg) shows the junction of two different façades. In the game, a perpendicular from the courtyard corner at (93, −140.2) to the park edge divides the original footprint. The exact property boundary is unknown. The whole ring, the OSM ID and the adjoining buildings remain intact.
+
+| Park side | Evidence | Model |
+| --- | --- | --- |
+| South | [ARCEN 8489](https://catalogbucuresti.info/map/popup-preview?id=8489) at 44.438198, 26.092336. The inventory lists Ion Brezoianu 53B, 1946, D+P+7+2R, 31 m and a pitched roof. [Upper balconies](https://catalogbucuresti.info/img/8489/29278.jpg), [striped canvas](https://catalogbucuresti.info/img/8489/29276.jpg), [lower floors](https://catalogbucuresti.info/img/8489/29277.jpg). | Salmon recesses, two bays with separate screens and glazed enclosures, rendered base, fence, two upper setbacks and low pitched cap. The primary colour record covers the salmon portion visible in the photographs. |
+| North | [ARCEN 8494](https://catalogbucuresti.info/map/popup-preview?id=8494) at 44.438309, 26.092234. Second building on parcel 55, P+2, 10 m and a pitched roof. [Lower openings and brickwork](https://catalogbucuresti.info/img/8494/29292.jpg). | Warm buff scored render, four upper bays, one taller light, brick lintels and dentils over a brick base with a low timber door. The wall estimate for this section is #d5bb99. |
+
+Photographs by Andreia Balaban, 27 October 2019, ARCEN Catalog București. A [second view from above](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189751/300143) shows a shadow over the shorter section. The height records come from the inventory. Roof pitches, projections, bay widths, colours, the number and positions of balcony screens, rear glazing and the precise positions of the two trees are estimates. The park views do not establish the appearance of the entire courtyard.
+
+The collision test checks that the low and high ground outlines have a shared edge and sum to the OSM area. It checks the two reference points, the separately recessed storeys and the two ridge heights with downward rays. A changed source profile or footprint releases this override to the general building renderer.

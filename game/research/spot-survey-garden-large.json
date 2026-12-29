@@ -1,0 +1,12 @@
+{
+  "w1478732491": {
+    "colour": "#b46b49",
+    "source": "https://www.cismigiuparkresidence.ro/wp-content/uploads/2026/11/cladire-apartamente-de-inchiriat-cismigiu-3.png",
+    "note": "Cișmigiu Park Residence, Grigore Cobălcescu 25. Warm russet exposed brick on block B behind the separate curved street building. The project photograph shows six window tiers between the projecting balconies, dark rails and narrow stair glazing. The long axis and shallow returns match the B.1.6 key plan at https://www.cismigiuparkresidence.ro/wp-content/uploads/2023/07/4camere-b16-large-scaled.jpg and the roof in Esri Wayback 12718. The developer confirms 2S+P+5E and 35 apartments at https://www.cismigiuparkresidence.ro/concept-si-arhitectura/ (architecture page). The top pergola is open. Estimate from the brick field, excluding dark slab edges."
+  },
+  "w169867036": {
+    "colour": "#e6decd",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189759/300139",
+    "note": "Esri World Imagery Wayback 12718. Small court wing abutting the south end of Bloc Cireșica, at 44.434108, 26.089526. Warm pale wall on the west side between repeated dark window openings, immediately below the reddish roof. The near-vertical view in release 64001 on the same tile separates the roughly square wing from the long block to the north and the angled wing across the yard. Strong sunlight limits colour precision."
+  }
+}

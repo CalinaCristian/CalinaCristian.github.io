@@ -1,0 +1,17 @@
+{
+  "w658220860": {
+    "colour": "#e9e2d1",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189766/300157",
+    "note": "Esri World Imagery Wayback 12718, lower centre. The long west wall of the rear wing behind Covaci 8 faces the narrow court toward Soarelui 3–5. Warm off-white around the stacked dark window openings under the rust-brown roof. Estimate on the sunlit wall, excluding the church buildings farther south. Wayback 22869 shows the L-shaped footprint and the separate square courtyard of Covaci 10 to the east."
+  },
+  "w1456350537": {
+    "colour": "#e0d6c5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189764/300154",
+    "note": "Esri World Imagery Wayback 22869, left edge. Stavropoleos 6, east return facing the narrow courtyard behind Smârdan 14–16. Pale warm cream wall with repeated dark window openings directly under the stepped eastern edge of the green roof. Compare the same wall in Wayback 4905. Estimate for this visible face, excluding both the reddish roof to the right and the separate west wing facing the cloister."
+  },
+  "w1071303651": {
+    "colour": "#b4a99a",
+    "source": "https://catalogbucuresti.info/img/4065/14467.jpeg",
+    "note": "Strada General Ion Emanoil Florescu, east side of the open court between 13 and 15. The oblique wing with two stacks of paired windows faces the parked cars. Warm grey-beige render on the piers, distinct from its pale blank end and the lower partly exposed brick wall toward 15. Follow the stepped boundary back from the flank of 15 visible in ARCEN 4067, image 14473. ARCEN 4065’s pin is on the separate block across the far end of the court. Catalog București, Raluca Trifa, 2018 survey."
+  }
+}

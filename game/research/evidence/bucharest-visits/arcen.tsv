@@ -1,0 +1,437 @@
+id	scenes	drives	kind	pin	lat	lon	year	address	storeys	height	roof	rise	use	photo
+w170814769	cismigiu		yes	2536	44.435287	26.087373	2018	Calea Plevnei 16	P+6	20	hipped	3.09		https://catalogbucuresti.info/img/2536/8868.jpeg
+w170810043	cismigiu		apartments	2548	44.434022	26.088325	2018	Intr. Vasile Păun 5	D+P+5+M	17	hipped	1.9		https://catalogbucuresti.info/img/2548/8905.jpeg
+w170814767	cismigiu		yes	2551	44.434735	26.088355	2018	Piața Mihail Kogălniceanu 3	P+4	16	hipped	3.52		https://catalogbucuresti.info/img/2551/8915.jpeg
+w163639790	buc-old-town,cismigiu		yes	2556	44.433460	26.092284	2018	Splaiul Independenței 28	D+P+2+M	11	hipped	2.16		https://catalogbucuresti.info/img/2556/8931.jpeg
+w169867028	cismigiu		apartments	2562	44.433699	26.088855	2018	Splaiul Independenței 52	P+2	9	hipped	2.25		https://catalogbucuresti.info/img/2562/8952.jpeg
+w1075487134	buc-old-town	romana,unirii	yes	2585	44.434254	26.099739	2018	Str. Academiei 4-6	P+5	16	flat	0		https://catalogbucuresti.info/img/2585/9047.jpeg
+w163639798	cismigiu		yes	2612	44.433852	26.086701	2018	Str. Grădina cu Cai 1	D+P+1+M	6	hipped	1.5		https://catalogbucuresti.info/img/2612/9148.jpeg
+w167231769	buc-old-town	unirii	yes	2623	44.434151	26.097191	2018	Str. Alexandru Beldiman 2	P+Mz+5+2R	26	flat	0		https://catalogbucuresti.info/img/2623/9198.jpeg
+w659661204	buc-old-town,cismigiu		yes	2629	44.433740	26.092343	2018	Str. Johann Gutenberg 1	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/2629/9215.jpeg
+w1151081655	buc-old-town,cismigiu	unirii	yes	2640	44.433276	26.095115	2018	Str. Lipscani 7	D+P+2	12	hipped	2.48		https://catalogbucuresti.info/img/2640/9238.jpeg
+w163639765	buc-old-town,cismigiu		yes	2653	44.433897	26.091724	2018	Str. Johann Gutenberg 2	D+P+1+M	11	hipped	2.61		https://catalogbucuresti.info/img/2653/9278.jpeg
+w1078908522	buc-old-town	unirii	yes	3500	44.432723	26.106010	2017	Str. Biserica Răsvan 6A	P+2	9	hipped	1.05	home	https://catalogbucuresti.info/img/3500/12148.jpeg
+w1078908518	buc-old-town	unirii	yes	3504	44.432474	26.105742	2017	Str. Cavafii Vechi 17	D+P+4	17	hipped	2.31	home	https://catalogbucuresti.info/img/3504/12163.jpeg
+w417208648	buc-old-town	unirii	yes	3581	44.435343	26.106718	2017	Str. Dimitrie Bolintineanu 9	D+P+4+1R	19	hipped	2.69		https://catalogbucuresti.info/img/3581/12436.jpeg
+w1069679907	buc-old-town	unirii	yes	4045	44.433969	26.104948	2017	Str. Colței 3	P+1+M	10	hipped	2.5		https://catalogbucuresti.info/img/4045/14393.jpeg
+w1069679909	buc-old-town	unirii	yes	4054	44.434040	26.105067	2017	Str. Colței 5	D+P+1+M	9	hipped	2.25	home	https://catalogbucuresti.info/img/4054/14425.jpeg
+w1069679914	buc-old-town	unirii	yes	4058	44.434243	26.105344	2017	Str. Colței 9	P+4+1R+M	19	hipped	2.17		https://catalogbucuresti.info/img/4058/14438.jpeg
+w744561905	buc-old-town	unirii	residential	4059	44.434992	26.106507	2017	Str. Dimitrie Bolintineanu 2	P+4+M	17	hipped	1.85		https://catalogbucuresti.info/img/4059/14441.jpeg
+w1474406759	buc-old-town	unirii	yes	4064	44.433864	26.105915	2018	Str. G-ral Ion Emanoil Florescu 13 (Corp 1)	P+2	11	hipped	2.38		https://catalogbucuresti.info/img/4064/14458.jpeg
+w1071303653	buc-old-town	unirii	yes	4065	44.434040	26.106045	2018	Str. G-ral Ion Emanoil Florescu 13 (Corp 2)	D+P+3	16	hipped	2.64		https://catalogbucuresti.info/img/4065/14463.jpeg
+w1071303642	buc-old-town	unirii	yes	4067	44.433830	26.106208	2018	Str. G-ral Ion Emanoil Florescu 15	S+P+2	12	hipped	1.63	home	https://catalogbucuresti.info/img/4067/14473.jpeg
+w1071303654	buc-old-town	unirii	yes	4079	44.434333	26.106429	2018	Str. Ivo Andric 4	P+2+M	10	hipped	2.5	home	https://catalogbucuresti.info/img/4079/14521.jpeg
+r14272589	buc-old-town	unirii	yes	4080	44.434110	26.106537	2018	Str. Ivo Andric 6	P+1	7	hipped	1.75	home	https://catalogbucuresti.info/img/4080/14526.jpeg
+w1069679913	buc-old-town	unirii	yes	4084	44.434323	26.104979	2017	Str. Slănic 10	D+P	5	hipped	1.25	home	https://catalogbucuresti.info/img/4084/14540.jpeg
+w1069679915	buc-old-town	unirii	yes	4086	44.434407	26.105042	2017	Str. Slănic 12	P+3+M	17	hipped	2.37	home	https://catalogbucuresti.info/img/4086/14546.jpeg
+w1069679916	buc-old-town	unirii	yes	4087	44.434638	26.105281	2017	Str. Slănic 14-18	P+9	29	flat	0	home	https://catalogbucuresti.info/img/4087/14551.jpeg
+w1069679910	buc-old-town	unirii	yes	4092	44.434147	26.104822	2017	Str. Slănic 8	P+1	9	hipped	1.4		https://catalogbucuresti.info/img/4092/14560.jpeg
+w1153352861	buc-old-town,buc-parliament	unirii	yes	5768	44.428415	26.095301	2019	Str. Poenaru Bordea 2(corp 2)	P	3	flat	0		https://catalogbucuresti.info/img/5768/19944.jpg
+w197738513	buc-old-town,buc-parliament	unirii	yes	5789	44.428136	26.095612	2019	Str. Sfinții Apostoli 13	P+4	17	flat	0		https://catalogbucuresti.info/img/5789/19984.jpg
+w197738511	buc-old-town,buc-parliament	unirii	apartments	5790	44.427922	26.096177	2019	Str. Sfinții Apostoli 15	P+4+1R	17	flat	0		https://catalogbucuresti.info/img/5790/19988.jpg
+w497717853	buc-parliament	unirii	yes	5799	44.423505	26.094074	2019	Bd. Regina Maria 66 (Corp 1)	D+P+2	10	hipped	2.07	home	https://catalogbucuresti.info/img/5799/20011.jpg
+w772666549	buc-parliament	unirii	yes	5814	44.423582	26.094203	2019	Bd. Regina Maria 66 (Corp 2)	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/5814/20062.jpg
+w76903340	buc-old-town,buc-parliament		yes	5834	44.431347	26.093554	2019	Str. Sapienței 2A	D+P+3E	15	hipped	1.98	home	https://catalogbucuresti.info/img/5834/20120.jpg
+w172051239	buc-old-town,buc-parliament		yes	5884	44.430696	26.092658	2019	Str. Vigilenței 10	D+P+1	7	hipped	1.75	home	https://catalogbucuresti.info/img/5884/20293.jpg
+w172051241	buc-old-town,buc-parliament		yes	5889	44.430547	26.093125	2019	Str. M.I.Brutus 7	D+P+2	10	hipped	2.5	home	https://catalogbucuresti.info/img/5889/20316.jpg
+w180592156	buc-parliament	unirii	apartments	5895	44.423218	26.093527	2019	Bd. Regina Maria 72	P+5	19	flat	0		https://catalogbucuresti.info/img/5895/20329.jpg
+w537060050	buc-parliament	unirii	yes	5896	44.423042	26.093237	2019	Bd. Regina Maria 74	P+3+M	15	hipped	1.89	home	https://catalogbucuresti.info/img/5896/20332.jpg
+w287246534	buc-parliament		yes	5905	44.422325	26.091757	2019	Bd. Regina Maria 92	D+P+3	13	hipped	2.05	home	https://catalogbucuresti.info/img/5905/20363.jpg
+w497717851	buc-parliament	unirii	yes	5916	44.423946	26.094230	2019	Str. Justiției 45	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/5916/20397.jpg
+w1153352854	buc-parliament	unirii	yes	5918	44.423981	26.094600	2019	Str. Justiției 36	D+P+1+M	10	hipped	2.5		https://catalogbucuresti.info/img/5918/20404.jpg
+w197738358	buc-old-town,buc-parliament	unirii	apartments	6011	44.428521	26.094214	2019	Str. Apolodor 6	D+P+1+M	10	hipped	1.82		https://catalogbucuresti.info/img/6011/20733.jpg
+w594739471	buc-old-town,buc-parliament	unirii	apartments	6014	44.428343	26.093388	2019	Str. Apolodor 12-14	P+4+1R	16	flat	0		https://catalogbucuresti.info/img/6014/20747.jpg
+w198264094	buc-old-town,buc-parliament	unirii	yes	6031	44.429015	26.094092	2019	Str. Vânători 5-11	D+P+7	26	flat	0		https://catalogbucuresti.info/img/6031/20816.jpg
+w198264060	buc-old-town,buc-parliament	unirii	yes	6032	44.428827	26.092768	2019	Str. Vânători 12-14	P+1	6	flat	0		https://catalogbucuresti.info/img/6032/20820.jpg
+w197738363	buc-old-town,buc-parliament	unirii	yes	6104	44.428722	26.094146	2019	Str. Sfinții Apostoli 44 (corp 2)	P+3	13	hipped	2.88		https://catalogbucuresti.info/img/6104/21075.jpg
+w198264087	buc-old-town,buc-parliament	unirii	yes	6107	44.428894	26.094168	2019	Str. Sfinții Apostoli 44 (corp 3)	P+1	8	hipped	2		https://catalogbucuresti.info/img/6107/21079.jpg
+w172051232	buc-old-town,buc-parliament	unirii	yes	6130	44.430618	26.094020	2019	Str. Poliției 4	D+P+3+1R	15	hipped	3.75		https://catalogbucuresti.info/img/6130/21141.jpg
+w1151202105	buc-old-town,buc-parliament		yes	6133	44.431261	26.092735	2019	Str. Sapienței 9	D+P+3	13	hipped	2.3	home	https://catalogbucuresti.info/img/6133/21158.jpg
+w1200469013	cismigiu	romana	apartments	6270	44.440770	26.092529	2019	Str. Luterană 3	P+5	20	hipped	3.39		https://catalogbucuresti.info/img/6270/21714.jpg
+w657987579	buc-old-town	unirii	yes	6364	44.430947	26.104082	2019	Str. Bărăției 27 (corp 3)	P+1	10	hipped	1.73		https://catalogbucuresti.info/img/6364/22132.jpg
+w658267270	buc-old-town	unirii	yes	6380	44.430282	26.102891	2019	Str. Covaci 23	P+2+M	11	hipped	2.0		https://catalogbucuresti.info/img/6380/22187.jpg
+w658204343	buc-old-town	unirii	yes	6381	44.430947	26.102783	2019	Str. Gabroveni 22	P+1	10	hipped	2.5	home	https://catalogbucuresti.info/img/6381/22191.jpg
+w658281434	buc-old-town	unirii	yes	6849	44.430848	26.104331	2017	Calea Moșilor 19	P+2+M	10	hipped	2.12		https://catalogbucuresti.info/img/6849/24121.jpeg
+w658281436	buc-old-town	unirii	yes	6850	44.430936	26.104473	2017	Calea Moșilor 21	P+2+M	10	hipped	2.5		https://catalogbucuresti.info/img/6850/24126.jpeg
+w658281462	buc-old-town	unirii	yes	6852	44.431148	26.104846	2017	Calea Moșilor 25	P+1+M	7	hipped	1.75		https://catalogbucuresti.info/img/6852/24133.jpeg
+w658281456	buc-old-town	unirii	apartments	6853	44.431217	26.104988	2017	Calea Moșilor 27	D+P+2	11	hipped	2.59		https://catalogbucuresti.info/img/6853/24134.jpeg
+w1069685021	buc-old-town	unirii	yes	6863	44.433065	26.103757	2017	Str. Băniei 3	P	5	hipped	1.25		https://catalogbucuresti.info/img/6863/25072.jpg
+w658281416	buc-old-town	unirii	yes	6866	44.430016	26.105026	2017	Str. Bărăției 40	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/6866/24197.jpeg
+w658281421	buc-old-town	unirii	yes	6868	44.429942	26.105208	2017	Str. Bărăției 44	P+Mz+2+M	15	hipped	1.03		https://catalogbucuresti.info/img/6868/24202.jpeg
+w658267274	buc-old-town	unirii	yes	6892	44.430291	26.102798	2017	Str. Covaci 21	P+3	13	hipped	0.94		https://catalogbucuresti.info/img/6892/25078.jpg
+w658204347	buc-old-town	unirii	yes	6900	44.430890	26.102954	2017	Str. Gabroveni 24	P+1+M	8	hipped	2		https://catalogbucuresti.info/img/6900/24333.jpeg
+w658180897	buc-old-town	unirii	yes	6902	44.431089	26.102886	2017	Str. Gabroveni 59	D+P+2+M	11	hipped	0.88		https://catalogbucuresti.info/img/6902/24349.jpeg
+w1456742734	buc-old-town	unirii	yes	6921	44.431857	26.102912	2017	Str. Lipscani 75	P+1	7	hipped	0.8		https://catalogbucuresti.info/img/6921/24430.jpeg
+r19807312	buc-old-town	unirii	yes	6941	44.431644	26.104146	2017	Str. Sf. Vineri 1	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/6941/24491.jpeg
+w657987597	buc-old-town	unirii	apartments	6942	44.431453	26.103980	2017	Str. Sf. Vineri 2	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/6942/24496.jpeg
+w658281446	buc-old-town	unirii	yes	6943	44.431300	26.104532	2017	Str. Sf. Vineri 4	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/6943/24500.jpeg
+w658204349	buc-old-town	unirii	yes	7049	44.430780	26.103119	2019	Str. Gabroveni 26	P	3	hipped	0.75		https://catalogbucuresti.info/img/7049/26166.jpg
+w236194066	cismigiu		apartments	7383	44.439970	26.089509	2019	Str. Știrbei Vodă 50	D+P+1+M	10	hipped	2.5		https://catalogbucuresti.info/img/7383/26204.jpg
+w236193963	cismigiu		apartments	7384	44.439962	26.089734	2019	Str. Știrbei Vodă 48	P+1+M	7	hipped	1.75		https://catalogbucuresti.info/img/7384/26209.jpg
+w236194028	cismigiu		apartments	7385	44.439987	26.089871	2019	Str. Știrbei Vodă 46	D+P+2+2R	16	flat	0		https://catalogbucuresti.info/img/7385/26211.jpg
+w236194034	cismigiu		apartments	7386	44.440016	26.089989	2019	Str. Știrbei Vodă 44	D+P+1+M	8	hipped	1.31		https://catalogbucuresti.info/img/7386/26214.jpg
+w465801000	cismigiu		apartments	7392	44.440100	26.089383	2019	Str. Puțul cu plopi 2	D+P+2	12	hipped	2.47		https://catalogbucuresti.info/img/7392/26232.jpg
+w465801012	cismigiu		apartments	7393	44.440238	26.089295	2019	Str. Puțul cu plopi 4	D+P+2+1R	13	hipped	1.97		https://catalogbucuresti.info/img/7393/26236.jpg
+w236194049	cismigiu		apartments	7395	44.440060	26.090137	2019	Str. Spiru Haret 1	P+4+1R	19	hipped	1.68		https://catalogbucuresti.info/img/7395/26244.jpg
+w185845393	cismigiu	romana	apartments	7398	44.440127	26.090754	2019	Str. Știrbei Vodă 36	P+5+1R	22	flat	0		https://catalogbucuresti.info/img/7398/26253.jpg
+w179319627	cismigiu	romana	yes	7404	44.439725	26.091392	2019	Str. Poiana Narciselor 1	P+M	4	hipped	1		https://catalogbucuresti.info/img/7404/26274.jpg
+w179319616	cismigiu	romana	apartments	7405	44.439663	26.091542	2019	Str. Poiana Narciselor 3	D+P+3	13	hipped	2.55		https://catalogbucuresti.info/img/7405/26277.jpg
+w179319666	cismigiu	romana	apartments	7406	44.439610	26.091749	2019	Str. Poiana Narciselor 7	D+P+4+2R	22	hipped	3.2		https://catalogbucuresti.info/img/7406/26279.jpg
+w1465245671	cismigiu	romana	yes	7408	44.439918	26.091357	2019	Str. Știrbei Vodă 29	D+P+3+1R	16	hipped	1.7	home	https://catalogbucuresti.info/img/7408/26284.jpg
+w1465245673	cismigiu	romana	yes	7411	44.439931	26.091821	2019	Str. Știrbei Vodă 23	P+5+2R	25	hipped	2.7	home	https://catalogbucuresti.info/img/7411/26294.jpg
+w39313896	cismigiu		yes	7517	44.439389	26.087138	2019	Bd. Schitu Măgureanu 16	P+1	10	hipped	2.5		https://catalogbucuresti.info/img/7517/26567.jpg
+w39258623	cismigiu		yes	7521	44.439880	26.085376	2019	Str. Constantin D. Stahi 15	D+P	5	hipped	1.25	home	https://catalogbucuresti.info/img/7521/26577.jpg
+w232502549	cismigiu		yes	7532	44.439767	26.085813	2019	Str. Știrbei Vodă 65 (corp 2)	D+P+6+1R	25	hipped	1.53	home	https://catalogbucuresti.info/img/7532/26611.jpg
+w247329299	cismigiu		yes	7536	44.440102	26.087964	2019	Str. Știrbei Vodă 70	P+1+M	8	hipped	1.21	home	https://catalogbucuresti.info/img/7536/26623.jpg
+w247329294	cismigiu		yes	7538	44.440109	26.087776	2019	Str. Știrbei Vodă 72 (corp 2)	P+1	8	hipped	0.94		https://catalogbucuresti.info/img/7538/26625.jpg
+w247329304	cismigiu		yes	7539	44.440138	26.087640	2019	Str. Știrbei Vodă 74	D+P	5	hipped	1.25		https://catalogbucuresti.info/img/7539/26626.jpg
+w1488953746	cismigiu		yes	7548	44.440173	26.086113	2019	Str. Știrbei Vodă 92	P+4	16	hipped	2.97		https://catalogbucuresti.info/img/7548/26652.jpg
+w1488953745	cismigiu		yes	7549	44.440176	26.085926	2019	Str. Știrbei Vodă 94	D+P+3+M	14	hipped	1.92		https://catalogbucuresti.info/img/7549/26654.jpg
+w243836730	cismigiu		yes	7550	44.440209	26.085703	2019	Str. Știrbei Vodă 96	P+1+M	8	hipped	2		https://catalogbucuresti.info/img/7550/26656.jpg
+w243837217	cismigiu		yes	7552	44.440245	26.085228	2019	Str. Știrbei Vodă 100	P+2+M	10	hipped	1.6	home	https://catalogbucuresti.info/img/7552/26662.jpg
+w243837206	cismigiu		yes	7553	44.440293	26.085041	2019	Str. Știrbei Vodă 102	P	5	hipped	0.96	home	https://catalogbucuresti.info/img/7553/26665.jpg
+w243837205	cismigiu		yes	7554	44.440280	26.084890	2019	Str. Știrbei Vodă 104-106 (corp 1)	P+M	5	hipped	1.25	office	https://catalogbucuresti.info/img/7554/26667.jpg
+w243837216	cismigiu		yes	7555	44.440303	26.084700	2019	Str. Știrbei Vodă 104-106 (corp 2)	P+2+2R	16	flat	0	office	https://catalogbucuresti.info/img/7555/26668.jpg
+w242526605	arcul-de-triumf		yes	8206	44.465209	26.083402	2019	Str. Uruguay 17	P+4	15	flat	0	home	https://catalogbucuresti.info/img/8206/28558.jpg
+w533579296	arcul-de-triumf		yes	8307	44.465817	26.082510	2019	Str. Maior Gheorghe Șonțu 6	P+3+2R	18	flat	0		https://catalogbucuresti.info/img/8307/28790.jpg
+w569283279	arcul-de-triumf		yes	8367	44.466267	26.083002	2019	Str. Alexandrina 27	P+4	15	flat	0		https://catalogbucuresti.info/img/8367/28937.jpg
+w501046921	arcul-de-triumf		yes	8368	44.466024	26.082892	2019	Str. Alexandrina 25	P+2	10	flat	0		https://catalogbucuresti.info/img/8368/28940.jpg
+w282198618	arcul-de-triumf		office	8376	44.465852	26.083364	2019	Str. Alexandrina 34-36	P+3+1R	15	flat	0		https://catalogbucuresti.info/img/8376/28970.jpg
+w996909615	cismigiu	romana,unirii	residential	8436	44.435693	26.095638	2019	Str. Constantin Mille 14	P+3	14	hipped	3.5		https://catalogbucuresti.info/img/8436/29124.jpg
+w282198619	arcul-de-triumf		office	8473	44.466174	26.082542	2019	Str. Maior Gheorghe Șonțu 8, 10-12	P+3+2R	19	flat	0		https://catalogbucuresti.info/img/8473/29234.jpg
+w729229990	arcul-de-triumf		yes	8483	44.466195	26.083574	2019	Str. Alexandrina 38	P+4+1R	23	flat	0	office	https://catalogbucuresti.info/img/8483/29259.jpg
+w501046926	arcul-de-triumf		yes	8544	44.464944	26.082882	2019	Str. Uruguay 14	D+P+1	7	hipped	1.75		https://catalogbucuresti.info/img/8544/29451.jpg
+w282198628	arcul-de-triumf		yes	8545	44.464934	26.082586	2019	Str. Uruguay 12	P+3+1R	15	flat	0	home	https://catalogbucuresti.info/img/8545/29455.jpg
+w1077209826	arcul-de-triumf		yes	8547	44.464976	26.082394	2019	Str. Uruguay 8	P+2+1R	12	hipped	2.01	home	https://catalogbucuresti.info/img/8547/29461.jpg
+w282198624	arcul-de-triumf		yes	8606	44.464649	26.082937	2019	Str. Alexandrina 13	P+5	18	hipped	2.65	home	https://catalogbucuresti.info/img/8606/29619.jpg
+w501046923	arcul-de-triumf		yes	8737	44.464405	26.083333	2020	Str. Alexandrina 16-18	P+2+1R	12	flat	0	home	https://catalogbucuresti.info/img/8737/29982.jpg
+w284844254	buc-parliament	unirii	yes	8979	44.424954	26.096697	2020	Bd. Regina Maria 32 (corp 1)	P+1+M	10	hipped	2.44		https://catalogbucuresti.info/img/8979/30765.jpg
+w239902340	buc-parliament	unirii	yes	8980	44.424797	26.096510	2020	Bd. Regina Maria 34	P+1+M	9	hipped	2.21		https://catalogbucuresti.info/img/8980/30767.jpg
+w239902310	buc-parliament	unirii	yes	8981	44.424735	26.096284	2020	Bd. Regina Maria 36-38 (corp 1)	P+1+M	8	hipped	1.85		https://catalogbucuresti.info/img/8981/30769.jpg
+w287247031	buc-parliament	unirii	yes	8983	44.424482	26.095866	2020	Bd. Regina Maria 46	P+3+M	16	flat	0		https://catalogbucuresti.info/img/8983/30774.jpg
+w287247029	buc-parliament	unirii	yes	8984	44.424371	26.095732	2020	Bd. Regina Maria 48	P+3	14	flat	0		https://catalogbucuresti.info/img/8984/30775.jpg
+w263168251	buc-parliament	unirii	residential	9393	44.423195	26.096011	2020	Str. 11 Iunie 15	P+5E	19	hipped	2.22		https://catalogbucuresti.info/img/9393/31915.jpg
+w263168250	buc-parliament	unirii	residential	9395	44.422923	26.096107	2020	Str. 11 Iunie 17	P+1+M	8	hipped	2		https://catalogbucuresti.info/img/9395/31923.jpg
+w263168252	buc-parliament	unirii	yes	9396	44.422720	26.096215	2020	Str. Principatele Unite 65 (corp 1)	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/9396/31928.jpg
+w420878377	buc-parliament	unirii	yes	9403	44.422084	26.096071	2020	Str. 11 Iunie 31-33	P	4	hipped	1		https://catalogbucuresti.info/img/9403/31947.jpg
+w1458828747	buc-parliament	unirii	yes	9432	44.422617	26.095845	2020	Str. 11 Iunie 18	P+3E+M	13	hipped	3.07		https://catalogbucuresti.info/img/9432/32033.jpg
+w381822210	buc-parliament	unirii	yes	9437	44.422938	26.095710	2020	Str. 11 Iunie 14	P+6E	26	hipped	2.05		https://catalogbucuresti.info/img/9437/32050.jpg
+w381822214	buc-parliament	unirii	yes	9438	44.423065	26.095625	2020	Str. 11 Iunie 12	P+3E+M	15	hipped	2.54		https://catalogbucuresti.info/img/9438/32054.jpg
+w657436893	buc-old-town	unirii	yes	9633	44.430554	26.098967	2020	Str. Franceză 3	P+1	7	hipped	1.38		https://catalogbucuresti.info/img/9633/32637.jpg
+w657436896	buc-old-town	unirii	yes	9635	44.430463	26.099106	2020	Str. Franceză 7	P+1	6	hipped	1.01		https://catalogbucuresti.info/img/9635/32640.jpg
+w657568273	buc-old-town	unirii	yes	9637	44.430267	26.099675	2020	Str. Franceză 11	P+2	10	hipped	2.5		https://catalogbucuresti.info/img/9637/32645.jpg
+w657568318	buc-old-town	unirii	yes	9638	44.430045	26.100276	2020	Str. Franceză 17	P+2+M	11	hipped	2.25		https://catalogbucuresti.info/img/9638/32650.jpg
+w1075487143	buc-old-town	unirii	yes	9649	44.433504	26.100281	2020	Str. Doamnei 9 (corp 1)	P+1	9	hipped	1.72		https://catalogbucuresti.info/img/9649/32688.jpg
+w1075487142	buc-old-town	unirii	yes	9652	44.433615	26.100082	2020	Str. Doamnei 9 (corp 2)	P+2	10	hipped	2.5		https://catalogbucuresti.info/img/9652/32698.jpg
+w1456401781	buc-old-town	unirii	yes	9659	44.432412	26.098033	2020	Str. Lipscani 12	P+3	15	hipped	3.34		https://catalogbucuresti.info/img/9659/32716.jpg
+w1456401785	buc-old-town	unirii	yes	9660	44.432343	26.098205	2020	Str. Lipscani 14	P+3	15	flat	0		https://catalogbucuresti.info/img/9660/32719.jpg
+r19924110	buc-old-town	unirii	yes	9663	44.432615	26.098291	2020	Str. Lipscani 21	P+2	10	hipped	2.5		https://catalogbucuresti.info/img/9663/32729.jpg
+r19920069	buc-old-town	unirii	yes	9675	44.431072	26.098618	2020	Str. Sf. Dumitru 4	P+2+M	12	hipped	3		https://catalogbucuresti.info/img/9675/32808.jpg
+w657436883	buc-old-town	unirii	yes	9677	44.430700	26.099085	2020	Str. Nicolae Tonitza 3	P+2	10	hipped	2.5		https://catalogbucuresti.info/img/9677/32815.jpg
+r19676064	buc-old-town	unirii	yes	9678	44.430003	26.099712	2020	Str. Franceză 44	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/9678/32818.jpg
+w1476369522	buc-old-town	unirii	yes	9680	44.430007	26.099396	2020	Str. Franceză 38-42	P+1+M	7	hipped	1.75		https://catalogbucuresti.info/img/9680/32823.jpg
+w1435257682	buc-old-town	unirii	yes	9682	44.430217	26.099224	2020	Str. Franceză 34	P+1+M	10	hipped	1.21		https://catalogbucuresti.info/img/9682/32831.jpg
+r19676065	buc-old-town	unirii	yes	9683	44.430252	26.099106	2020	Str. Franceză 32	P+1	8	hipped	2		https://catalogbucuresti.info/img/9683/32833.jpg
+w1435257673	buc-old-town	unirii	yes	9684	44.430348	26.098784	2020	Str. Franceză 30	P+2	12	hipped	3		https://catalogbucuresti.info/img/9684/32836.jpg
+w1476369520	buc-old-town	unirii	yes	9689	44.430650	26.097915	2020	Str. Franceză 18	P+2	10	hipped	0.85		https://catalogbucuresti.info/img/9689/32848.jpg
+w657430468	buc-old-town	unirii	yes	9694	44.430796	26.097352	2020	Str. Franceză 8	P+2	10	hipped	2.13		https://catalogbucuresti.info/img/9694/32864.jpg
+w657430470	buc-old-town	unirii	yes	9696	44.430597	26.097229	2020	Str. Ion C. Filitti 5	D+P+3	13	hipped	1.88		https://catalogbucuresti.info/img/9696/32868.jpg
+w419487950	buc-parliament	unirii	yes	9702	44.424141	26.094933	2020	Bd. Regina Maria 54	P	5	hipped	1.25	home	https://catalogbucuresti.info/img/9702/32881.jpg
+w1153352860	buc-parliament	unirii	apartments	9703	44.424184	26.095201	2020	Str. 11 Iunie 4	D+P+1	8	hipped	2		https://catalogbucuresti.info/img/9703/32882.jpg
+w283747017	buc-parliament	unirii	apartments	9704	44.424295	26.095517	2020	Bd. Regina Maria 50	P+4	16	hipped	3.08		https://catalogbucuresti.info/img/9704/32884.jpg
+w241158106	buc-parliament		yes	9782	44.421848	26.091521	2020	Bd. Regina Maria 43 (corp 2)	P	3	hipped	0.75		https://catalogbucuresti.info/img/9782/33075.jpg
+w241158089	buc-parliament	unirii	yes	9791	44.425356	26.096469	2020	Bd. Regina Maria 28-30 (corp 2)	P+1	9	flat	0		https://catalogbucuresti.info/img/9791/33099.jpg
+w497717858	buc-parliament	unirii	yes	9794	44.424810	26.096107	2020	Bd. Regina Maria 36-38 (corp 2)	P+1	8	hipped	1.3		https://catalogbucuresti.info/img/9794/33107.jpg
+w1456390105	buc-old-town	unirii	yes	9965	44.433787	26.098268	2020	Calea Victoriei 26	P+1+M	6	hipped	1.5		https://catalogbucuresti.info/img/9965/33664.jpg
+w150803295	buc-old-town,buc-parliament	unirii	yes	9990	44.431028	26.096622	2020	Calea Victoriei 7	D+P+2+M	14	hipped	2.7		https://catalogbucuresti.info/img/9990/33745.jpg
+w150803305	buc-old-town,buc-parliament	unirii	yes	9991	44.431294	26.096663	2020	Calea Victoriei 9 (corp 1)	D+P+1+M	10	hipped	2.5		https://catalogbucuresti.info/img/9991/33750.jpg
+w150803271	buc-old-town,buc-parliament	unirii	yes	9996	44.430834	26.096496	2020	Str. Dr. Dumitru Răureanu 1	P+2	10	hipped	2.5		https://catalogbucuresti.info/img/9996/33764.jpg
+w197637929	buc-old-town,buc-parliament	unirii	yes	9999	44.431089	26.096153	2020	Str. Dr. Dumitru Răureanu 4	P+3+M	13	hipped	1.84		https://catalogbucuresti.info/img/9999/33771.jpg
+w197637991	buc-old-town,buc-parliament	unirii	yes	10000	44.431104	26.096005	2020	Str. Dr. Dumitru Răureanu 6	D+P+2+M	13	hipped	1.66	home	https://catalogbucuresti.info/img/10000/33774.jpg
+w197638008	buc-old-town,buc-parliament	unirii	yes	10002	44.431139	26.095855	2020	Str. Dr. Dumitru Răureanu 8	P+2	10	hipped	2.36		https://catalogbucuresti.info/img/10002/33782.jpg
+w1151202102	buc-old-town,buc-parliament	unirii	yes	10004	44.431151	26.095693	2020	Str. Dr. Dumitru Răureanu 10	D+P+2+M	10	hipped	2.18	home	https://catalogbucuresti.info/img/10004/33788.jpg
+w197688448	buc-old-town,buc-parliament	unirii	yes	10007	44.431432	26.095643	2020	Str. Ilfov 3	D+P+1	10	hipped	2.5		https://catalogbucuresti.info/img/10007/33798.jpg
+r2912743	buc-old-town	unirii	yes	10017	44.431849	26.095193	2020	Str. Ilfov 6	D+P+1	8	hipped	2		https://catalogbucuresti.info/img/10017/33845.jpg
+w1151202080	buc-old-town	unirii	yes	10023	44.432567	26.095450	2020	Str. Mihai Vodă 9	P+2+M	12	hipped	2.12		https://catalogbucuresti.info/img/10023/33872.jpg
+w1151202079	buc-old-town	unirii	yes	10024	44.432531	26.095284	2020	Str. Mihai Vodă 11	P+2+M	12	hipped	2.21		https://catalogbucuresti.info/img/10024/33874.jpg
+w1151202078	buc-old-town	unirii	yes	10025	44.432531	26.095139	2020	Str. Mihai Vodă 13	P+4	16	hipped	2.8		https://catalogbucuresti.info/img/10025/33877.jpg
+w39255044	cismigiu		yes	10110	44.436467	26.085399	2020	Str. Sf. Constantin 24	P+5	19	hipped	4.75		https://catalogbucuresti.info/img/10110/34158.jpg
+w497717854	buc-parliament	unirii	yes	10115	44.422639	26.093818	2020	Str. Chindiei 10	P+1	7	hipped	1.56		https://catalogbucuresti.info/img/10115/34180.jpg
+w497717850	buc-parliament	unirii	yes	10116	44.422635	26.093907	2020	Str. Chindiei 12	P	5	hipped	1.25	home	https://catalogbucuresti.info/img/10116/34182.jpg
+w692628997	cismigiu		yes	10124	44.436735	26.085151	2020	Str. Ostașilor 3	D+P+2	11	hipped	1.48	home	https://catalogbucuresti.info/img/10124/34199.jpg
+w406550116	cismigiu		yes	10125	44.436824	26.085082	2020	Str. Ostașilor 5	P+1+M	7	hipped	1.56	home	https://catalogbucuresti.info/img/10125/34203.jpg
+w180592159	buc-parliament	unirii	yes	10154	44.422657	26.094374	2020	Str. Chindiei 18	P+1+M	9	hipped	2.25	home	https://catalogbucuresti.info/img/10154/34308.jpg
+w180592150	buc-parliament	unirii	yes	10155	44.422810	26.094352	2020	Str. Chindiei 20	P+4	16	hipped	1.73	home	https://catalogbucuresti.info/img/10155/34310.jpg
+w772666550	buc-parliament	unirii	yes	10156	44.423015	26.094225	2020	Str. Chindiei 22-24	P+4	17	hipped	3.09		https://catalogbucuresti.info/img/10156/34314.jpg
+w39340213	cismigiu		yes	10172	44.437021	26.085207	2020	Str. Ostașilor 6, 6 A	P+1+M	8	hipped	2	home	https://catalogbucuresti.info/img/10172/34361.jpg
+w39340211	cismigiu		yes	10188	44.436992	26.085440	2020	Str. Ostașilor 4 (corp 2)	P+4+M	15	hipped	1.6	home	https://catalogbucuresti.info/img/10188/34422.jpg
+w39255045	cismigiu		yes	10191	44.436508	26.085009	2020	Str. Sf. Constantin 26	P+2	10	hipped	2.0	home	https://catalogbucuresti.info/img/10191/34434.jpg
+w692629008	cismigiu		yes	10193	44.436566	26.084843	2020	Str. Sf. Constantin 26 A	P+1	7	hipped	1.71		https://catalogbucuresti.info/img/10193/34439.jpg
+w39253032	cismigiu		yes	10202	44.437158	26.085589	2020	Str. Ioan Slavici 7	P+3	13	hipped	2.36		https://catalogbucuresti.info/img/10202/34462.jpg
+w1478732844	cismigiu		yes	10248	44.438146	26.084740	2020	Str. Grigore Cobălcescu 35	P+1+M	7	hipped	1.75		https://catalogbucuresti.info/img/10248/34625.jpg
+w39255040	cismigiu		yes	10249	44.438048	26.084944	2020	Str. Grigore Cobălcescu 31-33	P+3	12	hipped	1.83	home	https://catalogbucuresti.info/img/10249/34628.jpg
+w39255041	cismigiu		yes	10250	44.438015	26.085239	2020	Str. Grigore Cobălcescu 29	P+3	13	hipped	1.84		https://catalogbucuresti.info/img/10250/34631.jpg
+w180592160	buc-parliament	unirii	yes	10272	44.422462	26.095017	2020	Str. Justiției 24	P+3+M	14	hipped	1.98	home	https://catalogbucuresti.info/img/10272/34692.jpg
+w466003417	cismigiu		yes	10294	44.437948	26.086234	2020	Str. Grigore Cobălcescu 16 (corp 1)	P	5	hipped	1.25	home	https://catalogbucuresti.info/img/10294/34755.jpg
+w466003418	cismigiu		yes	10298	44.437935	26.086406	2020	Str. Grigore Cobălcescu 14	P	5	hipped	1.25	home	https://catalogbucuresti.info/img/10298/34766.jpg
+w287430390	buc-parliament	unirii	yes	10307	44.422930	26.094631	2020	Str. Justiției 37	P	4	hipped	1	home	https://catalogbucuresti.info/img/10307/34789.jpg
+w420880053	buc-parliament	unirii	yes	10311	44.422910	26.095313	2020	Str. Principatele Unite 70	P+1	8	hipped	1.45	home	https://catalogbucuresti.info/img/10311/34802.jpg
+w772666041	buc-parliament	unirii	yes	10334	44.421962	26.094161	2020	Str. Căpitan Mircea Vasilescu 13	P+1	7	hipped	1.25		https://catalogbucuresti.info/img/10334/34864.jpg
+w241158108	buc-parliament	unirii	yes	10335	44.421870	26.094022	2020	Str. Căpitan Mircea Vasilescu 15-17	P+2	9	hipped	2.11		https://catalogbucuresti.info/img/10335/34866.jpg
+w772666030	buc-parliament	unirii	yes	10337	44.422050	26.093850	2020	Str. Căpitan Mircea Vasilescu 19	P+1+M	8	hipped	1.06		https://catalogbucuresti.info/img/10337/34871.jpg
+w772666022	buc-parliament	unirii	yes	10346	44.422106	26.093774	2020	Str. Căpitan Mircea Vasilescu 21	P	5	hipped	1.06		https://catalogbucuresti.info/img/10346/34899.jpg
+w1458828733	buc-parliament	unirii	yes	10349	44.422154	26.093543	2020	Str. Căpitan Mircea Vasilescu 25	P+1	8	hipped	2	home	https://catalogbucuresti.info/img/10349/34907.jpg
+w232502576	cismigiu		apartments	10354	44.439420	26.086679	2020	Bd. Schitu Măgureanu 55 (corp 1)	D+P+1	8	hipped	1.99		https://catalogbucuresti.info/img/10354/34917.jpg
+w1458828734	buc-parliament		yes	10357	44.422184	26.093369	2020	Str. Căpitan Mircea Vasilescu 27	P+1+M	8	hipped	1.65	home	https://catalogbucuresti.info/img/10357/34923.jpg
+w288424854	buc-parliament		yes	10366	44.422177	26.093066	2020	Str. Episcopul Chesarie 3	P+2+M	10	hipped	2.32	home	https://catalogbucuresti.info/img/10366/34946.jpg
+w288424847	buc-parliament		yes	10368	44.422162	26.092762	2020	Str. Episcopul Chesarie 4	P+1	7	hipped	1.75	home	https://catalogbucuresti.info/img/10368/34952.jpg
+w420878375	buc-parliament		yes	10372	44.421834	26.093282	2020	Str. Episcopul Chesarie 5	P+1	8	hipped	2	home	https://catalogbucuresti.info/img/10372/34963.jpg
+w241157981	buc-parliament		yes	10381	44.421675	26.092856	2020	Str. Episcopul Chesarie 12	P+1	8	hipped	2		https://catalogbucuresti.info/img/10381/34991.jpg
+w772666042	buc-parliament	unirii	yes	10390	44.422010	26.095104	2020	Str. Justiției 12 (corp 2)	P	5	hipped	1.25	home	https://catalogbucuresti.info/img/10390/35015.jpg
+w772666039	buc-parliament	unirii	yes	10391	44.421659	26.094916	2020	Str. Justiției 11	P+1	8	hipped	2		https://catalogbucuresti.info/img/10391/35017.jpg
+w772666021	buc-parliament	unirii	yes	10400	44.421983	26.094803	2020	Str. Justiției 21	P+1	7	hipped	1.37	home	https://catalogbucuresti.info/img/10400/35037.jpg
+w39258614	cismigiu		yes	10403	44.439602	26.085343	2020	Str. Constantin D. Stahi 11	P+1+M	8	hipped	1.93		https://catalogbucuresti.info/img/10403/35045.jpg
+w236194025	cismigiu		apartments	10431	44.439368	26.086501	2020	Str. Constantin D. Stahi 4	P+1	7	hipped	1.4		https://catalogbucuresti.info/img/10431/35116.jpg
+w232502582	cismigiu		yes	10432	44.439445	26.086359	2020	Str. Constantin D. Stahi 6	P+2	10	hipped	2.5	home	https://catalogbucuresti.info/img/10432/35117.jpg
+w232502498	cismigiu		apartments	10436	44.439474	26.085916	2020	Str. Constantin D. Stahi 10	P+1	8	hipped	1.45		https://catalogbucuresti.info/img/10436/35125.jpg
+w236194074	cismigiu		apartments	10438	44.439543	26.085690	2020	Str. Constantin D. Stahi 14	P+1	8	hipped	2		https://catalogbucuresti.info/img/10438/35134.jpg
+w772666025	buc-parliament	unirii	yes	10446	44.421294	26.094140	2020	Str. Gramont 29 (corp 1)	P	4	hipped	1		https://catalogbucuresti.info/img/10446/35156.jpg
+w486334031	cismigiu		yes	10498	44.436107	26.084984	2020	Calea Plevnei 30	P+2	9	hipped	1.63	home	https://catalogbucuresti.info/img/10498/35324.jpg
+w1478732481	cismigiu		yes	10499	44.436090	26.085075	2020	Calea Plevnei 28	D+P	5	hipped	1.25	home	https://catalogbucuresti.info/img/10499/35327.jpg
+w1478732482	cismigiu		yes	10512	44.436018	26.085226	2020	Calea Plevnei 26 A (corp 1)	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/10512/35369.jpg
+w197435139	cismigiu		yes	10514	44.435954	26.085484	2020	Calea Plevnei 26 (corp 1)	P+3	13	hipped	2.1	home	https://catalogbucuresti.info/img/10514/35372.jpg
+w267947585	cismigiu		yes	10621	44.435999	26.086957	2020	Str. Sf. Constantin 17	P	5	hipped	1.25		https://catalogbucuresti.info/img/10621/35685.jpg
+w236194058	cismigiu		yes	10694	44.436503	26.086044	2020	Str. Gheorghe Lazăr 2	D+P+1+M	8	hipped	2		https://catalogbucuresti.info/img/10694/35910.jpg
+w236194013	cismigiu		yes	10695	44.436368	26.085939	2020	Str. Sf. Constantin 22	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/10695/35914.jpg
+w236194054	cismigiu		yes	10696	44.436316	26.086128	2020	Str. Sf. Constantin 20	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/10696/35919.jpg
+w1478732478	cismigiu		yes	10699	44.436316	26.086451	2020	Str. Sf. Constantin 16 (corp 1)	P	4	hipped	1	home	https://catalogbucuresti.info/img/10699/35926.jpg
+w1478732477	cismigiu		yes	10700	44.436285	26.086609	2020	Str. Sf. Constantin 14	P+1	7	hipped	1.75	home	https://catalogbucuresti.info/img/10700/35929.jpg
+w1478732474	cismigiu		yes	10702	44.436414	26.086892	2020	Str. Sf. Constantin 14 D	P+1+M	8	hipped	2	home	https://catalogbucuresti.info/img/10702/35934.png
+w267943783	cismigiu		yes	10704	44.436214	26.087290	2020	Str. Sf. Constantin 10 A	P+1	7	hipped	1.75	home	https://catalogbucuresti.info/img/10704/35938.jpg
+w267947588	cismigiu		yes	10708	44.436575	26.087286	2020	Intr. Aurora 17 A	D+P+2	11	hipped	2.01		https://catalogbucuresti.info/img/10708/35953.jpg
+w267947584	cismigiu		yes	10709	44.436642	26.087168	2020	Intr. Aurora 17 B	D+P+M	5	hipped	1.25		https://catalogbucuresti.info/img/10709/35956.jpg
+w170814775	cismigiu		yes	10777	44.435055	26.088297	2020	Str. Pompiliu Eliade 4	P+6	21	hipped	2.37	home	https://catalogbucuresti.info/img/10777/36152.jpg
+w1478732496	cismigiu		yes	10784	44.435766	26.085829	2020	Calea Plevnei 22 (corp 1)	P+1	6	hipped	1.47	home	https://catalogbucuresti.info/img/10784/36171.jpg
+w1478732475	cismigiu		yes	10786	44.436244	26.087003	2020	Str. Sf. Constantin 12	P	4	hipped	1		https://catalogbucuresti.info/img/10786/36175.jpg
+w241158181	buc-parliament		yes	10847	44.421468	26.092282	2020	Str. Gramont 15	P+1	7	hipped	1.45	home	https://catalogbucuresti.info/img/10847/36335.jpg
+r19924111	buc-old-town	unirii	yes	10908	44.432804	26.097675	2020	Calea Victoriei 14	P+2+M	9	hipped	2.25		https://catalogbucuresti.info/img/10908/36493.jpg
+w158215540	buc-old-town,cismigiu	unirii	office	11078	44.433693	26.095882	2020	Str. Eforie 5	D+P+Mz+7+M	24	flat	0		https://catalogbucuresti.info/img/11078/36942.jpg
+w384221037	arcul-de-triumf		yes	11578	44.465306	26.076578	2020	Bd. Mareșal Alexandru Averescu 48	P+2	10	hipped	1.83	home	https://catalogbucuresti.info/img/11578/38437.jpg
+w384221046	arcul-de-triumf		yes	11695	44.466138	26.076442	2020	Bd. Mareșal Alexandru Averescu 17 (corp I)	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/11695/38840.jpg
+w474342311	arcul-de-triumf		yes	11706	44.466132	26.077192	2020	Bd. Mareșal Alexandru Averescu 54	P+2	10	hipped	2.5	home	https://catalogbucuresti.info/img/11706/38869.jpg
+w384221085	arcul-de-triumf		yes	11707	44.465575	26.077428	2020	Intr. Ivan Vladimirovici Miciurin 5	P+2+M	10	hipped	2.15	home	https://catalogbucuresti.info/img/11707/38872.jpg
+w361808007	arcul-de-triumf		yes	11806	44.465796	26.078324	2020	Şos. Pavel D. Kiseleff 55 (vila 1)	D+P+1	8	hipped	2		https://catalogbucuresti.info/img/11806/39165.jpg
+w361807950	arcul-de-triumf		yes	11809	44.465866	26.077707	2020	Şos. Pavel D. Kiseleff 55 (vila 4)	D+P+1	8	hipped	2		https://catalogbucuresti.info/img/11809/39175.jpg
+w384221136	arcul-de-triumf		yes	11846	44.465607	26.078421	2020	Str. Pictor George D. Mirea 2	P+2+1R	12	hipped	2.55	home	https://catalogbucuresti.info/img/11846/39273.jpg
+w384221035	arcul-de-triumf		yes	11847	44.465531	26.078149	2020	Str. Pictor George D. Mirea 4	P+2	10	hipped	2.42	home	https://catalogbucuresti.info/img/11847/39278.jpg
+w474342314	arcul-de-triumf		yes	11848	44.465476	26.077905	2020	Str. Pictor George D. Mirea 6	P+2+M	10	hipped	2.24	office	https://catalogbucuresti.info/img/11848/39279.jpg
+w474342312	arcul-de-triumf		yes	11849	44.465427	26.077638	2020	Str. Pictor George D. Mirea 8	P+2	10	flat	0		https://catalogbucuresti.info/img/11849/39282.jpg
+w384221099	arcul-de-triumf		yes	11851	44.465283	26.077171	2020	Str. Pictor George D. Mirea 12	D+P+2+1R	13	hipped	2.76	home	https://catalogbucuresti.info/img/11851/39289.jpg
+w384221106	arcul-de-triumf		yes	11852	44.465196	26.076990	2020	Str. Pictor George D. Mirea 14	D+P+2+1R	13	hipped	2.24	home	https://catalogbucuresti.info/img/11852/39293.jpg
+w384221074	arcul-de-triumf		yes	11853	44.465190	26.076836	2020	Str. Pictor George D. Mirea 16	D+P+2	10	hipped	2.02	home	https://catalogbucuresti.info/img/11853/39295.jpg
+w384221128	arcul-de-triumf		yes	11854	44.465143	26.076631	2020	Str. Pictor George D. Mirea 18	P+1	6	hipped	1.5		https://catalogbucuresti.info/img/11854/39297.jpg
+w197743021	buc-parliament	unirii	yes	11898	44.424930	26.095107	2020	Str. 11 Iunie 2 (corp 1)	P+1+M	10	hipped	2.5		https://catalogbucuresti.info/img/11898/39410.jpg
+w197743020	buc-parliament	unirii	yes	11902	44.424635	26.095224	2020	Str. 11 Iunie 2 A	P	4	hipped	1		https://catalogbucuresti.info/img/11902/39420.jpg
+w772667108	buc-parliament	unirii	yes	11943	44.425648	26.095865	2020	Str. George Georgescu 1-3 (corp 2)	P	4	hipped	1		https://catalogbucuresti.info/img/11943/39534.jpg
+w227699548	buc-parliament	unirii	yes	11944	44.425722	26.096232	2020	Str. George Georgescu 1-3 (corp 3)	P+3	12	flat	0		https://catalogbucuresti.info/img/11944/39537.jpg
+w227699552	buc-parliament	unirii	yes	11972	44.426078	26.096744	2020	Str. George Georgescu 1-3 (corp 4)	D+P+1	7	hipped	1.75		https://catalogbucuresti.info/img/11972/39611.jpg
+w242111814	buc-parliament	unirii	yes	11978	44.424727	26.094036	2020	Str. George Georgescu 18	P	4	hipped	1		https://catalogbucuresti.info/img/11978/39627.jpg
+w242111820	buc-parliament	unirii	yes	11979	44.424883	26.094285	2020	Str. George Georgescu 16 (corp 1)	P	4	hipped	1		https://catalogbucuresti.info/img/11979/39631.jpg
+w241158111	buc-parliament	unirii	yes	11981	44.425052	26.094435	2020	Str. George Georgescu 12-14	P+1	6	hipped	1.5	home	https://catalogbucuresti.info/img/11981/39638.jpg
+w565046900	buc-parliament	unirii	office	11983	44.425226	26.093641	2020	Str. Justiției 54 (corp 1)	P+3	12	flat	0		https://catalogbucuresti.info/img/11983/39643.jpg
+w242111818	buc-parliament	unirii	yes	11987	44.425520	26.094972	2020	Str. George Georgescu 8 (corp 2)	P+1	6	hipped	1.5	home	https://catalogbucuresti.info/img/11987/39656.jpg
+w242111816	buc-parliament	unirii	yes	11988	44.425760	26.094525	2020	Str. George Georgescu 8 (corp 3)	P+1	6	hipped	1.19	home	https://catalogbucuresti.info/img/11988/39660.jpg
+w242111803	buc-parliament	unirii	yes	11990	44.425671	26.094606	2020	Str. George Georgescu 8 (corp 5)	P+M	4	hipped	1	home	https://catalogbucuresti.info/img/11990/39662.png
+w242111806	buc-parliament	unirii	yes	12038	44.425821	26.094817	2020	Intr. Eliza Moroiu 7	P+3	12	hipped	2.58	home	https://catalogbucuresti.info/img/12038/39772.jpg
+w242111808	buc-parliament	unirii	yes	12039	44.425720	26.095233	2020	Intr. Eliza Moroiu 2	P	4	hipped	1		https://catalogbucuresti.info/img/12039/39775.jpg
+w1476542222	buc-parliament	unirii	yes	12040	44.425842	26.095134	2020	Intr. Eliza Moroiu 4	P+2+M	10	hipped	2.5	home	https://catalogbucuresti.info/img/12040/39777.jpg
+w242111810	buc-parliament	unirii	yes	12041	44.425576	26.095370	2020	Str. George Georgescu 4	P+3	12	hipped	2.02		https://catalogbucuresti.info/img/12041/39779.jpg
+w280017660	buc-parliament	unirii	yes	12044	44.424739	26.093358	2020	Str. Justiției 55	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/12044/39786.jpg
+w565046901	buc-parliament	unirii	yes	12049	44.425515	26.093061	2020	Str. Justiției 63 (corp 1)	P+1+M	7	hipped	1.68		https://catalogbucuresti.info/img/12049/39797.jpg
+w425053313	buc-parliament	unirii	yes	12051	44.425656	26.092997	2020	Str. Justiției 65 (corp 1)	P	4	hipped	1		https://catalogbucuresti.info/img/12051/39801.jpg
+w425053309	buc-parliament	unirii	yes	12053	44.424782	26.093701	2020	Str. Justiției 46 (corp 1)	P	4	hipped	1		https://catalogbucuresti.info/img/12053/39808.jpg
+w565046893	buc-parliament	unirii	yes	12055	44.424552	26.093465	2020	Str. Justiției 55 A	P	5	hipped	1.25		https://catalogbucuresti.info/img/12055/39816.jpg
+w425053311	buc-parliament	unirii	yes	12056	44.425754	26.093272	2020	Str. Justiției 62	D+P+1	7	hipped	1.75	home	https://catalogbucuresti.info/img/12056/39818.jpg
+w565046891	buc-parliament	unirii	yes	12057	44.425640	26.093735	2020	Str. Mitropolit Antim Ivireanul 31 (corp 1)	P+1	6	hipped	1.5		https://catalogbucuresti.info/img/12057/39821.jpg
+w565046895	buc-parliament	unirii	yes	12070	44.425377	26.092293	2020	Str. Mitropolit Antim Ivireanul 43	D+P+3	13	hipped	3.25	home	https://catalogbucuresti.info/img/12070/39854.jpg
+w565046898	buc-parliament	unirii	yes	12071	44.425248	26.092203	2020	Str. Mitropolit Antim Ivireanul 45 (corp 1)	P+3	12	hipped	2.5	home	https://catalogbucuresti.info/img/12071/39856.jpg
+w419487955	buc-parliament		yes	12205	44.423852	26.092051	2020	Str. Gladiolelor 8	D+P+M	5	hipped	1.25		https://catalogbucuresti.info/img/12205/40162.jpg
+w420880057	buc-parliament	unirii	yes	12213	44.424145	26.093255	2020	Str. George Georgescu 30 (corp 1)	D+P	5	hipped	1.25	home	https://catalogbucuresti.info/img/12213/40183.jpg
+w1458826481	buc-parliament	unirii	yes	12231	44.424029	26.093516	2020	Str. George Georgescu 23 (corp 1)	P	4	hipped	1	home	https://catalogbucuresti.info/img/12231/40234.jpg
+w239902354	buc-parliament	unirii	yes	12232	44.423979	26.093398	2020	Str. George Georgescu 25 (corp 1)	P+1	8	hipped	1.88		https://catalogbucuresti.info/img/12232/40235.jpg
+w1458826482	buc-parliament	unirii	yes	12233	44.423882	26.093553	2020	Str. George Georgescu 25 (corp 2)	P+2+M	10	hipped	2.5		https://catalogbucuresti.info/img/12233/40238.png
+w1458826483	buc-parliament	unirii	yes	12234	44.423853	26.093318	2020	Str. George Georgescu 27	P+2+1R	12	hipped	1.84		https://catalogbucuresti.info/img/12234/40239.jpg
+w239902315	buc-parliament	unirii	yes	12235	44.423804	26.093095	2020	Str. George Georgescu 29 (corp 1)	P	4	hipped	1		https://catalogbucuresti.info/img/12235/40241.jpg
+w241158051	buc-parliament	unirii	yes	12237	44.423329	26.093061	2020	Str. Poiana Florilor 18	P+1	6	hipped	1.5		https://catalogbucuresti.info/img/12237/40246.jpg
+w420880059	buc-parliament	unirii	yes	12239	44.423570	26.092678	2020	Str. George Georgescu 37-39	P+3+1R	15	flat	0		https://catalogbucuresti.info/img/12239/40250.jpg
+w419487952	buc-parliament	unirii	yes	12240	44.423322	26.092848	2020	Str. Poiana Florilor 22	P+3+1R	15	flat	0	home	https://catalogbucuresti.info/img/12240/40253.png
+w1458826477	buc-parliament	unirii	yes	12242	44.423354	26.093250	2020	Str. Poiana Florilor 16 (corp 1)	P+1	6	hipped	1.5		https://catalogbucuresti.info/img/12242/40257.jpg
+w772666554	buc-parliament	unirii	yes	12244	44.423391	26.093501	2020	Str. Poiana Florilor 12	P+1	7	hipped	1.4		https://catalogbucuresti.info/img/12244/40263.jpg
+w180592161	buc-parliament	unirii	yes	12245	44.423513	26.092467	2020	Str. George Georgescu 39 (corp 1)	P+M	5	hipped	1.25		https://catalogbucuresti.info/img/12245/40265.jpg
+w419487947	buc-parliament	unirii	yes	12246	44.423274	26.092641	2020	Str. Gladiolelor 6	P+5	18	hipped	2.92		https://catalogbucuresti.info/img/12246/40269.jpg
+w239902314	buc-parliament		yes	12367	44.423145	26.091568	2020	Str. George Georgescu 51	P+2	10	flat	0		https://catalogbucuresti.info/img/12367/40647.jpg
+w497994456	arcul-de-triumf		yes	12383	44.465120	26.078485	2020	Şos. Pavel D. Kiseleff 49 (corp 1)	P+2	10	hipped	2.5	home	https://catalogbucuresti.info/img/12383/40698.jpg
+w384221032	arcul-de-triumf		yes	12385	44.464906	26.078759	2020	Şos. Pavel D. Kiseleff 47	P+1	9	hipped	2.25		https://catalogbucuresti.info/img/12385/40701.jpg
+w162545120	arcul-de-triumf		yes	12406	44.464140	26.076624	2020	Str. Clucerului 82	D+P+2+M	11	hipped	2.11	home	https://catalogbucuresti.info/img/12406/40748.jpg
+w1478732471	cismigiu		yes	12438	44.436748	26.087347	2020	Intr. Aurora 17D	D+P+1+M	8	hipped	2	home	https://catalogbucuresti.info/img/12438/40845.jpg
+w1478732469	cismigiu		yes	12448	44.436978	26.087605	2020	Str. Grigore Cobălcescu 1 (corp 2)	P+1	6	hipped	1.5		https://catalogbucuresti.info/img/12448/40871.jpg
+w1478732465	cismigiu		yes	12454	44.437614	26.087299	2020	Str. Grigore Cobălcescu 6 (corp 1)	D+P+2+M	13	hipped	3.19	home	https://catalogbucuresti.info/img/12454/40889.jpg
+w466003421	cismigiu		apartments	12465	44.438859	26.087143	2020	Bd. Schitu Măgureanu 45 (corp 1)	D+P+1+M	8	hipped	2		https://catalogbucuresti.info/img/12465/40914.jpg
+w466003420	cismigiu		apartments	12471	44.438702	26.086698	2020	Bd. Schitu Măgureanu 47 (corp 1)	D+P+1+M	8	hipped	2		https://catalogbucuresti.info/img/12471/40922.jpg
+w1069685007	buc-old-town	unirii	yes	12487	44.433175	26.104433	2020	Str. Băniei 13	P+3E+M	13	flat	0		https://catalogbucuresti.info/img/12487/40952.jpg
+w1078908501	buc-old-town	unirii	yes	12815	44.433707	26.105763	2021	Str. Cavafii Vechi 1	D+P+3E+M	15	hipped	1.99	home	https://catalogbucuresti.info/img/12815/41778.jpg
+w1069684988	buc-old-town	unirii	yes	12945	44.433676	26.104690	2021	Str. Mavrogheni 15 (corp 3)	P	3	hipped	0.75		https://catalogbucuresti.info/img/12945/42125.jpg
+w1069684991	buc-old-town	unirii	yes	12995	44.433424	26.104267	2021	Str. Pătrașcu Vodă 1	P+2+M	11	hipped	2.75		https://catalogbucuresti.info/img/12995/42242.jpg
+w1069684996	buc-old-town	unirii	yes	12998	44.433450	26.104664	2021	Str. Pătrașcu Vodă 5	P+1	7	hipped	1.7	home	https://catalogbucuresti.info/img/12998/42251.jpg
+w1069685005	buc-old-town	unirii	yes	13001	44.433270	26.104411	2021	Str. Pătrașcu Vodă 8	P+2E	10	hipped	1.62	home	https://catalogbucuresti.info/img/13001/42262.jpg
+w1069685006	buc-old-town	unirii	yes	13002	44.433282	26.104503	2021	Str. Pătrașcu Vodă 10	P+1E+M	7	hipped	1.43	home	https://catalogbucuresti.info/img/13002/42264.jpg
+w1069685008	buc-old-town	unirii	yes	13003	44.433293	26.104621	2021	Str. Pătrașcu Vodă 12	D+P+1E	8	hipped	1.47	home	https://catalogbucuresti.info/img/13003/42265.jpg
+w1069684999	buc-old-town	unirii	yes	13008	44.433485	26.105023	2021	Str. Sarmizegetusa 8	D+P+2E	10	hipped	1.61		https://catalogbucuresti.info/img/13008/42283.jpg
+w389741975	arcul-de-triumf		yes	13123	44.467643	26.074081	2021	Bd. Mărăști 27	D+P+2+R	10	flat	0	home	https://catalogbucuresti.info/img/13123/42661.jpg
+w474585349	arcul-de-triumf		yes	13124	44.468198	26.073716	2021	Bd. Mărăști 31	D+P+2+M	10	hipped	2.01		https://catalogbucuresti.info/img/13124/42664.jpg
+w496849720	arcul-de-triumf		yes	13127	44.468512	26.073668	2021	Bd. Mărăști 35	D+P+2+M	10	hipped	2.5		https://catalogbucuresti.info/img/13127/42673.jpg
+w389742036	arcul-de-triumf		yes	13134	44.467509	26.074181	2021	Bd. Mărăști 25	D+P+1+M	9	hipped	2.25	office	https://catalogbucuresti.info/img/13134/42690.jpg
+w474759492	arcul-de-triumf		yes	13170	44.467544	26.073008	2021	Str. Alexandru Constantinescu 46-48	P+2	9	flat	0		https://catalogbucuresti.info/img/13170/42803.jpg
+w496849748	arcul-de-triumf		yes	13174	44.467609	26.073341	2021	Str. Alexandru Constantinescu 50	D+P+2	9	hipped	2.25	home	https://catalogbucuresti.info/img/13174/42818.jpg
+w474759331	arcul-de-triumf		yes	13179	44.467758	26.073818	2021	Str. Alexandru Constantinescu 56	D+P+1	7	hipped	1.75		https://catalogbucuresti.info/img/13179/42838.jpg
+w474585355	arcul-de-triumf		yes	13186	44.468053	26.073099	2021	Str. Alexandru Constantinescu 65	D+P+1+M	7	hipped	1.75		https://catalogbucuresti.info/img/13186/42863.jpg
+w474585352	arcul-de-triumf		yes	13188	44.468087	26.073325	2021	Str. Alexandru Constantinescu 67	D+P+1+M	7	hipped	1.75	office	https://catalogbucuresti.info/img/13188/42869.jpg
+w496849751	arcul-de-triumf		yes	13269	44.468505	26.072917	2021	Str. Aviator Petre Crețu 66	P+2	9	flat	0	home	https://catalogbucuresti.info/img/13269/43086.jpg
+w658460129	buc-old-town	unirii	yes	13363	44.430712	26.104819	2021	Calea Moșilor 36 (corp 2)	P+1	6	hipped	1.21		https://catalogbucuresti.info/img/13363/43318.jpg
+w1553991092	buc-old-town	unirii	yes	13364	44.430639	26.104916	2021	Calea Moșilor 36 (corp 3)	P+2	9	hipped	1.92		https://catalogbucuresti.info/img/13364/43319.jpg
+w1410523443	buc-old-town	unirii	yes	13453	44.430451	26.105581	2021	Str. Baia de Fier 5	P+1E+M	7	hipped	1.75		https://catalogbucuresti.info/img/13453/43512.jpg
+w658582898	buc-old-town	unirii	yes	13454	44.430386	26.105790	2021	Str. Baia de Fier 6	P+2E+M	10	hipped	2.32		https://catalogbucuresti.info/img/13454/43516.jpg
+w658582902	buc-old-town	unirii	yes	13455	44.430516	26.105935	2021	Str. Baia de Fier 8	P+3E	13	hipped	2.38		https://catalogbucuresti.info/img/13455/43520.jpg
+w658582907	buc-old-town	unirii	yes	13456	44.430363	26.106053	2021	Str. Baia de Fier 10 (corp 1)	P+2E+M	10	hipped	1.26		https://catalogbucuresti.info/img/13456/43524.jpg
+w658582908	buc-old-town	unirii	yes	13458	44.430206	26.106021	2021	Str. Baia de Fier 10 (corp 2)	P	4	hipped	1		https://catalogbucuresti.info/img/13458/43529.jpg
+w658460114	buc-old-town	unirii	yes	13517	44.430662	26.104444	2021	Str. Bărăției 31	P+3E+M	13	hipped	3.25		https://catalogbucuresti.info/img/13517/43673.jpg
+w658460154	buc-old-town	unirii	yes	13537	44.430390	26.104953	2021	Str. Bărăției 35	P+1E+2ER	15	flat	0		https://catalogbucuresti.info/img/13537/43720.jpg
+w658460155	buc-old-town	unirii	yes	13539	44.430267	26.105012	2021	Str. Bărăției 37	P+1E+M	8	hipped	2		https://catalogbucuresti.info/img/13539/43726.jpg
+w658582886	buc-old-town	unirii	yes	13549	44.430129	26.105474	2021	Str. Bărăției 45	P	4	hipped	1		https://catalogbucuresti.info/img/13549/43763.jpg
+w496849728	arcul-de-triumf		yes	13636	44.468554	26.073121	2021	Str. Aviator Petre Crețu 68	P+1+M	9	hipped	2.25		https://catalogbucuresti.info/img/13636/43971.jpg
+w497990609	arcul-de-triumf		yes	13658	44.468796	26.072955	2021	Str. Aviator Petre Crețu 77	P+2+M	10	hipped	2.5		https://catalogbucuresti.info/img/13658/44038.jpg
+w525571705	arcul-de-triumf		yes	13661	44.469044	26.073373	2021	Bd. Mărăști 41 (corp 1)	D+P+2	10	hipped	1.8		https://catalogbucuresti.info/img/13661/44046.jpg
+w658220854	buc-old-town	unirii	yes	13669	44.430106	26.101735	2021	Str. Franceză 33 (corp 2)	P+1	6	hipped	1.5		https://catalogbucuresti.info/img/13669/44072.jpg
+w1560988685	buc-old-town	unirii	yes	13750	44.430849	26.101246	2021	Str. Covaci 4 (corp 1)	P+2E	10	hipped	2.5		https://catalogbucuresti.info/img/13750/44311.jpg
+w658220874	buc-old-town	unirii	yes	13752	44.430689	26.101568	2021	Str. Soarelui 1	P+1E+M	7	hipped	1.75		https://catalogbucuresti.info/img/13752/44315.jpg
+r20167597	buc-old-town	unirii	yes	13754	44.430428	26.102057	2021	Str. Covaci 10	P+1E+M	8	hipped	2		https://catalogbucuresti.info/img/13754/44326.jpg
+w658258533	buc-old-town	unirii	yes	13835	44.429604	26.102673	2021	Str. Franceză 64	P+3E	13	hipped	1.27		https://catalogbucuresti.info/img/13835/44573.jpg
+w658258535	buc-old-town	unirii	yes	13836	44.429578	26.102770	2021	Str. Franceză 66	P+4E+M	16	hipped	1.59		https://catalogbucuresti.info/img/13836/44574.jpg
+w658258537	buc-old-town	unirii	yes	13838	44.429555	26.102861	2021	Str. Franceză 68	P+4E+M	16	hipped	1.25		https://catalogbucuresti.info/img/13838/44578.jpg
+w1453472068	buc-old-town	unirii	yes	13922	44.429258	26.102694	2021	Str. Halelor 15 (corp 1)	P+2E	10	hipped	2.5		https://catalogbucuresti.info/img/13922/44814.jpg
+w1453472067	buc-old-town	unirii	yes	13924	44.429279	26.102856	2021	Str. Halelor 17	P+2E+M	10	hipped	1.27		https://catalogbucuresti.info/img/13924/44818.jpg
+w1553990958	buc-old-town	unirii	yes	13929	44.431761	26.100780	2021	Str. Lipscani 36	P+1E+M	7	hipped	1.75		https://catalogbucuresti.info/img/13929/44825.jpg
+w657660999	buc-old-town	unirii	yes	14038	44.431060	26.100613	2021	Str. Șelari 12 (corp 2)	P+2E	10	hipped	1.34		https://catalogbucuresti.info/img/14038/45118.jpg
+w658248975	buc-old-town	unirii	yes	14041	44.430746	26.100812	2021	Str. Șelari 9	P+2E	10	hipped	2.5		https://catalogbucuresti.info/img/14041/45127.jpg
+r21422433	buc-old-town	unirii	yes	14042	44.430566	26.100753	2021	Str. Șelari 11	P+1E	7	hipped	1.75		https://catalogbucuresti.info/img/14042/45128.jpg
+w658248967	buc-old-town	unirii	yes	14043	44.430386	26.100710	2021	Str. Șelari 13	P+2E	10	hipped	2.5		https://catalogbucuresti.info/img/14043/45133.jpg
+w658248964	buc-old-town	unirii	yes	14046	44.430267	26.100630	2021	Str. Șelari 15 (corp 1)	P+1E+M	10	hipped	1.64		https://catalogbucuresti.info/img/14046/45146.jpg
+w658249010	buc-old-town	unirii	yes	14048	44.430244	26.100828	2021	Str. Șelari 15 (corp 2)	P	4	hipped	1		https://catalogbucuresti.info/img/14048/45147.jpg
+w658248961	buc-old-town	unirii	yes	14055	44.430194	26.100630	2021	Str. Șelari 17	P+2E	10	hipped	2.11		https://catalogbucuresti.info/img/14055/45164.jpg
+w657660995	buc-old-town	unirii	yes	14062	44.430796	26.100560	2021	Str. Șelari 16	P+2E	10	hipped	0.91		https://catalogbucuresti.info/img/14062/45186.jpg
+w658245077	buc-old-town	unirii	yes	14065	44.430007	26.100581	2021	Str. Șelari 19	P+1E	7	hipped	1.75		https://catalogbucuresti.info/img/14065/45189.jpg
+w657660969	buc-old-town	unirii	yes	14067	44.430581	26.100522	2021	Str. Șelari 24	P+2E+M	11	hipped	0.82		https://catalogbucuresti.info/img/14067/45191.jpg
+w657660968	buc-old-town	unirii	yes	14069	44.430547	26.100485	2021	Str. Șelari 26	P+2E+M	10	hipped	1.09		https://catalogbucuresti.info/img/14069/45198.jpg
+w657660958	buc-old-town	unirii	yes	14071	44.430386	26.100420	2021	Str. Șelari 28	P+2E	10	hipped	2.5		https://catalogbucuresti.info/img/14071/45205.jpg
+w658220890	buc-old-town	unirii	yes	14080	44.430493	26.101466	2021	Str. Soarelui 3-5	P+1E	7	hipped	1.75		https://catalogbucuresti.info/img/14080/45226.jpg
+w658197216	buc-old-town	unirii	yes	14102	44.431118	26.101145	2021	Str. Covaci 1	P+1E+M	7	hipped	1.75		https://catalogbucuresti.info/img/14102/45291.jpg
+w658197239	buc-old-town	unirii	yes	14105	44.431018	26.101364	2021	Str. Covaci 3	P+2E	10	hipped	2.5		https://catalogbucuresti.info/img/14105/45299.jpg
+r21860003	buc-old-town	unirii	yes	14107	44.430899	26.101633	2021	Str. Covaci 5	P+1E+M	7	hipped	1.75		https://catalogbucuresti.info/img/14107/45305.jpg
+w1561495181	buc-old-town	unirii	yes	14115	44.430566	26.102378	2021	Str. Covaci 15-17	P+2E+2ER	15	hipped	3.47		https://catalogbucuresti.info/img/14115/45324.jpg
+w658204365	buc-old-town	unirii	yes	14117	44.430470	26.102620	2021	Str. Covaci 19	P+1E	7	hipped	1.75		https://catalogbucuresti.info/img/14117/45328.jpg
+w658171505	buc-old-town	unirii	yes	14120	44.431623	26.100973	2021	Str. Gabroveni 1	P+2E	11	hipped	0.92		https://catalogbucuresti.info/img/14120/45341.jpg
+w658197207	buc-old-town	unirii	yes	14122	44.431439	26.100957	2021	Str. Gabroveni 2	P+5E	19	hipped	3.05		https://catalogbucuresti.info/img/14122/45343.jpg
+w658197206	buc-old-town	unirii	yes	14127	44.431378	26.101359	2021	Str. Gabroveni 4	P+3E	13	hipped	3.21		https://catalogbucuresti.info/img/14127/45354.jpg
+w658197223	buc-old-town	unirii	yes	14130	44.431370	26.101633	2021	Str. Gabroveni 6	P+1E+M	8	hipped	2		https://catalogbucuresti.info/img/14130/45364.jpg
+w658197271	buc-old-town	unirii	yes	14143	44.431133	26.102314	2021	Str. Gabroveni 14	P+1E	7	hipped	1.75		https://catalogbucuresti.info/img/14143/45386.jpg
+w658197274	buc-old-town	unirii	yes	14144	44.431121	26.102421	2021	Str. Gabroveni 16	P+1E	7	hipped	1.75		https://catalogbucuresti.info/img/14144/45390.jpg
+w658197283	buc-old-town	unirii	yes	14147	44.431022	26.102464	2021	Str. Gabroveni 18	P+1E	7	hipped	1.32		https://catalogbucuresti.info/img/14147/45394.jpg
+w658204330	buc-old-town	unirii	yes	14149	44.431018	26.102652	2021	Str. Gabroveni 20	P+1E	7	hipped	1.38		https://catalogbucuresti.info/img/14149/45400.jpg
+w496849772	arcul-de-triumf		yes	14189	44.467039	26.073127	2021	Str. Av. Maior Ștefan Sănătescu 47A	D+P+1	8	hipped	2	home	https://catalogbucuresti.info/img/14189/45540.jpg
+w1456911900	buc-old-town	unirii	yes	14213	44.431497	26.102024	2021	Str. Gabroveni 39	P+2E	10	hipped	1.05		https://catalogbucuresti.info/img/14213/45594.jpg
+w1456911903	buc-old-town	unirii	yes	14219	44.431481	26.102094	2021	Str. Gabroveni 41	P	3	hipped	0.75		https://catalogbucuresti.info/img/14219/45603.jpg
+w658176194	buc-old-town	unirii	yes	14230	44.431335	26.102341	2021	Str. Gabroveni 49	P+M	5	hipped	1.0		https://catalogbucuresti.info/img/14230/45630.jpg
+w658176179	buc-old-town	unirii	yes	14233	44.431681	26.102411	2021	Str. Lipscani 82A	P+1E	7	hipped	1.0		https://catalogbucuresti.info/img/14233/45637.jpg
+w658204358	buc-old-town	unirii	yes	14242	44.430558	26.102850	2021	Str. Șepcari 16	P+1E	7	hipped	1.75		https://catalogbucuresti.info/img/14242/45660.jpg
+w658009173	buc-old-town	unirii	yes	14325	44.432340	26.101997	2021	Str. Blănari 9	P+2E+M	11	hipped	0.88		https://catalogbucuresti.info/img/14325/45931.jpg
+w658273505	buc-old-town	unirii	yes	14335	44.432562	26.101686	2021	Str. Blănari 14	P+5E	20	hipped	4.23		https://catalogbucuresti.info/img/14335/45964.jpg
+w658009110	buc-old-town	unirii	yes	14363	44.432397	26.101091	2021	Str. Blănari 21	P+1E+M	7	hipped	1.75		https://catalogbucuresti.info/img/14363/46034.jpg
+w658009121	buc-old-town	unirii	yes	14485	44.431949	26.101128	2021	Str. Lipscani 47	P+1E	8	hipped	1.21		https://catalogbucuresti.info/img/14485/46337.jpg
+w496849776	arcul-de-triumf		yes	14555	44.467153	26.073555	2021	Str. Av. Maior Ștefan Sănătescu 53	D+P+4+1R	19	flat	0		https://catalogbucuresti.info/img/14555/46546.jpg
+w1560544911	buc-old-town	unirii	yes	14556	44.431564	26.099879	2021	Str. Smârdan 21	P+3E	13	hipped	1.23		https://catalogbucuresti.info/img/14556/46551.jpg
+w1560544915	buc-old-town	unirii	yes	14557	44.431504	26.099905	2021	Str. Smârdan 23-25	P+3E	13	hipped	2.09		https://catalogbucuresti.info/img/14557/46552.jpg
+w1553990624	buc-old-town	unirii	yes	14558	44.431359	26.099889	2021	Str. Smârdan 27	P+3E	13	hipped	3.2		https://catalogbucuresti.info/img/14558/46554.jpg
+r21415721	buc-old-town	unirii	yes	14565	44.430635	26.100179	2021	Str. Smârdan 41 (corp 1)	P+1E	7	hipped	1.75		https://catalogbucuresti.info/img/14565/46573.jpg
+w496849769	arcul-de-triumf		yes	14618	44.467188	26.073716	2021	Str. Av. Maior Ștefan Sănătescu 53A (corp 1)	D+P+1	8	hipped	2		https://catalogbucuresti.info/img/14618/46771.jpg
+w1456401784	buc-old-town	unirii	yes	15206	44.432018	26.097856	2021	Str. Stavropoleos 3	P+2	10	hipped	2.5		https://catalogbucuresti.info/img/15206/48317.jpg
+w1456412451	buc-old-town	unirii	yes	15231	44.430417	26.097196	2021	Str. Ion C. Filitti 4	P+5+2R	25	hipped	2.13		https://catalogbucuresti.info/img/15231/48405.jpg
+w1456412453	buc-old-town	unirii	yes	15232	44.430394	26.097379	2021	Str. Ion C. Filitti 6	P+5+M	22	hipped	2.86		https://catalogbucuresti.info/img/15232/48407.jpg
+w170815250	cismigiu		yes	15387	44.435473	26.084649	2021	Str. Bibicescu 4	P+1+M	7	hipped	1.75	home	https://catalogbucuresti.info/img/15387/48734.jpg
+w1478732486	cismigiu		yes	15404	44.435848	26.085073	2021	Calea Plevnei 23	P	4	hipped	1	home	https://catalogbucuresti.info/img/15404/48774.jpg
+w149491089	cismigiu		yes	15405	44.435917	26.084917	2021	Calea Plevnei 25	D+P+2	10	hipped	2.07	home	https://catalogbucuresti.info/img/15405/48776.jpg
+w287246532	buc-parliament		yes	16278	44.422782	26.091377	2021	Str. Tismana 3	P+1	7	flat	0		https://catalogbucuresti.info/img/16278/51041.jpg
+w217747894	buc-parliament		yes	16286	44.422948	26.091952	2021	Str. Poiana Florilor 27	P+4+M	18	hipped	2.58	home	https://catalogbucuresti.info/img/16286/51201.jpg
+w1458828739	buc-parliament	unirii	yes	16297	44.422831	26.093667	2021	Str. Chindiei 5	D+P+1+M	7	hipped	1.61		https://catalogbucuresti.info/img/16297/51091.jpg
+w1458828741	buc-parliament	unirii	yes	16298	44.422824	26.093919	2021	Str. Chindiei 7	D+P+M	5	hipped	1.21		https://catalogbucuresti.info/img/16298/51094.jpg
+w288424855	buc-parliament	unirii	yes	16300	44.423080	26.092696	2021	Str. Gladiolelor 4	P+1	6	hipped	1.5	home	https://catalogbucuresti.info/img/16300/51100.jpg
+w772666551	buc-parliament	unirii	yes	16302	44.423057	26.093999	2021	Str. Poiana Florilor 13	D+P	5	hipped	1.25	home	https://catalogbucuresti.info/img/16302/51108.png
+w290636584	buc-parliament		yes	16305	44.422559	26.091515	2021	Str. Tismana 5	P+3	13	hipped	2.2	home	https://catalogbucuresti.info/img/16305/51115.jpg
+w280017657	buc-parliament	unirii	yes	16324	44.424459	26.094158	2021	Str. George Georgescu 15	D+P	5	hipped	1.25	home	https://catalogbucuresti.info/img/16324/51184.jpg
+w537060052	buc-parliament		yes	16330	44.423404	26.091613	2021	Str. George Georgescu 56	P+1+M	8	hipped	2		https://catalogbucuresti.info/img/16330/51203.jpg
+w419487946	buc-parliament		yes	16333	44.423533	26.091858	2021	Str. George Georgescu 52	P+3	13	hipped	2.97	home	https://catalogbucuresti.info/img/16333/51210.jpg
+w772666547	buc-parliament		yes	16338	44.423741	26.091823	2021	Str. Gladiolelor 9	P+1+M	8	hipped	1.2	home	https://catalogbucuresti.info/img/16338/51219.jpg
+w1458826492	buc-parliament		yes	16339	44.423794	26.091630	2021	Str. Gladiolelor 11	P+1	7	hipped	1.75	home	https://catalogbucuresti.info/img/16339/51221.jpg
+r14317769	buc-old-town	unirii	yes	17567	44.434029	26.099830	2021	Str. Academiei 2	P+3+M	13	hipped	3.25		https://catalogbucuresti.info/img/17567/54432.jpg
+w657568316	buc-old-town	unirii	yes	17569	44.430102	26.100157	2021	Str. Franceză 15	P+3	11	hipped	1.12		https://catalogbucuresti.info/img/17569/54437.jpg
+w1435257684	buc-old-town	unirii	yes	17571	44.429907	26.100018	2021	Str. Franceză 48	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/17571/54440.jpg
+w1435257679	buc-old-town	unirii	yes	17572	44.429765	26.100141	2021	Str. Franceză 50	P+2+M	11	hipped	2.75		https://catalogbucuresti.info/img/17572/54442.jpg
+w1435257686	buc-old-town	unirii	yes	17600	44.429727	26.099761	2021	Splaiul Independenței 2B	P+2	10	hipped	2.14		https://catalogbucuresti.info/img/17600/54538.jpg
+w657581261	buc-old-town	unirii	yes	17601	44.429777	26.099487	2021	Splaiul Independenței -	P	4	hipped	1		https://catalogbucuresti.info/img/17601/54540.jpg
+w1435257683	buc-old-town	unirii	yes	17604	44.429796	26.098859	2021	Splaiul Independenței 2H (corp 1)	P+2	10	hipped	2.5		https://catalogbucuresti.info/img/17604/54554.jpg
+w1435257680	buc-old-town	unirii	yes	17605	44.429827	26.098629	2021	Splaiul Independenței 2H (corp 2)	P+2	9	hipped	2.25		https://catalogbucuresti.info/img/17605/54558.jpg
+w1075487128	buc-old-town	unirii	yes	17613	44.430160	26.099980	2021	Str. Franceză 13	P+2	10	hipped	2.5		https://catalogbucuresti.info/img/17613/54585.jpg
+w1153352865	buc-parliament	unirii	yes	18022	44.422512	26.096846	2021	Str. Principatele Unite 63 (corp 1)	P+1+M	8	hipped	2		https://catalogbucuresti.info/img/18022/55812.jpg
+w1151202103	buc-old-town,buc-parliament	unirii	yes	18331	44.431185	26.095547	2020	Str. Dr. Dumitru Răureanu 12	D+P+2	10	hipped	2.07		https://catalogbucuresti.info/img/18331/56771.jpg
+w497717859	buc-parliament	unirii	yes	18390	44.425195	26.096004	2021	Str. George Georgescu 1-3 (corp 8)	P+2	10	hipped	2.5		https://catalogbucuresti.info/img/18390/56933.jpg
+w186600916	cismigiu		yes	18782	44.441483	26.085432	2021	Str. Popa Tatu 19	D+P+2	13	flat	0	home	https://catalogbucuresti.info/img/18782/57913.jpg
+w658171512	buc-old-town	unirii	yes	19477	44.431750	26.101160	2022	Str. Lipscani 42	P+1+M	10	hipped	1.08		https://catalogbucuresti.info/img/19477/59783.jpg
+w1456911905	buc-old-town	unirii	yes	19485	44.431695	26.101769	2022	Str. Lipscani 68	P+1+1R	10	hipped	0.8		https://catalogbucuresti.info/img/19485/59795.jpg
+w1456911906	buc-old-town	unirii	yes	19488	44.431668	26.102083	2022	Str. Lipscani 78	P+1+1R	10	hipped	1.01		https://catalogbucuresti.info/img/19488/59801.jpg
+w1456911907	buc-old-town	unirii	yes	19489	44.431682	26.102279	2022	Str. Lipscani 82	P	4	hipped	1		https://catalogbucuresti.info/img/19489/59802.jpg
+w678184259	cismigiu		yes	20256	44.441425	26.087846	2022	Str. Gen. Nicolae Dona 2	P+2+M	10	hipped	1.92	home	https://catalogbucuresti.info/img/20256/61947.jpg
+w230906670	cismigiu		yes	20311	44.441416	26.088274	2022	G-ral Henri Mathias Berthelot 34 (corp 1)	P+2+M	10	hipped	2.5		https://catalogbucuresti.info/img/20311/62133.jpg
+w186600922	cismigiu		yes	20847	44.441356	26.085556	2022	Str. Popa Tatu 15	P+1	8	flat	0	home	https://catalogbucuresti.info/img/20847/63712.jpg
+w256426336	cismigiu		yes	20854	44.440759	26.085518	2022	Str. Popa Tatu 7-9 (corp 2)	P	5	hipped	0.96		https://catalogbucuresti.info/img/20854/63760.jpg
+w247329302	cismigiu		yes	20876	44.440372	26.086532	2022	Str. Popa Tatu 6	P+1	7	hipped	1.53		https://catalogbucuresti.info/img/20876/63843.jpg
+w186599144	cismigiu		yes	20887	44.440475	26.085700	2022	G-ral Henri Mathias Berthelot 59	P+2+M	10	hipped	2.29	office	https://catalogbucuresti.info/img/20887/63892.jpg
+w186599124	cismigiu		yes	20888	44.440345	26.085657	2022	Str. Constantin D. Stahi 24 (corp 1)	D+P+1	7	hipped	1.53		https://catalogbucuresti.info/img/20888/63900.jpg
+w243837201	cismigiu		yes	20889	44.440494	26.085443	2022	G-ral Henri Mathias Berthelot 61	D+P+2	10	hipped	1.89	home	https://catalogbucuresti.info/img/20889/63902.jpg
+w243837207	cismigiu		yes	20921	44.440552	26.085137	2022	G-ral Henri Mathias Berthelot 65	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/20921/63992.jpg
+w362818636	cismigiu	romana	apartments	20977	44.440280	26.090319	2022	Str. Spiru Haret 4 (corp 1)	P+1+M	8	hipped	2		https://catalogbucuresti.info/img/20977/64227.jpg
+w362818637	cismigiu	romana	apartments	20978	44.440429	26.090351	2022	Str. Spiru Haret 6	P+1+M	8	hipped	1.61		https://catalogbucuresti.info/img/20978/64232.jpg
+w186600919	cismigiu	romana	yes	21044	44.441410	26.090003	2022	Str. Spiru Haret 14 (corp 1)	P+2+M	12	hipped	3		https://catalogbucuresti.info/img/21044/64493.jpg
+w693661222	buc-parliament		yes	21061	44.431451	26.078249	2022	Str. Dr. Louis Pasteur 6	P	4	hipped	1		https://catalogbucuresti.info/img/21061/64540.jpg
+w563908490	buc-parliament		yes	21062	44.431137	26.078126	2022	Str. Dr. Louis Pasteur 7	P	4	hipped	1	home	https://catalogbucuresti.info/img/21062/64542.jpg
+w860034817	buc-parliament		yes	21064	44.431224	26.078016	2022	Str. Dr. Louis Pasteur 9	P	4	hipped	1		https://catalogbucuresti.info/img/21064/64546.jpg
+w184263036	buc-parliament		yes	21065	44.431489	26.077992	2022	Str. Dr. Louis Pasteur 10 (corp 1)	D+P+1+M	7	hipped	1.75		https://catalogbucuresti.info/img/21065/64547.jpg
+w241324819	buc-parliament		yes	21088	44.431148	26.077874	2022	Str. Dr. Louis Pasteur 11	D+P+1+M	8	hipped	1.57	home	https://catalogbucuresti.info/img/21088/64630.jpg
+w184263000	buc-parliament		yes	21089	44.431524	26.077643	2022	Str. Dr. Louis Pasteur 12	D+P+1+M	8	hipped	2	home	https://catalogbucuresti.info/img/21089/64632.jpg
+w241324754	buc-parliament		yes	21090	44.431194	26.077664	2022	Str. Dr. Louis Pasteur 13	P+1+M	7	hipped	1.43	home	https://catalogbucuresti.info/img/21090/64634.jpg
+w184262982	buc-parliament		yes	21091	44.431535	26.077402	2022	Str. Dr. Louis Pasteur 14 (corp 1)	D+P+1+M	7	hipped	1.75	home	https://catalogbucuresti.info/img/21091/64638.jpg
+w241324815	buc-parliament		yes	21096	44.431564	26.077215	2022	Str. Dr. Louis Pasteur 16	P+1+M	7	hipped	1.54	home	https://catalogbucuresti.info/img/21096/64645.jpg
+w241324970	buc-parliament		yes	21099	44.431616	26.077091	2022	Str. Dr. Louis Pasteur 18 (corp 1)	P	4	hipped	1		https://catalogbucuresti.info/img/21099/64652.jpg
+w241324857	buc-parliament		yes	21103	44.431604	26.076887	2022	Str. Dr. Louis Pasteur 20	P+1+M	7	hipped	1.75	home	https://catalogbucuresti.info/img/21103/64658.jpg
+w247329293	cismigiu		yes	21116	44.441203	26.087090	2022	G-ral Henri Mathias Berthelot 42 (corp 1)	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/21116/64704.jpg
+w247329288	cismigiu		yes	21119	44.440962	26.086693	2022	G-ral Henri Mathias Berthelot 48	P	5	hipped	0.98		https://catalogbucuresti.info/img/21119/64723.jpg
+w247329310	cismigiu		yes	21120	44.440900	26.086516	2022	G-ral Henri Mathias Berthelot 50	P	5	hipped	1.25		https://catalogbucuresti.info/img/21120/64728.jpg
+w247329295	cismigiu		yes	21122	44.441000	26.086087	2022	Str. Popa Tatu 14	D+P+2	10	hipped	2.5	home	https://catalogbucuresti.info/img/21122/64746.jpg
+w241324719	buc-parliament		yes	21156	44.431370	26.076704	2022	Str. Dr. Louis Pasteur 27	P+1	6	hipped	1.5	home	https://catalogbucuresti.info/img/21156/64879.jpg
+w678558181	cismigiu		yes	21427	44.440579	26.088195	2022	Str. Luigi Cazzavillan 8	D+P	5	hipped	1.25		https://catalogbucuresti.info/img/21427/65706.jpg
+w168739805	cismigiu		yes	21453	44.440985	26.088098	2022	G-ral Henri Mathias Berthelot 41 (corp 1)	D+P+1	8	hipped	2		https://catalogbucuresti.info/img/21453/65774.jpg
+w247329278	cismigiu		yes	21455	44.440927	26.088318	2022	G-ral Henri Mathias Berthelot 41 (corp 3)	P	3	hipped	0.75		https://catalogbucuresti.info/img/21455/65787.jpg
+w678558199	cismigiu		yes	21456	44.441191	26.088967	2022	G-ral Henri Mathias Berthelot 33	P+1	7	hipped	1.51		https://catalogbucuresti.info/img/21456/65788.jpg
+w1465186141	cismigiu		yes	21461	44.441356	26.089557	2022	Str. Spiru Haret 15 (corp 1)	P	5	hipped	1.25		https://catalogbucuresti.info/img/21461/65806.jpg
+w678184260	cismigiu		yes	21479	44.441218	26.089590	2022	Str. Spiru Haret 13	P+3	12	hipped	2.73		https://catalogbucuresti.info/img/21479/65850.jpg
+w1493007255	buc-parliament		yes	21775	44.431367	26.079301	2022	Str. Dr. Niculae D. Staicovici 43	P+1	7	hipped	1.75		https://catalogbucuresti.info/img/21775/66708.jpg
+w243836728	cismigiu		yes	21987	44.440361	26.085868	2022	Str. Constantin D. Stahi 24 (corp 2)	P+1	7	hipped	1.75	office	https://catalogbucuresti.info/img/21987/67335.jpg
+w184263034	buc-parliament		yes	22008	44.431327	26.078787	2022	Str. Costache Negri 38	P+1+M	10	hipped	1.97		https://catalogbucuresti.info/img/22008/67392.jpg

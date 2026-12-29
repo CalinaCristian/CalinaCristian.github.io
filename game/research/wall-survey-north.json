@@ -1,0 +1,617 @@
+{
+  "r6774709": {
+    "colour": "#4B7480",
+    "source": "https://www.spatii-de-birouri.ro/en/bucharest-regus-hermes",
+    "note": "Hermes Business Campus B+C. Joined pair behind the separate A footprint on Dimitrie Pompeiu 5–7. Teal reflective windows alternate with dark panel bands."
+  },
+  "w1198250017": {
+    "colour": "#434754",
+    "source": "https://www.economica.net/kaufland-deschide-un-nou-magazin-in-bucuresti-in-cartierul-pipera_686668.html",
+    "note": "Kaufland on Fabrica de Glucoză 6–8. Opening coverage matches the address and 5,800 m² store. Charcoal entrance panels behind red trim, with lighter walls to the side."
+  },
+  "w1449310908": {
+    "colour": "#D7B865",
+    "source": "https://catalogbucuresti.info/img/7568/thumbnail/26714_300x300.jpg",
+    "note": "ARCEN marker 7568 in this OSM footprint at Str. Ciprian Porumbescu 10. Yellow render around dark roller shutters and stacked open balconies."
+  },
+  "w1449310909": {
+    "colour": "#D2AD58",
+    "source": "https://catalogbucuresti.info/img/7566/thumbnail/26709_300x300.jpg",
+    "note": "ARCEN marker 7566 in this OSM footprint at Str. Ciprian Porumbescu 8. Ochre stucco curves around the corner above a white banded base."
+  },
+  "w1449310910": {
+    "colour": "#EDC48A",
+    "source": "https://catalogbucuresti.info/img/8839/thumbnail/30262_300x300.jpg",
+    "note": "ARCEN marker 8839 in this OSM footprint at Str. Cântărețul Macarie 6. Pale apricot walls with low horizontal windows and a shallow central balcony."
+  },
+  "w1449310911": {
+    "colour": "#AFA18B",
+    "source": "https://catalogbucuresti.info/img/8838/thumbnail/30259_300x300.jpg",
+    "note": "ARCEN marker 8838 in this OSM footprint at Str. Căderea Bastiliei 4. Grey-tan building with projecting balconies between yellow neighbours."
+  },
+  "w1449310912": {
+    "colour": "#E5BB5C",
+    "source": "https://catalogbucuresti.info/img/8837/thumbnail/30256_300x300.jpg",
+    "note": "ARCEN marker 8837 in this OSM footprint at Str. Cântărețul Macarie 2. Golden yellow wall around white-trimmed windows and a gated side entry."
+  },
+  "w1449310913": {
+    "colour": "#66877E",
+    "source": "https://catalogbucuresti.info/img/8848/thumbnail/30283_300x300.jpg",
+    "note": "ARCEN marker 8848 in this OSM footprint at Str. Grigore Alexandrescu 67. Green-tinted reflective glass wraps the corner, with horizontal metal mullions."
+  },
+  "w1449310915": {
+    "colour": "#D7C7AB",
+    "source": "https://catalogbucuresti.info/img/7717/thumbnail/27131_300x300.jpg",
+    "note": "ARCEN marker 7717 in this OSM footprint at Str. Grigore Alexandrescu 62. Light beige stucco around a dark gable window and a narrow iron balcony."
+  },
+  "w1449310916": {
+    "colour": "#D7997B",
+    "source": "https://catalogbucuresti.info/img/7856/thumbnail/27543_300x300.jpg",
+    "note": "ARCEN marker 7856 in this OSM footprint at Str. G-ral Constantin Coandă 29. Salmon-peach wall framing three narrow windows above a darker pink base."
+  },
+  "w1449310918": {
+    "colour": "#b29b80",
+    "source": "https://www.propertyindex.ro/residential/constantin-coanda-33",
+    "note": "Strada General Constantin Coandă 33. Warm tan rendered front with white surrounds to two pairs of dark windows and a pale plinth beneath a low overhanging tiled roof. Dark vehicle gate at right. The tall grey building with two garage openings at No. 31 adjoins it on the left. The Property INDEX gallery pin at 44.451172, 26.094045 falls inside this footprint. Constantin-Coanda-33-3.jpg."
+  },
+  "w1449310919": {
+    "colour": "#D5C9B6",
+    "source": "https://catalogbucuresti.info/img/8852/thumbnail/30292_300x300.jpg",
+    "note": "ARCEN marker 8852 in this OSM footprint at Str. Grigore Alexandrescu 70 (corp 2). Light warm-grey upper walls surrounding horizontal openings on the taller rear building."
+  },
+  "w1449310920": {
+    "colour": "#D0A584",
+    "source": "https://catalogbucuresti.info/img/8851/thumbnail/30289_300x300.jpg",
+    "note": "ARCEN marker 8851 in this OSM footprint at Str. Grigore Alexandrescu 70 (corp 1). Peach garage frontage above two shuttered bays and a recessed side entrance."
+  },
+  "w1449310921": {
+    "colour": "#DBD7C2",
+    "source": "https://catalogbucuresti.info/img/7725/thumbnail/27156_300x300.jpg",
+    "note": "ARCEN marker 7725 in this OSM footprint at Str. Grigore Alexandrescu 66. Pale stone-coloured panels framed by near-white pilasters and reliefs above a darker base."
+  },
+  "w1449310923": {
+    "colour": "#E6D2A1",
+    "source": "https://catalogbucuresti.info/img/7715/thumbnail/27127_300x300.jpg",
+    "note": "ARCEN marker 7715 in this OSM footprint at Str. Grigore Alexandrescu 61. Warm pale yellow wall above the trellised porch carrying the number 61."
+  },
+  "w1449310927": {
+    "colour": "#EDDBAB",
+    "source": "https://catalogbucuresti.info/img/7707/thumbnail/27105_300x300.jpg",
+    "note": "ARCEN marker 7707 in this OSM footprint at Str. Grigore Alexandrescu 57 (corp 1). Pale yellow street wall behind an iron balcony. The exposed brick is on the side."
+  },
+  "w1449310928": {
+    "colour": "#E8DEC5",
+    "source": "https://catalogbucuresti.info/img/7625/thumbnail/26891_300x300.jpg",
+    "note": "ARCEN marker 7625 in this OSM footprint at Str. Grigore Alexandrescu 49. Pale ivory at the ornamental corner, framed in darker beige."
+  },
+  "w1449310929": {
+    "colour": "#DEBC91",
+    "source": "https://catalogbucuresti.info/img/7674/thumbnail/27013_300x300.jpg",
+    "note": "ARCEN marker 7674 in this OSM footprint at Str. Grigore Alexandrescu 51. Peach-buff wall around the shuttered window, with white trim and a dark plinth."
+  },
+  "w1449310944": {
+    "colour": "#D5C198",
+    "source": "https://catalogbucuresti.info/img/7583/thumbnail/26758_300x300.jpg",
+    "note": "ARCEN marker 7583 in this OSM footprint at Str. Grigore Alexandrescu 45. Weathered cream walls between carved surrounds and pairs of pointed windows."
+  },
+  "w1449310946": {
+    "colour": "#D5CBB8",
+    "source": "https://catalogbucuresti.info/img/7679/thumbnail/27023_300x300.jpg",
+    "note": "ARCEN marker 7679 in this OSM footprint at Str. Grigore Alexandrescu 54 (corp 1). Warm pale rusticated plaster around tall grilled windows over a darker base."
+  },
+  "w1449310947": {
+    "colour": "#C6BDAC",
+    "source": "https://catalogbucuresti.info/img/7684/thumbnail/27030_300x300.jpg",
+    "note": "ARCEN marker 7684 in this OSM footprint at Str. Grigore Alexandrescu 56. Grey-beige rendered end wall with small vertically aligned windows."
+  },
+  "w1449310951": {
+    "colour": "#b0a89b",
+    "source": "https://www.propertyindex.ro/residential/constantin-coanda-21",
+    "note": "Strada General Constantin Coandă 21. Warm grey horizontal courses around the projecting corner under a steep roof. The house stands between the white No. 19 and the gated court on the left of No. 23. The same bay appears behind the tree in ARCEN 7808. The salmon courtyard in ARCEN 7848 belongs farther east. The Property INDEX gallery pin at 44.451107, 26.093149 falls inside this footprint. Constantin-Coanda-21-5.jpg."
+  },
+  "w1449310953": {
+    "colour": "#bca586",
+    "source": "https://www.propertyindex.ro/residential/constantin-coanda-23",
+    "note": "Strada General Constantin Coandă 23. Weathered buff-ochre plaster around three upper openings above ornate mouldings on the two-storey front. The Velux sign on the east gable is visible from the adjoining low house at No. 25. ARCEN 7841 shows the earlier ochre front. Its marker is displaced west. The Property INDEX gallery pin at 44.451096, 26.093353 falls inside this footprint. Constantin-Coanda-23-3.jpg."
+  },
+  "w1449310954": {
+    "colour": "#C3A071",
+    "source": "https://catalogbucuresti.info/img/7867/thumbnail/27576_300x300.jpg",
+    "note": "ARCEN marker 7867 in this OSM footprint at Str. Vasile Alecsandri 9. Weathered ochre rustication behind the DAX Medical letters."
+  },
+  "w1449310956": {
+    "colour": "#BEBBB2",
+    "source": "https://catalogbucuresti.info/img/8637/thumbnail/29719_300x300.jpg",
+    "note": "ARCEN marker 8637 in this OSM footprint at Str. Vasile Alecsandri 7. Grey plaster behind worn balcony fronts with pale vertical stripes."
+  },
+  "w1449310957": {
+    "colour": "#B7B4AE",
+    "source": "https://catalogbucuresti.info/img/8635/thumbnail/29711_300x300.jpg",
+    "note": "ARCEN marker 8635 in this OSM footprint at Str. Vasile Alecsandri 5. Streaked grey rendered wall with three rounded recesses above a small projecting balcony."
+  },
+  "w1449310958": {
+    "colour": "#C6BCA9",
+    "source": "https://catalogbucuresti.info/img/8632/thumbnail/29696_300x300.jpg",
+    "note": "ARCEN marker 8632 in this OSM footprint at Str. Vasile Alecsandri 3. Grey-beige ornamental plaster with raised lintels, oval relief and a roofline balustrade."
+  },
+  "w1463866299": {
+    "colour": "#ECCDA6",
+    "source": "https://catalogbucuresti.info/img/8830/thumbnail/30234_300x300.jpg",
+    "note": "ARCEN marker 8830 in this OSM footprint at Str. Căderea Bastiliei 53. Pale peach frontage around two tall windows in white mouldings."
+  },
+  "w1463866300": {
+    "colour": "#BD663F",
+    "source": "https://catalogbucuresti.info/img/8869/thumbnail/30328_300x300.jpg",
+    "note": "ARCEN marker 8869 in this OSM footprint at Intr. Căderea Bastiliei 3. Exposed red brick on the upper floor and left bay over a pale rendered lower wall."
+  },
+  "w1463866302": {
+    "colour": "#BEAC95",
+    "source": "https://catalogbucuresti.info/img/8831/thumbnail/30237_300x300.jpg",
+    "note": "ARCEN marker 8831 in this OSM footprint at Str. Căderea Bastiliei 55. Light brown-grey render around shaded windows on the narrow corner tower."
+  },
+  "w1463866303": {
+    "colour": "#D8CCB2",
+    "source": "https://catalogbucuresti.info/img/8868/thumbnail/30327_300x300.jpg",
+    "note": "ARCEN marker 8868 in this OSM footprint at Intr. Căderea Bastiliei 2. Warm beige wall and curved balcony beside pale channelled stairwell trim."
+  },
+  "w1463866305": {
+    "colour": "#967E69",
+    "source": "https://catalogbucuresti.info/img/8335/thumbnail/28852_300x300.jpg",
+    "note": "ARCEN marker 8335 in this OSM footprint at Intr. Anasonului 16. Brown plaster visible around the white upper window surround and arched entry."
+  },
+  "w1463866308": {
+    "colour": "#ADA9A6",
+    "source": "https://catalogbucuresti.info/img/8700/thumbnail/29875_300x300.jpg",
+    "note": "ARCEN marker 8700 in this OSM footprint at Str. Grigore Alexandrescu 80. Mid grey facade with recessed vertical strips between rectangular windows."
+  },
+  "w1476640706": {
+    "colour": "#B7A086",
+    "source": "https://catalogbucuresti.info/img/8717/thumbnail/29932_300x300.jpg",
+    "note": "ARCEN marker 8717 in this OSM footprint at Str. Căderea Bastiliei 62 (corp 1). Sand-brown render surrounding the enclosed balconies. The shared outline also has a glazed connector and white balconies at no. 66."
+  },
+  "w1517237110": {
+    "colour": "#D89574",
+    "source": "https://catalogbucuresti.info/img/8722/thumbnail/29949_300x300.jpg",
+    "note": "ARCEN marker 8722 in this OSM footprint at Str. Căderea Bastiliei 70 (corp 1). Peach wall surrounding two dark arched doors and the number 70."
+  },
+  "w171045073": {
+    "colour": "#E5AD46",
+    "source": "https://catalogbucuresti.info/img/8714/thumbnail/29923_300x300.jpg",
+    "note": "ARCEN marker 8714 in this OSM footprint at Str. Căderea Bastiliei 56-58. Golden ochre wall with tall white strips and balconies on the 56–58 frontage. No. 60 has a grey face in this same outline."
+  },
+  "w171045090": {
+    "colour": "#E4DCC9",
+    "source": "https://catalogbucuresti.info/img/8855/thumbnail/30300_300x300.jpg",
+    "note": "ARCEN marker 8855 in this OSM footprint at Str. Grigore Alexandrescu 74. Pale cream wings with small square windows and a glazed stair strip framing the courtyard."
+  },
+  "w171045097": {
+    "colour": "#D6C8AE",
+    "source": "https://catalogbucuresti.info/img/8262/thumbnail/28710_300x300.jpg",
+    "note": "ARCEN marker 8262 in this OSM footprint at Str. Constantin Daniel 18 (corp 1). Pale beige wall framing a dark stairwell window and two recessed balconies."
+  },
+  "w171045129": {
+    "colour": "#E1E0DC",
+    "source": "https://catalogbucuresti.info/img/8711/thumbnail/29914_300x300.jpg",
+    "note": "ARCEN marker 8711 in this OSM footprint at Str. Ion Slătineanu 3. White street-facing lower walls with metal balcony rails below a mustard setback storey."
+  },
+  "w171045130": {
+    "colour": "#E9E6DB",
+    "source": "https://catalogbucuresti.info/img/8712/thumbnail/29917_300x300.jpg",
+    "note": "ARCEN marker 8712 in this OSM footprint at Str. Ion Slătineanu 5 (corp 1). Warm white render behind paired windows and narrow metal guardrails."
+  },
+  "w171045131": {
+    "colour": "#B55E4E",
+    "source": "https://catalogbucuresti.info/img/8263/thumbnail/28711_300x300.jpg",
+    "note": "ARCEN marker 8263 in this OSM footprint at Str. Constantin Daniel 20. Three terracotta horizontal bays between the cream side piers."
+  },
+  "w171045137": {
+    "colour": "#A39986",
+    "source": "https://catalogbucuresti.info/img/8073/thumbnail/28171_300x300.jpg",
+    "note": "ARCEN marker 8073 in this OSM footprint at Str. Căderea Bastiliei 25. Grey-brown street wall with inset windows to the right of the tree canopy."
+  },
+  "w171045139": {
+    "colour": "#EFEDE0",
+    "source": "https://catalogbucuresti.info/img/7709/thumbnail/27111_300x300.jpg",
+    "note": "ARCEN marker 7709 in this OSM footprint at Str. Grigore Alexandrescu 59. Off-white slab edge and soffit projecting above clear corner glazing."
+  },
+  "w174856371": {
+    "colour": "#698398",
+    "source": "https://catalogbucuresti.info/img/8522/thumbnail/29381_300x300.jpg",
+    "note": "ARCEN marker 8522 in this OSM footprint at Bd. Iancu de Hunedoara 48. Blue-grey gridded curtain wall seen from street level looking up the tower."
+  },
+  "w179110700": {
+    "colour": "#BFAE8B",
+    "source": "https://catalogbucuresti.info/img/8729/thumbnail/29968_300x300.jpg",
+    "note": "ARCEN marker 8729 in this OSM footprint at Str. Grigore Alexandrescu 78. Sandy wall with white-edged reveals under a setback upper floor."
+  },
+  "w179110708": {
+    "colour": "#B29B83",
+    "source": "https://catalogbucuresti.info/img/8857/thumbnail/30306_300x300.jpg",
+    "note": "ARCEN marker 8857 in this OSM footprint at Str. Grigore Alexandrescu 82 (corp 1). Weathered brown render around stacked white windows above an arched vehicle entrance."
+  },
+  "w182932596": {
+    "colour": "#D9B680",
+    "source": "https://catalogbucuresti.info/img/8834/thumbnail/30247_300x300.jpg",
+    "note": "ARCEN marker 8834 in this OSM footprint at Str. Căderea Bastiliei 61. Warm buff rendered walls under the arched upper windows, incised at the ground floor."
+  },
+  "w182932598": {
+    "colour": "#E6DCC8",
+    "source": "https://catalogbucuresti.info/img/8836/thumbnail/30253_300x300.jpg",
+    "note": "ARCEN marker 8836 in this OSM footprint at Str. Căderea Bastiliei 65. Pale cream facade with projecting balconies and a rounded corner window."
+  },
+  "w182932600": {
+    "colour": "#81919E",
+    "source": "https://catalogbucuresti.info/img/8288/thumbnail/28763_300x300.jpg",
+    "note": "ARCEN marker 8288 in this OSM footprint at Str. Căderea Bastiliei 35. Hotel Unique lettering below grey-blue tinted glazing in a rectangular grid."
+  },
+  "w182932601": {
+    "colour": "#C6A276",
+    "source": "https://catalogbucuresti.info/img/8318/thumbnail/28808_300x300.jpg",
+    "note": "ARCEN marker 8318 in this OSM footprint at Str. Căderea Bastiliei 54. Tan stucco on the two upper floors above a salmon ground storey and grey base."
+  },
+  "w182932602": {
+    "colour": "#E6CEA7",
+    "source": "https://catalogbucuresti.info/img/8316/thumbnail/28803_300x300.jpg",
+    "note": "ARCEN marker 8316 in this OSM footprint at Str. Căderea Bastiliei 52 (corp 1). Sand-coloured corner with repeated bright white trim around brown shutters."
+  },
+  "w191118314": {
+    "colour": "#B88774",
+    "source": "https://catalogbucuresti.info/img/8254/thumbnail/28690_300x300.jpg",
+    "note": "ARCEN marker 8254 in this OSM footprint at Str. Căderea Bastiliei 36. Dusty rose street wall with a dark trim band and shuttered windows behind the low fence."
+  },
+  "w206360981": {
+    "colour": "#B3A78D",
+    "source": "https://catalogbucuresti.info/img/7710/thumbnail/27112_300x300.jpg",
+    "note": "ARCEN marker 7710 in this OSM footprint at Str. Grigore Alexandrescu 60. Weathered grey-tan wall around rows of dark shutters with lightly channelled vertical corners."
+  },
+  "w206360983": {
+    "colour": "#C4BBAA",
+    "source": "https://catalogbucuresti.info/img/8641/thumbnail/29733_300x300.jpg",
+    "note": "ARCEN marker 8641 in this OSM footprint at Str. Vasile Alecsandri 10. Grey-beige plaster around tall arched windows with darker ornamental mouldings."
+  },
+  "w206360984": {
+    "colour": "#E6E2D3",
+    "source": "https://catalogbucuresti.info/img/8642/thumbnail/29735_300x300.jpg",
+    "note": "ARCEN marker 8642 in this OSM footprint at Str. Vasile Alecsandri 12 (corp 1). Off-white stucco with red-brown window frames and recessed upper storey."
+  },
+  "w206361372": {
+    "colour": "#E7E0D2",
+    "source": "https://catalogbucuresti.info/img/8043/thumbnail/28075_300x300.jpg",
+    "note": "ARCEN marker 8043 in this OSM footprint at Str. Căderea Bastiliei 19 (corp 1). Warm white corner walls between deep dark cornices with a small iron balcony."
+  },
+  "w206361376": {
+    "colour": "#D9B265",
+    "source": "https://catalogbucuresti.info/img/8845/thumbnail/30275_300x300.jpg",
+    "note": "ARCEN marker 8845 in this OSM footprint at Str. Constantin Daniel 19. Weathered ochre frontage with tall rectangular windows and an ornate cornice."
+  },
+  "w206361380": {
+    "colour": "#EFE7DB",
+    "source": "https://catalogbucuresti.info/img/8846/thumbnail/30278_300x300.jpg",
+    "note": "ARCEN marker 8846 in this OSM footprint at Str. Constantin Daniel 21. Narrow ivory frontage with relief trim on the lower two windows."
+  },
+  "w221478941": {
+    "colour": "#DBC09A",
+    "source": "https://catalogbucuresti.info/img/7850/thumbnail/27526_300x300.jpg",
+    "note": "ARCEN marker 7850 in this OSM footprint at Str. G-ral Constantin Coandă 27. Sandy buff walls behind the iron balcony and striped canopy."
+  },
+  "w231445018": {
+    "colour": "#B9B6AE",
+    "source": "https://catalogbucuresti.info/img/8853/thumbnail/30296_300x300.jpg",
+    "note": "ARCEN marker 8853 in this OSM footprint at Str. Grigore Alexandrescu 72 (corp 1). Grey plaster surrounding paired arches and recessed entrance above a pink parapet."
+  },
+  "w231445063": {
+    "colour": "#D0C4B2",
+    "source": "https://catalogbucuresti.info/img/7676/thumbnail/27017_300x300.jpg",
+    "note": "ARCEN marker 7676 in this OSM footprint at Str. Grigore Alexandrescu 52. Warm grey plaster with small raised diamonds flanking a wrought iron balcony."
+  },
+  "w236119091": {
+    "colour": "#CECAC1",
+    "source": "https://portal-web.urgentafloreasca.ro/",
+    "note": "Floreasca Emergency Hospital. Low two-level frontage west of the curved main ward, with warm light-grey walls beside the ambulance entrance."
+  },
+  "w240694437": {
+    "colour": "#E4E5E6",
+    "source": "https://www.imopedia.ro/stiri-imobiliare/tranzactie-record-bucuresti-nepi-cumpara-promenada",
+    "note": "Promenada Mall, the named curved retail podium beside SkyTower. Pale silver-white panels wrap above and below the black tenant band."
+  },
+  "w245083610": {
+    "colour": "#D78C42",
+    "source": "https://catalogbucuresti.info/img/7853/thumbnail/27536_300x300.jpg",
+    "note": "ARCEN marker 7853 in this OSM footprint at Str. G-ral Constantin Coandă 28. The shared footprint contains several addresses. Nos. 26 and 28 show the orange street frontage with decorative cornices, excluding the scaffolded section."
+  },
+  "w245083619": {
+    "colour": "#DBC48F",
+    "source": "https://catalogbucuresti.info/img/7563/thumbnail/26696_300x300.jpg",
+    "note": "ARCEN marker 7563 in this OSM footprint at Str. Ciprian Porumbescu 5. Sand-yellow walls wrapping the deep corner loggia and the facade marked 5."
+  },
+  "w245083622": {
+    "colour": "#E2C585",
+    "source": "https://catalogbucuresti.info/img/7723/thumbnail/27149_300x300.jpg",
+    "note": "ARCEN marker 7723 in this OSM footprint at Str. Ciprian Porumbescu 1. Buff yellow corner walls below deep eaves, with an arched entrance."
+  },
+  "w245083623": {
+    "colour": "#B9A394",
+    "source": "https://catalogbucuresti.info/img/7559/thumbnail/26684_300x300.jpg",
+    "note": "ARCEN marker 7559 in this OSM footprint at Str. Cântărețul Macarie 1. Muted beige-pink rendering visible under the white balcony and left of the tree."
+  },
+  "w245083638": {
+    "colour": "#D7BD8C",
+    "source": "https://catalogbucuresti.info/img/7565/thumbnail/26706_300x300.jpg",
+    "note": "ARCEN marker 7565 in this OSM footprint at Str. Ciprian Porumbescu 7. Buff plaster with a shallow round iron balcony and a row of narrow upper windows."
+  },
+  "w245083641": {
+    "colour": "#BC995F",
+    "source": "https://catalogbucuresti.info/img/7567/thumbnail/26712_300x300.jpg",
+    "note": "ARCEN marker 7567 in this OSM footprint at Str. Ciprian Porumbescu 9. Tan walls with pale-edged canopies and a vertical strip of glass blocks."
+  },
+  "w245083642": {
+    "colour": "#E4C58F",
+    "source": "https://catalogbucuresti.info/img/7719/thumbnail/30428_300x300.jpg",
+    "note": "ARCEN marker 7719 in this OSM footprint at Str. Grigore Alexandrescu 63. Light yellow walls on the recessed central frontage with an open balcony."
+  },
+  "w245083646": {
+    "colour": "#AAA197",
+    "source": "https://catalogbucuresti.info/img/7843/thumbnail/27507_300x300.jpg",
+    "note": "ARCEN marker 7843 in this OSM footprint at Str. G-ral Constantin Coandă 24. Grey cement finish across the projecting balcony and street-level wall."
+  },
+  "w245083656": {
+    "colour": "#DCAC82",
+    "source": "https://catalogbucuresti.info/img/7560/thumbnail/26687_300x300.jpg",
+    "note": "ARCEN marker 7560 in this OSM footprint at Str. Ciprian Porumbescu 3. Apricot stucco surrounding dark windows, with pale trim at the recessed corner."
+  },
+  "w245083662": {
+    "colour": "#AC5948",
+    "source": "https://catalogbucuresti.info/img/7866/thumbnail/27572_300x300.jpg",
+    "note": "ARCEN marker 7866 in this OSM footprint at Intr. Blaj 3. Red brick face between projecting pale balconies and a vertical black window."
+  },
+  "w245345976": {
+    "colour": "#C4CBD1",
+    "source": "https://www.reginamaria.ro/sanatos-acasa",
+    "note": "Spitalul Euroclinic, Calea Floreasca 14A. Cool silver-grey square cladding around the red Regina Maria and Euroclinic signage."
+  },
+  "w245407579": {
+    "colour": "#7895AC",
+    "source": "https://blissimobiliare.ro/ansamblu-rezidential-nusco-calea-floreasca-nr-131-137-floreasca-piata-bucuresti-1490",
+    "note": "Nusco Floreasca 1 on Calea Floreasca 131–137. Blue-grey reflective panels with a dark square grid, below a recessed upper floor."
+  },
+  "w28246374": {
+    "colour": "#D9DDE0",
+    "source": "https://portal-web.urgentafloreasca.ro/",
+    "note": "Floreasca Emergency Hospital. The eight-storey curved ward block behind the entrance shows pale cool-grey walls punctuated by square windows."
+  },
+  "w28258834": {
+    "colour": "#BDB4A5",
+    "source": "https://wikimapia.org/15697/ro/Mobexpert-Pipera",
+    "note": "Mobexpert Pipera, the mapped showroom at Fabrica de Glucoză 21. Sand-grey cladding beside the rounded glass entrance, punctuated by tall narrow windows."
+  },
+  "w334223277": {
+    "colour": "#466771",
+    "source": "https://www.birouinfo.ro/birouri-cladiri-de-birouri-de-inchiriat/Bucuresti/Sector-2/multigalaxy-business-park-mg2",
+    "note": "MultiGalaxy MG2, George Constantinescu 2C. Blue-green glazing wraps the corner and sides around a reddish panelled stair core."
+  },
+  "w334235184": {
+    "colour": "#BAA991",
+    "source": "https://www.zf.ro/constructii-imobiliare/dezvoltatorul-it-luxoft-continua-investitiile-in-romania-si-prelungeste-contractul-cu-novo-park-pana-in-2025-16759940",
+    "note": "Novo Park D. The small square office west of B+C has warm beige horizontal cladding framing dark ribbon windows."
+  },
+  "w334235186": {
+    "colour": "#405B76",
+    "source": "https://www.birouinfo.ro/articol/stiri/relocarea-procter-gamble-in-yunity-park-cea-mai-mare-mutare-de-birouri-din-bucuresti-in-2025",
+    "note": "Yunity Park F. Blue reflective curtain wall and white side piers on the tall square tower facing the courtyard, with Luxoft signage."
+  },
+  "w334235187": {
+    "colour": "#B5AA9D",
+    "source": "https://www.agendaconstructiilor.ro/stiri/sustenabilitate-csr/genesis-property-si-adp-certificare-breeam-outstanding-pentru-cladirea-de-din-yunity-park",
+    "note": "Yunity Park E. The taller square block behind D has broad light taupe wall bands facing the courtyard pavilion."
+  },
+  "w369813292": {
+    "colour": "#CE995E",
+    "source": "https://catalogbucuresti.info/img/8253/thumbnail/28689_300x300.jpg",
+    "note": "ARCEN marker 8253 in this OSM footprint at Str. Căderea Bastiliei 34. Weathered orange-buff plaster with lighter window surrounds under a pediment."
+  },
+  "w41337085": {
+    "colour": "#A56149",
+    "source": "https://click.ro/actualitate/national/statia-de-metrou-pipera-inchisa-partial-pana-pe-9615.html",
+    "note": "Pipera metro, the low M2 station building on Dimitrie Pompeiu. Red brick piers flank the entrance beneath a pale projecting canopy marked Pipera."
+  },
+  "w41506373": {
+    "colour": "#416A70",
+    "source": "https://www.spatii-de-birouri.ro/en/bucharest-upground",
+    "note": "Upground office slab south of BOB and north of the apartments. Dark teal glazed bands with silver horizontal rails, distinguished from the pale-framed BOB offices."
+  },
+  "w50535003": {
+    "colour": "#8D989D",
+    "source": "https://www.spatii-de-birouri.ro/bucuresti-nova-building",
+    "note": "Nova, marketed as Corner Office Building. Gara Herăstrău 2–4 matches the corner opposite Promenada. Silver horizontal fins wrap around a dark glazed curtain wall."
+  },
+  "w51571147": {
+    "colour": "#C68C6D",
+    "source": "https://www.bucuresti.ro/locatii/educatie-liceul-teoretic-bilingv-ita-wegman-393",
+    "note": "Ita Wegman, the school on Dimitrie Pompeiu 3. Rust-orange bands between vertical ivory piers on the courtyard frontage."
+  },
+  "w546500233": {
+    "colour": "#D7C5AA",
+    "source": "https://catalogbucuresti.info/img/8289/thumbnail/28765_300x300.jpg",
+    "note": "ARCEN marker 8289 in this OSM footprint at Str. Vasile Alecsandri 4 (corp 3). The five-level office footprint adjoins Hotel Unique. Light tan stone grid seen next to the same Unique sign, with blue glazing above."
+  },
+  "w546500234": {
+    "colour": "#D7CBB8",
+    "source": "https://catalogbucuresti.info/img/8330/thumbnail/28840_300x300.jpg",
+    "note": "ARCEN marker 8330 in this OSM footprint at Str. Căderea Bastiliei 12. Light cream upper wall seen above trees on Căderea Bastiliei. Shared outline with the obscured Anasonului frontage."
+  },
+  "w546500245": {
+    "colour": "#DEDED5",
+    "source": "https://catalogbucuresti.info/img/8333/thumbnail/28846_300x300.jpg",
+    "note": "ARCEN marker 8333 in this OSM footprint at Intr. Anasonului 14. Pale grey-ivory wall behind the fence, with red trim at the upper openings."
+  },
+  "w546500247": {
+    "colour": "#D7CCBA",
+    "source": "https://catalogbucuresti.info/img/8639/thumbnail/29725_300x300.jpg",
+    "note": "ARCEN marker 8639 in this OSM footprint at Str. Vasile Alecsandri 8 (corp 1). Light cream wall around twin arched openings behind a high white wall."
+  },
+  "w546500248": {
+    "colour": "#B47552",
+    "source": "https://catalogbucuresti.info/img/8636/thumbnail/29716_300x300.jpg",
+    "note": "ARCEN marker 8636 in this OSM footprint at Str. Vasile Alecsandri 6. Orange brick tower with lighter weathered stone details around the arch and gallery."
+  },
+  "w546500249": {
+    "colour": "#CFBB9D",
+    "source": "https://catalogbucuresti.info/img/8290/thumbnail/28767_300x300.jpg",
+    "note": "ARCEN marker 8290 in this OSM footprint at Str. Căderea Bastiliei 41 (corp 1). Buff stucco around pale decorative mouldings on the two-storey lane wall, one elevation of a shared outline with Anasonului."
+  },
+  "w546500250": {
+    "colour": "#C85D44",
+    "source": "https://catalogbucuresti.info/img/8649/thumbnail/29757_300x300.jpg",
+    "note": "ARCEN marker 8649 in this OSM footprint at Str. Vasile Alecsandri 18. Coral red gable with cream corner trim and a decorative white band."
+  },
+  "w546500252": {
+    "colour": "#A5A3A0",
+    "source": "https://catalogbucuresti.info/img/8326/thumbnail/28825_300x300.jpg",
+    "note": "ARCEN marker 8326 in this OSM footprint at Intr. Anasonului 6. Grey textured render on the projecting window bays. No. 8 in this footprint has matching grey pebbled render by the door."
+  },
+  "w546500254": {
+    "colour": "#DBC392",
+    "source": "https://catalogbucuresti.info/img/7561/thumbnail/26692_300x300.jpg",
+    "note": "ARCEN marker 7561 in this OSM footprint at Str. Ciprian Porumbescu 4. Buff plaster and lighter entrance surround at no. 4. Only this street elevation is represented in the shared outline with no. 6."
+  },
+  "w546500260": {
+    "colour": "#EDE1C7",
+    "source": "https://catalogbucuresti.info/img/8300/thumbnail/28780_300x300.jpg",
+    "note": "ARCEN marker 8300 in this OSM footprint at Str. Căderea Bastiliei 45. Ivory frontage with pale yellow reliefs around the upper windows and terrace."
+  },
+  "w546500262": {
+    "colour": "#AE6147",
+    "source": "https://catalogbucuresti.info/img/8827/thumbnail/30228_300x300.jpg",
+    "note": "ARCEN marker 8827 in this OSM footprint at Str. Căderea Bastiliei 49 (corp 1). Worn terracotta wall with pale quoins at the iron gate. No. 51 also lies inside the footprint and has a lighter ochre wall."
+  },
+  "w546500265": {
+    "colour": "#C4B69F",
+    "source": "https://catalogbucuresti.info/img/8825/thumbnail/30225_300x300.jpg",
+    "note": "ARCEN marker 8825 in this OSM footprint at Str. Căderea Bastiliei 47 (corp 1). Weathered beige walls and ornate bay next to the large arched gateway."
+  },
+  "w547396774": {
+    "colour": "#6A849B",
+    "source": "https://www.spatii-de-birouri.ro/en/bucharest-globalworth-tower",
+    "note": "Globalworth Tower at Barbu Văcărescu 201, the straight 27-level office slab beside the low retail box. Blue-grey glazing between narrow silver rails."
+  },
+  "w55450675": {
+    "colour": "#B5A794",
+    "source": "https://www.zf.ro/constructii-imobiliare/dezvoltatorul-it-luxoft-continua-investitiile-in-romania-si-prelungeste-contractul-cu-novo-park-pana-in-2025-16759940",
+    "note": "Novo Park B+C. The stepped low frontage next to D faces Dimitrie Pompeiu, with beige wall bands under the strip windows."
+  },
+  "w559463178": {
+    "colour": "#955B57",
+    "source": "https://catalogbucuresti.info/img/8513/thumbnail/29357_300x300.jpg",
+    "note": "ARCEN marker 8513 in this OSM footprint at Str. Căderea Bastiliei 80-84. Allianz-Țiriac office. Red-brown panel cladding around the main glass atrium with silvery flanking walls."
+  },
+  "w559463179": {
+    "colour": "#B6A584",
+    "source": "https://catalogbucuresti.info/img/8527/thumbnail/29402_300x300.jpg",
+    "note": "ARCEN marker 8527 in this OSM footprint at Str. Grigore Alexandrescu 75. Sand-grey plaster around the windows on the three-storey block. The shared outline also contains the darker stone entrance at no. 73."
+  },
+  "w583612395": {
+    "colour": "#E7DBC0",
+    "source": "https://catalogbucuresti.info/img/8842/thumbnail/30267_300x300.jpg",
+    "note": "ARCEN marker 8842 in this OSM footprint at Str. Constantin Daniel 15 (corp 1). Cream single-storey wall with terracotta plinth and window frames."
+  },
+  "w583612396": {
+    "colour": "#CFC7BA",
+    "source": "https://catalogbucuresti.info/img/8067/thumbnail/28155_300x300.jpg",
+    "note": "ARCEN marker 8067 in this OSM footprint at Str. Căderea Bastiliei 23. Single-storey grey-beige frontage with two small windows and white pilasters."
+  },
+  "w583612399": {
+    "colour": "#E2DABC",
+    "source": "https://catalogbucuresti.info/img/8081/thumbnail/28197_300x300.jpg",
+    "note": "ARCEN marker 8081 in this OSM footprint at Str. Căderea Bastiliei 26 (corp 2). Cream wall on the second volume behind the white street wing, over a dark plinth."
+  },
+  "w583612404": {
+    "colour": "#DCDEE0",
+    "source": "https://catalogbucuresti.info/img/8072/thumbnail/28168_300x300.jpg",
+    "note": "ARCEN marker 8072 in this OSM footprint at Str. Căderea Bastiliei 24. Cool off-white wall around boarded openings above painted graffiti."
+  },
+  "w583612405": {
+    "colour": "#E4D9CF",
+    "source": "https://catalogbucuresti.info/img/8244/thumbnail/28665_300x300.jpg",
+    "note": "ARCEN marker 8244 in this OSM footprint at Str. Căderea Bastiliei 32. Ivory villa with pale window surrounds and arched openings. This is the street-facing volume of a joined outline."
+  },
+  "w583612407": {
+    "colour": "#E0D9CE",
+    "source": "https://catalogbucuresti.info/img/8052/thumbnail/28097_300x300.jpg",
+    "note": "ARCEN marker 8052 in this OSM footprint at Str. Căderea Bastiliei 21. Pale ivory upper storey above a paired window bay with cream surrounds."
+  },
+  "w583612409": {
+    "colour": "#ADA9A4",
+    "source": "https://catalogbucuresti.info/img/8283/thumbnail/28751_300x300.jpg",
+    "note": "ARCEN marker 8283 in this OSM footprint at Str. Căderea Bastiliei 29. Cool grey wall with paired tall windows framed by white reliefs."
+  },
+  "w583612413": {
+    "colour": "#E9BD58",
+    "source": "https://catalogbucuresti.info/img/8281/thumbnail/28744_300x300.jpg",
+    "note": "ARCEN marker 8281 in this OSM footprint at Str. Căderea Bastiliei 27. Golden yellow corner frontage with white window surrounds and an iron balcony."
+  },
+  "w583612415": {
+    "colour": "#E2CE97",
+    "source": "https://catalogbucuresti.info/img/8847/thumbnail/30281_300x300.jpg",
+    "note": "ARCEN marker 8847 in this OSM footprint at Str. Constantin Daniel 23. Pale yellow-cream walls, with a recessed upper balcony and ochre ground floor."
+  },
+  "w583612417": {
+    "colour": "#ECE7D8",
+    "source": "https://catalogbucuresti.info/img/8844/thumbnail/30272_300x300.jpg",
+    "note": "ARCEN marker 8844 in this OSM footprint at Str. Constantin Daniel 17. Off-white frontage around wood-framed windows and projecting air conditioners."
+  },
+  "w583612421": {
+    "colour": "#DBBD97",
+    "source": "https://catalogbucuresti.info/img/8312/thumbnail/28799_300x300.jpg",
+    "note": "ARCEN marker 8312 in this OSM footprint at Str. Căderea Bastiliei 46. Weathered buff plaster, worn away in places around the tall opening."
+  },
+  "w583614932": {
+    "colour": "#DFB365",
+    "source": "https://catalogbucuresti.info/img/8340/thumbnail/28866_300x300.jpg",
+    "note": "ARCEN marker 8340 in this OSM footprint at Str. Ion Slătineanu 4 (corp 1). Ochre walls at the projecting stair bay. Both parts of no. 4 share this yellow palette with the Căderea Bastiliei 16 frontage."
+  },
+  "w583614933": {
+    "colour": "#E5D9BC",
+    "source": "https://catalogbucuresti.info/img/8832/thumbnail/30239_300x300.jpg",
+    "note": "ARCEN marker 8832 in this OSM footprint at Str. Căderea Bastiliei 57. Warm cream facade around a tall narrow stairwell window and recessed balcony. The outline extends to Grigore Alexandrescu 76."
+  },
+  "w583614934": {
+    "colour": "#D5AC7B",
+    "source": "https://catalogbucuresti.info/img/8879/thumbnail/30351_300x300.jpg",
+    "note": "ARCEN marker 8879 in this OSM footprint at Str. Vasile Alecsandri 20. Buff ornamental villa walls with triple-arched balcony and carved reliefs."
+  },
+  "w583614936": {
+    "colour": "#A19888",
+    "source": "https://catalogbucuresti.info/img/8719/thumbnail/29937_300x300.jpg",
+    "note": "ARCEN marker 8719 in this OSM footprint at Str. Căderea Bastiliei 68. Warm grey frontage with pale reliefs above barred windows and a patterned frieze."
+  },
+  "w583614937": {
+    "colour": "#CB9041",
+    "source": "https://catalogbucuresti.info/img/8256/thumbnail/28694_300x300.jpg",
+    "note": "ARCEN marker 8256 in this OSM footprint at Str. Căderea Bastiliei 40. Ochre street facade under the deep overhanging eaves. No. 38 behind the gate shares this footprint and has a lighter wall."
+  },
+  "w583614938": {
+    "colour": "#DED7D4",
+    "source": "https://catalogbucuresti.info/img/8726/thumbnail/29960_300x300.jpg",
+    "note": "ARCEN marker 8726 in this OSM footprint at Str. Căderea Bastiliei 72B. Light grey-pink street wall around arched window openings. The service walls at no. 72 share this outline."
+  },
+  "w754964651": {
+    "colour": "#D6B771",
+    "source": "https://catalogbucuresti.info/img/8833/thumbnail/30243_300x300.jpg",
+    "note": "ARCEN marker 8833 in this OSM footprint at Str. Căderea Bastiliei 59. Weathered golden yellow frontage with broad bands between brown shutters."
+  },
+  "w757263469": {
+    "colour": "#E2D5BF",
+    "source": "https://korter.ro/aviatiei-tower-by-radacini-bucuresti",
+    "note": "Aviației Tower, Dimitrie Pompeiu 2D, the named block beside the dark hotel. Warm off-white walls at the ends of deep glass-fronted balconies."
+  },
+  "w878657449": {
+    "colour": "#ECE8E1",
+    "source": "https://www.one.ro/en/one-herastrau-plaza/",
+    "note": "One Herăstrău Plaza, Zăgazului 21–25. The east C+D block of the paired ten-level wings has off-white walls and dark ribbon windows above the shared glass podium."
+  },
+  "w878657450": {
+    "colour": "#ECE8E1",
+    "source": "https://www.one.ro/en/one-herastrau-plaza/",
+    "note": "One Herăstrău Plaza, Zăgazului 21–25. The west A+B block of the paired ten-level wings has off-white walls between shallow glass balconies."
+  }
+}

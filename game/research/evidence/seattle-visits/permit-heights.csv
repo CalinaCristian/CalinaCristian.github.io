@@ -1,0 +1,14 @@
+osmId,name,floors,targetM,datumM,roofShape,cityObject,completed,permit,photo
+w1267615567,916 A N 35th St,3,8.81,29.091,flat,17341,2024-11-07,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6719942-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8494055
+w1267615568,916 B N 35th St,3,8.94,28.962,flat,17341,2024-11-07,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6719942-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8494053
+w1267615569,918 A N 35th St,3,9.08,28.819,flat,17341,2024-11-07,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6719942-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8494056
+w1267615570,918 B N 35th St,3,9.23,28.673,flat,17341,2024-11-07,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6719942-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8494048
+w1267615573,3610 and 3612 Linden Ave N,3,9.3,39.487,flat,24539,2024-01-03,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6866607-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=7313161
+w1267615574,3608 Linden Ave N,3,9.6,39.921,flat,79361,2024-01-03,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6871701-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=7313190
+w1267615575,3604 and 3606 Linden Ave N,3,9.3,40.661,flat,94244,2024-01-03,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6871699-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=7313153
+w1267615540,1011 A N 36th St,3,9.6,31.741,flat,33059,2023-03-09,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6817373-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=7323164
+w1267615541,1011 B N 36th St,3,9.71,31.355,flat,35022,2023-09-07,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6819080-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=7323156
+w1343376901,1011 C N 36th St,3,9.6,31.465,flat,35022,2023-09-07,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6819080-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=7323151
+w1343376895,3630 A Whitman Ave N,3,11.1,37.354,flat,15952,2023-06-22,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6751678-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=7259079
+w1343376896,3630 B Whitman Ave N,3,9.6,37.354,flat,19808,2023-08-09,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6751672-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=7259233
+w1343376897,3630 C Whitman Ave N,3,9.6,37.349,flat,32740,2023-08-14,https://data.seattle.gov/resource/76t5-zqzr.json?permitnum=6735802-CN,https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=7259214

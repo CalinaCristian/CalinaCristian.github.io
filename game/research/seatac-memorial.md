@@ -1,0 +1,21 @@
+# Washington Memorial Park, SeaTac
+
+[OSM way 439265091](https://www.openstreetmap.org/way/439265091) is the freestanding six-sided building west of the large mausoleum. [Bonney Watson](https://bonneywatson.com/cemetery/) shows [pink stone panels, blue-grey piers, high glazing and a pale projecting roof edge](https://bonneywatson.com/wp-content/uploads/2025/10/DSC04723-min.jpg). The clipped shrubs and roof corners match the [2025 King County overhead](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2025/MapServer/tile/20/366859/168072).
+
+[SeaTac footprint](https://services3.arcgis.com/DLryYCwhA8W7Jq7Q/ArcGIS/rest/services/Building_Footprints/FeatureServer/0) object 17262 reports 22.7 ft overall and 14.8 ft at the eaves. The [height ledger](evidence/seattle-seatac/building-heights.csv) retains its Gable classification. Both the [2019](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2019/MapServer/tile/20/366859/168072) and [2023 aerials](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2023/MapServer/tile/20/366859/168072) show hips on all six sides and a smaller raised cap. The [scene model](../src/seatac-memorial.js) follows those edges within the original 4.5–6.9 m range and keeps the mapped wall perimeter.
+
+The cap width of 26% of the main span, the 46 cm step, the apron depth, the trim colours and the mullion spacing are visual estimates. Only the visible elevation supports the glazing pattern repeated on the other sides. The model omits fine inscriptions. The cap and main roof share the same triangles for rendering and collision. The decorative apron sits outside the footprint.
+
+## Three mausoleum blocks along the east path
+
+[King County assessor photo 4078023](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=4078023) looks up the row from the south. The square southern block has three stone bays facing the path and memorial tablets on its end. The longer middle block has a dark inset. The split block stands beyond it. The three separate roof plates match the 2025 county tiles below. SeaTac footprint 16965 combines the north and middle sections. Both it and 17191 in the south report flat roofs. The game keeps all three OSM outlines, including the north recess and both gaps.
+
+| OSM way | 2025 aerial | Interior returns, median elevation | East ground returns, median elevation | Model height |
+| --- | --- | --- | --- | --- |
+| [647569260](https://www.openstreetmap.org/way/647569260) | [North](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2025/MapServer/tile/20/366854/168074) | 1,068 at 134.435 m | 171 at 130.170 m | 4.3 m |
+| [647566531](https://www.openstreetmap.org/way/647566531) | [Middle](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2025/MapServer/tile/20/366855/168074) | 2,273 at 134.080 m | 194 at 129.075 m | 5.0 m |
+| [647569907](https://www.openstreetmap.org/way/647569907) | [South](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2025/MapServer/tile/20/366856/168074) | 545 at 133.430 m | 73 at 128.400 m | 5.0 m |
+
+The [USGS King County 2021 cloud](https://s3-us-west-2.amazonaws.com/usgs-lidar-public/WA_KingCo_1_2021/ept.json) shows a steep cross slope. Median ground on the west stands roughly 4 m above the path. For each block, project EPT levels 4–10 into the SeaTac game frame. Take the median class 1 elevation inside its OSM polygon inset by 1.35 m. Subtract the median class 2 elevation along that block's north–south extent from 0.7 to 4 m east of its easternmost vertex. Round the difference to 0.1 m. The southern roof has some high tree returns. The north and south end slices of that block both show a lower roof surface around 133.3–133.4 m.
+
+These estimates describe exposed height on the path side of a flat game terrain. They retain the automatic survey's exclusions for mismatched outlines and slope in the district ledger. The facing colours come from the existing [wall review](wall-survey-seattle-extra.json). Bay depths, coping colour, the memorial grid and its repetition on less visible ends are visual approximations. The uphill side is plain. There are no inscriptions or invented storey counts.

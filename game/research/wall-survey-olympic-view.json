@@ -1,0 +1,37 @@
+{
+  "w647568611": {
+    "colour": "#ded6c5",
+    "source": "https://resources.yardimatrix.com/watermark/Seattle/1000x/864627.jpg",
+    "note": "Olympic View Apartments, 16700 31st Avenue S. The view looks west along the narrowing pool toward the hedge. At right the low pool building is the only footprint directly on the north edge of the water. Ivory siding and buff stone around the fence gate, with a brown section at the door. Only the exposed pool side is visible."
+  },
+  "w647567699": {
+    "colour": "#d0d0cd",
+    "source": "https://resources.yardimatrix.com/watermark/Seattle/1000x/864628.jpg",
+    "note": "Olympic View, west wall of the north courtyard. The long, two-storey block stands above two parking roofs on the east side of the drive. The steps and trellis at the right end are beside the two transverse blocks in photo 864629. Pale grey textured panels with light trim along this return. Colours on the opposite courtyard side vary."
+  },
+  "w647569470": {
+    "colour": "#d5d3cc",
+    "source": "https://resources.yardimatrix.com/watermark/Seattle/1000x/864629.jpg",
+    "note": "Olympic View. Looking east over the retaining rocks between the two courts, this is the left of the two blank west ends. Set a little farther back behind a round tree, it adjoins the trellis and dark sedan at the right edge of photo 864628. Light grey vertical boards on this end, with a shaded recess to the left."
+  },
+  "w647568612": {
+    "colour": "#d4d1cc",
+    "source": "https://resources.yardimatrix.com/watermark/Seattle/1000x/864629.jpg",
+    "note": "Olympic View. The right of the two blank west ends facing the parking area between the lawns projects west of the left block. The north wall recedes to the left along the narrow gap between these blocks. Pale warm grey vertical panels on the west end, dark trim and paired window rows on the shaded north side."
+  },
+  "w647569808": {
+    "colour": "#cecfca",
+    "source": "https://resources.yardimatrix.com/watermark/Seattle/1000x/864629.jpg",
+    "note": "Olympic View. The small portion of light grey wall at the extreme right belongs to the north end of the long west wing of the southern court. Compare the short gap and the line of the lower hip against the projecting transverse wing in Esri Wayback release 12718, tile 20/366867/168084. Estimate for this visible upper corner only."
+  },
+  "w479818870": {
+    "colour": "#e2ded5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/20/366906/168083",
+    "note": "Seattle Airport Hilton garage and conference centre. Pale solid precast west wall with a few narrow openings beside the covered connection. Esri Wayback tile 20/366907/168083 shows the sunlit south return. This carries over the street comparison in car-parks.js from 47.444099, -122.293207 looking 22 degrees. The OSM outline includes the whole conference and parking block."
+  },
+  "w348004785": {
+    "colour": "#d7d3cb",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/21/733808/336164",
+    "note": "Seattle Airport Hilton, east guest wing of Cascade Courtyard. The west elevation is the narrow vertical strip at left of the roof, with paired dark window rows below the long eave. The short south end has pale piers either side of the walkway in tile 20/366905/168082. Light neutral estimate for these strips only. The two-storey wing is shaded and the exact hue is uncertain. City of SeaTac building 17208."
+  }
+}

@@ -1,0 +1,821 @@
+{
+  "r19804537": {
+    "colour": "#d2c9b6",
+    "source": "https://commons.wikimedia.org/wiki/File:Bucuresti,_Romania,_Hanul_Elias-Patria_de_pe_Str._Patriei_nr._4;_B-II-m-B-19364.JPG",
+    "note": "OSM links Category:Hotel Patria - Elias on Commons. Pale warm grey raised panels around the tall arched corner windows. Wikimedia Commons (Britchi Mirela, CC BY-SA 3.0 ro)."
+  },
+  "r3296618": {
+    "colour": "#d0c2ae",
+    "source": "https://catalogbucuresti.info/img/6861/thumbnail/24192_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Anastasie Simu 6. Pin 6861 inside footprint. Beige wall between balconies of the seven-storey Anastasie Simu section on this multi-street outline."
+  },
+  "w1038701198": {
+    "colour": "#988b76",
+    "source": "https://catalogbucuresti.info/img/4608/thumbnail/15862_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Henri Coandă 21. Pin 4608 inside footprint. Grey-brown textured upper wall around the small horizontal window on the number 21 section."
+  },
+  "w1069684964": {
+    "colour": "#ac9171",
+    "source": "https://commons.wikimedia.org/wiki/File:Bucuresti,_Romania,_Casa_pe_Str._Coltei_nr._6,_sect._3.JPG",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18450. Weathered ochre-brown upper front over the shops. Wikimedia Commons (Britchi Mirela, CC BY-SA 3.0 ro)."
+  },
+  "w1069684965": {
+    "colour": "#ae8059",
+    "source": "https://commons.wikimedia.org/wiki/File:Bucuresti,_Romania,_Casa_pe_Str._Coltei_nr._4,_sector_3.JPG",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18448. Faded brown-ochre on the narrow taller street bay with projecting windows. Wikimedia Commons (Britchi Mirela, CC BY-SA 3.0 ro)."
+  },
+  "w1069684966": {
+    "colour": "#d2c9b6",
+    "source": "https://commons.wikimedia.org/wiki/File:Coltei_nr_2_-_01.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18446. Worn beige stone-coloured front around dark timber windows on the corner. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1069684978": {
+    "colour": "#bca88c",
+    "source": "https://catalogbucuresti.info/img/12844/thumbnail/41863_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Colței 14. Pin 12844 inside footprint. Worn tan wall beneath the balcony over the pharmacy at number 14, also the address at OSM node n2587712049."
+  },
+  "w1069684980": {
+    "colour": "#c9bfb0",
+    "source": "https://commons.wikimedia.org/wiki/File:Bucuresti,_Romania,_Casa_pe_Str._Coltei_nr._18,_sect._3.JPG",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18455. Grey-beige around the ornate central window and iron balcony. Wikimedia Commons (Britchi Mirela, CC BY-SA 3.0 ro)."
+  },
+  "w1069684982": {
+    "colour": "#d4cfc2",
+    "source": "https://catalogbucuresti.info/img/12849/thumbnail/41871_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Colței 22. Pin 12849 inside footprint. Pale beige around the windows above the minimarket at number 22, matching OSM node n2587712074."
+  },
+  "w1069684983": {
+    "colour": "#c09870",
+    "source": "https://commons.wikimedia.org/wiki/File:Bucuresti,_Romania,_Fostul_magazin_Star_%26_Cohn_pe_Str._Coltei_nr._24,_sect._3.JPG",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18459. Honey-brown projecting central bay between two lighter shopfronts. Wikimedia Commons (Britchi Mirela, CC BY-SA 3.0 ro)."
+  },
+  "w1069684985": {
+    "colour": "#c5beb4",
+    "source": "https://catalogbucuresti.info/img/12912/thumbnail/42055_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Mavrogheni 13. Pin 12912 inside footprint. Light warm grey wall surrounding the dark French doors and iron balcony."
+  },
+  "w1069684994": {
+    "colour": "#b5cedd",
+    "source": "https://catalogbucuresti.info/img/12996/thumbnail/42249_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Pătrașcu Vodă 3. Pin 12996 inside footprint. Powder blue panels between white pilasters over a darker blue base."
+  },
+  "w1071303667": {
+    "colour": "#c9c8c1",
+    "source": "https://catalogbucuresti.info/img/4070/thumbnail/14488_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. G-ral Ion Emanoil Florescu 21 (Corp 1). Pin 4070 inside footprint. Pale grey around the balconies above the passage at number 21, same elevation in both inventory views."
+  },
+  "w1078908506": {
+    "colour": "#d8d7cc",
+    "source": "https://catalogbucuresti.info/img/12890/thumbnail/41988_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. General Emanoil Ion Florescu 12. Pin 12890 inside footprint. Pale grey courses around two blue-framed windows on the Florescu frontage of the shared outline."
+  },
+  "w1111615341": {
+    "colour": "#d3c8b3",
+    "source": "https://commons.wikimedia.org/wiki/File:Radu_Calomfirescu_4bis_-_01.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18276. Warm beige around the windows and projecting canopy of the narrow taller facade. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1173133025": {
+    "colour": "#c1b6a5",
+    "source": "https://catalogbucuresti.info/img/20862/thumbnail/63790_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Radu Calomfirescu 15 (corp 2). Pin 20862 inside footprint. Weathered grey-beige wall between two rows of horizontal windows."
+  },
+  "w1173133032": {
+    "colour": "#ede4d4",
+    "source": "https://commons.wikimedia.org/wiki/File:Radu_Calomfirescu_13_-_01.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18284. Cream-white ornamental surrounds and rusticated corners above the grey base. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1173133035": {
+    "colour": "#dcd5c9",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_36A.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18346. Pale warm grey panels around the tall upper windows and iron balconies. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1173133036": {
+    "colour": "#b1a899",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_36_-_1.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18345. Weathered grey-beige vertical piers around the recessed centre. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1173133037": {
+    "colour": "#d5c6ad",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_34_-_1.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18344. Light tan corner with a tall central arched opening beneath the projecting eaves. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1173133039": {
+    "colour": "#b1a797",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_44_-_1.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18349. Grey-beige pilasters framing the projecting bays and central entrance. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1173133040": {
+    "colour": "#e2dfd6",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_46.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18350. Off-white around the stacked curved corner loggias. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1173271579": {
+    "colour": "#b19a7b",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_58.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18355. Weathered ochre-brown end wall around the blocked openings. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1173271581": {
+    "colour": "#d6b987",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_62.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18358. Buff facade with pale window frames above the stone plinth. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1173271583": {
+    "colour": "#e9d2ad",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_78.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18366. Cream around the dark windows on the corner beneath the mansard. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w1449310917": {
+    "colour": "#d5d2cc",
+    "source": "https://www.propertyindex.ro/residential/constantin-coanda-31",
+    "note": "Strada General Constantin Coandă 31. Very light grey street elevation above a pair of dark garage openings. Two symmetrical groups of rectangular windows run up the full height beneath the parapet. The low red-roofed No. 29 and one-storey tan No. 33 flank it. This later photo shows the full elevation. The Property INDEX gallery pin at 44.451192, 26.093848 falls inside this footprint. Constantin-Coanda-31-3.jpg."
+  },
+  "w1449310933": {
+    "colour": "#e1d3b6",
+    "source": "https://catalogbucuresti.info/img/7582/thumbnail/26755_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Grigore Alexandrescu 44. Pin 7582 inside footprint. Light cream side elevation with arched openings beside the gate."
+  },
+  "w1449310936": {
+    "colour": "#c89281",
+    "source": "https://catalogbucuresti.info/img/8677/thumbnail/29829_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Grigore Alexandrescu 31 (corp 1). Pin 8677 inside footprint. Faded pink upper wall with a small window above the garage."
+  },
+  "w1449310937": {
+    "colour": "#e5cea1",
+    "source": "https://catalogbucuresti.info/img/7570/thumbnail/26720_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Grigore Alexandrescu 33 (corp 1). Pin 7570 inside footprint. Soft yellow-cream wall around the recessed entry, also seen from the street in the second inventory photo."
+  },
+  "w1449310938": {
+    "colour": "#e8cd9c",
+    "source": "https://catalogbucuresti.info/img/7572/thumbnail/26728_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Grigore Alexandrescu 35. Pin 7572 inside footprint. Buff rusticated courses above the darker apricot plinth."
+  },
+  "w1449310939": {
+    "colour": "#dcc69f",
+    "source": "https://catalogbucuresti.info/img/7574/thumbnail/30425_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Grigore Alexandrescu 37. Pin 7574 inside footprint. Buff lower storeys beneath the projecting red upper floor."
+  },
+  "w1449310941": {
+    "colour": "#e2d9bc",
+    "source": "https://catalogbucuresti.info/img/7579/thumbnail/26747_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Grigore Alexandrescu 41. Pin 7579 inside footprint. Pale yellow-cream walls on both sides of the projecting entrance balcony."
+  },
+  "w1449310950": {
+    "colour": "#e6e2da",
+    "source": "https://www.propertyindex.ro/residential/constantin-coanda-19",
+    "note": "Strada General Constantin Coandă 19. Plain warm white front with three round high openings above a pair of dark red-framed windows. Black driveway gate to the left and the taller rusticated corner at No. 21 to the right. ARCEN 7805 shows the same house with its marker farther west. The Property INDEX gallery pin at 44.451033, 26.093086 falls inside this footprint. Constantin-Coanda-19-3.jpg."
+  },
+  "w1458318540": {
+    "colour": "#c6bdb1",
+    "source": "https://catalogbucuresti.info/img/6477/thumbnail/22535_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Pitar Moș 3. Pin 6477 inside footprint. Weathered beige render beneath the stepped balconies and round stair windows."
+  },
+  "w1463866306": {
+    "colour": "#f1eee7",
+    "source": "https://catalogbucuresti.info/img/8297/thumbnail/28775_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Căderea Bastiliei 43. Pin 8297 inside footprint. Off-white flank with narrow recessed strips beside the dark balcony stack."
+  },
+  "w1464552162": {
+    "colour": "#bdb0a4",
+    "source": "https://catalogbucuresti.info/img/20319/thumbnail/62161_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Popa Soare 45. Pin 20319 inside footprint. Weathered grey-beige courses under the central pediment."
+  },
+  "w1473336238": {
+    "colour": "#a9bca6",
+    "source": "https://catalogbucuresti.info/img/6877/thumbnail/24233_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Blănari 10. Pin 6877 inside footprint. Faded green wall surrounding the large window above the club sign on the number 10 section."
+  },
+  "w1480407696": {
+    "colour": "#e0bea9",
+    "source": "https://catalogbucuresti.info/img/19799/thumbnail/60791_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Fetițelor 9. Pin 19799 inside footprint. Pale peach parapet beneath the open upper terrace."
+  },
+  "w1492465263": {
+    "colour": "#bbb1a1",
+    "source": "https://catalogbucuresti.info/img/6096/thumbnail/21044_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. C.A. Rosetti 20. Pin 6096 inside footprint. Weathered beige bands between the apartment windows and projecting side bays."
+  },
+  "w162494239": {
+    "colour": "#b3a895",
+    "source": "https://catalogbucuresti.info/img/6585/thumbnail/23092_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Pitar Moș 2-4. Pin 6585 inside footprint. Grey-beige vertical piers between the long rows of windows."
+  },
+  "w162570022": {
+    "colour": "#c3b8ac",
+    "source": "https://catalogbucuresti.info/img/6796/thumbnail/23916_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Bd. G-ral Gheorghe Magheru 43. Pin 6796 inside footprint. Warm grey panels and vertical fins on the taller Magheru 43 section. Other sections on the same outline have different finishes."
+  },
+  "w162570132": {
+    "colour": "#463b33",
+    "source": "https://catalogbucuresti.info/img/785/thumbnail/2733_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2018), Bd. Dacia 39 (Corp 2). Pin 785 inside footprint. Dark brown framing around the bakery glazing below the gold lettering."
+  },
+  "w163622219": {
+    "colour": "#d8d5d0",
+    "source": "https://catalogbucuresti.info/img/6596/thumbnail/23210_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Pitar Moș 7-13 (Corp 4). Pin 6596 inside footprint. Light grey courses around the arched ground-floor window."
+  },
+  "w163622278": {
+    "colour": "#c4bcac",
+    "source": "https://catalogbucuresti.info/img/6125/thumbnail/21123_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Vasile Conta 19. Pin 6125 inside footprint. Warm grey elevation at number 19 with three tall recessed arches. The outline also includes the more ornate number 17."
+  },
+  "w163622290": {
+    "colour": "#d1beaa",
+    "source": "https://commons.wikimedia.org/wiki/File:Bd._Magheru.jpg",
+    "note": "OSM links Category:Cinema Scala (Bucharest) on Commons. Warm beige bands around the long apartment windows above the curved cinema corner. Wikimedia Commons (Mihai Petre, CC BY-SA 3.0)."
+  },
+  "w171045116": {
+    "colour": "#e9e5e1",
+    "source": "https://catalogbucuresti.info/img/7953/thumbnail/27800_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Visarion 18 (corp 1). Pin 7953 inside footprint. Off-white corner walls over the arched ground floor at number 18. The number 20 frontage differs."
+  },
+  "w174966443": {
+    "colour": "#b9ab99",
+    "source": "https://catalogbucuresti.info/img/3834/thumbnail/13375_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2018), Str. Culmea Veche 6. Pin 3834 inside footprint. Rounded corner above the shop level at Culmea Veche 6, grey-beige between the balconies. This outline spans several streets."
+  },
+  "w179954215": {
+    "colour": "#dbd7d3",
+    "source": "https://catalogbucuresti.info/img/19818/thumbnail/60832_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Fetițelor 24. Pin 19818 inside footprint. Pale grey frontage flanking the roller door."
+  },
+  "w180556816": {
+    "colour": "#d5a35a",
+    "source": "https://catalogbucuresti.info/img/7576/thumbnail/26739_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Grigore Alexandrescu 38. Pin 7576 inside footprint. Golden ochre around the timber window at number 38. The upper floor at number 40 has a more muted finish."
+  },
+  "w180556824": {
+    "colour": "#c1a16c",
+    "source": "https://catalogbucuresti.info/img/8654/thumbnail/29774_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Clopotarii Vechi 12. Pin 8654 inside footprint. Weathered ochre front around paired windows with broken pediments."
+  },
+  "w180563629": {
+    "colour": "#e5d6bd",
+    "source": "https://catalogbucuresti.info/img/7753/thumbnail/27253_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. G-ral Constantin Coandă 6 (corp 1). Pin 7753 inside footprint. Cream rustication around tall windows above the low pink plinth."
+  },
+  "w187078738": {
+    "colour": "#deccb2",
+    "source": "https://catalogbucuresti.info/img/19534/thumbnail/59913_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Popa Soare 32 (corp 1). Pin 19534 inside footprint. Buff stucco around the white-trimmed windows on the first block, similar to the second block."
+  },
+  "w187078744": {
+    "colour": "#c77251",
+    "source": "https://catalogbucuresti.info/img/19440/thumbnail/59680_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Popa Soare 7. Pin 19440 inside footprint. Terracotta wall around the tall timber window, pale trim."
+  },
+  "w187078745": {
+    "colour": "#d6c4ac",
+    "source": "https://catalogbucuresti.info/img/3661/thumbnail/12738_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Calea Călărașilor 55. Pin 3661 inside footprint. Cream, pilastered Călărașilor frontage and short return at the crossing, distinct from the ochre wing."
+  },
+  "w187078761": {
+    "colour": "#c6bda9",
+    "source": "https://catalogbucuresti.info/img/3663/thumbnail/12746_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Calea Călărașilor 57 A. Pin 3663 inside footprint. Warm grey around the white window casings on the low Călărașilor section of the outline."
+  },
+  "w187078764": {
+    "colour": "#d0a26d",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_57.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18353. Golden tan street facade beneath the first-floor iron balcony. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w197737742": {
+    "colour": "#dfcfad",
+    "source": "https://catalogbucuresti.info/img/13012/thumbnail/42293_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Sfânta Vineri 11 (corp 1). Pin 13012 inside footprint. Cream around the semicircular window above the twin arches in the first block at number 11."
+  },
+  "w197844786": {
+    "colour": "#b0a695",
+    "source": "https://catalogbucuresti.info/img/13074/thumbnail/42465_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Sfânta Vineri 5. Pin 13074 inside footprint. Grey-beige wall above the darker lower balcony stack along the number 5 portion of the frontage."
+  },
+  "w206360976": {
+    "colour": "#d0baa5",
+    "source": "https://catalogbucuresti.info/img/9858/thumbnail/33312_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Calea Victoriei 208. Pin 9858 inside footprint. Muted beige-pink outer piers beside the central balconies at number 208 on this Victoriei outline."
+  },
+  "w223375718": {
+    "colour": "#a29587",
+    "source": "https://catalogbucuresti.info/img/21198/thumbnail/65031_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Principatele Unite 2 (corp 2). Pin 21198 inside footprint. Grey-brown textured walls around the projecting balconies facing Principatele Unite."
+  },
+  "w227699551": {
+    "colour": "#e5d5b5",
+    "source": "https://catalogbucuresti.info/img/21139/thumbnail/64818_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Calea Șerban Vodă 34. Pin 21139 inside footprint. Pale cream with grey accents above the tall entrance at number 34, warmer yellow on number 36."
+  },
+  "w230196787": {
+    "colour": "#d4a593",
+    "source": "https://catalogbucuresti.info/img/21840/thumbnail/66939_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Fetițelor 19bis. Pin 21840 inside footprint. Dusty salmon render surrounding the white-framed windows."
+  },
+  "w230249033": {
+    "colour": "#d2c4ac",
+    "source": "https://catalogbucuresti.info/img/20110/thumbnail/61601_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Intr. Iuliu Valaori 5. Pin 20110 inside footprint. Sandy corner walls with dark horizontal windows on the number 5 section."
+  },
+  "w230400920": {
+    "colour": "#c49c7e",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_110.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18386. Worn tan below the climbing plants around the pair of tall windows. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w231445039": {
+    "colour": "#eae3d7",
+    "source": "https://catalogbucuresti.info/img/9968/thumbnail/33675_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Sevastopol 17C (corp 2). Pin 9968 inside footprint. Off-white courses with terracotta trim on the second block at 17C."
+  },
+  "w232296620": {
+    "colour": "#e3e5e3",
+    "source": "https://catalogbucuresti.info/img/19635/thumbnail/60254_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Calea Șerban Vodă 22-24 (corp 4). Pin 19635 inside footprint. White wall panels between tall glazed bays on the fourth block facing the driveway."
+  },
+  "w232465161": {
+    "colour": "#9e9184",
+    "source": "https://catalogbucuresti.info/img/6495/thumbnail/22618_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Pitar Moș 8. Pin 6495 inside footprint. Worn brown-grey facade around the raised entrance and decorative window heads."
+  },
+  "w236368847": {
+    "colour": "#ece9e4",
+    "source": "https://catalogbucuresti.info/img/3675/thumbnail/12794_300x300.jpeg",
+    "note": "Calea Călărașilor 67. ARCEN pin 3675 and this OSM footprint share heritage identifier B-II-m-B-18361. Restored near-white front with five tall dark windows and arched reliefs. The iron gate is on the left. The pin itself sits west of the house. ARCEN Catalog București, Camelia Scărlătescu, 2018."
+  },
+  "w236368860": {
+    "colour": "#b9735d",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_61_-_1.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18357. Red-brown facade with contrasting pale carved window trim. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w241932500": {
+    "colour": "#9b948a",
+    "source": "https://catalogbucuresti.info/img/6784/thumbnail/51507_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Bd. G-ral Gheorghe Magheru 22. Pin 6784 inside footprint. Warm grey vertical ribs contrasting with the dark windows of the Magheru frontage. The Michelet side has similar piers."
+  },
+  "w242107725": {
+    "colour": "#d6bfac",
+    "source": "https://catalogbucuresti.info/img/3723/thumbnail/12965_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2018), Str. Alexandru Sihleanu 6. Pin 3723 inside footprint. Tan wall fields behind white arches at number 6. The shared outline also carries number 8."
+  },
+  "w242107730": {
+    "colour": "#bba79a",
+    "source": "https://catalogbucuresti.info/img/3717/thumbnail/12937_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2018), Str. Alexandru Sihleanu 16A. Pin 3717 inside footprint. Muted pink-beige wall with three portholes at number 16A, also an OSM address on this outline."
+  },
+  "w242107733": {
+    "colour": "#ebe9e3",
+    "source": "https://catalogbucuresti.info/img/3787/thumbnail/13203_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2018), Str. Romulus 28-30A. Pin 3787 inside footprint. Off-white horizontal bands above darker glazing, also visible at the rounded end in pin 3788."
+  },
+  "w242107734": {
+    "colour": "#deb052",
+    "source": "https://catalogbucuresti.info/img/21841/thumbnail/66948_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. George-Ionescu Gion 17. Pin 21841 inside footprint. Golden yellow around tall white arch surrounds at number 17, beside the pale stone-coloured 17A."
+  },
+  "w242107739": {
+    "colour": "#d9d4c9",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_42.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18348. Light grey scored walls around the corner bay and arched ground floor. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w243836147": {
+    "colour": "#d0ad7b",
+    "source": "https://catalogbucuresti.info/img/6392/thumbnail/22228_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. D. I. Mendeleev 6. Pin 6392 inside footprint. Honey-coloured stucco around the ornate window at Mendeleev 6. The next frontage at number 8 differs."
+  },
+  "w245083597": {
+    "colour": "#a48868",
+    "source": "https://catalogbucuresti.info/img/7748/thumbnail/27232_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. G-ral Constantin Coandă 15. Pin 7748 inside footprint. Brownish render with pale ornate window surrounds on the number 15 section of this outline."
+  },
+  "w245083608": {
+    "colour": "#eeece9",
+    "source": "https://catalogbucuresti.info/img/8626/thumbnail/29677_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Povernei 28 (corp 1). Pin 8626 inside footprint. White panels surrounding green arched windows in the first range. The second has reddish brown bands."
+  },
+  "w245083611": {
+    "colour": "#d9b8a5",
+    "source": "https://catalogbucuresti.info/img/8577/thumbnail/29548_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Povernei 8. Pin 8577 inside footprint. Pale salmon panels between white floor bands and dark balcony rails on the number 8 section."
+  },
+  "w245083618": {
+    "colour": "#d49b92",
+    "source": "https://www.propertyindex.ro/residential/constantin-coanda-9",
+    "note": "Strada General Constantin Coandă 9. Dusty rose plaster around two tall dark windows with a continuous moulded band above them. The gallery shows the pink house between the planted passage beside the cream No. 7 and the gate at No. 11. The old ARCEN 7744 marker points one house west of the ochre front. The Property INDEX gallery pin at 44.450877, 26.092111 falls inside this footprint. Constantin-Coanda-9-2.jpg."
+  },
+  "w245083627": {
+    "colour": "#d7c4a7",
+    "source": "https://catalogbucuresti.info/img/8690/thumbnail/29857_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Povernei 31-33. Pin 8690 inside footprint. Light tan bands between the curved banks of windows."
+  },
+  "w245083633": {
+    "colour": "#e0d9ce",
+    "source": "https://catalogbucuresti.info/img/8684/thumbnail/29844_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Povernei 25 (corp 1). Pin 8684 inside footprint. Off-white walls with reddish window surrounds alongside the open lot."
+  },
+  "w245083634": {
+    "colour": "#e7dfce",
+    "source": "https://catalogbucuresti.info/img/8682/thumbnail/29839_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Povernei 23 (corp 1). Pin 8682 inside footprint. Cream pilasters and pale wall panels just behind the iron fence."
+  },
+  "w245083650": {
+    "colour": "#eedfc1",
+    "source": "https://catalogbucuresti.info/img/8650/thumbnail/29764_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Clopotarii Vechi 6 (corp 1). Pin 8650 inside footprint. Pale buff decoration around the three windows of the street wing behind the sidewalk."
+  },
+  "w245083664": {
+    "colour": "#d6d1c6",
+    "source": "https://catalogbucuresti.info/img/6988/thumbnail/24671_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Bd. Lascăr Catargiu 30 (corp 2). Pin 6988 inside footprint. Warm grey horizontal courses above the brown garage door."
+  },
+  "w245083682": {
+    "colour": "#e4e2dd",
+    "source": "https://catalogbucuresti.info/img/8584/thumbnail/29572_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Povernei 16 (corp 1). Pin 8584 inside footprint. Off-white, lightly scored wall with grey window surround on the first range along the street."
+  },
+  "w245083687": {
+    "colour": "#d5bb95",
+    "source": "https://catalogbucuresti.info/img/7802/thumbnail/27393_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. G-ral Constantin Coandă 16. Pin 7802 inside footprint. Buff rendered wall at the number 16 plaque."
+  },
+  "w245083688": {
+    "colour": "#eee2c8",
+    "source": "https://catalogbucuresti.info/img/8660/thumbnail/29792_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. G-ral Constantin Coandă 5. Pin 8660 inside footprint. Cream bands of the curved balconies on the taller number 5 section beside the lower number 7 facade."
+  },
+  "w245083698": {
+    "colour": "#dbb578",
+    "source": "https://catalogbucuresti.info/img/7801/thumbnail/27390_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. G-ral Constantin Coandă 14 (corp 2). Pin 7801 inside footprint. Light ochre courtyard return, also visible around the iron grilles on the first block at number 14."
+  },
+  "w245083702": {
+    "colour": "#a79885",
+    "source": "https://catalogbucuresti.info/img/8658/thumbnail/29786_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. G-ral Constantin Coandă 3. Pin 8658 inside footprint. Grey-brown flank with light trim around the tall window facing Constantin Coandă."
+  },
+  "w245117530": {
+    "colour": "#ccc9c0",
+    "source": "https://catalogbucuresti.info/img/19805/thumbnail/60805_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Fetițelor 14. Pin 19805 inside footprint. Warm grey around the tall door at number 14 on the shared outline."
+  },
+  "w245117636": {
+    "colour": "#96918c",
+    "source": "https://catalogbucuresti.info/img/20154/thumbnail/61717_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Iuliu Valaori 13. Pin 20154 inside footprint. Plain medium-grey end wall capped by a stepped cornice."
+  },
+  "w245117713": {
+    "colour": "#dcd6c9",
+    "source": "https://catalogbucuresti.info/img/20124/thumbnail/61639_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Iuliu Valaori 9. Pin 20124 inside footprint. Pale warm grey side wall behind the blue gate."
+  },
+  "w245117717": {
+    "colour": "#e0dcd2",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_103.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18380. Grey-white upper corner walls with rusticated surrounds above the red awnings. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w245117723": {
+    "colour": "#e9e2d4",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_109.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18385. Pale cream on the main upper wall visible above the outbuildings. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w245117729": {
+    "colour": "#e3d7d4",
+    "source": "https://catalogbucuresti.info/img/17806/thumbnail/55093_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Profesor Doctor Mihail Georgescu 7. Pin 17806 inside footprint. Pale pink-grey rounded corner at number 7. The low adjoining number 9 section has blue-grey walls."
+  },
+  "w245117757": {
+    "colour": "#b3a99c",
+    "source": "https://catalogbucuresti.info/img/19808/thumbnail/60812_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Fetițelor 17. Pin 19808 inside footprint. Muted grey-beige panels around the white window casings at number 17 on this outline."
+  },
+  "w250284620": {
+    "colour": "#c6bdb0",
+    "source": "https://catalogbucuresti.info/img/20287/thumbnail/62059_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Remus 8 (corp 1). Pin 20287 inside footprint. Warm grey wall at the splayed corner of the first Remus wing on the shared outline."
+  },
+  "w250285029": {
+    "colour": "#e1ac86",
+    "source": "https://commons.wikimedia.org/wiki/File:Calarasi_66.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18360. Peach horizontal courses behind white ornate window frames. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w256051275": {
+    "colour": "#a86045",
+    "source": "https://catalogbucuresti.info/img/5069/thumbnail/17612_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Henri Coandă 42. Pin 5069 inside footprint. Red-brown wall bands around the recessed balconies at number 42. Lower houses also lie inside this outline."
+  },
+  "w256329801": {
+    "colour": "#b4aca1",
+    "source": "https://catalogbucuresti.info/img/19506/thumbnail/59849_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Romulus 10. Pin 19506 inside footprint. Grey-beige projecting balconies on the Romulus frontage, distinct from the wall at Popa Soare 19."
+  },
+  "w256329808": {
+    "colour": "#e9dabe",
+    "source": "https://catalogbucuresti.info/img/19467/thumbnail/59756_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Popa Soare 19 (corp 1). Pin 19467 inside footprint. Cream walls facing the courtyard from the first block at number 19."
+  },
+  "w256329815": {
+    "colour": "#d8d1c4",
+    "source": "https://catalogbucuresti.info/img/19525/thumbnail/59892_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Popa Soare 18. Pin 19525 inside footprint. Pale grey-beige upper front with tall windows along the number 18 section."
+  },
+  "w263315802": {
+    "colour": "#c7b29e",
+    "source": "https://catalogbucuresti.info/img/3537/thumbnail/12251_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2022), Bd. Corneliu Coposu 35. Pin 3537 inside footprint. Beige wall of the rounded Coposu corner, above the shop windows on this shared outline."
+  },
+  "w263459435": {
+    "colour": "#ada18b",
+    "source": "https://commons.wikimedia.org/wiki/File:Radu_Calomfirescu_3_-_01.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18275. Grey-brown raised courses around two arched windows on the right of the gateway. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  },
+  "w264620448": {
+    "colour": "#c2c9ae",
+    "source": "https://catalogbucuresti.info/img/21397/thumbnail/65610_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Columbelor 3. Pin 21397 inside footprint. Pale sage upper wall with white window casings above the gate."
+  },
+  "w264622174": {
+    "colour": "#d2bea1",
+    "source": "https://catalogbucuresti.info/img/21846/thumbnail/66977_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Logofătul Udriște 9-15 (corp 2). Pin 21846 inside footprint. Sandy pilasters and courses on the low pedimented wing of the 9–15 complex."
+  },
+  "w269823345": {
+    "colour": "#e8dda9",
+    "source": "https://catalogbucuresti.info/img/19449/thumbnail/59706_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Popa Soare 13 (corp 1). Pin 19449 inside footprint. Light yellow render around two white-trimmed arched windows on the first block."
+  },
+  "w295281364": {
+    "colour": "#a99ea0",
+    "source": "https://catalogbucuresti.info/img/19641/thumbnail/60287_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Calea Șerban Vodă 22-24 (corp 7). Pin 19641 inside footprint. Grey-mauve end elevation with narrow upper window on block seven, one of two ranges here."
+  },
+  "w304074628": {
+    "colour": "#d8b482",
+    "source": "https://catalogbucuresti.info/img/21052/thumbnail/64522_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Remus 12. Pin 21052 inside footprint. Golden beige beside the tall curved glazed stair bay at number 12, contrasting with the grey number 10."
+  },
+  "w309155257": {
+    "colour": "#e4cfb2",
+    "source": "https://catalogbucuresti.info/img/20111/thumbnail/61605_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Intr. Iuliu Valaori 6. Pin 20111 inside footprint. Pale buff frontage behind the tree at number 6. Number 4 has darker walls."
+  },
+  "w309155259": {
+    "colour": "#e6d1ae",
+    "source": "https://catalogbucuresti.info/img/20517/thumbnail/62799_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Vasile Lucaciu 51A. Pin 20517 inside footprint. Light cream around the paired upper windows above the gate on the 51A section."
+  },
+  "w309155268": {
+    "colour": "#dcd5c8",
+    "source": "https://catalogbucuresti.info/img/3736/thumbnail/13017_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Dunărea Albastră 6. Pin 3736 inside footprint. Warm off-white upper facade above timber windows at number 6, alongside number 4 on this outline."
+  },
+  "w309633437": {
+    "colour": "#f1e8dc",
+    "source": "https://catalogbucuresti.info/img/20427/thumbnail/62502_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Vasile Lucaciu 53 (corp 1). Pin 20427 inside footprint. Off-white wall beside the ochre window surround behind the gate."
+  },
+  "w314684720": {
+    "colour": "#e3dcd4",
+    "source": "https://catalogbucuresti.info/img/6528/thumbnail/22769_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Arthur Verona 19. Pin 6528 inside footprint. Off-white panels behind pale ochre stucco window decoration."
+  },
+  "w319731529": {
+    "colour": "#bd8667",
+    "source": "https://catalogbucuresti.info/img/21136/thumbnail/64806_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Calea Șerban Vodă 30-32 (corp 1). Pin 21136 inside footprint. Warm brown-rose facade behind the small central balcony. The address range includes OSM number 30."
+  },
+  "w319731531": {
+    "colour": "#ece7db",
+    "source": "https://commons.wikimedia.org/wiki/File:RO_B_Slobozia_church.jpg",
+    "note": "OSM links Category:Slobozia Church, Bucharest on Commons. Warm white nave walls with a narrow horizontal string course. Wikimedia Commons (Andrei Stroe, CC BY-SA 3.0 ro)."
+  },
+  "w319776848": {
+    "colour": "#a99984",
+    "source": "https://catalogbucuresti.info/img/6434/thumbnail/22358_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Piața Romană 3. Pin 6434 inside footprint. Grey-brown ornate masonry on the rounded Piața Romană corner of the outline, distinct from the lower Dacia fronts."
+  },
+  "w322077721": {
+    "colour": "#d8a26d",
+    "source": "https://catalogbucuresti.info/img/20161/thumbnail/61732_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Iuliu Valaori 14. Pin 20161 inside footprint. Apricot around the glazed bay and vertical window strip at number 14 on this outline."
+  },
+  "w340709712": {
+    "colour": "#e5d3bb",
+    "source": "https://catalogbucuresti.info/img/3753/thumbnail/13071_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Mântuleasa 3. Pin 3753 inside footprint. Cream bands beneath the ribbon windows of the taller number 3 section. The adjoining number 1 is ochre."
+  },
+  "w340709713": {
+    "colour": "#8b9da7",
+    "source": "https://catalogbucuresti.info/img/3797/thumbnail/13242_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Zborului 6. Pin 3797 inside footprint. Blue-grey reflective glazing of the projecting bays facing Zborului, also in the number 8 inventory view.",
+    "material": "glass"
+  },
+  "w342604772": {
+    "colour": "#d9cabb",
+    "source": "https://catalogbucuresti.info/img/6164/thumbnail/21279_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Nicolae Golescu 7. Pin 6164 inside footprint. Warm cream around the arched entrance on the number 7 frontage of the shared outline."
+  },
+  "w343510267": {
+    "colour": "#ae795f",
+    "source": "https://catalogbucuresti.info/img/21735/thumbnail/66914_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Calea Călărașilor 32. Pin 21735 inside footprint. Exposed reddish brick between pale structural bands on the street-facing end wall.",
+    "material": "brick"
+  },
+  "w384462838": {
+    "colour": "#e5e1d8",
+    "source": "https://catalogbucuresti.info/img/9824/thumbnail/33203_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Bd. Ion Mihalache 24A (corp 1). Pin 9824 inside footprint. Ivory low wing with repeated windows along the paved court."
+  },
+  "w384462855": {
+    "colour": "#c8a275",
+    "source": "https://catalogbucuresti.info/img/6713/thumbnail/23616_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Louis Blanc 5 (corp 1). Pin 6713 inside footprint. Weathered ochre wall with pale window trim on the first block at number 5."
+  },
+  "w384462870": {
+    "colour": "#e8e5df",
+    "source": "https://catalogbucuresti.info/img/6675/thumbnail/23452_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Argentina 11 (corp 1). Pin 6675 inside footprint. Ivory wall with rust-coloured bands beneath the windows facing the street."
+  },
+  "w384462873": {
+    "colour": "#e0d4bd",
+    "source": "https://catalogbucuresti.info/img/6665/thumbnail/24928_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Argentina 8. Pin 6665 inside footprint. Pale sandy stucco above the barred windows at number 8. The number 6 frontage is a warmer yellow."
+  },
+  "w384462884": {
+    "colour": "#e7d8c6",
+    "source": "https://catalogbucuresti.info/img/6663/thumbnail/24903_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Argentina 4 (corp 1). Pin 6663 inside footprint. Cream courses around twin arched windows over the salmon base."
+  },
+  "w384462886": {
+    "colour": "#e6ccb6",
+    "source": "https://catalogbucuresti.info/img/6715/thumbnail/23620_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Louis Blanc 8. Pin 6715 inside footprint. Pinkish cream around the arched entrance and tall first-floor windows."
+  },
+  "w414198179": {
+    "colour": "#decdc2",
+    "source": "https://catalogbucuresti.info/img/13268/thumbnail/43085_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Stelea Spătarul 14. Pin 13268 inside footprint. Light warm grey raised courses flanking the arched windows on the Stelea Spătarul section."
+  },
+  "w414198181": {
+    "colour": "#c5b8af",
+    "source": "https://catalogbucuresti.info/img/13061/thumbnail/42430_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Bălcești 5. Pin 13061 inside footprint. Grey-beige render around the stacked balconies above the brick plinth."
+  },
+  "w418249655": {
+    "colour": "#c59882",
+    "source": "https://catalogbucuresti.info/img/17492/thumbnail/54221_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Ștefan Mihăileanu 12 (corp 1). Pin 17492 inside footprint. Dusty peach around the small upper windows of the number 12 section, alongside other finishes in the outline."
+  },
+  "w418249658": {
+    "colour": "#8b7561",
+    "source": "https://catalogbucuresti.info/img/20412/thumbnail/62460_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Piața Sfântul Ștefan 2. Pin 20412 inside footprint. Dark brown-grey wall with sharp white window trim along the number 2 frontage."
+  },
+  "w422640610": {
+    "colour": "#cdbeb6",
+    "source": "https://catalogbucuresti.info/img/7886/thumbnail/27631_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Constantin Daniel 10 (corp 1). Pin 7886 inside footprint. Pinkish grey facade with small round ornaments beneath the upper windows on the number 10 frontage."
+  },
+  "w422640617": {
+    "colour": "#dec7ab",
+    "source": "https://catalogbucuresti.info/img/7876/thumbnail/30416_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Constantin Daniel 8. Pin 7876 inside footprint. Beige street facade between moulded white window frames on the number 8 section."
+  },
+  "w437256698": {
+    "colour": "#e7d4a1",
+    "source": "https://catalogbucuresti.info/img/4610/thumbnail/15870_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Henri Coandă 25 (corp 1). Pin 4610 inside footprint. Cream front with pedimented windows at number 25, first block. The second block is deeper yellow."
+  },
+  "w437545000": {
+    "colour": "#edcdab",
+    "source": "https://catalogbucuresti.info/img/4620/thumbnail/15913_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Gina Patrichi 4bis. Pin 4620 inside footprint. Warm cream panels with salmon trim on the street wing at 4bis, visible from the second inventory angle as well."
+  },
+  "w437545715": {
+    "colour": "#d6c8b2",
+    "source": "https://catalogbucuresti.info/img/7021/thumbnail/24829_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Gheorghe Manu 1. Pin 7021 inside footprint. Pale beige corner with a tall stack of tripartite windows above the arched door. Other walls on Henri Coandă differ."
+  },
+  "w442813528": {
+    "colour": "#d9d5c9",
+    "source": "https://catalogbucuresti.info/img/6779/thumbnail/23865_300x300.jpeg",
+    "note": "ARCEN Catalog București (record updated 2019), Bd. G-ral Gheorghe Magheru 10. Pin 6779 inside footprint. Hotel Ambasador, pale stone-coloured bands on the curved bays and vertical piers between balconies."
+  },
+  "w442917201": {
+    "colour": "#e6e3dc",
+    "source": "https://commons.wikimedia.org/wiki/File:13_Strada_C._A._Rosetti,_Bucharest_(01).jpg",
+    "note": "OSM links Category:Angelescu House, Bucharest on Commons. Pale grey-white on the projecting central section with three pointed arches. Wikimedia Commons (Neoclassicism Enthusiast, CC BY-SA 4.0)."
+  },
+  "w459100709": {
+    "colour": "#c9b091",
+    "source": "https://commons.wikimedia.org/wiki/File:Bucharest_-_Casa_Nicolae_Petrascu,_Piata_Romana,_nr._1_01.jpg",
+    "note": "Casa Nicolae Petrașcu, Commons title matches the named OSM footprint. Faded sandy ochre around the arched ground-floor windows and projecting corner. Wikimedia Commons (Joe Mabel, CC BY 3.0)."
+  },
+  "w459100711": {
+    "colour": "#96a4a2",
+    "source": "https://catalogbucuresti.info/img/5613/thumbnail/19452_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. D. I. Mendeleev 43 (corp 1). Pin 5613 inside footprint. Grey-green glazed street elevation divided by white mullions at number 43. The rear courtyard is a separate finish.",
+    "material": "glass"
+  },
+  "w459100712": {
+    "colour": "#e9e5de",
+    "source": "https://catalogbucuresti.info/img/5609/thumbnail/19436_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Piața Romană 2. Pin 5609 inside footprint. Off-white facade around the projecting recessed entrance facing Piața Romană on this shared outline."
+  },
+  "w459100713": {
+    "colour": "#e8d9c5",
+    "source": "https://catalogbucuresti.info/img/17816/thumbnail/55142_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Visarion 6 (corp 1). Pin 17816 inside footprint. Pale cream pilasters and window fields on the long Visarion 6 frontage of this outline."
+  },
+  "w459102576": {
+    "colour": "#e8ce9d",
+    "source": "https://catalogbucuresti.info/img/6422/thumbnail/22324_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Nicolae Iorga 37. Pin 6422 inside footprint. Pale yellow wall with paired pilasters facing number 37. The number 35 frontage is white."
+  },
+  "w459102578": {
+    "colour": "#cfaa62",
+    "source": "https://catalogbucuresti.info/img/4142/thumbnail/14723_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2018), Str. Visarion 5. Pin 4142 inside footprint. Worn golden ochre beside the projecting bay of number 5 on the shared Visarion outline."
+  },
+  "w459102579": {
+    "colour": "#d7bb96",
+    "source": "https://catalogbucuresti.info/img/4141/thumbnail/14722_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Visarion 3. Pin 4141 inside footprint. Buff horizontal fields with white trims at Visarion 3. The narrow frontage at number 1 differs."
+  },
+  "w541428914": {
+    "colour": "#e5c796",
+    "source": "https://catalogbucuresti.info/img/17644/thumbnail/54685_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Piața Sfântul Ștefan 13. Pin 17644 inside footprint. Cream-ochre wall around the tall arched opening at number 13 and similar tones next door."
+  },
+  "w541428925": {
+    "colour": "#e4d4b9",
+    "source": "https://catalogbucuresti.info/img/20306/thumbnail/62122_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Popa Soare 38. Pin 20306 inside footprint. Pale cream flank around green shutters and white window trim."
+  },
+  "w546500242": {
+    "colour": "#938272",
+    "source": "https://catalogbucuresti.info/img/7938/thumbnail/27759_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Viișoarei 6. Pin 7938 inside footprint. Brown-grey textured finish with white window surrounds at number 6, distinct from the low bar frontage."
+  },
+  "w583612393": {
+    "colour": "#e4bda7",
+    "source": "https://catalogbucuresti.info/img/7971/thumbnail/27863_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Intr. Moneasa 5. Pin 7971 inside footprint. Peach wall with red trim beside the curved balconies on the number 5 section of this outline."
+  },
+  "w583612397": {
+    "colour": "#575963",
+    "source": "https://catalogbucuresti.info/img/8239/thumbnail/28652_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Căderea Bastiliei 30 (corp 1). Pin 8239 inside footprint. Slate-grey front around the glazed doors of the low street unit at number 30, matching node n13634149017."
+  },
+  "w583614920": {
+    "colour": "#dfdad5",
+    "source": "https://catalogbucuresti.info/img/7949/thumbnail/27789_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2020), Str. Visarion 14 (corp 3). Pin 7949 inside footprint. Pale warm grey surrounding the central arch and two narrow windows."
+  },
+  "w657987582": {
+    "colour": "#d4c7b3",
+    "source": "https://catalogbucuresti.info/img/6366/thumbnail/22136_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2019), Str. Bărăției 27 (corp 5). Pin 6366 inside footprint. Beige courtyard elevation below the glazed upper gallery."
+  },
+  "w658204352": {
+    "colour": "#968f81",
+    "source": "https://catalogbucuresti.info/img/6939/24484.jpeg",
+    "note": "Șepcari 10. Weathered grey-brown stucco and three bays with fluted piers beside the pale hotel. The overlapping hotel label belongs visually to the wider neighbouring frontage at 12–14. See old-town-inventory.md."
+  },
+  "w658281394": {
+    "colour": "#3e6179",
+    "source": "https://commons.wikimedia.org/wiki/File:Magazin_Cocor.jpg",
+    "note": "Cocor, Commons title matches the named OSM footprint. Blue-grey glass curtain wall beside the illuminated display. Wikimedia Commons (CARPATHIANLAND, CC BY-SA 2.0).",
+    "material": "glass"
+  },
+  "w658582890": {
+    "colour": "#e6dcd9",
+    "source": "https://catalogbucuresti.info/img/13452/thumbnail/43511_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Baia de Fier 4. Pin 13452 inside footprint. Off-white shop frontage above a muted green base, also the OSM footprint address."
+  },
+  "w658582907": {
+    "colour": "#e0e2de",
+    "source": "https://catalogbucuresti.info/img/13456/thumbnail/43525_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2021), Str. Baia de Fier 10 (corp 1). Pin 13456 inside footprint. Pale grey wall fields between contrasting dark green corner strips."
+  },
+  "w699116841": {
+    "colour": "#c1b198",
+    "source": "https://commons.wikimedia.org/wiki/File:40_Strada_D._I._Mendeleev,_Bucharest_(01).jpg",
+    "note": "OSM links Category:Romanian National Red Cross Society Building on Commons. Beige-grey vertical piers rising above the red ground-floor awning. Wikimedia Commons (Neoclassicism Enthusiast, CC BY-SA 4.0)."
+  },
+  "w772667105": {
+    "colour": "#c58768",
+    "source": "https://catalogbucuresti.info/img/21137/thumbnail/64811_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Calea Șerban Vodă 30-32 (corp 2). Pin 21137 inside footprint. Muted terracotta on the low range immediately along the street."
+  },
+  "w772667111": {
+    "colour": "#e4e4d9",
+    "source": "https://commons.wikimedia.org/wiki/File:Cea_mai_veche_casa_din_Buc.B-II-m-A-19751.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-A-19751. Off-white plaster across the scalloped arcade above the porch columns. Wikimedia Commons (Leontin l, CC BY-SA 3.0 ro)."
+  },
+  "w863531357": {
+    "colour": "#e6bfa9",
+    "source": "https://catalogbucuresti.info/img/20913/thumbnail/63976_300x300.jpg",
+    "note": "ARCEN Catalog București (record updated 2022), Str. Romulus 41(corp 1). Pin 20913 inside footprint. Pale peach around paired arched windows on the first block facing Romulus."
+  },
+  "w958549659": {
+    "colour": "#d8d2c2",
+    "source": "https://commons.wikimedia.org/wiki/File:Radu_Calomfirescu_9_-_01.jpg",
+    "note": "OSM and Commons share heritage identifier B-II-m-B-18280. Grey-cream wall beneath four triangular window pediments. Wikimedia Commons (Nicubunu, CC BY-SA 3.0 ro)."
+  }
+}

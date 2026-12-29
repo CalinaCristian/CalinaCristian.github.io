@@ -1,0 +1,47 @@
+{
+  "w682940513": {
+    "colour": "#e6e0d9",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189781/300124",
+    "note": "Strada Sirenelor, the longer of the two towers aligned behind the 63 and 63A markers. A narrow gap separates its grey roof from the shorter street tower to the north. The east wall facing the drive has warm off-white bands between rows of inset windows. Release 7110 shows the same openings from a steeper angle. Sunlit estimate, excluding the brightest balcony edges. Esri World Imagery Wayback, release 22869, oblique view."
+  },
+  "w1364038292": {
+    "colour": "#d6cdbf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189781/300130",
+    "note": "Strada Ion Creangă 7, upper left of frame across the narrow treed court from Bl. U8. The pale warm beige strips between the deep dark horizontal openings on the east face are visible beneath the edge of the panelled roof. The stepped east side also appears in release 7110, before the panels. The pinkish end and the street level are excluded from the estimate. Esri World Imagery Wayback, release 22869, oblique view."
+  },
+  "w170778301": {
+    "colour": "#eae1d1",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189765/300126",
+    "note": "Cămin Studențesc, the slender north–south dormitory west of the rectangular campus lawn. At left, warm ivory between the window groups on the long east wall, opposite the paved walk with a white vehicle. The openings remain distinct through the lower edge of the same tile in release 7110. Estimate from the sunny wall only. Esri World Imagery Wayback, release 22869, oblique view."
+  },
+  "w563983974": {
+    "colour": "#d6d5d1",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/48376/19/189782/300124",
+    "note": "In the court between Sirenelor and Sabinelor. At upper left, the east end of the short rectangular block between the long Sirenelor tower and the red hipped roof has several rows of small dark openings in a light grey wall. Release 7110 separates that end from the roof of the next building to the east. Only this end is visible clearly. Esri World Imagery Wayback, release 48376, oblique view."
+  },
+  "w1148189264": {
+    "colour": "#aaa19a",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/7110/19/189784/300121",
+    "note": "The long east–west apartment block behind the houses on the west side of Strada Adrian. Warm light grey wall around the recessed vertical windows and below the dark sill on the east end, across the narrow gap from the lower red roofs. Release 22869 shows the matching roof recess and the east step in plan. Shadow affects the tone. Esri World Imagery Wayback, release 7110, oblique view."
+  },
+  "w170810032": {
+    "colour": "#ebdcd0",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/7110/19/189765/300125",
+    "note": "Bl. 3 behind Strada Doctor Nicolae D. Staicovici. The east–west block immediately north of Bl. 5 has a narrow warm ivory end wall beyond the red hipped roof. Release 22869 confirms the light end. A short exposed return in bright sun limits the estimate. Esri World Imagery Wayback, release 7110, oblique view."
+  },
+  "w170810061": {
+    "colour": "#dfcfb8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189766/300125",
+    "note": "Bl. 5, the north–south block closing the courtyard between the east ends of Bl. 3 and Bl. 4. At upper centre, pale cream on the projecting east bay beside the terracotta roof. The view in release 7110 separates the wall and dark horizontal openings below the eave. Trees hide much of this side, so the estimate is for the visible upper face. Esri World Imagery Wayback, release 22869, oblique view."
+  },
+  "w170810053": {
+    "colour": "#d1d0ba",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/7110/19/189766/300125",
+    "note": "Bl. 4, immediately east of Bl. 2 and southwest of Bl. 5 on Doctor Nicolae D. Staicovici. At lower left the shorter east–west red hipped block has a pale grey-cream end wall, with a small dark opening and a shaded lower edge. Release 22869 confirms the same light end through the trees. Estimate for this narrow sunlit patch only. Esri World Imagery Wayback, release 7110, oblique view."
+  },
+  "w860033548": {
+    "colour": "#f2f2e8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189769/300122",
+    "note": "Arenele BNR, Parcul cu Platani. The isolated building at the bend of the drive beside the pedestrian crossing has an irregular red hipped roof. At upper left the exposed return shows a very light off-white field around the small dark openings below the eaves. Release 22869 shows the other light end beside a parked car. Direct sunlight washes out parts of the wall, so its precise tint is uncertain. Esri World Imagery Wayback, release 12718, oblique view."
+  }
+}

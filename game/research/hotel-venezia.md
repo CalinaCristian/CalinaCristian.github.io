@@ -1,0 +1,10 @@
+# Hotel Venezia, Strada Pompiliu Eliade 2
+
+[OSM way 170814776](https://www.openstreetmap.org/way/170814776) supplies the name, hotel use, street address and all sixteen footprint vertices. The two straight street walls and the six shorter segments between them meet the building on [Piața Mihail Kogălniceanu 3](kogalniceanu-3.md) on the south. [ZEUS Essence Bucharest Venezia](https://www.zeusintl.com/zeus-essence-bucharest-venezia) confirms the address. The [Cișmigiu floor survey](cismigiu-floors.md) counts six occupied levels including the mansard.
+
+Photographs courtesy of [ZEUS Essence Bucharest Venezia’s gallery](https://www.zeusintl.com/zeus-essence-bucharest-venezia/gallery). The photographs are visual references only.
+
+* The [elevated daylight view](https://assets.builderassets.com/site-media/988/bucharest-venezia_exterior-2.jpg) establishes the street plan, cream render, corner tower and dormers, two russet awnings and the seating at the pavement edge. The [elevated evening view](https://assets.builderassets.com/site-media/988/bucharest-venezia_exterior-3.jpg) shows the entrance and adjacent street.
+* The [street view](https://assets.builderassets.com/site-media/988/bucharest-venezia_exterior-4.jpg) distinguishes the three arches along the narrow street from the two above the terrace. It also shows the rounded entrance, glass revolving door, projecting sills and shallow iron balconies. The model keeps the hotel entrance separate from the three dining windows. The [reception photograph](https://assets.builderassets.com/site-media/988/bucharest-venezia_lobby-reception-2.jpg) supplies the hardwood counter and muted green and amber lobby palette.
+
+The native solid, roof and collider remain on the OSM footprint. The generated eave and roof peak sit approximately 15.11 m and 20 m above the local datum. The ornamental lantern reaches an estimated 22.33 m. These are scene estimates, as are the dormer profiles, opening widths, decorative motifs, lettering, paving, seating and visible interior arrangements. The model covers the street-facing sides and uses the source volume on the courtyard side.

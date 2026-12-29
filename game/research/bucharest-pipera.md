@@ -167,6 +167,11 @@ research](shared-rules.md#business-research).
   own car park; from Str. Marin Preda the real wall is a blank service wall. From Șos. Fabrica de Glucoză (`pip-kaufland`,
   44.478452, 26.122228 h 149) the store is a low box far behind its car park, with a concrete barrier in the middle of the road;
   store front not compared.
+- **Kaufland Grill** is a separate [77 m² fast-food building](https://www.openstreetmap.org/way/1238689138)
+  northeast of the supermarket entrance. [Andreea Cioromela’s opening photograph](https://www.linkedin.com/posts/andreeacioromela_kaufland-kauflandromania-kauflandimmo-activity-7095280435995262977-ZDgh)
+  shows one storey beneath a level roof and red fascia in the first parking aisle. The model uses 4.2 m for one shop
+  floor, an estimate. The photograph supports a flat roof over the aerial classifier’s low-confidence hipped estimate.
+  The review applies only to `w1238689138` and preserves mapped dimensions and roof tags.
 - **Pedestrian fronts**: four businesses on the mapped pedestrian way w1568673179 (Pizzeria Geniale x Vice Cream, Plantini,
   Pasta del Popolo, BigBoys Barbershop) sign their own buildings (shop + sign flags); World Class on w1472893992 is in the
   scenery ring (no signs there by rule).

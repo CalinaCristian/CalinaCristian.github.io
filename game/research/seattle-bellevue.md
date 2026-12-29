@@ -100,6 +100,8 @@ Other unmodelled downtown towers (Key Center, towers on 108th) are drawn as glas
 
 ## 7. Buildings
 
+The [district height ledger](seattle-building-heights.md) covers the full pack. Its 163 Bellevue heights from 2021 LiDAR replace generic estimates, including the three-storey Bellevue Connection and two-storey Park Plaza. The route inventory below covers a smaller area.
+
 All in `buildings[]` with footprints. Heights: Wikipedia/SkyscraperCenter where listed, else OSM `height`, else `building:levels` × 3.9 m (offices/towers) / 3.2 m, else a rule estimate (`estimateBasis`); unnamed `building:part`s are attributed to the containing outline (`partOf`). 39 of 78 downtown buildings within 40 m of the routes have OSM height/levels. Sourced heights of the main towers: Bellevue 600 183 m; Amazon Sonic (555 108th Ave NE, w1214424283) 183 m; 400 Lincoln Square, One / Two Lincoln Tower, Bellevue Towers South 137 m; Bellevue Towers North 131 m; Lincoln Square North 126 m; City Center Bellevue 109 m; City Center Plaza 102 m; Symetra Center 99 m; Skyline Tower 97 m; Tower 333 83 m; Bank of America Tower (Bellevue Place) 82 m; One Bellevue Center 79 m; 929 Office Tower 76 m; Plaza Center 68 m; Paccar Tower 52 m.
 
 ## 8. Businesses

@@ -1,0 +1,37 @@
+{
+  "w183889429": {
+    "colour": "#e1dfe0",
+    "source": "https://www.propertyindex.ro/uploads/2024/02/Amman-35-Property-Index-2.jpg",
+    "note": "Strada Amman, northeast end of the three attached outlines on the southeast side of the lane. The white wall beside the tall painted column stands between the pink panel and twin garages of No. 34 and the buff balconies closing the lane. The view from the end of the street at https://www.propertyindex.ro/uploads/2023/01/property-index-residential-gb-real-estate-186.jpg shows the dark glazing on the other side of that column. Estimate for the shaded solid surround only. The photos are filed with neighbouring buildings. Property INDEX, February 2024 and January 2023 uploads."
+  },
+  "w183889468": {
+    "colour": "#e6ddc8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189714/300154",
+    "note": "Strada Cronicarilor, northeast side behind the gate at Calea Floreasca 37. Near the right edge, the short southwest end beneath the orange tiled roof is warm off-white, set back from the separate narrow boundary wall. The near-vertical view at https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189714/300154 and the adjoining tile 300155 show the distinctive notch on the south side of the roof and the grey roof beyond it. Esri World Imagery Wayback 12718 and 22869. Estimate limited to the narrow sunlit end."
+  },
+  "w39348390": {
+    "colour": "#ebe4d6",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189692/300166",
+    "note": "Georges Bizet 3, OSM address node n5269330692. East of Chopin, the southern of two parallel blocks between Chopin and Mozart. In the lower left the long sunlit courtyard wall beneath a hipped roof is warm off-white around darker openings. The opposite roof has three conspicuous dormers. Esri World Imagery Wayback 12718, with the street axis checked in release 22869. Upper wall only."
+  },
+  "w39348391": {
+    "colour": "#e3dbd3",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/7110/19/189693/300165",
+    "note": "Frédéric Chopin 42, OSM address node n5292082916. Near the upper centre, the square house between the long north–south apartment block and the rear of Bizet 3. A narrow light grey-white south wall shows beneath the red hipped roof. The same end catches warmer light at the top right of https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189693/300165. Esri World Imagery Wayback 7110 and 12718. The estimate covers this end alone."
+  },
+  "w39348392": {
+    "colour": "#ece8dc",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189693/300165",
+    "note": "Frédéric Chopin, east side at OSM address nodes n5292082918 and n5292082919. The long apartment block directly south of the smaller square house at No. 42. In the lower right the south gable below the ridge is a bright off-white. Trees conceal the street side. Esri World Imagery Wayback 12718. The sunlit end is too bright for a more precise shade."
+  },
+  "w39348908": {
+    "colour": "#e0d8c8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/7110/19/189693/300166",
+    "note": "Wolfgang Amadeus Mozart, west side beside OSM address nodes n5269289652 and n5269289659. In the upper left, the long building immediately south of the rear court of Bizet 3 has a grey roof section adjoining a red hip. Its street-facing east wall is pale ivory around dark openings. The same light band is visible in Esri World Imagery Wayback 47568 on this tile. Estimate from the east elevation in Wayback 7110. No split between entrances inferred."
+  },
+  "w39348909": {
+    "colour": "#e9e2db",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189693/300166",
+    "note": "Wolfgang Amadeus Mozart 43, OSM address node n5269289669. The square footprint at lower left immediately south of the longer building with a two-colour roof. The short exposed east wall facing Mozart is off-white below the red hip. The same face appears below the roof on https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/7110/19/189693/300166. Esri World Imagery Wayback 47568 and 7110, bright street wall only."
+  }
+}

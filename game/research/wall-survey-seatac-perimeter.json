@@ -1,0 +1,27 @@
+{
+  "w647569674": {
+    "colour": "#e4e3db",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/21/733783/336165",
+    "note": "Windsor Heights, SeaTac footprint 17109. The longer north block ends at the steps between the two aligned buildings. The sunlit off-white gable below the dark roof meets the shaded west wall at the last balcony in adjacent column 336164. GeoTerra, 16 April 2015. The light east face is also visible beside the parking bays in Esri Wayback 16453, tile 19/183445/84041, Maxar, 31 July 2022. Approximate neutral tone between the two exposures."
+  },
+  "w647568474": {
+    "colour": "#e0dfda",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/21/733786/336165",
+    "note": "Windsor Heights, SeaTac footprint 16864. This shorter block south of the gap ends against a row of parked cars. Its exposed south wall is the pale strip below the gable at lower left, partly covered by a tree. The corner meets a deep west balcony in column 336164. GeoTerra, 16 April 2015. A second view resolves the warm off-white east wall beside the stairs in Esri Wayback 16453, tile 19/183446/84041, Maxar, 31 July 2022. Estimate across these two surfaces."
+  },
+  "w647569525": {
+    "colour": "#dadcd1",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/16453/19/183445/84040",
+    "note": "Windsor Heights, SeaTac footprint 16673. The stepped east-west row has parking on the north and a narrow strip of grass separating it from the flat-roofed structure to the south. The pale end wall is visible between the dark pitched roof and the drive on the right. Maxar, 31 July 2022. Light grey estimate for the exposed east gable only. King County 2025 tile 20/366890/168081 confirms the stepped north edge and end bay."
+  },
+  "w647567304": {
+    "colour": "#cecdc9",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/16453/19/183448/84043",
+    "note": "Windsor Heights, SeaTac footprint 16774. The flat-roofed block runs east to the private drive beside 32nd Avenue S. The exposed light end wall is at the lower left between the dark roof edge and the shrubs, around x 27 to 29 and y 186 to 224 in this tile. Maxar, 31 July 2022. The 22 July 2018 image in release 29260 shows the same pale face. The view from the south in release 239 instead exposes the ends of the three south projections in column 84042. Estimate of the narrow east wall only."
+  },
+  "w647567706": {
+    "colour": "#d5d6d1",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/21/733780/336170",
+    "note": "Windsor Heights, SeaTac footprint 16478. This is the row north of the middle playground. The pale wall around a window below the far east roof step is visible at the bottom of the image. Column 336167 shows the other end above the lawn opposite the diagonal wing. GeoTerra, 16 April 2015. Estimate from the narrow south-facing panels only. King County 2025 tile 20/366890/168084 confirms the breaks in the roofline but does not establish the present paint."
+  }
+}

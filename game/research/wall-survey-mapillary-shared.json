@@ -1,0 +1,734 @@
+{
+  "w1456412455": {
+    "colour": "#9a8a7e",
+    "source": "https://www.mapillary.com/app/?pKey=126012133462770&focus=photo",
+    "note": "Blocul Adriatica-Trieste — Weathered taupe elevations between pale vertical piers. View 32° at ~21 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w150803270": {
+    "colour": "#d2d0ca",
+    "source": "https://www.mapillary.com/app/?pKey=1159305294705435&focus=photo",
+    "note": "Light grey curved corner with coursed stone base and long white bands. View 88° at ~11 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w1477365468": {
+    "colour": "#c8ae88",
+    "source": "https://www.mapillary.com/app/?pKey=1878111815861108&focus=photo",
+    "note": "Ochre panel cladding with recessed brown window strips. View 311° at ~12 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w1435257680": {
+    "colour": "#d7cfc1",
+    "source": "https://www.mapillary.com/app/?pKey=547740727252489&focus=photo",
+    "note": "Pale rounded corner with dark horizontal recesses. View 44° at ~9 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w137688626": {
+    "colour": "#b6afa4",
+    "source": "https://www.mapillary.com/app/?pKey=764093727588619&focus=photo",
+    "note": "CEDES CD — Grey beige facing with prominent vertical piers and a dark shop band. View 303° at ~12 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1151202102": {
+    "colour": "#b4a293",
+    "source": "https://www.mapillary.com/app/?pKey=2159894527531421&focus=photo",
+    "note": "Taupe rendered frontage with recessed windows in horizontal courses. View 29° at ~17 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w137689140": {
+    "colour": "#e1ded2",
+    "source": "https://www.mapillary.com/app/?pKey=213497733667386&focus=photo",
+    "note": "Corinthia — Ivory render with white window surrounds above burgundy awning. View 185° at ~11 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "r2230392": {
+    "colour": "#b8afa2",
+    "source": "https://www.mapillary.com/app/?pKey=291763449229842&focus=photo",
+    "note": "Palatul Vama Poștei — Warm grey stone courses and arched doorways. View 274° at ~23 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "r2230390": {
+    "colour": "#c2b292",
+    "source": "https://www.mapillary.com/app/?pKey=475710190371799&focus=photo",
+    "note": "Poliția Capitalei — Buff historic frontage with horizontal mouldings and arched window heads. View 329° at ~35 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w229432024": {
+    "colour": "#dfc488",
+    "source": "https://www.mapillary.com/app/?pKey=197487212193765&focus=photo",
+    "note": "Bl. A — Warm yellow end and darker open shop level. View 269° at ~34 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w150803286": {
+    "colour": "#b97d61",
+    "source": "https://www.mapillary.com/app/?pKey=3553653374736279&focus=photo",
+    "note": "Biserica „Sfântul Anton - Curtea Veche” — Alternating terracotta and cream courses below arched belfry. View 355° at ~18 m, 2015-02, Mapillary contributor streetview_romania."
+  },
+  "w150803285": {
+    "colour": "#667b8e",
+    "source": "https://www.mapillary.com/app/?pKey=132726102238229&focus=photo",
+    "note": "Bucharest Financial Plaza — Blue mirrored upper panels over a dark stone base. View 314° at ~22 m, 2019-05, Mapillary contributor rsandu.",
+    "material": "glass"
+  },
+  "w1435257673": {
+    "colour": "#ceaf91",
+    "source": "https://www.mapillary.com/app/?pKey=596665805062534&focus=photo",
+    "note": "Casa Vlasto — Pale peach historic wing with a cream end wall. View 22° at ~28 m, 2015-04, Mapillary contributor jibec."
+  },
+  "w657441143": {
+    "colour": "#b2a18b",
+    "source": "https://www.mapillary.com/app/?pKey=227039922523114&focus=photo",
+    "note": "Beige grid and recessed shop windows at street level. View 89° at ~23 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1473938287": {
+    "colour": "#d6c1a4",
+    "source": "https://www.mapillary.com/app/?pKey=470418577569151&focus=photo",
+    "note": "Centrul socio-medical \"Sfântul Spiridon Vechi\" — Cream wall under the tiled roof and brown framed door. View 232° at ~12 m, 2018-02, Mapillary contributor rsandu."
+  },
+  "w207162868": {
+    "colour": "#c4b9a5",
+    "source": "https://www.mapillary.com/app/?pKey=1003641410442251&focus=photo",
+    "note": "Institutul Național de Statistică — Light warm stone courses on square pillars around dark openings. View 90° at ~16 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w137688625": {
+    "colour": "#9c8d82",
+    "source": "https://www.mapillary.com/app/?pKey=147836863912215&focus=photo",
+    "note": "Taupe wall with light projecting balconies. View 275° at ~13 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w129316964": {
+    "colour": "#dcd5c8",
+    "source": "https://www.mapillary.com/app/?pKey=879882542558668&focus=photo",
+    "note": "Palatul Creditului Industrial — Warm off-white finish on the bay above the coffee frontage. View 111° at ~14 m, 2018-04, Mapillary contributor rsandu."
+  },
+  "w1448370487": {
+    "colour": "#9aa7a7",
+    "source": "https://www.mapillary.com/app/?pKey=818548435460232&focus=photo",
+    "note": "Silvery blue-green curtain wall on the broad corner. View 100° at ~32 m, 2019-01, Mapillary contributor kaartcam.",
+    "material": "glass"
+  },
+  "w658267317": {
+    "colour": "#dcd8c9",
+    "source": "https://www.mapillary.com/app/?pKey=196957932125252&focus=photo",
+    "note": "Off-white vertical piers and arched shop openings. View 284° at ~11 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1544390386": {
+    "colour": "#988f82",
+    "source": "https://www.mapillary.com/app/?pKey=2818655008397604&focus=photo",
+    "note": "Weathered grey beige piers with recessed glazing above dark signage. View 272° at ~35 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w79427454": {
+    "colour": "#d3c7af",
+    "source": "https://www.mapillary.com/app/?pKey=1184092785382578&focus=photo",
+    "note": "Light stone bands above the arched door with red framed windows. View 226° at ~16 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w945279455": {
+    "colour": "#c9ae9b",
+    "source": "https://www.mapillary.com/app/?pKey=3693339664128297&focus=photo",
+    "note": "Blocul Romarta — Beige pink stone grid and dark recessed balcony strips. View 19° at ~32 m, 2018-05, Mapillary contributor rsandu."
+  },
+  "w197638008": {
+    "colour": "#c4ab94",
+    "source": "https://www.mapillary.com/app/?pKey=3420672534925868&focus=photo",
+    "note": "Muted peach render with projecting sill courses. View 49° at ~25 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w658220784": {
+    "colour": "#e1dacf",
+    "source": "https://www.mapillary.com/app/?pKey=4444412622324680&focus=photo",
+    "note": "Pale plaster with regularly spaced dark windows below the hipped roof. View 290° at ~17 m, 2018-07, Mapillary contributor tavi."
+  },
+  "w76256293": {
+    "colour": "#e0d6c6",
+    "source": "https://www.mapillary.com/app/?pKey=769577280613947&focus=photo",
+    "note": "Biserica „Adormirea Maicii Domnului”, „Sfânta Filofteia” - Răsvan — Cream belfry with narrow recessed arches. View 98° at ~28 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1151202103": {
+    "colour": "#b7a691",
+    "source": "https://www.mapillary.com/app/?pKey=831037584825988&focus=photo",
+    "note": "Warm grey coursed corner and projecting cornice. View 352° at ~19 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w1151081665": {
+    "colour": "#dedad0",
+    "source": "https://www.mapillary.com/app/?pKey=536298164416667&focus=photo",
+    "note": "White rusticated walls with arched upper window details. View 169° at ~19 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1456401779": {
+    "colour": "#c9b9a8",
+    "source": "https://www.mapillary.com/app/?pKey=921344698439800&focus=photo",
+    "note": "Buff recessed facade with fluted strips between the windows. View 74° at ~26 m, 2019-05, Mapillary contributor rsandu."
+  },
+  "w231613807": {
+    "colour": "#bda587",
+    "source": "https://www.mapillary.com/app/?pKey=179299893973754&focus=photo",
+    "note": "Şcoala Poenărescu — Tan upper floor, tall vertical bays and light window mouldings. View 138° at ~28 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w234106038": {
+    "colour": "#dddbd3",
+    "source": "https://www.mapillary.com/app/?pKey=197218815552488&focus=photo",
+    "note": "Bl. 8C — Off-white service facade with grated windows. View 353° at ~16 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w565046895": {
+    "colour": "#96846b",
+    "source": "https://www.mapillary.com/app/?pKey=304670171105615&focus=photo",
+    "note": "Dark ochre apartment corner with shallow projecting curved bays. View 78° at ~26 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w78461598": {
+    "colour": "#e5ca9d",
+    "source": "https://www.mapillary.com/app/?pKey=236576741598843&focus=photo",
+    "note": "Liceul de Coregrafie Floria Capsali — Pale ochre wall with strong red vertical trim. View 101° at ~16 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w180592152": {
+    "colour": "#dbceb9",
+    "source": "https://www.mapillary.com/app/?pKey=2604011483225506&focus=photo",
+    "note": "Policlinica 11 iunie — Cream wall with dusty pink plinth and narrow corner trim. View 43° at ~22 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w197743021": {
+    "colour": "#c9ac87",
+    "source": "https://www.mapillary.com/app/?pKey=112266114263640&focus=photo",
+    "note": "Sandy yellow with ornate white surrounds and white mouldings. View 145° at ~19 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1153352860": {
+    "colour": "#d7c29b",
+    "source": "https://www.mapillary.com/app/?pKey=839579693664072&focus=photo",
+    "note": "Light ochre walls with white corner and opening details. View 283° at ~16 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w283747017": {
+    "colour": "#dbd0b9",
+    "source": "https://www.mapillary.com/app/?pKey=220223429530842&focus=photo",
+    "note": "Cream stucco on curved corner with projecting balconies. View 16° at ~13 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w239902304": {
+    "colour": "#ae6366",
+    "source": "https://www.mapillary.com/app/?pKey=370242051075009&focus=photo",
+    "note": "Muted pink front with white horizontal corner blocks. View 319° at ~12 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1458828744": {
+    "colour": "#c7d2d5",
+    "source": "https://www.mapillary.com/app/?pKey=2910080219319483&focus=photo",
+    "note": "Pale blue grey service return beside glass entrance. View 248° at ~28 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w237655527": {
+    "colour": "#b79880",
+    "source": "https://www.mapillary.com/app/?pKey=1064078967930628&focus=photo",
+    "note": "Bl. 5 — Warm brown panels behind a pale curved balcony grid. View 250° at ~15 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "w50408756": {
+    "colour": "#c5c4bc",
+    "source": "https://www.mapillary.com/app/?pKey=693471535491744&focus=photo",
+    "note": "Clădirea Keysight — Silver grey panel strips below a dark reflective glass crown. View 356° at ~12 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w125450301": {
+    "colour": "#bea88e",
+    "source": "https://www.mapillary.com/app/?pKey=1567137354048319&focus=photo",
+    "note": "Bl. 4 — Warm beige panels at the curved corner over a dark shop level. View 222° at ~16 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "r13375187": {
+    "colour": "#cab79d",
+    "source": "https://www.mapillary.com/app/?pKey=882852086559207&focus=photo",
+    "note": "Bl. 10 — Buff render with ochre bands under the bowed windows. View 214° at ~12 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "w161117987": {
+    "colour": "#cda986",
+    "source": "https://www.mapillary.com/app/?pKey=144654235037755&focus=photo",
+    "note": "Bl. 2 — Peach render broken by long narrow window bands. View 341° at ~22 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w174989500": {
+    "colour": "#b89f82",
+    "source": "https://www.mapillary.com/app/?pKey=1402408844037545&focus=photo",
+    "note": "Bl. 9 Turn — Tan curved wall above blue glazed commercial band. View 183° at ~11 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "w26314005": {
+    "colour": "#c7b196",
+    "source": "https://www.mapillary.com/app/?pKey=924672529329261&focus=photo",
+    "note": "Novotel — Sandstone coloured panels on the side wing. View 166° at ~13 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "w1229725843": {
+    "colour": "#e8dfd0",
+    "source": "https://www.mapillary.com/app/?pKey=969189848850320&focus=photo",
+    "note": "Casa Braikoff — Ivory villa with pedimented windows and contrasting reddish frames. View 309° at ~23 m, 2026-04, Mapillary contributor misterjan."
+  },
+  "w185845393": {
+    "colour": "#d5d5cf",
+    "source": "https://www.mapillary.com/app/?pKey=893168445035760&focus=photo",
+    "note": "Clădirea Domus — White horizontal cladding over the recessed dark entry. View 352° at ~18 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w951763883": {
+    "colour": "#d4ac9e",
+    "source": "https://www.mapillary.com/app/?pKey=963990234561376&focus=photo",
+    "note": "Pink school walls between strips of white framed windows. View 355° at ~18 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w362818635": {
+    "colour": "#e7dfd2",
+    "source": "https://www.mapillary.com/app/?pKey=536774511702715&focus=photo",
+    "note": "Ivory corner with raised mouldings, arched lintels and projecting bays. View 339° at ~15 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w125450300": {
+    "colour": "#dacdb4",
+    "source": "https://www.mapillary.com/app/?pKey=305430780958518&focus=photo",
+    "note": "Bl. 6 — Light buff end with dusty rose vertical strip and lattice vents. View 313° at ~11 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w246131188": {
+    "colour": "#a27a67",
+    "source": "https://www.mapillary.com/app/?pKey=1400125300712323&focus=photo",
+    "note": "Reddish upper walls above a long grey glazed section. View 186° at ~11 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "w179319668": {
+    "colour": "#c2b8a4",
+    "source": "https://www.mapillary.com/app/?pKey=2967121820174240&focus=photo",
+    "note": "Muzeul \"Dr. Ioan si Nicolae Kalinderu\" — Cream wall framing dark wood windows with a projecting balcony. View 103° at ~10 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w856262462": {
+    "colour": "#a69b8a",
+    "source": "https://www.mapillary.com/app/?pKey=1529516594482856&focus=photo",
+    "note": "Beige piers and floor bands frame a grid of dark tinted glass. View 174° at ~29 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "w246129946": {
+    "colour": "#b39978",
+    "source": "https://www.mapillary.com/app/?pKey=767067505252515&focus=photo",
+    "note": "Buff vertical ribs and deep brown recessed bays. View 305° at ~12 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "r13375190": {
+    "colour": "#d3c9b9",
+    "source": "https://www.mapillary.com/app/?pKey=1302862543706430&focus=photo",
+    "note": "Bl. 8 — Light beige flat end with small square windows and lattice vents. View 54° at ~18 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "w1453040675": {
+    "colour": "#d5d3cb",
+    "source": "https://www.mapillary.com/app/?pKey=960511271382839&focus=photo",
+    "note": "Off-white wraparound curved balconies. View 312° at ~27 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w162494375": {
+    "colour": "#afaaa1",
+    "source": "https://www.mapillary.com/app/?pKey=2566155267021382&focus=photo",
+    "note": "Biserica Luterană — Grey stone archway framing a recessed wooden door. View 28° at ~18 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1003878984": {
+    "colour": "#d8c9b1",
+    "source": "https://www.mapillary.com/app/?pKey=767451007495162&focus=photo",
+    "note": "Buff and rose panels over white columns at the shop level. View 195° at ~45 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w179319632": {
+    "colour": "#987457",
+    "source": "https://www.mapillary.com/app/?pKey=1714559562079407&focus=photo",
+    "note": "Brown modern bay with dark frames and white projecting balconies. View 18° at ~16 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w232472401": {
+    "colour": "#d5ba91",
+    "source": "https://www.mapillary.com/app/?pKey=140812621362718&focus=photo",
+    "note": "Palatul Regal — Ochre stone wall with tall arched windows and a rusticated base. View 39° at ~22 m, 2018-05, Mapillary contributor rsandu."
+  },
+  "w179319636": {
+    "colour": "#948371",
+    "source": "https://www.mapillary.com/app/?pKey=855177855033819&focus=photo",
+    "note": "Dark taupe wall above white pharmacy sign. View 113° at ~12 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1192725726": {
+    "colour": "#ad9a8e",
+    "source": "https://www.mapillary.com/app/?pKey=924672529329261&focus=photo",
+    "note": "Taupe square panel grid alongside a narrow vertical strip of inset windows. View 166° at ~13 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "w41474365": {
+    "colour": "#dddfdc",
+    "source": "https://www.mapillary.com/app/?pKey=176654601021019&focus=photo",
+    "note": "Off-white piers and rounded bays around tall dark office glazing. View 98° at ~16 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "r13375186": {
+    "colour": "#bfb792",
+    "source": "https://www.mapillary.com/app/?pKey=859334861287985&focus=photo",
+    "note": "Bl. 7 — Muted yellow beige end with small lattice vents and an adjoining rust red strip. View 158° at ~15 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w234106944": {
+    "colour": "#c6c2b9",
+    "source": "https://www.mapillary.com/app/?pKey=369022987877626&focus=photo",
+    "note": "Bl. 7C — Warm light grey concrete piers separating rounded balconies and recessed windows. View 350° at ~13 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "r2230395": {
+    "colour": "#c7b9a5",
+    "source": "https://www.mapillary.com/app/?pKey=562800144702344&focus=photo",
+    "note": "Palatul de Justiție — Warm grey stone with arched windows, tall pilasters and a projecting cornice. View 203° at ~51 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w197560771": {
+    "colour": "#e2dcd6",
+    "source": "https://www.mapillary.com/app/?pKey=156016143196217&focus=photo",
+    "note": "Pale stone courses with rounded corners at a tall recessed entry. View 20° at ~14 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w657593267": {
+    "colour": "#c9a879",
+    "source": "https://www.mapillary.com/app/?pKey=1878111815861108&focus=photo",
+    "note": "Buff horizontal stone bands and fluted vertical piers above a projecting shop canopy. View 311° at ~12 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w179319612": {
+    "colour": "#c9bfa9",
+    "source": "https://www.mapillary.com/app/?pKey=466159454455228&focus=photo",
+    "note": "Warm beige rounded balcony fronts separating wide ribbons of enclosed glazing. View 110° at ~11 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w150803313": {
+    "colour": "#b8ada7",
+    "source": "https://www.mapillary.com/app/?pKey=376420297010590&focus=photo",
+    "note": "Light grey beige courses and massive projecting vertical piers over the corner entrance. View 40° at ~17 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1465245673": {
+    "colour": "#a09390",
+    "source": "https://www.mapillary.com/app/?pKey=815333412730420&focus=photo",
+    "note": "Muted grey brown wall framing red entry doors and a white trimmed window. View 159° at ~12 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1474405993": {
+    "colour": "#ddd6cb",
+    "source": "https://www.mapillary.com/app/?pKey=846286122907441&focus=photo",
+    "note": "Off-white horizontal mouldings between rows of red brown framed windows. View 357° at ~36 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "r13375188": {
+    "colour": "#b4a79d",
+    "source": "https://www.mapillary.com/app/?pKey=3915556761893712&focus=photo",
+    "note": "Bl. 18B — Taupe residential infill between a pale concrete grid and strip windows. View 45° at ~19 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w167231749": {
+    "colour": "#8f8881",
+    "source": "https://www.mapillary.com/app/?pKey=207307127675238&focus=photo",
+    "note": "Grey taupe rounded corner with broad horizontal bands and dark framed windows. View 172° at ~10 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w179319634": {
+    "colour": "#bba583",
+    "source": "https://www.mapillary.com/app/?pKey=933383700835935&focus=photo",
+    "note": "Tan horizontally jointed cladding beside the recessed ground-floor glazing. View 354° at ~19 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w753761840": {
+    "colour": "#d6c4a4",
+    "source": "https://www.mapillary.com/app/?pKey=1173080863127816&focus=photo",
+    "note": "Cream projecting bay over a recessed shop with round columns. View 232° at ~14 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w659661205": {
+    "colour": "#b49f87",
+    "source": "https://www.mapillary.com/app/?pKey=720280732590895&focus=photo",
+    "note": "Tan rusticated masonry and ornate window surrounds on the projecting corner. View 112° at ~11 m, 2022-12, Mapillary contributor SIMS."
+  },
+  "w1173132999": {
+    "colour": "#998674",
+    "source": "https://www.mapillary.com/app/?pKey=481388333107109&focus=photo",
+    "note": "Brown-grey masonry framing an arched entry beneath a carved projecting balcony. View 254° at ~12 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w973712798": {
+    "colour": "#a99883",
+    "source": "https://www.mapillary.com/app/?pKey=2873930209532959&focus=photo",
+    "note": "Palatul Casei de Economii şi Consemnaţiuni — Warm grey dressed stone with tall pilasters and a darker rusticated ground floor. View 301° at ~21 m, 2019-05, Mapillary contributor rsandu."
+  },
+  "w657898118": {
+    "colour": "#b5a998",
+    "source": "https://www.mapillary.com/app/?pKey=4301910059854077&focus=photo",
+    "note": "Pale carved stone facing around entrance doors between monumental fluted columns. View 261° at ~16 m, 2019-05, Mapillary contributor rsandu."
+  },
+  "w657898119": {
+    "colour": "#b5a998",
+    "source": "https://www.mapillary.com/app/?pKey=4301910059854077&focus=photo",
+    "note": "Buff-grey carved masonry around the central entrance with a broad stone stair. View 261° at ~16 m, 2019-05, Mapillary contributor rsandu."
+  },
+  "w1474384756": {
+    "colour": "#d8d3ca",
+    "source": "https://www.mapillary.com/app/?pKey=893445484572954&focus=photo",
+    "note": "Spitalul Colțea. Projecting east end of the long south pavilion, at left in the view past the corner burger shop. The return beside the enclosed bridge has greyish ivory masonry, a banded ground floor with arched windows and contrasting brick-red horizontal strips upstairs. The corner beyond the narrower w1474405993 fixes the exposed end. Estimate for the pale wall fields only. View 331° at ~22 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w167231754": {
+    "colour": "#b4aba1",
+    "source": "https://www.mapillary.com/app/?pKey=1231898483916813&focus=photo",
+    "note": "Weathered grey-brown enclosed bay above a broad white shop fascia. View 201° at ~10 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w197560726": {
+    "colour": "#bbb6ae",
+    "source": "https://www.mapillary.com/app/?pKey=804087027159355&focus=photo",
+    "note": "Light grey shopfront mullions under a dark painted fascia. View 350° at ~14 m, 2018-05, Mapillary contributor rsandu."
+  },
+  "w1111594376": {
+    "colour": "#b7ad9e",
+    "source": "https://www.mapillary.com/app/?pKey=170344755009817&focus=photo",
+    "note": "Warm grey vertical piers beside recessed bays with dark projecting shades. View 87° at ~9 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1151081661": {
+    "colour": "#998a7d",
+    "source": "https://www.mapillary.com/app/?pKey=480525173195804&focus=photo",
+    "note": "Dark warm grey ornamental masonry around closely spaced upper windows. View 184° at ~19 m, 2018-05, Mapillary contributor rsandu."
+  },
+  "w167231752": {
+    "colour": "#a39788",
+    "source": "https://www.mapillary.com/app/?pKey=5608603625846914&focus=photo",
+    "note": "Grey-brown ground-floor render and a white upper band above a grilled window. View 44° at ~12 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "r13014085": {
+    "colour": "#b3b2a9",
+    "source": "https://www.mapillary.com/app/?pKey=515871696213014&focus=photo",
+    "note": "Grey apartment frontage over dark shop signage and white-framed glazing. View 10° at ~18 m, 2018-04, Mapillary contributor rsandu."
+  },
+  "w1329316370": {
+    "colour": "#c2bfbf",
+    "source": "https://www.mapillary.com/app/?pKey=532253744819018&focus=photo",
+    "note": "Pale grey apartment end bay adjoining dark grey balcony panels above shops. View 154° at ~20 m, 2018-05, Mapillary contributor rsandu."
+  },
+  "w1151081660": {
+    "colour": "#c6a68d",
+    "source": "https://www.mapillary.com/app/?pKey=4283584848365551&focus=photo",
+    "note": "Warm tan stone courses with elaborate tall window surrounds and balustrade. View 193° at ~12 m, 2018-05, Mapillary contributor rsandu."
+  },
+  "w239902362": {
+    "colour": "#b9aa98",
+    "source": "https://www.mapillary.com/app/?pKey=1522281148124319&focus=photo",
+    "note": "Beige dressed wall around tall dark red windows with moulded panels below. View 93° at ~14 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1465245672": {
+    "colour": "#aac7b7",
+    "source": "https://www.mapillary.com/app/?pKey=311349130601999&focus=photo",
+    "note": "Pale mint upper storey with red-framed windows above two small shops. View 153° at ~12 m, 2019-04, Mapillary contributor rsandu."
+  },
+  "w167231779": {
+    "colour": "#c6b8ad",
+    "source": "https://www.mapillary.com/app/?pKey=468485694323103&focus=photo",
+    "note": "Pale taupe stone panels beside a glass shop door and a metal downpipe. View 14° at ~34 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w197560838": {
+    "colour": "#e0ddd3",
+    "source": "https://www.mapillary.com/app/?pKey=2938031163131330&focus=photo",
+    "note": "White plaster with moulded panels and narrow balcony rails over the shops. View 22° at ~21 m, 2018-04, Mapillary contributor rsandu."
+  },
+  "w1153352866": {
+    "colour": "#ceafa9",
+    "source": "https://www.mapillary.com/app/?pKey=504351280606815&focus=photo",
+    "note": "Dusty pink end wall with a red three-light window above a grey base. View 34° at ~27 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w232347742": {
+    "colour": "#e3dacf",
+    "source": "https://www.mapillary.com/app/?pKey=1357246431323768&focus=photo",
+    "note": "InterContinental Athénée Palace Bucharest, by IHG — Ivory hotel frontage with recessed arched bays and short iron balconies along the shared six-storey wing. View 321° at ~25 m, 2017-07, Mapillary contributor multimaze."
+  },
+  "w1192148704": {
+    "colour": "#e3dacf",
+    "source": "https://www.mapillary.com/app/?pKey=1357246431323768&focus=photo",
+    "note": "Ivory hotel wing with tall arched recesses framing paired balconies above the darker ground floor. View 321° at ~25 m, 2017-07, Mapillary contributor multimaze."
+  },
+  "w1180254262": {
+    "colour": "#b66d54",
+    "source": "https://www.mapillary.com/app/?pKey=3553653374736279&focus=photo",
+    "note": "Terracotta brick bands alternating with pale courses beneath the arched drum. View 355° at ~18 m, 2015-02, Mapillary contributor streetview_romania."
+  },
+  "w263168252": {
+    "colour": "#ac9981",
+    "source": "https://www.mapillary.com/app/?pKey=262849842205754&focus=photo",
+    "note": "Tan stone courses framing a raised doorway with paired handrails under a blue fascia. View 146° at ~14 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1476782272": {
+    "colour": "#d3b898",
+    "source": "https://www.mapillary.com/app/?pKey=152006736881604&focus=photo",
+    "note": "Buff stone panels with keystones above arched windows and a balustrade above the cornice. View 16° at ~14 m, 2017-09, Mapillary contributor rsandu."
+  },
+  "w1071303660": {
+    "colour": "#88999e",
+    "source": "https://www.mapillary.com/app/?pKey=912320082922871&focus=photo",
+    "note": "Blue grey curved cladding above barred ground floor windows and light stone piers. View 239° at ~17 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w287430390": {
+    "colour": "#b4a78a",
+    "source": "https://www.mapillary.com/app/?pKey=1299108617173597&focus=photo",
+    "note": "Grey buff render with pale raised window surrounds below a shallow projecting eave. View 300° at ~16 m, 2016-03, Mapillary contributor vlad."
+  },
+  "w381822217": {
+    "colour": "#c9b49b",
+    "source": "https://www.mapillary.com/app/?pKey=474642917077302&focus=photo",
+    "note": "Buff masonry with pale trim around tall windows and a grey basement course. View 212° at ~7 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w263168248": {
+    "colour": "#c9b492",
+    "source": "https://www.mapillary.com/app/?pKey=333182981654943&focus=photo",
+    "note": "Weathered buff horizontal masonry courses above a pale basement with small brown windows. View 98° at ~8 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w657430463": {
+    "colour": "#c5c0b9",
+    "source": "https://www.mapillary.com/app/?pKey=218100523111138&focus=photo",
+    "note": "Warm light grey panelled wall with shallow rectangular recesses and a darker lower band. View 90° at ~9 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1151081658": {
+    "colour": "#756760",
+    "source": "https://www.mapillary.com/app/?pKey=378600416761234&focus=photo",
+    "note": "Domnița Anastasia 11. Dark brown-grey plaster surrounding red-framed enclosed openings. The low arched wall to the right belongs to Brezoianu 8. ARCEN 2599 confirms the sequence. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w657426470": {
+    "colour": "#e0b4a4",
+    "source": "https://www.mapillary.com/app/?pKey=3962206290542227&focus=photo",
+    "note": "Salmon render in horizontal courses around a tall maroon door with ornate ironwork. View 353° at ~9 m, 2019-08, Mapillary contributor osm1012."
+  },
+  "w1069679907": {
+    "colour": "#dccba0",
+    "source": "https://www.mapillary.com/app/?pKey=3022552881320608&focus=photo",
+    "note": "Pale buff corner piers with white bases between the dark shop windows. View 343° at ~8 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w150803305": {
+    "colour": "#d5ccbb",
+    "source": "https://www.mapillary.com/app/?pKey=280200227079575&focus=photo",
+    "note": "Cream horizontal courses on a rounded corner with paired tall windows and projecting cornice bands. View 306° at ~9 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w186600910": {
+    "colour": "#cec4b7",
+    "source": "https://www.mapillary.com/app/?pKey=247079386847838&focus=photo",
+    "note": "Light beige scored wall panels with white window surrounds and a dark vertical downpipe. View 35° at ~17 m, 2021-07, Mapillary contributor rsandu."
+  },
+  "w1078908525": {
+    "colour": "#e1dbcc",
+    "source": "https://www.mapillary.com/app/?pKey=843086819631657&focus=photo",
+    "note": "Ivory banded lower storey beneath a projecting corner balcony on carved brackets. View 119° at ~14 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w657426457": {
+    "colour": "#c6a488",
+    "source": "https://www.mapillary.com/app/?pKey=338142924394999&focus=photo",
+    "note": "Warm tan rusticated pier with a small crest between tall timber-framed openings. View 82° at ~23 m, 2019-08, Mapillary contributor osm1012."
+  },
+  "w657426464": {
+    "colour": "#ddc1a9",
+    "source": "https://www.mapillary.com/app/?pKey=321562426029173&focus=photo",
+    "note": "Peach buff masonry with horizontal grooves and moulded surrounds above small basement windows. View 41° at ~9 m, 2019-08, Mapillary contributor osm1012."
+  },
+  "w1151081653": {
+    "colour": "#914e42",
+    "source": "https://www.mapillary.com/app/?pKey=744430869583193&focus=photo",
+    "note": "Reddish horizontal brick courses around an air conditioner and a brown-framed window. View 252° at ~8 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w658253616": {
+    "colour": "#e2d8cb",
+    "source": "https://www.mapillary.com/app/?pKey=299660058266225&focus=photo",
+    "note": "Cream shopfront moulding with small projecting blocks beneath dark iron balcony rails. View 197° at ~16 m, 2014-04, Mapillary contributor baditaflorin."
+  },
+  "w1449376515": {
+    "colour": "#e2d8cb",
+    "source": "https://www.mapillary.com/app/?pKey=299660058266225&focus=photo",
+    "note": "Ivory wall and stepped cornice above raised shop lettering and a dark opening. View 197° at ~16 m, 2014-04, Mapillary contributor baditaflorin."
+  },
+  "w814556993": {
+    "colour": "#cdcdca",
+    "source": "https://www.mapillary.com/app/?pKey=849717245623494&focus=photo",
+    "note": "Light grey office wall with dark vertical fins over a rounded grey ground-floor corner. View 192° at ~29 m, 2019-04, Mapillary contributor rsandu."
+  },
+  "w1069679909": {
+    "colour": "#ddded9",
+    "source": "https://www.mapillary.com/app/?pKey=1101599367034190&focus=photo",
+    "note": "Off-white rendered upper wall with dark narrow windows and an iron balcony over a banded base. View 8° at ~23 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w161118129": {
+    "colour": "#d7bf9f",
+    "source": "https://www.mapillary.com/app/?pKey=287012613105329&focus=photo",
+    "note": "Bl. 1 — Buff apartment wall with patterned square vents flanking white windows above shopfront glazing. View 41° at ~37 m, 2019-04, Mapillary contributor rsandu."
+  },
+  "w1069679914": {
+    "colour": "#91ab3b",
+    "source": "https://www.mapillary.com/app/?pKey=2937069206616409&focus=photo",
+    "note": "Bright yellow-green shopfront piers framing a curved blue display window. View 336° at ~7 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1458828747": {
+    "colour": "#d9d1c2",
+    "source": "https://www.mapillary.com/app/?pKey=363283558553095&focus=photo",
+    "note": "Cream plaster around three tall recessed windows with a narrow grey downpipe and dark base. View 185° at ~7 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w227699548": {
+    "colour": "#b4afa4",
+    "source": "https://www.mapillary.com/app/?pKey=148930470509824&focus=photo",
+    "note": "Light grey concrete piers between deep dark horizontal openings above a red lower band. View 117° at ~27 m, 2014-04, Mapillary contributor baditaflorin."
+  },
+  "w658253630": {
+    "colour": "#e1d7cc",
+    "source": "https://www.mapillary.com/app/?pKey=517197299455706&focus=photo",
+    "note": "Pale rose cream wall in horizontal courses beside an inset window and a black metal railing. View 204° at ~14 m, 2014-04, Mapillary contributor baditaflorin."
+  },
+  "w1449376518": {
+    "colour": "#e1d7cc",
+    "source": "https://www.mapillary.com/app/?pKey=517197299455706&focus=photo",
+    "note": "Warm off-white horizontal courses between brown-framed openings behind a black metal railing. View 204° at ~14 m, 2014-04, Mapillary contributor baditaflorin."
+  },
+  "w657898185": {
+    "colour": "#a69b8e",
+    "source": "https://www.mapillary.com/app/?pKey=220208259540371&focus=photo",
+    "note": "Weathered grey-brown stone with tall pilasters above dark rusticated courses on the domed wing. View 244° at ~24 m, 2019-05, Mapillary contributor rsandu."
+  },
+  "w158215540": {
+    "colour": "#b3b6bd",
+    "source": "https://www.mapillary.com/app/?pKey=1170642053406950&focus=photo",
+    "note": "Agenția Națională a Funcționarilor Publici — Pale blue-grey upper wall with square window grids over a light stone base and recessed portal. View 47° at ~14 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1456390110": {
+    "colour": "#bfbbae",
+    "source": "https://www.mapillary.com/app/?pKey=271830651308720&focus=photo",
+    "note": "Weathered pale grey-beige upper walls with triangular pediments above a darker grey shop arcade. View 143° at ~24 m, 2016-06, Mapillary contributor cut."
+  },
+  "w242111808": {
+    "colour": "#90867d",
+    "source": "https://www.mapillary.com/app/?pKey=1399212600449539&focus=photo",
+    "note": "Rough warm grey render around brown-framed windows behind a diamond-patterned concrete fence. View 116° at ~12 m, 2014-04, Mapillary contributor baditaflorin."
+  },
+  "w26314085": {
+    "colour": "#d3c3ac",
+    "source": "https://www.mapillary.com/app/?pKey=575998456680742&focus=photo",
+    "note": "Bl. 105 — Light sand-coloured courses around a large dark lower opening below a small balustraded balcony. View 138° at ~26 m, 2017-10, Mapillary contributor ovidiu_neagoe."
+  },
+  "w1456390114": {
+    "colour": "#dddbcf",
+    "source": "https://www.mapillary.com/app/?pKey=851357005455184&focus=photo",
+    "note": "Ivory corner facade with ornamental window surrounds and black iron balconies beneath a grey mansard. View 165° at ~13 m, 2016-06, Mapillary contributor cut."
+  },
+  "w657426426": {
+    "colour": "#d0c5b6",
+    "source": "https://www.mapillary.com/app/?pKey=315703466654923&focus=photo",
+    "note": "Light beige stone courses around tall rectangular window groups on the wing beside the columned entrance. View 122° at ~5 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1476840702": {
+    "colour": "#c7c6ad",
+    "source": "https://www.mapillary.com/app/?pKey=1378092755905687&focus=photo",
+    "note": "Pale grey-green ground-floor panels flanking arched blue shop windows beneath the Humanitas sign. View 238° at ~21 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1069679905": {
+    "colour": "#d4c9aa",
+    "source": "https://www.mapillary.com/app/?pKey=1444990932515892&focus=photo",
+    "note": "Cream rusticated corner piers between deep round arches over a blue-grey base. View 18° at ~10 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w709284588": {
+    "colour": "#975f54",
+    "source": "https://www.mapillary.com/app/?pKey=771838023501328&focus=photo",
+    "note": "Red-brown brick facing between pale vertical ribs above a continuous dark shopfront. View 305° at ~26 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w246131190": {
+    "colour": "#b69469",
+    "source": "https://www.mapillary.com/app/?pKey=489622865793698&focus=photo",
+    "note": "Golden tan masonry around a long row of arched grilled windows over a grey panelled basement. View 240° at ~18 m, 2019-04, Mapillary contributor rsandu."
+  },
+  "w49479717": {
+    "colour": "#bbad98",
+    "source": "https://www.mapillary.com/app/?pKey=459210455370228&focus=photo",
+    "note": "Universitatea Spiru Haret — Taupe banded stonework beside a tall dark framed opening and a recessed upper grille. View 321° at ~13 m, 2018-05, Mapillary contributor rsandu."
+  },
+  "w23491319": {
+    "colour": "#d3cab6",
+    "source": "https://www.mapillary.com/app/?pKey=180928747246313&focus=photo",
+    "note": "Judecătoria Sectorului 4 — Pale stone surrounds joining a row of tall arched ground floor windows under rectangular upper windows, illuminated at night. View 119° at ~22 m, 2019-12, Mapillary contributor jthnz."
+  },
+  "w658220890": {
+    "colour": "#d6b581",
+    "source": "https://www.mapillary.com/app/?pKey=561807078150831&focus=photo",
+    "note": "Ochre banded street wall at a large shaded arch beside an ornate iron gate. View 162° at ~12 m, 2015-02, Mapillary contributor streetview_romania."
+  },
+  "w362818638": {
+    "colour": "#bfa689",
+    "source": "https://www.mapillary.com/app/?pKey=1507556776844689&focus=photo",
+    "note": "Tan upper wall with dark rectangular windows between open balconies and an off-white projecting bay. View 307° at ~19 m, 2023-09, Mapillary contributor Pill0r360."
+  },
+  "w1001382941": {
+    "colour": "#e5dbd5",
+    "source": "https://www.mapillary.com/app/?pKey=2204927742982913&focus=photo",
+    "note": "Hotel Casa Capșa — Pale moulded upper wall over rose brown stone piers and dark timber at the confectionery entrance. View 114° at ~8 m, 2021-07, Mapillary contributor rsandu."
+  },
+  "w658220874": {
+    "colour": "#e4dfd6",
+    "source": "https://www.mapillary.com/app/?pKey=480066209706227&focus=photo",
+    "note": "Ivory horizontal wall courses at both sides of a dark glazed shopfront with outdoor seating. View 169° at ~13 m, 2014-04, Mapillary contributor baditaflorin."
+  },
+  "w657430477": {
+    "colour": "#e1c9bd",
+    "source": "https://www.mapillary.com/app/?pKey=999575867245895&focus=photo",
+    "note": "Pink beige wall with tall recessed openings and a low grey base course. View 157° at ~9 m, 2019-08, Mapillary contributor osm1012."
+  },
+  "w167231753": {
+    "colour": "#a3a6ac",
+    "source": "https://www.mapillary.com/app/?pKey=894562571444644&focus=photo",
+    "note": "Cool grey upper wall and sills over a wide cream stone band with three dark grille openings. View 51° at ~6 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w658204365": {
+    "colour": "#d7c3a8",
+    "source": "https://www.mapillary.com/app/?pKey=287389106202976&focus=photo",
+    "note": "Light buff wall beside a black lantern beneath the deep projecting cornice at Local Colonial. View 51° at ~8 m, 2014-04, Mapillary contributor baditaflorin."
+  },
+  "w1563442949": {
+    "colour": "#e0dcd3",
+    "source": "https://www.mapillary.com/app/?pKey=972824430190958&focus=photo",
+    "note": "Off-white render around a narrow window with a wall-mounted air conditioner beside the glazed doorway. View 168° at ~20 m, 2019-01, Mapillary contributor kaartcam."
+  }
+}

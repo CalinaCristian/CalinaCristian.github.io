@@ -1,0 +1,57 @@
+{
+  "w1485807910": {
+    "colour": "#a8a39c",
+    "source": "https://www.mapillary.com/app/?pKey=312014127106246&focus=photo",
+    "note": "Acvila, northern of the two narrow parallel houses immediately above the large fenced corner house. Worn grey plaster beneath a buff band on the short end with a faded pink boarded opening, beside the red car. Frame 1726679724185068 separates this face on the left of the narrow dividing gate from its neighbour on the right. Approximate wall tone in shade. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1485807912": {
+    "colour": "#b6a88d",
+    "source": "https://www.mapillary.com/app/?pKey=1726679724185068&focus=photo",
+    "note": "Acvila, southern of the two long houses beside the high corrugated fence. Faded sandy render on the right of the brown gate around two part-boarded openings. Frame 490778975681391 shows the same pair above the yellow taxi next to the purple graffiti on the outer gate. Estimate excludes the grey base and the adjoining taller house. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w677822402": {
+    "colour": "#eadfbe",
+    "source": "https://www.mapillary.com/app/?pKey=988775278529996&focus=photo",
+    "note": "Sirenelor. The narrow building with two white garage doors has light cream wall panels above the transoms and narrow fluted pilasters. The oblique view in 218353346429304 locates the street end just west of the red fence and before the barred windows of the next building. Estimate of the light upper field only. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w677822409": {
+    "colour": "#d9cda4",
+    "source": "https://www.mapillary.com/app/?pKey=1376189499416523&focus=photo",
+    "note": "Sirenelor, south side. One long footprint between the solid red gate and the spear-topped double gate. Short street end split between rough grey-beige render and a larger pale yellow field over a brown base. Frames 945128282694040 and 394856334911435 bracket the same cornice. Estimate weighted toward the yellow panel, excluding the lower band. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w241315951": {
+    "colour": "#c9bca2",
+    "source": "https://www.mapillary.com/app/?pKey=505312210728179&focus=photo",
+    "note": "Sirenelor, last long shed before the yellow and rust corner shop. Beige render around two dark barred windows below unfinished pale masonry on the left. Frame 218353346429304 looks along the exposed brick flank from the red fence. Estimate of the lower street finish only, affected by glare. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w563985787": {
+    "colour": "#d4c6a6",
+    "source": "https://www.mapillary.com/app/?pKey=766158687431579&focus=photo",
+    "note": "Cenad, east side. The mapped L-shaped house has a split street finish, white above a reddish plinth to the north and weathered sandy buff with white window surrounds to the south. Frames 833490027588335 and 930972031073425 tie the two pairs of windows to the brown slatted gate and rusty corrugated gate respectively. Estimate from the less exposed buff field only. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1485807896": {
+    "colour": "#a5a5a2",
+    "source": "https://www.mapillary.com/app/?pKey=473248400570646&focus=photo",
+    "note": "Sabinelor, low car wash on the south side. Grey ribbed sheet cladding wraps the clipped corner with the small glazed opening. Frames 809128716685295 and 1666603613541079 show the same opening and the garage bays on either side. The structure is distinct from the dark dental office beyond it. Overcast metal tone estimate. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w167977948": {
+    "colour": "#eadcc8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189782/300121",
+    "note": "Sabinelor. Large hipped rectangle immediately west of the corner block with recessed balconies. The upper left shows an ivory east wall with a tall run of narrow openings beneath the dark roof. The opposing west wall is exposed on tile 19/189782/300120 in release 12718. The short north wing abuts the smaller mirrored building on Sirenelor. Estimate for the sunlit masonry between windows. Esri World Imagery Wayback, release 4905, oblique view."
+  },
+  "w563983982": {
+    "colour": "#dfd8cf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189782/300124",
+    "note": "Inside the block between Sirenelor and Sabinelor. Distinct clipped southeastern corner of the flat-roofed residence immediately east of the straight apartment bar. Near the top, pale warm grey wall panels turn the angled end below a dark roof and are interrupted by a thin belt. The west flank and the small dark roof vent appear in release 12718 across rows 189781 and 189782. The roof is excluded. Approximate exposed return colour. Esri World Imagery Wayback, release 4905, oblique view."
+  },
+  "w408859942": {
+    "colour": "#e3dfd9",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189782/300125",
+    "note": "Setback apartment building between Sirenelor and Sabinelor. Centre right, pale off-white end with short dark openings at the eastern edge of the compact rectangular roof, south of the larger courtyard block. The opposite west side in release 12718 is brightly lit below the stepped roof detail. Retain the darker east-wall estimate due to glare. Esri World Imagery Wayback, release 4905, oblique view."
+  },
+  "w915944644": {
+    "colour": "#a8a6a0",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189764/300130",
+    "note": "The shorter four-level wing west of Bogdan Petriceicu Hașdeu. Lower left, oblique view of the light grey east return beneath the flat roof and paired equipment groups, beside the planted strip and white vehicle. The end is visible again in the earlier release 4905 before the white rooftop duct was fitted. Estimate from this narrow end only, subject to shadow. The taller building and its pale gridded east wall lie to the north. Esri World Imagery Wayback, release 22869, oblique view."
+  }
+}

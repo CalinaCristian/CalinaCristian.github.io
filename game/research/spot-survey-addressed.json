@@ -1,0 +1,632 @@
+{
+  "r19383084": {
+    "colour": "#d5baac",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-49",
+    "note": "Bulevardul Schitu Măgureanu 49. The front facing the boulevard is pale pink-beige, with a row of five small arches behind the long balcony. A broad ground-floor arch frames the entrance. Property INDEX, Schitu-Magureanu-49-4.jpg."
+  },
+  "w1003878992": {
+    "colour": "#e6cda3",
+    "source": "https://www.propertyindex.ro/residential/ion-brezoianu-19",
+    "note": "Strada Ion Brezoianu 19, OSM address node n2994764233. Cream upper storey between two projecting balconies above arched ground-floor windows. Three pedimented dormers line the mansard next to the worn facade at 21. Property INDEX, Ion-Brezoianu-19-6.jpg."
+  },
+  "w1003878993": {
+    "colour": "#81766a",
+    "source": "https://www.propertyindex.ro/residential/ion-brezoianu-15-ioan-zalomit-2",
+    "note": "Strada Ioan Zalomit 2, OSM address node n7042452279. The shared corner with Ion Brezoianu 15 has dark warm grey render above a blue-grey shopfront. Paired pilasters separate the windows and a rounded bay rises at the corner. Property INDEX, Ion-Brezoianu-15-Ioan-Zalomit-2-20.jpg."
+  },
+  "w1003878995": {
+    "colour": "#cbbfab",
+    "source": "https://www.propertyindex.ro/residential/ion-brezoianu-17",
+    "note": "Strada Ion Brezoianu 17, OSM address node n7272490820. The low building beside the rounded bay at 15 has pale beige walls around three small upper windows. The left section is greyer, above a blue-framed doorway. Property INDEX, Ion-Brezoianu-17-5.jpg."
+  },
+  "w1077209829": {
+    "colour": "#685e58",
+    "source": "https://www.propertyindex.ro/residential/maior-gheorghe-sontu-9",
+    "note": "Strada Maior Gheorghe Șonțu 9, OSM address node n7101551095. Dark brown brick panels fill the end wall beside the external concrete frame, horizontal floor bands and a tall pale stair shaft. Property INDEX, Gheorghe-Sontu-9-3.jpg."
+  },
+  "w1077209831": {
+    "colour": "#e3ddd2",
+    "source": "https://www.propertyindex.ro/residential/docentilor-8",
+    "note": "Strada Docenților 8, OSM address node n2841152761. The narrow entry at number 8 has ivory render, a tiled porch roof and green door. A low band of exposed brick separates it from the setback upper arches. Property INDEX, Docentilor-8-Patrimoniu-Arhitectural-Bucuresti-5.jpg."
+  },
+  "w1151202107": {
+    "colour": "#bdb19e",
+    "source": "https://www.propertyindex.ro/residential/vigilentei-1",
+    "note": "Strada Vigilenței 1, OSM address node n7153890535. Light beige curved corner with shallow rounded balconies above a dark grey base and garage. Brown shutters sit in horizontal openings beside the projecting bay. Property INDEX, Vigilentei-1-Property-Index-Patrimoniu-Arhitectural-6.jpg."
+  },
+  "w1157041166": {
+    "colour": "#ded9ca",
+    "source": "https://www.propertyindex.ro/residential/maior-gheorghe-sontu-13",
+    "note": "Strada Maior Gheorghe Șonțu 13, OSM address node n7101551094. Pale limestone-coloured rectangular panels form the broad street wall with narrow vertical window slots. A horizontal black band and a brown projecting box break up the elevation. Property INDEX, Gheorghe-Sontu-13-2.jpg."
+  },
+  "w1416566384": {
+    "colour": "#c8b9a6",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-57",
+    "note": "Bulevardul Schitu Măgureanu 57. Warm grey-beige upper wall around the tall window bays with short iron balconies. The plain side wall and set-back wing are visible beyond the tall tree. Property INDEX, Schitu-Magureanu-57-08.jpg."
+  },
+  "w1417669612": {
+    "colour": "#c5a67c",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-51",
+    "note": "Bulevardul Schitu Măgureanu 51. The southern two-storey house behind the gate marked 51 has muted ochre walls with white window surrounds and a white projecting enclosed porch. Property INDEX, Schitu-Magureanu-51-04.jpg."
+  },
+  "w1417669613": {
+    "colour": "#d1b891",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-51",
+    "note": "Bulevardul Schitu Măgureanu 51. The low middle house behind gate 51 has faded yellow-buff render beside the round pediment and under the sloping metal roof. Grey substrate shows through in patches. Property INDEX, Schitu-Magureanu-51-05.jpg."
+  },
+  "w1417669614": {
+    "colour": "#d9a5a8",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-51",
+    "note": "Bulevardul Schitu Măgureanu 51. The short northern end behind gate 51 is the pink two-storey return with a small square upper window immediately beyond the low pedimented house. Property INDEX, Schitu-Magureanu-51-05.jpg."
+  },
+  "w1417680955": {
+    "colour": "#c5b69d",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-17",
+    "note": "Bulevardul Schitu Măgureanu 17. Buff-grey curved balcony fronts wrap the corner around dark reddish-brown window bands. A narrow strip of small windows divides the two elevations. Property INDEX, Schitu-Magureanu-17-Patrimoniu-Arhitectural-Bucuresti-2.jpg."
+  },
+  "w1417683113": {
+    "colour": "#e1d4b8",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-21",
+    "note": "Bulevardul Schitu Măgureanu 21. The short house between two taller blocks has a continuous pale cream lower wall around two barred windows. The upper wall changes from muted pink to warm grey. Property INDEX, Schitu-Magureanu-21-Patrimoniu-Arhitectural-Bucuresti-7.jpg."
+  },
+  "w1458826490": {
+    "colour": "#e4c9aa",
+    "source": "https://www.propertyindex.ro/residential/george-georgescu-50",
+    "note": "Strada George Georgescu 50, OSM address node n2841934024 beside the frontage. Low peach-coloured frontage with a row of small arches over dark green gates at the corner beside the yellow balcony block at 52. Property INDEX, George-Georgescu-50-1.jpg."
+  },
+  "w1458826492": {
+    "colour": "#bd995f",
+    "source": "https://www.propertyindex.ro/residential/gladiolelor-11",
+    "note": "Strada Gladiolelor 11, OSM address node n2841933701 beside the frontage. The weathered ochre courtyard wall has a peach-coloured projection. The adjoining porch has worn pale plaster and three scalloped arches. Property INDEX, Gladiolelor-11-7.jpg."
+  },
+  "w1458828732": {
+    "colour": "#ded9ce",
+    "source": "https://www.propertyindex.ro/residential/mircea-vasilescu-29",
+    "note": "Strada Căpitan Mircea Mihail G. Vasilescu 29, OSM address node n2910321501. White render with broad grey horizontal panels and a small rounded balcony at the right corner. A vertical grey strip adjoins number 27. Property INDEX, Mircea-Vasilescu-29-0.jpg."
+  },
+  "w1458828734": {
+    "colour": "#958878",
+    "source": "https://www.propertyindex.ro/residential/mircea-vasilescu-27",
+    "note": "Strada Căpitan Mircea Mihail G. Vasilescu 27, OSM address node n2910321500. Dark taupe roughcast on the marked house with a ribbed vertical pier, an overhanging square bay and a small round attic window. Property INDEX, Mircea-Vasilescu-27-5.jpg."
+  },
+  "w1465560570": {
+    "colour": "#d2c37b",
+    "source": "https://www.propertyindex.ro/residential/putul-cu-plopi-16",
+    "note": "Strada Puțul cu Plopi 16, OSM address node n7148158485 beside the frontage. Yellow-green plaster with projecting glass-railed balconies, immediately left of the older grey apartment frontage. An open portico forms the street level. Property INDEX, Putul-Cu-Plopi-16-6.jpg."
+  },
+  "w1478732463": {
+    "colour": "#dededf",
+    "source": "https://www.propertyindex.ro/residential/grigore-cobalcescu-10",
+    "note": "Strada Grigore Cobălcescu 10, OSM address node n2615970540. Near-white walls on the low flat frontage, with four dark-framed window groups above the glazed shop level and a narrow projecting cornice. Property INDEX, Grigore-Cobalcescu-10-Patrimoniu-Arhitectural-Bucuresti-2.jpg."
+  },
+  "w1478732468": {
+    "colour": "#d6d2c7",
+    "source": "https://www.propertyindex.ro/residential/grigore-cobalcescu-5",
+    "note": "Strada Grigore Cobălcescu 5, OSM address node n2615970565. The low street section beside the covered passage has two tall white-framed windows in light warm grey render. Narrow grilles mark the raised basement. Property INDEX, Grigore-Cobalcescu-5-8.jpg."
+  },
+  "w1478732471": {
+    "colour": "#ebe3d9",
+    "source": "https://www.propertyindex.ro/residential/aurora-17d",
+    "note": "Intrarea Aurora 17D, OSM address node n2852351613. Warm white gable with tan borders around the two recessed arch bays and the dark ground-floor openings. A small attic railing projects below the ridge. Property INDEX, Aurora-17d-1.jpg."
+  },
+  "w1478732472": {
+    "colour": "#d9d9d5",
+    "source": "https://www.propertyindex.ro/residential/aurora-17e",
+    "note": "Intrarea Aurora 17E, OSM address node n2852351614. Light grey-white walls divided by dark horizontal ledges, with two flags above the doorway and a large blocked opening at right. Property INDEX, Aurora-17e-2.jpg."
+  },
+  "w1478732474": {
+    "colour": "#b99f83",
+    "source": "https://www.propertyindex.ro/residential/sfantul-constantin-12a",
+    "note": "Strada Sfântul Constantin 12A, OSM address node n2615983406 beside the frontage. Warm tan upper wall with three recessed loggia openings beneath a tiled roof. The arched lower level is much darker behind the fence. Numbers 12 and 14 frame this setback. Property INDEX, Sfantul-Constantin-12a-Property-Index-2.jpg."
+  },
+  "w1478732475": {
+    "colour": "#ce995e",
+    "source": "https://www.propertyindex.ro/residential/sfantul-constantin-12",
+    "note": "Strada Sfântul Constantin 12, OSM address node n2615983405. Worn ochre plaster with pale raised trim. Two pairs of tall windows flank the doorway beneath a central stone balustrade. Property INDEX, Sfantul-Constantin-12-Property-Index-1.jpg."
+  },
+  "w1478732477": {
+    "colour": "#918276",
+    "source": "https://www.propertyindex.ro/residential/sfantul-constantin-14",
+    "note": "Strada Sfântul Constantin 14, OSM address node n2615983408. Brown-grey roughcast follows the rounded corner under the flat roof. A strip of upper windows faces the street and the recessed entrance is on the right. Property INDEX, Sfantul-Constantin-14-Property-Index-1.jpg."
+  },
+  "w1478732481": {
+    "colour": "#ac9d8d",
+    "source": "https://www.propertyindex.ro/residential/calea-plevnei-28",
+    "note": "Calea Plevnei 28, OSM address node n7015451416. Weathered taupe walls and tall vertical borders between three rectangular windows, with a heavily ornamented cornice above. Property INDEX, Calea-Plevnei-28-Property-Index-1.jpg."
+  },
+  "w1478732484": {
+    "colour": "#e4bc91",
+    "source": "https://www.propertyindex.ro/residential/ioan-bibicescu-5",
+    "note": "Strada Ioan Bibicescu 5, OSM address node n7015451439. The photographed section of this paired villa has peach walls, small white balustrades and arched ground-floor windows below a red tiled roof. Property INDEX, Ioan-Bibicescu-5-Property-Index-4.jpg."
+  },
+  "w1478732494": {
+    "colour": "#d4d1cb",
+    "source": "https://www.propertyindex.ro/residential/sfantul-constantin-27",
+    "note": "Strada Sfântul Constantin 27, OSM address node n2615983426. Light grey plaster flanks a projecting full-height window bay above the dark entrance. The right wing has long horizontal window groups. Property INDEX, Sfantul-Constantin-27-3.jpg."
+  },
+  "w1478732496": {
+    "colour": "#ae855e",
+    "source": "https://www.propertyindex.ro/residential/calea-plevnei-22-22a",
+    "note": "Calea Plevnei 22. Aged ochre-brown courses around the two tall upper windows on the narrow street end. The patched lower wall is grey. Property INDEX, Calea-Plevnei-22-22a-10.jpg."
+  },
+  "w1488953740": {
+    "colour": "#d4c5ae",
+    "source": "https://www.propertyindex.ro/residential/general-berthelot-67",
+    "note": "Strada General Henri Mathias Berthelot 67, OSM address node n2620913219. Light beige walls surround four red-framed windows with rounded pediments and short balustrades. A reddish frieze runs beneath the cornice. Property INDEX, General-Berthelot-67-2.jpg."
+  },
+  "w149491089": {
+    "colour": "#937f6e",
+    "source": "https://www.propertyindex.ro/residential/calea-plevnei-25",
+    "note": "Calea Plevnei 25, OSM address node n2498568349. Brown-grey coarse render with thin horizontal bands, a shallow overhanging roof and four rectangular windows across each floor. Property INDEX, Calea-Plevnei-25-Theodor-Burada-1-4.jpg."
+  },
+  "w162545099": {
+    "colour": "#e6c79f",
+    "source": "https://www.propertyindex.ro/residential/barbu-delavrancea-24a",
+    "note": "Strada Barbu Delavrancea 24A. Pale apricot render on the apartment block behind the low hedge. Brown timber glazing fills the middle bays below inset balconies. Property INDEX, Barbu-Delavrancea-24a-Patrimoniu-Arhitectural-Bucuresti-03.jpg."
+  },
+  "w163639751": {
+    "colour": "#b7ab98",
+    "source": "https://www.propertyindex.ro/residential/silfidelor-4",
+    "note": "Strada Silfidelor 4. Warm beige walls and a prominent stack of rounded balcony fronts at the corner. The lower curved section is greyer in shade. Property INDEX, Silfidelor-4-02.jpg."
+  },
+  "w170778302": {
+    "colour": "#dfd4bf",
+    "source": "https://www.propertyindex.ro/residential/intrarea-vasile-paun-6",
+    "note": "Intrarea Vasile Păun 6, OSM address node n2852351628. The number 6 section has cream plaster around a curved central bay and recessed balconies. A glazed enclosure projects from the upper left. Property INDEX, Vasile-Paun-6-2.jpg."
+  },
+  "w170810042": {
+    "colour": "#dededc",
+    "source": "https://www.propertyindex.ro/residential/calea-plevnei-3",
+    "note": "Calea Plevnei 3. The corner villa has pale grey-white walls around arched upper windows, a small iron balcony and the pharmacy entrance beneath a green cross. Property INDEX, Calea-Plevnei-3-02.jpg."
+  },
+  "w170810043": {
+    "colour": "#c9bfac",
+    "source": "https://www.propertyindex.ro/residential/intrarea-vasile-paun-5",
+    "note": "Intrarea Vasile Păun 5, OSM address node n2852351626. Light oatmeal render around paired horizontal windows, with a vertical stair window beside the stack of shallow right-hand balconies. Property INDEX, Vasile-Paun-5-1.jpg."
+  },
+  "w170814775": {
+    "colour": "#c2b19f",
+    "source": "https://www.propertyindex.ro/residential/pompiliu-eliade-4",
+    "note": "Strada Pompiliu Eliade 4, OSM address node n2852351623. Warm grey-beige balcony fronts divide the open left bays and glazed right bays. Darker strips frame both ends above a dark ground floor. Property INDEX, Pompiliu-Eliade-4-Property-Index-2.jpg."
+  },
+  "w170815248": {
+    "colour": "#dfb37a",
+    "source": "https://www.propertyindex.ro/residential/ioan-bibicescu-7",
+    "note": "Strada Ioan Bibicescu 7, OSM address node n7015451438. The left section of the house has honey-coloured plaster around the windows and tiled entrance canopy. The adjoining right section is paler. Property INDEX, Ioan-Bibicescu-7-Property-Index-2.jpg."
+  },
+  "w170815249": {
+    "colour": "#deac75",
+    "source": "https://www.propertyindex.ro/residential/ioan-bibicescu-13",
+    "note": "Strada Ioan Bibicescu 13, OSM address node n7015451436. Apricot walls with white window trim and paired ground-level arches. The projecting corner balcony sits beneath the dormered red roof, also seen from number 11. Property INDEX, Ioan-Bibicescu-13-Property-Index-2.jpg."
+  },
+  "w170815250": {
+    "colour": "#d0aa83",
+    "source": "https://www.propertyindex.ro/residential/ioan-bibicescu-4",
+    "note": "Strada Ioan Bibicescu 4, OSM address node n7015451433. Light tan plaster follows the broad curve around the corner. A tall narrow window rises above the small tiled porch. Property INDEX, Ioan-Bibicescu-4-Property-Index-3.jpg."
+  },
+  "w184262982": {
+    "colour": "#ba9080",
+    "source": "https://www.propertyindex.ro/residential/louis-pasteur-14",
+    "note": "Strada Doctor Louis Pasteur 14, OSM address node n2826879574. Muted rose-brown render beside the recessed doorway, with white window borders and a narrow continuous pale band above the entrance. The tree obscures the centre. Property INDEX, Doctor-Louis-Pasteur-14-Property-Index-Patrimoniu-Arhitectural-7.jpg."
+  },
+  "w186600915": {
+    "colour": "#bcb4a9",
+    "source": "https://www.propertyindex.ro/residential/popa-tatu-21",
+    "note": "Strada Popa Tatu 21. The marked grey-beige apartment front has regularly spaced white-framed windows and a projecting enclosed vertical bay beside the entrance. Property INDEX, Popa-Tatu-21-4.jpg."
+  },
+  "w186600922": {
+    "colour": "#90404a",
+    "source": "https://www.propertyindex.ro/residential/popa-tatu-17",
+    "note": "Strada Popa Tatu 17, OSM address node n2863406301. Burgundy wall with a white ornate pediment above a barred window. A narrow gateway separates the low house from its cream neighbour. Property INDEX, Popa-Tatu-17-1.jpg."
+  },
+  "w217747894": {
+    "colour": "#999084",
+    "source": "https://www.propertyindex.ro/residential/poiana-florilor-27",
+    "note": "Strada Poiana Florilor 27, OSM address node n2841933748 beside the frontage. Warm grey-brown render between the irregular rows of enclosed balconies at the end of the gated drive. A white garage door marks the lower right corner. Property INDEX, Poiana-Florilor-27-3.jpg."
+  },
+  "w232407303": {
+    "colour": "#c39c69",
+    "source": "https://www.propertyindex.ro/residential/johann-gutenberg-12",
+    "note": "Strada Johann Gutenberg 12, OSM address node n2615938641 beside the frontage. Honey-coloured plaster visible around the upper windows and projecting timber balcony of the curved corner. Ivy covers most of the lower wall. Property INDEX, Johann-Gutenberg-12-Silfidelor-7-2.jpg."
+  },
+  "w232407330": {
+    "colour": "#ad9e8a",
+    "source": "https://www.propertyindex.ro/residential/johann-gutenberg-8",
+    "note": "Strada Johann Gutenberg 8. The tall middle house has a grey-tan street wall between the dark scaffold and low weathered building. Small red-railed balconies sit beneath a glazed attic. Property INDEX, Johann-Gutenberg-8-01.jpg."
+  },
+  "w232502472": {
+    "colour": "#ce995c",
+    "source": "https://www.propertyindex.ro/residential/constantin-stahi-8",
+    "note": "Strada Pictor Constantin Stahi 8, OSM address node n2845424245. Weathered ochre plaster around two widely spaced pairs of tall windows. The lower courses and a large patch in the middle are paler. Property INDEX, Constantin-Stahi-8-4.jpg."
+  },
+  "w232502498": {
+    "colour": "#e5c9a9",
+    "source": "https://www.propertyindex.ro/residential/constantin-stahi-10",
+    "note": "Strada Pictor Constantin Stahi 10, OSM address node n2845423986. Pale peach and cream horizontal courses on the narrow two-window end. The longer side has a projecting iron balcony above a gated yard. Property INDEX, Constantin-Stahi-10-6.jpg."
+  },
+  "w232502507": {
+    "colour": "#d8c0a7",
+    "source": "https://www.propertyindex.ro/residential/constantin-stahi-18",
+    "note": "Strada Pictor Constantin Stahi 18, OSM address node n2845424206. The portion immediately beside number 16 has pale peach render and a row of small arches above barred windows. The concrete balconies of the adjoining section differ. Property INDEX, Constantin-Stahi-18-4.jpg."
+  },
+  "w232502520": {
+    "colour": "#c9b693",
+    "source": "https://www.propertyindex.ro/residential/constantin-d-stahi-16",
+    "note": "Strada Pictor Constantin Stahi 16, OSM address node n2845424202. Tall sand-coloured piers around five columns of dark shuttered windows. A recessed doorway sits below the leftmost bay. Property INDEX, Constantin-Stahi-16-16a-3.jpg."
+  },
+  "w232502582": {
+    "colour": "#dfccaa",
+    "source": "https://www.propertyindex.ro/residential/constantin-stahi-6",
+    "note": "Strada Pictor Constantin Stahi 6. Warm ivory plaster around three tall central windows above a broad arched opening. A red canopy shelters the entrance at right. Property INDEX, Constantin-Stahi-6-1.jpg."
+  },
+  "w236194018": {
+    "colour": "#b19c8b",
+    "source": "https://www.propertyindex.ro/residential/johann-gutenberg-4",
+    "note": "Strada Johann Gutenberg 4, OSM address node n2615938652 beside the frontage. Worn taupe plaster and exposed brick beneath the heavy cornice. An iron balcony projects above the central door between two graffiti-covered windows. Property INDEX, Johann-Gutenberg-4-02.jpg."
+  },
+  "w236194025": {
+    "colour": "#e3c7c5",
+    "source": "https://www.propertyindex.ro/residential/constantin-stahi-4",
+    "note": "Strada Pictor Constantin Stahi 4. Soft pink render curves around the vertical bays framing the recessed entrance. The cream house at 6 adjoins it at left. Property INDEX, Constantin-Stahi-4-2.jpg."
+  },
+  "w236194058": {
+    "colour": "#e1dcd2",
+    "source": "https://www.propertyindex.ro/residential/gheorghe-lazar-2",
+    "note": "Strada Gheorghe Lazăr 2, OSM address node n3898988157. Ivory walls with a triple arched window group and a high recessed arch sheltering the small wooden balcony. Pale grey stone surrounds the basement windows. Property INDEX, Gheorghe-Lazar-2-Property-Index-5.jpg."
+  },
+  "w236194074": {
+    "colour": "#b7a384",
+    "source": "https://www.propertyindex.ro/residential/constantin-stahi-14-14a",
+    "note": "Strada Pictor Constantin Stahi 14, OSM address node n2845423997. Warm beige render and recessed arched corner openings beneath the deep eaves and red tiled roof. Two narrow flower boxes mark the upper storey. Property INDEX, Constantin-Stahi-14-14a-8.jpg."
+  },
+  "w241158181": {
+    "colour": "#e1ddd3",
+    "source": "https://www.propertyindex.ro/residential/gramont-15",
+    "note": "Strada Gramont 15, OSM address node n2842891556. The arrow marks the narrow ivory house with two windows on each floor, grey corner trim and a deep dark cornice above the upper pair. Property INDEX, Gramont-15-6.jpg."
+  },
+  "w242526605": {
+    "colour": "#e6bd81",
+    "source": "https://www.propertyindex.ro/residential/uruguay-17",
+    "note": "Strada Uruguay 17, OSM address node n2841152212. Warm ochre walls and broad balcony fronts around the central stack of square windows. The left balconies are open and those at right are glazed. Property INDEX, Uruguay-17-7.jpg."
+  },
+  "w243837207": {
+    "colour": "#b6ab9d",
+    "source": "https://www.propertyindex.ro/residential/general-berthelot-65",
+    "note": "Strada General Henri Mathias Berthelot 65, OSM address node n2620913218. Mottled light taupe render with a projecting columned loggia above the pair of central windows. A broad octagonal cornice caps the bay. Property INDEX, General-Berthelot-65-2.jpg."
+  },
+  "w243837209": {
+    "colour": "#d2d5d5",
+    "source": "https://www.propertyindex.ro/residential/general-berthelot-63",
+    "note": "Strada General Henri Mathias Berthelot 63. Cool light grey walls around two dark windows with raised white trim, beside the exposed brick end of 65. Property INDEX, General-Berthelot-63-6.jpg."
+  },
+  "w247329269": {
+    "colour": "#e4dbc8",
+    "source": "https://www.propertyindex.ro/residential/general-berthelot-46",
+    "note": "Strada General Henri Mathias Berthelot 46, OSM address node n2620929935. Warm ivory street wing with three arched lower openings and three narrow dormers. The left end is glazed above the passage. Property INDEX, general-berthelot-46-property-index-residential-gb-real-estate-17.jpg."
+  },
+  "w247329271": {
+    "colour": "#e5e2d6",
+    "source": "https://www.propertyindex.ro/residential/luigi-cazzavillan-9-9a",
+    "note": "Strada Luigi Cazzavillan 9, OSM address node n3384324993. The section at 9–9A has ivory walls with white pilasters and a taller middle window bay. The neighbouring section at 7 has dark cladding. Property INDEX, Luigi-Cazzavillan-9-9a-6.jpg."
+  },
+  "w247329272": {
+    "colour": "#e6e3d9",
+    "source": "https://www.propertyindex.ro/residential/luigi-cazzavillan-17",
+    "note": "Strada Luigi Cazzavillan 17, OSM address node n3384323593. Ivory horizontal courses and white window borders under a silver mansard. A short stone balcony projects above two arched windows. Property INDEX, Luigi-Cazzavillan-17-7.jpg."
+  },
+  "w247329296": {
+    "colour": "#e2dccb",
+    "source": "https://www.propertyindex.ro/residential/general-berthelot-53",
+    "note": "Strada General Henri Mathias Berthelot 53, OSM address node n2620913212. Warm off-white render and horizontal courses at the raised base. Tall windows with baluster panels wrap around the projecting end beside the gate. Property INDEX, Berthelot-53-3.jpg."
+  },
+  "w247329311": {
+    "colour": "#d3b587",
+    "source": "https://www.propertyindex.ro/residential/putul-cu-plopi-7",
+    "note": "Strada Puțul cu Plopi 7. The corner wall under the metal mansard is sandy beige. Three tall windows have patterned pale arches and a decorative frieze runs beneath the dormers. Property INDEX, Putul-Cu-Plopi-7-8.jpg."
+  },
+  "w247329317": {
+    "colour": "#bfb19c",
+    "source": "https://www.propertyindex.ro/residential/luigi-cazzavillan-15",
+    "note": "Strada Luigi Cazzavillan 15, OSM address node n3384323693. The older elevation above the bookshop and restaurant has warm grey-beige render around the enclosed balconies. The adjoining yellow and rust-coloured corner is excluded. Property INDEX, Luigi-Cazzavillan-15-5.jpg."
+  },
+  "w251681733": {
+    "colour": "#ad9171",
+    "source": "https://www.propertyindex.ro/residential/johann-gutenberg-16",
+    "note": "Strada Johann Gutenberg 16. Weathered tan front with deep curved balcony bands on the corner. A projecting vertical stair bay with narrow dark glazing divides it from the straight wing. Property INDEX, Johann-Gutenberg-16-02.jpg."
+  },
+  "w267016609": {
+    "colour": "#d2ae91",
+    "source": "https://www.propertyindex.ro/residential/grigore-cobalcescu-12",
+    "note": "Strada Grigore Cobălcescu 12. Muted peach plaster with white mouldings around the tall upper windows and a short balcony over the shops. The end bay turns above the corner awning. Property INDEX, Grigore-Cobalcescu-12-Patrimoniu-Arhitectural-Bucuresti-4.jpg."
+  },
+  "w267016610": {
+    "colour": "#d9c7a5",
+    "source": "https://www.propertyindex.ro/residential/grigore-cobalcescu-13",
+    "note": "Strada Grigore Cobălcescu 13, OSM address node n2615970543. The portion at 13 has weathered pale cream walls and an ornate crest above the clipped corner. The three projecting iron balconies sit over tall arched windows. Property INDEX, Grigore-Cobalcescu-13-06.jpg."
+  },
+  "w267947584": {
+    "colour": "#e3dfd9",
+    "source": "https://www.propertyindex.ro/residential/aurora-17b",
+    "note": "Intrarea Aurora 17B, OSM address node n2852351611. Pearl-white render with delicate window surrounds and two adjacent tall windows beside the projecting mansard bay. A dark lantern stands in front. Property INDEX, Aurora-17b-1.jpg."
+  },
+  "w267947588": {
+    "colour": "#d8c299",
+    "source": "https://www.propertyindex.ro/residential/aurora-17a",
+    "note": "Intrarea Aurora 17A, OSM address node n2852351610. Pale yellow-beige walls edged by tan mouldings and horizontal bands. The corner adjoins the white mansard at 17B. Property INDEX, Aurora-17a.jpg."
+  },
+  "w282198618": {
+    "colour": "#c1bdb5",
+    "source": "https://www.propertyindex.ro/residential/alexandrina-34-36",
+    "note": "Strada Alexandrina 34, OSM address node n2841152508. The modern apartment frontage at 34–36 has pale grey end walls and horizontal bands. Reddish brick panels separate the deep recessed balconies. Property INDEX, gb-real-estate-property-index-34-36-alexandrina.jpg."
+  },
+  "w282198624": {
+    "colour": "#d2bd9e",
+    "source": "https://www.propertyindex.ro/residential/alexandrina-13",
+    "note": "Strada Alexandrina 13, OSM address node n2841151484 beside the frontage. The corner block has a sandy central elevation with darker tan strips around the projecting balconies. Cream panels frame the upper level and the ends. Property INDEX, gb-real-estate-property-index-13-alexandrina.jpg."
+  },
+  "w288424848": {
+    "colour": "#ba956a",
+    "source": "https://www.propertyindex.ro/residential/episcopul-chesarie-2a",
+    "note": "Strada Episcopul Chesarie 2A, OSM address node n2911218433. The single-storey restaurant section between the pink house and the taller entrance has tan facing around the large blue sign and a brown cornice. Property INDEX, Episcopul-Chesarie-2a-4.jpg."
+  },
+  "w288424851": {
+    "colour": "#cd846e",
+    "source": "https://www.propertyindex.ro/residential/episcopul-chesarie-8",
+    "note": "Strada Episcopul Chesarie 8, OSM address node n2911218441. The marked street section has salmon-coloured render around two tall windows with white pediments and corner bands. The estimate covers this frontage only. Property INDEX, Episcopul-Chesarie-8-8.jpg."
+  },
+  "w288424854": {
+    "colour": "#cec6b2",
+    "source": "https://www.propertyindex.ro/residential/episcopul-chesarie-3",
+    "note": "Strada Episcopul Chesarie 3, OSM address node n2911218434 beside the frontage. Pale beige render with a tall strip of decorative stair glazing. Three circular openings run down the wall beside the curved balconies. Property INDEX, Episcopul-Chesarie-3-11.jpg."
+  },
+  "w288424858": {
+    "colour": "#afd3c9",
+    "source": "https://www.propertyindex.ro/residential/episcopul-chesarie-10",
+    "note": "Strada Episcopul Chesarie 10, OSM address node n2911218418 beside the frontage. Pale mint render around the two tall windows and matching pediments. The narrow end sits beside the taller grey house at 12. Property INDEX, Episcopul-Chesarie-10-6.jpg."
+  },
+  "w290636583": {
+    "colour": "#8c7962",
+    "source": "https://www.propertyindex.ro/residential/tismana-7",
+    "note": "Strada Tismana 7, OSM address node n2841934049. Brown-beige roughcast with worn patches below the strip of upper windows. A shallow iron-railed balcony projects over the central entrance. Property INDEX, Tismana-7-4.jpg."
+  },
+  "w290636584": {
+    "colour": "#b6a080",
+    "source": "https://www.propertyindex.ro/residential/tismana-5",
+    "note": "Strada Tismana 5, OSM address node n2841934021. Weathered tan render around projecting rectangular bays. Large arched ground-floor windows face the railings, with the roughcast end of 7 at right. Property INDEX, Tismana-5-5.jpg."
+  },
+  "w313330222": {
+    "colour": "#c0b5a4",
+    "source": "https://www.propertyindex.ro/residential/stolnicului-6-10",
+    "note": "Strada Stolnicului 8, within the gallery for 6–10. Light beige facing around the horizontal rows of windows on the short end of the marked block. Darker brown balconies wrap around the projecting corner. Property INDEX, Stolnicului-6-10-05.jpg."
+  },
+  "w317252884": {
+    "colour": "#cdbda6",
+    "source": "https://www.propertyindex.ro/residential/calea-plevnei-20",
+    "note": "Calea Plevnei 20. Buff render surrounds the horizontal window bands, with darker stone cladding at the recessed entrance. The upper wall is visible between tree crowns. Property INDEX, Calea-Plevnei-20-4.jpg."
+  },
+  "w384221060": {
+    "colour": "#d1c8b8",
+    "source": "https://www.propertyindex.ro/residential/alexandrina-19",
+    "note": "Strada Alexandrina 19, OSM address node n2841152218. Pale warm grey panels frame the white glazed entrance at the top of the stairs and continue above the row of garage doors. The street view places the block beside the lower house. Property INDEX, gb-real-estate-property-index-19-alexandrina-3.jpg."
+  },
+  "w384221132": {
+    "colour": "#ddd9cc",
+    "source": "https://www.propertyindex.ro/residential/kiseleff-45",
+    "note": "Șoseaua Pavel Dimitrievici Kiseleff 45, OSM address node n7101667980. At the end of the hedge-lined approach, the wide symmetrical frontage has pale stone-coloured piers around the central balustrade and glazed wings. The roof level is dark grey. Property INDEX, Kiseleff-45-11.jpg."
+  },
+  "w389742048": {
+    "colour": "#d4d2ca",
+    "source": "https://www.propertyindex.ro/residential/stefan-sanatescu-55b",
+    "note": "Strada Maior Ștefan Sănătescu 55B, OSM address node n5112585915 beside the frontage. The right section of the pair at 55A–55B has pale grey walls, portholes and a curved stair bay. The attached left half has a darker rough finish. The swatch describes the rounded end. Property INDEX, Stefan-Sanatescu-55b-8.jpg."
+  },
+  "w39255044": {
+    "colour": "#cbbcaa",
+    "source": "https://www.propertyindex.ro/residential/sfantul-constantin-24",
+    "note": "Strada Sfântul Constantin 24, OSM address node n2615983419. Light warm stone colour on the tall corner elevation with shallow projecting bays, small arched openings and a clipped end. This describes the portion at 24. Property INDEX, Sfantul-Constantin-24-Patrimoniu-Arhitectural-Bucuresti-13.jpg."
+  },
+  "w39258614": {
+    "colour": "#dcac60",
+    "source": "https://www.propertyindex.ro/residential/constantin-stahi-11",
+    "note": "Strada Pictor Constantin Stahi 11, OSM address node n2845423990 beside the frontage. Golden-yellow upper walls with pale decorative relief above the centre window. A narrow iron balcony projects above the arched ground floor. Property INDEX, Constantin-Stahi-11-1.jpg."
+  },
+  "w39258621": {
+    "colour": "#b5a996",
+    "source": "https://www.propertyindex.ro/residential/constantin-stahi-13",
+    "note": "Strada Pictor Constantin Stahi 13, OSM address node n2845423995 beside the frontage. Weathered grey-beige render with shallow horizontal courses on the block beside the yellow villa. Two short balconies are stacked over the doorway. Property INDEX, Constantin-Stahi-13-4.jpg."
+  },
+  "w39258624": {
+    "colour": "#dac69f",
+    "source": "https://www.propertyindex.ro/residential/constantin-stahi-9",
+    "note": "Strada Pictor Constantin Stahi 9, OSM address node n2845424251 beside the frontage. Through the gate, the low house has cream walls around the windows below a red tiled roof. The right side is behind trees. Property INDEX, Constantin-Stahi-9-3.jpg."
+  },
+  "w39340211": {
+    "colour": "#b5ada3",
+    "source": "https://www.propertyindex.ro/residential/ioan-slavici-4",
+    "note": "Strada Ioan Slavici 4, OSM address node n11894885211. Mottled pale grey-beige upper walls with a vertical stack of dark recessed balconies over an arched entrance. Property INDEX, Ioan-Slavici-4-Property-Index-4.jpg."
+  },
+  "w39340212": {
+    "colour": "#b8ae9f",
+    "source": "https://www.propertyindex.ro/residential/ostasilor-4",
+    "note": "Strada Ostașilor 4, OSM address node n11734498924. Tall symmetrical grey-beige frontage. Recessed central balconies with scalloped openings sit above the dark entrance and between two narrow window bays. Property INDEX, Ostasilor-4-Property-Index-3.jpg."
+  },
+  "w39340213": {
+    "colour": "#c58351",
+    "source": "https://www.propertyindex.ro/residential/ostasilor-6",
+    "note": "Strada Ostașilor 6, OSM address node n11894887429. Terracotta-orange render beneath a dark hipped roof. A three-arched upper loggia faces the intersection above the trees. Property INDEX, Ostasilor-6-Property-Index-2.jpg."
+  },
+  "w39340333": {
+    "colour": "#c1af98",
+    "source": "https://www.propertyindex.ro/residential/grigore-cobalcescu-21",
+    "note": "Strada Grigore Cobălcescu 21, OSM address node n2615970553. The little house beside the brick wall has worn sand-coloured plaster around two tall dark openings, a narrow roof dormer and graffiti on the lower wall. Property INDEX, Grigore-Cobalcescu-21-2.jpg."
+  },
+  "w406550115": {
+    "colour": "#e3d5cd",
+    "source": "https://www.propertyindex.ro/residential/ostasilor-9",
+    "note": "Strada Ostașilor 9, OSM address node n2845424254. Pale pinkish ivory between sage green window borders and balustrades. The curved corner and large glazed middle bay are visible above construction mesh. Property INDEX, Ostasilor-9-Property-Index-1-1.jpg."
+  },
+  "w406550116": {
+    "colour": "#e4bf97",
+    "source": "https://www.propertyindex.ro/residential/ostasilor-5",
+    "note": "Strada Ostașilor 5, OSM address node n2845424232. Light peach render and a pair of round-headed windows beneath paired upper windows. The right edge meets the low red house at 7. Property INDEX, Ostasilor-5-Property-Index-1.jpg."
+  },
+  "w419487946": {
+    "colour": "#ecd6a4",
+    "source": "https://www.propertyindex.ro/residential/george-georgescu-52",
+    "note": "Strada George Georgescu 52, OSM address node n2841934027. Pale yellow upper walls flank the inset balconies with rounded ends. The street-level entrance and tall windows are set in white render. Property INDEX, George-Georgescu-52-9.jpg."
+  },
+  "w419487955": {
+    "colour": "#c2bfb1",
+    "source": "https://www.propertyindex.ro/residential/gladiolelor-8-1",
+    "note": "Strada Gladiolelor 8, OSM address node n2841934056. Light grey-beige upper wall on the clipped corner. Bright white quoins separate the narrow end window from the longer wing below the dark mansard. Property INDEX, Gladiolelor-8-2.jpg."
+  },
+  "w431332177": {
+    "colour": "#80b3c9",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-35",
+    "note": "Bulevardul Schitu Măgureanu 35, OSM address node n2315300636. The northern half of the pair has a light blue street wall around Bistro Park View Caffe, adjoining the tall doorway marked 37 in the detail view. Property INDEX, Schitu-Magureanu-35-3.jpg."
+  },
+  "w465801000": {
+    "colour": "#d1ccca",
+    "source": "https://www.propertyindex.ro/residential/putul-cu-plopi-2",
+    "note": "Strada Puțul cu Plopi 2, OSM address node n7148153382 beside the frontage. Pale grey walls with a slight pink cast. Two shallow balconies with rounded corners flank the projecting rectangular window bay. Property INDEX, Putul-Cu-Plopi-2-3.jpg."
+  },
+  "w465801004": {
+    "colour": "#e1ac86",
+    "source": "https://www.propertyindex.ro/residential/putul-cu-plopi-12",
+    "note": "Strada Puțul cu Plopi 12, OSM address node n7148153375. Peach-coloured walls at the number 12 section have deeper orange mouldings around three barred windows. A narrow elevated walkway crosses the gate. Property INDEX, Putul-Cu-Plopi-12-8.jpg."
+  },
+  "w465801012": {
+    "colour": "#d9d7c9",
+    "source": "https://www.propertyindex.ro/residential/putul-cu-plopi-4",
+    "note": "Strada Puțul cu Plopi 4, OSM address node n7148153374. Off-white upper render over a dark roughcast base. Three arched openings sit below a cantilevered bay with a narrow horizontal window. Property INDEX, Putul-Cu-Plopi-4-4.jpg."
+  },
+  "w466003418": {
+    "colour": "#d8967e",
+    "source": "https://www.propertyindex.ro/residential/grigore-cobalcescu-14",
+    "note": "Strada Grigore Cobălcescu 14, OSM address node n2615970544. Salmon-pink horizontal courses around four tall windows with projecting white borders, above a grey plinth. Property INDEX, Grigore-Cobalcescu-14-Patrimoniu-Arhitectural-Bucuresti-4.jpg."
+  },
+  "w466003419": {
+    "colour": "#c3ae90",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-39",
+    "note": "Bulevardul Schitu Măgureanu 39. Weathered sand-coloured walls with a pair of small round-headed windows near the parapet. The entrance and lower courses are darker under the central tree. Property INDEX, Schitu-Magureanu-39-13.jpg."
+  },
+  "w466003420": {
+    "colour": "#c8bfb2",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-53a",
+    "note": "Bulevardul Schitu Măgureanu 53A, OSM address node n3863138457. The small house behind the fence has pale taupe plaster under a red-framed glazed upper bay and a red tiled porch canopy. Property INDEX, Schitu-Magureanu-53a-3.jpg."
+  },
+  "w466003421": {
+    "colour": "#b8ae9e",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-45",
+    "note": "Bulevardul Schitu Măgureanu 45, OSM address node n2615960829. Warm grey walls and two balustraded balconies beneath a steep tiled roof. A narrow entrance bay with a circular inset panel adjoins the white house. Property INDEX, Schitu-Magureanu-45-2.jpg."
+  },
+  "w466003423": {
+    "colour": "#d2a18e",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-41",
+    "note": "Bulevardul Schitu Măgureanu 41. Dusty rose render around the tall narrow windows. A curved stair bay and small raised loggia stand above a grey plinth. The setting sun brightens the upper wall. Property INDEX, Schitu-Magureanu-41-5.jpg."
+  },
+  "w488056482": {
+    "colour": "#ddc8a9",
+    "source": "https://www.propertyindex.ro/residential/stolnicului-5",
+    "note": "Strada Stolnicului 5, OSM address node n7104421421 beside the frontage. Cream-buff front wall beneath wide eaves and a tiled roof. The gate carries the number 5 and a small semicircular dormer sits above the upper windows. Property INDEX, Stolnicului-5-7.jpg."
+  },
+  "w496849743": {
+    "colour": "#d2c9af",
+    "source": "https://www.propertyindex.ro/residential/stefan-sanatescu-51",
+    "note": "Strada Maior Ștefan Sănătescu 51, OSM address node n5112585909 beside the frontage. The right half of the pair at 49–51 has pale cream walls, a deep projecting room with a small iron railing and three square attic lights. The left half is greyer. Property INDEX, Stefan-Sanatescu-51-9.jpg."
+  },
+  "w496849769": {
+    "colour": "#9a8e7c",
+    "source": "https://www.propertyindex.ro/residential/stefan-sanatescu-53a",
+    "note": "Strada Maior Ștefan Sănătescu 53A, OSM address node n5112585898. Grey-tan pebbled finish with warm wooden roller shutters, two flags and a sheltered entrance to the right of the paired windows. Property INDEX, Stefan-Sanatescu-53a-8.jpg."
+  },
+  "w496849772": {
+    "colour": "#dcb38c",
+    "source": "https://www.propertyindex.ro/residential/stefan-sanatescu-47a",
+    "note": "Strada Maior Ștefan Sănătescu 47A, OSM address node n5112586640. Soft peach plaster around the shuttered right-hand window and deep central doorway. The trees partially obscure the left bay. Property INDEX, Stefan-Sanatescu-47a-0.jpg."
+  },
+  "w496849776": {
+    "colour": "#d5ccba",
+    "source": "https://www.propertyindex.ro/residential/stefan-sanatescu-53",
+    "note": "Strada Maior Ștefan Sănătescu 53, OSM address node n4682946703 beside the frontage. Warm light grey balcony bands around the long horizontal glazing. A rounded glass stair tower rises at the right, next to the low house at 53A. Property INDEX, Stefan-Sanatescu-53-6.jpg."
+  },
+  "w496849783": {
+    "colour": "#d8ceac",
+    "source": "https://www.propertyindex.ro/residential/alexandru-constantinescu-52",
+    "note": "Strada Alexandru Constantinescu 52, OSM address node n4686435888 beside the frontage. Cream render around the recessed upper window and rounded concrete balcony above the iron fence. Trees obscure the lower windows. Property INDEX, Alexandru-Constantinescu-52-4.jpg."
+  },
+  "w501046921": {
+    "colour": "#d2b890",
+    "source": "https://www.propertyindex.ro/residential/alexandrina-27",
+    "note": "Strada Alexandrina 27, OSM address node n3229524844 beside the frontage. Warm buff front wall between green balcony panels and a projecting grey stair bay. Bare branches cross the upper windows. Property INDEX, alexandrina-27-property-index-residential-gb-real-estate-8.jpg."
+  },
+  "w537060046": {
+    "colour": "#e0dccd",
+    "source": "https://www.propertyindex.ro/residential/george-georgescu-54",
+    "note": "Strada George Georgescu 54. The medical centre has ivory piers and dark brown window bands. The crest above the entrance and the adjoining pale yellow building locate the frontage. Property INDEX, George-Georgescu-54-7.jpg."
+  },
+  "w675050202": {
+    "colour": "#e6d9c7",
+    "source": "https://www.propertyindex.ro/residential/gheorghe-lazar-21",
+    "note": "Strada Gheorghe Lazăr 21, OSM address node n3769079657. The projecting front has warm ivory render around a group of narrow arched windows and a pair of delicate iron balconies. The side passage is pale blue-grey. Property INDEX, Gheorghe-Lazar-21-2.jpg."
+  },
+  "w675050204": {
+    "colour": "#e6d4ad",
+    "source": "https://www.propertyindex.ro/residential/gheorghe-lazar-13",
+    "note": "Strada Gheorghe Lazăr 13, OSM address node n3769080157. At the number 13 end, pale cream walls with white window trim rise above yellow horizontal courses and a barred window. The recessed balcony bay next door is deeper ochre. Property INDEX, Gheorghe-Lazar-13-Patrimoniu-Arhitectural-Bucuresti-4.jpg."
+  },
+  "w678184259": {
+    "colour": "#d7b679",
+    "source": "https://www.propertyindex.ro/residential/nicolae-c-dona-2",
+    "note": "Strada General Nicolae Dona 2, OSM address node n1799583457. The narrow house beside the scaffolding has pale ochre render around an arched entry and upper paired arches under a projecting tiled roof. Property INDEX, Nicolae-C-Dona-2-10.jpg."
+  },
+  "w678558181": {
+    "colour": "#dfd1af",
+    "source": "https://www.propertyindex.ro/residential/luigi-cazzavillan-8",
+    "note": "Strada Luigi Cazzavillan 8, OSM address node n3384325293. The low house has cream render with raised white bands around the entrance and tall windows. The right end is more weathered and has a small attic opening. Property INDEX, Luigi-Cazzavillan-8-5.jpg."
+  },
+  "w678558190": {
+    "colour": "#d7d3be",
+    "source": "https://www.propertyindex.ro/residential/luigi-cazzavillan-10-hm-berthelot-41",
+    "note": "Strada Luigi Cazzavillan 10, OSM address node n3384325093 beside the frontage. Pale stone-grey walls with a faint green cast frame the tall arched upper window on the clipped Berthelot corner. White bands and raised reliefs continue on both sides. Property INDEX, Luigi-Cazzavillan-10-Hm-Berthelot-41-16.jpg."
+  },
+  "w678558195": {
+    "colour": "#d6cbb1",
+    "source": "https://www.propertyindex.ro/residential/putul-cu-plopi-11",
+    "note": "Strada Puțul cu Plopi 11, OSM address node n7148153372 beside the frontage. Pale cream courses beside the dark entrance continue behind ivy on the ground floor. The exposed upper end bay has the same light finish beside the roof glazing. Property INDEX, Putul-Cu-Plopi-11-3.jpg."
+  },
+  "w692628997": {
+    "colour": "#ae9779",
+    "source": "https://www.propertyindex.ro/residential/ostasilor-3",
+    "note": "Strada Ostașilor 3, OSM address node n2845424222. Warm tan render wraps around the narrow curved balcony stack next to a tall, slim stair tower. Deeper courses line the street level. Property INDEX, Ostasilor-3-Property-Index-1.jpg."
+  },
+  "w699948449": {
+    "colour": "#b9b8b0",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-11",
+    "note": "Bulevardul Schitu Măgureanu 11. Light grey render in tree shade. A deep cornice tops the short elevation with horizontal courses and an iron balcony above an arched opening. Property INDEX, Schitu-Magureanu-11-1-1.jpg."
+  },
+  "w750611388": {
+    "colour": "#777b80",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-7",
+    "note": "Bulevardul Schitu Măgureanu 7. The two wings flanking the courtyard have grey upper walls and darker slate-blue bases in tree shade. Each has an iron balcony and circular carved surround. Property INDEX, Schitu-Magureanu-7-6.jpg."
+  },
+  "w753761851": {
+    "colour": "#988774",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-20",
+    "note": "Bulevardul Schitu Măgureanu 20. Weathered brown-grey render frames the paired upper windows and recessed triple arches. An open corner loggia projects above the gate beside the sports enclosure. Property INDEX, Schitu-Magureanu-20-5.jpg."
+  },
+  "w753761853": {
+    "colour": "#ddcca8",
+    "source": "https://www.propertyindex.ro/residential/schitu-magureanu-35",
+    "note": "Bulevardul Schitu Măgureanu 35, OSM address node n2615960809. The southern corner has pale cream walls under Trattoria’s dark horizontal boards and the open-sided upper terrace. The blue bistro lies beyond it on the boulevard. Property INDEX, Schitu-Magureanu-35-1.jpg."
+  },
+  "w772666547": {
+    "colour": "#b6a791",
+    "source": "https://www.propertyindex.ro/residential/gladiolelor-9",
+    "note": "Strada Gladiolelor 9, OSM address node n2841934066 beside the frontage. Warm grey-beige roughcast around two round-headed windows on the sides of the projecting corner. A small glazed enclosure projects beyond the side wall. Property INDEX, Gladiolelor-9-7.jpg."
+  },
+  "w772666553": {
+    "colour": "#e2dcc6",
+    "source": "https://www.propertyindex.ro/residential/gladiolelor-1",
+    "note": "Strada Gladiolelor 1, OSM address node n2841931398 beside the frontage. Cream render on the two pointed gables flanking the recessed dark timber centre. Small oval openings sit just below both roof peaks. Property INDEX, Gladiolelor-1-7.jpg."
+  }
+}

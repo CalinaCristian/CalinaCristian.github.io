@@ -1,0 +1,32 @@
+{
+  "w231123137": {
+    "colour": "#abb1b9",
+    "source": "https://www.spatii-de-birouri.ro/uploads/spaii-de-birouri-de-nchiriat-in-metroffice/metroffice-poza-drona-3.webp",
+    "note": "Dimitrie Pompeiu, low square hall east of the Hermes lawn. The ACTIV Metroffice aerial shows a light cool grey east wall with a small wall unit, behind the orange crane and beneath three offset rooflights. The second ACTIV Regus Hermes aerial confirms the roof pattern and dark window strip in the short return beside the lawn. This observation covers the hall only."
+  },
+  "w105581534": {
+    "colour": "#e6e2da",
+    "source": "https://www.mapillary.com/app/?pKey=463361074896973&focus=photo",
+    "note": "Grozăvești, rectangular low wing in front of Cămin Artifex beside the playing field. Ivory-white entrance wall with tall paired panes flanking the brown double doors and a darker base above the broad steps. The glazed Artifex building stands separately to the right. The sunlit white return along the field is also visible in Esri World Imagery tile 19/189747/300091. View 317° at ~41 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w231123133": {
+    "colour": "#c1ab86",
+    "source": "https://www.mapillary.com/app/?pKey=212755530656398&focus=photo",
+    "note": "Barbu Văcărescu at Dimitrie Pompeiu, P+1 block west of the Courtyard hotel (Bucharest City Hall, PUZ Dimitrie Pompeiu 2E, sheet U.04.00, parcel 215087). Muted sandy tan end wall above the dark fence. Two small dark openings at right, unfinished hotel tower to the left. Backlit, also seen in frame 1596269313903790. View 154° at ~29 m, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w231123139": {
+    "colour": "#e8e7e3",
+    "source": "https://www.mapillary.com/app/?pKey=1086754021847256&focus=photo",
+    "note": "Dimitrie Pompeiu, detached block beside the small sports court. White wall with three rows of ribbon windows and a salmon-coloured bay at its far left, beyond the mesh fence to the right of the brick teaching wing. The three bands and pink northwest end of the southwest elevation match Esri World Imagery tiles 19/189667/300166 and 19/189666/300165. View 11° at ~64 m, 2018-01, Mapillary contributor rsandu."
+  },
+  "w413703564": {
+    "colour": "#e6cdbd",
+    "source": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/189746/300093",
+    "note": "Grozăvești, small square building south of the long Bloc Enel slab. Esri World Imagery shows its west wall obliquely between the blue roof and the treed gap to the brown-roofed neighbour. Pale peach panels at the two ends around a dark central recess, tile pixels near 170, 5 and 180, 34. Estimate for those sunlit wall panels only."
+  },
+  "w1334249234": {
+    "colour": "#c3c4c2",
+    "source": "https://lcdn.altex.ro/media/catalog/product/6/9/69fb5a8e28b05_main_69fb5a8e28_6a0312fe2c495_c884f48f.jpg",
+    "note": "One High District, northeastern end of the northern tower. At the extreme right of the Altex photograph, past the construction banner, cool silver-grey corner piers and white projecting balcony edges wrap the narrow return over the green lift. The two end bays run up to the same roofline. The end footprint aligns with that roof in Esri World Imagery (19/189669/300191) after accounting for the northeast roof displacement also visible on the other two towers."
+  }
+}

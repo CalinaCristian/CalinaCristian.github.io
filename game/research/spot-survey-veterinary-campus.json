@@ -1,0 +1,27 @@
+{
+  "w170778296": {
+    "colour": "#e7dcc7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189764/300126",
+    "note": "Pavilion marked Anatomie patologică (reabilitare) in the 2022 USAMV plan, above the crossed paths. Short pale cream returns and several dark west openings below the silver pitched roof. The rounded bay at the south end also identifies it in 22869. Approximate sunlit wall tone. Esri World Imagery Wayback, release 12718, oblique view."
+  },
+  "w170778314": {
+    "colour": "#e3d9c4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189766/300126",
+    "note": "Amfiteatrul Paul Riegler, east of the dormitory and south of the lawn. The top right shows a row of dark openings in warm ivory between the blue-grey roof edge and path, followed by the narrower return. The upper part continues in row 189765. Approximate sunlit wall tone. Esri World Imagery Wayback, release 12718, oblique view."
+  },
+  "w915944640": {
+    "colour": "#e5e1d8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189766/300126",
+    "note": "Between the student dormitory and the institute, left of the amphitheatre. Dark openings on the pale off-white west end below the red pitched roof. The opposite view in 22869 puts the red roof over the same outline. Only the light end is sampled. Approximate sunlit wall tone. Esri World Imagery Wayback, release 12718, oblique view."
+  },
+  "w915944635": {
+    "colour": "#eadfc6",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189764/300127",
+    "note": "Emergency hospital on the USAMV plan. Warm ivory on the west face below the long dark flat roof north of the centre for experimental medicine. The deep openings and cream finish are clearer in the faculty guide, https://usamv.ro/wp-content/uploads/2024/09/Ghidul-Studentului-preview-Romana.pdf#page=27 . Approximate sunlit wall tone. Esri World Imagery Wayback, release 12718, oblique view."
+  },
+  "w915944636": {
+    "colour": "#e9e4d7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189764/300127",
+    "note": "Centrul Universitar de Medicină Experimentală, opposite the lawn. Bottom left under the shorter dark roof the west return has contrasting narrow openings and a broader dark one. This near-white finish continues in row 189765. The long hospital to the north is a separate structure. Approximate sunlit wall tone. Esri World Imagery Wayback, release 12718, oblique view."
+  }
+}

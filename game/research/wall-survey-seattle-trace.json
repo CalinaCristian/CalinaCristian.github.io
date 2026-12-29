@@ -1,0 +1,12 @@
+{
+  "w647569852": {
+    "colour": "#cacecc",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/20/366863/168084",
+    "note": "Olympic View, north end of the northern court. The transverse hip at the right of the tile borders the loop drive to the north. A short strip of the west wall is visible above the tree, between the dark ground and the roof edge at x192–197, y135–150. It is slightly darker and cooler than the west end beside the trellis in tile 20/366866/168084, seen in daylight in Yardi Matrix photo 864629. Pale grey estimate after allowing for the deep blue shade. The tree conceals most of this end and the courtyard finish is unverified."
+  },
+  "w647566540": {
+    "colour": "#d1d3cf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/20/366870/168084",
+    "note": "Olympic View, south end of the southern court. The west wall of the bottom transverse block faces the angled dark vehicle at the end of the drive. The vertical band at x116–124, y144–176 is distinctly lighter than the ground shadow to its left. Compare the same flight over the projecting west end at 20/366867/168084 and its daylight view in Yardi Matrix photo 864629. Similar light grey, slightly cooler after allowing for blue skylight. Estimate for the shaded end wall only. The roof and courtyard facade are excluded."
+  }
+}

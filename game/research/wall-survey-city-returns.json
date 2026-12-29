@@ -1,0 +1,37 @@
+{
+  "w39348374": {
+    "colour": "#eae4d8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189693/300163",
+    "note": "Esri World Imagery Wayback 12718, upper edge. Georges Bizet 7, the east–west block above Aghireș 4 on the Garibaldi plan. The south courtyard wall under the long eave is a pale warm off-white, interrupted by darker openings. The east end below the hip is also light in release 47568 on this tile. Both views are in strong sun."
+  },
+  "w39348375": {
+    "colour": "#dbd7ce",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189693/300163",
+    "note": "Esri World Imagery Wayback 47568. Aghireș 4, the north–south block below Bizet 7 on the left of the court. Light grey-white on the east elevation between the dark openings and partly screened by trees, distinct from the mottled pitched roof. Release 4905 on the same tile also shows this face. Approximate tint in partial shade."
+  },
+  "w39348385": {
+    "colour": "#e5dbca",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189693/300165",
+    "note": "Esri World Imagery Wayback 47568, upper left. Frédéric Chopin 21, northern of two successive blocks west of the parked cars, above the break in the roofs. Light warm cream on the east street face between the dark recessed openings, directly below the pitched red covering. The same openings are visible on tile 189693/300165 of release 4905. Sunlit estimate."
+  },
+  "w39348386": {
+    "colour": "#eae1d4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189694/300165",
+    "note": "Esri World Imagery Wayback 47568, upper left, continuing west on tile 189694/300164. Frédéric Chopin 19 is the southern block across the break from 21. Pale warm off-white east wall below the eaves west of the line of parked cars. Release 12718, tile 189694/300164 also shows the light south end. The small visible area and sun limit precision."
+  },
+  "w39348399": {
+    "colour": "#e4dccd",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189692/300165",
+    "note": "Esri World Imagery Wayback 47568, upper left. Georges Bizet 6, the northern east–west block across the street from no. 5. Warm off-white east end below the hip, split by a darker horizontal band. The end is also visible in 4905 on the same tile. Only the exposed end is used, excluding the tiled roof."
+  },
+  "w1100942781": {
+    "colour": "#ede5d5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189714/300156",
+    "note": "Esri World Imagery Wayback 12718, upper centre. Small hipped-roof house at 44.456194, 26.101236 behind the Calea Floreasca frontages, just east of the long low street house. Pale cream on the short west face beside the tree, distinct from the lower roof to the south. The opposite face is light in 47568, same tile. Narrow sunlit strips limit tint precision."
+  },
+  "w1393368219": {
+    "colour": "#eeeae2",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189760/300180",
+    "note": "Esri World Imagery Wayback 12718, upper centre. New rectangular block in the court south of Intrarea Bobeică 2–3, extending onto tile 189759/300180. Near-white west elevation around the rows of dark openings and projecting bays immediately below the dark flat roof. The roof footprint is clear in 64001. Earlier imagery in 4905 predates the block. Sunlit wall estimate."
+  }
+}

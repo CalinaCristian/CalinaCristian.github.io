@@ -1,0 +1,17 @@
+{
+  "w186600914": {
+    "colour": "#eee8de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189746/300138",
+    "note": "Esri World Imagery Wayback 12718, top right and adjoining northern tile 189745/300138. Light off-white west wall with two stacked strips of dark window openings below the long rectangular pale roof in the court between Puțul cu Plopi 8 and 10. The opposite oblique in 4905 shows the same detached block. Bright sun limits the precision of the tint."
+  },
+  "w227682912": {
+    "colour": "#e0d7c6",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189758/300133",
+    "note": "Esri World Imagery Wayback 12718, bottom left. The triangular footprint at 44.43430, 26.08518 has a light cream southwest wall interrupted by recessed grey window bands, immediately under the sloping edge of the dark triangular roof. Opposite oblique in Wayback 4905 confirms the pointed plan and pale east return. Approximate colour under direct sun."
+  },
+  "w163639757": {
+    "colour": "#e8e2d8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189760/300143",
+    "note": "Esri World Imagery Wayback 12718, top left. Small stepped block west of Johann Gutenberg 1, across the narrow gap from its neighbour. The west face below the indented grey roof appears near white around its narrow openings. Wayback 4905 on the same tile shows the matching east window wall. Strong sun on the west limits hue precision."
+  }
+}

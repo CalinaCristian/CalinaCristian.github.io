@@ -1,0 +1,22 @@
+{
+  "w433374753": {
+    "colour": "#d5d1c9",
+    "source": "https://www.mapillary.com/app/?pKey=7420194704742431&focus=photo",
+    "note": "East of DN1, the tall narrow hotel wing directly behind the two-storey FAST sign building when looking north. Southbound view of the light grey north wall with vertical HOTEL lettering on a cream strip, a narrow red divider and a dark screen at the road end. Frame 1135043430978691 separates this wall from the Ferremo showroom. 2024-04, Mapillary contributor puky."
+  },
+  "w546176720": {
+    "colour": "#d5c7b8",
+    "source": "https://www.mapillary.com/app/?pKey=563018338017278&focus=photo",
+    "note": "West side of DN1, south of the red Maxigel showroom. Light beige side wall beneath a shallow grey sheet roof, visible through the gap between the billboard and the trees. The preceding view in frame 187363653239100 shows the weathered pale gable behind the same billboard. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w918040927": {
+    "colour": "#515459",
+    "source": "https://panoramax.xyz/#focus=pic&seq=233a61e6-c60a-4959-b7d6-5673582df895&pic=951f56cf-8067-41a4-9e8b-da00925e34b6",
+    "note": "Gazprom shop immediately north of Ferremo. At the right of the northbound view, a charcoal panel runs above the glazing under a bright blue cap. A pale fence hides the lower wall. The separate pump canopy has blue columns and a white edge with a dark blue stripe. Panoramax, ldubost, 14 July 2026, CC BY-SA 4.0."
+  },
+  "w312546938": {
+    "colour": "#eadcc4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189504/300111",
+    "note": "Secondary oblique estimate from Esri World Imagery, Vantor Vivid Advanced, 2025-09-05. Single-storey house east of the DN1 parking area, immediately north of the Gazprom forecourt. The visible west wall forms a narrow pale cream band below the red eave. The band steps east at the same point as the west wall of the mapped house. The darker tan lane farther west and the red roof are separate. The less oblique 2023-06-30 Maxar view at https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189504/300111 shows the eave close to the lane, with this band hidden. Estimate for the exposed west elevation only, with some uncertainty from sunlight and tree shadows."
+  }
+}

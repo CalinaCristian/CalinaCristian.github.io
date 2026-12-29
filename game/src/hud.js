@@ -80,20 +80,21 @@ export class HUD {
         // bubbles follow their vehicle
         const now = performance.now();
         const w = window.innerWidth, h = window.innerHeight, shown = [], phone = document.body.classList.contains('touch') && Math.min(w, h) < 520;
+        // The player's rig (including collision shake) has just moved. project() reads the
+        // cached view matrix. Refresh the camera and its parents before the first projection.
+        const cp = this.bubbles.length && camera.getWorldPosition(this._tmp2 || (this._tmp2 = new THREE.Vector3()));
         this.bubbles = this.bubbles.filter(b => {
             if (now > b.until) { b.el.remove(); return false; }
             // Excluded coordinate spaces expire normally without projecting their
             // world anchors through an unrelated office-local camera.
-            if (bubbleFilter && !bubbleFilter(b)) { b.el.style.display = 'none'; return true; }
+            if (bubbleFilter && !bubbleFilter(b)) { b.el.style.visibility = 'hidden'; return true; }
             this._tmp.set(b.v.x, b.v.bubbleY ?? 2.6, b.v.z).project(camera); // (pedestrians: just above the head; vehicles/crews: 2.6 m)
             const visible = this._tmp.z < 1 && Math.abs(this._tmp.x) < 1.2 && Math.abs(this._tmp.y) < 1.2;
-            b.el.style.display = visible ? 'block' : 'none';
             if (visible) {
-                const cp = camera.getWorldPosition(this._tmp2 || (this._tmp2 = new THREE.Vector3()));
                 b.d = Math.hypot(b.v.x - cp.x, b.v.z - cp.z);
                 b.x = (this._tmp.x + 1) / 2 * w; b.y = (1 - this._tmp.y) / 2 * h; b.s = clamp(1.6 - b.d / 40, phone ? 0.8 : 0.55, phone ? 1 : 1.1); // (phones: the font is already small)
                 shown.push(b);
-            }
+            } else b.el.style.visibility = 'hidden';
             return true;
         });
         this.placeBubbles(shown, w, h);
@@ -111,29 +112,41 @@ export class HUD {
     placeBubbles(list, w, h) {
         if (!list.length) return;
         const now = performance.now();
-        if (!this._obst || now - this._obstT > 400) { // HUD panels to keep clear (re-read a few times a second)
+        const resized = this._viewW !== w || this._viewH !== h;
+        this._viewW = w; this._viewH = h;
+        if (resized || !this._obst || now - this._obstT > 400) { // HUD panels to keep clear (re-read a few times a second)
             this._obstT = now; this._obst = [];
             for (const el of document.querySelectorAll('#hud .top-left, #hud .top-right, #hud .bottom-right, #hud > .bottom-left, #toasts > .toast, #ticker.show, #navline.show, #explore-bar, #pause-btn, #touch .pad.right, .tpedals, #prompt.show, #achv-toasts > .achv-toast, #story-chip')) {
                 const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
                 if (r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden') this._obst.push({ l: r.left, t: r.top, r: r.right, b: r.bottom });
             }
         }
-        const placed = [...this._obst], gap = 4, hit = (a) => placed.some((o) => a.l < o.r + gap && a.r > o.l - gap && a.t < o.b + gap && a.b > o.t - gap);
+        const placed = [...this._obst], gap = 4;
         list.sort((a, b) => a.d - b.d); // the nearest speaker keeps its place
         for (const b of list) {
-            if (!b.w) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
+            if (!b.w || b.viewW !== w || b.viewH !== h) {
+                b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; b.viewW = w; b.viewH = h;
+            }
             const bw = b.w * b.s, bh = (b.h + 8) * b.s; // (+ the tail)
             const x = clamp(b.x, bw / 2 + 6, w - bw / 2 - 6);
             const box = (y) => ({ l: x - bw / 2, r: x + bw / 2, t: y - bh, b: y });
-            let y = null;
-            for (let k = 0; k < 10 && y == null; k++) { // (only upwards: below the speaker is the road and the dashboard)
-                const yy = b.y - k * (bh / 3 + gap); if (yy - bh < 4) break;
-                if (yy <= h - 4 && !hit(box(yy))) y = yy;
+            // Slide precisely above the blocker, keeping the existing maximum lift. Only
+            // previously lifted bubbles need a small horizontal release margin at an edge.
+            const pad = gap + (b.lifted ? 4 : 0), minY = Math.max(bh + gap, b.y - 9 * (bh / 3 + gap));
+            let y = Math.min(b.y, h - gap);
+            while (y >= minY) {
+                const hit = placed.find(o => x - bw / 2 < o.r + pad && x + bw / 2 > o.l - pad &&
+                    y - bh < o.b + gap && y > o.t - gap);
+                if (!hit) break;
+                y = hit.t - gap;
             }
-            if (y == null) { b.el.style.display = 'none'; continue; }
+            if (y < minY) { b.el.style.visibility = 'hidden'; continue; }
+            b.lifted = y < Math.min(b.y, h - gap);
             placed.push(box(y));
-            b.el.style.left = x + 'px'; b.el.style.top = y + 'px';
-            b.el.style.transform = `translate(-50%,-100%) scale(${b.s})`;
+            // Translate the tail tip to the anchor. One transform keeps placement and scale
+            // on the same frame, independent of the opacity animation and layout rounding.
+            b.el.style.transform = `translate3d(${x}px,${y - 8 * b.s}px,0) translate(-50%,-100%) scale(${b.s})`;
+            b.el.style.visibility = '';
         }
     }
     setTicker(facts) { this.tickerQueue = [...facts]; this.tickerTimer = 3; }
@@ -147,6 +160,7 @@ export class HUD {
     say(target, text, sub = '', cls = '') {
         const el = document.createElement('div');
         el.className = 'bubble ' + cls;
+        el.style.visibility = 'hidden'; // a late utterance waits for its first projection
         el.textContent = text;
         if (sub) { const s = document.createElement('small'); s.textContent = sub; s.style.cssText = 'display:block;opacity:.75;font-size:.85em;margin-top:2px'; el.appendChild(s); }
         this.el.bubbles.appendChild(el);
@@ -170,19 +184,26 @@ export class HUD {
         this.toast('🏆 ' + a.title, a.desc, 'achv');
         return true;
     }
-    prompt(text) {
-        if (text === this._promptIn) return;
+    prompt(text, touchKey = 'Use') {
+        const key = text && document.body.classList.contains('touch') ? touchKey : null;
+        if (text === this._promptIn && key === this._promptKey) return;
         this._promptIn = text;
+        this._promptKey = key;
         const useAction = !!text && /<kbd>(?:E|Enter)<\/kbd>/.test(text);
         document.body.classList.toggle('has-use-prompt', useAction);
-        if (text && document.body.classList.contains('touch')) text = text.replace(/<kbd>E<\/kbd>/g, '<b>Use</b>').replace(/<kbd>Enter<\/kbd>/g, '🚶');
+        // Wide touch screens show the button name. Portrait puts the action right on that button.
+        if (key) text = text.replace(/<kbd>E<\/kbd>/g, `<kbd>${key}</kbd>`).replace(/<kbd>Enter<\/kbd>/g, '<kbd>Car</kbd>');
         if (!text) { this.el.prompt.classList.remove('show'); return; }
         if (this.el.prompt.innerHTML !== text) this.el.prompt.innerHTML = text;
         if (useAction && this._touchPrompt !== text) {
             this._touchPrompt = text;
             const label = this.el.prompt.cloneNode(true); label.querySelectorAll('small,kbd').forEach(el => el.remove());
             const button = this._useButton ||= document.querySelector('#touch [data-btn=act]');
-            if (button) { const text=label.textContent.replace(/^(?:Use|🚶)\s*/, '').trim().slice(0, 70) || 'Use'; button.dataset.promptLabel=text; button.setAttribute('aria-label',text); }
+            if (button) {
+                const action = label.textContent.trim().slice(0, 70) || 'Use';
+                button.dataset.promptLabel = action;
+                button.setAttribute('aria-label', action);
+            }
         }
         this.el.prompt.classList.add('show');
     }

@@ -2,12 +2,14 @@
 // the player. Installed on Game.prototype by main.js (mixin).
 import * as THREE from '../vendor/three.module.min.js';
 import { roadSideWidth } from './nav.js';
+import { DEV } from './game-common.js';
 
 export class DebugMethods {
 
     // ---------------------------------------------------------------------------------- dev: collision overlay
     /** B (dev): draw every collision shape near the player (buildings, props, walls, vehicles, drivable surface) */
     setDebugOverlay(on) {
+        if (!DEV) return;
         this.debug.overlay = !!on;
         if (!this.debugLines) {
             const g = new THREE.BufferGeometry();
@@ -23,6 +25,7 @@ export class DebugMethods {
         this.hud.toast(on ? '🧱 Collision overlay on' : '🧱 Collision overlay off', on ? 'red buildings · orange props · magenta walls · cyan vehicles · yellow you · green drivable surface' : '');
     }
     updateDebugOverlay(R = 45) {
+        if (!DEV) return;
         const P = this.player, w = this.world, L = this.debugLines; if (!L || !P || !w) return;
         if (L.parent !== this.scene) this.scene.add(L);
         // 1) collect shapes: { c: [r,g,b], pts: [[x,z],…], closed, y0, y1 }

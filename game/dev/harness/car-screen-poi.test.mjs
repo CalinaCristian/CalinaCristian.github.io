@@ -27,11 +27,17 @@ try{
     await page.goto(`http://127.0.0.1:${server.address().port}/fixture.html`);
     const result=await page.evaluate(async()=>{
         const {CarScreen}=await import('/game/src/nav.js');
-        const screen=new CarScreen(512,320),scale=1.25,cy=320*.66;
+        const scale=1.25,cy=320*.66;
         const info={player:{x:0,z:0,speed:0,heading:0},index:{near:()=>[]},route:null,nav:null,dest:null,street:'POI clip fixture',fuel:.5,fuelText:'25 L',year:2022,units:'km/h',speedText:'0 km/h',clock:'12:00'};
-        const fillText=screen.ctx.fillText.bind(screen.ctx);let mapGlyphDraws=0;
-        screen.ctx.fillText=function(text,...args){if(this.font==='11px sans-serif'&&text==='⛽')mapGlyphDraws++;fillText(text,...args);};
-        const render=pois=>{mapGlyphDraws=0;screen.draw({...info,pois});return{pixels:screen.ctx.getImageData(0,0,512,320).data.slice(),png:screen.canvas.toDataURL('image/png'),mapGlyphDraws};};
+        // Repeated canvas readbacks can change Chrome's rounding for the
+        // translucent banners, even on empty frames. Compare first reads.
+        const render=pois=>{
+            const screen=new CarScreen(512,320);
+            const fillText=screen.ctx.fillText.bind(screen.ctx);let mapGlyphDraws=0;
+            screen.ctx.fillText=function(text,...args){if(this.font==='11px sans-serif'&&text==='⛽')mapGlyphDraws++;fillText(text,...args);};
+            screen.draw({...info,pois});
+            return{pixels:screen.ctx.getImageData(0,0,512,320).data.slice(),png:screen.canvas.toDataURL('image/png'),mapGlyphDraws};
+        };
         const base=render([]),rows=[];
         for(const [id,x,y]of[['inside',270,100],['partial-top',270,76],['outside-top',270,65],['native-top-overflow',270,2],['outside-bottom',270,276]]){
             const poi={sourceId:'fixture-poi',x:(x-256)/scale,z:(y-cy)/scale,icon:'⛽',color:'#fa0027'};

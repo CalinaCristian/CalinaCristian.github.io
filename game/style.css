@@ -48,7 +48,10 @@ kbd { display: inline-block; min-width: 1.6em; padding: 2px 7px; margin: 0 2px; 
 .top-right { top: 16px; right: 16px; }
 .rage { background: var(--bg); padding: 10px 14px; border-radius: var(--radius); width: 190px; backdrop-filter: blur(8px); }
 .rage .bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.12); margin-top: 6px; overflow: hidden; }
-.rage .bar div { height: 100%; width: 0; background: linear-gradient(90deg, #fbbf24, #ef4444); transition: width .2s; }
+/* The first nonzero fill is a collision frame. A gradient here triggers a
+   first-use raster shader compile on Chrome/D3D11 during the impact. */
+.rage .bar div { height: 100%; width: 0; background: #fbbf24; transition: width .2s, background-color .2s; }
+.rage.hot .bar div { background: #ef4444; }
 .rage.hot { animation: pulse .5s infinite alternate; }
 @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(239, 68, 68, .5); } to { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); } }
 /* street name: top centre (the bottom centre is the 3D instrument cluster, right of it the nav screen) */
@@ -92,7 +95,7 @@ body.no-minimap .bottom-left { display: none; }
 #ticker { right: 45%; bottom: 68px; background: rgba(0,0,0,.55); padding: 7px 14px; border-radius: 999px; font-size: 13px; color: #fde68a; max-width: calc(55vw - 270px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; transition: opacity .6s; }
 #ticker.show { opacity: 1; animation: tickerfade 14s forwards; }
 @keyframes tickerfade { 0% { opacity: 0 } 6% { opacity: 1 } 85% { opacity: 1 } 100% { opacity: 0 } }
-#prompt { left: 50%; top: 58%; transform: translate(-50%, 0) scale(.9); background: rgba(10, 12, 18, .85); border: 1px solid rgba(255,255,255,.2); padding: 12px 20px; border-radius: 14px; font-size: 17px; opacity: 0; transition: all .25s; white-space: nowrap; }
+#prompt { left: 50%; top: 58%; transform: translate(-50%, 0) scale(.9); background: rgba(10, 12, 18, .85); border: 1px solid rgba(255,255,255,.2); padding: 12px 20px; border-radius: 14px; font-size: 17px; opacity: 0; transition: opacity .25s, transform .25s; white-space: nowrap; }
 #prompt.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
 #prompt small { color: var(--muted); font-size: 13px; }
 #hint { left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 12px; color: #e2e8f0; background: rgba(2,6,23,.72); padding: 5px 9px; border-radius: 8px; white-space: normal; text-align: center; line-height: 1.3; width: max-content; max-width: calc(100% - 600px); } /* stays between the minimap and the bottom-right block (review #26) */
@@ -106,11 +109,12 @@ body.no-minimap .bottom-left { display: none; }
 .toast.warn { border-left-color: #ef4444; }
 .toast.intro { border-left-color: var(--accent); }
 #bubbles { inset: 0; overflow: hidden; }
+#bubbles .bubble { left: 0; top: 0; transform-origin: center bottom; }
 .bubble { position: absolute; transform: translate(-50%, -100%); background: #fff; color: #111; padding: 7px 12px; border-radius: 14px; font-size: 14px; font-weight: 700; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.3); animation: pop .25s ease-out; }
 .bubble::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -8px; border: 8px solid transparent; border-top-color: #fff; border-bottom: 0; }
 .bubble.mad { background: #fde68a; } .bubble.mad::after { border-top-color: #fde68a; }
 .bubble.angry { background: #fca5a5; } .bubble.angry::after { border-top-color: #fca5a5; }
-@keyframes pop { from { transform: translate(-50%, -80%) scale(.6); opacity: 0; } }
+@keyframes pop { from { opacity: 0; } }
 #hud.in-office .top-right, #hud.in-office .bottom-left, #hud.in-office .bottom-right, #hud.in-office #ticker, #hud.in-office .top-left { display: none; }
 
 /* ---------- big map ---------- */
@@ -959,15 +963,19 @@ body.ui-activity #spot-ui :is(.sp-prompt, .sp-mini) { visibility: hidden !import
 
 body.touch #spot-ui button.sp-mini { padding: 0; color: inherit; font: inherit; pointer-events: none; cursor: default; }
 /* Rosetti basketball: the same pickup/throw/drop actions work with native taps. */
-#basketball-controls{position:fixed;z-index:23;left:50%;top:23%;transform:translateX(-50%);max-width:calc(100vw - 28px);padding:9px 12px;border:1px solid #98c4d966;border-radius:12px;background:#101e2fe8;color:#eef9ff;text-align:center;pointer-events:auto;touch-action:manipulation;font:13px/1.4 system-ui,sans-serif}
+#basketball-controls{position:fixed;z-index:23;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);white-space:pre;max-width:calc(100vw - 28px);padding:10px 16px;border:1px solid #ffffff32;border-radius:12px;background:#101820ed;color:#f8fafc;text-align:center;touch-action:manipulation;font:600 14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body:has(#basketball-controls:not([hidden])) #hud :is(#ticker,#hint,#prompt,.bottom-right){display:none!important}
+#basketball-controls:not(.touch-play)>div{display:none}
+#basketball-controls:not(.touch-play){pointer-events:none;bottom:auto;top:12%;font-size:clamp(11px,1.45vw,14px)}
+#basketball-controls.touch-play{bottom:auto;top:12%}
 #basketball-controls[hidden],body.ui-modal #basketball-controls,body.drone-mode #basketball-controls{display:none!important}
-#basketball-controls .basketball-help{display:block;margin-bottom:6px}
+#basketball-controls.touch-play .basketball-help{display:block;margin-bottom:6px}
 #basketball-controls>div{display:flex;justify-content:center;gap:8px}
 #basketball-controls button{min-width:88px;min-height:44px;padding:9px 13px;border:1px solid #8cb8cc;border-radius:8px;background:#234b63;color:white;font:600 15px system-ui,sans-serif;touch-action:manipulation}
 #basketball-controls button:disabled{opacity:.45}
 #basketball-controls button[hidden]{display:none}
-@media(max-width:600px) and (orientation:portrait){#basketball-controls{top:26%}}
-@media(max-height:500px){#basketball-controls{top:auto;bottom:76px;width:280px;padding:5px 9px;font-size:12px}#basketball-controls .basketball-help{margin-bottom:3px}}
+@media(max-width:600px) and (orientation:portrait){#basketball-controls.touch-play{top:20%}}
+@media(max-height:500px){#basketball-controls.touch-play{top:6px;padding:5px 9px;font-size:12px}#basketball-controls.touch-play .basketball-help{margin-bottom:3px}}
 /* end Rosetti basketball */
 
 .dlg-opts.dlg-linear{grid-template-columns:1fr}.dlg-linear button{justify-content:center;background:#183d59;border-color:#83b4d9;min-height:48px}.dlg-help{font:12px/1.5 system-ui,sans-serif;color:#b7c7d7;margin-top:10px;text-align:center}
@@ -1068,7 +1076,10 @@ body.touch #touch :is([data-btn=jump],[data-btn=horn],[data-btn=lookback]){font:
     body.touch.playing.free-roam:not(.drone-mode) #hud > .bottom-left { top: 52px; }
     body.touch.playing:not(.drone-mode) #minimap { width: 92px; height: 92px; border-width: 2px; }
     body.touch.playing #toasts { top: 6px; right: calc(env(safe-area-inset-right) + 214px); width: min(280px, calc(58vw - 236px)); }
+    /* On foot, leave room for the extra drone button beside Map. */
+    body.touch.playing.on-foot:not(.drone-mode) #toasts { right: calc(env(safe-area-inset-right) + 264px); width: min(280px, calc(58vw - 286px)); }
     body.touch.playing #ticker { max-width: calc(55vw - 150px); font-size: 11px; }
+    body.touch.playing.has-use-prompt #ticker { visibility: hidden; }
     body.touch.playing #ticker.show { animation-duration: 8s; }
     body.touch .top-right { right: max(10px, env(safe-area-inset-right)); }
     body.touch #pause-btn { right: calc(env(safe-area-inset-right) + 110px); }

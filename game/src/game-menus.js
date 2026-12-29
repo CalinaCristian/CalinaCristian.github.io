@@ -7,7 +7,9 @@ import { mapPlaceActions } from './map-place-actions.js';
 import { roadName, fmtDist } from './nav.js';
 import { clamp } from './util.js';
 import { save } from './save.js';
-import { $, CITIES, fkey, mapFilter, money } from './game-common.js';
+import { $, CAR_EXIT_SPEED, CITIES, fkey, mapFilter, money } from './game-common.js';
+
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 export class MenuMethods {
 
@@ -22,10 +24,9 @@ export class MenuMethods {
         if (was && !open) this.returnFocus();
         if (open) {
             const c = $('#bigmap');
-            const narrow = window.innerWidth < 900;
-            const landscapeTouch = this.touch && window.innerWidth > window.innerHeight;
-            const cssW = landscapeTouch ? window.innerWidth - 320 : narrow ? window.innerWidth - 24 : Math.min(window.innerWidth - 320, 1100);
-            const cssH = landscapeTouch ? window.innerHeight - 96 : this.touch ? Math.min(window.innerHeight * 0.42, 600) : narrow ? Math.min(window.innerHeight * 0.55, 600) : Math.min(window.innerHeight - 80, 760);
+            const narrow = window.innerWidth <= 900 && !(window.innerHeight <= 520 && window.innerWidth >= 600);
+            const cssW = narrow ? window.innerWidth - 24 : Math.min(window.innerWidth - 330, 1100);
+            const cssH = narrow ? Math.min(window.innerHeight * 0.42, 600) : Math.min(window.innerHeight - 106, 760);
             c.width = cssW * devicePixelRatio; c.height = cssH * devicePixelRatio;
             c.style.width = cssW + 'px'; c.style.height = cssH + 'px';
             if (!this.mapView || this.mapView.city !== this.city.id) {
@@ -39,6 +40,10 @@ export class MenuMethods {
             this.buildNavList();
             if (!this._wheelBound) {
                 this._wheelBound = true;
+                $('#map-fast-travel').textContent = 'Fast travel';
+                $('#map-world').textContent = 'World map';
+                $('#map-close').textContent = 'Close';
+                $('#bigmap-wrap .map-desktop-help').textContent = 'Click to mark a waypoint · Drag to pan · Scroll to zoom';
                 c.addEventListener('wheel', (e) => { e.preventDefault(); const mv = this.mapView; mv.scale = clamp(mv.scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2), mv.fit * 0.8, 3 * devicePixelRatio); this.redrawMap(); }, { passive: false });
             }
         }
@@ -91,64 +96,67 @@ export class MenuMethods {
             const lms = (this.bigmap.landmarks || []).slice(0, 12);
             for (const l of lms) add('Landmarks', '📍', l.label || l.name || l.id, l.x, l.z, 'landmark');
         }
-        let html = '', g = '';
-        if (this.foot?.active && this.carBody?.parent) html += `<div class="nav-item active"><span>🚗 Your car <small>${fmtDist(Math.hypot(this.player.x - this.foot.x, this.player.z - this.foot.z), this.city.units)}</small></span><button data-car="route">Walk there</button><button data-car="call" title="Call the car to you">📲</button></div>`;
+        let html = '', replay = '';
+        if (this.foot?.active && this.carBody?.parent) html += `<div class="nav-item active"><span>Your car <small>${fmtDist(Math.hypot(this.player.x - this.foot.x, this.player.z - this.foot.z), this.city.units)}</small></span><button data-car="route">Walk there</button><button data-car="call" title="Call the car to you">Call</button></div>`;
         if (this.ch) {
             const next = this.chapters[this.chapterIdx + 1];
-            if (this.chapterDone && next) html += `<div class="nav-item active"><span>▶️ Next chapter: ${next.year} · ${next.title}</span><button data-chapter="${this.chapterIdx + 1}">Go</button></div>`;
-            html += chapterSelectHtml(this.chapters, this.progress, this.chapterIdx).replace('<h4>Chapters</h4>', '<h4>Chapters <small>(replay)</small></h4>');
+            if (this.chapterDone && next) html += `<div class="nav-item active"><span>Next chapter · ${esc(next.title)}</span><button data-chapter="${this.chapterIdx + 1}">Go</button></div>`;
+            replay = chapterSelectHtml(this.chapters, this.progress, this.chapterIdx).replace('<h4>Chapters</h4>', '');
         }
-        if (this.explore?.destination?.remote) html += `<div class="nav-item active"><span>📍 ${this.explore.destination.label} <small>Another area · hold F to travel</small></span><button data-nav="-1">Clear</button></div>`;
-        if (this.navManual) html += `<div class="nav-item active"><span>🧭 ${this.nav.dest?.label || 'Custom'}</span><button data-nav="-1">Clear</button></div>`;
+        if (this.explore?.destination?.remote) html += `<div class="nav-item active"><span>${esc(this.explore.destination.label)} <small>Another area · hold F to travel</small></span><button data-nav="-1">Clear</button></div>`;
+        if (this.navManual) html += `<div class="nav-item active"><span>${esc(this.nav.dest?.label || 'Waypoint')}</span><button data-nav="-1">Clear</button></div>`;
         const spotsHere = (this.spotsMod?.SPOTS || []).filter(sp => sp.city === this.city.id);
         // collapsible groups (owner note 81: the full list was overwhelming): the essentials open, the long lists closed with a
         // count; a group's checkbox is the same category toggle as the map legend (minimap.js MAP_FILTER, shared)
-        const OPEN = new Set(['Next objective', 'Offices', 'Gas stations', 'Landmarks', 'Tourist spots', 'Travel']);
+        const OPEN = new Set(['Next objective']);
         const F = mapFilter(), open = this._navOpen || (this._navOpen = {});
         const groups = []; items.forEach((it, i) => { let gr = groups[groups.length - 1]; if (!gr || gr.name !== it.group) groups.push(gr = { name: it.group, cat: it.cat, rows: [] }); gr.rows.push(i); });
         for (const gr of groups) {
-            const isOpen = open[gr.name] ?? (OPEN.has(gr.name) && (!gr.cat || MINIMAP.filterOn?.(gr.cat) !== false)), cb = gr.cat && fkey(gr.cat) in F ? `<input type="checkbox" data-filter="${gr.cat}" title="Show on the map"${F[fkey(gr.cat)] ? ' checked' : ''}>` : '';
+            const isOpen = open[gr.name] ?? (OPEN.has(gr.name) && (!gr.cat || MINIMAP.filterOn?.(gr.cat) !== false)), cb = gr.cat && fkey(gr.cat) in F ? `<input type="checkbox" data-filter="${gr.cat}" title="Show on the map" aria-label="Show ${gr.name} on map"${F[fkey(gr.cat)] ? ' checked' : ''}>` : '';
             html += `<details class="nav-group" data-group="${gr.name}"${isOpen ? ' open' : ''}><summary><span>${gr.name}</span><small>${gr.rows.length}${isOpen ? '' : ' ›'}</small>${cb}</summary>`;
-            for (const i of gr.rows) { const it = items[i]; html += `<div class="nav-item"><span class="nav-place-name">${it.icon} ${it.label} <small>${dist(it.x, it.z)}${it.walk ? ` · walk the last ${fmtDist(it.walk, this.city.units)}` : ''}</small></span>${mapPlaceActions(i, it.label)}</div>`; }
+            for (const i of gr.rows) { const it = items[i]; html += `<div class="nav-item"><span class="nav-place-name">${esc(it.label)} <small>${dist(it.x, it.z)}${it.walk ? ` · walk the last ${fmtDist(it.walk, this.city.units)}` : ''}</small></span>${mapPlaceActions(i, it.label)}</div>`; }
             html += '</details>';
         }
-        html += '<div class="nav-item active"><span>☀️ Time, weather &amp; season</span><button data-cond="1">Open</button></div>'; // (everyone; districts: the world-map hub, explore.js)
-        if (spotsHere.length) html += this.spotGroupsHtml(spotsHere, { heading: 'h4', button: 'Visit' });
+        const section = (label, contents) => `<details class="nav-group" data-group="${label}"${open[label] ? ' open' : ''}><summary><span>${label}</span><small>${open[label] ? '' : ' ›'}</small></summary>${contents}</details>`;
+        if (replay) html += section('Replay a chapter', replay);
+        if (spotsHere.length) html += section('Visit a location', this.spotGroupsHtml(spotsHere, { heading: 'h4', button: 'Visit' }));
+        html += '<div class="nav-item"><span>Time, weather &amp; season</span><button data-cond="1">Open</button></div>';
         $('#navlist').innerHTML = html;
     }
 
     // ---------------------------------------------------------------------------------- pause menu (note 72)
-    /** Esc (once the mouse is free) / ⏸: Resume · (Resume story while roaming) · Map · World map · Chapters · Tourist spots ·
-     *  Time, weather & season · Achievements · Drone · Photo mode · Settings · Main menu; in spots also the entrances + Leave;
-     *  the game is paused. (The Explore ⇄ Story switch is gone: one mode since 2026-11-08.) */
     pauseItems() {
         const st = this.state, inGame = ['drive', 'foot', 'office'].includes(st) && !!this.world;
         const ex = this.explore, droneOn = !!ex?.drone?.active;
-        const items = [['resume', '▶️', 'Resume']];
-        if (ex?.active && this.chapters?.length) { const i = this.chapters.findIndex((c) => !this.progress?.done?.has(c.id)); if (i >= 0) items.push(['resume-story', '📖', 'Resume story', 'objective, nav & chapter cards back']); }
-        if (droneOn) items.push(['drone-land', '🛬', 'Land drone', 'flies back to your hand']);
+        const items = [['resume', 'Resume']];
+        if (ex?.active && this.chapters?.length) { const i = this.chapters.findIndex((c) => !this.progress?.done?.has(c.id)); if (i >= 0) items.push(['resume-story', 'Resume story']); }
+        if (droneOn) items.push(['drone-land', 'Land drone']);
         if (st === 'spot') {
             const e = this.spotEntry || {}, same = (this.spotsMod?.SPOTS || []).filter(x => x.scene && x.scene === e.scene && x.id !== this.spotId && this.spot?.spot?.spawns?.[x.id]);
-            for (const x of same) items.push(['tp:' + x.id, '📍', `Walk to ${x.name}`]);
-            items.push(['leave-spot', '🚪', 'Leave tourist spot']);
+            for (const x of same) items.push(['tp:' + x.id, `Walk to ${x.name}`]);
+            items.push(['leave-spot', 'Leave tourist spot']);
         }
-        if (inGame && st !== 'office') items.push(['map', '🗺️', 'Map & navigation']);
-        if (['drive', 'foot', 'spot'].includes(st)) { const ft = this.fastTravelStatus(); items.push(['fast-travel', '⏩', 'Fast travel', ft.note, ft.disabled]); }
-        if (st === 'drive' || st === 'foot') items.push(['reset-position', '🛟', 'Reset position', st === 'drive' ? 'Return to the nearest road · position only' : 'Return to the nearest sidewalk · position only', droneOn || !!this.refuel || (st === 'drive' && Math.abs(this.player?.speed || 0) >= 6)]);
-        if (st === 'drive' && !droneOn) items.push(['car-exit', '🚶', 'Get out of the car']);
-        if (st === 'drive' && !droneOn) items.push(['headlights', '💡', 'Headlights', this.headlightsOn ? 'On · tap to turn off' : 'Off · tap to turn on']);
-        if (ex) items.push(['worldmap', '🌍', 'World map', ex.active || !this.chapters ? 'every district & tourist spot' : 'go anywhere · the story waits']);
-        if (this.clamp && !this.clamp.paid && (st === 'drive' || st === 'foot')) items.push(['pay-clamp', '🔓', 'Pay fine', `wheel clamp${this.clamp.amount ? ' · ' + money(this.clamp.cur, this.clamp.amount) : ''}`]);
-        if (st === 'foot' && this.carBody?.parent) items.push(['car-route', '🚗', 'Walk back to the car'], ['car-return', '🚶', 'Return to the car'], ['car-call', '📲', 'Call the car']);
-        if (this.chapters) items.push(['chapters', '📖', 'Chapters']);
-        if (this.spotsMod?.SPOTS?.length) items.push(['spots', '🏛️', 'Tourist spots']);
-        if (['drive', 'foot', 'spot'].includes(st)) items.push(['conditions', '☀️', 'Time, weather & season']);
-        if (this.achievements?.open) { let pct = null; try { pct = this.achievements.completion?.().pct; } catch { /* ignore */ } items.push(['achievements', '🏆', `Achievements${pct != null ? ` · ${pct} %` : ''}`]); }
-        if (ex && !droneOn && (st === 'foot' || st === 'spot')) items.push(['drone', '🚁', 'Deploy drone']);
-        if (this.photo && st !== 'drive') items.push(['photo', '📷', 'Photo mode']);
-        if (this.save?.openGallery || save?.openGallery) items.push(['gallery', '🖼️', 'Photo gallery']);
-        items.push(['settings', '⚙️', 'Settings']);
-        items.push(['main-menu', '🏠', 'Main menu']);
+        if (inGame && st !== 'office' && !ex?.active || st === 'spot' && this.spot?.openMap) items.push(['map', 'Map']);
+        if (['drive', 'foot', 'spot'].includes(st)) { const ft = this.fastTravelStatus(); items.push(['fast-travel', 'Fast travel', ft.note, ft.disabled]); }
+        if (st === 'drive' || st === 'foot') items.push(['reset-position', 'Reset position', st === 'drive' ? 'Move to the nearest road' : 'Move to the nearest sidewalk', droneOn || !!this.refuel || (st === 'drive' && Math.abs(this.player?.speed || 0) >= 6)]);
+        if (st === 'drive' && !droneOn) {
+            const blocked = this.refuel ? 'Finish refuelling first' : Math.abs(this.player?.speed || 0) > CAR_EXIT_SPEED ? 'Stop the car first' : '';
+            items.push(['car-exit', 'Get out of the car', blocked, !!blocked]);
+        }
+        if (st === 'drive' && !droneOn) items.push(['headlights', 'Headlights', this.headlightsOn ? 'On' : 'Off']);
+        if (ex?.openWorldMap) items.push(['worldmap', 'World map']);
+        if (this.clamp && !this.clamp.paid && (st === 'drive' || st === 'foot')) items.push(['pay-clamp', 'Pay fine', `wheel clamp${this.clamp.amount ? ' · ' + money(this.clamp.cur, this.clamp.amount) : ''}`]);
+        if (st === 'foot' && this.carBody?.parent) items.push(['car-route', 'Walk back to the car'], ['car-return', 'Return to the car'], ['car-call', 'Call the car']);
+        if (this.chapters) items.push(['chapters', 'Chapters']);
+        if (this.spotsMod?.SPOTS?.length) items.push(['spots', 'Tourist spots']);
+        if (['drive', 'foot', 'spot'].includes(st)) items.push(['conditions', 'Time, weather & season']);
+        if (this.achievements?.open) { let pct = null; try { pct = this.achievements.completion?.().pct; } catch { /* ignore */ } items.push(['achievements', `Achievements${pct != null ? ` · ${pct} %` : ''}`]); }
+        if (ex && !droneOn && (st === 'foot' || st === 'spot')) items.push(['drone', 'Deploy drone']);
+        if (this.photo && st !== 'drive') items.push(['photo', 'Photo mode']);
+        if (this.save?.openGallery || save?.openGallery) items.push(['gallery', 'Photo gallery']);
+        if (document.getElementById('controls-dialog')) items.push(['controls', 'Controls']);
+        items.push(['settings', 'Settings']);
+        items.push(['main-menu', 'Main menu']);
         return items;
     }
     buildPause() {
@@ -156,14 +164,26 @@ export class MenuMethods {
         const btn = document.createElement('button'); btn.id = 'pause-btn'; btn.title = this.touch ? 'Menu & pause (Esc)' : 'Pause (Esc)'; btn.setAttribute('aria-label',btn.title); btn.textContent = this.touch ? '☰' : '⏸';
         btn.addEventListener('click', (e) => { e.preventDefault(); this.togglePause(); });
         document.body.appendChild(btn);
-        const el = document.createElement('div'); el.id = 'pause-menu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Pause');
+        const el = document.createElement('div'); el.id = 'pause-menu'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-labelledby', 'pause-title'); el.setAttribute('aria-modal', 'true');
         document.body.appendChild(el);
         el.addEventListener('click', (e) => { const b = e.target.closest('[data-pa]'); if (b && !b.disabled) this.pauseAction(b.dataset.pa, b); else if (e.target === el) this.togglePause(false); });
         el.addEventListener('input', (e) => this.pauseSetting(e.target));
         el.addEventListener('change', (e) => this.pauseSetting(e.target));
         el.addEventListener('keydown', (e) => {
-            if (this.state !== 'menu' || e.key !== 'Tab') return;
-            const controls = [...el.querySelectorAll('button, input, select')], first = controls[0], last = controls.at(-1);
+            // Keep menu keys out of the driving input listener on window.
+            e.stopPropagation();
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                const section = el.querySelector('details[open]');
+                if (section) { section.open = false; section.querySelector('summary').focus(); }
+                else if (this._pauseView !== 'main' && this.state !== 'menu') this.pauseAction('back');
+                else this.togglePause(false);
+                return;
+            }
+            if (e.code === 'KeyM' && !e.repeat && this._pauseView === 'main' && this.state !== 'office') el.querySelector('[data-pa=map], [data-pa=worldmap]')?.click();
+            if (e.key !== 'Tab') return;
+            const controls = [...el.querySelectorAll('button:enabled, summary, input, select')].filter(b => b.getClientRects().length);
+            const first = controls[0], last = controls.at(-1);
             if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
             else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
         });
@@ -184,7 +204,7 @@ export class MenuMethods {
             this._pauseOpen = true; this.renderPause(view); el.classList.add('show'); document.body.classList.add('paused');
             if (this.state === 'menu') $('#menu').inert = true;
             this.audio.stopEngine?.();
-            el.querySelector('[data-pa]')?.focus({ preventScroll: true });
+            (el.querySelector('.pm-nav [data-pa=resume]') || el.querySelector('[data-pa]'))?.focus({ preventScroll: true });
         } else if (this._pauseOpen) {
             this._pauseOpen = false; el.classList.remove('show'); document.body.classList.remove('paused');
             if (this.state === 'menu') { $('#menu').inert = false; $('#menu-settings')?.focus({ preventScroll: true }); this.input.flush(); }
@@ -193,17 +213,46 @@ export class MenuMethods {
     }
     renderPause(view = 'main') {
         const el = document.getElementById('pause-menu'); if (!el) return;
-        const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const where = this.state === 'spot' ? (this.spotEntry?.name || 'Tourist spot') : this.state === 'office' ? (this.office?.stop?.company || 'Office')
-            : this.state === 'menu' ? 'Drive My CV' : this.freeRoam ? `🗺️ Free roam · ${this.city?.districts?.[this.district]?.name || ''}` : this.ch ? `Chapter ${this.chapterIdx + 1}/${this.chapters.length} · ${this.ch.title}` : (this.city?.name || '');
+            : this.state === 'menu' ? 'Drive My CV' : this.freeRoam ? `Free roam · ${this.city?.districts?.[this.district]?.name || ''}` : this.ch ? `Chapter ${this.chapterIdx + 1}/${this.chapters.length} · ${this.ch.title}` : (this.city?.name || '');
         let body = '';
-        if (view === 'main') body = `<div class="pm-grid">${this.pauseItems().map(([id, ic, label, note, disabled]) => `<button data-pa="${id}"${disabled ? ' disabled' : ''}><span class="ic">${ic}</span><span>${esc(label)}${note ? `<small>${esc(note)}</small>` : ''}</span></button>`).join('')}</div>`;
-        else if (view === 'chapters') body = `<div class="pm-list">${this.chapters.map((c, i) => { const ok = this.progress.reached.has(c.id) || i === 0; return `<button data-pa="chapter:${i}"${ok ? '' : ' disabled'}><span class="ic">${this.progress.done.has(c.id) ? '✓' : ok ? '▶' : '🔒'}</span><span>${c.year} · ${esc(c.title)}<small>${esc(this.city?.districts?.[c.district]?.name || CITIES[c.city]?.districts?.[c.district]?.name || c.district)}</small></span></button>`; }).join('')}</div>`;
-        else if (view === 'spots') body = `<div class="pm-list">${(this.spotsMod?.SPOTS || []).map(sp => `<button data-pa="spot:${esc(sp.id)}"><span class="ic">${sp.city === 'bucharest' ? '🇷🇴' : '🇺🇸'}</span><span>${esc(sp.name)}</span></button>`).join('')}</div>`;
+        if (view === 'main') {
+            const primary = [], actions = [], destinations = [], options = [], quick = [];
+            // These describe the gameplay keys, including the hold action.
+            // M is routed to exactly one map for each mode.
+            const roaming = this.explore?.active && ['drive', 'foot'].includes(this.state);
+            const keys = {
+                resume: 'Esc', map: 'M', worldmap: roaming ? 'M' : '',
+                'fast-travel': 'Hold F', 'reset-position': 'R', 'car-exit': 'E / Enter',
+                headlights: 'L', conditions: 'K', 'car-return': 'V',
+                'car-call': this.explore?.drone?.active ? '' : 'T',
+                drone: 'G', 'drone-land': 'G', photo: 'P',
+            };
+            const shortcuts = { 'fast-travel': 'Fast travel', 'reset-position': 'Reset position', headlights: 'Headlights', conditions: 'Time & weather', drone: 'Drone', photo: 'Photo mode' };
+            for (const [id, label, note, disabled] of this.pauseItems()) {
+                const compact = this.touch && shortcuts[id];
+                const target = compact ? quick
+                    : ['resume', 'resume-story', 'drone-land', 'leave-spot', 'map', 'worldmap', 'pay-clamp'].includes(id) ? primary
+                    : ['chapters', 'spots', 'achievements'].includes(id) || id.startsWith('tp:') ? destinations
+                    : ['controls', 'settings', 'main-menu'].includes(id) ? options : actions;
+                const hint = compact ? (id === 'headlights' ? note : '') : note;
+                const key = !this.touch && keys[id];
+                target.push(`<button data-pa="${esc(id)}"${disabled ? ' disabled' : ''}${note ? ` title="${esc(note)}"` : ''}><span>${esc(compact || label)}${hint ? `<small>${esc(hint)}</small>` : ''}</span>${key ? `<kbd>${key}</kbd>` : ''}</button>`);
+            }
+            const group = (label, items) => !items.length ? '' : items.length === 1 ? items[0]
+                : `<details name="pause-tools"><summary>${label}</summary><div class="pm-tools">${items.join('')}</div></details>`;
+            body = `<div class="pm-nav">${primary.join('')}${group(this.state === 'drive' ? 'Car &amp; actions' : 'Actions', actions)}${group('Story &amp; places', destinations)}${options.join('')}</div>`;
+            if (quick.length) body += `<div class="pm-quick">${quick.join('')}</div>`;
+        } else if (view === 'chapters') body = `<div class="pm-list">${this.chapters.map((c, i) => {
+            const ok = this.progress.reached.has(c.id) || i === 0;
+            const location = this.city?.districts?.[c.district]?.name || CITIES[c.city]?.districts?.[c.district]?.name || c.district;
+            return `<button data-pa="chapter:${i}"${ok ? '' : ' disabled'}><span>${esc(c.year)} · ${esc(c.title)}<small>${esc(location)}${this.progress.done.has(c.id) ? ' · Completed' : !ok ? ' · Locked' : ''}</small></span></button>`;
+        }).join('')}</div>`;
+        else if (view === 'spots') body = `<div class="pm-list">${(this.spotsMod?.SPOTS || []).map(sp => `<button data-pa="spot:${esc(sp.id)}"><span>${esc(sp.name)}<small>${sp.city === 'bucharest' ? 'Bucharest' : sp.area === 'bellevue' ? 'Bellevue' : 'Seattle'}</small></span></button>`).join('')}</div>`;
         else if (view === 'settings') {
             const q = this.quality, u = this.loadStr('units', 'auto'), sens = this.input.sens ?? 1, vol = this.audio.volume ?? 1;
             body = `<div class="pm-set">
-${['menu', 'drive', 'foot', 'spot'].includes(this.state) ? '<button class="btn" data-pa="conditions">☀️ Time, weather & season</button>' : ''}
+${['menu', 'drive', 'foot', 'spot'].includes(this.state) ? '<button class="btn" data-pa="conditions">Time, weather &amp; season</button>' : ''}
 <label>Graphics quality <select data-set="quality">${['auto', 'ultra', 'high', 'medium', 'low'].map(x => `<option value="${x}"${x === q ? ' selected' : ''}>${x[0].toUpperCase() + x.slice(1)}</option>`).join('')}</select></label>
 <label>Mouse / touch look sensitivity <input type="range" data-set="sens" min="0.3" max="2.5" step="0.05" value="${sens}"></label>
 <label class="cb"><input type="checkbox" data-set="invert"${this.input.invertY ? ' checked' : ''}> Invert vertical look</label>
@@ -216,13 +265,23 @@ ${['menu', 'drive', 'foot', 'spot'].includes(this.state) ? '<button class="btn" 
         }
         const back = view === 'main' || this.state === 'menu' ? '' : '<button class="pm-back" data-pa="back">← Back</button>';
         const title = { main: 'Paused', chapters: 'Chapters', spots: 'Tourist spots', settings: 'Settings' }[view] || 'Paused';
-        el.innerHTML = `<div class="pm-card"><div class="pm-head">${back}<div><div class="pm-eyebrow">${esc(where)}</div><h2>${title}</h2></div><button class="pm-x" data-pa="resume" aria-label="${this.state === 'menu' ? 'Close Settings' : 'Resume'}">✕</button></div>${body}<div class="pm-foot">Esc · ${this.state === 'menu' ? 'Back to main menu' : 'Resume'}</div></div>`;
+        el.innerHTML = `<div class="pm-card" data-view="${view}"><div class="pm-head"><div><div class="pm-eyebrow">${esc(where)}</div><h2 id="pause-title">${title}</h2></div><button class="pm-x" data-pa="resume" aria-label="${this.state === 'menu' ? 'Close settings' : 'Resume game'}">×</button></div>${back}${body}</div>`;
         this._pauseView = view;
+        if (el.classList.contains('show')) (el.querySelector('.pm-back') || el.querySelector('.pm-nav button') || el.querySelector('.pm-x')).focus({ preventScroll: true });
     }
     pauseAction(a, b) {
         const [k, arg] = a.split(/:(.*)/s);
         if (k === 'resume') return this.togglePause(false);
-        if (k === 'back') return this.renderPause('main');
+        if (k === 'controls') return document.querySelector('#controls-dialog')?.showModal();
+        if (k === 'back') {
+            const previous = this._pauseView;
+            this.renderPause('main');
+            const opener = document.querySelector(`#pause-menu [data-pa="${previous}"]`);
+            const group = opener?.closest('details');
+            if (group) group.open = true;
+            opener?.focus();
+            return;
+        }
         if (['chapters', 'spots', 'settings'].includes(k)) return this.renderPause(k);
         if (k === 'fast-travel' && this.fastTravelStatus().disabled) return;
         const ex = this.explore;
@@ -235,13 +294,13 @@ ${['menu', 'drive', 'foot', 'spot'].includes(this.state) ? '<button class="btn" 
         }
         this.togglePause(false);
         if (k === 'car-exit') this.exitCar();
-        else if (k === 'map') this.toggleMap(true);
+        else if (k === 'map') this.state === 'spot' ? this.spot.openMap() : this.toggleMap(true);
         else if (k === 'fast-travel') this.fastTravelToObjective();
         else if (k === 'reset-position') this.resetPosition();
         else if (k === 'headlights') { this.headlights = !this.headlightsOn; this.hud.toast(this.headlights ? '💡 Headlights on' : '💡 Headlights off', ''); }
         else if (k === 'conditions') { this.buildConditions(); this.toggleConditions(true, { any: true }); }
         else if (k === 'achievements') this.achievements?.open?.();
-        else if (k === 'photo') { if (this.state === 'drive') this.hud.toast('📷 Get out first', 'Photos are taken on foot: Enter (or 🚶) to get out.', 'warn'); else this.photo?.open?.(); }
+        else if (k === 'photo') { if (this.state === 'drive') this.hud.toast('Get out first', this.touch ? 'Stop and tap Get out.' : 'Stop and press E to get out.', 'warn'); else this.photo?.open?.(); }
         else if (k === 'gallery') (this.save || save)?.openGallery?.();
         else if (k === 'car-route') this.routeToCar();
         else if (k === 'car-return') this.backToCar();
@@ -260,7 +319,7 @@ ${['menu', 'drive', 'foot', 'spot'].includes(this.state) ? '<button class="btn" 
         else if (k === 'invert') { this.input.invertY = t.checked; this.saveOpt('invertY', t.checked); }
         else if (k === 'look') { this.opts.look = t.value; this.saveStr('look', t.value); this.input.setLookMode(t.value); this.applyOpts(); }
         else if (k === 'volume') { this.audio.setVolume?.(+t.value); this.saveStr('volume', t.value); }
-        else if (k === 'mute') { this.audio.setMuted(t.checked); const m = $('#mute'); if (m) m.textContent = t.checked ? '🔇' : '🔊'; }
+        else if (k === 'mute') { this.audio.setMuted(t.checked); const m = $('#mute'); if (m) m.textContent = t.checked ? 'Sound off' : 'Sound on'; }
         else if (k === 'minimap') { this.opts.minimap = t.checked; this.saveOpt('minimap', t.checked); this.applyOpts(); }
         else if (k === 'hud') { this.opts.hudOff = !t.checked; this.saveOpt('hudOff', this.opts.hudOff); document.body.classList.toggle('hud-off', this.opts.hudOff); }
         else if (k === 'units') { this.saveStr('units', t.value); this.applyUnits(); }

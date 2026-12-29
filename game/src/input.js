@@ -19,7 +19,7 @@ export class Input {
         this.onLockChange = () => { };
         this._unlockAt = 0;
         window.addEventListener('keydown', (e) => {
-            if (!this.enabled) return;
+            if (!this.enabled || e.target.closest?.('#controls-dialog')) return;
             if (e.repeat) return;
             const k = this.norm(e);
             // the Esc that releases the pointer lock must not also leave the office / close things
@@ -29,7 +29,7 @@ export class Input {
             if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
         });
         window.addEventListener('keyup', (e) => this.keys.delete(this.norm(e)));
-        window.addEventListener('blur', () => { this.keys.clear(); this.rmb = false; });
+        window.addEventListener('blur', () => { this.keys.clear(); this.flush(); this.rmb = false; if (this._ui) this.cancelTouch(); });
         // mouse look
         window.addEventListener('mousemove', (e) => {
             if (!this.lookAllowed) return;
@@ -87,7 +87,7 @@ export class Input {
     /** wire the on-screen touch buttons */
     bindTouch(root) {
         { // (round 6 note 38) iOS ignores user-scalable=no: block pinch / double-tap zoom outside the scrolling panels
-            const scrolls = (t) => t && t.closest && t.closest('#navpanel, .panel-inner, .pv-gallery, #cond-panel, #menu, #pause-menu, #achv-panel, #save-gallery, .dlg, #finale, .wm-list, .wm-tabs, .wm-rrow, .sp-card, .sp-panel');
+            const scrolls = (t) => t && t.closest && t.closest('#navpanel, .panel-inner, .pv-gallery, #cond-panel, #menu, #pause-menu, #controls-dialog, #achv-panel, #save-gallery, .dlg, #finale, .wm-list, .wm-tabs, .wm-rrow, .sp-card, .sp-panel');
             for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
             document.addEventListener('touchmove', (e) => { if (e.touches.length > 1 || !scrolls(e.target)) e.preventDefault(); }, { passive: false });
             let lastEnd = 0; document.addEventListener('touchend', (e) => { const n = performance.now(); if (n - lastEnd < 320 && !scrolls(e.target) && !(e.target.closest && e.target.closest('button, a, input, select, label'))) e.preventDefault(); lastEnd = n; }, { passive: false });
@@ -111,6 +111,10 @@ export class Input {
 
     cancelTouch() {
         this._tL = this.touchLook = this._pedal = null; this._stickRun = this._runToggle = false;
+        if (this._pedals) {
+            for (const p of Object.values(this._pedals)) { p.id = null; p.value = 0; p.reverse = null; }
+            this._pedals.brake.label.textContent = 'BRAKE';
+        }
         Object.assign(this.touch, { steer: 0, throttle: 0, brake: false, horn: false, run: false });
         Object.assign(this.touch.stick, { x: 0, y: 0, mag: 0, active: false }); this.keys.delete('KeyC'); this._hideStick();
         document.querySelector('[data-btn=run]')?.setAttribute('aria-pressed', 'false');
@@ -182,6 +186,26 @@ export class Input {
         };
         window.addEventListener('touchend', end); window.addEventListener('touchcancel', end);
     }
+    _readPedals() {
+        const { gas, brake } = this._pedals;
+        this._pedal = brake.value ? 'brake' : gas.value ? 'gas' : null;
+        this.touch.throttle = brake.value ? (brake.reverse ? -brake.value : 0) : gas.value;
+        this.touch.brake = brake.value && !brake.reverse ? brake.value : false;
+    }
+    // A press started in motion is a brake until release, even after a collision or at a red light.
+    // A fresh press from rest backs up. Only the car selects reverse, so the bike keeps its brake.
+    drivePedals(speed, immobilized = false) {
+        if (!this._pedals) return;
+        const { gas, brake } = this._pedals;
+        const blocked = immobilized || gas.value || this.keys.has('KeyW') || this.keys.has('ArrowUp') || this.keys.has('Space');
+        if (brake.value) {
+            if (blocked) brake.reverse = false;
+            else brake.reverse ??= speed === 0;
+            this._readPedals();
+        }
+        const cue = (brake.value ? brake.reverse : !blocked && speed === 0) ? 'REV' : 'BRAKE';
+        if (brake.label.textContent !== cue) brake.label.textContent = cue;
+    }
     _buildTouchUI(root) {
         const host = root.querySelector?.('#touch') || document.getElementById('touch'); if (!host || host.querySelector('.tstick')) return;
         const stick = document.createElement('div'); stick.className = 'tstick'; stick.innerHTML = '<div class="tknob"></div>'; host.appendChild(stick);
@@ -191,16 +215,25 @@ export class Input {
         host.appendChild(pedals);
         this._ui = { stick, knob: stick.firstChild, wheel };
         // analog pedals: pressure = how far up the pedal the thumb is (bottom ≈ 35 %, top = 100 %), slides with the thumb
+        this._pedals = {};
         for (const el of pedals.querySelectorAll('.tpedal')) {
-            const gas = el.dataset.pedal === 'gas', bar = el.querySelector('i');
+            const p = this._pedals[el.dataset.pedal] = { id: null, value: 0, label: el.querySelector('span') };
+            const bar = el.querySelector('i');
             const val = (t) => { const r = el.getBoundingClientRect(); return Math.max(0.35, Math.min(1, 0.35 + 0.65 * (r.bottom - t.clientY) / r.height * 1.15)); };
-            let id = null;
-            const set = (v) => { if (document.body.classList.contains('ui-modal')) v = 0; if (gas) this.touch.throttle = v; else { this.touch.throttle = -v; this.touch.brake = v > 0.5; } bar.style.transform = `scaleY(${v})`; el.classList.toggle('active', v > 0); this._pedal = v > 0 ? el.dataset.pedal : null; };
-            el.addEventListener('touchstart', (e) => { e.preventDefault(); const t = e.changedTouches[0]; id = t.identifier; set(val(t)); }, { passive: false });
-            el.addEventListener('touchmove', (e) => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === id) set(val(t)); }, { passive: false });
-            const up = (e) => { for (const t of e.changedTouches) if (t.identifier === id) { id = null; set(0); this.touch.brake = false; this.touch.throttle = 0; } };
+            const set = (v, id) => {
+                if (p.id !== null && p.id !== id) return;
+                if (document.body.classList.contains('ui-modal')) v = 0;
+                p.value = v; p.id = v ? id : null;
+                if (!v) p.reverse = null;
+                this._readPedals();
+                bar.style.transform = `scaleY(${v})`; el.classList.toggle('active', v > 0);
+            };
+            el.addEventListener('touchstart', (e) => { e.preventDefault(); const t = e.changedTouches[0]; set(val(t), t.identifier); }, { passive: false });
+            el.addEventListener('touchmove', (e) => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === p.id) set(val(t), t.identifier); }, { passive: false });
+            const up = (e) => { for (const t of e.changedTouches) if (t.identifier === p.id) set(0, t.identifier); };
             el.addEventListener('touchend', up); el.addEventListener('touchcancel', up);
-            el.addEventListener('mousedown', () => set(0.9)); el.addEventListener('mouseup', () => { set(0); this.touch.brake = false; }); el.addEventListener('mouseleave', () => { if (this._pedal === el.dataset.pedal) { set(0); this.touch.brake = false; } });
+            const mouseUp = () => { if (p.id === 'mouse') set(0, 'mouse'); };
+            el.addEventListener('mousedown', () => set(0.9, 'mouse')); el.addEventListener('mouseup', mouseUp); el.addEventListener('mouseleave', mouseUp);
         }
     }
     _showStick(mode, x, y) {

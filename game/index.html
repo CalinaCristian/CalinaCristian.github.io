@@ -10,6 +10,9 @@
     <title>Drive My CV — Cristian-Florin Călina</title>
     <link rel="icon" href="../public/favicon.ico">
     <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./menu.css">
+    <link rel="stylesheet" href="./pause.css">
+    <link rel="stylesheet" href="./world-map.css">
 </head>
 <body>
     <canvas id="gl"></canvas>
@@ -17,41 +20,93 @@
     <!-- ===== MENU ===== -->
     <div id="menu" class="overlay show">
         <div class="menu-card">
-            <div class="eyebrow">An interactive résumé</div>
-            <h1>Drive My CV</h1>
-            <p class="lead">Get behind the wheel in <b>Bucharest</b>, survive the traffic, visit every office where Cristian worked, then fly to <b>Seattle</b> and drive to Bellevue.</p>
-            <div id="achv-menu" data-achv-open title="Achievements &amp; completion"></div><!-- filled by achievements.js; in the page so the menu does not grow while it loads -->
-            <details class="controls-wrap"><summary>Controls</summary>
-            <script>if (matchMedia('(min-height: 900px) and (min-width: 900px)').matches) document.currentScript.parentElement.open = true; // tall screens: open before the first paint (main.js loads later)</script>
-            <div class="touch-instructions">Drag the left side to steer or walk, and the right side to look. Use the gas / brake pedals while driving. Tap Use to interact, 🚶 to get out or in, Map (top right) for the map and navigation, and ☰ for fast travel, the world map, position reset and settings. On foot, tap Run or push the movement stick to its edge to run.</div>
-            <div class="controls">
-                <div><kbd>W</kbd><kbd>S</kbd> drive · <kbd>A</kbd><kbd>D</kbd> steer</div>
-                <div><kbd>Space</kbd> brake · <kbd>H</kbd> horn (you'll need it)</div>
-                <div><kbd>E</kbd> enter office / refuel · <kbd>M</kbd> map &amp; navigation · <kbd>K</kbd> time, weather &amp; season · <kbd>C</kbd> look back · <kbd>L</kbd> headlights</div>
-                <div>hold <kbd>F</kbd> fast-travel to the next stop · <kbd>R</kbd> stuck? reset to the road</div>
-                <div>Mouse: click the view to look around (<kbd>Esc</kbd> frees the cursor) · <kbd>Enter</kbd> get out and walk (<kbd>Shift</kbd> run · <kbd>Space</kbd> jump) · <kbd>P</kbd> camera</div>
-                <div>Mind the speed limits, the cameras, the pedestrians and your fuel gauge.</div>
-            </div></details>
-            <div class="row">
-                <button id="continue" class="btn primary" data-continue hidden>▶ Continue</button>
-                <button id="start" class="btn primary">📖 New story</button>
-                <button id="worldmap-start" class="btn">🌍 World map <small>go anywhere · the story waits</small></button>
-                <button id="menu-settings" class="btn">⚙️ Settings</button>
-                <a class="btn ghost" href="../">Skip the game → classic CV</a>
-            </div>
-            <script>try { if (localStorage.getItem('dmcv.save.session')) document.getElementById('continue').hidden = false; } catch (e) { /* storage unavailable: save.js decides */ }</script>
-            <details id="spot-select"><summary>🏛️ Bonus: Tourist spots <small>(on foot)</small></summary></details><!-- filled by game-spots.js -->
-            <div class="row small">
-                <label>Quality <select id="quality"><option value="auto">Auto (recommended)</option><option value="ultra">Ultra</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low (mobile)</option></select></label>
-                <label>Time of day <select id="timeofday"><option value="real">Real time (default)</option><option value="dawn">Dawn</option><option value="rush">Rush 08:30</option><option value="noon">Noon</option><option value="day">Day</option><option value="sunset">Golden hour</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
-                <label>Weather <select id="weather"><option value="real">Real (default)</option><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="drizzle">Drizzle</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="storm">Storm</option></select></label>
-                <label>Mouse look <select id="lookmode"><option value="lock">Pointer lock (click the view)</option><option value="hold">Hold right button</option><option value="off">Off</option></select></label>
-                <label><input type="checkbox" id="opt-minimap"> Mini-map</label>
-                <button id="mute" class="icon-btn" title="Mute">🔊</button>
-            </div>
-            <p class="fine">Built with Three.js, vanilla JS and real Bucharest geography. Traffic facts from the TomTom Traffic Index 2025.</p>
+            <header class="title-header">
+                <span class="title-author">Cristian-Florin Călina</span>
+                <div id="achv-menu" data-achv-open title="Achievements &amp; completion"></div>
+            </header>
+            <main class="title-main">
+                <h1>Drive My <span>CV</span></h1>
+                <p class="lead">Follow my career from Bucharest to Seattle, one stop at a time.</p>
+                <nav class="title-actions" aria-label="Main menu">
+                    <button id="continue" data-continue hidden>Continue</button>
+                    <button id="start">New story</button>
+                    <button id="worldmap-start">World map</button>
+                    <button id="menu-controls" aria-haspopup="dialog" aria-controls="controls-dialog">Controls</button>
+                    <button id="menu-settings">Settings</button>
+                    <a href="../">Classic CV <span aria-hidden="true">↗</span></a>
+                </nav>
+                <script>try { if (localStorage.getItem('dmcv.save.session')) document.getElementById('continue').hidden = false; } catch (e) { /* storage unavailable: save.js decides */ }</script>
+                <div class="title-browse">
+                    <details class="title-chapters" name="browse"><summary>Chapters</summary><div id="chapter-select"></div></details>
+                    <details id="spot-select" name="browse"><summary>Tourist spots</summary></details>
+                </div>
+            </main>
+            <footer class="title-options" aria-label="Starting options">
+                <label>Quality <select id="quality"><option value="auto">Auto</option><option value="ultra">Ultra</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+                <label>Time of day <select id="timeofday"><option value="real">Real time</option><option value="dawn">Dawn</option><option value="rush">Rush 08:30</option><option value="noon">Noon</option><option value="day">Day</option><option value="sunset">Golden hour</option><option value="dusk">Dusk</option><option value="night">Night</option></select></label>
+                <label>Weather <select id="weather"><option value="real">Live</option><option value="clear">Clear</option><option value="cloudy">Cloudy</option><option value="drizzle">Drizzle</option><option value="rain">Rain</option><option value="snow">Snow</option><option value="fog">Fog</option><option value="storm">Storm</option></select></label>
+                <label>Mouse look <select id="lookmode"><option value="lock">Click to look</option><option value="hold">Hold right click</option><option value="off">Off</option></select></label>
+                <label class="title-mini"><input type="checkbox" id="opt-minimap"> Mini-map</label>
+                <button id="mute" title="Toggle sound">Sound on</button>
+            </footer>
         </div>
     </div>
+
+    <dialog id="controls-dialog" aria-labelledby="controls-title" closedby="any">
+        <form method="dialog"><h2 id="controls-title">Controls</h2><button autofocus>Close</button></form>
+        <div class="controls-body">
+            <section class="touch-guide">
+                <h3>Touch</h3>
+                <p>Drag on the left to steer or walk and on the right to look. Tap Run or push the stick to its edge to run.</p>
+                <p>Hold BRAKE to stop the car. Release it once stopped, then hold REV on the same pedal to reverse.</p>
+                <p>Stop and tap Get out. If another action appears, open Pause → Car &amp; actions → Get out of the car. Tap Get in at the driver’s door.</p>
+                <p>Tap Map to navigate. Open Pause for travel and settings, or for Drone and Photo mode when on foot.</p>
+            </section>
+            <section>
+                <h3>Moving around</h3>
+                <dl>
+                    <div><dt>Drive or walk</dt><dd><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</dd></div>
+                    <div><dt>Reverse</dt><dd><kbd>S</kbd> or <kbd>↓</kbd></dd></div>
+                    <div><dt>Brake or jump</dt><dd><kbd>Space</kbd></dd></div>
+                    <div><dt>Run</dt><dd>Hold <kbd>Shift</kbd></dd></div>
+                    <div><dt>Interact</dt><dd><kbd>E</kbd></dd></div>
+                    <div><dt>Get in or out</dt><dd><kbd>Enter</kbd> or <kbd>Num Enter</kbd></dd></div>
+                </dl>
+                <p>Stop before getting out. To get in, stand by the driver’s door. If there’s no nearby action, <kbd>E</kbd> also works for the car.</p>
+            </section>
+            <section>
+                <h3>Car</h3>
+                <dl>
+                    <div><dt>Horn</dt><dd><kbd>H</kbd></dd></div>
+                    <div><dt>Rear view</dt><dd>Hold <kbd>C</kbd></dd></div>
+                    <div><dt>Headlights</dt><dd><kbd>L</kbd></dd></div>
+                    <div><dt>Turn at a closure</dt><dd><kbd>U</kbd></dd></div>
+                    <div><dt>Reset to the road</dt><dd><kbd>R</kbd></dd></div>
+                    <div><dt>Tow if empty or call car on foot</dt><dd><kbd>T</kbd></dd></div>
+                    <div><dt>Return to car</dt><dd><kbd>V</kbd></dd></div>
+                </dl>
+            </section>
+            <section>
+                <h3>Navigation</h3>
+                <dl>
+                    <div><dt>Story district map or Explore world map</dt><dd><kbd>M</kbd></dd></div>
+                    <div><dt>Mini-map</dt><dd><kbd>N</kbd></dd></div>
+                    <div><dt>Travel to destination</dt><dd>Hold <kbd>F</kbd> for 1.2 s</dd></div>
+                    <div><dt>Time, weather and season</dt><dd><kbd>K</kbd></dd></div>
+                </dl>
+            </section>
+            <section>
+                <h3>View</h3>
+                <dl>
+                    <div><dt>Look around</dt><dd>Mouse</dd></div>
+                    <div><dt>Camera on foot</dt><dd><kbd>P</kbd></dd></div>
+                    <div><dt>Drone on foot</dt><dd><kbd>G</kbd></dd></div>
+                    <div><dt>Pause or release pointer</dt><dd><kbd>Esc</kbd></dd></div>
+                </dl>
+            </section>
+        </div>
+    </dialog>
+    <script>document.getElementById('menu-controls').addEventListener('click', () => document.getElementById('controls-dialog').showModal());</script>
 
     <div id="loading" class="overlay"><div class="spinner"></div><p>Generating the city…</p></div>
 
@@ -85,7 +140,7 @@
         <!-- touch controls -->
         <div id="touch">
             <div class="pad left"></div>
-            <div class="pad right"><button data-btn="jump" class="office-only" title="Jump" aria-label="Jump">Jump</button><button data-btn="run" class="office-only" title="Toggle running" aria-pressed="false">Run</button><button data-btn="horn" class="drive-only" title="Horn" aria-label="Horn">Horn</button><button data-btn="lookback" class="drive-only" title="Hold to look back" aria-label="Hold to look back">Rear</button><button data-btn="act" title="Interact / enter office / refuel">Use</button><button data-btn="foot" title="Get out / get in" aria-label="Get out / get in">🚶</button></div>
+            <div class="pad right"><button data-btn="jump" class="office-only" title="Jump" aria-label="Jump">Jump</button><button data-btn="run" class="office-only" title="Toggle running" aria-pressed="false">Run</button><button data-btn="horn" class="drive-only" title="Horn" aria-label="Horn">Horn</button><button data-btn="lookback" class="drive-only" title="Hold to look back" aria-label="Hold to look back">Rear</button><button data-btn="act" title="Interact or get in or out of the car">Use</button><button data-btn="foot" title="Get out / get in" aria-label="Get out / get in">Car</button></div>
         </div>
     </div>
 

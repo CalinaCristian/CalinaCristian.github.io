@@ -2,7 +2,8 @@ import {mountInspection} from './inspection.js';
 import * as THREE from '../vendor/three.module.min.js';
 import { loadProgress, saveProgress } from './chapters.js';
 import { STOPS, AIRPORTS, FACTS } from './data.js';
-import { buildWorld } from './world.js';
+import { buildWorld, preloadDistrict, cancelDistrictPreload } from './world.js';
+import { bindMenuPreload } from './menu-preload.js';
 import { Traffic } from './traffic.js';
 import { Player } from './player.js';
 import { DRIVER_HOLD } from './first-person-hands.js';
@@ -15,13 +16,12 @@ import { Navigator, fmtDist } from './nav.js';
 import { isTouch, clamp } from './util.js';
 import { Renderer3D } from './render.js';
 import { disposeDistrictScene } from './sceneResources.js';
-import { PhotoMode } from './photo.js';
+import { PhotoMode, canOpenGamePhoto } from './photo.js';
 import * as VEHICLES from './vehicles.js';
 import { initAchievements } from './achievements.js'; // spec 23 (progression): observes window.game
 import { save } from './save.js'; // progression, note 73
 import { resumeTravel, bootProfile, rememberLean, forgetLean, watchPage } from './fresh-page-travel.js';
 import { releaseAfterUpload } from './geobuild.js';
-import { districtFile } from './district-pack.js';
 import { createDinamoFootball } from './football.js';
 import { createRosettiBasketball } from './basketball.js';
 import { initExplore } from './explore.js'; // world-map hub, free roam ⇄ story (resume chip), drone — hooks listed in spec 10 (one mode since 2026-11-08)
@@ -105,13 +105,12 @@ class Game {
         this.applyOpts();
         document.addEventListener('click', (e) => { if (e.target.closest('#spot-ui [data-spot-use]') && this.state === 'spot' && !this._controlsModal && !this.spot?.spot?.ctx?.extras?.venueActivities?.active) this.input.actions.add('KeyE'); });
         $('#prompt')?.addEventListener('click', (e) => { if (e.target.closest('[data-act=uturn]')) this.uTurn(); });
-        // photo mode (spec 16): listens to P itself while drive / office / on foot
+        // Photo mode owns its P shortcut while walking, in an office or visiting a spot.
         try {
             this.photo = new PhotoMode({
                 renderer: this.renderer, getScene: () => (this.state === 'spot' ? this.spot?.spot?.scene : this.state === 'office' ? this.office?.scene : this.scene), getCamera: () => this.camera,
                 hud: this.hud, audio: this.audio, input: this.input,
-                canOpen: () => (this.state === 'office' || this.state === 'foot' || // (no photos from behind the wheel — round 6 note 36)
-                     (this.state === 'spot' && !this.spot?.ui?.panelOpen)) && !this.mapOpen && !this.hud.panelOpen,
+                canOpen: () => canOpenGamePhoto(this),
                 getInfo: () => (this.state === 'spot' && this.spot ? this.spot.photoInfo() : { place: this.state === 'office' ? this.office?.stop.company : document.getElementById('street')?.textContent, city: this.city?.id, timeZone: this.clock.timeZone, night: !!this.r3d.nightLights }),
                 onPhoto: (meta, shot) => this.onPhoto(meta, shot),
             });
@@ -140,6 +139,7 @@ class Game {
     }
 
     bindMenu() {
+        this.menuPreload = bindMenuPreload(this, $('#menu'), save, { preloadDistrict, cancelDistrictPreload });
         $('#start').addEventListener('click', () => this.newStory());
         $('#menu-settings')?.addEventListener('click', () => this.togglePause(true, 'settings'));
         this.renderMenuChapters();
@@ -149,7 +149,7 @@ class Game {
         // Continue (progression / save.js, note 73): restores the last session (position, mode, conditions)
         try { save.ready?.then?.(() => { const b = $('#continue'); if (b) { b.hidden = !save.hasSession?.(); b.onclick = () => save.restore(this); } this.prefetchDistrictPacks(); }); } catch (e) { console.warn('[save]', e); }
         $('#quality').addEventListener('change', (e) => { this.setQuality(e.target.value); });
-        $('#mute').addEventListener('click', (e) => { this.audio.setMuted(!this.audio.muted); e.target.textContent = this.audio.muted ? '🔇' : '🔊'; });
+        $('#mute').addEventListener('click', (e) => { this.audio.setMuted(!this.audio.muted); e.target.textContent = this.audio.muted ? 'Sound off' : 'Sound on'; });
         { const ws = $('#weather'); if (ws) { if (this.weatherOverride) ws.value = this.weatherOverride; ws.addEventListener('change', (e) => this.setRoamWeather(e.target.value === 'real' ? 'live' : e.target.value)); } }
         $('#timeofday')?.addEventListener('change', (e) => this.setRoamTime(({ real: 'now', sunset: 'golden' })[e.target.value] || e.target.value));
         $('#lookmode')?.addEventListener('change', (e) => { this.opts.look = e.target.value; this.saveStr('look', this.opts.look); this.input.setLookMode(this.opts.look); });
@@ -229,19 +229,9 @@ class Game {
         this.renderMenuChapters?.();
         return this.start(0);
     }
-    /** (spec 10 load budget, owner 2026-11-13) while the menu is open, the data packs of the districts the player most likely
-     *  enters next (the saved session's, and the first chapter not done yet) are downloaded at low priority into the HTTP
-     *  cache: the build worker's fetch of that pack then skips the download. Nothing else changes; a failure is ignored. */
-    prefetchDistrictPacks() {
-        const go = () => {
-            if (this.started || this.state !== 'menu') return;
-            const files = new Set(), add = (city, district) => { if (city && district && CITIES[city]?.districts?.[district]) files.add(districtFile(city, district)); };
-            const s = save.session; if (s) add(s.city, s.freeRoam?.district || s.district);
-            const next = this.chapters?.find(c => !this.progress?.done?.has(c.id)) || this.chapters?.[0]; if (next) add(next.city, next.district);
-            for (const f of files) fetch(new URL(`../data/${f}`, import.meta.url), { priority: 'low' }).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
-        };
-        if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 1500 }); else setTimeout(go, 500);
-    }
+    /** Warm one likely destination after save.ready, or the one chosen on the map. */
+    prefetchDistrictPacks() { this.menuPreload.suggest(); }
+    preloadPlace(place) { return this.menuPreload.request(place); }
     async start(chapterIdx = null) {
         if (this.started) return; this.started = true;
         $('#start').blur();
@@ -315,6 +305,8 @@ class Game {
         this.explore?.hooks?.abortDrone?.();
         const city = CITIES[id];
         if (!city || !city.districts?.[district]) throw new Error(`unknown district ${id}:${district}`);
+        this.spotsMod?.cancelSpotPreload?.();
+        this.r3d?.confirmArrival?.({kind:'district', id:district, city:id}, this.travelConditions().tod);
         this.disposeCity();
         this.city = city;
         this.chapter = null; this.ch = null; this.chapterIdx = -1; this.chapterDone = false; this.district = district;
@@ -405,6 +397,7 @@ class Game {
         this.setupClosures(city, world);
         this.loadPlaces(city, district); // note 9: the district's reachable places by category (world-data places.json)
         this.updateObjective();
+        await this.r3d.prepareArrival?.();
     }
 
     /** hand the loaded world to Renderer3D (scene, vegetation, player, real sun at the city, lamps); also used when

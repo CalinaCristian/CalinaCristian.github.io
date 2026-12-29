@@ -33,6 +33,25 @@ const SPOT_ICON = {
 };
 const DISTRICT_ICON = { grozavesti: '🎓', unirii: '⛲', romana: '🏢', floreasca: '🏫', pipera: '💼', otopeni: '✈️', seatac: '🛫', bellevue: '🏙️' };
 
+const editing = e => e.isComposing || e.target?.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName);
+
+// This capture listener runs before the search field can stop propagation.
+// Escape always dismisses the map. Letters in a focused field belong to it.
+export function worldMapKey(e, map, input) {
+    if (e.code !== 'Escape' && (editing(e) || (e.code !== 'KeyM' && e.code !== 'KeyF'))) return;
+    e.preventDefault();
+    e.stopPropagation();
+    map.close();
+    if (e.code === 'KeyF') input.keys?.add?.('KeyF');
+}
+
+// Scene models can supply a current plan for the map while retaining the
+// original OSM records and signed mesh cache in the loaded spot data.
+export function spotMapData(sp) {
+    const buildings = sp.ctx?.extras?.mapBuildings;
+    return buildings ? { ...sp.data, buildings } : sp.data;
+}
+
 export function initExplore(game) {
     if (!game || game.explore) return game?.explore;
     let busy = false, jumping = false, story = null, thumbDue = null;
@@ -92,7 +111,7 @@ export function initExplore(game) {
     function here() {
         const g = game;
         if (g.state === 'spot' && g.spot?.spot?.data) {
-            const sp = g.spot.spot, ctl = g.spot.ctl, d = sp.data;
+            const sp = g.spot.spot, ctl = g.spot.ctl, d = spotMapData(sp);
             let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
             for (const s of Object.values(d.spots || {})) for (const [x, z] of s.extent?.polygon || []) { x0 = Math.min(x0, x); z0 = Math.min(z0, z); x1 = Math.max(x1, x); z1 = Math.max(z1, z); }
             if (!(x1 > x0)) { x0 = ctl.x - 200; x1 = ctl.x + 200; z0 = ctl.z - 200; z1 = ctl.z + 200; }
@@ -149,6 +168,7 @@ export function initExplore(game) {
             const p = game.spot.spot.spawns[it.id]; return selectHere(p.x, p.z, { id: it.id, label: it.name });
         }
         api.destination = { kind: 'place', key: it.key, item: it, label: it.name, remote: true };
+        if (game.state === 'menu') game.preloadPlace?.(it);
         game.nav?.clear?.(); game.navManual = false; game.navInfo = null;
         return api.destination;
     }
@@ -401,13 +421,9 @@ export function initExplore(game) {
     // ------------------------------------------------------------------ keys (capture: before the game's Input)
     window.addEventListener('keydown', (e) => {
         if (e.repeat) return;
-        const typing = e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+        if (map.isOpen) return worldMapKey(e, map, game.input);
+        const typing = editing(e);
         const stop = () => { e.preventDefault(); e.stopPropagation(); };
-        if (map.isOpen) {
-            if (e.code === 'Escape' || e.code === 'KeyM') { stop(); map.close(); }
-            else if (e.code === 'KeyF' && !typing) { stop(); map.close(); game.input.keys?.add?.('KeyF'); }
-            return;
-        }
         if (game.mapOpen && e.code === 'KeyF' && !typing) { stop(); game.toggleMap(false); game.input.keys?.add?.('KeyF'); return; }
         if (typing || game.photo?.active || game._pauseOpen || game.hud?.panelOpen || game.condOpen || game.mapOpen) return;
         const st = game.state; if (!['drive', 'foot', 'spot'].includes(st) || (st === 'spot' && game.spot?.ui?.panelOpen)) return;

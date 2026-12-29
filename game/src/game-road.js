@@ -67,7 +67,7 @@ export class RoadMethods {
         }
         if (this.fuel <= 0 && v < 2.5) {
             if (input.take('KeyT') || input.take('KeyE')) this.towTruck();
-            return `<kbd>T</kbd> Out of fuel — call a tow truck → nearest station`;
+            return '<kbd>E</kbd> Call tow truck <small>· Out of fuel · Nearest station</small>';
         }
         return null;
     }

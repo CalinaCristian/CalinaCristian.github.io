@@ -2,21 +2,43 @@
 // dev flag, weather / season / time-of-day tables, fuel model constants, prices and fines, money formatting.
 import * as CITY_MOD from './cities.js';
 import * as MINIMAP from './minimap.js';
-import * as VEHICLES from './vehicles.js';
+import { makeVehicle } from './vehicles.js';
+import { PLAYER_CAR } from './vehicle-models.js';
 
 export const { MiniMap } = MINIMAP;
 /** the map category toggles shared with minimap.js' legend (MAP_FILTER; spec 12 Request) — own defaults until it is exported */
 // shared place-category filter (spec 12 Requests, note 81): `game.mapFilter` / minimap.js MAP_FILTER, keys cv landmark spot fuel shop park transit
 export const mapFilter = () => globalThis.game?.mapFilter ?? MINIMAP.MAP_FILTER;
 export const fkey = (cat) => (cat === 'business' ? 'shop' : cat);
-export const { makeVehicle } = VEHICLES;
+
+// A drive-up office visit can park the car before the first manual exit.
+// Both paths share one exterior, matching collision box and local plates.
+export function parkPlayerCar(game) {
+    const p = game.player, city = game.city.id;
+    let car = game.carBody;
+    if (!car || car.userData.kind !== PLAYER_CAR.kind || car.userData.city !== city) {
+        car?.removeFromParent?.();
+        car = game.carBody = makeVehicle(PLAYER_CAR.kind, PLAYER_CAR.paint, { instanced: true, city });
+        car.userData.parked = true;
+    }
+    car.position.set(p.x, p.surfY ?? 0.24, p.z);
+    car.rotation.set(0, p.heading, 0);
+    game.scene.add(car);
+    const { length, width } = car.userData;
+    game.carBox = { x: p.x, z: p.z, fx: p.fx, fz: p.fz, length, width };
+}
 
 export const $ = (s) => document.querySelector(s);
 export const { CITIES } = CITY_MOD;
 // chapters in districts (spec 10): feature-detected — without CHAPTERS the old continuous-map flow runs
 export const CHAPTERS = Array.isArray(CITY_MOD.CHAPTERS) && CITY_MOD.CHAPTERS.length && Object.values(CITIES).some(c => c.districts) ? CITY_MOD.CHAPTERS : null;
-/** dev tools (collision overlay on B) only on localhost or with ?dev */
-export const DEV = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)$/.test(location.hostname) || /[?&]dev\b/.test(location.search);
+/** The normal local preview has the same controls as the published site. */
+export function localDebug({ hostname, search }) {
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(hostname)) return false;
+    const flag = new URLSearchParams(search).get('dev');
+    return flag === '' || flag === '1';
+}
+export const DEV = localDebug(location);
 // ---------- weather (render agent exposes r3d.weather / setWeather / onWeatherChange; all feature-detected) ----------
 export const WEATHER_OVERRIDES = ['clear', 'cloudy', 'drizzle', 'rain', 'snow', 'fog', 'storm'];
 export const WX_ICON = { clear: '☀️', cloudy: '☁️', rain: '🌧️', snow: '🌨️', fog: '🌫️', storm: '⛈️' };
@@ -61,6 +83,8 @@ export const BAND_TEXT = {
     night: ['🌙 Night: light traffic', 'Empty streets — mind the speed cameras.'],
     normal: ['🚗 Traffic back to normal', ''],
 };
+
+export const CAR_EXIT_SPEED = 1.5; // m/s, in either direction
 
 // ---------- fuel model ----------
 export const TANK_L = 45;

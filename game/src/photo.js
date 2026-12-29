@@ -16,6 +16,12 @@ const FILTERS = [
 const FOV_MIN = 20, FOV_MAX = 90, ASPECT = 3 / 2, MAX_OUT = 1600, KEEP = 12;
 const CITY_LABEL = { bucharest: 'București', seattle: 'Seattle' };
 
+// Photo mode listens in the capture phase, before the active menu or dialog.
+export function canOpenGamePhoto(game) {
+    if (game._pauseOpen || game.condOpen || game.mapOpen || game.explore?.map?.isOpen || game.hud?.panelOpen) return false;
+    return game.state === 'office' || game.state === 'foot' || (game.state === 'spot' && !game.spot?.ui?.panelOpen);
+}
+
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const slug = (s) => String(s || 'photo').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'photo';
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -313,7 +319,7 @@ export class PhotoMode {
     }
     _touchDist(e) { const [a, b] = e.touches; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); }
     _key(e) {
-        if (e.repeat) return;
+        if (e.repeat || e.isComposing || e.target?.isContentEditable || e.target?.closest?.('#controls-dialog')) return;
         const typing = e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target !== this.q.zoom;
         if (typing) return;
         if (!this._active) {

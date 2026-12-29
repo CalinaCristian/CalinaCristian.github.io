@@ -1,6 +1,7 @@
 // Game methods: walkable spots (spots/index.js) — the menu list, entering / leaving a spot, its update and
 // pause handling, tour and photo hooks. Installed on Game.prototype by main.js (mixin).
 import { $, CITIES } from './game-common.js';
+import { cancelDistrictPreload } from './district-preload.js';
 
 export class SpotMethods {
 
@@ -31,7 +32,7 @@ export class SpotMethods {
         let box = $('#spot-select');
         if (!box) { const anchor = $('#chapter-select') || $('#start')?.parentElement; if (!anchor) return; box = document.createElement('details'); box.id = 'spot-select'; anchor.insertAdjacentElement('afterend', box); }
         const open = box.open;
-        box.innerHTML = `<summary>🏛️ Bonus: Tourist spots <small>(${list.length}, on foot)</small></summary>${this.spotGroupsHtml(list, { heading: 'h4' })}`;
+        box.innerHTML = `<summary>Tourist spots</summary>${this.spotGroupsHtml(list, { heading: 'h4' })}`;
         box.open = open;
         if (!document.getElementById('spot-select-css')) {
             const st = document.createElement('style'); st.id = 'spot-select-css';
@@ -49,7 +50,9 @@ export class SpotMethods {
         if (!entry) { this.hud.toast('🏛️ Not available', 'This tourist spot is not ready yet.', 'warn'); return false; }
         const conditions = this.travelConditions();
         this._spotBusy = true;
+        cancelDistrictPreload();
         this.applyRoamTime(conditions.tod, CITIES[entry.city]?.timeZone);
+        if (this.state === 'menu') this.r3d?.confirmArrival?.({kind:'spot',id,city:entry.city}, conditions.tod);
         this.audio.init(); this.audio.resume();
         this.photo?.close?.(); if (this.mapOpen) this.toggleMap(false);
         if (!this.spotReturn) {

@@ -8,7 +8,7 @@ import { laneOffset } from './traffic.js';
 import { CarScreen, canTravel, edgeSpeed, isMotorway, roadName, fmtDist, stepText, stepArrow, lanesDir, roadSideWidth, roadWidthAt } from './nav.js';
 import { clamp, angleDiff } from './util.js';
 import { chapterWaypointReached } from './chapter-waypoint.js';
-import { $, DEV, FUEL_ACC, FUEL_AERO, FUEL_GAME_MULT, FUEL_IDLE, FUEL_ROLL, GAL, money, PRICES, TANK_L } from './game-common.js';
+import { $, CAR_EXIT_SPEED, DEV, FUEL_ACC, FUEL_AERO, FUEL_GAME_MULT, FUEL_IDLE, FUEL_ROLL, GAL, money, PRICES, TANK_L } from './game-common.js';
 
 /** R reset with a GPS destination: a pose within 60° of the car's heading keeps its driving direction. */
 const RESET_KEEP_COS = 0.5;
@@ -212,7 +212,9 @@ export class DriveMethods {
         { const lk = input.takeLook(); player.applyLook(lk.dx, lk.dy, input.lookHeld, dt); }
         const empty = this.stations?.length > 0 && this.fuel <= 0;
         const prevSpeed = player.speed;
-        if (this.clamp && !this.clamp.paid) { // wheel clamp (RO, note 8): the car does not move until the fine is paid
+        const clamped = this.clamp && !this.clamp.paid;
+        if (clamped || this.refuel) input.drivePedals?.(prevSpeed, true); // no queued reverse when the forced stop ends
+        if (clamped) { // wheel clamp (RO, note 8): the car does not move until the fine is paid
             player.update(dt, { throttle: 0, brake: true, steer: 0 }, { maxSpeed: 38 }); player.speed = 0;
             if ((input.throttle > 0.2 || input.keys.has('KeyW') || input.keys.has('ArrowUp')) && !(this._clampToastT > performance.now())) { this._clampToastT = performance.now() + 4000; hud.toast('🔒 Wheel clamp', `Pay the fine to drive off: Esc → “Pay fine”${this.clamp.amount ? ` (${money(this.clamp.cur, this.clamp.amount)})` : ''}.`, 'warn'); }
         } else if (this.refuel) player.update(dt, { throttle: 0, brake: true, steer: 0 }, { maxSpeed: 38 });
@@ -224,7 +226,6 @@ export class DriveMethods {
         if (this.debug.overlay && this.frame % 6 === 0) this.updateDebugOverlay();
         if (input.take('KeyR')) this.resetPosition();
         if (this.holdToTravel(input, dt)) { this.fastTravelToObjective(); if (this.state !== 'drive') return; }
-        if (input.take('Enter') || input.take('NumpadEnter')) { if (this.exitCar()) return; }
         hud.update(dt, this.camera, city.id);
         traffic.situationalHudFrame();
         this.audio.engine(empty ? player.speed * 0.3 : player.speed, empty ? 0 : input.throttle, dt);
@@ -250,7 +251,7 @@ export class DriveMethods {
         if (!empty) { this.fuel = Math.max(0, this.fuel - burn * FUEL_GAME_MULT); this.stats.fuelReal += burn; }
         this.stats.dist += v * dt; this.stats.cleanDist += v * dt;
         if (this.stats.cleanDist > 5000 && hud.achievement('law-abiding')) this.audio.chime();
-        if (empty && !this.flags.emptyToast) { this.flags.emptyToast = true; hud.toast('⛽ Out of fuel!', 'Limping at walking pace. Press T to call a tow truck.', 'warn'); this.audio.blip(220, 0.4, 0.15); }
+        if (empty && !this.flags.emptyToast) { this.flags.emptyToast = true; hud.toast('Out of fuel', this.touch ? 'Stop and tap Call tow truck.' : 'Stop and press T to call a tow truck.', 'warn'); this.audio.blip(220, 0.4, 0.15); }
         if (this.fuel / TANK_L < 0.15 && this.fuel > 0 && !this.flags.lowFuel && this.stations?.length) { this.flags.lowFuel = true; hud.toast('⛽ Low fuel', 'Under 15% — find a gas station (M → Gas stations).', 'warn'); this.audio.blip(660, 0.2, 0.12); }
         if (this.fuel / TANK_L > 0.2) this.flags.lowFuel = false;
         // ---- speed limit / enforcement ----
@@ -294,33 +295,11 @@ export class DriveMethods {
         if (this.frame % 15 === 0) this.checkPassing(player);
         // ---- chapter waypoint (e.g. drive out of SeaTac to the I-5 junction) ----
         if (chapterWaypointReached(this, player, waypointNavigation)) this.completeChapter();
-        // ---- interactions (office > airport > refuel > tow) ----
-        let prompt = null;
-        for (const { stop, poi } of this.stopPois) {
-            const d = Math.hypot((poi.doorX ?? poi.x) - player.x, (poi.doorZ ?? poi.z) - player.z);
-            if (d < this.doorReach(poi) && v < 5) {
-                prompt = `<kbd>E</kbd> Enter <b>${stop.company}</b> ${this.visited.has(stop.id) ? '✓' : ''}`;
-                if (input.take('KeyE')) this.enterOffice(stop);
-            }
-        }
-        if (this.airport) {
-            const p = this.airport; const d = Math.hypot((p.doorX ?? p.x) - player.x, (p.doorZ ?? p.z) - player.z);
-            if (this.ch) {
-                // chapters: boarding completes the Otopeni chapter (card → flight → SeaTac)
-                if (!prompt && d < 90 && v < 6 && this.ch.stop === 'otopeni' && !this.chapterDone) {
-                    prompt = '<kbd>E</kbd> Board the flight to Seattle ✈️';
-                    if (input.take('KeyE')) this.completeChapter();
-                }
-            }
-        }
-        if (!prompt) prompt = this.updateClosures(dt);
-        if (!prompt) prompt = this.updateFuelStops(dt, v);
-        if (!prompt && this.stuckT > 2) prompt = '<kbd>R</kbd> Stuck? Reset to the road <small>(nearest lane, facing the traffic flow)</small>';
-        hud.prompt(prompt);
+        if (this.state !== 'drive' || this.driveInteractions(dt, v)) return;
         const st = this.r3d.stats;
         const perf = st ? ` · ${st.quality}${st.fps ? ` · ${st.fps} fps` : ''}` : '';
         const lookTxt = input.lookMode === 'lock' ? (input.locked ? 'mouse look (Esc frees)' : 'click to look') : input.lookMode === 'hold' ? 'right-drag look' : '';
-        hud.setHint(this.touch ? perf.trim() : `W/S drive · A/D steer · Space brake · H horn · C look back${lookTxt ? ' · ' + lookTxt : ''} · M map & nav · K time, weather & season · hold F fast travel · R reset · N mini-map · L lights · E enter/refuel · Enter get out${DEV ? ' · B colliders' : ''}` + perf);
+        hud.setHint(this.touch ? perf.trim() : `W/S drive · A/D steer · Space brake · E interact or get out when stopped${lookTxt ? ' · ' + lookTxt : ''} · M map · Hold F travel · Esc pause${DEV ? ' · B colliders' : ''}` + perf);
         // ---- HUD fuel / trip ----
         const frac = this.fuel / TANK_L;
         const fuelText = us ? `${Math.round(frac * 100)}% · ${(this.fuel / GAL).toFixed(1)} gal` : `${Math.round(frac * 100)}% · ${this.fuel.toFixed(1)} L`;
@@ -343,6 +322,46 @@ export class DriveMethods {
         const mq = this.r3d.stats?.quality || this.quality, mEvery = /medium/.test(mq) ? 3 : 2;
         const warm = player.mirrorWarm > 0; if (warm) player.mirrorWarm--;
         this.drawFrame({ mirror: warm || this.frame % mEvery === 1 });
+    }
+
+    /** E follows the visible action. Enter is a dedicated car shortcut even at an office or pump. */
+    driveInteractions(dt, v) {
+        const { input, player, hud } = this;
+        const direct = input.take('Enter') || input.take('NumpadEnter');
+        if (direct) {
+            input.take('KeyE');
+            if (this.exitCar()) return true;
+        }
+        // Finish a pump cycle even if the station is also within reach of an office or closure.
+        let prompt = this.refuel ? this.updateFuelStops(dt, v) : null;
+        if (!prompt && v < 5) for (const { stop, poi } of this.stopPois) {
+            const d = Math.hypot((poi.doorX ?? poi.x) - player.x, (poi.doorZ ?? poi.z) - player.z);
+            if (!Number.isFinite(d) || d >= this.doorReach(poi)) continue;
+            prompt = `<kbd>E</kbd> Enter <b>${stop.company}</b> ${this.visited.has(stop.id) ? '✓' : ''}`;
+            if (input.take('KeyE')) this.enterOffice(stop);
+            break;
+        }
+        const p = this.airport;
+        if (!prompt && p && v < 6 && this.ch?.stop === 'otopeni' && !this.chapterDone &&
+            Math.hypot((p.doorX ?? p.x) - player.x, (p.doorZ ?? p.z) - player.z) < 90) {
+            prompt = '<kbd>E</kbd> Board the flight to Seattle ✈️';
+            if (input.take('KeyE')) this.completeChapter();
+        }
+        if (!prompt) prompt = this.updateClosures(dt);
+        if (!prompt) prompt = this.updateFuelStops(dt, v);
+        // Never carry an unused press past a blocked prompt, a fuel stop or a moving car.
+        input.take('KeyU'); // a press outside the turn-around prompt must not turn the car at the next closure
+        input.take('KeyT');
+        const use = input.take('KeyE');
+        if (this.state !== 'drive') return true;
+        const canExit = !prompt && v <= CAR_EXIT_SPEED;
+        if (!prompt) {
+            if (use && this.exitCar()) return true;
+            if (canExit) prompt = '<kbd>E</kbd> Get out';
+            if (this.stuckT > 2) prompt = prompt ? prompt + ' <small>· <kbd>R</kbd> Reset to road</small>' : '<kbd>R</kbd> Reset to road';
+        }
+        hud.prompt(prompt, canExit ? 'Car' : 'Use');
+        return false;
     }
 
     /** Keep the cached request in step with the renderer after scene replacement as well as clock changes. */

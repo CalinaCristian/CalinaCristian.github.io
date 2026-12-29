@@ -4,8 +4,7 @@
 import { canTravel, isMotorway, roadName, fmtDist, stepText, stepArrow, roadSideWidth, roadWidthAt } from './nav.js';
 import { clamp, angleDiff } from './util.js';
 import { OnFootController } from './onfoot.js';
-import { $, makeVehicle, money, PRICES } from './game-common.js';
-import { PLAYER_CAR } from './vehicle-models.js';
+import { $, CAR_EXIT_SPEED, money, parkPlayerCar, PRICES } from './game-common.js';
 
 export class FootMethods {
     // ---------------------------------------------------------------- talking to people on foot (after round 6)
@@ -135,20 +134,17 @@ export class FootMethods {
 
 
     // ---------------------------------------------------------------------------------- on foot (spec 14)
-    /** Enter (touch: 🚶): get out on the driver's side; the car stays (hazards on) and is an obstacle for traffic */
+    /** Get out on the driver's side. The parked car stays with its hazards on. */
     exitCar() {
-        this.talkData(); // (preload the passers-by's lines)
         const P = this.player;
         if (this.state !== 'drive' || this.refuel) return false;
-        if (Math.abs(P.speed) > 1.5) { this.hud.toast('🚶 Stop first', 'Get out when the car is (almost) stopped.', 'warn'); return false; }
+        if (Math.abs(P.speed) > CAR_EXIT_SPEED) { this.hud.toast('Stop first', 'Brake before getting out of the car.', 'warn'); return false; }
+        this.talkData(); // preload the passers-by's lines
         this.photo?.close?.();
         P.speed = 0; P.steer = 0;
-        // the parked car: drawn by the shared fleet InstancedMeshes (the classic per-car meshes of the new models render as a grey veil over the view on foot)
-        if (!this.carBody) { this.carBody = makeVehicle(PLAYER_CAR.kind, PLAYER_CAR.paint, { instanced: true, city: this.city.id }); this.carBody.userData.parked = true; }
-        this.carBody.position.set(P.x, P.surfY ?? 0.24, P.z); this.carBody.rotation.set(0, P.heading, 0);
-        this.scene.add(this.carBody); this.setDriveRigShown(false);
-        const len = this.carBody.userData.length || 4.2, wid = this.carBody.userData.width || 1.8;
-        this.carBox = { x: P.x, z: P.z, fx: P.fx, fz: P.fz, length: len, width: wid };
+        parkPlayerCar(this);
+        this.setDriveRigShown(false);
+        const wid = this.carBox.width;
         if (!this.foot) this.foot = new OnFootController({ scene: this.scene, camera: this.camera, input: this.input, audio: this.audio });
         Object.assign(this.foot, { scene: this.scene, colliders: this.world.buildings, world: this.world, traffic: this.traffic, obstacles: () => (this.carBox ? [this.carBox] : []) });
         // driver's door: left side (left-hand drive), a bit ahead of the centre
@@ -160,7 +156,9 @@ export class FootMethods {
         if (!document.getElementById('onfoot-css')) { const st = document.createElement('style'); st.id = 'onfoot-css'; st.textContent = 'body.on-foot .pad button.office-only{display:inline-block}body.on-foot .pad button.drive-only{display:none}'; document.head.appendChild(st); }
         this.audio.stopEngine?.(); this.audio.blip(300, 0.06, 0.08);
         this.hud.setLimit(null, this.city.units === 'mph', false); this.hud.setSpeed(0);
-        if (!this.flags.footToast) { this.flags.footToast = true; this.hud.toast('🚶 On foot', this.touch ? 'Drag the left side to walk and the right side to look. Tap Run to run, ⤒ to jump, Use to interact, and 🚶 at the driver’s door to get in.' : 'WASD walk · Shift run · Space jump · mouse look · Enter at the driver\'s door to get back in · E enters offices.', 'intro'); }
+        if (!this.flags.footToast) { this.flags.footToast = true; this.hud.toast('On foot', this.touch ? 'Drag on the left to walk and on the right to look. Tap Get in at the driver’s door.' : 'WASD walk · Shift run · Space jump · E to get in at the driver’s door or interact nearby', 'intro'); }
+        this.hud.prompt(null);
+        if (this.touch) this.input.cancelTouch();
         this.input.flush();
         return true;
     }
@@ -255,6 +253,8 @@ export class FootMethods {
     carDoor() { const P = this.player, w = this.carBox?.width || 1.8; return { x: P.x + P.fz * (w / 2 + 0.4) + P.fx * 0.4, z: P.z - P.fx * (w / 2 + 0.4) + P.fz * 0.4 }; }
     enterCar() {
         this.endFoot();
+        this.hud.prompt(null);
+        if (this.touch) this.input.cancelTouch();
         if (this.clamp && !this.clamp.paid) this.hud.toast('🔒 Wheel clamp', `Pay ${this.clamp.amount ? money(this.clamp.cur, this.clamp.amount) : 'the fine'} to drive off: Esc → “Pay fine”.`, 'warn');
         this.state = 'drive'; this.input.flush(); this.frameClock.getDelta();
         this.audio.blip(420, 0.06, 0.08);
@@ -272,7 +272,7 @@ export class FootMethods {
         if (this.officeFromFoot) this.officeFromFoot = false;
     }
     updateFoot(dt) {
-        const { traffic, hud, input, city, world } = this, F = this.foot, P = this.player;
+        const { traffic, hud, input, city, world } = this, F = this.foot;
         if (input.take('KeyK')) { this.buildConditions(); this.toggleConditions(undefined, { any: true }); } // (K: time, weather & season — everyone)
         if (this.condOpen) { if (input.take('Escape')) this.toggleConditions(false); input.lookAllowed = false; input.flush(); this.updateClock(0); this.drawFrame(); return; }
         if (input.take('KeyM')) this.toggleMap(!this.mapOpen);
@@ -287,6 +287,7 @@ export class FootMethods {
         if (this.frame % 30 === 0) this.pollWeather();
         traffic.setHour(this.trafficHours());
         traffic.update(dt);
+        F.carryPose = this.basketball?.carryPose;
         F.update(dt);
         this.basketball?.updateFoot(dt);
         if (F.bumped && F.t - F.bumped < 0.1 && !this._bumpToast) { this._bumpToast = true; hud.toast('😬 Watch out', 'Cars don\'t stop for jaywalkers here.', 'warn'); setTimeout(() => { this._bumpToast = false; }, 6000); }
@@ -325,23 +326,36 @@ export class FootMethods {
         } else { hud.setObjective(this.objectiveLabel); hud.setNavLine(''); }
         if (this.ch?.waypoint && !this.chapterDone && this.objective?.waypoint && Math.hypot(this.objective.x - F.x, this.objective.z - F.z) < 30) this.completeChapter();
         if (this.frame % 15 === 0) this.checkPassing(F);
-        // prompts: get in > office door
-        let prompt = null;
-        const door = this.carDoor();
-        if (Math.hypot(door.x - F.x, door.z - F.z) < 3) { prompt = '<kbd>Enter</kbd> Get in'; if (input.take('Enter') || input.take('NumpadEnter') || input.take('KeyE')) { this.enterCar(); hud.prompt(null); return; } }
-        if (!prompt) for (const { stop, poi } of this.stopPois) {
-            const d = Math.hypot((poi.doorX ?? poi.x) - F.x, (poi.doorZ ?? poi.z) - F.z);
-            if (d < 7) { prompt = `<kbd>E</kbd> Walk into <b>${stop.company}</b> ${this.visited.has(stop.id) ? '✓' : ''}`; if (input.take('KeyE')) { hud.prompt(null); this.enterOffice(stop); return; } }
-        }
-        // E — talk to a passer-by (after round 6): the nearest pedestrian in front within reach stops and answers
-        if (!prompt) { const ped = this.talkTarget(F); if (ped) { prompt = `<kbd>E</kbd> Talk to ${ped.talkWho || 'them'}`; if (input.take('KeyE')) this.talkToPed(ped, F); } }
-        this.streetChatter(F, dt);
-        if (!prompt && Math.hypot(P.x - F.x, P.z - F.z) > 25) prompt = null;
-        input.take('Enter'); input.take('KeyE');
-        hud.prompt(prompt);
+        if (this.state !== 'foot' || this.footInteractions(dt)) return;
         const lookTxt = input.lookMode === 'lock' ? (input.locked ? 'mouse look (Esc frees)' : 'click to look') : input.lookMode === 'hold' ? 'right-drag look' : 'A/D turn';
-        hud.setHint(this.touch ? '' : `On foot · WASD walk · Shift run · Space jump · ${lookTxt} · Enter at the car: get in · V back to car · T call car · E office · R sidewalk · M map · K time, weather & season · G drone`);
+        hud.setHint(this.touch ? '' : `WASD walk · Shift run · Space jump · E interact or get in · ${lookTxt} · V return to car · T call car · M map · Esc pause`);
         { const now = performance.now(); if (this.opts.minimap && now - (this._mapDrawn || 0) >= (this.touch ? 100 : 33)) { this._mapDrawn = now; this.drawMiniAt(F.x, F.z, F.heading, 0.3); } }
         this.drawFrame();
+    }
+    /** The driver’s door takes priority when it overlaps a nearby office or pedestrian. */
+    footInteractions(dt) {
+        const { foot: F, input, hud } = this;
+        const direct = input.take('Enter') || input.take('NumpadEnter');
+        const use = input.take('KeyE');
+        let prompt = null;
+        const door = this.carDoor();
+        const atDoor = Math.hypot(door.x - F.x, door.z - F.z) < 3;
+        if (atDoor) {
+            prompt = '<kbd>E</kbd> Get in';
+            if (direct || use) { this.enterCar(); return true; }
+        }
+        if (!prompt) for (const { stop, poi } of this.stopPois) {
+            const d = Math.hypot((poi.doorX ?? poi.x) - F.x, (poi.doorZ ?? poi.z) - F.z);
+            if (d < 7) {
+                prompt = `<kbd>E</kbd> Walk into <b>${stop.company}</b> ${this.visited.has(stop.id) ? '✓' : ''}`;
+                if (use) { hud.prompt(null); this.enterOffice(stop); return true; }
+                break;
+            }
+        }
+        // E — talk to a passer-by (after round 6): the nearest pedestrian in front within reach stops and answers
+        if (!prompt) { const ped = this.talkTarget(F); if (ped) { prompt = `<kbd>E</kbd> Talk to ${ped.talkWho || 'them'}`; if (use) this.talkToPed(ped, F); } }
+        this.streetChatter(F, dt);
+        hud.prompt(prompt, atDoor ? 'Car' : 'Use');
+        return false;
     }
 }

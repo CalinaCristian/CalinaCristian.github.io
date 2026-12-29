@@ -14,7 +14,7 @@ import { playChapterTransition } from './transition.js';
 import { save } from './save.js';
 import { leaveForFreshPage } from './fresh-page-travel.js';
 import { chapterStartPose } from './chapter-start.js';
-import { $, CITIES, FUEL_AERO, FUEL_GAME_MULT, FUEL_IDLE, FUEL_ROLL, GAL, makeVehicle, money, TANK_L, WEATHER_OVERRIDES } from './game-common.js';
+import { $, CITIES, FUEL_AERO, FUEL_GAME_MULT, FUEL_IDLE, FUEL_ROLL, GAL, money, parkPlayerCar, TANK_L, WEATHER_OVERRIDES } from './game-common.js';
 
 export class StoryMethods {
     /** free roam in a district: the car at the district's chapter start, no objective, no chapter cards / story progress */
@@ -355,10 +355,7 @@ export class StoryMethods {
         if (this.officeFromFoot) this.foot.exit();
         else {
             this.player.speed = 0;
-            if (!this.carBody) { this.carBody = makeVehicle('hatch', '#1e3a8a', { instanced: true, city: this.city.id }); this.carBody.userData.parked = true; }
-            const p = this.player;
-            this.carBody.position.set(p.x, p.surfY ?? 0.24, p.z); this.carBody.rotation.set(0, p.heading, 0); this.scene.add(this.carBody);
-            this.carBox = { x: p.x, z: p.z, fx: p.fx, fz: p.fz, length: this.carBody.userData.length || 4.2, width: this.carBody.userData.width || 1.8 };
+            parkPlayerCar(this);
         }
         this.setDriveRigShown(false);
         this._officePresentedAt = null; this._officeFPSAcc = this._officeFPSN = 0;

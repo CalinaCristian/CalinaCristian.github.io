@@ -19,6 +19,8 @@ import { WILBURTON_STATION } from './bellevue-guideway.js';
 import { applyBrioHeights } from './bellevue-brio.js';
 import { applyBuildingReview } from './building-review.js';
 import { keepPatriaCourtyard } from './patria-parts.js';
+import { fitAvenueCourt } from './bellevue-avenue.js';
+import { assignCatargiuShops, catargiuRemainder } from './romana-rooflines.js';
 import { addLeuUpperFloors } from './landmarks/leu-a.js';
 import { applySourceColours } from './building-colours.js';
 import { WALL_TAGS } from './district-wall-tags.js';
@@ -26,6 +28,9 @@ import { BUILDING_TAG_SUPPLEMENT } from './building-tag-supplement.js';
 import { applyEntranceCanopies } from './underpass-mouths.js';
 import { applySeatacCanopies } from './seatac-canopies.js';
 import { applySeatacMemorial } from './seatac-memorial.js';
+import { applyMemorialPlot } from './seatac-memorial-plot.js';
+import { applyBowLake } from './seatac-bow-lake.js';
+import { fitSeatacService } from './seatac-service-buildings.js';
 import { applyBoardingRamp } from './seatac-walkway.js';
 import { applyFuelCanopyReview } from './fuel-canopy-review.js';
 import { BoxGrid, Y, centroid, isMotorwayTrunk, landmarksModule, setProgress, shoulderOf, signedArea, tick, undelta } from './world-shared.js';
@@ -331,6 +336,7 @@ export async function buildBuildingsLandmarks(ctx) {
     for (const b of bRecs) { const rh = reviewedCarParkHeight(b.sourceId, b.heightSourceCode); if (rh && (!b.roofProfile || (b.roofProfile.shape === 'flat' && b.roofProfile.heightSource === 'style estimate'))) { b.h = rh; if (b.roofProfile) b.roofProfile = { ...b.roofProfile, totalM: rh, eavesM: rh, heightSource: 'street-level review estimate' }; } } // (r2: car-park storeys counted from the street: car-parks.js)
     applySeatacCanopies(districtKey, bRecs, data.buildingSourceTags);
     applySeatacMemorial(districtKey, bRecs, data.buildingSourceTags);
+    applyMemorialPlot(districtKey, bRecs, data, cellOf, city.env?.grass);
     applyBoardingRamp(districtKey, bRecs, data.buildingSourceTags);
     const fuelCanopyReview = applyFuelCanopyReview(city.id + '-' + distId, bRecs, data.buildingIds); // (r2: reviewed open fuel roofs the pack draws as blocks: fuel-canopy-review.js)
     const entranceCanopies = applyEntranceCanopies(city.id + '-' + distId, bRecs, data.buildingIds); // (grozavesti-7: an OSM roof over a metro entrance is an open canopy, underpass-mouths.js)
@@ -351,6 +357,8 @@ export async function buildBuildingsLandmarks(ctx) {
         if(b.passages.length)b.passageSolids=passageSolids(b.ring,b.holes,b.minH,b.h,b.passages);
     };
     for(const b of bRecs)configurePassages(b);
+    applyBowLake(districtKey, bRecs, data.buildingSourceTags, additions);
+    fitSeatacService(districtKey, bRecs, data.buildingSourceTags, additions);
     // Source-policy contacts are audited against the actual low passage voids.
     // Legacy data retains its historical clearance behaviour until rebuilt.
     let bShrunk = 0, bDropped = 0; const clearanceAudit = [];
@@ -562,12 +570,20 @@ export async function buildBuildingsLandmarks(ctx) {
         }
     }
     if (districtKey === 'bucharest-unirii') keepPatriaCourtyard(bRecs, data.buildingSourceTags);
+    if (districtKey === 'seattle-bellevue') fitAvenueCourt(bRecs);
     // ---- overlapping source buildings (building-overlap.js): a lower building is cut to stop at a taller one's walls
     const overlapCuts = { pairs: 0, cut: 0, removedM2: 0, skipped: {}, samples: [] };
     {
         const plan = buildPool ? await planOverlapCutsParallel(bRecs, buildPool) : planOverlapCuts(bRecs);
         for (const q of plan.skipped) overlapCuts.skipped[q.reason] = (overlapCuts.skipped[q.reason] || 0) + 1;
         for (const cut of plan.cuts) {
+            if (districtKey === 'bucharest-romana' && cut.lower.sourceId === 'w363435530') {
+                const remainder = catargiuRemainder(cut.lower, cut.tallers);
+                if (remainder) {
+                    cut.pieces = [remainder];
+                    assignCatargiuShops(cut.lower,cut.tallers,data,str,bRecs.length);
+                }
+            }
             const L = cut.lower; overlapCuts.pairs += cut.tallers.length; overlapCuts.removedM2 += cut.removedM2;
             if (overlapCuts.samples.length < 40 || L.assembly) overlapCuts.samples.push({ lower: L.sourceId ?? L.i, tallers: cut.tallers.map(t => t.sourceId ?? t.i), overlapM2: Math.round(cut.overlapM2), pieces: cut.pieces.length, ...(L.assembly ? { assemblyMember: true, at: [Math.round(L.c?.[0] ?? (L.x0 + L.x1) / 2), Math.round(L.c?.[1] ?? (L.z0 + L.z1) / 2)], h: L.h } : {}) });
             L.skip = true; L.overlapCutBy = cut.tallers.map(t => t.i); overlapCuts.cut++;
@@ -588,6 +604,7 @@ export async function buildBuildingsLandmarks(ctx) {
     const roofPrefetch = buildPool ? buildPool.roofMeshes(bRecs.filter(b => !b.skip && !b.canopy && !b.seatacMemorial && b.roofProfile && !data.buildingRoofSurfaces?.[b.i]).map(b => ({ key: b, ring: b.ring, holes: b.holes, profile: b.roofProfile }))).catch(err => (console.warn('[world] roof workers failed, meshing here', err), null)) : null;
     const buildingIndex = (index, x, z) => {
         const b = bRecs[index];
+        if (b?.tenantParts) return b.tenantParts.find(i=>pointInPolygon(x,z,bRecs[i].ring)) ?? index;
         if (b?.assemblyParts) return b.assemblyParts.find(i => { const p = bRecs[i]; return p.minH === 0 && pointInPolygon(x ?? b.c[0], z ?? b.c[1], p.ring); }) ?? b.assemblyPrimary;
         return b?.coveredBy ?? index;
     };

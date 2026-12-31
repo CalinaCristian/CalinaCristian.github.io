@@ -13,7 +13,7 @@
 // ============================================================================
 import * as THREE from '../vendor/three.module.min.js';
 import { collideBuildings } from './world-collide.js';
-import { clamp } from './util.js';
+import { clamp, pointInPolygon } from './util.js';
 import { makeWalkBody } from './first-person-walk.js';
 
 const EYE = 1.65, R = 0.3, WALK = 1.7, RUN = 4.6, JUMP_V = 4.4, G = 9.8, STEP = 0.7; // (after round 6: hills / kerbs / canal copings no longer stop you dead; a jump clears ≈ 1 m)
@@ -46,7 +46,18 @@ export class OnFootController {
     groundAt(x, z, y) {
         if (this.groundAtFn) return this.groundAtFn(x, z, y);
         const w = this.world;
-        if (w?.roadHeight) { try { const h = w.roadHeight(x, z, { y }); if (Number.isFinite(h)) return Math.max(0, h); } catch { /* ignore */ } }
+        if (w?.roadHeight) {
+            try {
+                let h=w.roadHeight(x,z,{y});
+                if (Number.isFinite(h)) {
+                    if (w.entranceSteps?.length) for (const step of w.entranceSteps) {
+                        if (step.h>h && Math.abs(x-step.x)<=step.r && Math.abs(z-step.z)<=step.r &&
+                            pointInPolygon(x,z,step.poly)) h=step.h;
+                    }
+                    return Math.max(0,h);
+                }
+            } catch { /* ignore */ }
+        }
         return 0;
     }
     update(dt) {

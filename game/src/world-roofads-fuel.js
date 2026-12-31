@@ -3,6 +3,7 @@
 //  (moved out of world.js' buildWorld, spec 22: the same statements, run as one step of the build)
 // ============================================================================
 import { sourceTransitShelterDecision } from './source-transit-shelter.js';
+import { uniriiPlatform, furnishUniriiPlatform, mappedPlatformDecision } from './unirii-platform.js';
 import { pointInPolygon } from './util.js';
 import { rgb } from './geobuild.js';
 import { emitFuelForecourt } from './fuel-forecourt.js';
@@ -108,7 +109,13 @@ export async function buildRoofAdsFuel(ctx) {
         const poi = { id: 'osm' + pois.length, kind, sub, label, brand: seenFuel && brand ? seenFuel : brand, x, z, doorX: x, doorZ: z, color: ks.color, icon: sub.startsWith('cafe') ? '☕' : sub === 'atm' ? '🏧' : ks.icon, // (unirii-small: a mapped ATM is an ATM on the map, not a bank)
              visited: false, h: 4, w: 4, d: 4, interactive: false, building: bIdx };
         pois.push(poi);
-        if (kind === 'busstop') { poi.shelterModel = sourceTransitShelterDecision(data, poiIndex); transitShelterAudit.push({ poiId: poi.id, ...poi.shelterModel }); }
+        if (kind === 'busstop') {
+            const decision = sourceTransitShelterDecision(data, poiIndex);
+            const bays = city.id === 'bucharest' && distId === 'unirii' && decision.emitInferred && uniriiPlatform(x,z,bRecs);
+            if (bays) furnishUniriiPlatform(bays,cellOf,propColl);
+            poi.shelterModel = bays ? mappedPlatformDecision(bays,poiIndex) : decision;
+            transitShelterAudit.push({ poiId: poi.id, ...poi.shelterModel });
+        }
         if (kind === 'fuel') { // the pump is reached from the street: door at the kerb of the nearest drivable lane
             const okLane = (q) => q.drivable && !q.virtual && !q.tunnel && !/motorway|_link/.test(q.type) && Math.abs(q.ya) < 0.3 && Math.abs(q.yb) < 0.3;
             const dn = nearestEdge(x, z, (q) => okLane(q) && q.type !== 'service', 60) || nearestEdge(x, z, okLane, 150); // a street, not the forecourt's own service lane

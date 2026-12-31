@@ -306,18 +306,37 @@ export function bOrhideeaSign(b) {
 // (0.75 of the head, from the panorama's proportions) and every band height are estimates; the 30 m top is OSM's.
 const TOWER_RING = [[3.21,4.61],[1.53,5.4],[-0.3,5.61],[-2.12,5.21],[-3.69,4.24],[-4.87,2.82],[-5.53,1.1],[-5.59,-0.75],[-5.05,-2.52],[-3.96,-4.02],[-2.39,-5.11],[-0.6,-5.59],[1.24,-5.49],[2.96,-4.78],[4.35,-3.57],[5.27,-1.97],[5.62,-0.16],[5.37,1.67],[4.53,3.32]];
 export function bWaterTower(b) {
-    const ST = '#b7ae9c', ST2 = '#a69d8b', TR = '#c6bead', WIN = '#3a3833', r = 4.2, sh = 21.6;
-    b.cyl(0, 0, 0, r, r * 1.04, sh, ST, 20);
-    // (single quads and one pilaster per edge: the Grozăvești frame budget has no headroom)
-    const pan = (a, rr, y, w, h, col) => { const c = Math.cos(a), s = Math.sin(a), tx = -s * w / 2, tz = c * w / 2, x = c * rr, z = s * rr;
-        b.quad([x - tx, y, z - tz], [x + tx, y, z + tz], [x + tx, y + h, z + tz], [x - tx, y + h, z - tz], col, 'm', [c, 0, s]); };
-    b.pilasters(ellipse(0, 0, r * 1.02, r * 1.02, 8), 0.6, sh, 2 * r * 1.02 * Math.sin(Math.PI / 8), 0.55, 0.16, ST2, { every: 2 });
-    for (let y = 2.4; y < sh - 1; y += 2.75) { pan(Math.PI / 2, r + 0.03, y, 0.62, 1.3, WIN); pan(Math.PI, r + 0.03, y + 1.2, 0.5, 1.0, WIN); } // one row of small windows
+    const ST = '#b7ae9c', ST2 = '#b39d87', TR = '#c6bead', WIN = '#3a3833', r = 4.2, sh = 21.6;
+    // The old tower has dark aggregate infill and lighter pilasters. See grozavesti-yards.md.
+    b.cyl(0, 0, 0, r, r * 1.04, sh, '#947f70', 20, {open:true});
+    const radius = y => r * (1.04 - .04 * y/sh);
+    const pan = (a, d, y, w, h, col) => {
+        const c = Math.cos(a), s = Math.sin(a);
+        const p = (u,v) => [(radius(v)+d)*c-s*u,v,(radius(v)+d)*s+c*u];
+        b.quad(p(-w/2,y),p(w/2,y),p(w/2,y+h),p(-w/2,y+h),col,'m',[c,0,s]);
+    };
+    for (let i=0;i<12;i++) {
+        const a=i*Math.PI/6;
+        pan(a,.026,.18,.62,sh-.18,ST2);
+        if (i<2 || i>7) continue;
+        for (let j=0;j<7;j++) {
+            const y=1.85+2.9*j;
+            pan(a,.067,y,.52,1.19,WIN);
+            pan(a,.094,y-.14,.68,.14,TR);
+        }
+    }
+    for (const y of [.3,6.4,12.23,18.03,21.23]) b.cyl(0,y,0,radius(y)+.086,radius(y)+.02,.22,TR,20,{open:true});
     b.cyl(0, sh, 0, 5.15, r * 1.04, 1.4, TR, 20);                                     // corbel out to the tank head
     const k = TOWER_RING.map(([x, z]) => [x * 0.985, z * 0.985]);
-    b.prism(TOWER_RING, sh + 1.4, 28.4, ST); b.cornice(TOWER_RING, sh + 1.4, 0.4, 0.12, TR);
+    // The 19-sided overhanging drum extends beyond the round shoulder. Close the soffit.
+    b.prism(TOWER_RING, sh + 1.4, 28.4, ST, { bottom:true }); b.cornice(TOWER_RING, sh + 1.4, 0.4, 0.12, TR);
     b.cornice(TOWER_RING, 28.4, 0.5, 0.2, TR); b.prism(k, 28.9, 29.3, ST2);              // crown parapet
-    for (let i = 0; i < 10; i++) pan(i / 10 * Math.PI * 2 + 0.3, 5.66, 25.1, 1.0, 1.0, WIN); // round windows of the head (square quads)
+    // Circular lights in the drum. One octagonal fan, kept within the existing batch.
+    for (let i = 0; i < 10; i++) {
+        const a = i / 10 * Math.PI * 2 + .3, c = Math.cos(a), s = Math.sin(a);
+        const pt = u => [c*5.66 - s*.51*Math.cos(u), 25.6+.51*Math.sin(u), s*5.66 + c*.51*Math.cos(u)];
+        for (let j = 1; j < 7; j++) b.tri(pt(0),pt(j*Math.PI/4),pt((j+1)*Math.PI/4),WIN,'m',[c,0,s]);
+    }
     b.cone(0, 28.9, 0, 5.0, 1.1, '#8d877c', 16);                                     // low cone roof behind the parapet (OSM roof:shape=cone)
     b.col(0, 0, r, r, 0, { y0: 0, y1: sh }); b.colPolygon(TOWER_RING, { y0: sh, y1: 30 });
 }

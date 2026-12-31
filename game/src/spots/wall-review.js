@@ -6,11 +6,13 @@ import { FREMONT_PERMIT_HEIGHTS } from './fremont-permit-heights.js';
 import { cismigiuFloors } from './reviewed-floors.js';
 import { IZVOR_BLOCKS } from './izvor-blocks.js';
 import { SABINELOR } from './sabinelor-profiles.js';
+import { JUSTITIEI_WEST, justitieiFootprint, justitieiTrees } from './justitiei-west.js';
 import { CISMIGIU_STREETS, EFORIE_STREETS } from './cismigiu-streets.js';
 import { PATRIA, PATRIA_PARTS } from '../patria-parts.js';
 import { INVENTORY } from '../bucharest-inventory.js';
 import { SHARED_CENTRE } from './shared-centre.js';
 import { OLD_TOWN_PROFILES } from './old-town-profiles.js';
+import { OLD_TOWN_STREET_HEIGHTS } from '../building-review-street-heights.js';
 
 // Keep just the shared, reviewed measurements here so that a direct visit
 // needn't import the district register. The cache test checks every value
@@ -132,7 +134,8 @@ const VISIT_HEIGHTS = {
         w658009165: { h:5, floors:1, roofShape:'hipped' },
         w658009167: { h:5, floors:1, roofShape:'hipped' },
         w658009172: { h:13, floors:3, roofShape:'hipped' },
-        w658204333: { h:7, floors:2, roofShape:'hipped' },
+        w658204333: { h:11.35, floors:2, roofShape:'skillion' },
+        w658220828: { h:3.75, floors:1, roofShape:'flat' },
         w657436897: { h:6, floors:2, roofShape:'hipped' },
         // The three adjoining wings at Coposu 1A–C share a total height and floor count in ARCEN.
         w658450489: { h:22, floors:7, roofShape:'hipped' },
@@ -153,6 +156,11 @@ const VISIT_HEIGHTS = {
         w414194643: 6.5,
     },
     'buc-parliament': {
+        w239902333: JUSTITIEI_WEST,
+        w563983986: { h:12.8, floors:4, roofShape:'flat', home:true,
+            matches:b=>b.backdrop && b.poly?.length===7 && b.poly[3][0]===-1000.9 && b.poly[4][1]===499 &&
+                !b.holes?.length && !b.roof && !b.roofTags && b.roofH==null && !b.estimatedRoof &&
+                b.estimatedLevels==null && !b.shop && !b.amenity },
         ...SABINELOR,
         ...IZVOR_BLOCKS,
         ...SOUTH_OFFICES_AND_FLATS,
@@ -201,9 +209,19 @@ const VISIT_HEIGHTS = {
     },
 };
 
+// Only the single-volume outlines checked in both extracts. A new
+// roof tag, source level or separate part supersedes the whole estimate.
+for (const [id, r] of Object.entries(OLD_TOWN_STREET_HEIGHTS)) {
+    VISIT_HEIGHTS['buc-old-town'][id] ??= {
+        h:r.h, floors:r.levels, roofShape:r.roofShape || r.roof,
+        matches:b => b.estimatedLevels == null && !b.estimatedRoof && !b.roof && !b.roofTags && b.roofH == null,
+    };
+}
+
 // The inventory is shared with the drive, but a survey pin can be used
 // only in the extracts where it was checked. Prefer any individual model.
 for (const [id,pin,scenes,,k,h,floors,rise,use] of INVENTORY) {
+    if (!scenes) continue;
     for (const scene of scenes.split(',')) {
         VISIT_HEIGHTS[scene][id] ??= {pin,k,h,floors,roofShape:rise ? 'hipped' : 'flat',
             home:use==='home',office:use==='office'};
@@ -215,7 +233,7 @@ for (const [id,pin,scenes,,k,h,floors,rise,use] of INVENTORY) {
 export function spotHeightData(data) {
     const heights = VISIT_HEIGHTS[data.id];
     if (!heights) return data;
-    let buildings;
+    let buildings, trees;
     for (const [i,b] of data.buildings.entries()) {
         const shared = SHARED_CENTRE[b.id];
         const review = heights[b.id] ?? (shared?.accepts(data.id,b) ? shared : null);
@@ -248,14 +266,21 @@ export function spotHeightData(data) {
                     p.minLv!=null || p.estimatedHeight!=null || p.roofH!=null || p.roofTags || p.roof;
             })) continue;
         }
+        let source = b;
+        if (review === JUSTITIEI_WEST) {
+            const poly = justitieiFootprint(data,b);
+            if (!poly) continue;
+            source = { ...b, poly };
+            if (data.trees) trees = justitieiTrees(data.trees);
+        }
         buildings ??= data.buildings.slice();
-        buildings[i] = { ...b, estimatedHeight: height };
+        buildings[i] = { ...source, estimatedHeight: height };
         if (review.pin) buildings[i].inventoryPin = review.pin;
         if (review.floors) buildings[i].reviewedFloors = review.floors;
         if (review.roofShape && !b.roof && !b.roofTags?.['roof:shape'] && !b.estimatedRoof)
             buildings[i].estimatedRoof = review.roofShape;
     }
-    return buildings ? { ...data, buildings } : data;
+    return buildings ? { ...data, buildings, ...(trees && { trees }) } : data;
 }
 
 function stirbeiCourt(b) {

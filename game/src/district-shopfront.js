@@ -4,7 +4,7 @@ import { clipPassageWall } from './building-passages.js';
 import { facadeSignBoard, fitFacadeSign } from './facade-sign-layout.js';
 import { rgb } from './geobuild.js';
 import { TILE } from './world-shared.js';
-import { GROCERY, PRODUCE, REFORMER, GRILL } from './shop-furniture.js';
+import { GROCERY, PRODUCE, REFORMER, GRILL, SHOWROOM } from './shop-furniture.js';
 import { doughnutKiosk } from './route-kiosks.js';
 
 // One-based treatment. The pack's POI field r[5] records a
@@ -40,7 +40,10 @@ export function tenantDisplayId(data, r, str, kind, text) {
     // A known subtype takes priority over loose words in a brand or venue name.
     const sub = str(r[5]) || '';
     if (kind === 'shop') {
+        if (/^car(:|$)/.test(sub)) return SHOWROOM+1;
         if (sub === 'fitness_centre' && /^Shaya Pilates$/i.test(text)) return REFORMER+1;
+        // Approximate the service at 72B with the reception layout.
+        if (sub === 'massage' && text === 'Mon Amour Massage' && data.buildingIds?.[r[6]] === 'w583614938') return 16;
         if (/^(convenience|grocery|supermarket)(:|$)/.test(sub)) return GROCERY+1;
         if (/^greengrocer(:|$)/.test(sub)) return PRODUCE+1;
     }
@@ -52,15 +55,16 @@ export function tenantDisplayId(data, r, str, kind, text) {
 
 // A POI belongs to one premises, even where the entire block shares an
 // OSM footprint. Later, a fitted fascia wins over this proximity estimate.
-export function districtTenants(data, str) {
+export function districtTenants(data, str, resolve) {
     const display = new Map();
     for (const [i,r] of (data.pois || []).entries()) {
         if (!(r[6] >= 0)) continue;
         const id = tenantDisplayId(data, r, str, data.poiKinds?.[r[0]], str(r[3]));
         if (!id) continue;
         const [x,z] = data.poiSignAnchors?.[i] || [r[1] / data.q, r[2] / data.q];
-        if (!display.has(r[6])) display.set(r[6],[]);
-        display.get(r[6]).push({x,z,id});
+        const owner = resolve?.(r[6],r[1]/data.q,r[2]/data.q) ?? r[6];
+        if (!display.has(owner)) display.set(owner,[]);
+        display.get(owner).push({x,z,id});
     }
     // Gogoșerie occupies the small glazed pavilion. Any newer attached
     // tenant in the OSM pack takes precedence over this photo.
@@ -71,7 +75,7 @@ export function districtTenants(data, str) {
 
 function nearbyTenant(tenants, bay) {
     if (!Array.isArray(tenants)) return tenants;
-    if (tenants.length===1 && tenants[0].id===REFORMER+1) return REFORMER+1;
+    if (tenants.length===1 && (tenants[0].id===REFORMER+1 || tenants[0].id===SHOWROOM+1)) return tenants[0].id;
     let best = 8 * 8, id = 0;
     for (const t of tenants) {
         const d = (bay.x-t.x)**2 + (bay.z-t.z)**2;
@@ -101,10 +105,12 @@ const premises = {
     w1558570091: ['Saint Roastery Botanica', 1, coffee],
     w1001017507: ['', 1, coffee],
     w710543656: ['', 5, [4]],
+    w583614938: ['', 16, lobby],
 };
 function mappedFixtures(b, tenants) {
     const rule = premises[b.sourceId];
     if (!rule || rule[0] !== b.name) return null;
+    if (b.sourceId === 'w583614938' && !Array.isArray(tenants)) return null;
     if (Array.isArray(tenants)) {
         if (tenants.length !== 1 || tenants[0].id !== rule[1]) return null;
     } else if (tenants && tenants !== rule[1]) return null;

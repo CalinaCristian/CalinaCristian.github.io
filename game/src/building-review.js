@@ -24,8 +24,12 @@
 
 import { LOOK_REVIEW } from './building-review-look.js'; // (r3: church / downtown Bellevue colour rows of lane `look`)
 import { NORTH_REVIEW } from './building-review-north.js';
+import { PIPERA_REVIEW } from './pipera-halls.js';
+import { FLOREASCA_HOSPITAL } from './floreasca-hospital.js';
 import { SEATTLE_REVIEW } from './building-review-seattle.js';
+import { SEATAC_SECTIONS, seatacRoofFrame } from './building-review-seatac-sections.js';
 import { REGISTER_REVIEW } from './building-review-register.js';
+import { STREET_HEIGHTS } from './building-review-street-heights.js';
 import { INVENTORY } from './bucharest-inventory.js';
 import { SHARED_CENTRE } from './spots/shared-centre.js';
 import { OLD_TOWN_PROFILES } from './spots/old-town-profiles.js';
@@ -34,10 +38,17 @@ import { ESTATE_REVIEW } from './building-review-estates.js';
 import { WA_EXTRA_REVIEW } from './building-review-wa-extra.js';
 import { GROZAVESTI_REVIEW } from './building-review-grozavesti.js';
 import { OTP_REVIEW } from './building-review-otopeni.js';
+import { DN1_REVIEW } from './building-review-otopeni-dn1.js';
 // rows of both tables per OSM id; this file's own row wins field by field; null when neither has the district
 const mergeLook = (own, look) => { if (!own && !look) return null; const t = { ...(look || {}) }; for (const [id, r] of Object.entries(own || {})) t[id] = { ...(t[id] || {}), ...r }; return t; };
 
 const INDIVIDUAL = {
+    'seattle-bellevue': {
+        // The district has a level plaza. Use the greater exposed height in
+        // the envelope, and interpolate down to the east in the roof mesh.
+        w1214423753: { h:12, levels:2, sourceType:'operator', unmeasuredRoof:true,
+            note:'555 Tower retail pavilion, two floors per Vulcan. Estimate includes 38 ft of clearance at the NW corner and fascia. See research/555-pavilion.md.' },
+    },
     'bucharest-otopeni': {
         w219767593: { h: 8.5, levels: 2, style: 'plain', roof: 'flat', colour: '#2F6DB5', note: 'Romstal: blue panel showroom hall, two low storeys (data: 24.2 m block)' },
         w312547018: { h: 6, levels: 1, style: 'plain', roof: 'flat', colour: '#4A4D52', note: 'Mega Image: one-storey dark grey flat-roofed box, red entrance portal (data: 9 m gabled glazed shed)' },
@@ -51,6 +62,15 @@ const INDIVIDUAL = {
         w303678268: { h: 11.5, levels: 3, style: 'interwar', colour: '#B23A33', note: 'Maxigel (DN1): red-panel showroom of about three storeys with a curved glazed corner (drawn as a 17.7 m five-storey block from a re-estimate; the curved glass corner is not modelled)' },
     },
     'bucharest-romana': {
+        // See research/alexandrescu-court.md. Both pavilions have OSM storey counts.
+        w559463175: { roofShape:'gabled', roofAcross:true, unmeasuredRoof:true, roofColour:'#8d6552', sourceType:'oblique', shopfront:false,
+            note:'Grigore Alexandrescu, Anatomie Patologică. The north gable faces the ambulance court. Weathered metal ridge perpendicular to the arched entrance.' },
+        w305136042: { roofColour:'#9e5146', shopfront:false,
+            note:'Grigore Alexandrescu, laboratory beside the cylindrical tank. Intersecting red hipped roofs.' },
+        w387467646: { levels:2, h:9.36, roofShape:'hipped', riseM:2.16, unmeasuredRoof:true, roofColour:'#813d40', sourceType:'oblique',
+            note:'Iancu de Hunedoara. Two full floors under a dark red roof facing the hospital drive. The rear attic is included in the estimated rise.' },
+        w372247951: { name:'ARTeeth Dental Clinic', levels:3, unmeasuredRoof:true, roofColour:'#444450', sourceType:'oblique', shopfront:false,
+            note:'Iancu de Hunedoara 42A. Three window rows beneath a metal parapet. The existing height estimate is retained.' },
         w583612401: { style: 'glass', colour: '#79909A', frame: 'stone', note: 'The Landmark Corp C, pale stone divisions and recessed glazing. Same project reference as Corp B.' },
         w162494340: { colour: '#EDE9DF', note: 'Hotel Lido (Bd. Magheru): cream-white interwar hotel front (drawn saturated blue from a default hotel colour)' },
         r2552618: { colour: '#A65A44', shopfront: false, levels: 2, roofShape: 'hipped', riseM: 6, roofColour: '#7A3E2C', note: 'Muzeul Național al Țăranului Român: red-brick neo-Romanian museum behind trees, two tall storeys under steep tiled roofs, no shop windows on Șos. Kiseleff (drawn beige with a glazed shop ground floor, then a flat-roofed four-storey block). The 19.6 m total stays (not measurable from the street); the 6 m roof rise is an estimate; the entrance tower has no OSM part and is not drawn (round 4, r2-districts-view-10)' },
@@ -83,6 +103,10 @@ const INDIVIDUAL = {
     },
     // Sources and dimension estimates in game/research/bucharest-central.md.
     'bucharest-unirii': {
+        w309155252: { h:8, levels:1, sourceType:'arcen', roofShape:'hipped', riseM:2.6, roofColour:'#a6614b',
+            note:'Vasile Lucaciu 49. ARCEN 20514, D+P+M, total estimate 8 m. Red cross-gable visible from the neighbouring construction site in ARCEN 20516.' },
+        w1065602540: { h:7.4, levels:2, roof:'flat', style:'plain', unmeasuredRoof:true, shopfront:false,
+            note:'Vasile Lucaciu 51. Replacement house in the August 2022 photographs, two levels with a flat parapet. Height estimated from the 5.3 m frontage.' },
         w649953603: { style: 'glass', colour: '#768A93', frame: 'day', note: 'Day Tower, K-Box. Reflective glazing with opaque vertical cladding above a horizontal ground floor.' },
         w82978172: { h: 9, levels: 1, roofShape: 'hipped', riseM: 2.6, style: 'eclectic', colour: '#EFEADF', shopfront: false,
             note: 'Casa Eliad, RAN 179132.89. One principal storey, raised basement and attic. Height and roof pitch estimated.' },
@@ -122,6 +146,7 @@ for (const [id,riseM] of Object.entries(centreRise)) {
 // See research/old-town-inventory.md. Match the rise of the visit roof
 // without importing Three or the visit renderer into district loading.
 const oldTownRise = {
+    w657648664:1.5, w657642920:.97, w1456412452:1.5,
     w658220784:2.5, w658204355:2.22,
     w658220781:1, w658220790:1.17, w658204352:1.48, w1456412455:5.29, w657593275:4.7,
     w1370908329:0, w1456390110:4.32, w1456390102:4.5,
@@ -141,6 +166,7 @@ for (const [id,riseM] of Object.entries(oldTownRise)) {
     const {h,floors,catalogue,roofShape} = OLD_TOWN_PROFILES[id];
     const row = { sourceType:'arcen', h, levels:floors, note:'Catalog București, ARCEN '+catalogue,
         ...(riseM ? {roofShape,riseM} : {roof:'flat'}) };
+    if (id==='w657642920' || id==='w1456412452') row.shopfront=false;
     BUILDING_REVIEW['bucharest-unirii'][id] = row;
     if (id==='r14317768') (BUILDING_REVIEW['bucharest-romana'] ??= {})[id] = row;
 }
@@ -152,7 +178,8 @@ for (const [id,pin,,districts,,h,levels,riseM] of INVENTORY) {
             ...(riseM ? {roofShape:'hipped',riseM} : {roof:'flat'}) };
     }
 }
-for (const source of [ESTATE_REVIEW, REGISTER_REVIEW, WA_EXTRA_REVIEW, SEATTLE_REVIEW, NORTH_REVIEW, GROZAVESTI_REVIEW, OTP_REVIEW, INDIVIDUAL]) {
+for (const source of [STREET_HEIGHTS, ESTATE_REVIEW, REGISTER_REVIEW, WA_EXTRA_REVIEW, SEATAC_SECTIONS,
+    SEATTLE_REVIEW, NORTH_REVIEW, PIPERA_REVIEW, FLOREASCA_HOSPITAL, GROZAVESTI_REVIEW, OTP_REVIEW, DN1_REVIEW, INDIVIDUAL]) {
     for (const [key, rows] of Object.entries(source)) {
         BUILDING_REVIEW[key] = mergeLook(rows, BUILDING_REVIEW[key]);
     }
@@ -160,7 +187,7 @@ for (const source of [ESTATE_REVIEW, REGISTER_REVIEW, WA_EXTRA_REVIEW, SEATTLE_R
 // The two packs overlap on Calea Floreasca. Keep one fact per OSM way
 // across both copies, including buildings visible only in the distance.
 const romana = BUILDING_REVIEW['bucharest-romana'], floreasca = BUILDING_REVIEW['bucharest-floreasca'];
-for (const id of ['w546500238','w546500256','w583612401','w1183964550']) floreasca[id] = romana[id];
+for (const id of ['w546500238','w546500256','w583612401','w1183964550','w387467646','w372247951']) floreasca[id] = romana[id];
 romana.w245345976 = floreasca.w245345976;
 
 /**
@@ -204,7 +231,7 @@ export function applyBuildingReview({ key, bRecs, buildingSourceTags }) {
         const keepGeometry = r.sourceType === 'arcen' && (osmHeight ||
             [p?.originalOSM, p?.raw, buildingSourceTags?.[id]].some(tags => tags &&
                 ['height','building:levels','min_height','building:min_level','roof:shape',
-                    'roof:height','roof:levels','roof:angle'].some(key => tags[key] != null)));
+                    'roof:height','roof:levels','roof:angle','roof:direction','roof:orientation'].some(key => tags[key] != null)));
         const evidence = r.sourceType === 'arcen' ? 'ARCEN inventory' :
             r.sourceType === 'lidar' ? 'LiDAR' : r.sourceType === 'register' ? 'AMCCRS floor count' :
             r.sourceType === 'permit' ? 'building permit floor count' :
@@ -242,7 +269,7 @@ export function applyBuildingReview({ key, bRecs, buildingSourceTags }) {
             (!osmRoof || b.roofProfile.issues?.some(s => /^unsupported roof:shape/.test(s)))) {
             const q = b.roofProfile, rise = r.riseM > 0 && r.riseM < q.totalM ? r.riseM : q.riseM; // (riseM: a reviewed roof rise inside the unchanged total height)
             const shapeSource = r.roofShapeSource || evidence;
-            b.roofProfile = { ...q, shape: r.roofShape, riseM: rise, eavesM: +(q.totalM - rise).toFixed(2), riseSource: r.riseM > 0 ? heightSource : q.riseSource, shapeSource: osmRoof ? shapeSource + ' (OSM roof:shape not drawable)' : shapeSource + ' estimate' };
+            b.roofProfile = { ...q, ...seatacRoofFrame(r,b.ring), shape: r.roofShape, riseM: rise, eavesM: +(q.totalM - rise).toFixed(2), riseSource: r.riseM > 0 ? heightSource : q.riseSource, shapeSource: osmRoof ? shapeSource + ' (OSM roof:shape not drawable)' : shapeSource + ' estimate' };
         }
         if (r.levels && !r.h && !osmHeight) b.levels = r.levels; // (a storey count seen from the street, height unchanged)
         if (r.dormers) b.dormers = r.dormers;
@@ -254,6 +281,7 @@ export function applyBuildingReview({ key, bRecs, buildingSourceTags }) {
         if (r.brickStonePct) b.brickStonePct = r.brickStonePct;
         if (r.frame) b.reviewedFrame = r.frame;
         if (r.openSouth) b.reviewedOpenSouth = true;
+        if (r.openNormal) b.reviewedOpenNormal = r.openNormal;
         if (r.colour && !b.sourceColour) { b.colour = r.colour; b.reviewedColour = true; }
         if (r.roofColour && !b.sourceRoofColour) b.roofColour = r.roofColour;
         if (r.name) { b.name = r.name; b.flags |= 2; }

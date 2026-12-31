@@ -13,8 +13,22 @@ Floreasca 66 shows the storeys on the surrounding lots. Only the existing
 buildings count here. The sheet does not give the heights of their ridges.
 At Turbinei 18–24 each pair shares one OSM outline. The model uses one
 hip per outline. The remaining roof forms on the plan rows are approximate.
-Behind the main street at 69B and south of Turbinei, the model keeps the
-previous roof shapes and approximate heights, with two main wall levels.
+Behind the main street at 69B, the model keeps the previous roof shape
+and approximate height, with two main wall levels.
+
+The [Floreasca 60 drone views](https://www.spatii-de-birouri.ro/bucuresti-floreasca60)
+by Activ Property Services look across the office tower towards the
+playing field. The [north](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189710/300157),
+[southeast](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189711/300157) and
+[southwest](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189711/300156)
+tiles from Esri World Imagery Wayback 56102 (Maxar, 30 June 2023)
+separate several similar roofs. On the east side of Turbinei the rusted
+roof extends farther towards the field than the adjoining silver hip.
+The two roofs correspond to separate OSM outlines. Farther south a
+red and grey pair shares one outline, then a continuous red tile roof
+covers the final pair. The model simplifies each shared roof to one hip.
+The wall colours in [the survey](wall-survey-floreasca-returns.json)
+describe the visible portions. Tree cover and shadow limit tint precision.
 
 The Cornescu 14 sheet lists 7 m in its existing height column for two
 neighbours. The model uses those values as approximate overall heights.
@@ -129,6 +143,61 @@ and the corner bakery.
 
 ## Grozăvești
 
+### Basarab and Șoseaua Nicolae Titulescu
+
+The camera links below go to the original Mapillary images. The game keeps
+the OSM walls and uses estimated floor pitches. Plaster and panel hues are
+estimates under different exposures. Individual panes, air conditioners,
+temporary advertising and apartments behind the photographed side are unsurveyed.
+
+- [w77954940](https://sfvineri.ro/istoric/) is Sfânta Vineri Nouă. The parish
+  describes a 42 m central cupola, elongated vestibule, three apses and a large
+  mosaic over the entrance. [Across the tracks](https://www.mapillary.com/app/?pKey=300105858403485&focus=photo)
+  and [from the east](https://www.mapillary.com/app/?pKey=194078419107142&focus=photo)
+  (kaartcam, 20 January 2019) show three tall arches, two entrance lanterns,
+  a five-bay portal frieze and a taller drum behind. The [side](https://www.mapillary.com/app/?pKey=826269494664451&focus=photo)
+  (rsandu, 12 February 2021) shows brick piers, pale recesses and a grey metal
+  cap. Use 42 m as the model envelope. The exterior cross datum, 18 m cornice,
+  27.75 m front towers, side openings and stepped metal profiles are estimates.
+  The mosaic is indicated with shapes. The source outline simplifies the side
+  apses. The roof profile reserves the rise above the cornice for the custom
+  mesh and the collision surface follows its individual drums.
+- [w228403580](https://www.mapillary.com/app/?pKey=621290779403229&focus=photo)
+  (tavi, 30 September 2022). Ten upper rows beside the ramp, a shop base,
+  green bands and narrow projecting bays. The [south end](https://www.mapillary.com/app/?pKey=1181445328945837&focus=photo)
+  (kaartcam, 20 January 2019) has a wide blank section with green and white
+  panels. The proposed estimate for all four ten-row retail blocks is 4.4 m
+  for the base and ten 2.8 m pitches to the parapet.
+- [w156815581](https://www.mapillary.com/app/?pKey=203690381587415&focus=photo)
+  (rsandu, 12 February 2021). Count ten rows on the pale pier between balconies.
+  The deep turquoise group begins one floor above the first residential row.
+  The narrow bay on its left alternates turquoise with off-white.
+- [w156816287](https://www.mapillary.com/app/?pKey=520077642329891&focus=photo)
+  (kaartcam, 21 January 2019). Ten rows above the shop base next to the
+  church. [Later view](https://www.mapillary.com/app/?pKey=387925549045788&focus=photo)
+  (rsandu, 12 February 2021) shows the mint bands and continuous enclosures.
+- [w156815214](https://www.mapillary.com/app/?pKey=278653520662535&focus=photo)
+  (rsandu, 8 April 2019). Ten rows on the rounded Best Market corner west of the
+  lower link. [Ground level](https://www.mapillary.com/app/?pKey=5461345883938996&focus=photo)
+  (rsandu, 12 February 2021) confirms the location of the corner and shop.
+- [w156815216](https://www.mapillary.com/app/?pKey=464442171481424&focus=photo)
+  (rsandu, 12 February 2021). The recessed residential link has olive parapet
+  panels, short bays and a lower ground floor. Approximately eight upper rows
+  in the preceding April 2019 view, allowing 3.1 m plus eight 2.8 m pitches.
+- [w387598391](https://www.mapillary.com/app/?pKey=154066760007212&focus=photo)
+  (tavi, 11 May 2019). The tower at the bus stands has horizontal concrete
+  belts below the billboard. The [end](https://www.mapillary.com/app/?pKey=1125795077918843&focus=photo)
+  (kaartcam, 20 January 2019) shows two open rows above the base and about
+  four more pitches under the wrap. Allow 4.3 m plus six 3.4 m pitches.
+  This is a low-confidence envelope. The image conceals the actual upper
+  windows and any later advertisements.
+- [w625568493](https://www.mapillary.com/app/?pKey=304791151113454&focus=photo)
+  (mrey, 12 August 2019). The rail-side view shows the plinth, broad ribbed
+  section and narrow lights under the overhang with the București Nord sign.
+  The [bridge view](https://www.mapillary.com/app/?pKey=1624521992591685&focus=photo)
+  (adunonix, 14 September 2026) shows the projecting glazed control room
+  above. Estimated as three main bands of 4.4 m, including the overhang.
+
 At Basarab the [OSM car wash](https://www.openstreetmap.org/way/803126217)
 opens northwest across a small forecourt. The two entrances sit beyond the
 [green gates](https://www.mapillary.com/app/?pKey=949303802491023&focus=photo)
@@ -149,7 +218,40 @@ The older photographs do not establish the present business name.
 | [w803126217](https://www.openstreetmap.org/way/803126217) | [Mapillary, kaartcam](https://www.mapillary.com/app/?pKey=2565616853740419&focus=photo) | Visual estimate | 1 | 4.2 | Two bays below a single lintel with a narrow upper light strip. Estimate from projected width and height of the 9.4 m face. |
 | [w803126218](https://www.openstreetmap.org/way/803126218) | [Mapillary, kaartcam](https://www.mapillary.com/app/?pKey=1119341891883128&focus=photo) | Visual estimate | 1 | 3.4 | Low shed with a shallow metal roof behind the tyre sign. The green gates hide the finish of the wall. |
 
+### Driving checks after the Titulescu models
+
+The baseline was `7b5aa009`. Both builds used local Chrome, High at 2560 × 1440,
+on a GeForce RTX 5070. Run `game/dev/harness/basarab-drive.cjs` in each tree
+with and without `--accelerated`. Each cell below is one scripted 18-second
+traversal with traffic, 560 pedestrians and the cockpit mirror enabled.
+
+| Route | Cars | Baseline FPS | Updated FPS | Baseline start (s) | Updated start (s) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clear, accelerated, NE | 640 | 57.28 | 58.78 | 5.22 | 6.35 |
+| Clear, accelerated, SW | 640 | 59.56 | 59.78 | 4.83 | 5.57 |
+| Snow, 400 m, NE | 409 | 59.95 | 59.72 | 6.88 | 6.43 |
+| Snow, 400 m, SW | 409 | 59.00 | 59.67 | 4.97 | 4.76 |
+
+The clear NE run had one frame over 50 ms. Across 40 matched static views,
+mean draw calls went from 161.0 to 161.1 and triangles from 491,276 to 493,696.
+These runs are close to the display cap. They cannot establish an FPS gain
+or predict performance on lower-end devices.
+
+Startup times measure the interval from the free-roam request to the drive
+state. Repeating the clear launch alone in eight fresh pages, ordered ABBA
+BAAB (A is baseline), gave A 5291, 5268, 4998, 4762 ms and B 4261, 6820,
+4827, 4846 ms. The spread exceeds the median difference. These local tests
+exclude the initial page download and time spent at the menu.
+
 ## Pipera
+
+[The open roof by Cabinet Veterinar Aviației](https://www.openstreetmap.org/way/1284446115)
+is immediately east of the white veterinary shop. The [closer view](https://www.mapillary.com/app/?pKey=307838677532021&focus=photo)
+and [approach](https://www.mapillary.com/app/?pKey=514563832879234&focus=photo)
+by rsandu show a dark green roof edge over dark brown framing. The underside
+is in shadow. Its colour and the post positions are estimates. The mapped
+height, roof surface and opening remain unchanged. The fascia is separate
+from the wall survey.
 
 | OSM ID | Source | Recorded levels | Model rows | Top (m) | Evidence and limits |
 | --- | --- | --- | ---: | ---: | --- |
@@ -162,6 +264,23 @@ The older photographs do not establish the present business name.
 | [w51572143](https://www.openstreetmap.org/way/51572143) | [Mapillary, rsandu](https://www.mapillary.com/app/?pKey=569004007416939&focus=photo) | Visual estimate | 1 | 3.3 | Single gatehouse window tier beneath a deep flat canopy. |
 
 ## Floreasca
+
+### Mozart and Georges Bizet
+
+The [photographs and oblique views](floreasca-mozart.md) support two
+occupied floors on each of these buildings. Eaves heights and the roof
+rises are estimates. The total includes the roof.
+
+| OSM building | Street photograph | Eaves (m) | Roof | Total (m) |
+| --- | --- | ---: | --- | ---: |
+| [w39348912](https://www.openstreetmap.org/way/39348912) | [Mozart 16](https://www.mapillary.com/app/?pKey=3638946206330879&focus=photo) | 6.6 | Gabled | 9.0 |
+| [w39348913](https://www.openstreetmap.org/way/39348913) | [Short ochre block north of Mozart 18](https://www.mapillary.com/app/?pKey=945834342841503&focus=photo) | 6.4 | Hipped | 8.0 |
+| [w39348401](https://www.openstreetmap.org/way/39348401) | [Georges Bizet 2](https://www.mapillary.com/app/?pKey=582293686078258&focus=photo) | 5.8 | Gabled | 8.4 |
+
+The [Mozart 18 roof](https://www.openstreetmap.org/way/39348911) keeps its mapped
+floor count. The [block west of the corner](https://www.openstreetmap.org/way/39348915)
+has a roof colour observation only. Both are recorded separately in the
+appearance review.
 
 ### Cornescu and nearby streets
 
@@ -230,8 +349,10 @@ the Floreasca and Romană packs.
 | [w245414381](https://www.openstreetmap.org/way/245414381) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) · [Photo](https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-1-.webp) | P+1 | 2 | 8.15 | Turbinei 22–24. The next joined pair immediately south of 18–20. P+1 on each half. Hipped roofs visible in the Activ drone gallery. |
 | [w245414398](https://www.openstreetmap.org/way/245414398) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) · [Photo](https://www.mapillary.com/app/?pKey=432764716373873&focus=photo) | P+1 | 2 | 8.1 | Western half of the P+1 pair on Aviator Muntenescu, parallel to the street. Apricot wall. SIMS, Mapillary. |
 | [w547822999](https://www.openstreetmap.org/way/547822999) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) · [Photo](https://www.mapillary.com/app/?pKey=7348289001960880&focus=photo) | P+1 | 2 | 8.1 | Eastern half of the P+1 pair on Aviator Muntenescu, at Turbinei. Taupe wall. SIMS, Mapillary. |
-| [w245414401](https://www.openstreetmap.org/way/245414401) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) | P+1 | 2 | 8.2 | Turbinei 53. Rectangular transverse house at the dead end of Turbinei, immediately east of the long office on Calea Floreasca 54. Printed P+1E. |
-| [w245414396](https://www.openstreetmap.org/way/245414396) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) | P+1 | 2 | 8.31 | The long north–south house east of Calea Floreasca 50. P+1. Second lot south of the transverse house at the end of Turbinei. Distinct from the smaller L building west of it and the crosswise building directly north. |
+| [w245414401](https://www.openstreetmap.org/way/245414401) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) | P+1 | 2 | 8.2 | Turbinei 53. Transverse house east of the long office at Floreasca 54. The [two muted red hips](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189712/300156) are drawn as one. |
+| [w245414416](https://www.openstreetmap.org/way/245414416) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) · [West wall](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189712/300156) | P+2E | 3 | 11.4 | East of Floreasca 50, transverse footprint immediately south of Turbinei 53. The plan prints P+2E. Allow 3.3 m per floor and 1.5 m for plinth and shallow mixed roof, drawn flat. Vantor, 5 September 2025, via Esri. |
+| [w245414396](https://www.openstreetmap.org/way/245414396) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) · [GOLAZO, January 2026](https://golazo.ro/storage/2026-01-22/254762/DJI_0756.JPG) | P+1 | 2 | 8.31 | Second lot south of Turbinei 53. The [2023 hip](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189713/300156) was difficult to read in the [September 2025 aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189713/300156). The [March 2026 view across the stands](https://www.sport.ro/liga-1/cum-arata-stadionul-stefan-cel-mare-in-ce-stadiu-sunt-lucrarile.html) confirms the dark hip and dormer above two short windows. |
+| [w1100942781](https://www.openstreetmap.org/way/1100942781) | [GOLAZO, January 2026](https://golazo.ro/storage/2026-01-22/254762/DJI_0756.JPG) · [August 2024](https://golazo.ro/storage/2024-08-20/21560/DJI_0147.jpg) | Visual count | 2 | 8.15 | Yellow house between the stadium and rear of Calea Floreasca 42. Upper balcony at the south and cross gable on the east. Allow 2.9 m per floor plus 2.35 m for the roof. See [Dinamo north](dinamo-north.md). |
 | [w1441704035](https://www.openstreetmap.org/way/1441704035) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) | P+1 | 2 | 6.4 | Calea Floreasca 69B. The short recessed yellow footprint immediately behind the street shop at 69, south of Tudor Vianu. P+1E, excluding any basement. |
 | [w1100942780](https://www.openstreetmap.org/way/1100942780) | [PMB U.R.1](https://doc.pmb.ro/consiliu/dezbatere/1505/1586875235puz_calea_floreasca_nr_66_sector_1.pdf#page=33) | P+1 | 2 | 7.4 | Calea Floreasca 73. Chamfered shop corner immediately north of Tudor Vianu opposite 68. P+1E and commercial dot. |
 | [w1068718912](https://www.openstreetmap.org/way/1068718912) | [Plan](https://doc.pmb.ro/consiliu/sedinte/372/oz/7420.pdf#page=5) · [Photo](https://www.propertyindex.ro/uploads/2023/07/Cornescu-9-Property-Index-Residential-Gb-Properties-09.jpg) | D+P+2 | 3 | 10.4 | Cornescu 13. The projecting sand-coloured wall above the parked van is between 11B and the side street. |
@@ -371,12 +492,84 @@ The model keeps the original perimeters and any existing tenancies. These measur
 | [w1100942500](https://www.openstreetmap.org/way/1100942500) | [Naum Râmniceanu 26–28](https://www.propertyindex.ro/uploads/2025/12/Naum-Ramniceanu-26-28-2.jpg) | P+1 | 2 | 9.45 | The two halves share the same two rows. [North corner](https://www.propertyindex.ro/uploads/2025/12/Naum-Ramniceanu-26-28-7.jpg) with recessed loggia and red tiled dormers. Estimate 7.3 m to the eaves and 2.15 m of roof rise. |
 | [w1375031820](https://www.openstreetmap.org/way/1375031820) | [Hotel Graffiti](https://hotelgraffiti.ro/uploads/_GCC8606.jpg) | P+3 | 4 | 13.3 | Albac 25. Three rows of four hotel windows over the low restaurant frontage. The [earlier view](https://www.mapillary.com/app/?pKey=234652251750346&focus=photo) from Calea Floreasca shows the sign and lifted corner of the terrace (kaartcam, January 2019). Estimate 3.7 m at street level and three 3.2 m floors to the parapet. |
 | [w1068718923](https://www.openstreetmap.org/way/1068718923) | [Floreasca 35](https://www.propertyindex.ro/uploads/2026/03/Calea-Floreasca-35-5.jpg) | Visual estimate | 5 | 20 | The 12 m street edge and projected height-to-width ratio of roughly 1.65 give about 20 m. Two glazed tiers below the screen and three bands of operable windows above. The [side view](https://www.propertyindex.ro/uploads/2026/03/Calea-Floreasca-35-1.jpg) separates the tower from the low structure by gate 37. The model omits the small rooftop enclosure. The precise internal floor divisions remain uncertain. |
-| [w245414386](https://www.openstreetmap.org/way/245414386) | [Floreasca 60, view 2](https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-2-.webp) | P+2 | 3 | 11.65 | Turbinei 49–51. On the far side of the street, between the tower and the split silver and rust roof. The left edge of the wall behind the trees shows three rows of windows, including a low row by the gate. Allow 3.2 m per storey plus a 2.05 m red hip. |
+| [w245414388](https://www.openstreetmap.org/way/245414388) | [Floreasca 60, view 1](https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-1-.webp) | Visual estimate | 2 | 9 | East side across from Turbinei 22–24. The farther of two solar arrays sits over the grey corner windows. The small lights fit under the eaves. Allow two main levels like the opposite pair and a deeper 2.4 m hip. Foliage hides the base. |
+| [w245414394](https://www.openstreetmap.org/way/245414394) | [Floreasca 60, view 1](https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-1-.webp) | P+2 | 3 | 11.3 | The long rusted hip covers the deeper northern half. Three rows of white-framed windows, allowing 3.2 m per level and a 1.7 m roof. |
+| [w245414404](https://www.openstreetmap.org/way/245414404) | [Floreasca 60, view 2](https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-2-.webp) · [Shared eaves](https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-1-.webp) | P+2 | 3 | 11.3 | Short silver hip north of the driveway. Three tiers on the pale wall align with the adjoining rust-roofed half. The model uses the same eaves and approximate roof rise on each footprint. |
+| [w245414407](https://www.openstreetmap.org/way/245414407) | [Floreasca 60, view 2](https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-2-.webp) | P+2 | 3 | 11.65 | Turbinei 45–47. Behind the conifers, the red standing seam roof is on the north half. Three window rows include a low one by the gate. Allow 3.2 m per storey plus a 2.05 m hip. The south half has a greyer covering. |
+| [w245414386](https://www.openstreetmap.org/way/245414386) | [Floreasca 60, view 5](https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-5-.webp) | P+1 | 2 | 8.6 | Turbinei 49–51. Last pair before the crosswise house at 53. Awnings above the ground floor, a shorter upper window row and continuous red tile hip. Estimate 6.4 m to the eaves and 2.2 m of roof. |
 | [w203630321](https://www.openstreetmap.org/way/203630321) | [Mapillary, SIMS, April 2024](https://www.mapillary.com/app/?pKey=1143463743366049&focus=photo) | P+1 | 2 | 9.1 | Turbinei, first long footprint north of the white balconies on the west side. Both this pale half and the [darker northern half](https://www.mapillary.com/app/?pKey=973456817624862&focus=photo) have one balcony above an arched door. Estimate 7.2 m to the eaves and 1.9 m of red tile. |
 | [w373358703](https://www.openstreetmap.org/way/373358703) | [Mapillary, SIMS, April 2024](https://www.mapillary.com/app/?pKey=773896971552209&focus=photo) | P+1 | 2 | 10.4 | Opposite the white balconies. A row of tall arched windows on a raised base with one shorter storey above, estimated 8.1 m to the eaves. The dormers fall inside the 2.3 m roof allowance. |
 | [w373358709](https://www.openstreetmap.org/way/373358709) | [Mapillary, SIMS, April 2024](https://www.mapillary.com/app/?pKey=3827485877521203&focus=photo) | P | 1 | 6.25 | Between the arched villa and the modern glass balcony façade on the east side of Turbinei. Two tall windows in a single row. Estimate 4.45 m to the eaves with the plinth, plus a 1.8 m red hip. |
 | [w547822243](https://www.openstreetmap.org/way/547822243) | [Mapillary, SIMS, April 2024](https://www.mapillary.com/app/?pKey=1118478443229030&focus=photo) | P+2 | 3 | 10.6 | Immediately north of the low house. Two levels of recessed curved balconies on the street side above a recessed entrance. Estimate 4 m under the projecting corner and 3.3 m per floor. The terrace rail is excluded. |
 | [w39348411](https://www.openstreetmap.org/way/39348411) | [One Tower, view 7](https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-one-tower/one-tower-poza-drona-7-.webp) | P+3 | 4 | 11.6 | First transverse building on the north side of Glinka, visible with three tiers of enclosed balconies over street level. Four window rows to their right. The existing 2.9 m per storey fits this count. The small rooftop box is excluded. |
+
+## Căderea Bastiliei and the streets towards Coandă
+
+The same OSM polygons occur in the Romană and Floreasca packs. Each listed
+photograph links to the [ARCEN inventory](https://catalogbucuresti.info/).
+The numbers in each row follow the order of the linked records. The heights
+include the attic where present. The wall rows omit the basement and attic.
+Roof pitch, materials and divisions between buildings are visual estimates.
+Source vertex numbers start at zero. Every perimeter follows the original ring.
+The street elevations use the photographed window rows, plaster bands and
+balconies where visible. Projecting details have estimated dimensions. The
+[mapped shop at 72B](shop-way-interiors.md) occupies only the northern house.
+The [separate buildings](bucharest-inventory.md) have a single profile each.
+
+| OSM outline | Street | ARCEN photos | Top heights in metres | Aerial and street evidence |
+| --- | --- | --- | --- | --- |
+| [w546500254](https://www.openstreetmap.org/way/546500254) | Ciprian Porumbescu 4 and 6 | [7561](https://catalogbucuresti.info/img/7561/26688.jpg), [7564](https://catalogbucuresti.info/img/7564/26699.jpg) | 10, 13 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189722/300146). The photographs show two occupied floors at 4 and three at 6, plus the raised bases. The roof break lies roughly halfway along the west wall. |
+| [w245083610](https://www.openstreetmap.org/way/245083610) | Constantin Coandă 26–30 and Vasile Alecsandri 11 | [7849](https://catalogbucuresti.info/img/7849/27521.jpg), [7853](https://catalogbucuresti.info/img/7853/27536.jpg), [7858](https://catalogbucuresti.info/img/7858/27548.jpg), [7859](https://catalogbucuresti.info/img/7859/27551.jpg), [7868](https://catalogbucuresti.info/img/7868/27578.jpg) | 5, 6, 7, 3, 10 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189725/300145) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189725/300146) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189724/300146). The plaster bands and twin windows at 26 and 28 face north. No. 30 includes the low garage in the gap. The front of 30 was screened during repairs. Alecsandri 11 has a projecting balcony on the east street. The joins behind the garage are estimates. |
+| [w583612399](https://www.openstreetmap.org/way/583612399) | Căderea Bastiliei 26 | [8074](https://catalogbucuresti.info/img/8074/28172.jpg), [8081](https://catalogbucuresti.info/img/8081/28197.jpg) | 8, 3 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189728/300149) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189728/300150). Brown bands cross white plaster at the front. The narrowing at vertices 1 and 5 separates it from the low cream extension. |
+| [w583612405](https://www.openstreetmap.org/way/583612405) | Căderea Bastiliei 32 and the second building at 30 | [8244](https://catalogbucuresti.info/img/8244/28663.jpg), [8750](https://catalogbucuresti.info/img/8750/30004.jpg) | 10, 8 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189728/300149) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189728/300150). The ivory villa has a red roof and the ochre rear house shows over the grey storefront at 30. Their join is estimated within the red roofs. The separate front shop retains its own OSM outline. |
+| [w583614937](https://www.openstreetmap.org/way/583614937) | Căderea Bastiliei 38 and 40 | [8255](https://catalogbucuresti.info/img/8255/28691.jpg), [8256](https://catalogbucuresti.info/img/8256/28693.jpg) | 5, 6 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189727/300150) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189727/300149). The ochre street wall has a deep timber eave. The rear return widens at vertices 1 and 10. The photo for 38 looks past the front building, so the rear finish remains uncertain. |
+| [w546500252](https://www.openstreetmap.org/way/546500252) | Anasonului 6 and 8 | [8326](https://catalogbucuresti.info/img/8326/28824.jpg), [8327](https://catalogbucuresti.info/img/8327/28826.jpg) | 8, 8 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189726/300148) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189725/300147). The two roughcast elevations have similar eaves. The division continues the north recess. |
+| [w546500234](https://www.openstreetmap.org/way/546500234) | Anasonului 10 and Căderea Bastiliei 12 | [8329](https://catalogbucuresti.info/img/8329/28835.jpg), [8330](https://catalogbucuresti.info/img/8330/28838.jpg) | 8, 10 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189725/300147). The red and grey roofs divide the outline near its middle. The tree hides most of the east elevation. |
+| [w583614932](https://www.openstreetmap.org/way/583614932) | Ion Slătineanu 4 and Căderea Bastiliei 16 | [8340](https://catalogbucuresti.info/img/8340/28864.jpg), [8342](https://catalogbucuresti.info/img/8342/28869.jpg), [8343](https://catalogbucuresti.info/img/8343/28870.jpg) | 11, 10, 13 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189726/300149) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189726/300150). The south return beyond vertices 2 and 6 is lower than the street elevations. Two ochre street elevations and the taller terrace on the east share the northern edge. Their division is approximate. |
+| [w171045073](https://www.openstreetmap.org/way/171045073) | Căderea Bastiliei 56–60 | [8714](https://catalogbucuresti.info/img/8714/29920.jpg), [8715](https://catalogbucuresti.info/img/8715/29924.jpg) | 22, 12 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189725/300149). The long yellow block carries white vertical strips and stacked balconies. The grey neighbour at 60 has a four-arch bay. The north part occupies about twelve metres of the western edge. The upper recesses at 56–58 are simplified. |
+| [w1476640706](https://www.openstreetmap.org/way/1476640706) | Căderea Bastiliei 62–66 | [8717](https://catalogbucuresti.info/img/8717/29930.jpg), [8720](https://catalogbucuresti.info/img/8720/30388.jpg), [8721](https://catalogbucuresti.info/img/8721/29944.jpg) | 18, 20, 20 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189725/300149) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189725/300148). The sand-coloured base of 62 meets a narrower, dark glazed front at 64. The pale northern return at 66 has rounded balconies. Its upper recesses are represented within the catalogue envelope. |
+| [w583614938](https://www.openstreetmap.org/way/583614938) | Căderea Bastiliei 72 and 72B | [8724](https://catalogbucuresti.info/img/8724/29951.jpg), [8725](https://catalogbucuresti.info/img/8725/29956.jpg), [8726](https://catalogbucuresti.info/img/8726/29957.jpg) | 10, 7, 8 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189724/300148) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189724/300149). Light plaster at 72 meets a grey-pink neighbour with a red attic at 72B. The narrow link leads to the rear unit under a separate grey roof. |
+| [w546500262](https://www.openstreetmap.org/way/546500262) | Căderea Bastiliei 49 and 51 | [8827](https://catalogbucuresti.info/img/8827/30227.jpg), [8829](https://catalogbucuresti.info/img/8829/30230.jpg) | 5, 8 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189724/300148). The shared boundary continues from the return at vertex 1 towards the east front. No. 49 has two tall windows and a rust-red roof. No. 51 has two floors below a grey attic. |
+| [w583614933](https://www.openstreetmap.org/way/583614933) | Căderea Bastiliei 57 and Grigore Alexandrescu 76 | [8832](https://catalogbucuresti.info/img/8832/30238.jpg), [8856](https://catalogbucuresti.info/img/8856/30301.jpg) | 8.2, 11 | See the [roof view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189723/300148) and [adjoining roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189723/300147). Record 8832 lists D+P+1 and gives no metre height. The model allows 1.1 m for the raised base, two 3.08 m storeys and a 0.94 m shallow roof. Only the 11 m northern corner is a catalogue height. |
+
+### Courtyard buildings around Romană
+
+The heights below are ARCEN inventory estimates in metres. The record codes
+give the floor counts. The model keeps the attic within the total, omits the
+basement from the regular window rows and estimates the roof rise. The
+[wall survey](wall-survey-floreasca-extra.json) describes individual visible
+surfaces. The separate low wings at Grigore Alexandrescu and Iorga have
+catalogue heights even though their walls are obscured.
+
+| OSM footprint | ARCEN and view | Record | Height | Evidence |
+| --- | --- | --- | --- | --- |
+| [w1463866304](https://www.openstreetmap.org/way/1463866304) | [8648](https://catalogbucuresti.info/img/8648/29752.jpg) | P | 3 | Vasile Alecsandri 16. Pin 2.6 m in front of the isolated garage at the east end of the vine-covered driveway. [Wider view](https://catalogbucuresti.info/img/8648/29753.jpg). Both packs contain the same small rectangle. Only the door face is visible. |
+| [w678558182](https://www.openstreetmap.org/way/678558182) | [4875](https://catalogbucuresti.info/img/4875/16870.jpg) | S+P+1+M | 8 | Gina Patrichi 6. Pin 1.6 m outside the north side of the street villa between 4bis and 8. Red hip and [side windows](https://catalogbucuresti.info/img/4875/16872.jpg). Two arched windows and a raised entrance below three loggia bays. The ornamental screen is simplified to balusters. The dormers are omitted. |
+| [w546437488](https://www.openstreetmap.org/way/546437488) | [4876](https://catalogbucuresti.info/img/4876/16874.jpg) | S+P+M | 9 | Gina Patrichi 6A. The [gate](https://catalogbucuresti.info/img/4876/16875.jpg) beside 6 leads to a [red door](https://catalogbucuresti.info/img/4876/16876.jpg). The pin stands 0.9 m outside the rear villa. The side view shows tall ochre dormers under a weathered metal roof. |
+| [w1449310959](https://www.openstreetmap.org/way/1449310959) | [7956](https://catalogbucuresti.info/img/7956/27807.jpg) | P+1+M | 8 | Visarion 17. Pin by the numbered gate, 4.6 m east of the front. The [hipped roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189729/300147) behind the screen has a short projecting bay along the south wall. |
+| [w583614935](https://www.openstreetmap.org/way/583614935) | [8746](https://catalogbucuresti.info/img/8746/29994.jpg) | P+2 | 10 | Visarion 19, second building. Pin and marked rear footprint agree. Only a small corner of the wall under the red hip is visible in the oblique view. |
+| [w171045094](https://www.openstreetmap.org/way/171045094) | [8748](https://catalogbucuresti.info/img/8748/29997.png) | P+M | 6 | Căderea Bastiliei 13. The pin falls inside the short square pavilion with benches facing the car park. Its hip is separate from the taller range behind. The [building at 13B](https://catalogbucuresti.info/img/7995/27936.jpg) faces the street farther east. |
+| [w245083665](https://www.openstreetmap.org/way/245083665) | [8741](https://catalogbucuresti.info/img/8741/29989.jpg) | P | 4 | Grigore Alexandrescu 36. Pin in the small office annexe marked by a dashed perimeter behind the red-roofed main building. The low pitched roof is simplified to a hip. |
+| [w125500103](https://www.openstreetmap.org/way/125500103) | [17825](https://catalogbucuresti.info/img/17825/55166.jpg) | P | 4 | Nicolae Iorga. OSM gives 29 on this office. The ARCEN plan of the wider complex at 27 labels it 6. Pin and numbered [oblique view](https://catalogbucuresti.info/img/17825/55167.jpg) identify the long, low northern wing behind the small flat roof of 5. The red overlay in the plan gives no evidence of wall colour. |
+
+## Romană, Dacia and Lascăr Catargiu
+
+[Shared outlines around Piața Romană](romana-rooflines.md) details the
+separate roof heights along Dacia and Lascăr Catargiu, two independently
+mapped five-storey buildings and the lower houses near Coandă.
+
+| OSM outline | Address | ARCEN photo | Estimated roof heights in metres | Evidence and limits |
+| --- | --- | --- | --- | --- |
+| [w245083688](https://www.openstreetmap.org/way/245083688) | Constantin Coandă 5 | [8660](https://catalogbucuresti.info/img/8660/29792.jpg) | 11 | Three balcony levels above a basement. The parapet hides most of the roof. |
+| [w245083680](https://www.openstreetmap.org/way/245083680) | Constantin Coandă 7 | [8661](https://catalogbucuresti.info/img/8661/29793.jpg) | 7 | The street view shows paired windows and red railings. The ARCEN marker falls over the shared boundary. |
+| [w245083597](https://www.openstreetmap.org/way/245083597) | Constantin Coandă 15 | [7748](https://catalogbucuresti.info/img/7748/27232.jpg) | 10 | Two main rows with an attic. The separate buildings at 15A and 17 keep their own outlines. |
+| [w546500242](https://www.openstreetmap.org/way/546500242) | Viișoarei 6 | [7938](https://catalogbucuresti.info/img/7938/27759.jpg) | 8 | The two-storey building sets the height. The shop boundary at number 4 is uncertain. |
+| [w363435530](https://www.openstreetmap.org/way/363435530) | Lascăr Catargiu 5 and 3 | [7005](https://catalogbucuresti.info/img/7005/24749.jpeg) | 14, 13 | ARCEN 6986 covers the southern corner. Numbers 9 and 7 follow their own mapped heights of 17.5 m. |
+| [w319776848](https://www.openstreetmap.org/way/319776848) | Dacia 22 and 24 and Piața Romană 3 | [6434](https://catalogbucuresti.info/img/6434/22358.jpg) | 7, 7, 10 | ARCEN 6436 and 6435 cover the lower roofs. The mapped shop occupies the western end. |
+| [w459100712](https://www.openstreetmap.org/way/459100712) | Piața Romană 2 and Mendeleev 45 | [5609](https://catalogbucuresti.info/img/5609/19436.jpg) | 9, 3 | ARCEN 5617 covers the low rear wing. The depth of the join is estimated. |
+| [w1449310937](https://www.openstreetmap.org/way/1449310937) | Grigore Alexandrescu 33 | [8679](https://catalogbucuresti.info/img/8679/29831.png) | 5, 7 | ARCEN 7570 covers the single-storey front. The taller roof starts behind the street house. |
+| [w245083650](https://www.openstreetmap.org/way/245083650) | Clopotarii Vechi 6 | [8651](https://catalogbucuresti.info/img/8651/29766.png) | 5, 7 | The lower villa in ARCEN 8650 includes the link to the rear building in the model. |
+| [w180556816](https://www.openstreetmap.org/way/180556816) | Grigore Alexandrescu 38 and 40 | [7578](https://catalogbucuresti.info/img/7578/26743.jpg) | 6, 8 | ARCEN 7576 covers the lower ochre house. The split between façades is approximate. |
 
 ## Romană, Povernei and Visarion
 

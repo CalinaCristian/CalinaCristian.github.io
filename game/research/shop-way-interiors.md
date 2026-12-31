@@ -37,5 +37,6 @@ the first footprint. Neither property gets a single whole-building trade.
 | [La Măria și Ion](https://www.openstreetmap.org/way/341740055) | Restaurant at Splaiul Independenței 290. Use tables, a banquette and service counter. |
 | [Saint Roastery Botanica](https://www.openstreetmap.org/way/1558570091) and the [unnamed café](https://www.openstreetmap.org/way/1001017507) | Both ways have café tags. Use coffee counters and tables. The second footprint appears in both Romană and Unirii. |
 | [Strada Traian florist](https://www.openstreetmap.org/way/710543656) | The shop tag identifies a florist. Use plants and flower pots without assigning a brand. |
+| [Căderea Bastiliei 72B](https://www.openstreetmap.org/way/583614938) | The [OSM point](https://www.openstreetmap.org/node/3755914626) and [street address](https://www.waze.com/ro/live-map/directions/ro/bucuresti/bucuresti/mon-amour-masaj-erotic?navigate=yes&to=place.ChIJRe9or6z4sUARTPZxF54FJjw) identify a service business at 72B. Limit the two display bays to the northern house with [arched windows](https://catalogbucuresti.info/img/8726/29957.jpg). The reception and window openings are illustrative. |
 
 The station shops on DN1 are covered in [Otopeni hei](otopeni-hei.md).

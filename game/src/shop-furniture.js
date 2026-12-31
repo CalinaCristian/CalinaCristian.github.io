@@ -18,7 +18,136 @@ export const REFORMER = PAINT.length, TOWER = REFORMER+1;
 PAINT.push('#282521','#584535');
 export const SKIS = PAINT.length, BOOTS = SKIS+1, BOARDS = SKIS+2;
 PAINT.push('#2a505d','#824433','#314661');
+export const SHOWROOM = PAINT.length, SALES_DESK = SHOWROOM+1, SIDE_DISPLAY = SHOWROOM+2;
+PAINT.push('#38536c','#254664','#344352');
 export const LAYOUTS = PAINT.length;
+
+// The 7.22 m continuous window on Strada Crișului shows a dark
+// crossover in profile. Work in metres before scaling to the shared bay.
+function sideDisplay({box,quad,distant}) {
+    const scale=BAY_W/7.22, point=(x,y,z)=>[(x+.22)*scale,y,z];
+    const block=(x,y,z,w,h,d,c,k)=>box((x+.22)*scale,y,z,w*scale,h,d,c,k);
+    const ink='#131b24', paint='#37495a', rim='#b6c4d0', glass='#283846';
+    block(0,.02,-1.21,4.75,.028,1.85,'#454952');
+    block(0,.216,-1.16,4.48,.59,1.62,paint);
+    block(0,.174,-1.16,4.49,.117,1.65,ink);
+    block(0,.203,-.318,2.16,.056,.04,rim);
+    // Successive sections from bonnet to rear hatch.
+    const profile=[[-2.24,.806,.825],[-2.06,.85,.907],[-1.29,.885,.985],
+        [-.428,.93,1.488],[.01,.943,1.542],[1.39,.965,1.514],
+        [1.86,.985,1.442],[2.168,.97,1.13],[2.24,.806,.829]];
+    const edge=(i,t,side=1)=>{
+        const [x,y,h]=profile[i];
+        return point(x,y+(h-y)*t,-1.16+side*(.814-.23*(h-y)*t));
+    };
+    for(let i=1;i<profile.length;i++){
+        const a=i-1, b=i;
+        quad(point(profile[a][0],.805,-.35),point(profile[b][0],.805,-.35),edge(b,0),edge(a,0),paint,.92);
+        quad(edge(a,0),edge(b,0),edge(b,1),edge(a,1),i<3 || i===8 ? paint : ink,1);
+        quad(edge(b,0,-1),edge(a,0,-1),edge(a,1,-1),edge(b,1,-1),ink,.8);
+        quad(edge(a,1),edge(b,1),edge(b,1,-1),edge(a,1,-1),i===3 ? glass:paint,1.21);
+        if(i>=3 && i<=7) {
+            const pane=(j,t,dx)=>{
+                const p=edge(j,t);
+                p[0]+=dx*scale; p[2]+=.009;
+                return p;
+            };
+            quad(pane(a,.08,.036),pane(b,.08,-.036),pane(b,.91,-.036),pane(a,.91,.036),glass,1.21);
+        }
+    }
+    // The solid ends and far side keep the room closed when looking down
+    // at the car through either end of the wide window.
+    for(const [i,side] of [[0,1],[profile.length-1,-1]]){
+        quad(edge(i,0,-side),edge(i,0,side),edge(i,1,side),edge(i,1,-side),paint,.85);
+    }
+    block(-2.244,.392,-1.16,.047,.341,1.051,rim);
+    block(-2.277,.418,-1.16,.025,.29,.985,ink);
+    for(const s of [-1,1]){
+        block(-2.26,.617,-1.16+s*.666,.042,.136,.266,'#dce4ed',1.4);
+        block(.482,1.535,-1.16+s*.53,1.85,.042,.054,rim);
+        for(const x of [-.361,1.298]) block(x,1.469,-1.16+s*.53,.11,.066,.055,ink);
+    }
+    block(-2.115,.65,-.337,.302,.094,.044,'#e2ebec',1.5);
+    block(2.089,.735,-.333,.34,.128,.052,'#ca3035');
+    block(-.906,.883,-.286,.224,.112,.25,paint);
+    for(const x of [-.112,1.066]) block(x,.811,-.336,.171,.034,.042,rim);
+    if(!distant) for(const x of [-.941,.03,1.081]) block(x,.288,-.348,.012,.505,.011,ink);
+    const n=distant ? 12:24;
+    for(const x of [-1.454,1.421]){
+        const arc=(i,r,z)=>point(x+r*Math.cos(2*Math.PI*i/n),.389+r*Math.sin(2*Math.PI*i/n),z);
+        for(let j=0;j<n;j++){
+            const k=j+1;
+            quad(arc(j,.344,-.277),arc(j,.344,-.561),arc(k,.344,-.561),arc(k,.344,-.277),ink,.9);
+            quad(arc(j,.344,-.277),arc(k,.344,-.277),arc(k,.232,-.277),arc(j,.232,-.277),ink,.75);
+            quad(arc(j,.232,-.277),arc(k,.232,-.277),arc(k,.195,-.27),arc(j,.195,-.27),rim,1.2);
+            quad(arc(j,.195,-.27),arc(k,.195,-.27),arc(k,.041,-.252),arc(j,.041,-.252),j%2 ? '#39434b':rim,1);
+        }
+        block(x,.348,-.27,.084,.082,.048,rim);
+    }
+    block(-2.9,0,-.815,.39,.044,.42,ink);
+    block(-2.9,.044,-.815,.118,.78,.12,rim);
+    block(-2.9,.824,-.815,.43,.288,.052,'#e5e9ec');
+}
+
+// The window is a shallow cutaway. Show the nose and cabin of a display
+// car receding into the building, at the scale of a real shop window.
+function dealership(showCar,{box,quad,distant}) {
+    const ink='#162432', silver='#b7c6d4', paint='#426581', black='#12191f';
+    box(0,1.76,-2.146,3.36,.06,.052,'#edf6ff',2);
+    if (!showCar) {
+        // Swatches behind the sales desk, a visitor chair and a monitor.
+        const chips=[paint,'#b1b1ac','#922f2f','#4d5459','#ebebe1','#242f44'];
+        box(-.57,.82,-2.1,1.92,.8,.09,ink);
+        for (let j=0;j<6;j++) box(-1.17+.6*(j%3),.92+Math.floor(j/3)*.32,-2,.52,.254,.05,chips[j]);
+        box(-.48,0,-1.2,1.65,.74,.59,'#45505b');
+        box(-.48,.74,-1.2,1.78,.062,.7,'#f2f2f1');
+        box(-.18,.802,-1.23,.077,.26,.07,ink);
+        box(-.18,.939,-1.23,.54,.351,.06,black);
+        box(-.18,.968,-1.192,.485,.293,.018,'#3a5970');
+        box(.96,0,-.79,.54,.39,.59,ink);
+        box(.96,.39,-.79,.59,.11,.62,'#957058');
+        box(.96,.5,-1.05,.59,.37,.1,'#957058');
+        return;
+    }
+    box(0,.012,-1.27,1.98,.021,1.73,'#454952');
+    // Front fascia, grille surround, bumper, tyres, and a small specification stand.
+    box(0,.215,-1.27,1.87,.514,1.71,paint);
+    box(0,.151,-.49,1.83,.102,.196,black);
+    box(0,.17,-.373,1.57,.035,.05,silver);
+    box(0,.343,-.41,.928,.352,.074,silver);
+    box(0,.361,-.365,.878,.317,.034,ink);
+    if (!distant) for (let i=-6;i<=6;i++) box(.064*i,.372,-.34,.013,.29,.022,'#647c90');
+    box(0,.274,-.316,.46,.107,.041,'#edf3fa');
+    box(1.24,0,-.57,.32,.036,.32,ink);
+    box(1.24,.036,-.57,.072,.66,.072,silver);
+    box(1.24,.696,-.57,.334,.23,.052,'#eff0ed');
+    for (const s of [-1,1]) {
+        box(s*.698,.49,-.394,.392,.179,.069,black);
+        box(s*.698,.539,-.35,.36,.088,.036,'#e3f1ff',1.8);
+        box(s*.735,.315,-.398,.277,.072,.065,ink);
+        box(s*.929,.935,-1.68,.233,.108,.17,paint);
+        box(s*.914,.894,-1.68,.164,.041,.082,ink);
+        const steps=distant ? 8 : 16;
+        const wheel=(j,x,r)=>[s*x,.342+r*Math.sin(j*2*Math.PI/steps),-1.075+r*Math.cos(j*2*Math.PI/steps)];
+        for (let j=0;j<steps;j++) {
+            const a=s>0 ? j+1:j, b=s>0 ? j:j+1;
+            quad(wheel(b,.719,.31),wheel(b,.955,.31),wheel(a,.955,.31),wheel(a,.719,.31),black,1);
+            quad(wheel(a,.955,.31),wheel(b,.955,.31),wheel(b,.955,.203),wheel(a,.955,.203),black,.78);
+            quad(wheel(a,.955,.203),wheel(b,.955,.203),wheel(b,.955,.031),wheel(a,.955,.031),silver,j%2 ? .49:1);
+        }
+        box(s*.95,.311,-1.075,.016,.062,.062,ink);
+    }
+    // Narrow the bonnet and roof as they recede. Join the rake of the
+    // windscreen directly to the bonnet, keeping the dark side glass inset.
+    const stations=[[-.415,.729,.935],[-.6,.852,.922],[-1.215,.906,.884],[-1.838,1.406,.725],[-2.17,1.426,.716]];
+    for(let i=1;i<stations.length;i++){
+        const [z,y,w]=stations[i-1], [v,h,r]=stations[i];
+        const tint=i===3 ? '#334a60':paint;
+        quad([-w,y,z],[w,y,z],[r,h,v],[-r,h,v],tint,1.18);
+        quad([w,.727,z],[r,.727,v],[r,h,v],[w,y,z],i>2 ? ink:paint,.91);
+        quad([-r,.727,v],[-w,.727,z],[-w,y,z],[-r,h,v],i>2 ? ink:paint,.82);
+    }
+}
 
 export function shopGeometry(slot, distant = false) {
     let part = 0;
@@ -138,21 +267,25 @@ export function shopGeometry(slot, distant = false) {
         }
         box(x,h-.027,z,w+.06,.054,d+.10,CREAM);
     }
-    // A closed room with the street-facing wall omitted.
+    // Only inward faces meet the opening. Box end caps would lie on the
+    // solid facade at z=0, or project through it at the floor and ceiling.
     const strips = distant ? 2 : 10, width = BAY_W / strips;
     const komo = slot===KOMO_KIOSK || slot===KOMO_SEATS || slot===KOMO_PICKUP || slot===GRILL;
+    const dealer = slot===SHOWROOM || slot===SALES_DESK || slot===SIDE_DISPLAY;
+    const rear = -2.19, backPaint = dealer?'#88929e':slot===3 || slot===13?'#654333':slot===8?'#ecf3e9':slot===11 || slot===17 || komo?'#343a40':slot===12?'#80968c':slot===15?'#98806c':'#dabc98';
     for(let i=0;i<strips;i++) {
-        const x=(i+.5)*width - BAY_W*.5;
-        box(x,-.078,-1.09,width,.078,2.2,i%2?'#9c744e':'#8e6544');
-        box(x,BAY_H,-1.09,width,.04,2.2,'#beb1a0');
-        box(x,0,-2.23,width,BAY_H,.08,slot===3 || slot===13?'#654333':slot===8?'#ecf3e9':slot===11 || slot===17 || komo?'#343a40':slot===12?'#80968c':slot===15?'#98806c':'#dabc98');
+        const l=i*width - BAY_W*.5, r=l+width;
+        quad([l,0,0],[r,0,0],[r,0,rear],[l,0,rear],dealer ? (i%2?'#93989d':'#9ea4aa') : i%2?'#9c744e':'#8e6544',1.34);
+        quad([l,BAY_H,rear],[r,BAY_H,rear],[r,BAY_H,0],[l,BAY_H,0],'#beb1a0',.44);
+        quad([l,0,rear],[r,0,rear],[r,BAY_H,rear],[l,BAY_H,rear],backPaint,1);
     }
     for(const s of [-1,1]) {
-        box(s*1.73,0,-1.1,.06,BAY_H,2.2,'#b3997c');
+        const x=s*BAY_W/2, a=s>0?rear:0, b=s>0?0:rear;
+        quad([x,0,a],[x,0,b],[x,BAY_H,b],[x,BAY_H,a],dealer ? '#ccd1d6':'#b3997c',s>0?.78:.61);
         if (slot===6 || slot===12 || slot===16 || slot===10) {
             for(const z of [-1.55,-.68]) panel(s*1.69,.81,z,.56,.76,accent,WOOD,s);
         }
-        if (komo || slot===GROCERY || slot===PRODUCE || slot===REFORMER || slot===TOWER ||
+        if (dealer || komo || slot===GROCERY || slot===PRODUCE || slot===REFORMER || slot===TOWER ||
             slot===SKIS || slot===BOOTS || slot===BOARDS) {
             box(s*.84,2.33,-1.06,1.36,.07,.24,'#242f34');
             box(s*.84,2.30,-1.06,1.29,.03,.19,'#fff1da',4);
@@ -164,7 +297,11 @@ export function shopGeometry(slot, distant = false) {
         lathe(s*.89,1.8,-1.14,[[0,.095],[.02,.154]],'#ffe6af',1,12,5);
         part=0;
     }
-    if (slot===SKIS || slot===BOARDS) {
+    if (slot===SIDE_DISPLAY) {
+        sideDisplay({box,quad,distant});
+    } else if (dealer) {
+        dealership(slot===SHOWROOM,{box,quad,distant});
+    } else if (slot===SKIS || slot===BOARDS) {
         // Upright boards on a rack. The tips curve toward the window,
         // with waisted edges and bindings clear of the face.
         const ski=slot===SKIS, rail='#273036', radius=ski ? .085 : .23;
@@ -585,12 +722,15 @@ export function shopGeometry(slot, distant = false) {
         }
     }
     part=0;
-    // Real interior reveals and frame. The front plane remains clear.
-    for(const s of [-1,1]) box(s*1.672,0,-.061,.057,BAY_H,.12,DARK);
+    // Recess the frame behind the glass. Rails meet the jambs, and the
+    // sliding mullion stops at each rail instead of sharing its front face.
+    const jamb=.057, rail=.06, transom=1.946, frameZ=-.073, frameDepth=.096;
+    for(const s of [-1,1]) box(s*(BAY_W-jamb)/2,0,frameZ,jamb,BAY_H,frameDepth,DARK);
     part=6;
-    for(const y of [0,1.946,2.34])box(0,y,-.048,BAY_W,.06,.093,DARK);
+    for(const y of [0,transom,BAY_H-rail])box(0,y,frameZ,BAY_W-2*jamb,rail,frameDepth,DARK);
     part=3;
-    box(-.28,0,-.04,.047,BAY_H,.077,DARK);
+    box(-.28,rail,frameZ,.047,transom-rail,frameDepth,DARK);
+    box(-.28,transom+rail,frameZ,.047,BAY_H-transom-2*rail,frameDepth,DARK);
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
     geometry.setAttribute('color',new THREE.Float32BufferAttribute(c,3));

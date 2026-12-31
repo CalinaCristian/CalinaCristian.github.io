@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { audit, reviewCSV } from './facade-coverage.mjs';
+import { audit, colourEvidence, reviewCSV } from './facade-coverage.mjs';
 
 test('Bucharest audit joins evidence by identity and separates source tags from estimates', () => {
     const { report, rows } = audit();
@@ -79,7 +79,13 @@ test('Seattle counts both packs and joins numeric, prefixed and relation IDs wit
     assert.equal(tower.wall_evidence, 'photo survey tone');
     assert.equal(tower.survey_wall, '#708798');
     assert.match(tower.survey_note, /Lincoln Square North/);
-    assert.ok(rows.some(r => !r.survey_wall && r.wall_evidence === 'palette estimate'));
+    // All seven Seattle palette entries now have independent photo sources.
+    // Removing just that source must bring the earlier classification back.
+    const south = byId.get('w1326151866');
+    assert.match(south.survey_source, /kdc\.bellevuecollection\.com/);
+    assert.equal(south.wall_evidence, 'photo survey tone');
+    assert.equal(south.scope, 'scenery');
+    assert.equal(colourEvidence({...south, survey_wall:''}, 'wall'), 'palette estimate');
     assert.match(tower.palette_estimate, /glass #7f97ad/);
     assert.equal(tower.dossier_wall_tag, '');
     assert.ok(Math.abs(Number(tower.lat) - 47.617) < .0001 && Math.abs(Number(tower.lon) + 122.2012) < .0001);

@@ -17,6 +17,13 @@ const agricola = [
 const bratianu39 = Array.from({length:8},(_,i)=>'w'+(658283881+i));
 
 export const OLD_TOWN_PROFILES = {
+    // Str. Nicolae Tonitza. The two courtyards share an iron fence, not a shop floor.
+    w657648664: site(10909,6,2,'hipped','apartments',13,-173,142.2,[
+        'w657648665','w657648666','w657648667','w657648668']),
+    w657642920: site(15236,10,3,'hipped','yes',13,-176.2,100.4),
+    w1456412452: site(15235,6,2,'hipped','yes',21,-149.6,130.1,[
+        'w657642922','w657642924','w657642925','w657642926','w657642927',
+        'w657642928','w657642929','w657642930','w657642931']),
     w658220781: site(14076,4,1,'hipped','yes',8,223,97.4), // Str. Covaci 16
     w658220790: site(13756,10,4,'hipped','yes',5,223,97.4), // Str. Covaci 14
     w658220784: site(14078,10,3,'hipped','yes',9,239.6,121.6,['w658220785','w658220787','w658220788']), // Șepcari 22

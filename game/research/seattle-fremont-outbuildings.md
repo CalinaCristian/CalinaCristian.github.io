@@ -41,6 +41,14 @@ and from [above North 36th](https://ssl.cdn-redfin.com/photo/1/bigphoto/521/2353
 At [925 North 36th](https://www.openstreetmap.org/way/234934654) a fence, dark
 eaves and a foreground townhome leave a small shaded patch visible in the southwest
 view. The mottled roof alone does not establish a wall finish.
+In the [assessor's front view](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=5843178)
+the narrow drive to the left of the blue house gives a different sightline.
+Behind the parked car a pale warm grey wall shows directly below the gable.
+Across 72 plausible camera positions, rays through four spots on this patch
+meet the outbuilding first in plan. The garage at 929 stands about 19 m east
+in the [county aerial](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2025/MapServer/tile/20/366016/167929).
+Only the small sunlit section supports a colour estimate.
+
 Behind [3647 Albion Place](https://www.openstreetmap.org/way/234934702),
 [NWMLS 2551704](https://ssl.cdn-redfin.com/photo/1/bigphoto/704/2551704_23_0.jpg)
 shows trees along the west edge of the garage. The clearer gable to the north

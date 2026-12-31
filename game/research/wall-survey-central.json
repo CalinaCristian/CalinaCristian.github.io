@@ -2417,6 +2417,11 @@
     "source": "https://catalogbucuresti.info/img/6816/thumbnail/23996_300x300.jpeg",
     "note": "ARCEN Catalog București (record updated 2019), Bd. I.C.Brătianu 34. Pin 6816 inside footprint. Pale gold walls with blue-grey windows."
   },
+  "w658204333": {
+    "colour": "#d4d2d7",
+    "source": "https://amccrs-pmb.ro/2024/03/invitatie-participare-achizitie-actualizare-et-imobil-din-str-covaci-nr-13/",
+    "note": "Strada Covaci 13, east side of Pasajul Francez. AMCCRS technical archive, Rantech April 2016 DALI, figures 8 and 9 on PDF pages 30–31. Pale, slightly cool off-white render in the band above the street gate. The passage wall shows the same finish with weathering. Historical photo estimate, taken before protective sheeting. See research/lipscani-profiles.md."
+  },
   "w658258533": {
     "colour": "#b2a390",
     "source": "https://catalogbucuresti.info/img/13835/thumbnail/44573_300x300.jpg",
@@ -2641,6 +2646,16 @@
     "colour": "#d2c9ba",
     "source": "https://catalogbucuresti.info/img/4607/thumbnail/15858_300x300.jpg",
     "note": "ARCEN Catalog București (record updated 2021), Str. Puţul de Piatră  7 . Pin 4607 inside footprint. Low grey-beige frontage with red frames."
+  },
+  "w242107755": {
+    "colour": "#dfd0ba",
+    "source": "https://catalogbucuresti.info/img/20768/63512.jpg",
+    "note": "ARCEN 20768, Str. George-Ionescu Gion 13, photographed 7 October 2020. Warm cream render between the arched opening and the garage on the exposed street face. The pink fabric screens the side during works. The post-renovation colour is unknown."
+  },
+  "w264417973": {
+    "colour": "#c7cbd0",
+    "source": "https://catalogbucuresti.info/img/6184/21368.jpg",
+    "note": "ARCEN 6184, Str. Radu Vodă 12–14, corp 2, photographed 30 March 2019. The inventory locates the showroom entrance on Strada Crișului between numbers 1 and 5. Cool silver-grey cladding surrounds the two glazed bands. The blue sign and rooftop banner are excluded."
   },
   "w969839632": {
     "colour": "#c6b9a7",

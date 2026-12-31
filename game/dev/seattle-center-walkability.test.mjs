@@ -71,6 +71,28 @@ test('Seattle Center boundaries match the playable scene', async t => {
             assert.equal(collideBuildings(colliders, x, (Math.min(...z)+Math.max(...z))/2, .3, deck.top()+.2), null);
         }
     });
+    await t.test('Seattle Center station has two roof lights, a solid booth and an open aisle to all platforms', () => {
+        const canopy=scene.getObjectByName('monorail-station-canopy');
+        const station=scene.getObjectByName('monorail-station');
+        assert.ok(scene.getObjectByName('sign:INFORMATION'));
+        assert.ok(ctx.skipBuildings.has('w161609433'));
+        assert.equal(station.children.length,3);
+        assert.ok(station.children.reduce((n,m)=>n+m.geometry.index.count/3,0)<6700);
+        const deck=ground.surfaces.find(s=>s.name==='monorail-platform-w333355314').top();
+        const hit=(x,z)=>collideBuildings(colliders,x,z,.33,deck);
+        assert.ok(hit(-55.45,-79.9));
+        assert.ok(hit(-51,-74.3));
+        for(let z=-68;z>=-90;z-=.25)assert.equal(hit(-52,z),null,'south approach '+z);
+        for(const z of [-72.5,-81.5,-90]){
+            for(let x=-52;x<=-46.1;x+=.25)assert.equal(hit(x,z),null,'access '+x+', '+z);
+        }
+        const roof=(x,z)=>new THREE.Raycaster(new THREE.Vector3(x,deck,z),new THREE.Vector3(0,1,0))
+            .intersectObject(canopy)[0]?.distance;
+        for(const [x,n,s] of [[-43,-86.5,-76.7],[-8,-87.3,-80.3],[1,-87.5,-81.1]]){
+            assert.ok(roof(x,n)>4.5 && roof(x,s)>4.5);
+            assert.equal(roof(x,(n+s)/2),undefined);
+        }
+    });
     await t.test('all five Olympic Iliad feet meet the drawn lawn and retain their upper joints', () => {
         const mesh = scene.getObjectByName('olympic-iliad'), pos = mesh.geometry.attributes.position;
         mesh.updateWorldMatrix(true, false);

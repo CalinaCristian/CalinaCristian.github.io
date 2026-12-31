@@ -5,6 +5,9 @@ import { loadSpot, SPOTS_ALL } from '../src/spots/index.js';
 import { localAssets } from './spot-test-assets.mjs';
 import { LOOK_REVIEW } from '../src/building-review-look.js';
 import { BUILDING_REVIEW } from '../src/building-review.js';
+import { OLD_TOWN_STREET_HEIGHTS } from '../src/building-review-street-heights.js';
+import { hasHirschornScreen } from '../src/spots/scenes/franceza-five.js';
+import { covaciThirteenFits } from '../src/spots/scenes/covaci-thirteen.js';
 import { INVENTORY } from '../src/bucharest-inventory.js';
 import { spotHeightData, spotWallData } from '../src/spots/wall-review.js';
 import { SEATTLE_VISIT_HEIGHTS } from '../src/spots/seattle-visit-heights.js';
@@ -238,8 +241,9 @@ test('Brezoianu, Smârdan, Stelea and Gemenii share reviewed heights only on the
         ['buc-old-town', 'bucharest-unirii', 'w658009165', 'yes', 5, 1, 'hipped'],
         ['buc-old-town', 'bucharest-unirii', 'w658009167', 'yes', 5, 1, 'hipped'],
         ['buc-old-town', 'bucharest-unirii', 'w658009172', 'yes', 13, 3, 'hipped'],
-        ['buc-old-town', 'bucharest-unirii', 'w658204333', 'yes', 7, 2, 'hipped'],
+        ['buc-old-town', 'bucharest-unirii', 'w658204333', 'yes', 11.35, 2, 'skillion'],
         ['buc-old-town', 'bucharest-unirii', 'w657436897', 'yes', 6, 2, 'hipped'],
+        ['buc-old-town', 'bucharest-unirii', 'w658220828', 'yes', 3.75, 1],
         ['buc-old-town', 'bucharest-unirii', 'w1448686786', 'yes', 3.2, 1, 'skillion'],
         ['buc-old-town', 'bucharest-unirii', 'w1448686787', 'yes', 4, 1, 'hipped'],
         ['buc-old-town', 'bucharest-unirii', 'w1560544905', 'yes', 7.4, 2],
@@ -458,7 +462,7 @@ for (const {id,scene} of SPOTS_ALL) {
             }
             assert.equal(b.sourceMembers.length+(b.sourceGeometry.retiredVolumes || 0),shipped.volumes.length);
             checkInventory(scene, spot.ctx, shipped);
-            const count = { cismigiu:94, 'buc-old-town':171, 'buc-parliament':58 }[scene];
+            const count = { cismigiu:94, 'buc-old-town':186, 'buc-parliament':60 }[scene];
             if (scene==='cismigiu') {
                 const lookup = id => spot.ctx.data.buildings.find(v=>v.id===id);
                 const lantern=spot.scene.getObjectByName('radisson-garden-glass');
@@ -594,6 +598,7 @@ for (const {id,scene} of SPOTS_ALL) {
                 }
             }
             const izvor = {
+                w563983986:[12.8,4], w239902333:[18,6],
                 w242111801:[6,2], w242111827:[2,1],
                 w372655099:[32.4,9], w372655100:[16,5], w154985901:[29.6,9],
                 w372655101:[32.4,9], w406365428:[7.2,2], w393044133:[4.8,1],
@@ -752,6 +757,46 @@ for (const {id,scene} of SPOTS_ALL) {
                 assert.equal(sign.w,3.5);
                 assert.ok(sign.z-sign.w/2>19.4 && sign.z+sign.w/2<24.1);
                 const market = spot.ctx.extras.mixedShops.filter(o=>o.source==='w1069684982');
+                const frontage=spot.scene.getObjectByName('covaci-thirteen');
+                const building=spot.ctx.data.buildings.find(covaciThirteenFits);
+                assert.equal(frontage.userData.source,building.id);
+                assert.equal(covaciThirteenFits({...building,roof:'hipped'}),false);
+                assert.equal(covaciThirteenFits({...building,poly:building.poly.slice().reverse()}),false);
+                assert.equal(frontage.children.length,2);
+                assert.ok(frontage.children.reduce((n,o)=>n+o.geometry.index.count/3,0)<3500);
+                assert.equal(spot.ctx.extras.mixedShops.some(o=>o.source===building.id),false);
+                const solid=shipped.volumes.find(v=>v.source===building.id);
+                const [south,north]=building.poly;
+                const normal=new Vector3(north[1]-south[1],0,south[0]-north[0]).normalize();
+                // Passage balcony projects a metre towards the lane and spans just bays 7 and 8.
+                for (const bay of [6,7,8,9]) {
+                    const a=(bay-.5)/14;
+                    const start=new Vector3(north[0]+a*(south[0]-north[0]),solid.datum+4.8,
+                        north[1]+a*(south[1]-north[1])).addScaledVector(normal,2);
+                    const hit=new Raycaster(start,normal.clone().negate(),0,2).intersectObject(frontage)[0];
+                    assert.ok(hit && Math.abs(hit.distance-([7,8].includes(bay)?1:1.944))<.06,bay);
+                }
+                const screen = spot.scene.getObjectByName('franceza-five');
+                const house = spot.ctx.data.buildings.find(hasHirschornScreen);
+                assert.equal(screen.userData.source,house.id);
+                assert.equal(screen.children.length,2);
+                assert.ok(screen.children.reduce((n,o)=>n+o.geometry.index.count/3,0)<1100);
+                assert.equal(spot.ctx.extras.mixedShops.some(o=>o.source===house.id),false);
+                assert.equal(hasHirschornScreen({...house,lv:3}),false);
+                assert.equal(hasHirschornScreen({...house,poly:house.poly.slice().reverse()}),false);
+                const [[x,z],[X,Z]]=house.poly;
+                const inward=new Vector3(Z-z,0,x-X).normalize();
+                const eave=shipped.volumes.find(v=>v.source===house.id).h;
+                for (const t of [.06,.47,.94]) {
+                    const origin=new Vector3(x+t*(X-x),0,z+t*(Z-z)).addScaledVector(inward,-1);
+                    const ground=spot.ctx.ground.heightAt(origin.x,origin.z);
+                    for (const y of [ground+.12,ground+2,eave-.44,eave-.08]) {
+                        origin.y=y;
+                        const hit=new Raycaster(origin,inward,0,1).intersectObject(screen)[0];
+                        assert.equal(hit?.object.name,y===eave-.08 ? 'franceza-five:metal' : 'franceza-five:sheet');
+                        assert.ok(hit.distance>.75 && hit.distance<.95);
+                    }
+                }
                 const trim = spot.scene.getObjectByName('lipscani-shop-trim');
                 assert.equal(trim.children.length,1);
                 assert.ok(trim.children[0].geometry.index.count<5000);
@@ -801,7 +846,9 @@ for (const {id,scene} of SPOTS_ALL) {
                     const local = { w170814764:6, w675050205:17, w172051237:13, w1111615326:10,
                         w1111615327:10, w198139730:11, w1453038823:4.2, w232502471:13, w232502547:25 };
                     const height = local[r.id] ?? OLD_TOWN_PROFILES[r.id]?.h ?? SHARED_CENTRE[r.id]?.h ?? izvor[r.id]?.[0] ?? IZVOR_BLOCKS[r.id]?.h ??
-                        CISMIGIU_STREETS[r.id]?.h ?? (LOOK_REVIEW[district]?.[r.id] ?? BUILDING_REVIEW[district][r.id]).h;
+                        CISMIGIU_STREETS[r.id]?.h ?? OLD_TOWN_STREET_HEIGHTS[r.id]?.h ??
+                        (LOOK_REVIEW[district]?.[r.id] ?? BUILDING_REVIEW[district][r.id]).h;
+                    if (OLD_TOWN_STREET_HEIGHTS[r.id]) assert.equal(r.reviewedFloors,OLD_TOWN_STREET_HEIGHTS[r.id].levels,r.id);
                     if (IZVOR_BLOCKS[r.id]) assert.equal(r.reviewedFloors,IZVOR_BLOCKS[r.id].floors);
                     assert.equal(r.estimatedHeight,height,r.id);
                     const v = shipped.volumes.find(v=>v.source===r.id);

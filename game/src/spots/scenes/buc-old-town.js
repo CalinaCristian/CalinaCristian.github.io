@@ -27,6 +27,14 @@ import { smardan33 } from './smardan-33.js';
 import { prepareSmardan } from './smardan-fronts.js';
 import { prepareLipscaniCorner } from './lipscani-corner.js';
 import { prepareCovaci } from './covaci-corner.js';
+import { preparePasajulFrancez } from './pasajul-francez.js';
+import { prepareDumitruBells } from './dumitru-bells.js';
+import { prepareDumitruChurch } from './dumitru-church.js';
+import { prepareZet } from './zet.js';
+import { LANDMARKS } from '../../landmarks.js';
+import { museumDatum, museumWalk } from '../../landmarks/mnir-front.js';
+import { hasAntonCandles, antonCandles } from './anton-candles.js';
+import { covaciThirteen, covaciThirteenFits } from './covaci-thirteen.js';
 import { smardanHotel } from './smardan-hotel.js';
 import { gemenii } from './gemenii.js';
 import { centralFronts } from './central-offices.js';
@@ -38,6 +46,7 @@ import { withNifon } from './nifon.js';
 import { hangLights } from './old-town-lights.js';
 import { prepareFranceza } from './old-town-franceza.js';
 import { francezaNine } from './franceza-nine.js';
+import { hasHirschornScreen, hirschornScreen } from './franceza-five.js';
 import { prepareCrossings } from './unirii-crossings.js';
 import { buildUniriiWater } from './unirii-water.js';
 import { prepareVigilentei } from './vigilentei.js';
@@ -46,6 +55,8 @@ import { prepareBloc110 } from './bloc-110.js';
 import { prepareDoamnei } from './doamnei.js';
 import { prepareFilitti } from './filitti.js';
 import { cornerTerrain, prepareUniriiCorners } from './unirii-corners.js';
+import { prepareTonitza } from './tonitza.js';
+import { addSlanicGate } from './old-town-slanic-gate.js';
 import { prepareUniversitySteps } from './university-steps.js';
 import { prepareMosilorEnclosure } from './mosilor-enclosure.js';
 import { prepareHanulVerde } from './old-town-hanul-verde.js';
@@ -258,10 +269,17 @@ export default {
             ctx.add(rb.build('serban-voda-ruins-glass', { castShadow: false })); } }
         const CA = buildCarusel(ctx), MA = buildManuc(ctx), CV = buildCurteaVeche(ctx), ST = buildStavropoleos(ctx);
         // CEC Palace + Post Palace (History Museum) from landmarks.js
-        for (const [lmId, osmId] of [['cec', 'w973712798'], ['mnir', 'r19919941']]) { const bd = d.buildings.find((x) => x.id === osmId); if (!bd) continue; ctx.skipBuildings.add(osmId); const L2 = placeLandmark(ctx, lmId); for(const sourceId of L2?.lm.sourceIds||[])ctx.skipBuildings.add(sourceId);
+        for (const [lmId, osmId] of [['cec', 'w973712798'], ['mnir', 'r19919941']]) {
+            const bd = d.buildings.find((x) => x.id === osmId);
+            if (!bd) continue;
+            ctx.skipBuildings.add(osmId);
+            const y = lmId==='mnir' ? museumDatum(ctx,LANDMARKS.find(l=>l.id===lmId)) : null;
+            const L2 = placeLandmark(ctx, lmId, {y});
+            for(const sourceId of L2?.lm.sourceIds||[])ctx.skipBuildings.add(sourceId);
             // r13104229 is one real relation with two prepared outer records.
             // Canonical CEC now includes both exact outer volumes and all holes.
             if(lmId==='cec')for(const sourceId of ['r13104229_0','r13104229_1'])ctx.skipBuildings.add(sourceId);
+            if(lmId==='mnir' && L2) museumWalk(ctx,L2);
             // (round 4, r3-buc-spots-ot-cec) under this scene's sky light the CEC's warm source stone (#dccbaa / #e2d6bb) read
             // grey-beige; the 2023-08 panoramas show warm cream limestone. Its light stone vertices are warmed here (buildLandmark
             // builds a fresh geometry per call: the landmark model and the driving world keep theirs): red +4 %, green +1.5 %, blue −7 %
@@ -302,9 +320,20 @@ export default {
         // modifiers are registered between here and the building pass.
         g.settle();
         const smardan = prepareSmardan(ctx);
+        const tonitza = prepareTonitza(ctx);
         const lipscani=prepareLipscaniCorner(ctx);
         const covaci=prepareCovaci(ctx);
-        const fitted=new Set([...smardan.fitted,...lipscani.fitted,...covaci.fitted,...(corners?.ids || [])]);
+        const passageFronts=preparePasajulFrancez(ctx);
+        const finishDumitruBells=prepareDumitruBells(ctx);
+        const finishDumitruChurch=prepareDumitruChurch(ctx);
+        const finishZet=prepareZet(ctx);
+        const fitted=new Set([...smardan.fitted,...lipscani.fitted,...covaci.fitted,...passageFronts.fitted,...(corners?.ids || []),...tonitza.ids]);
+        const hirschorn=d.buildings.find(hasHirschornScreen);
+        const passage=d.buildings.find(covaciThirteenFits);
+        const votiveWall=d.buildings.find(hasAntonCandles);
+        if (votiveWall) fitted.add(votiveWall.id);
+        if (passage) fitted.add(passage.id);
+        if (hirschorn) fitted.add(hirschorn.id);
         const OT = oldTownFronts(ctx, {fitted, exclude:filitti?.ids.map(id=>d.buildings.find(b=>b.id===id).poly)});
         for(const id of lipscani.fitted) OT.decoratedIds.add(id);
         const FRONT=freddoFrontagePlan(ctx);ctx.extras.freddoFrontage=FRONT;
@@ -322,13 +351,18 @@ export default {
         if (HCT) HCT.lv = 2;
         // ARCEN street photos show offices and a courtyard here. Keep the
         // glazing and furniture off the rear wing and the Eforie frontage.
-        const nonRetail = [...(filitti?.ids || []),...(corners?.ids || []),...d.buildings.filter(lipscaniCovered).map(b=>b.id),
+        const nonRetail = [...tonitza.ids,...(filitti?.ids || []),...(corners?.ids || []),...d.buildings.filter(lipscaniCovered).map(b=>b.id),
+            ...(hirschorn ? [hirschorn.id] : []),
+            ...(passage ? [passage.id] : []),
+            ...passageFronts.fitted,
+            ...(votiveWall ? [votiveWall.id] : []),
             'w1210146218','w1474722948','w1075487130','w232361474',
             'w172051237','w1472869050','w1410523444','w1476369526',
             'w1111615361','w1111615360','w1111615359','w1111615366','w1111615365','w1111615332','w198139730','w1453038823'];
         const backdrop=() => withoutShopfront(ctx, nonRetail, () => bucBackdrop(ctx, { shopEvidence: false, wallOpenings:FRONT?[FRONT.opening,...covaci.openings]:covaci.openings,lampStyle: 'lantern', lampColor: '#191b1c', lampH: 4.4, lampPad: 15, treeLod: { cap: 1600, max: 400 }, lampOpts: { spacing: 24, kinds: ['pedestrian', 'living_street'] }, keepStreetTree, streetTreeOpts: { kinds: ['primary', 'secondary', 'tertiary'], prob: 0.5 }, style: (bd) => (OT.decoratedIds.has(bd.id) || bd.k === 'church' || HERO_STONE.has(bd.id) ? 'eclectic' : bucStyle(bd)) }));
-        withColtea(ctx, () => withNifon(ctx, backdrop));
+        withColtea(ctx, () => withNifon(ctx, () => tonitza.build(backdrop)));
         addElisabeta(ctx);
+        addSlanicGate(ctx);
         addBratianu(ctx);
         addPasajNorth(ctx);
         // (r3) Calea Victoriei at CEC / the History Museum, the Bank's Lipscani front, the Macca-Vilacrosse portal (ot-fronts.js)
@@ -338,6 +372,13 @@ export default {
         domnitaAnastasia(ctx);
         finishEforie?.();
         finishFranceza?.();
+        if (hirschorn) hirschornScreen(ctx,hirschorn);
+        if (passage) covaciThirteen(ctx,passage);
+        passageFronts.finish();
+        finishDumitruBells?.();
+        finishDumitruChurch?.();
+        finishZet?.();
+        if (votiveWall) antonCandles(ctx,votiveWall);
         francezaNine(ctx);
         finishVigilentei?.();
         ivoAndricYard(ctx);
@@ -370,6 +411,16 @@ export default {
         for (const w of d.ways) if (['pedestrian', 'living_street'].includes(w.k) && !w.tunnel) ctx.painter.line(w.pts, 11, '#7f7c76', 'cobble');
         // the inn passages (Hanul cu Tei, Pasajul Gabroveni, Intrarea Nicolae Șelari) are paved courtyards between the façades, not lawns
         for (const w of d.ways) if (w.k === 'footway' && /Hanul cu Tei|Pasajul Gabroveni|Nicolae Șelari/.test(w.name || '')) ctx.painter.line(w.pts, 18, '#86827b', 'cobble');
+        // The footway centreline is offset. The corner at Covaci runs
+        // 5.18 m from it. Join the paved mouths at both ends.
+        const francez=d.ways.find(w=>w.id==='w658267251' && w.k==='footway' && !w.tunnel);
+        if (francez) ctx.painter.line(francez.pts,11,'#86827b','cobble');
+        // Slab paving below the votive niches and around the north apse.
+        // Tuck its boundaries under both OSM wall lines to avoid grass seams.
+        if (votiveWall) ctx.painter.poly([[202.6,119.6],[206.9,117.8],[207,122.5],[212.4,123.5],
+            [214.7,124.6],[222.3,131.5],[220.1,135.1],[216,134],[215.3,132],[213.3,130.5],
+            [210.4,129.4],[209.3,128],[207.6,126.8],[206.3,126.4],[204,127],[202.5,128.7]],
+            '#b7afa2','slab');
         ctx.extras.caruselFloor?.();
         { const lanes = d.ways.filter((w) => w.k === 'pedestrian' && /Lipscani|Șelari|Smârdan|Gabroveni|Franceză|Stavropoleos|Covaci|Poștei|Șepcari/.test(w.name || '')); const near = (t) => lanes.some((w) => { for (let i = 1; i < w.pts.length; i++) { const [ax, az] = w.pts[i - 1], [bx, bz] = w.pts[i], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((t.x - ax) * dx + (t.z - az) * dz) / L2)); if (Math.hypot(t.x - ax - dx * u, t.z - az - dz * u) < 7) return true; } return false; }); ctx.trees = ctx.trees.filter((t) => !near(t)); }
         ctx.painter.custom((x, T, k, isMask) => { if (isMask) return; for (const w of d.ways) { if (w.k !== 'pedestrian') continue; x.strokeStyle = 'rgba(205,200,190,0.55)'; x.lineWidth = Math.max(1, 0.9 * k); x.beginPath(); w.pts.forEach(([a, c], i) => { const [px, py] = T(a, c); if (i) x.lineTo(px, py); else x.moveTo(px, py); }); x.stroke(); } });
@@ -399,6 +450,7 @@ export default {
             signs.push(...X.signs); ctx.extras.extraVenueSigns = { signs: X.signs.map((s) => ({ source: s.source, text: s.text })), skipped: X.skipped }; }
         filitti?.finish(signs);
         corners?.finish(signs);
+        tonitza.finish(signs);
         smardan.finish(signs);
         lipscani.finish(signs);
         if (caruB) signs.push({ x: -111, y: g.heightAt(-111, -71.5) + 5.4, z: -71.4, yaw: 0, w: 6.2, h: 1.0, text: "CARU' CU BERE", bg: '#2a1d14', fg: '#e8c870', font: (q) => `700 ${q}px "Times New Roman", serif` });

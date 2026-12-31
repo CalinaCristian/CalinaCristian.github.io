@@ -46,6 +46,8 @@ import { veterinaryRoofData } from './veterinary-roofs.js';
 import { addIzvorInstitute } from './izvor-institute.js';
 import { addAntimElevations } from './antim-elevations.js';
 import { addSabinelor } from './sabinelor.js';
+import { addLuceafarului } from './luceafarului.js';
+import { addJustitieiGarden } from './justitiei-garden.js';
 import { gemenii } from './gemenii.js';
 import { farCanopy } from './buc-green.js';
 import { osmBarriers } from '../buc-barriers.js';
@@ -531,6 +533,8 @@ export default {
         addIzvorInstitute(ctx,roofData);
         addAntimElevations(ctx);
         addSabinelor(ctx);
+        addLuceafarului(ctx);
+        addJustitieiGarden(ctx);
         const garageCars = finishGarage?.() || [];
         const signed = new Set(gemenii(ctx).map(s => s.source));
         C?.paintPiazza();

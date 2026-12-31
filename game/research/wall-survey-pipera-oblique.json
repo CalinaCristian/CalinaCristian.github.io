@@ -1,4 +1,79 @@
 {
+  "w220364489": {
+    "colour": "#e4dfd6",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189669/300147",
+    "note": "Zăgazului, east side opposite North Area Lake View. Warm off-white piers and horizontal bands separate dark glazed bays on the east face of the vented flat-roof block. The white south end is clear in the 2025 view. Esri World Imagery Wayback 4905, Maxar, 22 November 2020."
+  },
+  "w1148415652": {
+    "colour": "#e4e0da",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189669/300149",
+    "note": "Moeciu 7A, triangular corner building immediately west of the cemetery. Near-white east wall with staggered dark openings below the grey roof. The 2025 survey also shows a pale south wall facing Intrarea Moeciu. Esri World Imagery Wayback 4905, Maxar, 22 November 2020."
+  },
+  "w543786203": {
+    "colour": "#e3dbcd",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189667/300149",
+    "note": "Șoseaua Pipera, west of the long terracotta hip in the number 14 court. Repeated pale cream bands curve past dark recesses on the east side beneath the pale roof. April 2020 shows the same bands. The 2017 street view shows the rounded bay during works. Esri World Imagery Wayback 4905, Maxar, 22 November 2020."
+  },
+  "w1436272797": {
+    "colour": "#e0d9cc",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189669/300148",
+    "note": "Lăculeț, east side near number 15. Light warm balcony fronts and dark recesses on the east wall beneath the short grey hip, also visible in April 2020. A new building fills part of the garden to the east in 2025. Esri World Imagery Wayback 4905, Maxar, 22 November 2020."
+  },
+  "w1436272798": {
+    "colour": "#e2dbcf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189669/300148",
+    "note": "Lăculeț, east side near number 19, just north of Intrarea Moeciu. The flat roof with a small raised box has a warm off-white south elevation with a dark recessed strip facing the open lot. The 2023 survey confirms the footprint after construction. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w547396742": {
+    "colour": "#e4dfd5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189668/300148",
+    "note": "Pipera, small inner court east of Lăculeț. A short flat roof with a single raised box sits just north of the long red ridge. A broad near-white wall runs below its stepped south edge. The 2020 oblique exposes a pale east return. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w547396723": {
+    "colour": "#e3dccf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189668/300147",
+    "note": "Lăculeț, west side opposite the grey hip near number 15. Pale east end below the small red gable with a dark opening at its side. The 2025 survey also shows two pale wall sections below the south eave. Only narrow surfaces are visible. Esri World Imagery Wayback 4905, Maxar, 22 November 2020."
+  },
+  "w41019887": {
+    "colour": "#e4e0d7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189666/300167",
+    "note": "Dimitrie Pompeiu, the vented slab between w41019886 and w48977904 beside the sports courts. Nearly white stepped southwest end around dark vertical openings. The April 2020 view shows the long pale southeast side over a row of parked cars. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w51571155": {
+    "colour": "#e5dfd4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189666/300165",
+    "note": "Dimitrie Pompeiu, detached rectangle just west of the Ita Wegman school. Repeated warm white panels separated by dark openings along its long southwest side. The short southeast end is also light in April 2020. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w256525670": {
+    "colour": "#edece7",
+    "source": "https://www.c-brancusi.ro/wp-content/uploads/2025/04/ltcb-reabilitare-2.jpg",
+    "note": "Constantin Brâncuși, north wing of the school court. Four levels of white render, charcoal plinth and coloured window heads. The gallery and the mapping from the school inventory to OSM are discussed in pipera-halls.md."
+  },
+  "w1442281263": {
+    "colour": "#e7e3db",
+    "source": "https://www.mapillary.com/app/?pKey=4599333486750032&focus=photo",
+    "note": "Petricani, apartment block south of the red-roofed house beside the open lot. Off-white wall and balcony fronts above deeply shaded recesses. The west end is right of centre at about 102° and 53 m. The 2025 survey confirms the long white south wall. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1481322924": {
+    "colour": "#e6d8ae",
+    "source": "https://www.mapillary.com/app/?pKey=312468520264143&focus=photo",
+    "note": "Petricani, house just north of the long red roof. Pale yellow upper wall with a stepped gable and brown projecting timbers. The nearer house at the right in frame 899959307217178 has a dark window and brown lower panel. The cream gable beyond is w1481322923. View 39° at ~31 m. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1191446034": {
+    "colour": "#d9cdbf",
+    "source": "https://www.mapillary.com/app/?pKey=303791801412849&focus=photo",
+    "note": "Petricani lakeside bend. First detached gable east of the corner, with a dark door hood and green window panels. The street front is pale, slightly pink beige. The exposed west gable is greyer. The winter 2019 aerial confirms the isolated corner position. View 121° at ~39 m. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1481333813": {
+    "colour": "#e3dbce",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189679/300191",
+    "note": "Petricani, east side of the inner lane just south of its northern junction. Warm off-white return below the dark L-shaped roof, wrapping the southwest corner with a step in the south edge. The cleared space to the south is distinct from the elevation. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w1481322921": {
+    "colour": "#e3e0d7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189680/300191",
+    "note": "Petricani, dark flat roof on the inner lane opposite the long red roof, immediately north of a side lane. A pale off-white south face is visible below a recessed dark band. Repeated light strips turn the southwest corner. This estimate covers the projecting outer edge only. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
   "w41019894": {
     "colour": "#c4bcb0",
     "source": "https://www.thelistestates.ro/images/propertiessite/img_414_7192.jpg",

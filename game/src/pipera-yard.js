@@ -3,6 +3,7 @@
 // Each band takes the place of a strip of the wall. Trim and dividing
 // ribs use the existing detail mesh, with no additional materials.
 import { rgb, shadeRgb } from './geobuild.js';
+import { emitPiperaCourt } from './pipera-court.js';
 
 // Plain raised lettering and support rails in the same near-detail batch.
 const LETTERS = {
@@ -48,6 +49,8 @@ function roofLetters(detail, label, x, y, z, nx, nz) {
 }
 
 export function emitPiperaWall(solid, detail, id, edge, wall) {
+    if (id==='w547396719' || id==='w547396750' || id==='w547396740')
+        return emitPiperaCourt(solid, detail, id, edge, wall);
     const { ax, az, bx, bz, L, nx, nz, y0, h } = edge;
     const fan = id === 'w823098859', dataCentre = id === 'w823098863';
     const tower = id === 'w1334249234' || id === 'w1334249235' || id === 'w1334249236' || id === 'w1334249237';

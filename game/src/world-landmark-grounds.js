@@ -42,7 +42,10 @@ export function buildLandmarkGrounds(ctx) {
         for (const b of bRecs) {
             if (!(b.minH > 2.5) || !b.ring || b.ring.length < 3) continue;
             if (b.skip || replacedByModel.has(data.buildingIds?.[b.derivedFrom ?? b.i])) continue;
-            if (b.canopy?.estimateSupports) continue; // (r3: a reviewed open canopy draws its own estimated columns; these doubled them at every fuel station)
+            if (b.avenueCourt || b.canopy?.estimateSupports) continue; // (r3: a reviewed open canopy draws its own estimated columns; these doubled them at every fuel station)
+            // The end-supported link to the Belvedere tower crosses a yard without a road ribbon.
+            if (b.sourceId==='w1331434735' && b.type==='corridor' && b.minH===12 && b.h>12 &&
+                b.roofProfile?.originalOSM?.min_height==='12') continue;
             const cx = b.ring.reduce((n, p) => n + p[0], 0) / b.ring.length, cz = b.ring.reduce((n, p) => n + p[1], 0) / b.ring.length;
             const inset = (p, d) => { const dx = cx - p[0], dz = cz - p[1], L = Math.hypot(dx, dz) || 1; return [p[0] + dx / L * Math.min(d, L * .5), p[1] + dz / L * Math.min(d, L * .5)]; };
             const under = (x, z) => { let hit = false; grid.each(x, z, x, z, o => { if (!hit && o !== b && o.minH < b.minH - .3 && o.h >= b.minH - .6 && pointInPolygon(x, z, o.ring)) hit = true; }); return hit; };
@@ -258,7 +261,7 @@ export function buildLandmarkGrounds(ctx) {
     const unionSources = new Map((data.buildingUnions?.sources || []).map(s => [s.i, s]));
     const unionChecks = new Map(); // (this loop only sets b.sourceSurface, which no check reads)
     for (const spec of data.buildingUnions?.surfaces || []) {
-        const b = bRecs[spec.i]; if (b?.enclosedBy !== undefined) continue; // (a part enclosed by its kept outline draws nothing)
+        const b = bRecs[spec.i]; if (b?.avenueCourt || b?.enclosedBy !== undefined) continue; // (a part enclosed by its kept outline draws nothing)
         // a neighbour that draws nothing owns no wall: the surface is baked again from the neighbours that remain
         const live = spec.neighbours.some(i => bRecs[i]?.enclosedBy !== undefined) ? { ...spec, neighbours: spec.neighbours.filter(i => bRecs[i]?.enclosedBy === undefined) } : spec;
         const reason = validateSourceSurface(live, unionSources, bRecs, { requireAuthority: data.buildingUnions.version >= 2, points: data.buildingGeometryPoints, memo: unionChecks });

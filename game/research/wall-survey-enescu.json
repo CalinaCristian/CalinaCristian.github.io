@@ -1,0 +1,17 @@
+{
+  "w246126049": {
+    "colour": "#e5e2da",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189737/300154",
+    "note": "George Enescu 40, block 6C. The oblique Esri World Imagery view in the 29 June 2022 Wayback release shows the pale warm-grey return below the dark stepped roof of the northern courtyard wing. The 7 April 2020 exposure shows its southeast end in sunlight. Brightness is approximate."
+  },
+  "w246126050": {
+    "colour": "#deddd7",
+    "source": "https://catalogbucuresti.info/img/6507/22674.jpeg",
+    "note": "George Enescu 38, block 6D. Light grey render along the enclosed ribbon windows behind Jules Michelet 11. ARCEN photo 22674, 25 March 2017. The oblique Esri view in the 29 June 2022 Wayback release shows the same southern wing and its end wall."
+  },
+  "w180559150": {
+    "colour": "#8a8076",
+    "source": "https://catalogbucuresti.info/img/6611/23308.jpg",
+    "note": "Piața Alexandru Lahovari 5A. Warm grey-brown horizontal balcony fronts and weathered piers between the white corner block and the narrow lower building. ARCEN photo 23308, 17 August 2019."
+  }
+}

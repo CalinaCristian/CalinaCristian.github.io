@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { spotMapData } from '../src/explore.js';
 import { loadSpot } from '../src/spots/index.js';
-import { inPoly, polyArea } from '../src/spots/kit.js';
+import { Raycaster, Vector3 } from '../vendor/three.module.min.js';
+import { distPolyline, inPoly, polyArea } from '../src/spots/kit.js';
+import { roadWidth } from '../src/spots/osm.js';
 import { north35Apron, north35Home } from '../src/spots/scenes/fremont-north-35th.js';
 import { localAssets } from './spot-test-assets.mjs';
 
@@ -86,6 +88,7 @@ test('928 and the 930 parking apron agree in scene, both maps and collision on w
             assert.equal(walls[0].poly, home.poly);
             assert.ok(inPoly(84, 42, original.poly) && !inPoly(84, 42, home.poly));
             const mesh = visit.scene.getObjectByName('fremont-928');
+            checkNorthHome(ctx, mesh, home, walls[0].y1);
             const roof = mesh.getObjectByName('osm-buildings:roofs').geometry.attributes.position;
             assert.equal(roof.count, 6);
             for (let i = 0; i < roof.count; i++) {
@@ -95,3 +98,27 @@ test('928 and the 930 parking apron agree in scene, both maps and collision on w
         } finally { visit.dispose(); }
     }
 });
+
+function checkNorthHome(ctx, mesh, home, top) {
+    const skin = mesh.getObjectByName('fremont-928-walls:paint');
+    assert.ok(skin && skin.geometry.index.count / 3 < 1200);
+    assert.equal(mesh.getObjectByName('osm-buildings:f-house'), undefined);
+    // Measure the projection from the actual triangles on both load paths.
+    const [nw,ne,se,sw] = home.poly;
+    function distance(a,b,t,y) {
+        const dx=b[0]-a[0], dz=b[1]-a[1];
+        const inward=new Vector3(dz,0,-dx).normalize();
+        const ray=new Vector3(a[0]+dx*t,top-home.estimatedHeight+y,a[1]+dz*t);
+        ray.addScaledVector(inward,-2);
+        return new Raycaster(ray,inward).intersectObject(skin)[0]?.distance;
+    }
+    for (const y of [.72,3.71]) assert.ok(Math.abs(distance(ne,nw,.24,y)-2.914)<.03);
+    for (const y of [5.87,9.22]) assert.ok(Math.abs(distance(ne,nw,.24,y)-2)<.02);
+    assert.equal(distance(ne,nw,.24,9.5),undefined);
+    assert.ok(distance(sw,se,.08,2)>3.7);
+    assert.ok(Math.abs(distance(sw,se,.08,6)-2)<.02);
+    const alley=ctx.data.ways.find(w=>w.id==='w6325231');
+    const pad=ctx.painter.ops.find(o=>o.mask==='slab' && o.poly && inPoly(90,32.5,o.poly));
+    assert.ok(pad);
+    for (const p of pad.poly) assert.ok(distPolyline(...p,alley.pts).d>=roadWidth(alley)/2-.001);
+}

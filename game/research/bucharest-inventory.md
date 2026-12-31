@@ -4,12 +4,12 @@
 [ARCEN](https://cultural.oar.archi/organization/asociatia-romana-pentru-cultura-educatie-si-normalitate-arcen/).
 The [local ledger](evidence/bucharest-visits/arcen.tsv) records each matched
 pin, address, profile year, floor notation, height in metres and a link to a
-photograph. The profile years range from 2017 to 2022. Individual pictures
+photograph. The profile years range from 2017 to 2026. Individual pictures
 can be older. The game uses no embedded street photographs for these walls.
 
 ## Scope and limitations
 
-The 436 records give 174 placements in Old Town, 139 at Parliament, 106 at
+Of the 692 records, 436 give 174 placements in Old Town, 139 at Parliament, 106 at
 Cișmigiu and 45 at Arcul de Triumf. There are 28 overlaps. The Unirii drive
 also has 253 of these outlines including scenery, and Romană has 12.
 The [street sequence](shared-centre.md) places record 2599 next door to its
@@ -17,6 +17,98 @@ map pin. That building now has an individual profile outside this ledger.
 Of the remaining records, 434 already had separate wall colour evidence.
 This work adds information about their massing. It contributes zero new
 colour observations.
+
+The first 224 district-only records include 111 in Unirii
+and 113 in Romană, including 46 outlines also present in Floreasca.
+Of these, 222 have an existing wall colour reference at the same survey
+pin. Comparisons with the previous generic heights give 179 lower
+roofs, 44 higher roofs and one unchanged total. The difference exceeds
+five metres on 110 outlines. The totals count each OSM ID once.
+
+Two more have both a profile and a colour estimate from their photographs.
+The [Radu Vodă 12–14 showroom](https://catalogbucuresti.info/img/6184/21368.jpg)
+faces Strada Crișului. The inventory describes access from that street for
+the rear building. The silver-grey panels around the upper windows supply the
+wall estimate. At [George-Ionescu Gion 13](https://catalogbucuresti.info/img/20768/63512.jpg),
+the visible plaster over the garage is warm cream. The pink material is
+construction netting. The 2020 photograph cannot establish the eventual
+finish. Both addresses have a 7 m profile in the inventory.
+
+## Strada Crișului showroom
+
+[ARCEN 6184](https://catalogbucuresti.info/img/6184/21368.jpg) shows the
+west elevation of [w264417973](https://www.openstreetmap.org/way/264417973)
+in March 2019. The game places the blue Volvo panel to the left of six
+upper lights, with steps below a continuous band of showroom glazing.
+The side view of a dark car follows the photograph. Its dimensions, the
+interior fixtures and the panel spacing are estimates. The roof advertising
+banner was temporary and is omitted. The model preserves the packed footprint.
+
+The two cities have six attached `shop=car` records. Other car sales windows
+use a generic display car or a desk with paint samples. A narrow opening
+receives the desk. The POI establishes only the trade at these addresses.
+The game creates no opening for a repair garage based on this rule.
+
+## Strada Constantin F. Robescu
+
+The street walls use the existing Unirii footprints. At
+[8, ARCEN 3580](https://catalogbucuresti.info/img/3580/12426.jpeg)
+the photograph by Camelia Scarlatescu shows six glazed openings and
+two blind bays under triangular pediments, with grilles in the raised
+base. The inventory gives 5 m and a single storey. At
+[19, ARCEN 3731](https://catalogbucuresti.info/img/3731/12995.jpeg)
+the photograph by Cătălina Leta shows four windows, a blind central
+panel and a frieze of small arches. The inventory gives 4 m. The game
+fits the trim within the estimated eaves. Opening sizes, relief depths
+and the unseen sides are approximate. Neither view establishes a
+street-facing doorway.
+
+## Unirii street walls and the academy courtyard
+
+At [Strada Constantin F. Robescu 12](https://www.openstreetmap.org/way/263312819),
+the [front view](https://catalogbucuresti.info/img/3806/13282.jpeg) by Raluca
+Roșu on 25 November 2017 shows five bays. The fourth from the left is blind.
+The ochre wall has white scalloped surrounds, three circular recesses below
+each sill and a red plinth. The [view along the street](https://catalogbucuresti.info/img/3806/13283.jpeg)
+puts the neighbouring shop beyond the side gate. The house has one raised
+storey over a semi-basement, with an attic. ARCEN estimates 7 m.
+
+At [Strada Zborului 10](https://www.openstreetmap.org/way/187078779), the
+[front](https://catalogbucuresti.info/img/3796/13238.jpeg) and
+[opposite angle](https://catalogbucuresti.info/img/3796/13241.jpeg) by
+Alexandra Dinu show two window pairs around a single opening. The spaced
+downpipes and stone trim follow those bays. The 2026 inventory profile gives
+one storey and 4 m. The photographs have no recorded capture date. The model
+fits the wall and a hip into that estimate. The dormers, turret and
+[side entry](https://catalogbucuresti.info/img/3796/13240.jpeg) are simplified
+or absent.
+
+The [courtyard wing at Calea Șerban Vodă 22–24](https://www.openstreetmap.org/way/1080925393)
+has two storeys and a 7 m survey estimate. Ana Rubeli's
+[photograph of 14 March 2020](https://catalogbucuresti.info/img/19639/60274.jpg)
+shows the raised centre between pale pilasters. The model places three
+arched windows over rectangular lights, with a dark ledge between the two
+rows and the academy sign above them. The
+[view through the gate](https://catalogbucuresti.info/img/19639/60277.jpg)
+and [Wayback aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189779/300158)
+locate the wing west of the road. The ridge over the centre shares the
+survey envelope with the side wings.
+
+Trim depths, the division between wall and roof and the size of openings
+are estimates. The street walls use the corresponding OSM edges. The
+district keeps the same collision polygons. In Unirii, both of the featured
+house pins fall within one metre of the street edge. Each pin falls inside
+one outline only. The street sequence and the adjacent buildings shown in
+the photographs support those two assignments.
+
+The next 32 records add 24 outlines in Romană and eight in Unirii. All
+32 pins are at least a metre inside their footprints. The new profiles
+lower 28 rooflines and raise four. Fifteen change by more than five metres.
+The [street elevations](enescu.md) at Povernei 5 and Popa Soare 6 and 9
+use this set. Popa Soare 7 already had a profile. This brings the
+district-only group to 137 in Romană and 119 in Unirii.
+
+## Method
 
 The first pass used a unique survey pin inside each local OSM polygon, at
 least one metre from an edge and outside its courtyards. We excluded
@@ -37,7 +129,7 @@ dormers, weathering and window layouts generally remain approximate.
 Only 121 unambiguous residential and eight office outlines use a new occupancy
 hint to suppress unsupported retail glazing. Mapped shops take priority.
 
-The previous heights were building type defaults for 290 of the 437 records
+The previous heights were building type defaults for 289 of the 436 records
 in at least one visit. In 104 cases the change exceeds five metres. Street
 lights under the eaves at Lipscani 82 and Gabroveni 26 and 41 lose four
 spans where the former model allowed less than three metres of clearance

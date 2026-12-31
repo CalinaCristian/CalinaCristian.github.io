@@ -1,0 +1,7 @@
+# Palatul Victoria · Piața Victoriei
+
+The [source outline](https://www.openstreetmap.org/way/23554419) and its [mapped component rings](landmark-source-bucharest.json) include the main piers, the four low supports at the entrance and the projecting canopy. The previous model placed a second tall colonnade in front of the existing piers. The extra columns started above the roadway and had no support underneath.
+
+The [Bucharest branch of the Order of Architects, pp. 16–17](https://www.oar-bucuresti.ro/evenimente/expo_concurs_palatul_victoria/mapa.pdf#page=17) describes the travertine street face, double-height reception storey and recessed office levels. The [Bloomberg street photograph](https://www.insurancejournal.com/app/uploads/2022/05/romanian-prime-ministers-office-in-bucharest-bloomberg-scaled.jpg) shows the plain stone ends, low round arches, tall windows, dark frames and narrow balustrade below the setback.
+
+The driving model now derives 18 openings from the two end walls and 17 independent piers in the 9–14 m source layer. The slab outlines at 7 and 19 m also close the underside above each opening. The four canopy supports, car clearance and all collision polygons retain the mapped geometry. The arches and window ratios follow the photograph within those elevations. The historic drawings and source levels use different heights. The game retains the source elevations, including the high rooftop volumes. The rear walls, precise cladding joints, depth of reveals and finishes on individual rooftop structures remain approximate.

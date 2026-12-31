@@ -4,6 +4,7 @@
 // ============================================================================
 import { sourceWaterTreeConflicts } from './source-water-tree-conflicts.js';
 import { reviewedTreeExclusions } from './tree-reviews.js';
+import { southFountainCrown } from './unirii-decks.js';
 import { clamp, pointInPolygon } from './util.js';
 import { sourceTreeCentrePolicy, treeCentreDuplicate, treeCentreWater } from './source-tree-centres.js';
 import { SPECIES, buildSpeciesTrees, defaultSpecies, speciesFromOSM, treeGeometries } from './trees.js';
@@ -143,6 +144,7 @@ export async function buildTreesLamps(ctx) {
     const TI = data.treeInfo || [];
     let treesOSM = 0, treesRows = 0;
     const pitchConflicts = [];
+    const fountainConflicts = [];
     for (let i = 0; i + 2 < osmTrees.length; i += 3) {
         const x = osmTrees[i] / 10, z = osmTrees[i + 1] / 10, t = osmTrees[i + 2], hh = (t >> 1) / 10;
         // treeInfo (world-data): taxon text → species, circumference → size, leaf bits (2 needleleaved, 1 broadleaved)
@@ -156,6 +158,8 @@ export async function buildTreesLamps(ctx) {
             treesOSM++;
             if (distId === 'pipera' && city.id === 'bucharest' && pitchCrown(x,z,leaf))
                 pitchConflicts.push(treeList.at(-1));
+            if (distId === 'unirii' && city.id === 'bucharest' && southFountainCrown(x,z,leaf))
+                fountainConflicts.push(treeList.at(-1));
         }
     }
     for (const [x, z, s, kind, road, sp] of treeSpots) if (placeTree(x, z, s, kind, null, null, { road, species: sp || undefined })) treesRows++;
@@ -197,7 +201,7 @@ export async function buildTreesLamps(ctx) {
     // Aerial-reviewed garden crowns inside an open spectator terrace.
     if (distId === 'pipera' && city.id === 'bucharest') placePiperaStandTrees(buildingAt,placeTree);
     const reviewedTreeOut = reviewedTreeExclusions(treeList, city.proj, distId); // (tree-reviews.js: street-level reviewed crowns)
-    const excludedTrees = new Set([...coveredCanopies.excluded, ...waterTreeConflicts.excluded, ...tramTreeConflicts, ...reviewedTreeOut, ...pitchConflicts]);
+    const excludedTrees = new Set([...coveredCanopies.excluded, ...waterTreeConflicts.excluded, ...tramTreeConflicts, ...reviewedTreeOut, ...pitchConflicts, ...fountainConflicts]);
     const treeCount = treeList.length - excludedTrees.size;
     // instanced trees in district 250 m / legacy 500 m chunks; crowns keep a per-instance colour (instanceColor)
     // so the season / weather code can tint each tree (world.vegetation)

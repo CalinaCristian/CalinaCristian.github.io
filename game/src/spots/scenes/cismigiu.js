@@ -21,12 +21,14 @@ import { prepareRadissonCourt } from './cismigiu-radisson.js';
 import { prepareCalvineum } from './cismigiu-calvineum.js';
 import { prepareMonteCarlo } from './cismigiu-monte-carlo.js';
 import { prepareBandstand } from './cismigiu-bandstand.js';
+import { prepareTicketBooth } from './cismigiu-ticket-booth.js';
 import { prepareCourts } from './cismigiu-courts.js';
 import { apaNovaFront } from './apa-nova.js';
 import { prepareSchituCourt } from './schitu-court.js';
 import { prepareWestApartments, prepareParkResidence } from './cismigiu-apartments.js';
 import { prepareBrezoianuPark } from './brezoianu-park.js';
 import { prepareDonaWing } from './dona-wing.js';
+import { prepareCityHall } from './cismigiu-city-hall.js';
 import { addStirbei } from './stirbei.js';
 import { addEliade } from './eliade.js';
 import { addKogalniceanu, kogalniceanuBackdrop } from './cismigiu-kogalniceanu.js';
@@ -276,6 +278,7 @@ export default {
         ctx.extras.bridges = bridgeInfo;
         const monte = prepareMonteCarlo(ctx, lake, shoreY);
         const bandstand = prepareBandstand(ctx);
+        const finishTicketBooth = prepareTicketBooth(ctx);
         // lake edge: a granite kerb (0.45 m coping, a vertical face down into the water, darker below the waterline) on a dark
         // lake bed; a low cast-iron railing on the coping, open at the landing, the bridge heads and paths reaching the shore;
         // weeping willows on the banks, leaning over the water
@@ -385,6 +388,7 @@ export default {
         const finishResidence = prepareParkResidence(ctx);
         const finishBrezoianu = prepareBrezoianuPark(ctx);
         const finishDona = prepareDonaWing(ctx);
+        const finishCityHall = prepareCityHall(ctx);
         const courts = prepareCourts(ctx);
         if (furniture) ctx.data = furniture.backdrop;
         try {
@@ -400,11 +404,13 @@ export default {
         finishChapel?.();
         monte?.finish();
         bandstand?.finish();
+        finishTicketBooth?.();
         finishSchitu?.();
         west?.finish();
         finishResidence?.();
         finishBrezoianu?.();
         finishDona?.();
+        finishCityHall?.();
         addStirbei(ctx);
         addKogalniceanu(ctx);
         addVenezia(ctx);

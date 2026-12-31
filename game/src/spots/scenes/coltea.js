@@ -6,6 +6,7 @@ import { GeoBatch, polyArea } from '../kit.js';
 import { streetWall } from '../street-wall.js';
 import { spotWallColour } from '../wall-review.js';
 import { addTraffic } from '../cars.js';
+import { hospitalFront } from './coltea-west.js';
 
 const area = ring => Math.abs(polyArea(ring));
 const same = (a,b) => a && b && a[0]===b[0] && a[1]===b[1];
@@ -58,7 +59,9 @@ export function withColtea(ctx,build) {
     try { build(); } finally { ctx.data=original; }
 
     const B=new GeoBatch(), p=base.poly;
-    const floor = ctx.extras.buildings.geometryCache.volumes.find(v=>v.source===base.id).datum;
+    const volume = ctx.extras.buildings.geometryCache.volumes.find(v=>v.source===base.id);
+    const floor = volume.datum;
+    hospitalFront(ctx,B,base,volume);
     drawLink(ctx,B,floor,north,north.poly[2],north.poly[3],north.poly[0],north.poly[1]);
     drawLink(ctx,B,floor,south,south.poly[5],south.poly[0],south.poly[1],south.poly[2]);
     clinic(B,floor,p,spotWallColour(wing));

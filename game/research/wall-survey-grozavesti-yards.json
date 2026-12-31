@@ -1,0 +1,24 @@
+{
+  "w188107476": {
+    "colour": "#909ba2",
+    "material": "metal",
+    "source": "https://www.mapillary.com/app/?pKey=296853748616467&focus=photo",
+    "note": "Grozăvești. Nearer western tank east of the bridge, about 58 m at 39°. Cool grey shell below the roof rail and left of the ladder. Dull weather, tone approximate. 2018-03, Mapillary contributor tavi."
+  },
+  "w188107504": {
+    "colour": "#696866",
+    "material": "metal",
+    "source": "https://www.mapillary.com/app/?pKey=296853748616467&focus=photo",
+    "note": "Grozăvești. Second cylindrical tank behind and right of the first, about 70 m at 51°. Dark weathered brown-grey shell below the second guard rail. The cream wall in front belongs to a separate structure. Dull weather, tone approximate. 2018-03, Mapillary contributor tavi."
+  },
+  "w247015076": {
+    "colour": "#c7b69b",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189730/300095",
+    "note": "Belvedere. Eastern of the two parallel long warehouses. Buff west wall interrupted by narrow dark openings beneath the tan roof, visible near pixel 86,133. Esri World Imagery Wayback release 2026-12-17. Upper wall only."
+  },
+  "w553089031": {
+    "colour": "#dfd6c0",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/6049/19/189736/300093",
+    "note": "Grozăvești. South return of the narrow tall block directly above the red roof. Ivory wall pierced by two columns of rectangular openings near pixel 141,141. Esri World Imagery Wayback release 2020-08-12. Upper wall only."
+  }
+}

@@ -9,6 +9,10 @@
 - [Avenue Bellevue, DCI Engineers](https://www.dci-engineers.com/work/avenue-bellevue) has two complementary views by Sozinho Imagery. The view from above the western tower also shows the exposed sides of Nordstrom and the Northeast Garage across NE 8th. [Bellevue Place](https://kdc.bellevuecollection.com/developments/bellevue-place/) shows the stepped office wing from the street side, including the pale mechanical enclosure and the west link.
 - [The Bravern leasing plan, pages 9–11 and 13](https://cbaimage.commercialmls.com/content/upload/photos/pdf/FL/6914f4ca3c660a5a05fb2113_the_shops_at_the_bravern_retail_leasing_brochure_11.12.25.pdf#page=9) distinguishes the Hermès pavilion on the east side of the NE 8th court from the office base opposite it. The lower photograph on page 4 shows the NE 6th podium.
 
+### The Bravern rooftop enclosure
+
+Keep [w1474780188](https://www.openstreetmap.org/way/1474780188) open. The [DCI Engineers evening view](https://www.dci-engineers.com/uploads/projects/_carouselGallery/The20Bravern207_s.jpg) shows a small vertical panel on the narrow enclosure east of the larger louvred cap behind the former Neiman Marcus roof. In the 1468 × 1043 photograph the visible strip spans approximately x 554–586 and y 805–818. Strong warm lighting gives the panel an ochre cast. The foreground roof obscures the panel in the [daylight view](https://commons.wikimedia.org/wiki/File:The_Bravern_Building_2_and_The_Bravern_-_North_Tower.jpg). Neither view establishes the diffuse wall colour to use during the day.
+
 ## Structures without an independent building façade
 
 The following packed ways all have `building=roof` in the extract and an elevated canopy in the game. The tags identify a roof, irrespective of the presence of structures beneath it. Their posts, fascias or underlying rooms should not be counted as opaque wall observations for the roof.
@@ -24,7 +28,7 @@ In particular, [w433205179](https://www.openstreetmap.org/way/433205179) combine
 | --- | --- |
 | [w688101298](https://www.openstreetmap.org/way/688101298) | `indoor=room`, `level=1`, `shop=vacant`. The whole polygon lies inside the [airport South Satellite](https://www.openstreetmap.org/way/23772637). The room has no independent building exterior. |
 | [w838537614](https://www.openstreetmap.org/way/838537614) | `amenity=shelter`, `shelter_type=gazebo`, `bench=yes`. Treat as a shelter for review. These tags alone do not establish how much of each side is open. |
-| [w1036137850](https://www.openstreetmap.org/way/1036137850) | `man_made=storage_tank`, `content=gas`. The relevant visible surface is a tank shell. |
+| [w1036137850](https://www.openstreetmap.org/way/1036137850) | `man_made=storage_tank`, `content=gas`. The cylindrical shell is visible below the line of fittings in the [2025](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2025/MapServer/tile/20/366874/168057) and [2023](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2023/MapServer/tile/19/183437/84028) county aerials. Its finish estimate describes the exposed curved side. |
 | [w1064205117](https://www.openstreetmap.org/way/1064205117) | `man_made=tower`, `tower:type=cooling`. Review the industrial enclosure separately from conventional building façades. Other industrial footprints nearby do not inherit these tags. |
 
 No remaining Seattle building is identified as wholly underground by the source tags. Multi-storey garages, accessible skybridges and plant enclosures can have visible exterior faces even when they lack occupied floors. Neither their use nor overlap with an outline warrants omitting their walls.

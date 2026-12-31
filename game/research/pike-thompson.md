@@ -1,0 +1,10 @@
+# Thompson Seattle, 110 Stewart Street
+
+The hotel at First Avenue and Stewart Street uses [OSM way 206883222](https://www.openstreetmap.org/way/206883222). The Pike Place visit keeps all seven corners, the single solid collider, 11 tagged levels and the 38.1 m height above the source datum. The street falls towards First. The visible height from the low corner includes that change of grade.
+
+* [Magnusson Klemencic Associates, Thompson Seattle](https://www.mka.com/projects/thompson-seattle/) identifies the architect as Olson Kundig and describes five rotated two-storey blocks above a lobby and restaurant. The corner photograph by Magnusson Klemencic Associates shows the alternating overhangs, pale slab edges, blue-grey glazing, drawn curtains on First, dark panels and narrow vertical windows uphill on Stewart. The lower glass band sits above the storefronts. The steel planting beds turn onto Stewart.
+* [Mapillary, uwrapid, frame 1126449528458417, March 17, 2023](https://www.mapillary.com/app/?pKey=1126449528458417) shows the long level planter along First and the dark lower window frames from across the street. The court and the neighbouring apartment building have different elevations.
+* [The JetSetting Fashionista, arrival photograph](https://www.jsfashionista.com/wp-content/uploads/The-Thompson-Hotel-Seattle34.jpg) in [The Thompson Hotel Seattle & My Holiday Stay](https://www.jsfashionista.com/the-thompson-hotel-seattle/) shows the bright hotel lettering above the entrance, the street number on the transom, glass doors, shallow steps and a dark mat.
+* [The Nest](https://www.hyatt.com/thompson-hotels/en-US/seath-thompson-seattle/dining) is on the roof. The small directory plaque represents [OSM node 5818837455](https://www.openstreetmap.org/node/5818837455). All four furnished restaurant windows face First.
+
+The bay widths, offsets, curtain positions, glazing tints, planting, entrance dimensions, lighting and placement of the directory plaque are visual estimates. The game draws the glass and curtains procedurally. The photographs remain external references.

@@ -1,6 +1,42 @@
 // DN1 street views and the basis for each estimate are in research/otopeni-scale.md.
 export const OTP_REVIEW = {
     'bucharest-otopeni': {
+        // Street views and corresponding aerials in research/otopeni-gardens.md.
+        w1097438888: {
+            h: 4.85, levels: 1, style: 'house', roofShape: 'gabled', riseM: 1.8, roofColour: '#664f45',
+            shopfront: false, unmeasuredRoof: true,
+            note: 'Garden house west of the metal garage. One window row and a small square loft light. Two linked ridges follow the L-shaped outline.',
+        },
+        w546176726: {
+            h: 9.05, levels: 2, style: 'house', roofShape: 'hipped', riseM: 2.75, roofColour: '#95564a',
+            shopfront: false, unmeasuredRoof: true,
+            note: 'Set back behind the tall DN1 hedge. A short ivory upper wall under the steep red eave. One hipped roof approximates the stepped slopes. Lower wall screened.',
+        },
+        w1097438887: {
+            h: 4.65, levels: 1, style: 'house', roofShape: 'hipped', riseM: 1.82, roofColour: '#975143',
+            shopfront: false, unmeasuredRoof: true,
+            note: 'Low house at the red double gate east of 3A. The shallow red roof rises just above the porch and gate. The vines obscure the exterior finish.',
+        },
+        w259171745: {
+            h: 5.2, levels: 1, style: 'house', roofShape: 'hipped', riseM: 2.1, roofColour: '#ae634d',
+            shopfront: false, sourceType: 'oblique', unmeasuredRoof: true,
+            note: 'Red hip behind the DN1 gate north of the glazed gable. A short shadow and the ridge visible just over the gate suggest one wall tier.',
+        },
+        w312547044: {
+            h: 4.95, levels: 1, style: 'house', roofShape: 'hipped', riseM: 1.9, roofColour: '#adaea4',
+            shopfront: false, sourceType: 'oblique', unmeasuredRoof: true,
+            note: 'Light grey hipped roof immediately north of the red one. One tier estimated from the short shadow, with the road end screened by a solid partition.',
+        },
+        w545777364: {
+            h: 4.9, levels: 1, style: 'plain', roofShape: 'hipped', riseM: 1.8,
+            shopfront: false, sourceType: 'oblique', unmeasuredRoof: true,
+            note: 'Long narrow wing extending east behind the salmon gable. The shallow roof includes both grey and red areas. A short shadow suggests a single tier.',
+        },
+        w545777365: {
+            h: 4.45, levels: 1, style: 'plain', roofShape: 'gabled', riseM: 1.52,
+            shopfront: false, sourceType: 'oblique', unmeasuredRoof: true,
+            note: 'Narrow rear strip south of the long wing. Modelled as one low tier with a shallow ridge. Foliage obscures the east end and the finish.',
+        },
         // Roofline and shadow estimates. See research/otopeni-yard.md.
         w545777374: {
             h: 4.6, levels: 1, style: 'plain', roofShape: 'hipped', riseM: 1.4, roofColour: '#969ea0', shopfront: false,
@@ -51,7 +87,8 @@ export const OTP_REVIEW = {
             note: 'Peach house on the south side of the cross street. One upper window row, west gable and a small separate entry hood.',
         },
         w312547004: {
-            h: 10.2, levels: 2, style: 'house',
+            h: 10.2, levels: 2, style: 'house', roofShape: 'hipped', riseM: 2.95, roofColour: '#915044',
+            shopfront: false, unmeasuredRoof: true,
             note: 'Salmon corner house with two full floors and a recessed loft under deep eaves. The estimate includes the loft in the roof.',
         },
         w312547013: {

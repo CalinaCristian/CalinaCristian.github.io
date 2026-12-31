@@ -5,31 +5,68 @@
 import { emitOvalDormers } from './reviewed-dormers.js';
 import { districtRails } from './unirii-glass.js';
 import { districtMarket } from './coltei-market.js';
+import { primusFront } from './primus-front.js';
 import { nonShopWindowBands } from './facade-window-bands.js';
 import { officeFrame } from './reviewed-office-frame.js';
 import { hangarFront } from './seatac-hangar.js';
 import { emitA14Wall } from './seatac-a14.js';
+import { emitBowLake } from './seatac-bow-lake.js';
+import { emitSeatacService } from './seatac-service-buildings.js';
 import { emitCoolingRims, westPlinthVents } from './seatac-cooling.js';
+import { emitSeatacTank } from './seatac-tank.js';
+import { emitInternationalPlace } from './seatac-international-place.js';
 import { emitMausoleumWall, emitMemorialWall, memorialRoof } from './seatac-memorial.js';
 import { emitBellevuePergola } from './bellevue-pergola.js';
+import { emitKeyBank } from './keybank.js';
+import { emitPlazaEast } from './plaza-east.js';
+import { emitBellevueLowRise } from './bellevue-low-rise.js';
+import { emitOneMain } from './one-main.js';
+import { emitPavilion, pavilionPlaza } from './retail-pavilion.js';
 import { emitColumbelor } from './columbelor-west.js';
 import { emitPopaSoare, popaSoareRoof } from './popa-soare.js';
 import { emitLaneHouse, laneHouses } from './bobeica-securei.js';
 import { emitMantuleasa } from './mantuleasa.js';
 import { emitJoinedCorner, emitMihaileanu, joinedCorners } from './joined-corners.js';
 import { emitBrio } from './bellevue-brio.js';
+import { emitSymetra } from './bellevue-symetra.js';
+import { fitWashingtonSquare, emitWashingtonSquare } from './bellevue-washington-square.js';
+import { fitKeyCenter, emitKeyCenter } from './bellevue-key-center.js';
+import { fitBravern, emitBravern } from './bellevue-bravern.js';
+import { emitAvenueCourt } from './bellevue-avenue.js';
 import { emitAxinte } from './axinte-fronts.js';
+import { emitRobescu } from './robescu.js';
+import { emitUniriiElevation } from './unirii-elevations.js';
+import { emitRobescu18 } from './robescu-18.js';
+import { emitStreetFront } from './reviewed-street-fronts.js';
+import { emitPiperaClassroom, piperaHallRoof } from './pipera-halls.js';
+import { emitAviatieiFront } from './pipera-aviatiei.js';
+import { emergencyRoof, emitEmergencyWall } from './floreasca-hospital.js';
+import { emitCasaMosilor } from './casa-mosilor.js';
+import { emitGion } from './gion.js';
+import { emitDn1Front, orchardRoof } from './otopeni-dn1-front.js';
 import { emitElectrecord } from './electrecord-front.js';
 import { emitBoardingRamp, emitBoardingWalkway } from './seatac-walkway.js';
 import { emitSkybridgeHotel } from './seatac-skybridge.js';
 import { valetDetails, valetOffice, valetPosts } from './seatac-valet.js';
 import { emitHallVents, emitPiperaWall } from './pipera-yard.js';
+import { emitPetricaniWall } from './pipera-east.js';
 import { isPlazaBridge, plazaWalls } from './pipera-plaza.js';
 import { emitPiperaStand } from './pipera-stand.js';
 import { emitPiperaClub, dressPitchRoof, pitchPosts } from './pipera-sports.js';
 import { emitFloreascaOffice, emitGarageFront, emitFloreascaBalconies, emitVianuFront, emitFloreasca45, emitAghires } from './floreasca-offices.js';
 import { emitOtopeniChecks, emitOtopeniFrame } from './otopeni-frame.js';
+import { emitDn1Screen, dn1YardRoof } from './otopeni-yard.js';
 import { emitBasarabWash } from './basarab-wash.js';
+import { emitLuther, emitOrhideea } from './grozavesti-high.js';
+import { emitLucaciu, emitLucaciu49 } from './lucaciu-house.js';
+import { emitUniriiStreetFront } from './unirii-street-fronts.js';
+import { uniriiCanopyFascia } from './unirii-platform.js';
+import { emitVineri } from './sfanta-vineri.js';
+import { campusRoofLights, emitGrozavestiDecks, emitGrozavestiWall } from './grozavesti-fronts.js';
+import { emitTitulescu } from './titulescu.js';
+import { enescuPlan, enescuRoof, emitEnescuWall } from './enescu.js';
+import { emitRomanaRoofs } from './romana-rooflines.js';
+import { emitAlexandrescu } from './alexandrescu-court.js';
 import { emitUrseanuFront, urseanuGate } from './urseanu.js';
 import { calarasiFence, calarasiYards, emitCalarasiYard, emitCalarasiEntrance, emitCalarasiWall } from './calarasi-gates.js';
 import { emitCourtyardWall, emitCourtyardDormers } from './unirii-courtyards.js';
@@ -48,6 +85,10 @@ import { materialFinish } from './facade-materials.js';
 import { WALL_TONES } from './building-wall-tones.js';
 import { bulugeaFront, emitBulugeaFront } from './floreasca-villa.js';
 import { emitAgoraFront } from './floreasca-agora.js';
+import { dinamoRoof, emitDinamoWall } from './dinamo-north.js';
+import { emitMozartWall } from './floreasca-mozart.js';
+import { barbuFront, emitBarbuFront } from './barbu-fronts.js';
+import { emitBizetRoof } from './bizet-roofs.js';
 import { emitGaribaldi, garibaldiHouse } from './garibaldi-houses.js';
 import { TILE, TILE_GRID, VILLA_PAL, Y, brandStyle, mixRgb, polysCross, props, signedArea } from './world-shared.js';
 
@@ -78,7 +119,13 @@ export function buildExtrusion(ctx) {
         if (b.style === 'bloc' && (emit === addNearDetail || b.h > 40 || (b.flags & 32))) balconies.push(draw);
         else draw();
     }
-    const display = districtTenants(data, str), shops = districtShopfronts();
+    const display = districtTenants(data, str, (i,x,z)=>bRecs[i]?.tenantParts ? ctx.buildingIndex(i,x,z) : i);
+    const shops = districtShopfronts();
+    if (city.id === 'seattle' && distId === 'bellevue') {
+        fitWashingtonSquare(bRecs,data);
+        fitKeyCenter(bRecs,data);
+        fitBravern(bRecs,data);
+    }
     if (distId==='romana') urseanuGate(bRecs,cellOf,propColl,obbPoly);
     const calarasi = distId === 'unirii' && city.id === 'bucharest';
     const rails = calarasi && ctx.group && districtRails(ctx.group, bRecs, collision);
@@ -90,6 +137,10 @@ export function buildExtrusion(ctx) {
         if (b.skip || rails && rails.records.has(b)) continue;
         const c = cellOf(b.c[0], b.c[1]);
         const mb = c.solid;
+        if (b.avenueCourt) {
+            wallTris += emitAvenueCourt(b,mb,collision,WALL_TONES,TILE.glass);
+            continue;
+        }
         if (yards && yards.has(b)) {
             const start = mb.ic;
             emitCalarasiYard(b,yards.get(b),mb,collision,obbPoly);
@@ -117,9 +168,14 @@ export function buildExtrusion(ctx) {
                 continue;
             }
         }
+        if (distId === 'otopeni' && (b.sourceId==='w545777374' || b.sourceId==='w1506649801' || b.sourceId==='w1097438890')) {
+            const start = mb.ic;
+            emitDn1Screen(b,mb,c.detail,ctx);
+            wallTris += (mb.ic-start)/3;
+        }
         if (distId === 'otopeni' && b.sourceId === 'w413830324') {
             const start = mb.ic;
-            if (emitOtopeniFrame(b, mb, collision, obbPoly)) {
+            if (emitOtopeniFrame(b, mb, collision, obbPoly, c.detail)) {
                 wallTris += (mb.ic-start)/3;
                 continue;
             }
@@ -168,7 +224,10 @@ export function buildExtrusion(ctx) {
             // (r3) a fuel canopy's brand: the source POI on it, else the canopy review row's OSM brand; look per station (fuel-look.js)
             const fuelPoi = data.pois.find(r => r[6] === b.i && data.poiKinds[r[0]] === 'fuel' && (str(r[4]) || str(r[3]))), fuelText = fuelPoi ? (str(fuelPoi[4]) || str(fuelPoi[3])) : (b.canopy.brand || (fuelStationRow(city.id + '-' + distId, data.buildingIds?.[b.i])?.brand) || ''); // (r3-look-3: a reviewed canopy row names the brand of an untagged canopy)
             const fuelLk = fuelText ? fuelLookFor(fuelText, fuelStationRow(city.id + '-' + distId, data.buildingIds?.[b.i])) : null;
-            const sideCol = rgb(fuelLk?.soffit || '#d6d5ce');
+            // The open terrace east of the veterinary shop has a green edge and a dark frame.
+            // See route-profiles.md, Pipera. Keep its mapped roof colour and clear opening.
+            const terrace = distId === 'pipera' && b.sourceId === 'w1284446115';
+            const sideCol = rgb(fuelLk?.soffit || (terrace ? '#493c32' : '#d6d5ce'));
             const canopy = canopyGeometry(b, triangulate), sourceRoof = canopy.native;
             const canopyAudit = roofProfileAudit.canopies ||= { native: [], legacyFlat: [] };
             canopyAudit[sourceRoof ? 'native' : 'legacyFlat'].push({ sourceId: data.buildingIds?.[b.i] || b.i, shape: sourceRoof ? b.roofProfile.shape : 'flat', totalM: b.h, eavesM: canopy.eavesM, minimumM: b.minH });
@@ -182,7 +241,7 @@ export function buildExtrusion(ctx) {
             // (fidelity pass 2026-11-12, Pipera Petrom w241976323 / Lukoil w547396767) a mapped fuel canopy with an OSM brand has its
             // fascia in the brand's colours and the brand name on its two longest faces; no pumps / pylon are guessed
             const fuelBrand = fuelLk ? fuelLk.sign : fuelText ? brandStyle(fuelText) : null;
-            const fasciaCol = fuelLk ? rgb(fuelLk.fascia) : fuelBrand ? rgb(fuelBrand[0]) : sideCol;
+            const fasciaCol = fuelLk ? rgb(fuelLk.fascia) : fuelBrand ? rgb(fuelBrand[0]) : terrace ? rgb('#24423e') : sideCol;
             if (b.canopy.valet) valetDetails(b, canopy.walls, c, signs, addSignQuad);
             else for (const wall of canopy.walls) for (const q of fasciaQuads(wall, fuelLk)) mb.face4(...q.v, q.col ? rgb(q.col) : fasciaCol, wall.normal);
             if (fuelBrand && canopy.eavesM - b.minH >= 0.3) {
@@ -212,7 +271,8 @@ export function buildExtrusion(ctx) {
                 bGrid.each(x - width, z - width, x + width, z + width, o => { if (o !== b && !o.skip && (fp.some(q => pointInPolygon(q[0], q[1], o.ring)) || o.ring.some(q => pointInPolygon(q[0], q[1], fp)) || polysCross(fp, o.ring))) blocked = true; });
                 if (blocked) continue;
                 const base = b.canopy.carport ? Y.parking : Y.side;
-                mb.box(x, base, z, width, Math.max(0.01, b.minH - base), width, 0, rgb(fuelLk?.column || (b.canopy.carport ? '#e5e5dc' : '#b8b9b4')));
+                const postColour = fuelLk?.column || (terrace ? '#3d3029' : b.canopy.carport ? '#e5e5dc' : '#b8b9b4');
+                mb.box(x, base, z, width, Math.max(0.01, b.minH - base), width, 0, rgb(postColour));
                 propColl.push({ x, z, r: width * Math.SQRT1_2, hw: width / 2, hd: width / 2, angle: 0, poly: fp, h: b.minH, prop: true, kind: 'canopy-support', sourceId: data.buildingIds?.[b.i], estimated: true });
                 supports.push([x, z]);
             }
@@ -271,6 +331,10 @@ export function buildExtrusion(ctx) {
             if (b.style !== 'glass') { const l = (wallCol[0] + wallCol[1] + wallCol[2]) / 3, k = 1.35; wallCol = wallCol.map(v => clamp(Math.round(l + (v - l) * k), 0, 255)); } // (AgX desaturates pale plasters)
         }
         if (b.cv && !fixedColour) wallCol = shadeRgb(rgb('#f4f1ea'), 1);
+        if (calarasi && !fixedColour && !tags?.['building:colour'] && b.minH===2.7) {
+            const fascia = uniriiCanopyFascia(b);
+            if (fascia) wallCol = rgb(fascia);
+        }
         // A dark source colour alone is not evidence of glass.
         const lum = (0.2126 * wallCol[0] + 0.7152 * wallCol[1] + 0.0722 * wallCol[2]) / 255;
         let darkGlass = false;
@@ -301,6 +365,7 @@ export function buildExtrusion(ctx) {
         if (h - y0 > 2) { const n = Math.max(1, Math.round((h - y0) / floorH)); floorH = (h - y0) / n; }
         const front = b.reviewedHeight && !AR && !carPark && city.id === 'bucharest' ? fitRouteFront(b, ccw, h) : -1;
         const garibaldi = distId === 'floreasca' && !AR && !carPark && garibaldiHouse(b);
+        const barbu = distId === 'floreasca' && !AR && !surface && !carPark && barbuFront(b);
         const shop = (b.flags & 1) && b.minH <= 0 && (h > 6 || (front >= 0 && b.gfh && b.levels > 1)) &&
             !carPark && b.style !== 'church' && !b.reviewedNoShopfront;
         const shopTile = TILE.shop, displayId = display.get(b.i) ?? shopDisplayId(b.name);
@@ -313,17 +378,138 @@ export function buildExtrusion(ctx) {
             for (let k = 0; k < b.ring.length; k++) { const a = b.ring[k], q = b.ring[(k + 1) % b.ring.length], dd = distPointSeg(p.x, p.z, a[0], a[1], q[0], q[1]).d; if (dd < dBest) { dBest = dd; kBest = k; } }
             b.shopFaces = b.shopFaces.map((v, k) => !!v && k === kBest);
         }
-        const yShop = y0 + (b.gfh || 4.2); // (researched ground-floor height)
+        if ((sourceId === 'w319776848' || sourceId === 'w583614938') && b.reviewedHeight) b.gfh = 3.15;
+        const yShop = y0 + (b.gfh || 4.2);
         const pitched = b.roof === 'gabled' || b.roof === 'pyramid';
-        const wallTop = h;
+        let wallTop = h;
         // (2026-11-08, owner: "this building still has weird windows at the roof") the facade tile repeats one window row per
         // storey from the top of the shopfront: the storeys above a shop must also be whole, or the last row is sliced by the roof
         if (shop && b.style !== 'church' && h - yShop > 2) { const n = Math.max(1, Math.round((h - yShop) / floorH)); floorH = (h - yShop) / n; }
         let perim = 0, builtRoof = null;
+        const enescu = distId==='romana' && !surface && !AR && !carPark && fixedColour && enescuPlan(b);
         const yard = calarasi && (sourceId === 'w221865774' || sourceId === 'w162494335');
         const join = calarasi && joinedCorners[sourceId];
         const lane = calarasi && laneHouses[sourceId];
         const sharedHip = popa && popa.get(b);
+        // Shared outlines retain each roof in both packs along Căderea Bastiliei.
+        if ((distId === 'romana' || distId === 'floreasca') && b.reviewedHeight && !surface && !AR && !carPark) {
+            const start = mb.ic;
+            builtRoof = emitRomanaRoofs(b, mb, c.detail, wallCol, shop ? yShop : 0);
+            if (builtRoof) {
+                modelledEntry = officeWalls = modelledEaves = true;
+                wallTris += (mb.ic - start) / 3;
+                if (shop) wallTop = yShop;
+            }
+        }
+        const retainedShops = builtRoof && shop;
+        let modelledSign = false;
+        if (distId === 'pipera' && (sourceId === 'w542333646' || sourceId === 'w1284446116' || sourceId === 'w176791387') &&
+            fixedColour && !AR && !carPark && !shop && !surface) {
+            const start = mb.ic;
+            builtRoof = emitAviatieiFront(b,mb,c.detail,wallCol,(name,x,z,angle,w,y,rise,bg)=>{
+                if (b.poiSign!=null && name!=='PET-SHOP') {
+                    b.aviatieiPlaque={x,z,nx:Math.sin(angle),nz:Math.cos(angle),width:w,height:rise,centreY:y,lettering:name,bg};
+                    return;
+                }
+                const label=signs.get(name,bg,'#ffffff',null,false,true);
+                if (label) addSignQuad(c,x,z,angle,1,w,rise,y,label,0);
+            });
+            if (builtRoof) {
+                modelledSign = modelledEntry = officeWalls = modelledEaves = true;
+                wallTris += (mb.ic-start)/3;
+            }
+        }
+        if (calarasi && b.reviewedHeight && fixedColour && !AR && !carPark && !shop &&
+            (!surface || sourceId==='w1480407691' || sourceId==='w1480407692')) {
+            const start = mb.ic;
+            builtRoof = emitUniriiStreetFront(b,mb,c.detail,wallCol,bRecs);
+            if (builtRoof) {
+                modelledEntry = officeWalls = modelledEaves = true;
+                wallTris += (mb.ic-start)/3;
+            }
+        }
+        if (distId === 'unirii' && sourceId === 'w309155252' && fixedColour && !surface && !AR && !carPark && !shop) {
+            const start = mb.ic;
+            builtRoof = emitLucaciu49(b,mb,wallCol);
+            if (builtRoof) {
+                modelledEntry = officeWalls = modelledEaves = true;
+                wallTris += (mb.ic-start)/3;
+            }
+        }
+        if (distId === 'grozavesti' && sourceId === 'w1097527674' && !surface && !AR && !carPark && !display.get(b.i)) {
+            const start = mb.ic;
+            builtRoof = emitLuther(b,bRecs,mb,wallCol);
+            if (builtRoof) {
+                modelledEntry = officeWalls = modelledEaves = true;
+                wallTris += (mb.ic-start)/3;
+            }
+        }
+        if (b.squareFacade || b.keyCenter || b.bravern) {
+            const start = mb.ic;
+            builtRoof = b.bravern ? emitBravern(b,mb) :
+                b.keyCenter ? emitKeyCenter(b,mb,wallCol) : emitWashingtonSquare(b,mb,wallCol);
+            modelledEntry = officeWalls = modelledEaves = true;
+            wallTris += (mb.ic - start) / 3;
+        }
+        if (distId === 'bellevue' && sourceId === 'w210294281' && !surface && !AR && !carPark && !shop) {
+            const start = mb.ic;
+            builtRoof = emitSymetra(b,bRecs,mb,wallCol,(x,z,angle)=>{
+                const title = signs.get('Symetra','#364e60','#f8fbfa');
+                if (title) addSignQuad(c,x,z,angle,1,11.2,2.8,93.1,title,.08);
+            });
+            if (builtRoof) {
+                modelledEntry = officeWalls = modelledEaves = true;
+                wallTris += (mb.ic - start) / 3;
+            }
+        }
+        if (distId==='grozavesti' && b.reviewedHeight && !AR && !carPark && !shop) {
+            campusRoofLights(b,c.roof);
+            if (!surface) {
+                const start = mb.ic;
+                builtRoof = emitGrozavestiDecks(b,mb,c.detail,wallCol);
+                if (builtRoof) {
+                    modelledEntry = officeWalls = modelledEaves = true;
+                    wallTris += (mb.ic-start)/3;
+                }
+            }
+        }
+        if (distId === 'grozavesti' && sourceId === 'w77954940' && !surface && !AR && !carPark) {
+            const start = mb.ic;
+            builtRoof = emitVineri(b, mb, c.detail, wallCol);
+            if (builtRoof) {
+                modelledEntry = officeWalls = modelledEaves = true;
+                wallTris += (mb.ic - start) / 3;
+            }
+        }
+        if (b.seatacService === ring && !surface && !AR && !carPark && !shop && !b.overlapCut) {
+            const start = mb.ic;
+            builtRoof = emitSeatacService(b,mb,wallCol);
+            modelledEntry = officeWalls = modelledEaves = true;
+            wallTris += (mb.ic-start)/3;
+        }
+        if (b.bowLake === ring && !surface && !AR && !carPark && !shop && !b.overlapCut) {
+            const start = mb.ic;
+            builtRoof = emitBowLake(b, mb, c.detail, wallCol, ctx);
+            modelledEntry = officeWalls = modelledEaves = true;
+            wallTris += (mb.ic - start) / 3;
+        }
+        if (distId === 'seatac' && city.id === 'seattle' && sourceId === 'w1036137850' && !surface && !AR && !carPark) {
+            const start = mb.ic;
+            builtRoof = emitSeatacTank(b, mb, c.detail, wallCol);
+            if (builtRoof) {
+                modelledEntry = officeWalls = modelledEaves = true;
+                wallTris += (mb.ic - start) / 3;
+            }
+        }
+        if (distId==='bellevue' && sourceId==='w1214423753' && !surface && !AR && !carPark && shop && !displayId) {
+            const start=mb.ic;
+            builtRoof=emitPavilion(b,mb,c.detail,shops.bays,wallCol);
+            if (builtRoof) {
+                pavilionPlaza(c.ground,data,polyOnRibbon);
+                modelledEntry=officeWalls=modelledEaves=true;
+                wallTris+=(mb.ic-start)/3;
+            }
+        }
         if ((b.brioRing || yard || join || lane || sharedHip) && !surface && !AR && !carPark) {
             const start = mb.ic;
             if (sharedHip) {
@@ -342,14 +528,38 @@ export function buildExtrusion(ctx) {
             wallTris += plazaWalls(b, mb, c.detail, wallCol);
             modelledEntry = officeWalls = modelledEaves = true;
         }
-        if (!AR && !builtRoof && !plaza) for (let k = 0; k < ring.length; k++) { // (archetype buildings: walls from archetypes.js)
-            const [ax, az] = ring[k], [bx, bz] = ring[(k + 1) % ring.length];
+        const plazaEast = distId==='bellevue' && sourceId==='w33725872' && !surface && !carPark && !AR && fixedColour &&
+            emitPlazaEast(b,mb,c.detail,wallCol,{ground:c.ground,polyOnRibbon,lettering(name,x,z,angle,w,y,rise,bg){
+                const label=signs.get(name,bg,'#ffffff',null,false,true);
+                if(label) addSignQuad(c,x,z,angle,1,w,rise,y,label,0);
+            }});
+        const lowRise = distId==='bellevue' && !surface && !carPark && !AR && fixedColour &&
+            emitBellevueLowRise(b,mb,c.detail,wallCol);
+        const international = distId==='seatac' && city.id==='seattle' && !surface && !carPark && !AR && fixedColour &&
+            emitInternationalPlace(b,mb,c.detail,wallCol,shops);
+        if (plazaEast || lowRise || international) {
+            wallTris+=plazaEast || lowRise || international;
+            modelledEntry=officeWalls=modelledEaves=true;
+        }
+        if (!AR && (!builtRoof || retainedShops) && !plaza && !plazaEast && !lowRise && !international) for (let k = 0; k < ring.length; k++) { // (archetype buildings: walls from archetypes.js)
+            // A surveyed wing may use only the beginning of one OSM edge for its shop.
+            if (builtRoof?.shopEnd && builtRoof.shopEnd.k !== k) continue;
+            const [ax, az] = ring[k], [bx, bz] = builtRoof?.shopEnd?.point || ring[(k + 1) % ring.length];
             const L = Math.hypot(bx - ax, bz - az); if (L < 0.05) continue;
             if (wallTop <= y0) continue;
             // outward normal: for signedArea<0 (counter-clockwise on screen with z down) the right-hand normal points out
             let nx = (bz - az) / L, nz = -(bx - ax) / L;
             if (!ccw) { nx = -nx; nz = -nz; }
             const [gc, gr] = TILE_GRID[baseTile] || [1, 1];
+            if (barbu) {
+                const start=mb.ic;
+                if (emitBarbuFront(mb,c.detail,b,barbu,k,wallCol,y0)) {
+                    modelledEntry=officeWalls=true;
+                    wallTris+=(mb.ic-start)/3;
+                    perim+=L;
+                    continue;
+                }
+            }
             if (carPark) { // spandrel / open-band decks on the unchanged source wall faces (passages stay open)
                 const cp = b.carParkCols ||= (() => { const lv = carParkLevels(carPark, b.levels, wallTop - y0), con = b.sourceColour ? wallCol : carPark.wallColour ? rgb(carPark.wallColour) : (fixedColour || b.colour) ? wallCol : rgb('#b9b6ae'), lou = rgb(carPark.louvreColour || '#4b5058'); (roofProfileAudit.carParks ||= []).push({ sourceId: data.buildingIds?.[b.derivedFrom ?? b.i], levels: lv.levels, levelsSource: lv.source, baseM: y0, topM: wallTop, facade: carPark.facade || 'open' }); return { levels: lv.levels, base: y0, top: wallTop, concrete: con, dark: rgb('#2c2e31'), pier: shadeRgb(con, 1.06), facade: carPark.facade || 'open', louvre: lou, slat: shadeRgb(lou, 1.35) }; })();
                 for (const face of clipPassageWall([ax, az], [bx, bz], surface ? surface.walls[k] : [{ t0: 0, t1: 1, y0, y1: wallTop }], b.passages || []))
@@ -360,6 +570,33 @@ export function buildExtrusion(ctx) {
             // narrow houses (the bays ran on round the perimeter); a wall too short for a bay shows plain wall
             const nbay = Math.round(L / bayW), u0 = k * 5, u1 = nbay > 0 ? u0 + nbay / gc : u0 + 0.02 / gc;
             const sourceWall=surface?.walls[k], wholeSourceWall=sourceWall?.length===1&&sourceWall[0].t0===0&&sourceWall[0].t1===1&&Math.abs(sourceWall[0].y0-y0)<1e-7&&Math.abs(sourceWall[0].y1-wallTop)<1e-7;
+            if (distId === 'grozavesti' && b.assembly && sourceWall) {
+                const start = mb.ic;
+                if (emitOrhideea(b,mb,{ax,az,bx,bz,nx,nz,L,y0,k},sourceWall,wallCol)) {
+                    modelledEntry = officeWalls = true;
+                    wallTris += (mb.ic-start)/3;
+                    continue;
+                }
+            }
+            if (distId==='unirii' && sourceId==='w1065602540' && b.reviewedHeight && !shop &&
+                !b.assembly && (!surface || wholeSourceWall)) {
+                const start=mb.ic;
+                if (emitLucaciu(b,mb,{ax,az,bx,bz,L,nx,nz,y0,h,k},wallCol)) {
+                    modelledEntry=officeWalls=modelledEaves=true;
+                    wallTris += (mb.ic-start)/3;
+                    perim += L;
+                    continue;
+                }
+            }
+            if (distId==='grozavesti' && (b.reviewedHeight || sourceId==='w458458369') && !shop && (!surface || wholeSourceWall)) {
+                const start=mb.ic;
+                if (emitGrozavestiWall(b,k,mb,c.detail,{ax,az,bx,bz,L,nx,nz,y0,h},wallCol)) {
+                    modelledEntry = officeWalls = modelledEaves = true;
+                    wallTris += (mb.ic-start)/3;
+                    perim += L;
+                    continue;
+                }
+            }
             if (calarasi && sourceId==='w187078745' && b.reviewedHeight && shop &&
                 !b.passages?.length && !b.assembly && !b.overlapCut && (!surface || wholeSourceWall)) {
                 const start = mb.ic;
@@ -379,6 +616,24 @@ export function buildExtrusion(ctx) {
             if (calarasi && sourceId==='w1072964814' && !shop && (!surface || wholeSourceWall)) {
                 const start = mb.ic;
                 if (emitMihaileanu(b,k,mb,c.detail,wallCol)) {
+                    officeWalls = modelledEntry = modelledEaves = true;
+                    wallTris += (mb.ic-start)/3;
+                    perim += L;
+                    continue;
+                }
+            }
+            if (distId === 'bellevue' && ((sourceId === 'w360094864' && ring.length===9 && b.levels===9) ||
+                (sourceId === 'w192567185' && b.levels===10)) &&
+                b.roofProfile?.shape==='flat' && fixedColour && !b.sourceColour && !shop &&
+                !b.passages?.length && !b.assembly && !b.overlapCut && (!surface || wholeSourceWall)) {
+                const start = mb.ic;
+                const edge = {ax,az,bx,bz,L,nx,nz,y0,h};
+                const fitted = sourceId==='w360094864' ?
+                    emitKeyBank(mb,c.detail,edge,wallCol,(name,x,z,w,y)=>{
+                        const title=signs.get(name,fixedColour,'#182322',null,false,true);
+                        if(title) addSignQuad(c,x,z,Math.atan2(nx,nz),1,w,name==='10655' ? .46 : .85,y,title,0);
+                    },{ground:c.ground,polyOnRibbon}) : emitOneMain(mb,c.detail,edge,wallCol,shops.bays);
+                if (fitted) {
                     officeWalls = modelledEntry = modelledEaves = true;
                     wallTris += (mb.ic-start)/3;
                     perim += L;
@@ -418,6 +673,18 @@ export function buildExtrusion(ctx) {
             }
             if (coolingBase && sourceId==='w1166302499' && !shop && !b.minH && (!surface || wholeSourceWall))
                 westPlinthVents(c.detail,{ax,az,bx,bz,L,nx,nz,h},wallCol);
+            if (distId==='unirii' && sourceId==='w264417973' && b.roofProfile?.heightSource==='ARCEN inventory estimate' &&
+                !b.sourceColour && !b.reviewedNoShopfront && !b.passages?.length && !b.assembly && !b.overlapCut && (!surface || wholeSourceWall)) {
+                const start=mb.ic;
+                const plaque=primusFront(mb,c.detail,shops.bays,{ax,az,bx,bz,nx,nz,L,y0,h},wallCol,displayId);
+                if (plaque) {
+                    b.primusPlaque=plaque;
+                    officeWalls=modelledEntry=modelledEaves=true;
+                    wallTris+=(mb.ic-start)/3;
+                    perim+=L;
+                    continue;
+                }
+            }
             if (distId==='unirii' && sourceId==='w1069684982' && shop && b.reviewedHeight &&
                 !b.marketPlaque && !b.passages?.length && !b.assembly && (!surface || wholeSourceWall)) {
                 const start=mb.ic;
@@ -452,11 +719,67 @@ export function buildExtrusion(ctx) {
                     continue;
                 }
             }
+            if (distId === 'otopeni' && fixedColour && !shop && (!surface || wholeSourceWall)) {
+                const start = mb.ic;
+                if (emitDn1Front(mb,c.detail,b,{ax,az,bx,bz,L,nx,nz,y0,h:wallTop},wallCol,shops.bays)) {
+                    modelledEntry = officeWalls = modelledEaves = true;
+                    wallTris += (mb.ic-start)/3;
+                    perim += L;
+                    continue;
+                }
+            }
+            if (b.reviewedHeight && fixedColour && !b.sourceColour &&
+                (distId === 'unirii' || distId === 'floreasca' || distId === 'romana') &&
+                !shop && !b.passages?.length && !b.assembly && !b.overlapCut && (!surface || wholeSourceWall)) {
+                const start = mb.ic;
+                const emitWall = sourceId === 'w263312825' ? emitRobescu18 : emitStreetFront;
+                if (emitWall(mb,c.detail,sourceId,{ax,az,bx,bz,L,nx,nz,y0,h,tile},wallCol)) {
+                    modelledEntry = officeWalls = modelledEaves = true;
+                    wallTris += (mb.ic-start)/3;
+                    perim += L;
+                    continue;
+                }
+            }
+            if (((distId === 'romana' && sourceId === 'w1476640703') ||
+                (calarasi && (sourceId === 'w187078740' || sourceId === 'w309155265' || sourceId === 'w242107755' ||
+                sourceId === 'w269823335' || sourceId === 'w269823330' || sourceId === 'w187078744' ||
+                sourceId === 'w263312819' || sourceId === 'w187078779' || sourceId === 'w1080925393'))) &&
+                b.roofProfile?.heightSource === 'ARCEN inventory estimate' && !shop && !b.sourceColour &&
+                !b.passages?.length && !b.assembly && !b.overlapCut && (!surface || wholeSourceWall)) {
+                const start = mb.ic;
+                const emitWall = sourceId === 'w242107755' ? emitGion :
+                    sourceId === 'w187078740' || sourceId === 'w309155265' ? emitRobescu : emitUniriiElevation;
+                if (emitWall(mb,c.detail,sourceId,{ax,az,bx,bz,L,nx,nz,y0,h,tile},wallCol,propColl)) {
+                    if (sourceId === 'w1080925393') b.signY = 5;
+                    modelledEntry = officeWalls = modelledEaves = true;
+                    wallTris += (mb.ic-start)/3;
+                    perim += L;
+                    continue;
+                }
+            }
             if ((distId === 'floreasca' || distId === 'romana') && b.reviewedHeight && !b.sourceColour && !shop &&
                 nz > .99 && !b.passages?.length && !b.assembly && (!surface || wholeSourceWall)) {
                 const start = mb.ic;
                 if (emitAxinte(mb, c.detail, sourceId, {ax,az,bx,bz,L,nx,nz,y0,h}, wallCol)) {
                     modelledEntry = officeWalls = true;
+                    wallTris += (mb.ic-start)/3;
+                    perim += L;
+                    continue;
+                }
+            }
+            if (((distId === 'romana' && (sourceId === 'w559463175' || sourceId === 'w305136042')) ||
+                ((distId === 'romana' || distId === 'floreasca') && sourceId === 'w372247951')) &&
+                !b.sourceColour && !shop && !b.assembly && !b.passages?.length && (!surface || wholeSourceWall)) {
+                const start = mb.ic;
+                if (emitAlexandrescu(mb,c.detail,b,{ax,az,bx,bz,nx,nz,L,h,y0},wallCol,(x,z,y,w,r,bg)=>{
+                    if (b.poiSign!=null || !(b.flags & 2) || !b.name) return;
+                    const label=signs.get(b.name,bg,'#ffffff',null,false,true);
+                    if (label) {
+                        addSignQuad(c,x,z,Math.atan2(nx,nz),1,w,r,y,label,0);
+                        modelledSign = true;
+                    }
+                })) {
+                    modelledEntry = officeWalls = modelledEaves = true;
                     wallTris += (mb.ic-start)/3;
                     perim += L;
                     continue;
@@ -471,10 +794,27 @@ export function buildExtrusion(ctx) {
                     continue;
                 }
             }
+            if (distId === 'floreasca' && !b.sourceColour && !shop && !b.passages?.length &&
+                !b.assembly && (!surface || wholeSourceWall) && sourceId?.startsWith('w39348')) {
+                const start = mb.ic;
+                if (emitMozartWall(mb,c.detail,b,{ax,az,bx,bz,nx,nz,L,h,y0},wallCol)) {
+                    modelledEntry = officeWalls = true;
+                    if (sourceId==='w39348398' || sourceId==='w39348401') modelledEaves = true;
+                    wallTris += (mb.ic - start) / 3;
+                    perim += L;
+                    continue;
+                }
+            }
             if (distId === 'floreasca' && b.reviewedHeight && !b.sourceColour && !shop &&
                 !b.passages?.length && !b.assembly && (!surface || wholeSourceWall)) {
                 const start = mb.ic;
                 const face = {ax,az,bx,bz,nx,nz,L,h,y0};
+                if (emitDinamoWall(mb,c.detail,b,face,wallCol)) {
+                    modelledEntry = officeWalls = modelledEaves = true;
+                    wallTris += (mb.ic - start) / 3;
+                    perim += L;
+                    continue;
+                }
                 if (emitFloreasca45(mb,c.detail,sourceId,face,wallCol,(name,x,z,w,y)=>{
                     const title = signs.get(name,sourceId==='w245414387'?'#20467a':'#172628','#f1ede4');
                     if (title) addSignQuad(c,x,z,Math.atan2(nx,nz),1,w,Math.min(.27,w/title.aspect),y,title,0);
@@ -513,7 +853,29 @@ export function buildExtrusion(ctx) {
                 }
             }
             let fittedOffice = false;
-            if (k === front || (front >= 0 && vianuReturn(b,front,k,ccw,nx,nz,L))) {
+            if (enescu) {
+                const start = mb.ic, upper = shop && b.shopFaces[k];
+                fittedOffice = emitEnescuWall(mb,c.detail,sourceId,k,{ax,az,bx,bz,L,nx,nz,y0:upper ? yShop : y0,h},wallCol);
+                if (fittedOffice) {
+                    officeWalls = modelledEntry = modelledEaves = true;
+                    wallTris += (mb.ic-start)/3;
+                    if (!upper) { perim += L; continue; }
+                }
+            }
+            if (distId === 'grozavesti' && b.reviewedHeight && !surface && fixedColour) {
+                const start = mb.ic, aboveShop = shop && (!b.shopFaces || b.shopFaces[k]);
+                fittedOffice = emitTitulescu(b,k,mb,c.detail,{ax,az,bx,bz,nx,nz,L,h,y0:aboveShop ? yShop : y0},wallCol,
+                    (name,[x,y,z],nx,nz,w,rise)=>{
+                        const label = signs.get(name,'#737a7c','#f7f5ed',null,false,true);
+                        if (label) addSignQuad(c,x,z,Math.atan2(nx,nz),1,w,rise,y,label,0);
+                    });
+                if (fittedOffice) {
+                    officeWalls = true;
+                    wallTris += (mb.ic-start)/3;
+                    if (!aboveShop) { perim += L; continue; }
+                }
+            }
+            if (!fittedOffice && (k === front || (front >= 0 && vianuReturn(b,front,k,ccw,nx,nz,L)))) {
                 const start = mb.ic;
                 let fittedGround = false;
                 fittedOffice = emitRouteFront(mb,c.detail,sourceId,{ax,az,bx,bz,nx,nz,L,h,y0:shop ? yShop : y0,base:y0},wallCol,
@@ -527,6 +889,35 @@ export function buildExtrusion(ctx) {
                     officeWalls = modelledEntry = true;
                     wallTris += (mb.ic - start)/3;
                     if (!shop || fittedGround) { perim += L; continue; }
+                }
+            }
+            if (!fittedOffice && distId === 'unirii' && sourceId === 'w1078908511' && b.reviewedHeight &&
+                !b.sourceColour && !b.passages?.length && !b.assembly && !b.overlapCut &&
+                (!surface || (b.sourceSurface && wholeSourceWall))) {
+                const start = mb.ic, aboveShop = shop && (!b.shopFaces || b.shopFaces[k]);
+                fittedOffice = emitCasaMosilor(mb,c.detail,b,{ax,az,bx,bz,nx,nz,L,h,y0:aboveShop ? yShop : y0},wallCol);
+                if (fittedOffice) {
+                    officeWalls = modelledEaves = modelledEntry = true;
+                    wallTris += (mb.ic-start)/3;
+                    if (!aboveShop) { perim += L; continue; }
+                }
+            }
+            if ((sourceId === 'w236118733' || sourceId === 'w236119091') && !shop && !surface && !AR && !carPark) {
+                const start = mb.ic;
+                if (emitEmergencyWall(mb, c.detail, b, { ax, az, bx, bz, nx, nz, L, y0, h }, wallCol)) {
+                    officeWalls = modelledEntry = modelledEaves = true;
+                    wallTris += (mb.ic - start) / 3;
+                    perim += L;
+                    continue;
+                }
+            }
+            if (distId === 'pipera' && sourceId === 'w256525670' && b.reviewedHeight && !shop && !surface) {
+                const start = mb.ic;
+                if (emitPiperaClassroom(mb, c.detail, b, { ax, az, bx, bz, nx, nz, L, y0, h }, wallCol)) {
+                    officeWalls = modelledEntry = modelledEaves = true;
+                    wallTris += (mb.ic - start) / 3;
+                    perim += L;
+                    continue;
                 }
             }
             if (distId === 'floreasca' && b.reviewedHeight && !b.sourceColour && !b.passages?.length && !b.assembly && !surface &&
@@ -545,7 +936,18 @@ export function buildExtrusion(ctx) {
             if ((distId === 'pipera' && b.reviewedHeight || highDistrict || artifex) && !b.sourceColour && (!shop || b.shopFaces?.[k] === false) &&
                 !b.passages?.length && !b.assembly && (!surface || wholeSourceWall)) {
                 const start = mb.ic;
-                if (emitPiperaWall(mb, c.detail, sourceId, { ax, az, bx, bz, nx, nz, L, y0, h }, wallCol)) {
+                const edge = { ax, az, bx, bz, nx, nz, L, y0, h };
+                const petricani = distId === 'pipera' && emitPetricaniWall(mb, c.detail, sourceId, edge, wallCol);
+                if (petricani || emitPiperaWall(mb, c.detail, sourceId, edge, wallCol)) {
+                    if (petricani) modelledEntry = officeWalls = true;
+                    if (sourceId === 'w547396740' || sourceId === 'w547396750') modelledEntry = true;
+                    if (sourceId === 'w547396719') {
+                        modelledEntry = modelledEaves = true;
+                        if (nx > .99) {
+                            const label = signs.get('SPALATORIE AUTO', '#d2d4d5', '#225385', null, false, true);
+                            if (label) addSignQuad(c, (ax+bx)/2, (az+bz)/2, Math.atan2(nx,nz), 1, 4.35, .45, 3.65, label, .042);
+                        }
+                    }
                     if (artifex || nz > .8 && L >= 12 && (sourceId === 'w823098859' || sourceId === 'w823098863')) modelledEntry = true;
                     wallTris += (mb.ic - start) / 3;
                     perim += L;
@@ -600,7 +1002,7 @@ export function buildExtrusion(ctx) {
                 // (district worlds: the shopfront's frame / piers take a light tint of the building's plaster, so a unit in
                 //  an old house reads as windows in a rendered wall, not an aluminium curtain)
                 mb.wall(ax, az, bx, bz, y0, yShop, nx, nz, mixRgb(wallCol, [255, 255, 255], 0.45), perim / 16, (perim + L) / 16, 0, 1, shopTile + (seedI % 2) * 8);
-                if (!fittedOffice) mb.wall(ax, az, bx, bz, yShop, wallTop, nx, nz, wallCol, u0, u1, 0, (wallTop - yShop) / (floorH * gr), tile);
+                if (!fittedOffice && wallTop > yShop) mb.wall(ax, az, bx, bz, yShop, wallTop, nx, nz, wallCol, u0, u1, 0, (wallTop - yShop) / (floorH * gr), tile);
                 // night light spill on the sidewalk in front of the shop window (additive decal, 0 by day)
                 if (L > 2.5) {
                     const mx = (ax + bx) / 2, mz = (az + bz) / 2, D = 3.0;
@@ -632,7 +1034,7 @@ export function buildExtrusion(ctx) {
             wallTris += shop && !fittedOffice ? 4 : 2;
             perim += L;
         }
-        if (b.style === 'church' && !AR && !carPark && !b.passages?.length) emitWorshipOpenings(mb, ring, ccw, y0, wallTop, wallCol); // (places of worship: tall arched openings, no window grid)
+        if (b.style === 'church' && !builtRoof && !AR && !carPark && !b.passages?.length) emitWorshipOpenings(mb, ring, ccw, y0, wallTop, wallCol);
         if (!officeWalls && !AR && !carPark && !b.salonPlaque && !b.assembly && !b.passages?.length) {
             dressing(addDetail, b, h > 40 ? mb : c.detail, brng, wallCol, h, y0, shop, yShop, floorH, ccw);
         }
@@ -683,11 +1085,18 @@ export function buildExtrusion(ctx) {
             const { pts, tris } = triangulate(underside);
             for (const tri of tris) mb.face3(...tri.map(i => [pts[i][0], b.minH, pts[i][1]]), shadeRgb(wallCol, 0.75), [0, -1, 0]);
         }
+        if (distId === 'pipera' && !surface && !builtRoof && !shop) builtRoof = piperaHallRoof(b);
+        if (distId === 'otopeni' && sourceId === 'w1097438888' && !surface && !builtRoof && !shop) builtRoof = orchardRoof(b);
+        if (distId === 'otopeni' && sourceId === 'w1506649801' && !surface && !builtRoof && !shop) builtRoof = dn1YardRoof(b);
+        if (sourceId === 'w236118733' && !surface && !builtRoof && !shop) builtRoof = emergencyRoof(b);
+        if (distId==='floreasca' && !surface && !builtRoof && !shop &&
+            (sourceId==='w245414396' || sourceId==='w1100942781')) builtRoof = dinamoRoof(b,mb);
+        if (enescu && !builtRoof) builtRoof = enescuRoof(b,enescu);
         // (spec 10 load budget) a valid prepared roof surface is drawn from the pack; the roof mesh is then only read by the
         // collider's roofHeightAt, so it is computed on its first use there (from the same ring, holes and profile)
         const roofLazy = b.roofProfile ? lazyRoofMesh(b, ring) : null;
         const cached = b.roofProfile && !memorial && !builtRoof ? data.buildingRoofSurfaces?.[b.i] : undefined, valid = cached?.sources?.every(s => { const source = bRecs[s.i]; return source && !source.skip && roofSignatureMatch(source)(s.signature); });
-        let fineRoofFaces = null;
+        let fineRoofFaces = null, bizetRoof = false;
         const sourceRoof = builtRoof || memorial || (b.roofProfile ? (valid ? { heightAt: (...a) => roofLazy().heightAt(...a) } : prefetchedRoof(b, roofLazy) ?? roofLazy()) : null);
         if (sourceRoof) {
             if (cached) { if (valid) roofProfileAudit.surfacesApplied++; else roofProfileAudit.surfacesRejected.push(data.buildingIds?.[b.i] || b.i); }
@@ -700,8 +1109,10 @@ export function buildExtrusion(ctx) {
             for (let j=0;j<visibleFaces.length;j++) rmb.face3(...visibleFaces[j], sourceRoof.colours?.[j] ?? roofTint, [0, 1, 0]);
             if (valid) for (const face of cached.walls) mb.face3(...unpack(face.vertices), wallCol, face.normal);
             else for (const [i, face] of sourceRoof.walls.entries()) {
-                mb.face4(...face, wallCol, sourceRoof.wallNormals[i]);
+                mb.face4(...face, sourceRoof.wallColours?.[i] ?? wallCol, sourceRoof.wallNormals[i]);
             }
+            if (distId==='floreasca' && (sourceId==='w39348384' || sourceId==='w39348400') && !surface && !builtRoof)
+                bizetRoof = emitBizetRoof(rmb,b,sourceRoof,pitchCol);
             if (courtyard && !shop && !b.assembly && !b.overlapCut) emitCourtyardDormers(b, mb, rmb, pitchCol);
             if (b.dormers === 'oval') emitOvalDormers({ ring, eavesM: b.roofProfile.eavesM, heightAt: (x, z) => sourceRoof.heightAt(x, z), cols: { wall: wallCol, slate: pitchCol, glass: rgb('#2b3036') }, // (reviewed-dormers.js, building-review row `dormers`)
                 box: (x, y, z, w, hh, d, rot, col) => mb.box(x, y, z, w, hh, d, rot, col), ellipsoid: (x, y, z, rot, sx, sy, sz, col) => rmb.geo(props().sphere, x, y, z, rot, sx, sy, sz, col) });
@@ -812,7 +1223,7 @@ export function buildExtrusion(ctx) {
             }
             if (b.roof === 'dome') { const r = clamp(Math.sqrt(b.area) * 0.28, 3, 14); rmb.geo(props().sphere, b.c[0], h, b.c[1], 0, r, r * 0.9, r, rgb(b.style === 'church' ? '#7a8a8f' : '#8c9aa3')); }
         }
-        if (b.roofProfile && b.style === 'church' && sourceRoof) { // (r3-look-11: Orthodox naos / pronaos towers on estimated church roofs, worship.js)
+        if (b.roofProfile && b.style === 'church' && sourceRoof && !builtRoof) { // (r3-look-11: Orthodox naos / pronaos towers on estimated church roofs, worship.js)
             const sid = data.buildingIds?.[b.derivedFrom ?? b.i], plan = worshipTowerPlan(b, sid, (x, z) => { try { return sourceRoof.heightAt(x, z); } catch { return null; } });
             const wa = roofProfileAudit.worshipTowers ||= { churches: 0, towers: 0, skipped: {} };
             if (plan.towers.length) { wa.churches++; wa.towers += emitWorshipTowers(mb, rmb, plan, wallCol, tile, rgb, sid, b.roofColour); } else { wa.skipped[plan.reason] = (wa.skipped[plan.reason] || 0) + 1; (wa.unknownIds ||= []).length < 40 && plan.reason === 'rite:unknown' && wa.unknownIds.push(sid); }
@@ -833,7 +1244,7 @@ export function buildExtrusion(ctx) {
             const start = { ic: c.fine.ic, vc: c.fine.vc };
             const fine = emitFineDetail(c.fine, b, { ccw, eavesM: h, baseM: y0, wallCol, roofCol: pitchCol, pitched: pitchedRoof, US: city.id === 'seattle',
                 coping: flatRoof && st !== 'glass' && (st === 'house' || st === 'plain' || h < 6), roofFaces: fineRoofFaces, gabledQuad: !b.roofProfile && b.roof === 'gabled' && ring.length === 4,
-                roofTopM: b.roofProfile ? b.h : h + clamp(Math.sqrt(b.area) * 0.3, 1.2, 5), chimneys: (st === 'house' || st === 'interwar' || st === 'eclectic') && h <= 16 && b.area > 45 && b.area < 700,
+                roofTopM: b.roofProfile ? b.h : h + clamp(Math.sqrt(b.area) * 0.3, 1.2, 5), chimneys: !barbu && !bizetRoof && (st === 'house' || st === 'interwar' || st === 'eclectic') && h <= 16 && b.area > 45 && b.area < 700,
                 door: !modelledEntry && b.minH <= 0 && st !== 'glass' && st !== 'shop' && b.area >= 30, bayW, shopFaces: shop ? (b.shopFaces || ring.map(() => true)) : null, streetFaces: streetFacing(b, ccw),
                 rng: makeRng(seedI * 7919 + 29), blocked: (x, z) => !!buildingAt(x, z), polyDist });
             const fa = roofProfileAudit.fineDetail ||= { eaves: 0, coping: 0, chimneys: 0, doors: 0 };
@@ -849,7 +1260,7 @@ export function buildExtrusion(ctx) {
         // facade sign
         // (2026-11-12: none on OSM building=construction — Automatica Ford, way/39348916, is a wrapped building site, its historic name is not a sign)
         // (fidelity pass: the Unirea car park was signed "Spălătorie Unirea Etaj 7") a business named for an upper floor is not the building's street sign
-        if ((b.flags & 2) && b.name && (b.cvSign || b.area < 20000) && !AR?.signed && b.poiSign == null && str(data.buildingInfo?.[b.i * 5] ?? -1) !== 'construction' && !/\betaj(ul)?\s*[1-9]/i.test(b.name)) addFacadeSign(b, h, shop, wallCol);
+        if ((b.flags & 2) && b.name && (b.cvSign || b.area < 20000) && !AR?.signed && !modelledSign && b.poiSign == null && str(data.buildingInfo?.[b.i * 5] ?? -1) !== 'construction' && !/\betaj(ul)?\s*[1-9]/i.test(b.name)) addFacadeSign(b, h, shop, wallCol);
     }
     return {
         shops,

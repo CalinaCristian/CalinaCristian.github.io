@@ -17,10 +17,38 @@ local heights in metres. The number of storeys comes from separate evidence.
 |---|---:|---:|---:|---:|---:|---:|
 | [Redwood Building](https://www.openstreetmap.org/way/33723993) | 28.8 | 462 | 9.23 | 9.26 | 9.30 | 9.3 |
 | [Pacific Regent west wing](https://www.openstreetmap.org/way/102496898) | 28.8 | 707 | 5.38 | 5.50 | 5.82 | 5.5 |
+| [120 106th Ave NE](https://www.openstreetmap.org/way/31538831) | 57.6 | 2,299 | 5.68 | 5.70 | 5.73 | 5.7 |
+| [Bellegrove Medical Park](https://www.openstreetmap.org/way/379158181) | 57.6 | 1,984 | 10.91 | 11.05 | 11.18 | 11.1 |
+| [12011 NE Bellevue-Redmond Rd](https://www.openstreetmap.org/way/44613442) | 4.2 | 895 | 8.86 | 8.93 | 8.99 | 8.9 |
+| [Washington Park West](https://www.openstreetmap.org/way/360245353) | 57.6 | 1,657 | 8.97 | 9.09 | 9.17 | 9.1 |
+| [Midstation](https://www.openstreetmap.org/way/192829109) | 57.6 | 5,012 | 31.50 | 32.28 | 36.74 | 31.5 |
+| [15858 International Blvd](https://www.openstreetmap.org/way/647569384) | 9 | 710 | 6.60 | 7.24 | 7.64 | 7.8 crest |
 | [Coppersmith](https://www.openstreetmap.org/way/479818871) | 4.2 | 434 | 7.07 | 7.16 | 7.20 | 7.2 |
 | [Airport cooling plant](https://www.openstreetmap.org/way/1064205117) | 3.2 | 444 | 15.46 | 18.16 | 21.92 | 18.3 plus rims |
 
 ## Bellevue
+
+The three Bellevue background buildings below have individual
+[window bands and trim](../src/bellevue-low-rise.js) on their OSM outlines.
+The spacing and shade of the glazing are visual estimates. The unsurveyed
+returns repeat the visible pattern. Business occupancy is unverified.
+
+**120 106th Ave NE.** The [county photograph](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=4587731)
+shows an upper window strip over the signed shops. The apartments rising behind
+it occupy a separate building. The [assessor data](evidence/seattle-bellevue/assessor.csv)
+gives two storeys. A 4.76 m ground spread caused the automatic rejection.
+The middle half of roof returns falls in a 5 cm range. The shell uses the
+median above local grade and simplifies differences across the sloping lot.
+
+**Bellegrove Medical Park, 1515 116th Ave NE.** The [three window levels](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3561845)
+agree with the assessor. Tall trees obscure part of the roof. The 25.5 m
+90th percentile is well above the middle half of the returns. The median
+controls the simplified shell. The entrance canopy remains approximate.
+
+**12011 NE Bellevue-Redmond Rd.** A [stepped two-storey front](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=5296756)
+stands above a steep driveway. The ground spread is 5.77 m and the roof
+interquartile range is 13 cm. The model uses one level for each strip of
+glazing and the median height for the full OSM polygon.
 
 **Redwood Building, 845 106th Ave NE.** The [leasing agent](https://www.broderickgroup.com/properties/redwood-building-bellevue/)
 identifies two office floors over covered parking. The [county photograph](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=5812021)
@@ -41,7 +69,30 @@ of the OSM wing have medians of 5.55 and 5.45 m. The tall returns at p90
 the [separate tower](https://www.openstreetmap.org/way/99451060) at its mapped
 61 m and 17 floors.
 
+**Washington Park West, 1417 116th Ave NE.** Bellevue structure 63131 covers
+99.7% of the way. The [leasing record](https://www.wallaceproperties.com/properties/202.html)
+and [county photograph](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3077955)
+agree on two levels. The local grade varies by 3.69 m, but the middle 80% of
+roof returns lie between 8.88 and 9.25 m. Use the median over the full footprint.
+
+**Midstation, 110 110th Ave NE.** Bellevue structure 61592 covers 99.8% of the
+way. The [leasing brochure, p. 15](https://www.broderickgroup.com/wp-content/uploads/2023/08/Midstation-Bellevue.pdf#page=15)
+gives seven floors. On a seven-by-seven grid, both long edges and the ends
+show a continuous roof near 31.5 m, matching p25. The 36.7–37.5 m returns
+cluster on the central enclosure visible in the [county photograph](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3104294)
+and [aerial](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2025/MapServer/tile/18/91546/42093).
+These raise the overall median. The model omits the enclosure and uses one
+grade across a site with 5.79 m of ground variation.
+
 ## SeaTac
+
+**15858 International Boulevard.** This way lacks a municipal outline match.
+[King County parcel 2223049024](https://blue.kingcounty.com/Assessor/eRealProperty/Detail.aspx?ParcelNbr=2223049024)
+covers 99.8% of the footprint. The [garage photograph](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8738065)
+shows a single storey under a barrel roof. North–south sections rise to
+7.7–7.8 m across the centre. Use p10 (5.95 m) and p95 (7.78 m) to estimate
+6 m eaves and a 7.8 m east–west crest. The curved profile spans the whole way,
+including the lower entrance canopy, which shifts its centre slightly south.
 
 **Coppersmith.** [King County assessor](https://info.kingcounty.gov/assessor/DataDownload/default.aspx)
 object 398294 has two storeys in the [assessor join](evidence/seattle-seatac/assessor.csv).

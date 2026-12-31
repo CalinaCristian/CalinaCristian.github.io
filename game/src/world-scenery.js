@@ -132,6 +132,10 @@ float rfLine(float x, float w, float fw){ float d = abs(fract(x + 0.5) - 0.5); r
                     // Axinte Uricariul, street photographs show the houses at the pavement.
                     // Skip only the inferred garden enclosure on that side, including its collider.
                     if (b.reviewedOpenSouth && e.nz * sd < -.9) return null;
+                    // Mendeleev, Florescu and Robescu meet the pavement directly.
+                    // Only the inferred fence opposite that edge is excluded.
+                    const open = b.reviewedOpenNormal;
+                    if (open && (open[0]*e.nx + open[1]*e.nz)*sd < -.9) return null;
                     if (b.style === 'bloc' || b.h > 10.5 || b.area > 450) return hh < 0.55 ? null : ['low', '#2f3a33'];
                     const tone = ['#2f3a33', '#1f2326', '#4a4f55', '#26292c'][Math.floor(hash01(b.i * 104729 + 3) * 4)], plaster = ['#d8cfbf', '#c9c2b4', '#e6dfd2', '#bfb8aa'][Math.floor(hash01(b.i * 1299709 + 5) * 4)];
                     return hh < 0.5 ? ['rail', tone] : hh < 0.72 ? ['hedge', '#355e2e'] : hh < 0.92 ? ['wallrail', plaster, tone] : ['wall', plaster]; };

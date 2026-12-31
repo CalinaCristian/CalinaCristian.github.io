@@ -4,7 +4,7 @@
 // and the view between individual objects are all from the original triangles.
 import * as THREE from '../vendor/three.module.min.js';
 import { addPreRenderHook } from './vehicles.js';
-import { shopGeometry, BAY_W, BAY_H, LAYOUTS, KOMO_KIOSK, KOMO_SEATS, KOMO_PICKUP, GRILL, DESSERT_CASE, SHAWARMA, GROCERY, PRODUCE, REFORMER, TOWER } from './shop-furniture.js';
+import { shopGeometry, BAY_W, BAY_H, LAYOUTS, KOMO_KIOSK, KOMO_SEATS, KOMO_PICKUP, GRILL, DESSERT_CASE, SHAWARMA, GROCERY, PRODUCE, REFORMER, TOWER, SHOWROOM, SALES_DESK } from './shop-furniture.js';
 
 const CELL = 48, STRIDE = 10;
 const RINGS = 3, RANGE = CELL * RINGS;
@@ -80,6 +80,7 @@ const plans = {
     [GRILL]:[GRILL,13], [DESSERT_CASE]:[DESSERT_CASE,0],
     [GROCERY]:[GROCERY,PRODUCE], [PRODUCE]:[PRODUCE],
     [REFORMER]:[REFORMER,TOWER],
+    [SHOWROOM]:[SHOWROOM,SALES_DESK],
 };
 
 // A way and a relation can describe the same frontage. Native walls are
@@ -163,7 +164,9 @@ export function addShopInteriors(parent, bays, uClosed = { value: 0 }) {
         const options = b.fixedLayout ? null : plans[trade];
         // Keep the normal rotation in step for all later buildings when
         // an exact OSM premises has its own room order.
-        const fallback = options ? options[ordinals[trade]++ % options.length] : trade;
+        // A narrow entrance panel must not consume the next car display.
+        const fallback = trade===SHOWROOM && width<2.65 ? SALES_DESK :
+            options ? options[ordinals[trade]++ % options.length] : trade;
         const slot = b.mappedLayout ?? fallback;
         const s = Math.sin(yaw), c = Math.cos(yaw);
         const cell = cells.get(cellKey(b));

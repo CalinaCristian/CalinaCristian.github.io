@@ -65,6 +65,12 @@ const CENTRAL_OFFICES = {
 export const LOOK_REVIEW = {
     'bucharest-floreasca': {
         ...street.floreasca,
+        // Partial observations. Neither supplies a replacement height or level count.
+        // See research/floreasca-mozart.md for the two dated aerial views.
+        w39348911: { atticAboveLevels:true, roofShape:'gabled', roofShapeSource:'oblique image review', riseM:2.4, unmeasuredRoof:true,
+            roofColour:'#946e5a', note:'Mozart 18. Two mapped levels below the ridge in Wayback 16453. Rise from neighbouring gables.' },
+        w39348915: { roofColour:'#aa5d4a', sourceType:'oblique',
+            note:'Pale south wall, red hipped roof in Wayback 12718. Floor count obscured, retain height estimate.' },
         ...AMMAN,
         ...COANDA_NORTH,
         w162494301: { style:'interwar', levels:2, h:8.7, roofShape:'hipped', riseM:2.1,
@@ -96,7 +102,20 @@ export const LOOK_REVIEW = {
             note: 'Garibaldi 26A. Three levels on the block north of the proposed access, opposite the Bizet junction.' },
         w39348374: { levels: 3, h: 11.66, roofShape: 'hipped', riseM: 2.06, sourceType: 'plan', roofShapeSource: 'aerial image review',
             note: 'Georges Bizet 7. Three levels on the east–west block west of Garibaldi. The east hip is visible above Aghireș in two aerial views.' },
-        w39348384: { levels: 3, h: 11.63, roofShape: 'gabled', riseM: 2.03, sourceType: 'plan',
+        // Ridge, dormer and roof observations in research/barbu-bizet.md.
+        w39348400: { roofColour:'#b47d60', sourceType:'oblique',
+            note:'Bizet 4. Three dormers in the south-facing tiled roof. Keep the estimated ridge and floor count.' },
+        w39349681: { roofShape:'hipped', riseM:2.14, roofColour:'#88725c', unmeasuredRoof:true,
+            sourceType:'oblique', roofShapeSource:'aerial image review',
+            note:'Short block immediately north of Bizet 6. A hipped roof with an offset eastern return. Rise estimated inside the existing height.' },
+        w39348395: { roofShape:'hipped', riseM:2.06, roofColour:'#8e735e', unmeasuredRoof:true,
+            sourceType:'oblique', roofShapeSource:'aerial image review',
+            note:'Mozart 37. End hips and a lighter north pitch in Wayback 56102. Estimated rise, total height unchanged.' },
+        w39348394: { roofColour:'#b54e43', sourceType:'oblique',
+            note:'Small east wing adjoining the Chopin yard. Bright red roof on both pitches in Wayback 12718 and 56102.' },
+        w39348907: { roofColour:'#b67b59', sourceType:'oblique',
+            note:'House on the east side of Chopin, immediately north of the flat grey extension. Warm orange tiles in Wayback 12718 and 56102.' },
+        w39348384: { levels: 3, h: 11.63, roofShape: 'gabled', riseM: 2.03, roofColour:'#bc8361', sourceType: 'plan',
             note: 'Georges Bizet 5. Three levels on the block across the north end of the courtyard between Garibaldi and Chopin.' },
         // The attic is separate from the recorded storeys. See research/garibaldi-plan.md.
         w39348399: { levels: 2, h: 9.36, roofShape: 'gabled', riseM: 2.06, sourceType: 'listing', roofShapeSource: 'aerial image review',
@@ -381,10 +400,12 @@ export const LOOK_REVIEW = {
             note:'Caly, east of Monique under the same fascia. ARCEN 14489.' },
         w658009172: { style:'eclectic', levels:3, h:13, roofShape:'hipped', riseM:1.17, shopfront:false,
             note:'Lipscani 61. Height from ARCEN 14490, storeys from the 2024 AMCCRS survey.' },
-        w658204333: { style:'eclectic', levels:2, h:7, roofShape:'hipped', riseM:0.89,
-            note:'Covaci 13. ARCEN 14114, AMCCRS and the municipal plan.' },
+        w658204333: { style:'eclectic', levels:2, h:11.35, roofShape:'skillion', riseM:1.6, shopfront:false,
+            note:'Covaci 13. Existing AMCCRS elevations, Rantech 2016, DALI pp. 26–27. Sheet metal falls towards Pasajul Francez.' },
         w657436897: { style:'eclectic', levels:2, h:6, roofShape:'hipped', riseM:0.82,
             note:'Franceză 5. ARCEN 9634 and AMCCRS. Envelope hidden behind protective sheeting.' },
+        w658220828: { style:'plain', levels:1, h:3.75, roof:'flat', shopfront:false,
+            note:'Sfântul Anton. Low candle arches with a metal canopy north of the apse. Estimate from Joe Mabel, 2014 and 2024. See anton-candles.md.' },
         // ARCEN estimates by building. The street address and profile
         // number distinguish the two adjoining Colței outlines.
         w1410523444: { style:'eclectic', levels:2, h:7, roofShape:'hipped', riseM:1.1, shopfront:false,
@@ -524,6 +545,12 @@ export const LOOK_REVIEW = {
     },
     'bucharest-pipera': {
         ...street.pipera,
+        // Height comparison against adjoining five-level slabs. See research/pipera-aviatiei.md.
+        w176791387: { style:'plain', h:16.5, roofShape:'hipped', riseM:1.4, roofColour:'#89979c',
+            shopfront:false, sourceType:'oblique', unmeasuredRoof:true,
+            note:'Behind Bl. 4A. Three deep wall divisions, horizontal bands on the east face, low pitches over the articulated outline.' },
+        w176792050: { style:'plain', h:5, roof:'flat', roofColour:'#777872', shopfront:false, sourceType:'oblique',
+            unmeasuredRoof:true, note:'The low rectangular utility roof between Bl. 4A and the ribbed hall. Wall colour and openings unresolved.' },
         w1284446102: { style: 'plain', h: 3.2, sourceType: 'oblique', shopfront: false, note: 'Voința tennis court. Estimated shelter top above the open terrace and low blue seating. See research/pipera-stand.md.' },
         // The club's own photographs and aerial checks are in research/pipera-sports.md.
         w1284446101: { style: 'plain', h: 3.8, sourceType: 'oblique', shopfront: false, note: 'Voința west side. Low shelter with an apron along the clay.' },
@@ -563,6 +590,16 @@ export const LOOK_REVIEW = {
     },
     'seattle-bellevue': {
         // Individual returns and source photographs for both districts in research/seattle-individual-heights.md
+        w360245353: { h:9.1, levels:2, roof:'flat', sourceType:'lidar', unmeasuredRoof:true,
+            note:'Washington Park West. Two glazed floors at 1417 116th Ave NE. Median roof 9.09 m above local grade.' },
+        w192829109: { h:31.5, levels:7, roof:'flat', sourceType:'lidar', unmeasuredRoof:true,
+            note:'Midstation. Seven floors under the 31.5 m perimeter roof. The central rooftop enclosure rises to about 37 m.' },
+        w31538831: { h:5.7, levels:2, style:'interwar', roof:'flat', sourceType:'lidar',
+            note:'120 106th Ave NE. Second tier of dark strip glazing over shops. USGS median 5.70 m above local grade.' },
+        w379158181: { h:11.1, levels:3, style:'interwar', shopfront:false, sourceType:'lidar',
+            note:'Bellegrove Medical Park. Three floors beside recessed entrance. Median 11.05 m, with trees above the roof.' },
+        w44613442: { h:8.9, levels:2, style:'interwar', roof:'flat', shopfront:false, sourceType:'lidar',
+            note:'12011 NE Bellevue-Redmond Road. Two glazed bands. USGS median 8.93 m on sloping lot.' },
         w33723993: { h: 9.3, levels: 2, style: 'interwar', sourceType: 'lidar', note: 'Redwood Building. Two office floors over parking on a slope. USGS LiDAR median 9.26 m.' },
         w102496898: { h: 5.5, levels: 1, style: 'interwar', sourceType: 'lidar', note: 'Pacific Regent. USGS LiDAR median 5.50 m for the west wing. The adjacent tower has a separate footprint.' },
         // Bravern 2 (w38224225, 47.617297, -122.192967 heading 184): cream stone at street level, but the street face is its
@@ -572,6 +609,10 @@ export const LOOK_REVIEW = {
         r8064670: { style: 'interwar', colour: '#9A9D9C', note: 'Courtyard by Marriott: grey panel / stucco walls (drawn as dark blue glass); panorama sTPVjoz6jM0aI-f3NYYzng (47.618231, -122.193019) heading 187' },
     },
     'seattle-seatac': {
+        w865527424: { h:4.5, roof:'flat', style:'plain', sourceType:'lidar', unmeasuredRoof:true,
+            note:'Gateway. Median 4.49 m on the exposed west end of the low building beneath the separate sloping canopy. See seattle-canopy-heights.md.' },
+        w647569384: { h:7.8, levels:1, roofShape:'round', riseM:1.8, sourceType:'lidar', unmeasuredRoof:true,
+            note:'15858 International Boulevard. One-storey garage with a barrel roof. USGS returns near 6 m at the sides and 7.8 m along the crest.' },
         w479818871: { h: 7.2, levels: 2, style: 'interwar', shopfront: false, sourceType: 'lidar', note: 'Coppersmith. Two floors per King County. USGS LiDAR median 7.16 m.' },
         w1064205117: { h: 18.3, sourceType: 'lidar', note: 'Airport cooling plant. City height and USGS LiDAR median agree on the deck. Five higher rims in seatac-cooling.js.' },
         w1167133008: { h: 4.7, roof: 'flat', sourceType: 'lidar', note: 'Gate A14 projecting lower bay. East strip median 4.72 m, separate from the 8.1 m return. See research/seattle-individual-heights.md.' },

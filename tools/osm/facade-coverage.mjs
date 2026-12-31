@@ -115,7 +115,7 @@ function packRows(data, dossier) {
 
 // Report the strongest available evidence on the identity. Swatches alone do
 // not distinguish palette guesses, material defaults and sampled aerial colours.
-function colourEvidence(row, surface) {
+export function colourEvidence(row, surface) {
     if (surface === 'wall' && row.survey_wall && !row.source_wall_hex) return 'photo survey tone';
     if (row['pack_' + surface + '_tag']) return 'retained OSM tag';
     if (surface === 'wall' && row.dossier_wall_match) return 'matched district dossier tag';

@@ -1,4 +1,29 @@
 {
+  "w647215120": {
+    "colour": "#626971",
+    "source": "https://ssl.cdn-redfin.com/photo/1/bigphoto/178/2184178_2_0.jpg",
+    "note": "Bow Lake, 18117 31st Avenue S. NWMLS 2184178 via Redfin, photo 2. House number on the porch post and King County address point inside this footprint. Blue-grey vertical siding in the east gable and a slightly darker grey field below, with white trim. Estimate adjusted for shade. The current home appears to replace an older unit on this site."
+  },
+  "w647215676": {
+    "colour": "#e1d7ad",
+    "source": "https://ssl.cdn-redfin.com/photo/1/bigphoto/178/2184178_3_0.jpg",
+    "note": "Bow Lake, 18121 31st Avenue S. NWMLS 2184178 via Redfin, photos 2 and 3 looking past the left carport at 18117. The next home south has pale buttery yellow vertical siding below its front windows and along its north wall. King County address point inside this footprint, 0.8 m from centre. Estimate adjusted for shade."
+  },
+  "w647569125": {
+    "colour": "#d4d6d4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/14035/19/183436/84041",
+    "note": "Detached rear building behind 16855 31st Place S. Esri World Imagery Wayback 14035 and 11060 show a broad pale neutral south end below the grey roof between trees. The overhead view in 20365 shows grass below this eave. Archival estimate from a small exposed wall. Present finish unverified."
+  },
+  "w647216935": {
+    "colour": "#d7d3c6",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/14035/19/183462/84042",
+    "note": "Bow Lake, 18125 31st Avenue S. King County address point 0.7 m from centre. Esri World Imagery Wayback 14035 and 11060 show a pale warm wall below the long roof, west of the side awning. Overhead view 20365 separates this edge from the awning and grass. Archival estimate from a narrow exposed wall. Present finish unverified."
+  },
+  "w1036137850": {
+    "colour": "#e0e0dc",
+    "source": "https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2025/MapServer/tile/20/366874/168057",
+    "note": "SeaTac horizontal gas tank. The upper cylinder south of the yellow apron hatching has a continuous silver-white shell around the dark fittings. The OSM rectangle is offset slightly west from the cylinder in the county aerials. The adjoining 2025 tile 168058 shows its eastern end. Low-confidence shell tone from the curved side, excluding fittings and markings."
+  },
   "w40044642": {
     "colour": "#918d86",
     "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3662614",

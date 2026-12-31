@@ -19,4 +19,12 @@ Alexandra Pop photographed the street for ARCEN on 19 October 2019. The street p
 - [No. 65, corp 1](https://catalogbucuresti.info/img/7531/26609.jpg), [corner](https://catalogbucuresti.info/img/7531/26607.jpg) and [loggias](https://catalogbucuresti.info/img/7531/26608.jpg), ARCEN 7531, OSM `w232502547`. The 25 m block, D+P+5+2R, combines strip windows, open and glazed loggias and round stair windows. The highest courses approximate the setbacks against the intact source volume. Its mixed roof is simplified to a flat top. The painted band along the cellar interprets the distribution of street markings.
 - [No. 65, corp 2](https://catalogbucuresti.info/img/7532/26611.jpg), ARCEN 7532, OSM `w232502549`, retains its historical 25 m profile. The photo overlaps the [adjacent rear record](https://catalogbucuresti.info/img/7530/26606.jpg). Several wall finishes appear down the [lane](https://catalogbucuresti.info/img/7531/26610.jpg), and the [SIMS panorama](https://www.mapillary.com/app/?pKey=470967541659441&focus=photo) does not isolate this rear wall. Its colour remains unverified.
 
+The three archive frames of the passage share the same tree trunks, drain
+and yellow utility cage. They provide essentially one sightline. The packed
+outlines for 63 and 65 share a 7.4 m edge where this approach would need an
+opening. The [overhead view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189747/300134)
+and [oblique view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189747/300134)
+place a second roof behind the frontage, but the narrow light strip at its
+edge cannot resolve which painted wall belongs to the rear building.
+
 Both streets retain source geometry and collision for the four main houses. Added details share two batches. The scene checks the exact footprints and profiles before applying these interpretations. These historic photographs support the visible elevations only. Dimensions of trim and unseen surfaces remain approximations. No photographs are bundled as game textures.

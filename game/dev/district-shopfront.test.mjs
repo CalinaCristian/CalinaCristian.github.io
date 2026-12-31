@@ -5,7 +5,8 @@ import { MeshBuilder } from '../src/geobuild.js';
 import { undelta, signedArea } from '../src/world-shared.js';
 import { districtShopfronts, tenantDisplayId, districtTenants } from '../src/district-shopfront.js';
 import { facadeSignBoard } from '../src/facade-sign-layout.js';
-import { GROCERY, PRODUCE } from '../src/shop-furniture.js';
+import { GROCERY, PRODUCE, SHOWROOM, SIDE_DISPLAY } from '../src/shop-furniture.js';
+import { primusFront } from '../src/primus-front.js';
 import { districtMarket } from '../src/coltei-market.js';
 import { REGISTER_REVIEW } from '../src/building-review-register.js';
 
@@ -18,6 +19,33 @@ function faceAt(b, k) {
     const sign = signedArea(b.ring) > 0 ? 1 : -1;
     return { k, ax, az, bx, bz, L, nx: sign * (bz - az) / L, nz: -sign * (bx - ax) / L };
 }
+
+test('only the surveyed west wall of Primus Auto gets the continuous side display and Volvo sign', () => {
+    const data = load('bucharest-unirii'), i = data.buildingIds.indexOf('w264417973');
+    const tenants = districtTenants(data, k => data.strings[k]).get(i);
+    assert.deepEqual(tenants.map(t=>t.id), [SHOWROOM+1]);
+    const poly = data.buildingFootprints[i];
+    for (const ring of [poly,[...poly].reverse()]) {
+        const wall = new MeshBuilder(true), detail = new MeshBuilder(), bays = [];
+        const emit = (edge,list=tenants) => primusFront(wall,detail,bays,edge,[146,152,161],list);
+        const edges = ring.map((_,k)=>({...faceAt({ring},k),y0:.18,h:7}));
+        const west = edges.find(e=>e.nx<-.99);
+        for (const change of [{h:8},{y0:1},{ax:west.ax+2},{L:9}]) assert.equal(emit({...west,...change}),null);
+        assert.equal(emit(west,[{id:10}]),null);
+        assert.equal(emit(west,[...tenants,{id:7}]),null);
+        assert.equal(wall.ic+detail.ic+bays.length,0);
+        const signs = edges.map(e=>emit(e)).filter(Boolean);
+        assert.equal(signs.length,1);
+        assert.equal(bays.length,1);
+        const [bay] = bays, [sign] = signs;
+        assert.equal(bay.mappedLayout,SIDE_DISPLAY);
+        assert.equal(bay.framed,true);
+        assert.equal(bay.width,7.22);
+        assert.ok(sign.nx<-.999 && sign.z+sign.width/2 < bay.z-bay.width/2);
+        assert.ok(sign.centreY-sign.height/2>bay.y+bay.height);
+        assert.ok((wall.ic+detail.ic)/3<350);
+    }
+});
 
 test('Colței 22 shares one stock counter and a clear right-hand entry with the Old Town model', () => {
     const district = 'bucharest-unirii', id = 'w1069684982';
@@ -118,6 +146,10 @@ test('general retail gets shelving while service-office signs never add displays
     for (const sub of ['convenience:italian', 'convenience', 'grocery', 'supermarket'])
         assert.equal(display(sub), GROCERY+1, sub);
     assert.equal(display('greengrocer'), PRODUCE+1);
+    assert.equal(display('car'), SHOWROOM+1);
+    assert.equal(display('car:used'), SHOWROOM+1);
+    assert.equal(display('car_parts'), 10);
+    assert.equal(display('car', 'office'), 0);
     for (const sub of ['yes', 'newsagent', 'copyshop', 'furniture', 'carpet', 'paper', 'appliance'])
         assert.equal(display(sub), 10, sub);
     for (const sub of ['money_transfer', 'dentist', 'car_repair', 'post_office', 'unknown'])

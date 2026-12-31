@@ -1,6 +1,6 @@
 # Old Town and the Unirii drive
 
-The 69 OSM outlines below use heights from [Catalog București](https://catalogbucuresti.info/). Each number describes a surveyed envelope in metres. It is an estimate of the model height. It does not measure the pitch, recess depth, corner radius or the colour of every elevation. A street photo documents what was visible at the time of the visit. The simulations share the projected footprint and height even where one model has more detailed ornament.
+The 72 OSM outlines below use heights from [Catalog București](https://catalogbucuresti.info/). Each number describes a surveyed envelope in metres. It is an estimate of the model height. It does not measure the pitch, recess depth, corner radius or the colour of every elevation. A street photo documents what was visible at the time of the visit. The simulations share the projected footprint and height. The Old Town walk separately models the [low wing and projecting window on Tonitza](tonitza.md).
 
 ## Matching the survey
 
@@ -78,6 +78,9 @@ A link in the last column opens the public survey photograph. Heights use the ca
 | [w1456790590](https://www.openstreetmap.org/way/1456790590) | Str. Smârdan 3 | P+3E+M | 13 m | hipped | [14522 · Mădălina Bold · 2020](https://catalogbucuresti.info/img/14522/46452.jpg) |
 | [w1480458918](https://www.openstreetmap.org/way/1480458918) | Str. Ion C. Filitti 7 | D+P+5 | 20 m | hipped | [9697 · Monica Buică · 2019](https://catalogbucuresti.info/img/9697/32870.jpg) |
 | [w657642897](https://www.openstreetmap.org/way/657642897) | Str. Ion C. Filitti 8 | P+2+M | 10 m | hipped | [15233 · Ioana Axente · 2020](https://catalogbucuresti.info/img/15233/48411.jpg) |
+| [w1456412452](https://www.openstreetmap.org/way/1456412452) | Str. Nicolae Tonitza 8 | P+1 | 6 m | hipped | [15235 · Ioana Axente · 2020](https://catalogbucuresti.info/img/15235/48418.jpg) |
+| [w657642920](https://www.openstreetmap.org/way/657642920) | Str. Nicolae Tonitza 8A | P+2 | 10 m | hipped | [15236 · Ioana Axente · 2020](https://catalogbucuresti.info/img/15236/48422.jpg) |
+| [w657648664](https://www.openstreetmap.org/way/657648664) | Str. Nicolae Tonitza 10 | P+1 | 6 m | hipped | [10909 · Mădălina Bold · 2019](https://catalogbucuresti.info/img/10909/36496.jpg) |
 | [r19817073](https://www.openstreetmap.org/relation/19817073) | Str. Halelor 1 | P+5E+M | 19 m | hipped | [13910 · Dana Drăgoiu · 2020](https://catalogbucuresti.info/img/13910/44792.jpg) |
 | [r13411665](https://www.openstreetmap.org/relation/13411665) | Str. Doamnei 12 | P+6E | 19 m | hipped | [14518 · Mădălina Bold · 2020](https://catalogbucuresti.info/img/14518/46440.jpg) |
 | [w1449376513](https://www.openstreetmap.org/way/1449376513) | Str. Franceză 56 | P+1E | 8 m | hipped | [13828 · Dana Drăgoiu · 2020](https://catalogbucuresti.info/img/13828/44564.jpg) |

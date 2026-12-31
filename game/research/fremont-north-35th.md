@@ -41,9 +41,33 @@ to the city outline gives 901 ground returns, median 30.70 m and p90
 492 exceed the reference by at least 2.1 m. The roof median is 39.64 m.
 329 points fall 8.4–8.7 m above the uphill reference. Use **8.55 m** for
 the broad flat roof. The high returns (p90 9.42 m, p95 9.46 m above
-the reference) are excluded from the main plane. Roof fittings, window
-positions and the wall finish remain unverified. The house renderer uses
-its ordinary palette. This correction supplies no wall survey entry.
+the reference) are excluded from the main plane. The deck parapet rises
+another 0.85 m, an estimate within that higher cluster. The broad plane
+remains the top of the collider.
+
+## The house at 928
+
+The [King County plan for parcel 1972202430](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=9324381)
+shows three floors, a roof deck, a 20 by 3 ft projection of the third
+floor at the alley, and a 7 by 6 ft porch at the southwest corner on the
+two lower floors. The [assessor photograph](https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=5623456)
+shows the white siding, narrow windows, downpipe and dark entrance canopy.
+The model fits the recesses inside the city outline. The lower faces
+stop about 0.91 m short of the north roof edge.
+
+In the [NWMLS listing for 926](https://www.redfin.com/WA/Seattle/926-N-35th-St-98103/home/173652743),
+the [aerial view](https://ssl.cdn-redfin.com/photo/1/bigphoto/779/2512779_39_0.jpg)
+shows two separate decks and the pale east wall of the home at the rear.
+The [alley view](https://ssl.cdn-redfin.com/photo/1/bigphoto/779/2512779_37_0.jpg)
+looks south along the paved strip between the timber fences. The red
+house at 924 is on the right. The small grey gable across the lane is
+behind the camera. Two low horizontal lights sit below three small windows
+in the grey panel wall. Only part of the upper glazing is visible.
+
+The floor split, colours, fence heights and window positions are estimates.
+The west wall and upper panes are particularly uncertain. The entrance
+and approach are scenery outside the walking area. These finishes belong
+to the replacement alone and supply no wall survey entry for the old way.
 
 The [scene exception](../src/spots/scenes/fremont-north-35th.js) keeps
 the historic OSM ring and its cached volume, suppressing its old mesh,

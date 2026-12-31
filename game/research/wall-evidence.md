@@ -1,5 +1,12 @@
 # Building colours and tourist landmarks
 
+The [Seattle Center station notes](monorail-station.md) separate the photographed concourse from the planned renovation. The open platform remains outside the wall colour total.
+
+The [Palatul Poștelor field notes](mnir-portico.md) link the museum’s entrance, domes and rear doorway to the OSM outlines and photographs.
+
+The [Zet field notes](zet.md) pair the park entrance and service wall with the restaurant's own exterior photographs.
+The [Cișmigiu ticket booth](cismigiu-ticket-booth.md) uses a dated account and archival photos. Its present finish remains open.
+
 ## Reading the totals
 
 | Map label | What the evidence supports |
@@ -52,11 +59,25 @@ Run `node tools/osm/spot-wall-coverage.mjs --csv Tourist-walls.csv` to export on
 - [The Triangle Building at Pike Place](pike-triangle.md)
 - [Sanitary Public Market balconies, windows and counters](pike-returns.md)
 - [Arcul de Triumf and Cișmigiu Gardens](tourist-north-review.md)
+- [Tineretului sports centre gate and forecourt](arcul-olympic-gate.md)
 - [Two park elevations on Ion Brezoianu 53B and 55](brezoianu-park.md)
 - [The replacement wing on General Nicolae Dona](dona-wing.md)
 - [Block 110 on Bulevardul Națiunile Unite](bloc-110.md)
 - [Doamnei, Kalinderu and the printing courts](doamnei.md)
 - [Bucharest survey heights and the two façades on Ion C. Filitti](bucharest-inventory.md)
+- [George Enescu courtyard, Lahovari 5A, Povernei and Popa Soare](enescu.md)
+- [Vasile Lucaciu 49 and 51](lucaciu-houses.md)
+- [Orhideelor and the terraces at Bloc Luther](grozavesti-high.md)
+- [Pipera workshops and school](pipera-halls.md)
+- [The Bravern in Bellevue](bellevue-bravern.md) and [Washington Memorial Park in SeaTac](seatac-memorial-plot.md)
+- [Avenue Bellevue and its covered lane](bellevue-avenue.md)
+- [Floreasca Emergency Hospital](floreasca-hospital.md)
+- [Street profiles for 75 Bucharest buildings](bucharest-street-heights.md)
+- [Nicolae Tonitza 8, 8A and 10](tonitza.md) and [the Slănic gate at Colțea](old-town-east-sightlines.md)
+- [Victoria Palace arcade](victoria-front.md) and [the residential blocks south of Parliament](parliament-south.md)
+- [Symetra Center](bellevue-symetra.md), [Key Center](bellevue-key-center.md) and [Washington Square](bellevue-washington-square.md) in Bellevue
+- [Casa Moșilor](casa-mosilor.md), [George-Ionescu Gion 13](gion.md) and [Constantin F. Robescu 16 and 18](robescu-18.md)
+- [Rembrandt Hotel on Smârdan](smardan-hotel.md)
 - [Institute entrance and roofs on the veterinary campus](veterinary-campus.md)
 - [Gheorghieni 36 and the limits of the planning records](gheorghieni-36.md)
 - [School 128 on Strada Ion Creangă](scoala-128.md)
@@ -72,10 +93,21 @@ Run `node tools/osm/spot-wall-coverage.mjs --csv Tourist-walls.csv` to export on
 - [Izvor, Sirenelor and the university gate](izvor-profiles.md)
 - [The separate upper wing of Hotel Parliament](izvor-hotel.md)
 - [Apartment blocks at 13 Septembrie and Națiunile Unite](izvor-blocks.md)
+- [Basarab bridge approach, Sfânta Vineri Nouă and the railway buildings](route-profiles.md#basarab-and-șoseaua-nicolae-titulescu)
+- [City Hall opposite Cișmigiu](cismigiu-city-hall.md)
 - [The clay court and seating bowl at Arena Centrală](arena-centrala.md)
 - [The two low shops on Lipscani, Covaci 13 and Franceză 5](lipscani-profiles.md)
+- [Pasajul Francez, Covaci 11 and Gabroveni 18 and 20](pasajul-francez.md)
+- [Votive wall and canopy at Sfântul Anton](anton-candles.md)
+- [Sfântul Dumitru Poștă belfry](dumitru-bells.md)
+- [Sfântul Dumitru Poștă church and entrance](dumitru-church.md)
 - [Pike Place, Seattle Center and Fremont](tourist-seattle-review.md)
 - [Fremont and Seattle Center heights and North 36th Street](seattle-visit-heights.md)
+- [Seattle Center Armory](seattle-armory.md) and [Thompson Seattle](pike-thompson.md)
+- [SeaTac roof sections and point cloud checks](seatac-roof-sections.md)
+- [International Place towers and 13 Coins](seatac-international-place.md)
+- [KeyBank](keybank.md), [One Main Street](one-main.md) and [555 Tower pavilion](555-pavilion.md) in Bellevue
+- [Plaza East at 11100 NE 8th Street](plaza-east.md)
 - [Thirteen Fremont homes completed after the laser survey](fremont-permit-heights.md)
 - [Produce and flower tables at Pike Place](pike-farm-tables.md)
 - [Corner Market clock parapets, brickwork and lettering](pike-corner.md)
@@ -98,6 +130,7 @@ Run `node tools/osm/spot-wall-coverage.mjs --csv Tourist-walls.csv` to export on
 - [Hermes and One High District](pipera-yard.md)
 - [Căderea Bastiliei and the houses on Amiral Vasile Urseanu](romana-approach.md)
 - [DN1 sheds and open concrete structure](otopeni-scale.md)
+- [Otopeni frontages on DN1 and Mărăști](otopeni-dn1.md)
 - [Cămin Artifex and the Politehnica station](grozavesti-sections.md)
 
 For the three central Bucharest skylines, request building ways and multipolygon building relations with geometry from [Overpass](https://overpass-api.de/) in the bounds given in [the extractor](../src/spots/tools/fetch-far-context.mjs). Run it with `--scene=buc-parliament`, `--scene=buc-old-town` or `--scene=cismigiu` and the documented buildings-only arguments. Each compressed file records its source date and bounds. Small distant buildings are omitted, outer contours simplified, and missing heights estimated by area. These silhouettes are outside the near-colour count.

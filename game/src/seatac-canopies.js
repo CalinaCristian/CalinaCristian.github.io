@@ -8,6 +8,9 @@ import { reviewedPergola } from './bellevue-pergola.js';
 const openRoofs = {
     'seattle-bellevue': {
         w102742767: [4.6, 4, [[-80.72,-421.26],[-71.52,-421.25],[-71.53,-419.20],[-71.55,-408.04],[-80.75,-408.05],[-80.72,-419.20]]],
+        w1312371020: [14.3, 4, [[-414.63,-391.37],[-417.36,-391.37],[-417.41,-392.05],[-417.92,-393.5],
+            [-418.98,-395.71],[-420.43,-397.7],[-422.34,-399.48],[-424.76,-401.43],[-426.67,-402.28],[-428.58,-402.92],
+            [-429.81,-403.13],[-429.81,-406.15],[-420.56,-406.12],[-416.46,-406.09],[-416.51,-403.63],[-414.62,-403.61]]],
     },
     'seattle-seatac': {
         // LiDAR top, former estimate, plan in district metres.
@@ -19,6 +22,9 @@ const openRoofs = {
         w433205179: [5.1, 4, [[-777.10,-92.46],[-777.12,-101.40],[-777.15,-116.50],[-777.17,-124.91],[-798.40,-124.80],[-798.38,-116.26],[-798.35,-101.27],[-798.33,-92.35]]],
         w647566814: [4.6, 4, [[-821.89,-39.67],[-814.21,-38.45],[-813.01,-46.23],[-820.76,-47.45]]],
         w647569414: [5, 4, [[-796.91,-57.27],[-797.19,-65.15],[-805.09,-64.87],[-804.81,-56.99]]],
+        // The last value is the west eave. The east edge stands 2.2 m higher.
+        w865527423: [8.1, 4, [[-1412.07,-536.38],[-1412.05,-538.49],[-1411.86,-553.43],[-1411.81,-557.89],
+            [-1391.69,-557.65],[-1391.75,-553.42],[-1391.81,-549.37],[-1391.84,-544.65],[-1391.93,-538.18],[-1391.96,-536.13]], 5.9],
     },
 };
 
@@ -33,7 +39,7 @@ const canopyPosts = {
     w647569414: [[-803.24,-61.22],[-798.83,-61.39]],
 };
 
-function refineOpenRoof(b, tags, [top, previous, plan]) {
+function refineOpenRoof(b, tags, [top, previous, plan, westEave = top]) {
     const p = b.roofProfile, c = b.canopy;
     const estimatedLevel = previous === 3.2;
     if (b.skip || b.assembly || b.holes.length || b.heightSourceCode !== 2 || b.h !== previous ||
@@ -51,9 +57,17 @@ function refineOpenRoof(b, tags, [top, previous, plan]) {
     }
     if (Object.keys(p.raw).length !== (estimatedLevel ? 1 : 0) || (estimatedLevel && p.raw['building:levels'] !== '1')) return;
     if (b.ring.length !== plan.length || b.ring.some(([x,z],i) => Math.hypot(x-plan[i][0],z-plan[i][1]) > .08)) return;
+    const sloped = westEave < top;
+    if (sloped && !(p.axis?.[0] > .99)) return;
     b.h = top;
-    b.minH = +(top - .35).toFixed(2);
-    b.roofProfile = { ...p, totalM:top, eavesM:top, heightSource:'LiDAR estimate' };
+    b.minH = +(westEave - .35).toFixed(2);
+    b.roofProfile = { ...p, totalM:top, eavesM:westEave, heightSource:'LiDAR estimate' };
+    if (sloped) {
+        // A skillion peaks at the low end of its projected axis. Reverse the packed eastward frame.
+        b.roof = 'skillion';
+        Object.assign(b.roofProfile, { shape:'skillion', axis:p.axis.map(v=>-v), low:-p.high, high:-p.low,
+            riseM:+(top-westEave).toFixed(2), riseSource:'LiDAR estimate', shapeSource:'LiDAR estimate' });
+    }
     b.canopy = { ...c, topM:top, clearanceM:b.minH, topSource:'LiDAR estimate',
         dimensionNote:'King County 2021 LiDAR top. Underside and supports estimated. See seattle-canopy-heights.md.' };
     if (!c.posts && c.supportSource === 'estimate' && canopyPosts[b.sourceId]) b.canopy.posts = canopyPosts[b.sourceId];

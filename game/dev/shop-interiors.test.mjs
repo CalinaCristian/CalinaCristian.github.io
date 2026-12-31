@@ -2,7 +2,53 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import { addShopInteriors, uniqueShopBays } from '../src/shop-interiors.js';
-import { shopGeometry, LAYOUTS, KOMO_KIOSK, KOMO_PICKUP, KOMO_SEATS } from '../src/shop-furniture.js';
+import { shopGeometry, BAY_W, BAY_H, LAYOUTS, KOMO_KIOSK, KOMO_PICKUP, KOMO_SEATS, SHOWROOM, SALES_DESK, SIDE_DISPLAY } from '../src/shop-furniture.js';
+
+test('narrow dealership panels leave the next wide window free for a full car', () => {
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(65,1,.2,200);
+    const group = addShopInteriors(scene,[1.8,3.4,7.22].map((width,i)=>({
+        x:6*(i-1),y:0,z:0,width,height:2.4,yaw:0,slot:SHOWROOM,
+        mappedLayout:i===2 ? SIDE_DISPLAY : undefined, framed:i===2,
+    })));
+    scene.updateMatrixWorld(true);
+    for (const z of [20,80,20]) {
+        camera.position.set(0,1.6,z);
+        camera.updateMatrixWorld();
+        scene.onBeforeRender(null,scene,camera);
+        const visible = group.children.filter(m=>m.count);
+        assert.equal(visible.length,3);
+        for(const [i,slot] of [SALES_DESK,SHOWROOM,SIDE_DISPLAY].entries()) {
+            const mesh = visible.find(m=>m.name==='shop-display-'+slot+(z>48?'-far':''));
+            assert.equal(mesh.count,1);
+            const matrix = new THREE.Matrix4();
+            mesh.getMatrixAt(0,matrix);
+            assert.equal(matrix.elements[12],6*(i-1));
+            assert.ok(mesh.geometry.index.count/3<1250);
+        }
+    }
+});
+
+test('shop reveals end at the opening and the frame has one recessed face at each joint', () => {
+    for (const distant of [false, true]) {
+        const mesh = new THREE.Mesh(shopGeometry(4, distant), new THREE.MeshBasicMaterial());
+        const front = (x, y) => new THREE.Raycaster(new THREE.Vector3(x,y,1), new THREE.Vector3(0,0,-1), 0, 1.14)
+            .intersectObject(mesh);
+        for (const side of [-1,1]) {
+            assert.equal(front(side * (BAY_W / 2 + .02),1).length, 0, 'no end cap on the solid street wall');
+            const reveal = new THREE.Raycaster(new THREE.Vector3(0,1.4,-.18), new THREE.Vector3(side,0,0))
+                .intersectObject(mesh)[0];
+            assert.ok(Math.abs(reveal.distance - BAY_W / 2) < 1e-6);
+        }
+        for (const x of [-1.67,-.28,1.67]) {
+            for (const y of [.028,.72,1.97,2.18,BAY_H-.024]) {
+                const hits = front(x,y);
+                assert.equal(hits.length,1, 'one frame face at '+x+','+y);
+                assert.ok(hits[0].point.z < -.01, 'frame is inside the glazing');
+            }
+        }
+        for (const y of [-.02, BAY_H+.02]) assert.equal(front(.42,y).length,0, 'no floor or ceiling lip beyond the glass');
+    }
+});
 
 test('one KOMO Plaza room clears both projected walls of the rounded corner', () => {
     // w417682780 in Seattle Center and a reprojected member of r20085315.

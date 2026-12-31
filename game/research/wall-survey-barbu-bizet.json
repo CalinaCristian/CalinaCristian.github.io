@@ -1,0 +1,30 @@
+{
+  "w438983853": {
+    "colour": "#b6ac97",
+    "material": "plaster",
+    "source": "https://www.mapillary.com/app/?pKey=270689894747541&focus=photo",
+    "note": "Barbu Văcărescu 155A, immediately north of the Bizet end wall. Sun on the weathered grey-beige plaster below two enclosed loggias. The same frontage continues in 918159112362942. The ochre two-row return at 157 in 522510232100018 shares this OSM way and gets a separate local colour. Looking west, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w39349666": {
+    "colour": "#b9c2cd",
+    "material": "metal",
+    "source": "https://www.mapillary.com/app/?pKey=186108873381396&focus=photo",
+    "note": "Barbu Văcărescu office between the fenced yard and the cream apartment building. Blue-grey silver panels on the left pier and horizontal bands on the south side in 522510232100018. The glazed front reflects blue sky. OSM n2411468184 lies on the entrance edge. Looking west, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w39349665": {
+    "colour": "#e2d7bb",
+    "material": "plaster",
+    "source": "https://www.mapillary.com/app/?pKey=515256079651793&focus=photo",
+    "note": "Barbu Văcărescu 161, n2411468185. Warm cream wall beside a pierced stair screen and green parapet. The raised entrance and the opposite end beside the glazed office can also be seen in 584096809151405. Looking west, 2019-01, Mapillary contributor kaartcam."
+  },
+  "w39349681": {
+    "colour": "#e6dfcf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189691/300164",
+    "note": "Short block on the east side of Garibaldi immediately north of the crosswise Bizet 6 block. A strip of bright warm off-white render shows beneath the south hip, between trees. The east return is light in Wayback 47568 in the adjoining tile to the east. Esri World Imagery Wayback 12718. Upper wall only, strong sun."
+  },
+  "w39348400": {
+    "colour": "#e6dac9",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189692/300166",
+    "note": "Georges Bizet 4, northern of two parallel blocks east of Chopin. Pale warm wall with dark interruptions below the south eave on the western half of the three-dormer block. The lower wall disappears in foliage. Compare the roof with release 7110. Esri World Imagery Wayback 12718, near the top left."
+  }
+}

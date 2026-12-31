@@ -18,6 +18,8 @@ Both the [Property INDEX pin](https://www.propertyindex.ro/residential/amman-34)
 
 ## Nicolae Iorga 29
 
+The [ARCEN plan](https://catalogbucuresti.info/img/17825/55166.jpg) and [numbered oblique view](https://catalogbucuresti.info/img/17825/55167.jpg) locate a separate one-storey northern courtyard wing, numbered 6 at no. 27 by ARCEN. The [route survey](route-profiles.md) estimates a 4 m ridge for that footprint, w125500103. The red overlay outlines the property and provides no colour evidence.
+
 The [passport office](https://www.propertyindex.ro/residential/nicolae-iorga-29) pin at 44.447427, 26.094090 lies within a metre of [w231445017](https://www.openstreetmap.org/way/231445017). [Address node n2845434200](https://www.openstreetmap.org/node/2845434200) is inside that outline, as is the pin for [ARCEN 4138](https://catalogbucuresti.info/img/4138/thumbnail/14713_300x300.jpg) recorded in [the earlier survey](wall-survey-central.json). The [street elevation](https://www.propertyindex.ro/uploads/2025/06/Nicolae-Iorga-29-1.jpg) and [side view](https://www.propertyindex.ro/uploads/2025/06/Nicolae-Iorga-29-4.jpg) show a tall entrance level, two rows of balustraded openings and a glazed upper level over the cornice. Allowing roughly 3.8 m, two 4 m floors and 3 m at the top gives 14.8 m. Keep the flat profile.
 
 [w125500103](https://www.openstreetmap.org/way/125500103) carries the same address in the district source but lies about 42 m from the gallery pin. The [view through the trees](https://www.propertyindex.ro/uploads/2025/06/Nicolae-Iorga-27-4.jpg) and [view from Dacia](https://www.propertyindex.ro/uploads/2024/07/Dacia-15-01.jpg) do not resolve that separate rear building. The passport office observation applies only to the street footprint.

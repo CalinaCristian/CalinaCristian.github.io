@@ -59,7 +59,20 @@ function checkPin(project, r, poly, holes = []) {
     assert.ok(!holes.some(h => inPoly(x, z, h)), r.id + ' pin inside courtyard');
 }
 
-for (const scene of new Set(rows.flatMap(r => r.scenes.split(',')))) {
+test('district-only survey heights stay out of tourist scenes', () => {
+    const districtOnly = rows.filter(r => !r.scenes);
+    assert.ok(districtOnly.length);
+    for (const r of districtOnly) assert.ok(r.drives, r.id);
+    for (const [id, drive, height] of [['w309155265', 'unirii', 4], ['w1463866302', 'romana', 20]]) {
+        const r = districtOnly.find(row => row.id === id);
+        assert.ok(r.drives.split(',').includes(drive));
+        assert.equal(+r.height, height);
+        const input = { id: 'buc-old-town', buildings: [{id, k:r.kind}] };
+        assert.equal(spotHeightData(input), input);
+    }
+});
+
+for (const scene of new Set(rows.flatMap(r => r.scenes ? r.scenes.split(',') : []))) {
     test(scene + ' inventory pins match unmeasured OSM outlines and preserve mapped details', () => {
         const raw = JSON.parse(readFileSync(new URL('../data/spots/' + scene + '.json', import.meta.url)));
         const { origin, projection } = raw;
@@ -136,7 +149,7 @@ for (const drive of new Set(rows.flatMap(r => r.drives ? r.drives.split(',') : [
         }
         const withProfile = patch => records.map(b => ({ ...b, roofProfile: { ...b.roofProfile, ...patch } }));
         for (const tag of ['height', 'building:levels', 'min_height', 'building:min_level',
-            'roof:shape', 'roof:height', 'roof:levels', 'roof:angle']) {
+            'roof:shape', 'roof:height', 'roof:levels', 'roof:angle', 'roof:direction', 'roof:orientation']) {
             const tags = { [tag]: tag === 'roof:shape' ? 'gabled' : '2' };
             checkPreserved(withProfile({ originalOSM: tags }));
             checkPreserved(withProfile({ raw: tags }));

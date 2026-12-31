@@ -8,7 +8,9 @@ import { projector } from '../src/cities.js';
 import { OLD_TOWN_PROFILES } from '../src/spots/old-town-profiles.js';
 import { sourceBuildingProfile } from '../src/spots/source-buildings.js';
 import { spotHeightData } from '../src/spots/wall-review.js';
-import { Group } from '../vendor/three.module.min.js';
+import { Group, Raycaster, Vector3 } from '../vendor/three.module.min.js';
+import { polyArea } from '../src/spots/kit.js';
+import { prepareTonitza } from '../src/spots/scenes/tonitza.js';
 import { localAssets } from './spot-test-assets.mjs';
 import { addBratianu } from '../src/spots/scenes/bratianu-east.js';
 import { francezaNine } from '../src/spots/scenes/franceza-nine.js';
@@ -31,7 +33,7 @@ const boulevard={
 };
 
 test('the surveyed heights apply to the same mapped rings in the walk and drive',()=>{
-    assert.equal(sites.length,69);
+    assert.equal(sites.length,72);
     const {origin,projection}=raw;
     const local=projector({lat0:origin.lat,lon0:origin.lon,mPerLat:projection.mLat,mPerLon:projection.mLon});
     const project=projector(district.proj);
@@ -134,6 +136,57 @@ test('Franceză 9 fits the surveyed wall only and drops its detail in distant vi
         camera.position.set(x,1.65,z);
         updates[0](.016,{camera});
         assert.equal(g.visible,visible);
+    }
+});
+
+test('Tonitza keeps the residential gates, low wing and upper oriel apart from the three bar openings',t=>{
+    localAssets(t);
+    const scene=new Group(), camera=new Group(), updates=[], boxes=[], polys=[], extras={};
+    const ctx={scene,data:town,extras,skipBuildings:new Set(),ground:{heightAt:()=>0},add:g=>scene.add(g),
+        circle:()=>{},box:(...b)=>boxes.push(b),poly:(p,o)=>polys.push({p,...o}),onUpdate:f=>updates.push(f)};
+    const plan=prepareTonitza(ctx), home='w1456412452', bar='w657648664', rear='w657642920';
+    const read=id=>ctx.data.buildings.find(b=>b.id===id);
+    const original=read(home).poly;
+    assert.deepEqual(plan.ids,[bar,home,rear]);
+    let main;
+    plan.build(()=>{
+        main=read(home).poly;
+        for(const id of [home,bar])for(const part of OLD_TOWN_PROFILES[id].parts){
+            const v=town.buildingGeometry.volumes.find(v=>v.source===part);
+            assert.ok(Math.abs(v.roofTop-v.datum-read(part).estimatedHeight)<.001);
+            assert.ok(read(part).estimatedHeight<(id===home?3:4.5));
+        }
+    });
+    assert.equal(ctx.data,town);
+    assert.throws(()=>plan.build(()=>{throw Error('fixture')}),/fixture/);
+    assert.equal(ctx.data,town);
+    const signs=[{source:'n6943415085'}];
+    plan.finish(signs);
+    assert.equal(signs.filter(s=>s.source==='n6943415085').length,1);
+    assert.deepEqual(extras.shopBays.map(b=>b.mappedLayout),[3,13,15]);
+    assert.ok(extras.shopBays.every(b=>b.slot===3 && b.framed));
+    assert.equal(boxes.filter(b=>b[5].kind==='tonitza-gates').length,1);
+    assert.equal(polys.length,1);
+    assert.equal(polys[0].source,home);
+    assert.equal(read(home).poly,original);
+    const area=p=>Math.abs(polyArea(p));
+    const overhang=[...original.slice(17),original[0]];
+    assert.ok(Math.abs(area(main)+area(polys[0].p)+area(overhang)-area(original))<.0001);
+    const wing=scene.getObjectByName('tonitza-wing'),g=scene.getObjectByName('tonitza');
+    const ray=new Raycaster(new Vector3(-142,10,124),new Vector3(0,-1,0));
+    const roof=ray.intersectObject(wing);
+    assert.equal(roof.length,1);
+    assert.ok(roof[0].point.y>3 && roof[0].point.y<4);
+    assert.ok(g.children.reduce((n,m)=>n+m.geometry.index.count/3,0)<7500);
+    for(const [x,z,near] of [[-160,134,true],[250,0,false]]){
+        camera.position.set(x,2,z);
+        updates[0](.016,{camera});
+        assert.equal(g.visible,near);
+        assert.ok(wing.visible);
+    }
+    for(const patch of [{h:15},{lv:4},{minH:1},{poly:original.slice(1)}]){
+        const data={...town,buildings:town.buildings.map(b=>b.id===home?{...b,...patch}:b)};
+        assert.ok(!prepareTonitza({...ctx,data}).ids.includes(home));
     }
 });
 

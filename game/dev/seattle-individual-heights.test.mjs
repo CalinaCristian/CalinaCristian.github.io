@@ -5,6 +5,8 @@ import { readDistrictData } from '../../tools/osm/district-data.mjs';
 import { applyBuildingReview } from '../src/building-review.js';
 import { roofMesh, validRoofProfile } from '../src/building-roofs.js';
 import { MeshBuilder, rgb } from '../src/geobuild.js';
+import { emitBellevueLowRise } from '../src/bellevue-low-rise.js';
+import { WALL_TONES } from '../src/building-wall-tones.js';
 import { triangulate } from '../src/triangulate.js';
 import { pointInPolygon } from '../src/util.js';
 import { buildExtrusion } from '../src/world-extrusion.js';
@@ -23,18 +25,56 @@ function building(key, sourceId) {
         roofProfile: d.buildingRoofProfiles[i], heightSourceCode: d.buildingInfo[i*5+4] };
 }
 
+test('Bellevue strip windows and main entrance recesses follow all three surveyed shells',()=>{
+    const key='seattle-bellevue';
+    for(const id of ['w31538831','w379158181','w44613442']){
+        const b=building(key,id), colour=rgb(WALL_TONES[id]);
+        applyBuildingReview({key,bRecs:[b]});
+        const wall=new MeshBuilder(true), detail=new MeshBuilder();
+        for(const change of [{sourceId:'w123'},{minH:1},{sourceColour:'#605262'},{flags:b.flags|1},
+            {overlapCut:true},{passages:[{}]},{ring:b.ring.toReversed()},{h:7},{levels:4},
+            {roofProfile:{...b.roofProfile,heightSource:'OSM height'}}])
+            assert.equal(emitBellevueLowRise({...b,...change},wall,detail,colour),0);
+        assert.equal(wall.ic+detail.ic,0);
+        const count=emitBellevueLowRise(b,wall,detail,colour);
+        assert.ok(count>0 && detail.ic>0);
+        assert.equal(count,wall.ic/3);
+        assert.ok(count+detail.ic/3<2000);
+        for(const mesh of [wall,detail]){
+            assert.ok(mesh.p.subarray(0,mesh.vc*3).every(Number.isFinite));
+            for(let j=0;j<mesh.vc;j++){
+                const y=mesh.p[j*3+1];
+                assert.ok(y>=.179 && y<=b.h+.001,id);
+            }
+        }
+        for(const [x,z] of b.ring){
+            const line=[];
+            for(let j=0;j<wall.vc;j++){
+                if(Math.hypot(wall.p[3*j]-x,wall.p[3*j+2]-z)<.002)line.push(wall.p[3*j+1]);
+            }
+            assert.ok(Math.abs(Math.min(...line)-.18)<.001 && Math.abs(Math.max(...line)-b.h)<.001,id);
+        }
+    }
+});
+
 for (const [key, expected] of [
-    ['seattle-bellevue', [['w33723993', 9.3, 2], ['w102496898', 5.5, 1]]],
+    ['seattle-bellevue', [['w33723993', 9.3, 2], ['w102496898', 5.5, 1],
+        ['w360245353', 9.1, 2], ['w192829109', 31.5, 7, 'p25'],
+        ['w31538831', 5.7, 2], ['w379158181', 11.1, 3], ['w44613442', 8.9, 2]]],
     ['seattle-seatac', [['w479818871', 7.2, 2], [plant, 18.3, 1]]]
 ]) test(key + ' individual estimates agree with the survey and yield to mapped dimensions', () => {
     const csv = readFileSync(new URL('../research/evidence/' + key + '/building-heights.csv', import.meta.url), 'utf8');
     const [header, ...rows] = csv.trim().split(/\r?\n/);
-    for (const [id, h, levels] of expected) {
+    for (const [id, h, levels, roofSample = 'p50'] of expected) {
         const b = building(key, id), data = packs[key];
         const row = rows[b.i].split(','), get = col => row[header.split(',').indexOf(col)];
         assert.equal(get('osm'), id);
         assert.equal(+get('packedM'), b.h);
-        assert.ok(Math.abs(+get('p50') - h) < .15);
+        assert.ok(Math.abs(+get(roofSample) - h) < .15);
+        if (id === 'w360245353' || id === 'w192829109') {
+            assert.ok(b.flags & 32);
+            assert.equal(b.h, 57.6);
+        }
         if (id === plant) {
             assert.ok(Math.abs(+get('heightFt') * .3048 - h) < .05);
             assert.equal(+get('p90'), 23.6);
@@ -57,6 +97,33 @@ for (const [key, expected] of [
         const tower = building(key, 'w99451060');
         applyBuildingReview({ key, bRecs: [tower] });
         assert.deepEqual([tower.h, tower.levels], [61, 17]);
+    }
+});
+
+test('15858 International Boulevard has an east–west barrel roof within the garage footprint', () => {
+    const key = 'seattle-seatac', id = 'w647569384', b = building(key, id);
+    const csv = readFileSync(new URL('../research/evidence/seattle-seatac/building-heights.csv', import.meta.url), 'utf8');
+    const [header, ...rows] = csv.trim().split(/\r?\n/);
+    const row = rows[b.i].split(','), get = col => row[header.split(',').indexOf(col)];
+    assert.equal(get('osm'), id);
+    assert.equal(b.roofProfile.shape, 'flat');
+    const footprint = structuredClone(b.ring);
+    applyBuildingReview({ key, bRecs: [b] });
+    const p = b.roofProfile;
+    assert.deepEqual(b.ring, footprint);
+    assert.deepEqual([b.h, b.levels, p.shape, p.eavesM, p.heightSource], [7.8, 1, 'round', 6, 'LiDAR estimate']);
+    assert.ok(validRoofProfile(p, b.h) && Math.abs(p.axis[1]) > .99);
+    const { faces, walls } = roofMesh(b.ring, b.holes, p, triangulate);
+    const ys = faces.flat().map(v => v[1]);
+    assert.ok(walls.length && ys.every(Number.isFinite));
+    assert.ok(Math.abs(Math.min(...ys) - +get('p10')) < .1);
+    assert.ok(Math.abs(Math.max(...ys) - +get('p95')) < .1);
+    for (const tags of [{ height: '12' }, { 'building:levels': '2' }, { 'roof:shape': 'gabled' }]) {
+        const mapped = building(key, id), profile = mapped.roofProfile;
+        const audit = applyBuildingReview({ key, bRecs: [mapped], buildingSourceTags: { [id]: tags } });
+        assert.deepEqual(audit.osmKept, [id]);
+        assert.equal(mapped.roofProfile, profile);
+        assert.equal(mapped.h, 9);
     }
 });
 

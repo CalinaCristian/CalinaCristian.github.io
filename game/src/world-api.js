@@ -21,6 +21,7 @@ export function buildWorldApi(ctx) {
         vegetation, walls, waterMesh, walkSurface, widthAsphalt, widthSide, yAlong,
     } = ctx;
     const world = {
+        entranceSteps: allColl.filter(b=>b.kind==='entrance-step'),
         camera: null, // optional: set to the main camera for distance culling (auto-detected otherwise)
         group, graph, buildings: allColl, pois, lights, nodeLight, bounds, nearestEdge, edgesInBox, isWater, isPark, waterMesh, sky,
         districts, areas, landmarks, trams, stats, data, spawn, city, allEdges,

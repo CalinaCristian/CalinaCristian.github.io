@@ -1,4 +1,244 @@
 {
+  "w545176891": {
+    "colour": "#e4dcc4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189690/300163",
+    "note": "West of General Giuseppe Garibaldi. The hall with the large charcoal roof sits between the running track and the red-roofed courtyard range. Along the south wall the long light cream field, peach western panel and yellow eastern panel continue into 189691/300163. Maxar 47568 shows the yellow return on the short end before the lower east wing. Estimate favours the middle field. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39349683": {
+    "colour": "#e6e1d4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189690/300165",
+    "note": "General Giuseppe Garibaldi 30, opposite the sports field. Upper left, an off-white south wall with darker breaks under the orange double slope. Maxar 47568 shows the light east wall behind the same ridge. The intervening trees separate this building from the darker red roof at 28. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39349682": {
+    "colour": "#e6dfd0",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189691/300164",
+    "note": "General Giuseppe Garibaldi 28, east side opposite the hall. Upper right, the short south wall below the dark red double slope shows warm off-white around a central recess. The tan hip across the gap to the south belongs to 26. The red ridge continues onto 189690/300164. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39349669": {
+    "colour": "#ddd7c7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189691/300166",
+    "note": "East of Frédéric Chopin, first large block north of the Bizet row. Lower left, a substantial pale cream strip on the east elevation beside a stepped dark roof with a rectangular upstand. Vantor 12718 shows the pale south projection under this same roof. The narrow red-brown ridge beyond the trees to the right faces Mozart. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39349671": {
+    "colour": "#e3dccc",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189691/300166",
+    "note": "Wolfgang Amadeus Mozart 49, west side. In the lower half the upper east-facing wall is warm off-white between a dark cornice and the tree line by the road. Trace the narrow north–south ridge immediately east of the stepped flat-roof block, stopping before the transverse Bizet row. Only the northern part is clear. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39349676": {
+    "colour": "#e3ddce",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189690/300166",
+    "note": "Frédéric Chopin 46. Upper middle, the short south wall has warm off-white sections and small dark breaks below the ridge with paired lines of roof vents. The panels on the irregular red roof to the south are a separate building. Maxar 47568 also shows the light east wall. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39349678": {
+    "colour": "#e8e5df",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189691/300165",
+    "note": "West of Frédéric Chopin immediately south of 23. At the bottom of the tile the short crosswise block has a flat grey roof with a single box and a near-white south elevation broken by narrow dark lines. The 2019 leaf-off view separates it from the long tile-roof block on Bizet. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w438983855": {
+    "colour": "#e6e3da",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189692/300167",
+    "note": "East of Wolfgang Amadeus Mozart, directly north of the crosswise Bizet block. At top left the stepped dark roof sits above three pale off-white bands separated by dark openings. Maxar 47568 shows the light return on this same stepped east end. Lower walls hidden by canopy. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w544207422": {
+    "colour": "#eae6dc",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189690/300166",
+    "note": "West of Wolfgang Amadeus Mozart, immediately east of Chopin 46. At the right edge the short orange hipped roof has a bright off-white south elevation crossed by a diagonal dark line. Its east end lies across the tile seam. Both Maxar 47568 and the 2019 view separate this short crosswise house from the taller north–south row. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39348422": {
+    "colour": "#d6cfbf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189696/300159",
+    "note": "Serghei Vasilievici Rahmaninov 33, address node n4670219978. Upper right, the broad east elevation is warm light grey with several dark openings below a long stack-studded roof. Its westward step at the south end identifies the eastern of two facing L-shaped blocks north of the four-arm court. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39348471": {
+    "colour": "#e3dfd5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189697/300160",
+    "note": "Johann Sebastian Bach 7, west side. At the right of the tile the long off-white wall with darker windows faces across the road to the hipped roof at 6. The flat roof has a projecting bay at each end on its courtyard side. Its northern projection is visible in 189696/300160. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39348416": {
+    "colour": "#e0dfda",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189697/300159",
+    "note": "West arm of the four-part block between Puccini and Rahmaninov. Upper left, the south wall under the westernmost flat roof is off-white, interrupted by dark horizontal bands. Activ Property Services, One Tower drone view 7, resolves light horizontal returns around the glazed gallery behind the tree, just left of the windowed projecting south arm. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39348417": {
+    "colour": "#e8e6e2",
+    "source": "https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-one-tower/one-tower-poza-drona-7-.webp",
+    "note": "Activ Property Services, One Tower drone view 7, right of centre. The southern arm of the cross-shaped court between Puccini and Rahmaninov has a very light neutral wall with small paired windows, a grey shaded return and a glazed gallery on the left. The southward square projection immediately beyond the long block with numerous roof vents is distinct in Vantor Wayback 12718, tile 189697/300159."
+  },
+  "w39348418": {
+    "colour": "#e5e5df",
+    "source": "https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-one-tower/one-tower-poza-drona-7-.webp",
+    "note": "Activ Property Services, One Tower drone view 7, right edge. The east arm of the four-part block facing Rahmaninov has an exposed off-white upper wall immediately above and behind the projecting south arm. Its separate outer end is visible below a narrow grey parapet in Maxar Wayback 47568 across the join between 189696/300159 and 189697/300159. Only the upper storeys are clear."
+  },
+  "w39348415": {
+    "colour": "#d9d3c7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189697/300159",
+    "note": "Serghei Vasilievici Rahmaninov 29, address node n4670219977. Below the four-arm court, the shorter flat-roofed slab has a warm light grey east face with darker openings along its northern half. The roof vents and the road bending past its east edge distinguish it from the longer slab on the other side of the street. Tree cover limits the sample. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39348367": {
+    "colour": "#e4dac7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189693/300161",
+    "note": "Serghei Vasilievici Rahmaninov 8. Upper left at the tile edge, warm ivory sections of the east elevation are visible between branches below the red ridge. The pale end under its southern hip also appears in Vantor 12718. The longer roof changing from red to tan farther right faces Bach. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39348368": {
+    "colour": "#e3ddcd",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189693/300161",
+    "note": "West side of Johann Sebastian Bach, first north–south block below the long red roof on Bizet. Upper right, gaps along its east elevation reveal pale cream under the two-tone ridge. Vantor 12718 shows the same light colour beneath the short south hip before the gap to the red roof farther down Bach. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39348379": {
+    "colour": "#ded8c9",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189693/300162",
+    "note": "West side of Aghireș, directly north of the compact hipped house with diagonal ridges. On the right the long tiled roof has light cream-grey wall sections along its east side alternating with tree cover. Vantor 12718 shows a short pale strip beneath its southern hip across the gap from the smaller house. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39348914": {
+    "colour": "#e6e1d6",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189693/300167",
+    "note": "West side of Barbu Văcărescu, first square apartment block south of the long Bizet roof. A bright, slightly warm south end with a darker central break sits below the paired roof slopes. Maxar 47568 shows matching light sections on the roadside face. The longer narrow block to the south has a separate ridge. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39349684": {
+    "colour": "#e1d9c5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189689/300165",
+    "note": "General Giuseppe Garibaldi 32. Near the upper centre the short block at the northern end of the sports field has a pale warm east wall with a dark break below its tiled ridge. It is west of the longer hooked roof at Chopin 29. Vantor 12718 shows light render under the south eave above the trees. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39349686": {
+    "colour": "#e7dece",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189689/300165",
+    "note": "Frédéric Chopin 29. Upper right, the elongated block with a westward projection at the north end has an ivory east wall broken by shadowed recesses. The tree gap below the long orange roof marks the separation from the shorter brown roof at 27. Vantor 12718 confirms the pale south end. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w545173813": {
+    "colour": "#dfdace",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189689/300166",
+    "note": "Frédéric Chopin 48, opposite 29. The long offset ridge on the left of the tile has two bright warm-grey east wall sections on either side of the setback. The southern return continues below the change in roof colour toward the trees. Vantor 12718 confirms the stepped end above the separate shorter block at 46. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w39348953": {
+    "colour": "#e7dfcd",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189696/300164",
+    "note": "Frédéric Chopin 30, address node n3075307297. Lower right, the short flat roof with many vents has a pale cream south end with a dark recess, directly north of the small red hip at the next address. The east elevation straddles the tile join with 189696/300165 in Maxar 47568. The longer flat-roof slab across Chopin is separate. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39348954": {
+    "colour": "#e5dfd7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189696/300165",
+    "note": "West of Wolfgang Amadeus Mozart, east of Chopin 30. Near the lower edge of the tile the taller dark-roofed portion shows an off-white south wall above the adjoining orange hip. Maxar 47568 shows the light east face next to Mozart. Estimate confined to the taller portion of the mapped outline. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w162494301": {
+    "colour": "#e7dfcb",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189699/300159",
+    "note": "Grădinița Albinuța, Corp C, Rahmaninov 25, address node n1544915641. Lower left, the school has a pale cream east wall facing Rahmaninov beneath the hip, just south of the junction with Glinka. Vantor 12718 shows the light ends of both steps in the south wall. The block with a flat roof across the road is a different property. Sunlight limits the tint. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w533350856": {
+    "colour": "#e9e6de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189700/300158",
+    "note": "East of Giacomo Puccini, behind the red-roofed block at Rahmaninov 23. The small grey-green hipped roof has a near-white south wall above the open green plot. The larger brown ridge just to its north has a separate eave and satellite dish. Maxar 47568 also shows a pale east return through foliage. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39349692": {
+    "colour": "#dfd8c7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189701/300158",
+    "note": "North side of Béla Bartók near Puccini. Mid-tile the short green-grey hip has a pale warm south wall with dark interruptions visible above the trees. The line of the ridge and the yard to its east distinguish it from the longer orange roof toward Rahmaninov. Only the upper face is clear. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w39349695": {
+    "colour": "#e1d5bd",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189702/300158",
+    "note": "South of Béla Bartók at the bend in Rahmaninov. At top the elongated crosswise roof changes from red through tan to light grey. The warm cream south wall and the projecting sections beneath its central bays are separate from the shorter broken roof across the trees below. Maxar 47568 confirms the exposed light east end. Colour represents the central stretch. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w1153352852": {
+    "colour": "#d8d2c7",
+    "source": "https://catalogbucuresti.info/img/5971/20590.jpg",
+    "note": "Aleea Dealul Mitropoliei 7, Casa G. Costa-Foru. Pale warm grey masonry around three tall iron-grilled openings and a raised arched entrance with a timber door. ARCEN Catalog București, Magda Porcoțeanu, 26 February 2019. Photo 5971/20589 locates this frontage against no. 5 and just before the blue gate. The plaque in 20591 names the house. The pin for no. 9 falls inside this outline but its separate, darker façade is across the gate, as 5972/20594 confirms."
+  },
+  "w179954209": {
+    "colour": "#d3ccbd",
+    "source": "https://catalogbucuresti.info/img/20019/61385.jpg",
+    "note": "Strada Vasile Lucaciu 63, ARCEN Catalog București, Laura Scraba, 14 October 2020. A strip of warm grey-cream render and a row of small dentils appear to the right of the downpipe beneath the shallow red-brown hip, behind the pale green numbered gate. The narrow roof runs back into the lot, distinct from the broader orange roof above the garage at 65 in 20066/61504. Estimate limited to the exposed upper band, excluding the white perimeter wall and green gate."
+  },
+  "w242107753": {
+    "colour": "#c5c1be",
+    "source": "https://catalogbucuresti.info/img/20295/62089.jpg",
+    "note": "Strada Romulus 32A, corp 1, east of the second courtyard range. Light grey rendered upper wall through branches, directly below the small pointed slate turret. ARCEN Catalog București, Razvan Pantor, 17 October 2020. The wider view at 34 in 20297/62094 shows this turret beyond the vine-covered side. The stepped east corner faces the street, with the rectangular corp 2 set roughly 12 m behind it. The rounded grey return in 62088 is excluded. Shade, foliage and the narrow sightline limit the estimate."
+  },
+  "w231737887": {
+    "colour": "#dfd1b7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189727/300135",
+    "note": "Calea Victoriei 149, corp 2, southwest crossbar joining the two long parallel wings of the courtyard. The lower right of the Vantor aerial shows pale warm cream below the long grey eave on the outer, southwest face, visible again at the top right of tile 189728/300135. Esri Wayback 12718, 5 September 2025. The more vertical look in 56102 separates the bare ground beside this wing from the detached building beyond its south end at Frumoasă 47. Bright sun and tree cover limit the colour estimate."
+  },
+  "w1441704034": {
+    "colour": "#e6dfc5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189710/300154",
+    "note": "Tudor Vianu, narrow house on the south side of the street just west of the tall corner building. A sunlit pale cream west wall with darker marks is visible directly beside its long red roof at the right edge of the tile. The more vertical view in 64001 separates the exposed face from the short flat cover to its west. The transverse rear range at Calea Floreasca 69B is farther south. Vantor 5 September 2025, Esri Wayback 12718. Strong light limits tint precision."
+  },
+  "w1441704035": {
+    "colour": "#e6e1cf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189710/300154",
+    "note": "Calea Floreasca 69B, recessed two-storey range immediately south of the north-south red roof at Tudor Vianu. A sunlit ivory west end shows between the trees and the short pale flat roof in the lower right corner. The red roof and its longer bright wall to the north belong to a different building. Esri Wayback 12718, Vantor 5 September 2025. Compare the near-vertical view on tile 19/189710/300154 in 64001 and the U.R.1 plan on page 33 of the Floreasca 66 PUZ. Bright exposure limits the tint estimate."
+  },
+  "w245083696": {
+    "colour": "#d8c7aa",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189726/300142",
+    "note": "Strada Povernei 27-29, former depot behind the street frontage. A narrow light sand-coloured wall runs below the long dark west eave of the weathered red-brown roof at lower right. It continues at the left edge of adjacent tile 300143. The more vertical views in Wayback 64001 and 56102 distinguish this face from the small pitched roof at its north end. Esri Wayback 12718, Vantor 5 September 2025. Estimate limited to the sunlit strip. The street photograph in ARCEN 8688 shows the gate."
+  },
+  "w236368845": {
+    "colour": "#d8d5c7",
+    "source": "https://catalogbucuresti.info/img/3671/12778.jpeg",
+    "note": "Calea Călărașilor 63, white panels around the door and below the windows on the yard side of the former tyre kiosk. ARCEN Catalog București, Camelia Scărlătescu, 2018. Photo 3671/12780 places the kiosk with its projecting tyre just east of the iron gate. Photo 3673/12787 locates it west of the opaque gate at 65. Historical off-white estimate for the small modelled kiosk only. Most of this mapped outline covers open ground. The survival of the kiosk is uncertain."
+  },
+  "w1180087605": {
+    "colour": "#a29487",
+    "source": "https://commons.wikimedia.org/wiki/File:Statue_of_Domni%C8%9Ba_B%C4%83la%C8%99a,_in_the_court_of_the_Domni%C8%9Ba_B%C4%83la%C8%99a_Church_in_Bucharest_(03).jpg",
+    "note": "Domnița Bălașa church grounds, two-storey building southwest of the church. At the right of the statue, the green hipped roof covers a four-arch porch on the long north face and a narrow porch at the west end. Shaded warm beige on the lower right wall below three horizontal red bands, excluding the porch and the upper storey. Neoclassicism Enthusiast, 27 June 2023, Wikimedia Commons, CC0."
+  },
+  "w1180210456": {
+    "colour": "#a4a19d",
+    "source": "https://commons.wikimedia.org/wiki/File:Lady_B%C4%83la%C8%99a_statue_52.jpg",
+    "note": "Domnița Bălașa monument, n921821381. Warm grey stone on the lowest wide vertical step above the sloping foundation. This outer rectangular tier surrounds the smaller raised one. Biruitorul, Lady Bălașa statue 52, 5 March 2023, Wikimedia Commons, CC0."
+  },
+  "w1180210457": {
+    "colour": "#aaa9a2",
+    "source": "https://commons.wikimedia.org/wiki/File:Lady_B%C4%83la%C8%99a_statue_52.jpg",
+    "note": "Domnița Bălașa monument, n921821381. The inward step directly below the flowers and fluted pedestal is pale grey stone with buff veins. Estimate for the upper tier of the base. The photo shows more individual steps than the two stacked map volumes. Biruitorul, Lady Bălașa statue 52, 5 March 2023, Wikimedia Commons, CC0."
+  },
+  "w657423394": {
+    "colour": "#704531",
+    "source": "https://commons.wikimedia.org/wiki/File:Saint_Demetrius_Church_Church_of_Oath_Taking,_Bucharest_(2023)_-_img_03.jpg",
+    "note": "Sfântul Dumitru Poștă, freestanding bell tower just southwest of the nave. Sunlit russet metal panels at the top of the left upright above the three bells. The mapped solid square simplifies an open frame. Colour applies to its cladding only. Chainwit., 25 March 2023, Wikimedia Commons, CC BY-SA 4.0."
+  },
+  "w1472444069": {
+    "colour": "#bca990",
+    "source": "https://commons.wikimedia.org/wiki/File:Zl%C4%83tari_Church.jpg",
+    "note": "Zlătari church on Calea Victoriei. Light buff stone along the low curved first riser, in front of the two handrails at the foot of the west stairs. Only the narrow vertical strip is exposed beneath the mapped stair slope. Dudva, 21 May 2025, Wikimedia Commons, CC0."
+  },
+  "w1472486911": {
+    "colour": "#6b6a64",
+    "source": "https://commons.wikimedia.org/wiki/File:Biserica_%E2%80%9ESf._Gheorghe_Vechi%E2%80%9C.jpg",
+    "note": "Sfântul Gheorghe Vechi, upper stone landing immediately below the three west doors. Weathered grey on the projecting front lip in shade. Its three small rear projections line up with the thresholds. Nicubunu, 14 September 2011, Wikimedia Commons, CC BY-SA 3.0 RO."
+  },
+  "w1472486913": {
+    "colour": "#69645a",
+    "source": "https://commons.wikimedia.org/wiki/File:Biserica_%E2%80%9ESf._Gheorghe_Vechi%E2%80%9C.jpg",
+    "note": "Sfântul Gheorghe Vechi. The steps widen towards the red paved forecourt. Warm grey estimate from the lower stone edge in shade, excluding the black streaks and deep shadows below the projecting treads. Applies to the shallow exposed foot of the sloping stair. Nicubunu, 14 September 2011, Wikimedia Commons, CC BY-SA 3.0 RO."
+  },
+  "w1472998862": {
+    "colour": "#efd6bb",
+    "source": "https://commons.wikimedia.org/wiki/File:Biserica_Sf_Gheorghe_Nou_din_Bucure%C8%99ti_(2023)_-_img_01.jpg",
+    "note": "Sfântul Gheorghe Nou. Sunlit pale buff stone on the broad vertical plinth below the pierced balustrade and twisted columns. The projecting bases follow the rhythm of the columns on the west porch. Excludes the steps and the stucco above. Chainwit., 25 March 2023, Wikimedia Commons, CC BY 4.0."
+  },
+  "w1473938281": {
+    "colour": "#d1b695",
+    "source": "https://catalogbucuresti.info/img/6076/20958.jpg",
+    "note": "Sfântul Spiridon Vechi, west wing on Operetei immediately south of the mosaic. The upper plaster at the two windows between the pipes is tan in shade (#9f8e77). Approximate daylight tone using the return at the eave. The lower stone is a separate material. ARCEN, Olivia Spătaru, 30 March 2019."
+  },
+  "w1473938282": {
+    "colour": "#f2daba",
+    "source": "https://catalogbucuresti.info/img/6078/20967.jpg",
+    "note": "Sfântul Spiridon Vechi. Two-storey wing immediately right of the gate on Bordea Poenaru. Sunlit cream render around the two upper windows between the downpipes. Excludes the darker ground floor and the elevated link. ARCEN, Olivia Spătaru, 30 March 2019."
+  },
+  "w1473938286": {
+    "colour": "#edebe6",
+    "source": "https://catalogbucuresti.info/img/6078/20967.jpg",
+    "note": "Sfântul Spiridon Vechi. Elevated link between Operetei and Bordea Poenaru, with an OSM clearance of 4 m. Sunlit pale stone below the five panes directly above the open gated vehicle entrance. ARCEN, Olivia Spătaru, 30 March 2019."
+  },
+  "w1473938288": {
+    "colour": "#b5b3ad",
+    "source": "https://catalogbucuresti.info/img/6078/20968.jpg",
+    "note": "Sfântul Spiridon Vechi. Recessed ground floor below the projecting corner room w1473938285. Stone left of the round column beneath the flat overhang, shaded. The inward-facing arcade is visible separately in frame 20964. ARCEN, Olivia Spătaru, 30 March 2019."
+  },
   "w1473938283": {
     "colour": "#e3d4bb",
     "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189769/300148",

@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {Color,Group,Raycaster,Vector3} from '../vendor/three.module.min.js';
 import {centroid} from '../src/world-shared.js';
 import {readDistrictData} from '../../tools/osm/district-data.mjs';
-import {districtRails,uniriiRails} from '../src/unirii-glass.js';
+import {districtRails,uniriiRails,southernRails} from '../src/unirii-glass.js';
 import {prepareCrossings} from '../src/spots/scenes/unirii-crossings.js';
 import {disposeTree} from '../src/spots/kit.js';
 import {spotWallColour} from '../src/spots/wall-review.js';
@@ -31,15 +31,18 @@ function panes(group,solids,ids){
     }
 }
 
-test('district glass retains its eight 1.4 m collision rings and reviewed pane tints',()=>{
+function districtParts(ids){
     const source=readDistrictData(new URL('../data/bucharest-unirii.bin.gz',import.meta.url));
-    const buildings=[...uniriiRails].map(sourceId=>{
+    return ids.map(sourceId=>{
         const i=source.buildingIds.indexOf(sourceId);
         const ring=source.buildingFootprints[i],x=ring.map(p=>p[0]),z=ring.map(p=>p[1]);
-        return {sourceId,ring,c:centroid(ring),h:source.buildings[i][1]/10,minH:0,
+        return {sourceId,ring,c:centroid(ring),h:source.buildings[i][1]/10,minH:source.buildings[i][2]/10,
             material:source.strings[source.buildingInfo[i*5+3]],
             x0:Math.min(...x),z0:Math.min(...z),x1:Math.max(...x),z1:Math.max(...z)};
     });
+}
+test('north district glass retains its eight 1.4 m collision rings and reviewed pane tints',()=>{
+    const buildings=districtParts([...uniriiRails]);
     const group=new Group(),solids=[];
     const {records}=districtRails(group,buildings,solids);
     assert.equal(records.size,8);
@@ -50,6 +53,51 @@ test('district glass retains its eight 1.4 m collision rings and reviewed pane t
     }
     panes(group,solids,[...uniriiRails]);
     disposeTree(group);
+});
+
+test('four crossings share two meshes, with one collider per rail, landing wall and bench',()=>{
+    const survey=JSON.parse(readFileSync(new URL('../research/wall-survey-unirii-extra.json',import.meta.url)));
+    const seats=['w1176572798','w1176572799','w1176572800','w1176572802'];
+    const buildings=districtParts([...southernRails,...uniriiRails,...seats]);
+    const group=new Group(), solids=[];
+    const {records}=districtRails(group,buildings,solids);
+    assert.equal(records.size,20);
+    assert.equal(solids.length,28);
+    assert.equal(new Set(solids.map(s=>s.sourceId)).size,28);
+    assert.equal(group.children[0].children.length,2);
+    const {position,color}=group.getObjectByName('unirii-glass:panes').geometry.attributes;
+    assert.equal(position.count,16*6);
+    for(const [i,id] of [...southernRails].entries()){
+        assert.equal(survey[id].material,'glass');
+        assert.equal(new Color().fromBufferAttribute(color,i*6).getHexString(),survey[id].colour.slice(1));
+    }
+    const stone=group.getObjectByName('unirii-glass:stone');
+    const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0));
+    for(const b of buildings){
+        const c=solids.find(s=>s.sourceId===b.sourceId);
+        assert.deepEqual(c.poly,b.ring);
+        assert.equal(c.h,b.h);
+        assert.equal(c.minH,b.minH);
+        if(!seats.includes(b.sourceId))continue;
+        ray.ray.origin.set(b.c[0]+.01,2,b.c[1]);
+        const [top,bottom,floor]=ray.intersectObject(stone);
+        assert.ok(Math.abs(top.point.y-.7)<1e-5 && Math.abs(bottom.point.y-.4)<1e-5);
+        assert.ok(Math.abs(floor.point.y-.24)<1e-5);
+        if(survey[b.sourceId]){
+            const tint=new Color().fromBufferAttribute(stone.geometry.attributes.color,top.face.a);
+            assert.equal(tint.getHexString(),survey[b.sourceId].colour.slice(1));
+        }
+    }
+    disposeTree(group);
+
+    // A missing southern rail leaves the northern installation intact.
+    const partial=new Group(), remaining=[];
+    const fallback=districtRails(partial,buildings.slice(1),remaining);
+    assert.equal(fallback.records.size,15);
+    assert.equal(remaining.length,19);
+    assert.ok(remaining.some(s=>s.sourceId==='w1176591239'));
+    assert.ok(!remaining.some(s=>s.sourceId==='w1176128435'));
+    disposeTree(partial);
 });
 
 function setup(){

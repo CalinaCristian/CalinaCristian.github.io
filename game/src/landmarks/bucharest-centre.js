@@ -9,6 +9,8 @@ import { P } from './footprints.js';
 import { flag, storeys, facadeQuad, edgeN } from './parts.js';
 import { A } from './anchors.js';
 import { athenaeumBase } from './athenaeum-front.js';
+import { victoriaFront } from './victoria-front.js';
+import { museumFront, museumRecess } from './mnir-front.js';
 
 // Ateneul Român. Use the 41 m overall height from w16291602 and the
 // George Enescu Foundation, and the horizontal dimensions from its component rings.
@@ -118,27 +120,29 @@ export function bRegal(b) {
 // attic storey set back, flag mast.
 // Src: https://en.wikipedia.org/wiki/Victoria_Palace ; OSM way 23554419 + parts 1516914665/1516952164/1516952165
 export function bVictoria(b) {
-    const S = '#d9cdb4', TR = '#cec1a5', WIN = '#4c5157';   // travertine #D9CDB4 (research bucharest-romana.json landmarks[victoria])
+    const S = '#d9cdb4', WIN = '#4c5157';
     b.wall = S;
-    const [p] = P.victoria.map(pts);
+    const {layers}=bucharestSourceMasses().victoria;
     // Complete mapped part envelopes (20/23/30 m core, 34 m returns), with exact concave source roofs.
     // Interval unions remove coincident internal caps and preserve courtyard recesses and the 7–9 m bridge.
-    for (const layer of bucharestSourceMasses().victoria.layers) {
+    for (const layer of layers) {
         for (const q of layer.polygons) {
             b.prism(q.ring, layer.y0, layer.height, S, { holes: q.holes, top: false });
-            if (layer.y0 < 20 && layer.height - layer.y0 > 2) b.windows(q.ring, layer.y0, layer.height, 4.2, WIN, { bay: 3.9, wf: 0.4, hf: 0.62, minL: 5 });
+            // Seal the two elevated slabs over the recessed wall and drive.
+            if (layer.y0===7 || layer.y0===19) b.cap(q.ring, layer.y0, '#c9bda4', q.holes, -1, 'm');
+            if (layer.y0 < 30 && layer.height - layer.y0 > 2) {
+                const edges=q.ring.flatMap(([x,z],i)=>{
+                    const [u,v]=q.ring[(i+1)%q.ring.length];
+                    return Math.min(z,v)>14 && Math.abs(x-u)>Math.abs(z-v) ? [] : [i];
+                });
+                b.windows(q.ring,layer.y0,layer.height,4.2,WIN,{edges,bay:3.9,wf:.4,hf:.62,minL:5});
+            }
             b.colPolygon(q.ring, { holes: q.holes, y0: layer.y0, y1: layer.height });
         }
         for (const [key, color, mat] of [['caps', '#dcdcdc', 'm'], ['greenCaps', '#8fbc8f', 'm'], ['glassCaps', '#7898a2', 'g']])
             for (const q of layer[key]) b.cap(q.ring, layer.height, color, q.holes, 1, mat);
     }
-    // full-width giant order on Piața Victoriei (Commons "Bucharest Victoria Palace-2.jpg"): square pillars
-    // from the plinth storey to the attic cornice, projecting entrance bay in the middle
-    b.colonnade(-44, 22.6, 44, 22.6, 6, 13.6, 20, 0.6, '#f1ede4', { square: true });
-    b.box(0, 19.6, 22.4, 92, 0.9, 1.6, TR);
-    b.box(-1.2, 0, 34.5, 24, 1, 6, '#cfc6b3');
-    b.colonnade(-10, 36.4, 7.6, 36.4, 1, 15.5, 6, 0.7, '#f1ede4', { square: true });
-    b.box(-1.2, 16.5, 35.5, 22, 2.2, 3.2, TR);
+    victoriaFront(b,layers);
     b.cyl(-1.2, 30, -9, 0.12, 0.16, 9, '#dddddd', 6); flag(b, -1.2, 38.8, -9, 3);
     // the two flagpoles in front of the portico (Romania + EU) — research: "19-bay arcade/colonnade; two flagpoles"
     for (const [x, eu] of [[-16, false], [13.6, true]]) {
@@ -196,26 +200,27 @@ export function bCEC(b) {
     for (const [x, z] of [[13.5, -25.9], [13.4, 25.2], [-16.5, 25.7], [-16.9, -25.8]]) { b.dome(x, 25.2, z, 4.5, 6.6, '#727a80', 12); b.cyl(x, 25, z, 4.6, 4.7, 0.5, TR, 12); }
 }
 
-// Muzeul Național de Istorie a României (Palatul Poștelor, Alexandru Săvulescu, 1894-1900) — ≈ 22 m,
-// neoclassical; portico of 14 Doric columns ("loggia") between end pavilions on Calea Victoriei (-x),
-// mansard roof; OSM rel 19919941 (+ courtyard). Trajan's Column replica stands in the inner courtyard.
-// Src: https://en.wikipedia.org/wiki/National_Museum_of_Romanian_History ; OSM rel 19919941
+// Palatul Poștelor. The courtyard and street envelope use r19919941.
+// Below the gallery, the mapped portico is open. See research/mnir-portico.md.
 export function bMNIR(b) {
-    const S = '#e8e0cf', TR = '#ddd3bf', WIN = '#4f4a43';
-    b.wall = S;
-    const [p, hole] = P.mnir.map(pts);
-    storeys(b, p, 0, [[6.5, 0.44, 0.66, true], [5.6, 0.4, 0.62, false], [5, 0.38, 0.55, false]], { wall: S, win: WIN, trim: TR, bay: 4.4, holes: [hole], courses: [0], pilasters: true, pilasterEvery: 2, corniceOut: 0.9, parapet: 1.1, minL: 6 });
-    b.sourceRoof(p, 19.2, 4, '#8f9599', 4.5, { holes: [hole], mansard: true });
-    const xf = xAt([p], 0)?.[0] ?? -52;
-    b.box(xf - 5, 0, 0, 10, 3, 62, '#cfc6b3');
-    for (let i = 0; i < 4; i++) b.box(xf - 10.5 + i * 0.6, i * 0.75, 0, 1.2, 0.75, 44, '#d8cfbd');
-    b.colonnade(xf - 8.2, -26, xf - 8.2, 26, 3, 13.2, 14, 1, '#f3eee3', { capital: TR, seg: 10 });
-    b.box(xf - 5, 16.2, 0, 10.6, 2.6, 62, TR); b.box(xf - 5, 18.8, 0, 9.6, 1.5, 60, S);
-    b.text('MUZEUL NATIONAL DE ISTORIE A ROMANIEI', xf - 10.32, 16.75, 0, -Math.PI / 2, 0.85, '#7a6b52');
-    for (const z of [-36, 36]) { b.box(xf + 3, 0, z, 10, 24.5, 14, S); b.windows(rect(xf - 2, z - 7, xf + 8, z + 7), 0, 23, 6.5, WIN, { bay: 4.6, wf: 0.4, hf: 0.6, arch: true, minL: 4 }); b.hip(xf + 3, 24.5, z, 10, 14, 1.6, '#8f9599'); b.dome(xf + 3, 25.2, z, 4.7, 5.6, '#7d858a', 12); b.cyl(xf + 3, 30.6, z, 0.25, 0.5, 1.6, '#7d858a', 6); } // (round 2: the end pavilions carry domes — Old Town walk-scene review, Calea Victoriei 2024; radius / rise estimated, the hip stays as their low base)
+    const [p, hole] = P.mnir.map(pts), body=museumRecess(p);
+    const S='#e8e0cf', TR='#ddd3bf';
+    b.wall=S;
+    const edges=body.map((_,i)=>i).filter(i=>Math.max(body[i][0],body[(i+1)%body.length][0])>-33);
+    b.prism(body,-1,17.1,S,{holes:[hole]});
+    for(const [y,h,wf,hf,arch] of [[0,6.5,.44,.66,true],[6.5,5.6,.4,.62,false],[12.1,5,.38,.55,false]])
+        b.windows(body,y,y+h,h,'#4f4a43',{edges,bay:4.4,wf,hf,arch,start:h*(1-hf)*.45,minL:6});
+    b.pilasters(body,0,17.1,8.8,.9,.35,TR,{edges});
+    // The porch opens through the lower cornice. Keep its lintel above
+    // the transoms so it cannot slice across the door arches.
+    b.cornice(body,6.88,.24,.22,TR);
+    b.cornice(p,17.1,1.1,.9,TR,{holes:[hole]});
+    b.ring(offset(p,-.3),18.2,19.3,TR);
+    b.sourceRoof(p,19.2,4,'#8f9599',4.5,{holes:[hole],mansard:true});
+    museumFront(b);
     // Trajan's Column replica (cast, 1967) in the courtyard
     const [hx, hz] = centroid(hole); b.cyl(hx, 0, hz, 2, 2, 3, '#d9d1c1', 8); b.cyl(hx, 3, hz, 1.6, 1.8, 24, '#d6cdb9', 10); b.box(hx, 27, hz, 2.4, 1.2, 2.4, '#d9d1c1');
-    b.colPolygon(p, { holes: [hole], y1: 19.2 });
+    b.colPolygon(body,{holes:[hole],y1:19.2});
 }
 
 // JW Marriott Bucharest Grand Hotel (ex-Casa Republicii annex, 1980s, opened 2000) — 9 levels / 40 m

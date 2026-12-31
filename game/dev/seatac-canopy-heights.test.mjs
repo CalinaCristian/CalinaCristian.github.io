@@ -11,8 +11,8 @@ import { centroid } from '../src/world-shared.js';
 
 const expected = {
     seatac: { w364221558:9.8, w364221559:5.6, w469766789:2.9, w647214513:5,
-        w647566517:4.8, w433205179:5.1, w647566814:4.6, w647569414:5 },
-    bellevue: { w102742767:4.6 },
+        w647566517:4.8, w433205179:5.1, w647566814:4.6, w647569414:5, w865527423:8.1 },
+    bellevue: { w102742767:4.6, w1312371020:14.3 },
 };
 const packs = Object.fromEntries(Object.keys(expected).map(dist =>
     [dist,readDistrictData(new URL('../data/seattle-'+dist+'.bin.gz',import.meta.url))]));
@@ -57,7 +57,7 @@ for (const [distId, tops] of Object.entries(expected)) {
             assert.equal(b.canopy.clearanceM,b.minH);
             assert.equal(b.canopy.clearanceSource,'estimate');
             assert.equal(b.canopy.supportWidthM,original[j].canopy.supportWidthM);
-            assert.ok(Math.abs(b.minH-(top-.35)) < .001);
+            assert.ok(Math.abs(b.minH-(b.roofProfile.eavesM-.35)) < .001);
             if (['w647566814','w647569414'].includes(id)) assert.ok(b.minH > 13*.3048);
             const collider = collision.find(c=>c.sourceId===id);
             assert.ok(collider.canopy);
@@ -65,7 +65,15 @@ for (const [distId, tops] of Object.entries(expected)) {
             assert.equal(collider.h,top);
             assert.equal(collider.minH,b.minH);
             assert.ok(roof.ic && solid.ic);
-            for (let k=1; k<3*roof.vc; k+=3) assert.ok(Math.abs(roof.p[k]-top)<.001,id);
+            if (id === 'w865527423') {
+                assert.deepEqual([b.roofProfile.shape,b.roofProfile.eavesM,b.minH],['skillion',5.9,5.55]);
+                const west = [], east = [];
+                for (let k=0; k<3*roof.vc; k+=3) {
+                    (roof.p[k] < -1400 ? west : east).push(roof.p[k+1]);
+                }
+                assert.ok(west.length && west.every(y=>Math.abs(y-5.9)<.01));
+                assert.ok(east.length && east.every(y=>Math.abs(y-top)<.01));
+            } else for (let k=1; k<3*roof.vc; k+=3) assert.ok(Math.abs(roof.p[k]-top)<.001,id);
             const posts = propColl.filter(p=>p.sourceId===id && p.kind==='canopy-support');
             assert.ok(posts.length && posts.every(p=>p.h===b.minH));
         }
@@ -79,7 +87,7 @@ for (const [distId, tops] of Object.entries(expected)) {
 
 test('updated OSM dimensions and changed plans take precedence over the canopy review', () => {
     const data = packs.seatac, key = 'seattle-seatac';
-    for (const id of ['w647566517','w647569414']) {
+    for (const id of ['w647566517','w647569414','w865527423']) {
         for (const alter of [
             b=>b.skip=true, b=>b.h+=1, b=>b.minH-=.2, b=>b.levels++, b=>b.holes=[b.ring],
             b=>b.ring[1][1]+=.3, b=>b.roofProfile.raw.height='5', b=>b.heightSourceCode=1,
@@ -98,9 +106,13 @@ test('updated OSM dimensions and changed plans take precedence over the canopy r
             assert.deepEqual(b,record(data,id));
         }
     }
-    for (const [dist,id] of [['seatac','w1167138987'],['seatac','w865527423'],['bellevue','w1312371020']]) {
-        const b = record(packs[dist],id);
-        applySeatacCanopies('seattle-'+dist,[b],packs[dist].buildingSourceTags);
-        assert.deepEqual(b,record(packs[dist],id));
+    const terminal = record(data,'w1167138987');
+    applySeatacCanopies(key,[terminal],data.buildingSourceTags);
+    assert.deepEqual(terminal,record(data,'w1167138987'));
+    for (const tags of [{height:'6'}, {'building:levels':'2'}, {'roof:shape':'gabled'}]) {
+        const id = 'w865527424', b = record(data,id);
+        const audit = applyBuildingReview({key,bRecs:[b],buildingSourceTags:{[id]:tags}});
+        assert.deepEqual(audit.osmKept,[id]);
+        assert.deepEqual(b,record(data,id));
     }
 });

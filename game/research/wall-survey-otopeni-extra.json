@@ -1,4 +1,149 @@
 {
+  "w259171686": {
+    "colour": "#32627b",
+    "source": "https://cris-style.ro/wp-content/uploads/2024/03/CGP-600x800.jpg",
+    "note": "Cris Garden Plaza, Calea Bucureștilor 247, Otopeni. The operator’s photograph shows reflective blue-teal glazing in a fine green grid, orange name on the roofline and a pale metal pylon. The pale ribbed side is visible at the upper left. The east end faces the plant display yard along DN1, with the lower greenhouse to the south, as seen in Vantor Wayback 12718, tiles 189504/300108 to 189505/300109. This estimate represents the glazed frontage only. Photograph undated."
+  },
+  "w918040934": {
+    "colour": "#e6e4de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189498/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Units 3–4 on the developer’s plan, second pair from the west on the north boundary. At far left the pale west return below the dark ridge steps forward beside a recessed entry. The pair west of this one continues onto tile 189498/300107. Colour limited to the bright upper wall. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w918040933": {
+    "colour": "#e6e4de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189498/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Units 5–6 on the developer’s plan, third pair from the west on the north boundary. Left of centre the pale gable edge and small projecting return are immediately east of the western pedestrian crossing. The 2023 view separates the pale paving below the recess from the wall. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w918040932": {
+    "colour": "#e6e4de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189498/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Units 7–8, central pair immediately west of the eastern crossing. The off-white strip follows the west roof profile and steps south beside the small dark recess, between the two pedestrian crossings. Only an upper return is visible. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w918040931": {
+    "colour": "#e6e4de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189498/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Units 9–10, penultimate pair in the northern row, beside the east pedestrian crossing. The pale gable strip with a short projecting return is on the right of the tile. The roof continues into 189498/300109 where the last pair begins. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w918040929": {
+    "colour": "#e6e4de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189498/300109",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Units 11–12 at the eastern end of the north row. The off-white west return appears along the left edge of the last roof, north of the parked dark car and the complex entrance. The flat tan roof east of the drive belongs to a separate building. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w918040930": {
+    "colour": "#e6e4de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189498/300109",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Detached pair 31–32 immediately south of the entrance turn. At bottom left a pale west gable rises above the rounded curb. The two small dark marks in the bright area and the short ridge across it distinguish this end wall from the garden strip extending to the south. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w918040942": {
+    "colour": "#e6e4de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189498/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Units 25–26, northern pair in the eastern north–south row. At the bottom the off-white west wall faces two small back gardens just south of the marked parking spaces. The edge with the two changes of depth follows the roof, east of the garden divisions. The southern end extends into 189499/300108. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w918040943": {
+    "colour": "#e6e4de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189499/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Units 27–28, middle pair in the eastern north–south row. Right of centre the off-white west wall lies under the dark roof between two stepped returns. The much thinner lines running west from it subdivide garden plots. Only the upper garden side is visible. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w918040944": {
+    "colour": "#e6e4de",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189499/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Units 29–30, south end of the eastern north–south row. The exposed garden side is off-white along the west roof edge, stepping out just before the short southern return by the curved corner of Grigorescu. The curb is separate and farther south. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w312547041": {
+    "colour": "#dedbd2",
+    "source": "https://www.mapillary.com/app/?pKey=473960137170083&focus=photo",
+    "note": "Calea Bucureștilor 182, Otopeni. White wall below a red timber gable with a Romanian flag near the Mega Image parking entrance. Photographed on 21 January, about 20 m away on a bearing of 71°. The same gable appears to the right of the peach gateposts in frame 486320695905271. The hipped roof behind those posts and the open concrete frame farther north are separate outlines. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w312547049": {
+    "colour": "#e5dcc9",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189510/300111",
+    "note": "North side of Mărășești, opposite the supermarket parking. Lower left, the east wall of the short brown hipped block is pale cream where the roof ends beside the large red roof with a dark inset. Vantor 12718 shows the light west face through the gap to the shop at 182, at lower right of 189510/300110. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w546176731": {
+    "colour": "#e1c9ae",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189510/300111",
+    "note": "North of Mărășești, east of the long open concrete frame. At centre right the warm buff east wall follows the stepped red ridge and ends above a smaller detached hip toward the street. Vantor 12718 shows pale warm patches along the opposite side of this same offset roof. The closely spaced red eaves may warm the estimate. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w956217450": {
+    "colour": "#e5ddd0",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189510/300112",
+    "note": "North of Mărășești. The narrow red-roofed house immediately east of the long silver roof shows a cream upper east wall before the lower crosswise red ridge. Vantor 12718 shows the pale west side between the roof and the narrow drive, with dark breaks under the eave. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w545777371": {
+    "colour": "#e7e1d4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189511/300112",
+    "note": "South of Mărășești. Lower right, the nearly square red roof set back behind a short shed has a bright warm off-white west elevation with dark openings. Maxar 47568 shows the opposite pale side. The similar red ridge directly south across the garden gap is a different building. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w545777372": {
+    "colour": "#ded2bb",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189511/300111",
+    "note": "South side of Mărășești, east of the narrow shared drive. At right the broad two-slope tiled roof has a warm cream west wall beside the line of small trees. The light southern end faces the lawn. The long orange roof on the opposite side of the drive belongs to a narrower house. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w413592035": {
+    "colour": "#e6dfd1",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189512/300111",
+    "note": "South of the houses on Mărășești and north of the Romstal back lot. Upper right, two joined dark and grey roof slopes with chamfered northern corners expose a substantial warm off-white western wall with horizontal dark breaks. Maxar 47568 shows the opposite light end across the join with 189512/300112. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w546176717": {
+    "colour": "#e4dbcc",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189513/300111",
+    "note": "Back lot immediately north of Romstal. At the top the long red ridge turns south. A narrow warm off-white east wall is visible on the outer side of that turn. The strip continues into 189512/300111. The long white showroom roof with solar arrays is separate and lies to the south. Only the short outer face is clear. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w413830230": {
+    "colour": "#e5e2d8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189511/300108",
+    "note": "North side of I. G. Duca. Near the left edge the almost square silver-grey roof shows an off-white west gable with dark openings beside the small gate canopy to the southwest. Maxar 47568 shows the exposed pale east face before the setback of the larger house beyond. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w545777363": {
+    "colour": "#ded4b6",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189511/300107",
+    "note": "North of I. G. Duca. At the right the dark narrow ridge between an orange roof and a square grey one has a light cream east wall interrupted near its south end. Vantor 12718 shows a warm west strip beside the orange roof. The small projection near the street and the neighbouring red gate canopy are excluded. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w303678273": {
+    "colour": "#c3c9c7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189489/300108",
+    "note": "Novomatic Romania, rear hall. At upper left the west elevation shows a pale cool grey field with a line of darker details between the solar-panel roof and the row of parked cars. It continues into 189488/300108. The 2023 view locates the parking line relative to the roof. This outline sits inside w303678264 and shares its west edge. The blue glazed office faces DN1 on the opposite side. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w312546929": {
+    "colour": "#e0d6c6",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189501/300108",
+    "note": "Vehicle yard west of DN1. Bottom left, the broad hall has a warm off-white east wall with darker vertical breaks beside the lane. The long red northern strip, pale central roof and the lower roof to the south share this end line. The principal roof is visible in 189501/300107. Maxar 47568 also shows the light end and Vantor 12718 confirms the same outline. Esri World Imagery Wayback 4905, Maxar, 22 November 2020."
+  },
+  "w312547017": {
+    "colour": "#e3dfd4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189502/300108",
+    "note": "East edge of the vehicle yard, south of the broad red and grey hall. Lower right, a narrow off-white west wall with repeated dark breaks faces the parked cars below the long grey ridge. The roof continues into 189503/300108. In the more vertical 64001 view the cars and gravel are separate from the eave. Only the upper side is clear. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w1506649798": {
+    "colour": "#dedbcf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189496/300109",
+    "note": "South side of the enclosed yard north of the Otopeni Homes complex. Lower left, the long pale roof ends at an off-white east elevation with a dark opening and a horizontal break where a smaller, lower square projection starts. The roof extends west into 189496/300108. The light estimate excludes the roof and the low projection. Esri World Imagery Wayback 4905, Maxar, 22 November 2020."
+  },
+  "w938438055": {
+    "colour": "#e4dccc",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189486/300108",
+    "note": "Drumul Gării Odăii, west side of the hotel access parking. The long red roof just north of the railway shows a pale warm west wall with darker breaks looking into the narrow back lot. The parked line east of the ridge and the mapped square hip across the access road place this volume separately from the hotel. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w1506836374": {
+    "colour": "#e8e1d4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189486/300109",
+    "note": "Drumul Gării Odăii, immediately west of the hotel and east of its access road. At left, the compact terracotta hip has a light cream western face parallel to the parking line. The longer red ridge opposite is across the road. The large bright strip with repeated dark windows to the east belongs to the hotel. Esri World Imagery Wayback 12718, Vantor, 5 September 2025."
+  },
+  "w956217448": {
+    "colour": "#e5ded4",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189511/300112",
+    "note": "South of Mărășești. At left of centre a short red ridge with a dark rectangular recess has a pale warm east wall between the roof and the garden. Vantor 12718 shows the light west side. The detached red shed just south of the ridge and the wider brown roof farther west are excluded. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w1506649857": {
+    "colour": "#e2d9c5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189496/300109",
+    "note": "North side of the enclosed yard. Upper left, the long hipped roof ends in a cream vertical band framing a darker recess at its east end. Maxar 4905 distinguishes this face from the drive. Vantor 12718 shows a similar hip with darker roof covering. Only the earlier exposed end is legible. Esri World Imagery Wayback 47568, Maxar, 7 April 2020."
+  },
+  "w545777373": {
+    "colour": "#d7b699",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189510/300111",
+    "note": "North of Mărășești. The short red roof just below the east end of the long concrete frame shows a buff peach east wall with dark breaks before the higher roof to its right. Maxar 47568 separates the two rooflines, and the western side is visible above the trees in Vantor 12718. Red roofing may warm the narrow sample. Esri World Imagery Wayback 4905, Maxar, 22 November 2020."
+  },
   "w244429094": {
     "colour": "#c0c4c9",
     "source": "https://www.mapillary.com/app/?pKey=282270690285531&focus=photo",

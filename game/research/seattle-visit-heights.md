@@ -161,8 +161,11 @@ reference. The flat top is set at 3 m. The colour `#a8a18b` estimates the
 deck surface from the median RGB in the clear central patch of the
 [2023 aerial](https://gismaps.kingcounty.gov/arcgis/rest/services/BaseMaps/KingCo_Aerial_2023/MapServer/tile/20/366020/167927)
 at pixels x 64–75 and y 13–27, measured from the upper left. The 2025
-view is in deep shadow. The enclosure below remains unverified. The model
-keeps the mapped solid footprint and assigns no wall colour from this view.
+view is in deep shadow. The [alley photograph](https://ssl.cdn-redfin.com/photo/1/bigphoto/190/2366190_34_1.jpg)
+shows two garage openings below the deck and pale beige siding. The
+[reverse view](https://ssl.cdn-redfin.com/photo/1/bigphoto/190/2366190_35_0.jpg)
+places the railing east of the bridge. The model keeps the mapped solid
+footprint and uses an estimate for the siding from the alley photograph.
 
 ## Three small rear structures on North 36th and Albion
 

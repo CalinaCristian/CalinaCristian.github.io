@@ -12,6 +12,7 @@
 import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, M, rng, canvas, canvasTexture, clamp, lerp, headingFromBearing, alongPolyline, polylineLength, centroid, offsetPolyline, compactTriangles, capsuleGeometry, inPoly, distPolyline } from '../kit.js';
 import { railing } from '../props.js';
+import { buildStation } from './seattle-monorail-station.js';
 import { seaNeedle, seaBackdrop, seaActivity } from './sea-common.js';
 import { NEEDLE as NL, needlePavilion } from '../space-needle.js';
 import { addTraffic } from '../cars.js';
@@ -32,10 +33,12 @@ import { prepareGallery, buildGallery, paintPromenade } from './chihuly-gallery.
 import { promenadeCanopy } from './seattle-center-promenade.js';
 import { preparePacSciCanopies } from './seattle-center-pacsci.js';
 import { buildPacSciBackdrop } from './seattle-center-pacsci-halls.js';
+import { buildImax } from './seattle-center-imax.js';
 import { prepareFisherPavilion } from './seattle-center-fisher.js';
 import { hyattSource, buildHyatt } from './seattle-center-hyatt.js';
 import { buildAperture } from './seattle-center-aperture.js';
 import { prepareGiftShops } from './seattle-center-gifts.js';
+import { armorySource, buildArmory } from './seattle-center-armory.js';
 import { makeHeldHands } from '../../first-person-hands.js';
 import { LevelLiquid, makeCrumbs, bake, at as placed, heldMesh, bakedMaterial, sipPose, pulse, headNod, steadyHeld, smooth } from '../eat-drink.js';
 
@@ -404,10 +407,8 @@ function buildMonorail(ctx) {
         cars.forEach((c, i) => { const p = alongPolyline(line, s + i * 11.6), q = alongPolyline(line, s + i * 11.6 + 0.5); c.position.set(p.x, yAt(p.x, p.z) + 1.55, p.z); c.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); });
         session.spot.ctx.extras.trainPos = (dir > 0 ? cars[3] : cars[0]).position;
     });
-    // station (west end). Round 3 (r2-sea-spots-b-2): official panorama 1_C7cgJZv-E44e8HIqd5tg (47.62111,-122.34999, the
-    // concourse) looking 330° shows a curved translucent canopy (frosted panels on arched ribs) over the platforms on dark
-    // steel columns, a black fascia over the entrance (drawn plain: see below). Extent: the three mapped platforms
-    // (w333355314/5/7, x −47…+2) and the concourse (w637649471, x −59…−46) it also covers. Rise, rib spacing and column rows are estimates.
+    // The terminal covers the three mapped platforms (w333355314/5/7,
+    // x −47…+2) and concourse (w637649471, x −59…−46). Rise and rib spacing are estimates.
     // Round 3 review: the station outline w161609433 (building=train_station, layer 3) was drawn as a 3-storey windowed block
     // under the canopy. It is the elevated station: the platforms are decks at STATION_DECK on columns (OSM outlines, slab
     // depth and column spacing estimated), white railings on the outer and east edges (the panorama), walkable (floor) with
@@ -436,19 +437,7 @@ function buildMonorail(ctx) {
           for (let i = 1; i < edge.length; i++) { const [ax, az] = edge[i - 1], [bx, bz] = edge[i]; ctx.collider({ wall: true, ax, az, bx, bz, y0a: DY - 0.3, y1a: DY + 1.2, y0b: DY - 0.3, y1b: DY + 1.2, x: (ax + bx) / 2, z: (az + bz) / 2, r: Math.hypot(bx - ax, bz - az) / 2 + 0.5 }); }
       }
       ctx.add(dk.build('monorail-platforms')); }
-    { const st = new GeoBatch(), z0 = -94, z1 = -69.5, x0 = -60, x1 = 3, yb = STATION_DECK + 3.0, rise = 2.4, N = 10, ribs = [];
-      const arcY = (t) => yb + rise * Math.sin(Math.PI * t), arcZ = (t) => z0 + (z1 - z0) * t;
-      const pos = []; for (let i = 0; i < N; i++) { const ta = i / N, tb = (i + 1) / N; pos.push(x0, arcY(ta), arcZ(ta), x1, arcY(ta), arcZ(ta), x1, arcY(tb), arcZ(tb), x0, arcY(ta), arcZ(ta), x1, arcY(tb), arcZ(tb), x0, arcY(tb), arcZ(tb)); }
-      const cg = new THREE.BufferGeometry(); cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); cg.computeVertexNormals();
-      const cm = new THREE.MeshStandardMaterial({ color: '#eef1ef', roughness: 0.55, transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }); cm.name = 'monorail-canopy';
-      const canopy = new THREE.Mesh(cg, cm); canopy.name = 'monorail-station-canopy'; canopy.renderOrder = 2; ctx.add(canopy);
-      for (let x = x0; x <= x1 + 0.01; x += 5.5) { for (let i = 0; i < N; i++) st.rod([x, arcY(i / N), arcZ(i / N)], [x, arcY((i + 1) / N), arcZ((i + 1) / N)], 0.09, '#2a2d30', 'steel', 6); ribs.push(x); }
-      for (let x = x0 + 2; x <= x1; x += 11) for (const z of [z0 + 0.4, z1 - 0.4]) { const gy = g.heightAt(x, z); st.cyl(x, gy, z, 0.22, yb - gy, '#2a2d30', 'steel', 8); ctx.circle(x, z, 0.25, yb - gy); }
-      st.box(-50, yb - 0.15, z1 + 0.3, 20, 2.0, 0.4, '#151617', 'paint'); // the black fascia over the concourse entrance (south side, west end)
-      ctx.add(st.build('monorail-station'));
-      // (no lettering on the fascia: its text was read off the panorama, which is comparison-only; OSM names the station
-      // only "Seattle Center" and no other source for the sign's wording was found)
-      ctx.extras.monorailStation = { canopy: [x0, z0, x1, z1], ribs: ribs.length, source: 'panorama 1_C7cgJZv-E44e8HIqd5tg @330' }; }
+    buildStation(ctx,STATION_DECK,[TRK_N,TRK_S]);
     return { cars };
 }
 
@@ -577,9 +566,12 @@ export default {
         const fisher = prepareFisherPavilion(ctx);
         const hotel = hyattSource(d);
         const gifts = prepareGiftShops(d);
-        buildPacSciBackdrop(ctx, { paint: {}, wallOpenings: [...chi.wallOpenings,...gifts.openings], filter: (b) => !arenaP.has(b.id), style: (b) => MOPOP_PARTS.has(b.id) ? MOPOP_METAL : hotel?.id === b.id ? 'industrial' : undefined,
+        const armory = armorySource(d);
+        buildPacSciBackdrop(ctx, { paint: {}, wallOpenings: [...chi.wallOpenings,...gifts.openings], filter: (b) => !arenaP.has(b.id), style: (b) => MOPOP_PARTS.has(b.id) ? MOPOP_METAL : hotel?.id === b.id || armory?.id === b.id ? 'industrial' : undefined,
             streetTreeOpts: { spacing: 12, prob: 0.7 }, areaTreeOpts: { conifer: 0.4 } });
+        buildImax(ctx);
         buildHyatt(ctx, hotel);
+        buildArmory(ctx, armory);
         buildAperture(ctx);
         gifts.build(ctx);
         buildPacSciCanopies();

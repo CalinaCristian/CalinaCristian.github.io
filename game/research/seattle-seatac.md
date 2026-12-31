@@ -1,5 +1,7 @@
 # Seattle · `seatac` district — research dossier
 
+The [Washington Memorial Park plot](seatac-memorial-plot.md) explains the survey evidence for the lawn at w647567641.
+
 Machine-readable twin: [`seattle-seatac.json`](seattle-seatac.json) (streets, buildings, landmarks, signs, markings,
 furniture, transit, palette, `traffic.hotspots`); businesses: `businesses-seattle-seatac.json`; speed limits: the OSM `maxspeed` tags;
 photo candidates (not downloaded): [refs/LICENSES.md](refs/LICENSES.md)

@@ -3,6 +3,7 @@
 //  Part of the landmark models of landmarks.js (split out of it, spec 22); conventions in landmarks.js' header.
 // ============================================================================
 import { buildBellevueSquare, BELLEVUE_MACYS_SOURCE } from '../landmark-bellevue-square.js';
+import { WALL_TONES } from '../building-wall-tones.js';
 import { US_FOOTPRINTS as U, US_SOURCE_TAGS as UT } from '../landmark-us-source.js';
 import { offset, zAt, M } from './kit.js';
 import { facadeQuad, edgeN, curtainTower } from './parts.js';
@@ -248,7 +249,7 @@ export function bLincolnS(b) {
     // between tan stone piers on both upper levels, not small punched windows
     b.windows(pod, 5.9, 14.6, 4.3, '#5f8098', { bay: 8.4, wf: 0.8, hf: 0.78, start: 0.35, mat: 'g', minL: 6, off: 0.08 });
     // 400 Lincoln Square: 31 office floors from level 4, stepped glass crown
-    curtainTower(b, t400, 15.5, 128, { glass: '#6e8a9e', spandrel: '#7f96a6', mullion: '#b9c0c4', pitch: 1.6, mw: 0.12, md: 0.18, fh: 3.75, frac: 0.78, start: 0.4 });
+    curtainTower(b, t400, 15.5, 128, { glass: WALL_TONES.w1326151866, spandrel: '#7f96a6', mullion: '#b9c0c4', pitch: 1.6, mw: 0.12, md: 0.18, fh: 3.75, frac: 0.78, start: 0.4 });
     const c1 = offset(t400, -2.5); b.prism(c1, 128, 133, '#6e8a9e', { mat: 'g', topCol: '#9fa8ad' }); b.pilasters(c1, 128, 133, 1.6, 0.12, 0.18, '#b9c0c4', {});
     const c2 = offset(t400, -6); b.ring(c2, 133, 137, '#879fb0', { mat: 'g' }); b.cap(c2, 134, '#8e9498');
     // Two Lincoln Tower: glass with continuous balcony slab edges
@@ -290,26 +291,26 @@ export function bPlazaCenter(b) {
 }
 
 // Amazon Sonic (555 108th Ave NE, ex-"555 Tower", 2023) — 183 m / 42 floors, joint tallest in Bellevue; OSM main part
-// w1214424283 (42 levels), north slab w1556489725 (32 levels ≈ 125 m), base w1214423752 (3 levels). The research only
-// notes "the tallest dark-glass block" seen from the Murrow bridge: dark blue-grey glass, fine mullions (estimated).
+// w1214424283 (42 levels), south slab w1556489725 (32 levels ≈ 125 m), base w1214423752 (3 levels).
+// The silver fins and cool glazing of the main volume follow the developer photo in wall-survey-seattle.json.
 // Src: en.wikipedia.org/wiki/List_of_tallest_buildings_in_Bellevue,_Washington (600 ft, 42 fl.) ; OSM w1214424283/w1556489725/w1214423752
 export function bSonic(b) {
     const [main,slab,base]=['w1214424283','w1556489725','w1214423752'].map(id=>U[id]);
     b.prism(base, 0, 13, '#3d4852', { mat: 'g', topCol: '#7c8a6c' }); b.cornice(base, 12.4, 0.6, 0.3, '#c9ced2');
-    curtainTower(b, main, 13, 177, { glass: '#3b4c5c', spandrel: '#44525e', mullion: '#9aa4ad', pitch: 3, mw: 0.14, fh: 4.1, frac: 0.82, start: 0.3 });
+    curtainTower(b, main, 13, 177, { glass: WALL_TONES.w1214424283, spandrel: '#536675', mullion: '#c5ced4', pitch: 3.048, mw: 0.14, md: .26, fh: 4.1, frac: 0.82, start: 0.3 });
     b.ring(offset(main, 0.05), 177, 183, '#4c5d6d', { mat: 'g' }); b.cap(offset(main, -0.3), 178.5, '#6f777d');
     curtainTower(b, slab, 13, 124.8, { glass: '#3b4c5c', spandrel: '#44525e', mullion: '#9aa4ad', pitch: 3, mw: 0.14, fh: 3.9, frac: 0.82, start: 0.3 });
     b.colPolygon(base, { y1: 13 });
 }
 
-// Bellevue 600 (2025) — 183 m / 43 floors office tower, joint tallest in Bellevue (OSM w1453402305). No facade
-// research: light blue-grey glass with white slab edges (estimated, low confidence).
+// Bellevue 600 (2025) — 183 m / 43 floors office tower, joint tallest in Bellevue (OSM w1453402305).
+// Glazing estimated from the supplier photograph in wall-survey-seattle.json.
 // Src: en.wikipedia.org/wiki/List_of_tallest_buildings_in_Bellevue,_Washington ; OSM w1453402305
 export function bBellevue600(b) {
     // Complete mapped podium and the 183 m / 43-level tower. Storey heights of
     // low podium parts are explicit 4.2 m estimates where OSM gives only levels.
     const p=U.w1453402305;
     for(const id of ['w1474780170','w1474780171','w1474780172','w1474780173']){const q=U[id],h=+UT[id]['building:levels']*4.2;b.prism(q,0,h,'#c4c8c7',{topCol:'#858e86'});b.bands(q,0,h,4.2,'#536b7b',{frac:.72,mat:'g'});b.colPolygon(q,{y1:h});}
-    curtainTower(b,p,0,178,{glass:'#7b93a3',spandrel:'#b5c1c7',mullion:'#c9d0d4',pitch:3.5,fh:4.05,frac:0.82,start:6});
+    curtainTower(b,p,0,178,{glass:WALL_TONES.w1453402305,spandrel:'#b5c1c7',mullion:'#c9d0d4',pitch:3.5,fh:4.05,frac:0.82,start:6});
     b.ring(offset(p,0.05),178,183,'#8aa1af',{mat:'g'});b.cap(offset(p,-0.3),179.5,'#8e9498');b.colPolygon(p,{y1:183});
 }

@@ -74,3 +74,64 @@ the original ring, with its own roof query and vertical collision limits.
 The podium keeps the sign, entrances and footprint. The extra volume
 requires the matching estimated flat base and stops applying if the source
 gains mapped levels, height, a courtyard or an assembly.
+
+## Calea Plevnei and Doamna Despina
+
+The OSM address sequence from [198](https://www.openstreetmap.org/node/2616070431)
+to [210](https://www.openstreetmap.org/node/2616070437) locates the buildings
+along the even side. The shop at the gate has its own small footprint.
+The [wall observations](wall-survey-plevnei.json) record which surface was
+visible. Heights below are model estimates in metres above street level.
+
+### Plevnei 202
+
+[Way 529355527](https://www.openstreetmap.org/way/529355527) contains
+[address 202](https://www.openstreetmap.org/node/2616070433). The
+[ACTIV Property Services listing](https://www.spatii-de-birouri.ro/plevnei-202)
+described a 2011 office with a semi-basement, ground floor and four upper floors
+(D+P+4). The old listing is intermittently unavailable. The
+[corner](https://www.spatii-de-birouri.ro/uploads/birouri-de-inchiriat-in-plevnei-202/plevnei-202-poza-drona-1.webp),
+[side](https://www.spatii-de-birouri.ro/uploads/birouri-de-inchiriat-in-plevnei-202/plevnei-202-poza-drona-2.webp)
+and [front](https://www.spatii-de-birouri.ro/uploads/birouri-de-inchiriat-in-plevnei-202/plevnei-202-poza-drona-3.webp)
+views show the glazed corner on two piers, an open stair, the salmon stair
+wall, inset balconies and a smaller top floor.
+
+The model places the soffit at 4.35 m. Three rows of roughly 3.35 m lead to
+the terrace at 14.42 m and the setback roof reaches 17.8 m. The entrance
+uses separate solids for piers, steps, enclosing walls and overhead slab.
+The two roof levels use the same triangulation for drawing and collision.
+Stair dimensions, setbacks, railings and rooftop aerials are approximate.
+The interior and basement are inaccessible.
+
+### Neighbours and former industrial buildings
+
+| OSM way | Model and evidence |
+| --- | --- |
+| [458458369](https://www.openstreetmap.org/way/458458369) | 210 retains the mapped mansard and levels. [The corner at Barierei](https://www.mapillary.com/app/?pKey=1375432896174325&focus=photo) has a red base and cream upper walls. The small openings in the roof are omitted. |
+| [1558562978](https://www.openstreetmap.org/way/1558562978) | At the grocer, [only the fascia](https://www.mapillary.com/app/?pKey=1242578914002895&focus=photo) supports a wall swatch. |
+| [529355520](https://www.openstreetmap.org/way/529355520) | 206 has a sand-coloured upper row and brown hip in the [crossing view](https://www.spatii-de-birouri.ro/uploads/birouri-de-inchiriat-in-plevnei-202/plevnei-202-poza-drona-4.webp) and [street approach](https://www.mapillary.com/app/?pKey=1721243958596807&focus=photo). Allow 10.35 m overall including a 1.14 m hip. |
+| [539570307](https://www.openstreetmap.org/way/539570307) | 204 is the [pale blue corner beside the crossing](https://www.mapillary.com/app/?pKey=195795009056527&focus=photo). Its roof in the crossing view suggests one tall level, about 4.65 m. |
+| [529355529](https://www.openstreetmap.org/way/529355529) | 198–200 has [two buff levels](https://www.mapillary.com/app/?pKey=174139671282587&focus=photo) under a red metal hip visible in the office aerial. Estimate 9.1 m including the 2.13 m rise. |
+| [784590439](https://www.openstreetmap.org/way/784590439) | The former exchange has [one row of shallow arches](https://www.mapillary.com/app/?pKey=323655069158564&focus=photo) and a parapet. Estimate 5.35 m. |
+| [529355536](https://www.openstreetmap.org/way/529355536) | Manutanța flour silo. [The loading side](https://www.mapillary.com/app/?pKey=305968370905810&focus=photo) and [the gable](https://www.mapillary.com/app/?pKey=504593970725681&focus=photo) show three window tiers, a high vent band and a metal roof. Estimate 15.2 m including a 2.85 m gable. See also [UAUIM on the former complex](https://arhive-de-atelier.uauim.ro/2022/despre-regenerare-urbana-si-conversie-functionala-in-bucuresti-trei-proiecte). |
+| [529355542](https://www.openstreetmap.org/way/529355542) | The parallel wing appears between the foreground parapet and the taller gable. Estimate 8.35 m from the visible roof and comparison with the silo. Only the upper return is visible. The single volume says nothing about the internal floors. |
+| [529355522](https://www.openstreetmap.org/way/529355522) | [143](https://www.openstreetmap.org/node/2616081675) has a [low cream return with brown pilasters](https://www.mapillary.com/app/?pKey=643533862057794&focus=photo). Estimate 5.95 m with a shallow hip. |
+| [399596702](https://www.openstreetmap.org/way/399596702) | [143A](https://www.openstreetmap.org/node/2616081674) is the taller [ochre wing](https://www.mapillary.com/app/?pKey=249233986981887&focus=photo). [The second angle](https://www.mapillary.com/app/?pKey=1283126462463352&focus=photo) supports two window rows. Use 8.3 m to the eaves and a 3.15 m hip in place of the old 22.88 m estimate. |
+
+## Politehnica campus
+
+The [Sector 6 aerial from May 2022](https://www.primarie6.ro/primarie_sector6/sites/default/files/2022-05/WhatsApp%20Image%202022-05-25%20at%2014.45.23.jpeg)
+and the [university overview](https://international.upb.ro/assets/img/contact_new.png)
+place [Corp AN](https://www.openstreetmap.org/way/1217713450) behind the
+circular roof. A 7.6 m perimeter carries the 13.2 m auditorium block with
+two rows of five monitors. The raised footprint fits inside the mapped ring.
+
+* [JG](https://www.openstreetmap.org/way/1217774934) appears at lower right in the university overview. The [2026 facilities plan](https://upb.ro/wp-content/uploads/2026/02/Plan-operational-2026_1.pdf) identifies its use as a metallurgy hall. Its fascia above a high glazed band and seven pairs of roof lights informed the 9.65 m hall.
+* [JD](https://www.openstreetmap.org/way/191047731) runs across the axis of JG. [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94874/150043) and [Wayback 4905](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/18/94874/150043) show two rows of six roof lights. The inferred 10.2 m span height depends on apparent displacement and the comparison to JG.
+* [JH](https://www.openstreetmap.org/way/191047730) has [two glazed rows](https://www.mapillary.com/app/?pKey=1101858417002220&focus=photo) with [a light structural grid](https://www.mapillary.com/app/?pKey=955931068484941&focus=photo). Estimate 7.35 m.
+* [JE](https://www.openstreetmap.org/way/1217774935) has a second floor confirmed by the [doctoral school address for JE201](https://doctorat.transport.upb.ro/contact/). The model uses three tiers and deep fins on the lawn side visible in the JD aerial. Estimate 12.65 m.
+* [Sala Sport](https://www.openstreetmap.org/way/28240564) is the light roof north of the courts in the [east tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94874/150044) and [earlier imagery](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/18/94874/150044). The roughly 24 by 45 m core and projecting return suggest a sports hall. One 10.6 m volume with upper glazing replaces five apartment rows and a generated shop. Glazing positions remain uncertain.
+
+Roof lights, vents and aerials are visual details without individual collision.
+No surveyed elevations are available for these campus models. Hidden walls,
+glazing subdivisions and roof colours remain approximate.

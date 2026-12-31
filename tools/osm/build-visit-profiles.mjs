@@ -29,6 +29,9 @@ export function buildInventory() {
     const seen = new Set(), pins = new Set();
     const calls = inventoryRows().map(r => {
         const h = +r.height, levels = inventoryLevels(r.storeys);
+        const targets = [r.scenes, r.drives].filter(Boolean).flatMap(list => list.split(','));
+        if (!targets.length || targets.some(name => !/^[a-z]+(?:-[a-z]+)*$/.test(name)) ||
+            new Set(targets).size !== targets.length) throw Error('Check inventory destinations for ' + r.id);
         if (seen.has(r.id) || pins.has(r.pin) || !/^[rw]\d+$/.test(r.id) || !/^\d+$/.test(r.pin) ||
             !['flat','hipped'].includes(r.roof) || !(h>=3 && h<=55 && +r.rise>=0 && +r.rise<h) ||
             (r.roof==='flat') !== (+r.rise===0) || !['','home','office'].includes(r.use) ||

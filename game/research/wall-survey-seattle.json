@@ -1,4 +1,184 @@
 {
+  "w647567396": {
+    "colour": "#dcd9ce",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/14035/19/183430/84041",
+    "note": "3108 S 166th Street, parcel 0996000025. Esri World Imagery Wayback 14035 and 11060 expose a pale warm south wall beneath the dark roof, immediately east of the white side awning. The nadir view in 20365 shows lawn below that wall. Archival estimate. Current paint unverified."
+  },
+  "w33615288": {
+    "colour": "#b2b1ab",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3077968",
+    "note": "King County Assessor. Overlake North Parking Garage, 1035 116th Avenue NE. Warm grey horizontal concrete beams over open parking decks. The multi-bay garage is the only mapped building on parcel 6448110090. The sloping ramp edge is visible at right."
+  },
+  "w192829109": {
+    "colour": "#bfb8aa",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3661886",
+    "note": "King County Assessor. Midstation Bellevue, 110 110th Avenue NE. Pale stone bands wrap the dark glass at the clipped corner. The long building on parcel 3225059181 has matching diagonal returns at its northwest and southeast corners. A second assessor view, 3104294, shows the entire corner."
+  },
+  "w294880174": {
+    "colour": "#b8ae9d",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8078448",
+    "note": "King County Assessor. Main Street Flats, 10505 Main Street. Warm taupe wall fields flanking the charcoal corner and recessed top floor. The western complex on parcel 5223300005 also has a taller ochre wing, so this tone represents the main frontage only."
+  },
+  "w610302587": {
+    "colour": "#d1c6af",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8078478",
+    "note": "King County Assessor. Main Street Flats, 10625 Main Street. The eastern complex on the separate parcel 8682800004 has pale cream masonry beside the black vertical window stacks and projecting balconies. This tone represents the light cladding."
+  },
+  "w360245353": {
+    "colour": "#adb1ac",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3077955",
+    "note": "King County Assessor. Washington Park West, 1417 116th Avenue NE. Pale grey panels and two long horizontal window bands facing the parking court of the L-shaped office. The building lies on parcel 2925059307, separate from the 1407 building."
+  },
+  "w183373057": {
+    "colour": "#627587",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3695649",
+    "note": "King County Assessor. 155 Bellevue Building, 155 108th Avenue NE. Blue-grey reflective glass turns the bevel at the signed 155 entrance. Parcel 1047000005 has one building and the eight recorded levels agree with OSM. Assessor view 3114828 shows the same glazing reflecting blue sky."
+  },
+  "w825286823": {
+    "colour": "#805857",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8078303",
+    "note": "King County Assessor. The Margot, 75 102nd Avenue NE. The former BLU Bellevue name is legible on the dark lower band. Muted red-brown panels face the street on the upper corner and next balcony bay. The light side wing differs. One six-level building on parcel 1545100126."
+  },
+  "w647569384": {
+    "colour": "#788897",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8738065",
+    "note": "King County Assessor. 15858 International Boulevard, the former Dollar Car Sales building. Cool grey-blue end wall of the barrel-roof garage and darker open entrance on the right. The projecting southern canopy and arched elevation also appear in assessor photo 3547949 on parcel 2223049024."
+  },
+  "r9033351": {
+    "colour": "#c8c4ac",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=5339132",
+    "note": "King County Assessor. Sky View Park Villa, 3240 S 180th Street. Warm cream upper walls over the white garage doors. The large hollow square on parcel 3423049071 encloses a courtyard. Assessor photo 3334027 shows the covered corner on the same road. Other wings may differ."
+  },
+  "w647568170": {
+    "colour": "#c89c6a",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3142636",
+    "note": "King County Assessor. 3423 S 160th Street. Golden tan wall and pier under the bright turquoise roof of the hotel entrance. Parcel 5379801020 has one mapped hotel, also called Sutton Suites. Assessor view 3330454 shows the tan return along the north parking court. Archival estimate."
+  },
+  "w647569855": {
+    "colour": "#aa9f89",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=2607030",
+    "note": "King County Assessor. Redemption Fellowship Church, 15880 Military Road S. Warm putty panels on the long two-storey wing, red doors and red eaves beside the taller gabled sanctuary. This connected pair occupies the L-shaped main footprint on parcel 2223049030. The detached outbuilding is excluded."
+  },
+  "w647569404": {
+    "colour": "#aaa395",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3330574",
+    "note": "King County Assessor. Glenview Apartments, 16043 Military Road S. Shaded grey-beige wall and end of the long wing behind the driveway, in a 2015 King County view. A single east-west block occupies parcel 5379801100. The other end has brick-red sections visible in photo 2992210."
+  },
+  "r12479252": {
+    "colour": "#bdbfb9",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3330489",
+    "note": "King County Assessor. Julianne Apartments, 3249 S 160th Street. The long north elevation rises in two sections with pale grey siding, gallery railings and a light gable at the east end. One two-storey complex occupies parcel 5379801270. Archival 2015 estimate."
+  },
+  "w647568476": {
+    "colour": "#d3d4cf",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=5328256",
+    "note": "King County Assessor. Sky Harbour Terrace, 3200 S 176th Street. Off-white concrete surrounds the recessed balcony bays on the western crescent of parcel 5379806510 beside the guardrail. The other crescent is visible in the gap on the left. The 2015 view 3334001 shows the same sloping road. Archival estimate."
+  },
+  "w360245351": {
+    "colour": "#cfc7aa",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=5229279",
+    "note": "King County Assessor. Washington Park Quadrant, 1427 116th Avenue NE. Pale sand outer walls around the recessed glazed entrance with dark canopy and twin globe lights. The separate 1427 office occupies parcel 2925059329 north of Washington Park West."
+  },
+  "w33613564": {
+    "colour": "#a28d74",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3710118",
+    "note": "King County Assessor. Astoria at Meydenbauer Bay, 10047 Main Street. Warm taupe facing beside the recessed balconies above the dark lower wall. The clipped northeast corner of the single condominium on parcel 0293950000 follows the bend in the road."
+  },
+  "w379158159": {
+    "colour": "#aeaeaf",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8744001",
+    "note": "King County Assessor. Overlake Hospital parking, 1100 116th Avenue NE. Pale neutral grey horizontal fascia bands and corner pier beside the translucent stair tower. Parcel 2825059251 contains the freestanding rectangular deck south of the North Garage."
+  },
+  "w535138339": {
+    "colour": "#b9babc",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=5307281",
+    "note": "King County Assessor. Porsche Bellevue, 11910 NE 8th Street. A silver curved wall wraps the glazed showroom and carries the red marque. The rounded south end and recessed entrance notch match the single dealership footprint on parcel 1099100440. The sunset warms the left side."
+  },
+  "w133513246": {
+    "colour": "#bb9176",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=2030102",
+    "note": "King County Assessor. Ridgewood Corporate Square, Building G, 11900 NE 1st Street. Warm tan horizontal masonry bands flank the projecting glass bays beside the City University lettering. Parcel 3325059192 contains this one angled building. Archival cladding estimate."
+  },
+  "w92797842": {
+    "colour": "#d6c7aa",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=5327054",
+    "note": "King County Assessor. Abella Condominiums, 300 110th Avenue NE. Cream facing and darker warm grey side panels surround the rounded corner balconies above the commercial base. This six-level condominium occupies parcel 0012300000."
+  },
+  "w111868459": {
+    "colour": "#c4c5be",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8749302",
+    "note": "King County Assessor. 600 116th Avenue NE. White to pale grey wall around the tall dealership entrance under the arched metal roof. The projecting showroom and long service wing match the irregular parcel 3325059124 footprint and the assessor floor plan in image 2096715."
+  },
+  "w30108150": {
+    "colour": "#d1d3cc",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3086258",
+    "note": "King County Assessor. Hampton Inn and Suites, 11405 NE 2nd Place. Off-white guest-room wall between the tan end bay and hotel sign above a green base. The district outline matches the five-storey hotel and long rectangular plan in county image 2831230 on parcel 2543200015."
+  },
+  "w402581444": {
+    "colour": "#865e57",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8077914",
+    "note": "King County Assessor. Park Metro, 11101 NE 12th Street. Muted red-brown siding between white-trimmed windows on the gabled street facade. This is the eastern apartment building on parcel 8958800030, separate from Park Place to the west. Estimated from a shaded view."
+  },
+  "w33613566": {
+    "colour": "#bfbaa7",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3710020",
+    "note": "King County Assessor. Forum Plaza, 10129 Main Street. Warm pale concrete facing along the arcaded balcony elevation. Parcel 2607900000 is the long narrow north-south block between Astoria and The Margot."
+  },
+  "w33408457": {
+    "colour": "#a59f90",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=3077986",
+    "note": "King County Assessor. Eastview Professional Building, 1370 116th Avenue NE. Warm grey rectangular panel bands below the dark windows, with narrow darker piers. The corner address and Eastview name are visible on the two-storey office on parcel 2825059076."
+  },
+  "w44336539": {
+    "colour": "#d5cbbe",
+    "source": "https://blue.kingcounty.com/Assessor/eRealProperty/MediaHandler.aspx?Media=8701261",
+    "note": "King County Assessor. Park Place Condominiums, 11011 NE 12th Street. Light buff cladding between stacked balconies above the open ground storey. The pitched roof and covered parking distinguish it from Park Metro immediately east. Parcel 6162000000."
+  },
+  "w192567185": {
+    "colour": "#d4c8aa",
+    "source": "https://www.windermere.com/listing/WA/Bellevue/10000-Main-Street-605-98004/226028879",
+    "note": "One Main Street Condominiums, 10000 Main Street. Pale champagne surrounds frame the upper apartments above the darker retail base. Blue window reflections and balcony rails excluded."
+  },
+  "w360094864": {
+    "colour": "#d1cbbf",
+    "source": "https://www.loopnet.com/Listing/10655-NE-4th-St-Bellevue-WA/34716572/",
+    "note": "KeyBank Building at 10655 NE 4th. The warm pale grey spandrels turn the corners above the bank between continuous dark window bands."
+  },
+  "w1326151866": {
+    "colour": "#6e8a9e",
+    "source": "https://kdc.bellevuecollection.com/developments/lincoln-square-south/",
+    "note": "Kemper Development, 400 Lincoln Square. The 31-storey office tower has blue-grey reflective glazing with narrow silver divisions and a light crown. Consistent with the existing custom model. Excludes the separate hotel."
+  },
+  "w31974419": {
+    "colour": "#e2ded4",
+    "source": "https://www.loopnet.com/Listing/10423-Main-St-Bellevue-WA/30394179/",
+    "note": "10423 Main Street, Radford & Co Building 2. Two-storey ivory surround next to the recessed dark glazing facing the parking area."
+  },
+  "w1455348195": {
+    "colour": "#d9c7ae",
+    "source": "https://www.greystar.com/broadstone-savoie-bellevue-wa/p_21110",
+    "note": "Broadstone Savoie, 35 112th Ave NE. Cream-buff upper surrounds above the storefronts. Estimate excludes balcony interiors and vertical accents and applies only to the named apartment outline."
+  },
+  "w31537858": {
+    "colour": "#c5bfae",
+    "source": "https://www.mapquest.com/us/washington/orangetheory-fitness-377289185",
+    "note": "Orangetheory at 30 Bellevue Way NE. Grey-beige upper fascia wraps around the one-storey corner under the small orange sign. Excludes awnings."
+  },
+  "w1214424283": {
+    "colour": "#577891",
+    "source": "https://vulcanrealestate.com/wp-content/uploads/zzx_555_Tower_76.jpg",
+    "note": "Vulcan Real Estate, 555 Tower. Daylight blue-grey glazing under the light silver fins of the 42-storey office tower. Appearance varies with the reflected sky."
+  },
+  "w1214423753": {
+    "colour": "#36434b",
+    "source": "https://vulcanrealestate.com/projects/555-tower/",
+    "note": "Vulcan Real Estate, Benjamin Benschneider photos looking south from the transit centre, May 2024. The standalone retail pavilion north of 555 Tower has smoky charcoal glass with dark vertical framing under the folded eaves. Timber soffits excluded."
+  },
+  "w1453402305": {
+    "colour": "#748b99",
+    "source": "https://www.amrize.com/us/en/media/stories-insights/delivering-with-amazon--the-big-innovation-with-a-small-footprin.html",
+    "note": "Amrize, Bellevue 600 tower. Grey-blue glazing between silvery horizontal bands. Low sun affects the estimate. Excludes the podium."
+  },
   "w604031695": {
     "colour": "#b4bdbc",
     "source": "https://www.avaloncommunities.com/washington/bellevue-apartments/avalon-towers-bellevue",
@@ -121,8 +301,8 @@
   },
   "w33725872": {
     "colour": "#b9b0a1",
-    "source": "https://www.skanska.com/us/en/commercial-development/properties/alley111",
-    "note": "Plaza East directly east of Alley 111 in the same corner view. Cream vertical fins over a darker window grid."
+    "source": "https://www.jpcarchitects.com/asset-repositioning-ground-up/plaza-east-exterior",
+    "note": "Plaza East at 11100 NE 8th Street. JPC Architects shows the warm pale stone podium beside the Charles Schwab entrance and horizontal dark glazing above. CBRE's southeast corner photo published by Downtown Bellevue Network on 13 January 2026 confirms the profile. Shaded stone estimate. The vertical fins west of Alley 111 belong to Plaza Center."
   },
   "w1474780168": {
     "colour": "#607682",

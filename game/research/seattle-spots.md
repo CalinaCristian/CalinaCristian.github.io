@@ -140,9 +140,10 @@ Ground ≈ 40 m (OSM `ele=40` at the Needle).
   OSM lobes are drawn in their tagged colours (maroon, silver, #6495ED, red, gold); the outline and Sky Church have no
   colour tag. The monorail passes through the building. Grass Blades (w1362384591; 44 m × 9.1 m, 110 blades),
   Typewriter Eraser (n8533332630), Chris Cornell statue (n6140930665).
-- Monorail (w161609433): twin beams on T-columns, the beam into MoPOP (matched). Seattle Center station: a curved
-  translucent canopy on arched ribs over the platforms (w333355314/5/7) and concourse (w637649471), dark columns, black
-  fascia with "ALWEG MONORAIL" in red (1_C7cgJZv-E44e8HIqd5tg @ 330).
+- Monorail (w161609433) has twin beams on T-columns leading into MoPOP. The
+  [station reconstruction](monorail-station.md) has roof lights above
+  the two tracks and a separate curved eave below the red lettering on
+  the south side. OSM supplies the platform and concourse outlines.
 - International Fountain (w35352476, `height=37`): not in the spot extract nor the source context; its 34-node ring is
   stored in `scenes/seattle-center-fountain.js`, and the native ground extends west from x = −208 to −288 to hold it. Dome
   = OSM w394955907 (`roof:shape=dome`, height 3, 9.5 m across; Wikipedia's 27 ft = 8.2 m loses — the panorama shows it

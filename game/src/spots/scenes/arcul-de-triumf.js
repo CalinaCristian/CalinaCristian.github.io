@@ -11,6 +11,7 @@ import { arcRaceCourse, arcRoundabout, arcActiveCarriageway, arcPlaquePlacements
 import { createArcActivities } from './arcul-activities.js';
 import { arcChains } from './arcul-chains.js';
 import { prepareStartKiosk } from './arcul-kiosk.js';
+import { prepareOlympicGate } from './arcul-olympic-gate.js';
 import { prepareAthleticsStand } from './arcul-grandstand.js';
 import { prepareElias } from './arcul-elias.js';
 import { athleticsTrack, drawAthleticsLanes } from './arcul-track.js';
@@ -48,6 +49,7 @@ export default {
         if(!arch)throw Error('Missing literal Arc footprint');
         ctx.skipBuildings.add(arch.id);for(const q of ARC_SOURCE_PARTS)ctx.skipBuildings.add(q.id);
         const buildKiosk = prepareStartKiosk(ctx);
+        const buildGate = prepareOlympicGate(ctx);
         const buildStand = prepareAthleticsStand(ctx);
         const buildElias = prepareElias(ctx);
         const buildHomes = prepareArcHomes(ctx);
@@ -95,6 +97,7 @@ export default {
         addArcOffices(ctx);
         const sontuSigns=addSontu(ctx);
         buildStand?.();
+        const gateApron = buildGate?.();
         buildElias();
         const parked=buildHomes();
         buildVillage();
@@ -132,7 +135,9 @@ export default {
         const sourceTrees=new Set(d.trees.map(t=>Math.round(t[0]*10)+','+Math.round(t[1]*10))),onRoad=arcActiveCarriageway(d);
         // (nor beside the mapped footway to the island: an estimated trunk at its kerb hid the pedestrian signal)
         const crossingWalk=d.ways.find(w=>w.id==='w1186890185')?.pts;
-        ctx.trees=ctx.trees.filter(t=>sourceTrees.has(Math.round(t.x*10)+','+Math.round(t.z*10))||(!onRoad(t.x,t.z,.2)&&Math.hypot(t.x-AR.x,t.z-AR.z)>27&&!(crossingWalk&&distPolyline(t.x,t.z,crossingWalk).d<3.5)));
+        ctx.trees=ctx.trees.filter(t=>sourceTrees.has(Math.round(t.x*10)+','+Math.round(t.z*10))||
+            (!(gateApron&&inPoly(t.x,t.z,gateApron))&&!onRoad(t.x,t.z,.2)&&Math.hypot(t.x-AR.x,t.z-AR.z)>27&&
+            !(crossingWalk&&distPolyline(t.x,t.z,crossingWalk).d<3.5)));
         // Generated street trees between the two carriageways of the approaches and on
         // the mapped splitter islands hid the arch from Kiseleff; those are open in reality.
         ctx.extras.arcMedianTreesRemoved=dropMedianTrees(ctx,{keep:t=>sourceTrees.has(Math.round(t.x*10)+','+Math.round(t.z*10))});

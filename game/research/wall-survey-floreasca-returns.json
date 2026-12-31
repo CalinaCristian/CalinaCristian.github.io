@@ -1,8 +1,38 @@
 {
-  "w245414407": {
+  "w245414405": {
+    "colour": "#e7ded1",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189710/300156",
+    "note": "Turbinei 18–20. The first complete pair at upper centre faces east onto Turbinei. A narrow warm off-white wall with dark openings is visible below the eastern roof edge on the south half. Esri Wayback 4905, Maxar 22 November 2020. The pale strip also appears in https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189710/300156, Maxar 7 April 2020. Trees hide much of the north half. Tint is approximate."
+  },
+  "w245414389": {
+    "colour": "#e6ddcf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189710/300157",
+    "note": "East side of Turbinei opposite 18–20. At upper left the paired red and light tile hips back onto the track. A pale warm return is visible under both eastern eaves. Esri Wayback 4905, Maxar 22 November 2020. A light west wall beside the red half also appears through the trees in https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189710/300157, Vantor 5 September 2025. These narrow strips give only a coarse estimate."
+  },
+  "w245414388": {
+    "colour": "#877e77",
+    "source": "https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-1-.webp",
+    "note": "Turbinei east side opposite 22–24. Of the two solar arrays in Activ Property Services, Floreasca 60, view 1, this is the farther one, immediately left of the rusted roof against the playing field. Grey-brown render around the corner windows of the southern half, estimated on the sunlit return. The lighter wall under the adjoining red roof shares this outline."
+  },
+  "w245414394": {
     "colour": "#8a9292",
     "source": "https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-1-.webp",
-    "note": "Turbinei 45–47. Between the solar-panel house and the red-roofed pair at 49–51. The three tiers of white-framed windows below the rusted roof identify the cool grey northern half on the east side of Turbinei, opposite the tower. The southern half has a much lighter finish under silver sheet metal left of the red hip in https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-2-.webp. One OSM outline spans both halves. The estimate describes the northern wall, partly shaded. Activ Property Services, Floreasca 60, drone photographs 1 and 2."
+    "note": "Turbinei, northern half of the stepped pair. Cool grey render around three rows of white-framed windows beneath rusted sheet metal in Activ Property Services, Floreasca 60, view 1. The roof extends east past the silver roof on the shorter southern footprint, visible in Esri Wayback 56102, Maxar 30 June 2023, https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189711/300157."
+  },
+  "w245414404": {
+    "colour": "#ebeae3",
+    "source": "https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-2-.webp",
+    "note": "Turbinei, southern half of the stepped pair. Activ Property Services, Floreasca 60, view 2 shows the near-white south return and shaded front under the bright silver hip at left. The conifer stands between the adjoining rust and silver sections, visible together in https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-1-.webp."
+  },
+  "w245414407": {
+    "colour": "#706f6c",
+    "source": "https://www.spatii-de-birouri.ro/uploads/nchiriere-spaiu-birou-n-floreasca-60/floreasca-60-poza-drona-2-.webp",
+    "note": "Turbinei 45–47, east side opposite the tower. Dark grey render around white-framed windows behind conifers, separated from the silver roof by the driveway. This estimate describes the shaded north half under red standing seam metal in Activ Property Services, Floreasca 60, view 2. The south half has a greyer roof on the same OSM outline. Both halves are visible in Esri Wayback 56102, Maxar 30 June 2023, https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189711/300156."
+  },
+  "w245414416": {
+    "colour": "#eeeae0",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189712/300156",
+    "note": "Crosswise building east of Calea Floreasca 50, directly south of Turbinei 53. Bright off-white west wall with dark openings just left of the mixed brown and grey roof. Esri Wayback 12718, Vantor 5 September 2025. The long south face also appears pale in Wayback 47568, Maxar 7 April 2020, https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189712/300156. Strong sunlight limits the tint estimate."
   },
   "w1100942501": {
     "colour": "#d2bc98",

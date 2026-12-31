@@ -2,7 +2,12 @@
 // photograph, inventory number, storey convention and approximation. A shared
 // OSM footprint uses the same profile in the two adjacent districts.
 
+import { bastilieiProfiles } from './bastiliei-houses.js';
+
 const shared = {
+    ...bastilieiProfiles,
+    w1463866304: { style:'house', levels:1, h:3, roofShape:'gabled', riseM:.43, shopfront:false, sourceType:'arcen',
+        note:'ARCEN 8648. Vasile Alecsandri 16, rear garage beneath the vine trellis. The principal house stands separately.' },
     // Rosetti approach, also visible from Romană. See the Rosetti section of route-profiles.md.
     w1375031820: { style:'interwar', levels:4, h:13.3, roof:'flat', sourceType:'operator',
         note:'Hotel Graffiti, Albac 25. Restaurant frontage below three hotel window rows and a flat terrace. Excludes the small stair enclosure.' },
@@ -57,6 +62,14 @@ const shared = {
 };
 
 export const grozavesti = {
+    w77954940: { style:'church', levels:1, h:42, roofShape:'pyramidal', riseM:24, shopfront:false, note:'Sfânta Vineri Nouă, parish dome height. See route-profiles.md for tower geometry.' },
+    w228403580: { style:'bloc', levels:11, h:32.4, roof:'flat', note:'Mapillary 621290779403229 and 1181445328945837. See route-profiles.md.' },
+    w156815581: { style:'bloc', levels:11, h:32.4, roof:'flat', note:'Mapillary 203690381587415. See route-profiles.md.' },
+    w156816287: { style:'bloc', levels:11, h:32.4, roof:'flat', note:'Mapillary 520077642329891 and 387925549045788. See route-profiles.md.' },
+    w156815214: { style:'bloc', levels:11, h:32.4, roof:'flat', note:'Mapillary 278653520662535 and 5461345883938996. See route-profiles.md.' },
+    w156815216: { style:'bloc', levels:9, h:25.5, roof:'flat', note:'Mapillary 278653520662535 and 464442171481424. See route-profiles.md.' },
+    w387598391: { style:'plain', levels:7, h:24.7, roof:'flat', shopfront:false, note:'Mapillary 154066760007212 and 1125795077918843. Screen conceals upper bands. See route-profiles.md.' },
+    w625568493: { style:'plain', levels:3, h:13.2, roof:'flat', shopfront:false, note:'Mapillary 304791151113454 and 1624521992591685. See route-profiles.md.' },
     w387598395: { style:'interwar', levels:3, h:10.7, roofShape:'hipped', riseM:1.1, shopfront:false, note:'Mapillary 315185103383399. See route-profiles.md.' },
     w441137466: { style:'shop', levels:1, h:3.9, roof:'flat', note:'Mapillary 744632792876941. See route-profiles.md.' },
     w621211534: { style:'shop', levels:1, h:4.3, roof:'flat', note:'Mapillary 141698384554249. See route-profiles.md.' },
@@ -78,6 +91,13 @@ export const pipera = {
 
 export const floreasca = {
     ...shared,
+    // Eastern edge of the Mozart estate. See research/floreasca-mozart.md.
+    w39348912: { levels:2, h:9, roofShape:'gabled', riseM:2.4, roofColour:'#947461', unmeasuredRoof:true,
+        note:'Mozart 16. Two window rows behind the garden in Mapillary 3638946206330879 and 768766780493887. Pitched roof in Wayback 16453.' },
+    w39348913: { levels:2, h:8, roofShape:'hipped', riseM:1.6, roofColour:'#945640', unmeasuredRoof:true,
+        note:'Short building north of Mozart 18. Two rows in Mapillary 945834342841503. Red roof in Wayback 16453.' },
+    w39348401: { levels:2, h:8.4, roofShape:'gabled', riseM:2.6, roofColour:'#a5755e', unmeasuredRoof:true,
+        note:'Georges Bizet 2. Two balcony levels below the attic in Mapillary 582293686078258. Height from the facing block.' },
     // Rosetti approach. The two red roofs by Rahmaninov meet at the same eaves height.
     w39243566: { style:'interwar', levels:4, h:13.1, roofShape:'hipped', riseM:1.2, roofColour:'#a15949', sourceType:'adjoining',
         note:'Rahmaninov, south half of the pair. Tall south wall behind Ceaikovski 3. East return partly hidden, height estimated from the adjoining north half.' },
@@ -91,8 +111,17 @@ export const floreasca = {
         note:'Calea Floreasca 112. Three window rows above the glazed ground floor. The clock and high parapet are included in the total.' },
     w245418769: { style:'interwar', levels:3, h:10.6, roofShape:'hipped', riseM:.85,
         note:'Bulugea, north side behind the salon. Red shutter above the basement openings, with two more window rows above it.' },
-    w245414386: { style:'interwar', levels:3, h:11.65, roofShape:'hipped', riseM:2.05, roofColour:'#a45845', sourceType:'oblique',
-        note:'Turbinei 49–51. Three rows of windows in the wall behind the conifers, red metal hip with two stacks.' },
+    // East side of Turbinei, north to south. The rust and silver hips touch across two outlines.
+    w245414388: { style:'interwar', levels:2, h:9, roofShape:'hipped', riseM:2.4, roofColour:'#a69a88', sourceType:'oblique',
+        note:'Turbinei opposite 22–24. Two main storeys estimated under the solar panels. Small attic lights in the eaves.' },
+    w245414394: { style:'interwar', levels:3, h:11.3, roofShape:'hipped', riseM:1.7, roofColour:'#af8063', sourceType:'oblique',
+        note:'Turbinei. Three rows of windows under the weathered metal hip on the longer northern outline.' },
+    w245414404: { style:'interwar', levels:3, h:11.3, roofShape:'hipped', riseM:1.7, roofColour:'#bfc1bf', sourceType:'oblique',
+        note:'Turbinei. The silver hip on the short southern outline meets the rusted one at the same eaves.' },
+    w245414407: { style:'interwar', levels:3, h:11.65, roofShape:'hipped', riseM:2.05, roofColour:'#a45845', sourceType:'oblique',
+        note:'Turbinei 45–47. Three rows of windows behind the conifers. The red standing seam roof covers the northern half.' },
+    w245414386: { style:'interwar', levels:2, h:8.6, roofShape:'hipped', riseM:2.2, roofColour:'#b86650', sourceType:'oblique',
+        note:'Turbinei 49–51. Pale wall and short upper windows over the awnings under a continuous red tile roof.' },
     w203630321: { style:'interwar', levels:2, h:9.1, roofShape:'hipped', riseM:1.9, roofColour:'#a45845',
         note:'Turbinei, west row. Paired arched entries with one recessed balcony above each, under the same line of eaves.' },
     w373358703: { style:'interwar', levels:2, h:10.4, roofShape:'hipped', riseM:2.3, roofColour:'#985748',
@@ -137,8 +166,12 @@ export const floreasca = {
     w245414381: { style:'interwar', levels:2, h:8.15, roofShape:'hipped', riseM:1.85, sourceType:'plan', shopfront:false, note:'PUZ Floreasca 66, U.R.1. See route-profiles.md.' },
     w245414398: { style:'interwar', levels:2, h:8.1, roofShape:'hipped', riseM:1.8, sourceType:'plan', shopfront:false, note:'PUZ Floreasca 66, U.R.1. See route-profiles.md.' },
     w547822999: { style:'interwar', levels:2, h:8.1, roofShape:'hipped', riseM:1.8, sourceType:'plan', shopfront:false, note:'PUZ Floreasca 66, U.R.1. See route-profiles.md.' },
-    w245414401: { style:'house', levels:2, h:8.2, roofShape:'gabled', riseM:1.9, sourceType:'plan', note:'PUZ Floreasca 66, U.R.1. See route-profiles.md.' },
-    w245414396: { style:'house', levels:2, h:8.31, roofShape:'gabled', riseM:2.01, sourceType:'plan', note:'PUZ Floreasca 66, U.R.1. See route-profiles.md.' },
+    w245414401: { style:'house', levels:2, h:8.2, roofShape:'hipped', riseM:1.9, roofColour:'#a2746e', sourceType:'plan', note:'PUZ Floreasca 66, U.R.1. Turbinei 53, muted red hips. See route-profiles.md.' },
+    w245414416: { style:'interwar', levels:3, h:11.4, roof:'flat', roofColour:'#766960', sourceType:'plan', note:'PUZ Floreasca 66, U.R.1. P+2E on the transverse footprint just south of Turbinei 53. Shallow mixed roof simplified to flat.' },
+    w245414396: { style:'house', levels:2, h:8.31, roofShape:'hipped', riseM:2.01, roofColour:'#615f59', unmeasuredRoof:true,
+        sourceType:'plan', roofShapeSource:'oblique image review', note:'PUZ Floreasca 66, U.R.1. Dark hip and south dormer still visible in GOLAZO DJI 0756, January 2026. See route-profiles.md.' },
+    w1100942781: { style:'house', levels:2, h:8.15, roofShape:'gabled', riseM:2.35, roofColour:'#87443d', unmeasuredRoof:true,
+        sourceType:'oblique', note:'Two levels, south balcony, intersecting red gables on the yellow house beside the Dinamo pitch. GOLAZO DJI 0756. See route-profiles.md.' },
     w1441704035: { style:'house', levels:2, h:6.4, roof:'flat', sourceType:'plan', note:'PUZ Floreasca 66, U.R.1. See route-profiles.md.' },
     w1100942780: { style:'interwar', levels:2, h:7.4, roofShape:'hipped', riseM:0.85, sourceType:'plan', note:'PUZ Floreasca 66, U.R.1. See route-profiles.md.' },
     w245407584: { style:'interwar', levels:2, h:8.6, roofShape:'hipped', riseM:1.65, shopfront:false, note:'Property INDEX. See route-profiles.md.' },
@@ -188,6 +221,43 @@ export const floreasca = {
 
 export const romana = {
     ...shared,
+    // Courtyard wings and detached buildings, matched in research/route-profiles.md.
+    w678558182: { style:'eclectic', levels:2, h:8, roofShape:'hipped', riseM:1.73, roofColour:'#ad6351', shopfront:false, sourceType:'arcen',
+        note:'ARCEN 4875. Gina Patrichi 6. Raised arched windows, recessed loggia, terracotta hip above.' },
+    w546437488: { style:'eclectic', levels:1, h:9, roofShape:'mansard', riseM:3.74, roofColour:'#906f62', shopfront:false, sourceType:'arcen',
+        note:'ARCEN 4876. Gina Patrichi 6A, separate villa behind the house at 6. Tall ground floor and weathered metal mansard.' },
+    w1449310959: { style:'eclectic', levels:2, h:8, roofShape:'hipped', riseM:1.7, roofColour:'#ad6857', shopfront:false, sourceType:'arcen',
+        note:'ARCEN 7956. Visarion 17, recessed house behind the screen at the numbered gate. Two floors plus attic.' },
+    w583614935: { style:'interwar', levels:3, h:10, roofShape:'hipped', riseM:1.18, roofColour:'#985a51', shopfront:false, sourceType:'arcen',
+        note:'ARCEN 8746. Visarion 19, rear house. Three storeys below the short hip behind the street building.' },
+    w171045094: { style:'house', levels:1, h:6, roofShape:'hipped', riseM:1.92, roofColour:'#8b9299', shopfront:false, sourceType:'arcen',
+        note:'ARCEN 8748. Căderea Bastiliei 13. Detached pavilion with a pale metal hip beside the long school building.' },
+    w245083665: { style:'house', levels:1, h:4, roofShape:'hipped', riseM:.86, shopfront:false, sourceType:'arcen',
+        note:'ARCEN 8741. Grigore Alexandrescu 36, low service annexe behind the taller street house.' },
+    w125500103: { style:'house', levels:1, h:4, roofShape:'hipped', riseM:.89, roofColour:'#ae6452', shopfront:false, sourceType:'arcen',
+        note:'ARCEN 17825. Northern office wing in the Iorga courtyard. The numbered plan labels this body 6 of no. 27. OSM gives this wing no. 29.' },
+    // ARCEN profiles and the assignment of adjacent addresses in research/romana-rooflines.md.
+    w245083688: { style:'interwar', levels:3, h:11, roofShape:'hipped', riseM:.55, shopfront:false, sourceType:'arcen',
+        note:'ARCEN 8660. Coandă 5. Three balcony tiers above the basement grilles. The projecting parapet masks the slope.' },
+    w245083680: { style:'eclectic', levels:1, h:7, roofShape:'hipped', riseM:1.65, shopfront:false, sourceType:'arcen',
+        note:'ARCEN 8661. Coandă 7. Raised front with paired tall lights. The recessed level is within the roof envelope.' },
+    w245083597: { style:'eclectic', levels:2, h:10, roofShape:'mansard', riseM:2.15, shopfront:false, sourceType:'arcen',
+        note:'ARCEN 7748. Coandă 15. Two main rows and an attic. Number 15A and the mansard at 17 have separate OSM outlines.' },
+    w546500242: { style:'eclectic', levels:2, h:8, roofShape:'hipped', riseM:1.28, sourceType:'arcen',
+        note:'ARCEN 7938. Viișoarei 6. Two-storey principal body over the shop frontage. The catalogue pin for 4 is nearly coincident.' },
+    w363435530: { style:'eclectic', levels:3, h:14, roofShape:'mansard', riseM:2.35, sourceType:'arcen',
+        note:'ARCEN 7005 and 6986. Lascăr Catargiu 5 and 3. The separate 17.5 m OSM heights prevail on the two northern volumes.' },
+    w319776848: { style:'eclectic', levels:2, h:10, roofShape:'mansard', riseM:2.1, sourceType:'arcen',
+        shopFaceAt:[44.446702,26.095731],
+        note:'ARCEN 6434. Piața Romană 3. Two tall storeys under the attic at the corner. Shop retained on the shared footprint.' },
+    w459100712: { style:'eclectic', levels:2, h:9, roofShape:'hipped', riseM:1.6, shopfront:false, sourceType:'arcen',
+        note:'ARCEN 5609 and 5617. Piața Romană 2 and the low rear building of Mendeleev 45.' },
+    w1449310937: { style:'eclectic', levels:2, h:7, roofShape:'hipped', riseM:1.15, shopfront:false, sourceType:'arcen',
+        note:'ARCEN 7570, 8679. Grigore Alexandrescu 33. A single-storey street house in front of the taller rear building.' },
+    w245083650: { style:'eclectic', levels:2, h:7, roofShape:'hipped', riseM:1.25, shopfront:false, sourceType:'arcen',
+        note:'ARCEN 8650, 8651. Clopotarii Vechi 6. Taller rear building beyond the front villa.' },
+    w180556816: { style:'eclectic', levels:2, h:8, roofShape:'hipped', riseM:1.4, shopfront:false, sourceType:'arcen',
+        note:'ARCEN 7576, 7578. Grigore Alexandrescu 38 and 40, ochre house and pale corner with a balcony.' },
     w171045085: { style:'bloc', levels:4, h:13, roof:'flat',
         note:'Visarion 10, front brick pavilion. ARCEN 7941 and Mapillary 459288951836364 show three street tiers plus one setback. Retain the restaurant frontage.' },
     w23647615: { style:'eclectic', levels:3, h:13, roofShape:'hipped', riseM:2, roofColour:'#985143', shopfront:false, sourceType:'register',

@@ -1,25 +1,33 @@
-// North crossings of Piața Unirii. These OSM building parts are glass
+// Crossings of Piața Unirii. These OSM building parts are glass
 // balustrades, with the long sides following the edges of the two paths.
 import * as THREE from '../vendor/three.module.min.js';
 import { WALL_TONES } from './building-wall-tones.js';
-import { districtDecks } from './unirii-decks.js';
+import { districtDecks, southDecks } from './unirii-decks.js';
 
+// Old Town covers only the north pair. The driving district covers all four.
 export const uniriiRails = new Set(['w1176591252','w1176591254','w1176591256','w1176591257',
     'w1176632027','w1176632028','w1176632029','w1176632030']);
+export const southernRails = new Set(['w1176128436','w1176128437','w1176128442','w1176128443',
+    'w1176285301','w1176285302','w1176285303','w1176285304']);
+const seatWalls = new Map([
+    ['w1176572800','w1176128435'], ['w1176572799','w1176128440'],
+    ['w1176572802','w1176245237'], ['w1176572798','w1176245238'],
+]);
 
 const midpoint = (a,b) => [(a[0]+b[0])/2,(a[1]+b[1])/2];
 const distance = (a,b) => Math.hypot(b[0]-a[0],b[1]-a[1]);
 export function fitsRail(id, ring, height, material) {
-    if (!uniriiRails.has(id) || ring?.length !== 4 || height !== 1.4 || material !== 'glass') return false;
+    if ((!uniriiRails.has(id) && !southernRails.has(id)) ||
+        ring?.length !== 4 || height !== 1.4 || material !== 'glass') return false;
     return ring.every((p,i) => {
         const d=distance(p,ring[(i+1)%4]);
         return i%2 ? d>.22 && d<.56 : d>7.25 && d<8.35;
     });
 }
 
-// Batch both crossings into one opaque mesh and one translucent mesh.
+// Batch all crossings into one opaque mesh and one translucent mesh.
 // Each pane has one optical surface at the centre of its stone shoe.
-export function crossingRails(inputs, solid={pos:[],rgb:[]}) {
+export function crossingRails(inputs, solid={pos:[],rgb:[]}, seats=[]) {
     const group=new THREE.Group();
     group.name='unirii-glass';
     const glass={pos:[],rgb:[]}, color=new THREE.Color();
@@ -37,6 +45,12 @@ export function crossingRails(inputs, solid={pos:[],rgb:[]}) {
             quad(solid,point(a,low),point(b,low),point(b,high),point(a,high),tint);
         }
         quad(solid,...ring.map(p=>point(p,high)),tint);
+    }
+    for (const {ring,low,top,tint} of seats) {
+        // The other three edges are flush with the U-shaped parapet.
+        quad(solid,...ring.map(p=>point(p,top)),tint);
+        quad(solid,...ring.map(p=>point(p,low)),'#918575');
+        quad(solid,point(ring[0],low),point(ring[3],low),point(ring[3],top),point(ring[0],top),tint);
     }
     for (const { ring, datum, low, tint } of inputs) {
         const a=midpoint(ring[0],ring[3]), b=midpoint(ring[1],ring[2]);
@@ -76,15 +90,31 @@ export function districtRails(group, buildings, collision) {
     const rails=buildings.filter(b=>!b.skip && !b.minH && !b.holes?.length &&
         fitsRail(b.sourceId,b.ring,b.h,b.material));
     if (!rails.length) return;
-    const decks = rails.length===uniriiRails.size && new Set(rails.map(b=>b.sourceId)).size===uniriiRails.size
-        ? districtDecks(rails,collision) : undefined;
+    const decks={pos:[],rgb:[]}, seats=[], records=new Set(rails);
+    function addDecks(ids,layout) {
+        const side=rails.filter(b=>ids.has(b.sourceId));
+        if (side.length!==ids.size || new Set(side.map(b=>b.sourceId)).size!==ids.size) return;
+        return districtDecks(side,collision,layout,decks);
+    }
+    addDecks(uniriiRails);
+    if (addDecks(southernRails,southDecks)) {
+        for(const b of buildings){
+            const wall=seatWalls.get(b.sourceId);
+            if(!wall || b.skip || b.h!==.7 || b.minH!==.4 || b.holes?.length || b.ring?.length!==4) continue;
+            // The four slab nodes also belong to the inside of each wall.
+            const ring=southDecks.lookouts[wall].slice(6,10);
+            if(!ring.every(p=>b.ring.some(q=>distance(p,q)<.001))) continue;
+            seats.push({ring,low:b.minH,top:b.h,tint:b.sourceColour || WALL_TONES[b.sourceId] || '#c9b9a3'});
+            records.add(b);
+        }
+    }
     const mesh=crossingRails(rails.map(b=>({ring:b.ring,datum:0,low:-.15,
-        tint:b.sourceColour || WALL_TONES[b.sourceId] || '#acccca'})),decks);
+        tint:b.sourceColour || WALL_TONES[b.sourceId] || '#acccca'})),decks,seats);
     group.add(mesh);
-    for(const b of rails){
+    for(const b of records){
         const [x,z]=b.c, r=Math.max(...b.ring.map(([u,v])=>Math.hypot(u-x,v-z)));
-        collision.push({x,z,r,poly:b.ring,holes:[],sourceId:b.sourceId,minH:0,h:b.h,
+        collision.push({x,z,r,poly:b.ring,holes:[],sourceId:b.sourceId,minH:b.minH||0,h:b.h,
             angle:0,hw:(b.x1-b.x0)/2,hd:(b.z1-b.z0)/2});
     }
-    return { records:new Set(rails), triangles:mesh.children.reduce((n,o)=>n+o.geometry.attributes.position.count/3,0) };
+    return { records, triangles:mesh.children.reduce((n,o)=>n+o.geometry.attributes.position.count/3,0) };
 }

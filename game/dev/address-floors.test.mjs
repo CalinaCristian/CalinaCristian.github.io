@@ -68,9 +68,21 @@ for (const [key, expected] of Object.entries(districts)) {
     });
 }
 
-test('the passport office profile belongs only to the street entrance at Nicolae Iorga 29', () => {
+test('the passport office and the rear wing at Nicolae Iorga 29 use independent surveys', () => {
     const key = 'bucharest-romana';
-    const rear = { sourceId: 'w125500103', h: 25.6, heightSourceCode: 2 };
-    assert.deepEqual(applyBuildingReview({ key, bRecs: [rear] }).applied, []);
-    assert.equal(rear.h, 25.6);
+    const data = readDistrictData(new URL('../data/bucharest-romana.bin.gz', import.meta.url));
+    const bRecs = ['w231445017', 'w125500103'].map(sourceId => {
+        const i = data.buildingIds.indexOf(sourceId);
+        assert.ok(i >= 0, sourceId);
+        const roofProfile = data.buildingRoofProfiles[i];
+        return { sourceId, ring: data.buildingFootprints[i], roofProfile,
+            h: roofProfile.totalM, heightSourceCode: data.buildingInfo[i * 5 + 4] };
+    });
+    const [front, rear] = bRecs;
+    assert.equal(applyBuildingReview({ key, bRecs }).applied.length, 2);
+    assert.deepEqual([front.levels, front.h, front.roofProfile.shape], [4, 14.8, 'flat']);
+    assert.equal(front.roofProfile.heightSource, 'street-level review estimate');
+    assert.deepEqual([rear.levels, rear.h, rear.roofProfile.eavesM, rear.roofProfile.shape], [1, 4, 3.11, 'hipped']);
+    assert.equal(rear.roofProfile.heightSource, 'ARCEN inventory estimate');
+    assert.ok(rear.reviewedNoShopfront);
 });

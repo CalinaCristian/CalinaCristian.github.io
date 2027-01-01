@@ -51,7 +51,7 @@ test('DN1 open frame has no wall or invisible roof across the raised decks', () 
 });
 
 test('the photographed DN1 screens reject blocked sites, stay outside the trunk and clear only inferred trees', () => {
-    for(const id of ['w545777374','w1506649801','w1097438890']){
+    for(const id of ['w545777374','w1506649801','w1097438890','w545777384']){
         const b=record(id);
         applyBuildingReview({key,bRecs:[b]});
         const mb=new MeshBuilder(),detail=new MeshBuilder(),propColl=[],treeClear=[];
@@ -79,7 +79,7 @@ test('the photographed DN1 screens reject blocked sites, stay outside the trunk 
             // Perpendicular distance to the actual DN1 centre segments,
             // including the two first and last cap positions.
             const p=data.roadNodePositions;
-            for(const row of data.roads.filter(r=>r[1]===2 || (id==='w1097438890' && r[1]===10)))for(let i=11;i<row.length;i++){
+            for(const row of data.roads.filter(r=>r[1]===2 || ((id==='w1097438890' || id==='w545777384') && r[1]===10)))for(let i=11;i<row.length;i++){
                 const m=2*row[i-1],n=2*row[i],dx=p[n]-p[m],dz=p[n+1]-p[m+1];
                 if(dx*dx+dz*dz<.001)continue;
                 const t=Math.min(1,Math.max(0,((x-p[m])*dx+(z-p[m+1])*dz)/(dx*dx+dz*dz)));
@@ -185,7 +185,7 @@ test('the DN1 and Mărăști frontages occupy exactly their photographed edges i
     const targets = {
         w545777382:[2,0], w312547001:[4,0], w546176723:[3,1], w259171753:[5,5],
         w1097438888:[2,0], w546176726:[3,0], w1097438889:[1,0], w312547004:[2,0], w312547038:[1,0],
-        w259171725:[3,0],
+        w259171725:[3,0], w312547041:[3,0], w545777384:[2,0],
     };
     const bRecs = Object.keys(targets).map(record);
     applyBuildingReview({ key, bRecs, buildingSourceTags:data.buildingSourceTags });

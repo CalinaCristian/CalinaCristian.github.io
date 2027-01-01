@@ -13,7 +13,7 @@ export const SEATAC_SECTIONS = {
         w1036137850: { ...flat, h:2.7, style:'plain',
             note:'Mapped storage tank. A 0.65 m inset leaves 45 returns, with a low tail at one end.' },
         w1166103696: { ...flat, h:6.8, style:'plain',
-            note:'Terminal projection. Upper central cap of the apron side, excluding the much taller western roof.' },
+            note:'Concourse B open stairs. The 6.8 m central frame steps down to two 5.5 m returns. See seatac-concourse-b.md.' },
         w1167169467: { ...flat, h:10.6, style:'plain',
             note:'Angled terminal projection. All four longitudinal medians are between 10.59 and 10.74 m.' },
         w1167133006: { ...flat, h:7.5, style:'glass',

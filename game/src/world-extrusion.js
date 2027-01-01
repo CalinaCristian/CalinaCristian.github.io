@@ -34,6 +34,7 @@ import { fitKeyCenter, emitKeyCenter } from './bellevue-key-center.js';
 import { fitBravern, emitBravern } from './bellevue-bravern.js';
 import { emitAvenueCourt } from './bellevue-avenue.js';
 import { emitAxinte } from './axinte-fronts.js';
+import { emitFloreascaSouth } from './floreasca-south.js';
 import { emitRobescu } from './robescu.js';
 import { emitUniriiElevation } from './unirii-elevations.js';
 import { emitRobescu18 } from './robescu-18.js';
@@ -47,6 +48,8 @@ import { emitDn1Front, orchardRoof } from './otopeni-dn1-front.js';
 import { emitElectrecord } from './electrecord-front.js';
 import { emitBoardingRamp, emitBoardingWalkway } from './seatac-walkway.js';
 import { emitSkybridgeHotel } from './seatac-skybridge.js';
+import { emitConcourseA3 } from './seatac-concourse-a.js';
+import { emitConcourseBStairs } from './seatac-concourse-b.js';
 import { valetDetails, valetOffice, valetPosts } from './seatac-valet.js';
 import { emitHallVents, emitPiperaWall } from './pipera-yard.js';
 import { emitPetricaniWall } from './pipera-east.js';
@@ -58,6 +61,8 @@ import { emitOtopeniChecks, emitOtopeniFrame } from './otopeni-frame.js';
 import { emitDn1Screen, dn1YardRoof } from './otopeni-yard.js';
 import { emitBasarabWash } from './basarab-wash.js';
 import { emitLuther, emitOrhideea } from './grozavesti-high.js';
+import { grozavestiEntrance, emitGrozavestiEntrance } from './grozavesti-entrances.js';
+import { apacaTenants, grozavestiFront, emitGrozavestiFront } from './grozavesti-apaca.js';
 import { emitLucaciu, emitLucaciu49 } from './lucaciu-house.js';
 import { emitUniriiStreetFront } from './unirii-street-fronts.js';
 import { uniriiCanopyFascia } from './unirii-platform.js';
@@ -66,6 +71,7 @@ import { campusRoofLights, emitGrozavestiDecks, emitGrozavestiWall } from './gro
 import { emitTitulescu } from './titulescu.js';
 import { enescuPlan, enescuRoof, emitEnescuWall } from './enescu.js';
 import { emitRomanaRoofs } from './romana-rooflines.js';
+import { emitMendeleevWall } from './romana-returns.js';
 import { emitAlexandrescu } from './alexandrescu-court.js';
 import { emitUrseanuFront, urseanuGate } from './urseanu.js';
 import { calarasiFence, calarasiYards, emitCalarasiYard, emitCalarasiEntrance, emitCalarasiWall } from './calarasi-gates.js';
@@ -168,7 +174,7 @@ export function buildExtrusion(ctx) {
                 continue;
             }
         }
-        if (distId === 'otopeni' && (b.sourceId==='w545777374' || b.sourceId==='w1506649801' || b.sourceId==='w1097438890')) {
+        if (distId === 'otopeni' && (b.sourceId==='w545777374' || b.sourceId==='w1506649801' || b.sourceId==='w1097438890' || b.sourceId==='w545777384')) {
             const start = mb.ic;
             emitDn1Screen(b,mb,c.detail,ctx);
             wallTris += (mb.ic-start)/3;
@@ -176,6 +182,20 @@ export function buildExtrusion(ctx) {
         if (distId === 'otopeni' && b.sourceId === 'w413830324') {
             const start = mb.ic;
             if (emitOtopeniFrame(b, mb, collision, obbPoly, c.detail)) {
+                wallTris += (mb.ic-start)/3;
+                continue;
+            }
+        }
+        if (distId === 'seatac' && city.id === 'seattle' && b.sourceId === 'w1167169467') {
+            const start = mb.ic;
+            if (emitConcourseA3(b, c, collision, data.buildingSourceTags?.[b.sourceId], WALL_TONES[b.sourceId])) {
+                wallTris += (mb.ic-start)/3;
+                continue;
+            }
+        }
+        if (distId === 'seatac' && city.id === 'seattle' && b.sourceId === 'w1166103696') {
+            const start = mb.ic;
+            if (emitConcourseBStairs(b, c, collision, data.buildingSourceTags?.[b.sourceId])) {
                 wallTris += (mb.ic-start)/3;
                 continue;
             }
@@ -366,9 +386,12 @@ export function buildExtrusion(ctx) {
         const front = b.reviewedHeight && !AR && !carPark && city.id === 'bucharest' ? fitRouteFront(b, ccw, h) : -1;
         const garibaldi = distId === 'floreasca' && !AR && !carPark && garibaldiHouse(b);
         const barbu = distId === 'floreasca' && !AR && !surface && !carPark && barbuFront(b);
+        const grozEntrance = distId === 'grozavesti' && !AR && !carPark && grozavestiEntrance(b);
+        const grozFront = distId === 'grozavesti' && !AR && !carPark && grozavestiFront(b);
         const shop = (b.flags & 1) && b.minH <= 0 && (h > 6 || (front >= 0 && b.gfh && b.levels > 1)) &&
             !carPark && b.style !== 'church' && !b.reviewedNoShopfront;
         const shopTile = TILE.shop, displayId = display.get(b.i) ?? shopDisplayId(b.name);
+        const grozTenants = grozFront==='shop' ? apacaTenants(b,data,displayId) : displayId;
         if (display.has(b.i) && !AR && !carPark && baseTile % 8 === TILE.interwar)
             shops.windows.set(b, { bayW, tile: baseTile });
         for (const a of AR?.shops || []) shops.wall(b, a.k, a.nx, a.nz, a.y, a.h, a.s0, a.tile, a.lo, a.hi, displayId, true);
@@ -424,6 +447,14 @@ export function buildExtrusion(ctx) {
             const start = mb.ic;
             builtRoof = emitUniriiStreetFront(b,mb,c.detail,wallCol,bRecs);
             if (builtRoof) {
+                if (builtRoof.plaque && b.name && (b.flags & 2) && b.poiSign==null) {
+                    const {x,z,angle,y}=builtRoof.plaque;
+                    const plaque=signs.get(b.name,'#24303b','#ffffff',null,false,true);
+                    if (plaque) {
+                        addSignQuad(c,x,z,angle,1,Math.min(1.12,plaque.aspect*.195),.195,y,plaque,.116);
+                        modelledSign=true;
+                    }
+                }
                 modelledEntry = officeWalls = modelledEaves = true;
                 wallTris += (mb.ic-start)/3;
             }
@@ -483,7 +514,7 @@ export function buildExtrusion(ctx) {
         }
         if (b.seatacService === ring && !surface && !AR && !carPark && !shop && !b.overlapCut) {
             const start = mb.ic;
-            builtRoof = emitSeatacService(b,mb,wallCol);
+            builtRoof = emitSeatacService(b,mb,wallCol,propColl);
             modelledEntry = officeWalls = modelledEaves = true;
             wallTris += (mb.ic-start)/3;
         }
@@ -570,6 +601,23 @@ export function buildExtrusion(ctx) {
             // narrow houses (the bays ran on round the perimeter); a wall too short for a bay shows plain wall
             const nbay = Math.round(L / bayW), u0 = k * 5, u1 = nbay > 0 ? u0 + nbay / gc : u0 + 0.02 / gc;
             const sourceWall=surface?.walls[k], wholeSourceWall=sourceWall?.length===1&&sourceWall[0].t0===0&&sourceWall[0].t1===1&&Math.abs(sourceWall[0].y0-y0)<1e-7&&Math.abs(sourceWall[0].y1-wallTop)<1e-7;
+            const grozLetter = grozEntrance || grozFront==='unit' ? (name,u,y,width,rise,depth,bg,fg,blade=0)=>{
+                const label=signs.get(name,bg,fg,null,false,true);
+                if (!label) return;
+                const x=ax+(bx-ax)*u/L, z=az+(bz-az)*u/L;
+                if (blade) addSignQuad(c,x+nx*depth,z+nz*depth,Math.atan2(bx-ax,bz-az),blade,width,rise,y,label,0);
+                else addSignQuad(c,x,z,Math.atan2(nx,nz),1,width,rise,y,label,depth);
+            } : null;
+            if (grozFront) {
+                const start = mb.ic;
+                if (emitGrozavestiFront(b,grozFront,mb,c.detail,{ax,az,bx,bz,nx,nz,L,k,y0,h,perim},
+                    sourceWall,wallCol,shops,grozTenants,shopTile+(seedI%2)*8,grozLetter)) {
+                    modelledEntry = officeWalls = modelledEaves = true;
+                    wallTris += (mb.ic-start)/3;
+                    perim += L;
+                    continue;
+                }
+            }
             if (distId === 'grozavesti' && b.assembly && sourceWall) {
                 const start = mb.ic;
                 if (emitOrhideea(b,mb,{ax,az,bx,bz,nx,nz,L,y0,k},sourceWall,wallCol)) {
@@ -758,9 +806,12 @@ export function buildExtrusion(ctx) {
                 }
             }
             if ((distId === 'floreasca' || distId === 'romana') && b.reviewedHeight && !b.sourceColour && !shop &&
-                nz > .99 && !b.passages?.length && !b.assembly && (!surface || wholeSourceWall)) {
+                !b.passages?.length && !b.assembly && (!surface || wholeSourceWall)) {
                 const start = mb.ic;
-                if (emitAxinte(mb, c.detail, sourceId, {ax,az,bx,bz,L,nx,nz,y0,h}, wallCol)) {
+                const face = {ax,az,bx,bz,L,nx,nz,y0,h};
+                const south = emitFloreascaSouth(mb, c.detail, b, face, wallCol);
+                if (south || (nz > .99 && emitAxinte(mb, c.detail, sourceId, face, wallCol))) {
+                    if (south) modelledEaves = true;
                     modelledEntry = officeWalls = true;
                     wallTris += (mb.ic-start)/3;
                     perim += L;
@@ -782,6 +833,15 @@ export function buildExtrusion(ctx) {
                     modelledEntry = officeWalls = modelledEaves = true;
                     wallTris += (mb.ic-start)/3;
                     perim += L;
+                    continue;
+                }
+            }
+            if (distId==='romana' && !shop && fixedColour && !b.minH && (!surface || wholeSourceWall) &&
+                (sourceId==='w171045127' || sourceId==='w161116568')) {
+                const start=mb.ic;
+                if (emitMendeleevWall(b,k,mb,c.detail,wallCol,y0)) {
+                    wallTris+=(mb.ic-start)/3;
+                    perim+=L;
                     continue;
                 }
             }
@@ -862,7 +922,15 @@ export function buildExtrusion(ctx) {
                     if (!upper) { perim += L; continue; }
                 }
             }
-            if (distId === 'grozavesti' && b.reviewedHeight && !surface && fixedColour) {
+            if (grozEntrance) {
+                const start = mb.ic, aboveShop = shop && b.shopFaces[k];
+                fittedOffice = emitGrozavestiEntrance(b,mb,c.detail,{ax,az,bx,bz,nx,nz,L,h,k,y0:aboveShop ? yShop : y0},sourceWall,wallCol,grozLetter);
+                if (fittedOffice) {
+                    officeWalls = modelledEntry = modelledEaves = true;
+                    wallTris += (mb.ic-start)/3;
+                    if (!aboveShop) { perim += L; continue; }
+                }
+            } else if (distId === 'grozavesti' && b.reviewedHeight && !surface && fixedColour) {
                 const start = mb.ic, aboveShop = shop && (!b.shopFaces || b.shopFaces[k]);
                 fittedOffice = emitTitulescu(b,k,mb,c.detail,{ax,az,bx,bz,nx,nz,L,h,y0:aboveShop ? yShop : y0},wallCol,
                     (name,[x,y,z],nx,nz,w,rise)=>{

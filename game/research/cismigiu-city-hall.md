@@ -16,6 +16,26 @@ The north wall follows the three mapped spans of 34.2, 22.4 and 36.3 m and the t
 
 The plinth and single collision polygon retain the complete source ring. The roof height sets the upper collision limit. The generic backdrop registers this ID once as a replacement. A changed footprint, height, roof, use or part breakdown falls back to the shared building path. The gallery is visible from outside the park railings. The interior and basement levels are outside this visit.
 
+## Cross-visit placement
+
+Old Town and Cișmigiu share the same model. Both packs contain way
+`198362240` with the same ordered corners and different local origins.
+The two footprint checks account for decimetre rounding in each projection.
+The building uses each scene’s terrain datum, so the relative height to the
+finials stays 38.86 m even when the ground elevations differ.
+
+## Boulevard
+
+[Regina Elisabeta, way 39725274 version 40](https://www.openstreetmap.org/way/39725274/history/40)
+has four lanes, parking prohibited on both sides and no shoulder.
+The [park walk](https://www.openstreetmap.org/way/812566691) and
+[town hall walk](https://www.openstreetmap.org/way/895736934) are about 11 m
+apart near the loggia. The projected portico comes within 5.36 m of the
+carriageway centre. Both visits use an estimated 10.2 m carriageway and
+kerbed edges to keep the road clear of the stonework. The paths, junctions
+and lane count retain their OSM geometry. The painted lines do not describe
+bus or taxi access restrictions.
+
 ## Verification
 
 Run `node --test game/dev/cismigiu-city-hall.test.mjs` to check reservation, a single source collider, both batches, all three loggia openings, the four columns and relative roof heights. The test casts rays from the park side into the iron gates and up into the recess behind the arches.

@@ -412,13 +412,14 @@ export async function buildFacadeDetail(ctx) {
             text === 'La Magie Beauty Salon' ? b.salonPlaque : null;
         const hotel = b.skybridgeEntrance && poiIndex === b.poiSign ? b.skybridgeEntrance : null;
         const primus = text === 'Primus auto - Volvo' && b.primusPlaque;
-        const clinic = distId === 'pipera' && poiIndex === b.poiSign && b.aviatieiPlaque;
+        const clinic = poiIndex === b.poiSign && (distId === 'pipera' ? b.aviatieiPlaque :
+            distId === 'romana' && b.monetarieiPlaque);
         if (aghires || market || salon || hotel || primus || clinic) {
             const { x, z, nx, nz, width, height, centreY } = aghires ? b.aghiresPlaque : market ? b.marketPlaque : salon || hotel || primus || clinic;
             const lettering = aghires ? 'Shop & Go' : market ? 'Mini Market' : hotel ? 'SKYBRIDGE' : primus ? 'VOLVO' : clinic ? clinic.lettering : text;
             const bg = aghires ? '#303139' : market ? '#f7f5ed' : hotel ? '#42463e' : primus ? primus.blue : clinic ? clinic.bg : '#87603b';
             const fg = aghires ? '#f8f7ef' : market ? '#bf3032' : hotel || primus || clinic ? '#fffdf4' : '#ffedc6';
-            const s = signs.get(lettering, bg, fg, null, false, true);
+            const s = signs.get(lettering, bg, fg, null, false, !clinic?.singleLine);
             if (!s) return skipped('atlas-full');
             const hh = Math.min(height, width / s.aspect), y = centreY - hh / 2;
             addSignQuad(cellOf(x, z), x, z, Math.atan2(nx, nz), 1, width, hh, centreY, s, 0);

@@ -10,6 +10,8 @@ const scene = JSON.parse(readFileSync(new URL('../data/spots/arcul-de-triumf.jso
 const roofs = {
     w1480204939:7.43,
     w537327575:9.34, w537327580:7.22, w277782527:4.96, w525462864:6.81,
+    w537327579:6.18,
+    w537327577:8.05,
     w277782394:5.84, w277782425:4.61, w277782431:6.48, w277782447:6.65,
     w277782449:7.85, w277782472:7.35, w277782479:3.23, w277782487:7.92,
     w277782507:3.58, w277782528:6.83, w277782564:7.2, w277782579:5.10, w277782588:6.45,
@@ -59,12 +61,15 @@ test('Village Museum roofs close each saved footprint and face the sky across bo
             const cast=new Raycaster(new Vector3(-25.46,18,-324.4),new Vector3(0,-1,0));
             assert.equal(cast.intersectObject(g)[0].object.material.name,'roofs','school portico');
         }
-        if(source==='w525462864') {
-            // The triangular gable used to show the sky between the rafters.
-            const [a,b]=poly, dx=b[0]-a[0], dz=b[1]-a[1];
-            const out=new Vector3(dz,0,-dx).normalize();
+        if(source==='w525462864' || source==='w537327579') {
+            // Check the short ends below the Cut barn ridge and the
+            // clipped gable of the house beside it.
+            const barn=source==='w525462864';
+            const a=poly[barn?1:3], b=poly[barn?2:0], dx=b[0]-a[0], dz=b[1]-a[1];
+            const out=new Vector3(dz,0,-dx).normalize().multiplyScalar(barn?1:-1);
             for(const u of [.2,.32,.5,.63,.78]) {
-                const point=new Vector3(a[0]+dx*u,1.75+2.97+Math.min(u,1-u)*7.5,a[1]+dz*u);
+                const y=barn?2.97+Math.min(u,1-u)*7.5:3.12+Math.min(u,1-u)*4.36;
+                const point=new Vector3(a[0]+dx*u,1.75+y,a[1]+dz*u);
                 const ray=new Raycaster(point.addScaledVector(out,2),out.clone().negate(),0,2.3);
                 assert.ok(ray.intersectObject(g).length,'gable infill');
             }
@@ -81,4 +86,51 @@ test('new OSM geometry, survey tags, active parts or another scene builder take 
     }
     assert.equal(prepare(sites.map(b=>({...b,poly:b.poly.slice().reverse()}))).solids.length,0);
     assert.equal(prepare(sites,new Set(Object.keys(roofs))).solids.length,0);
+});
+
+test('Cut has two facing stable doors and a shuttered gable on the gate side of the house',()=>{
+    const buildings=scene.buildings.filter(b=>['w525462864','w537327579'].includes(b.id));
+    const {groups,solids}=prepare(buildings);
+    assert.equal(groups.length,1);
+    const timber=(id,edge,t)=>{
+        const p=solids.find(s=>s.source===id).poly;
+        const [x,z]=p[edge], [xx,zz]=p[(edge+1)%4], dx=xx-x, dz=zz-z;
+        const out=new Vector3(dz,0,-dx).normalize().multiplyScalar(id==='w525462864'?1:-1);
+        const ray=new Raycaster(new Vector3(x+dx*t,3.15,z+dz*t).addScaledVector(out,1),
+            out.clone().negate(),0,1.1);
+        return ray.intersectObject(groups[0]).some(hit=>hit.object.material.name==='spot-wood');
+    };
+    const barn=solids.find(s=>s.source==='w525462864').poly;
+    for(let edge=0;edge<4;edge++) {
+        const [x,z]=barn[edge], [xx,zz]=barn[(edge+1)%4];
+        assert.equal(timber('w525462864',edge,.521),Math.hypot(xx-x,zz-z)>12);
+    }
+    assert.ok(timber('w537327579',3,.357));
+    assert.ok(!timber('w537327579',1,.357));
+    groups.forEach(disposeTree);
+});
+
+test('Hanul Galben keeps the three dormers facing the northwest approach',()=>{
+    const inn=scene.buildings.find(b=>b.id==='w537327577');
+    const {groups}=prepare([inn]);
+    assert.equal(groups.length,1);
+    const [b,c,d,a]=inn.poly;
+    const sample=(u,v)=>{
+        const point=a.map((_,i)=>(a[i]*(1-u)+b[i]*u)*(1-v)+(d[i]*(1-u)+c[i]*u)*v);
+        const cast=new Raycaster(new Vector3(point[0],18,point[1]),new Vector3(0,-1,0));
+        return cast.intersectObject(groups[0])[0].point.y-1.75;
+    };
+    // Compare each projection to the metal slope between the dormers.
+    const slope=sample(.33,.20);
+    for (const u of [.176,.824]) assert.ok(sample(u,.20)>slope+.6);
+    assert.ok(sample(.496,.20)>slope+2.6);
+    assert.ok(Math.abs(sample(.496,.8)-sample(.33,.8))<.07);
+    for(const [p,q] of [[a,b],[c,d]]) {
+        const out=new Vector3(p[1]-q[1],0,q[0]-p[0]).normalize();
+        const start=new Vector3(.65*p[0]+.35*q[0],1.75+3.46,.65*p[1]+.35*q[1]);
+        const ray=new Raycaster(start.addScaledVector(out,.32),out.clone().negate(),0,.34);
+        assert.ok(ray.intersectObject(groups[0]).length,'closed wall above the veranda or rear');
+    }
+    assert.equal(prepare([{...inn,poly:inn.poly.slice(1).concat([inn.poly[0]])}]).solids.length,0);
+    groups.forEach(disposeTree);
 });

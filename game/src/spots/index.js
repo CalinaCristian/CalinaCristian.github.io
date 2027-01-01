@@ -14,6 +14,7 @@ import { MENU_ORDER, MENU_AVAILABLE, RECOMMENDED_SPOTS, PARK_WALKS } from '../sp
 export { MENU_AVAILABLE } from '../spot-availability.js';
 import { Ground, Painter, buildTerrain, bakeGroundContacts } from './ground.js';
 import { buildWillows } from './willow.js';
+import { partitionDistantTrunks } from './trunk-cells.js';
 import { patchSpotFacade } from '../facade-detail.js';
 import { finishContextFacades, prepareSharedFacades } from './facade-finish.js';
 import { finishBrickMap } from './brick-finish.js';
@@ -366,6 +367,7 @@ export async function loadSpot(id, renderer = null, opts = {}) {
     // weeping willows have their own builder (willow.js; osm.js is hashed into the Seattle source-context cache)
     { const W = ctx.trees.filter((t) => t.kind === 'willow'); if (W.length) { ctx.trees = ctx.trees.filter((t) => t.kind !== 'willow'); const B = buildWillows(W, ctx.ground), eye = new THREE.Vector3(); ctx.add(B.group); ctx.colliders.push(...B.colliders); ctx.crownMeshes.push(...B.crowns); ctx.extras.willows = W.length; ctx.updaters.push((dt, s) => { s.camera.getWorldPosition(eye); B.update(dt, eye.x, eye.z, s.r3d?.weather?.windKmh); }); } }
     const trees = buildTrees(ctx.trees, ctx.ground, { seed: data.id.length, lod: ctx.treeLod ? { near: ctx.treeLod.near ?? 90, max: ctx.treeLod.max ?? 700, force: ctx.treeLod.force } : null });
+    if (data.id === 'buc-old-town' || data.id === 'buc-parliament') partitionDistantTrunks(trees);
     if (trees.update) {
         const v = new THREE.Vector3();
         ctx.updaters.push((dt, s) => { s.camera.getWorldPosition(v); trees.update(v.x, v.z, v.y); });

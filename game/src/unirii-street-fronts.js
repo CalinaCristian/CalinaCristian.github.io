@@ -3,8 +3,10 @@ import { roofMesh } from './building-roofs.js';
 import { triangulate } from './triangulate.js';
 import { rgb, shadeRgb } from './geobuild.js';
 import { TILE } from './world-shared.js';
+import { emitMitrita, mitritaFronts } from './mitrita.js';
 
 const fronts = {
+    ...mitritaFronts,
     w1480407691: { h:10.2, rise:1.6, ring:[[784.1,-382.23],[778.75,-352.04],[783.74,-351.17],[785.26,-359.79],[789.07,-381.35]] },
     w1480407692: { h:6.6, rise:1.1, ring:[[789.07,-381.35],[785.26,-359.79],[788.89,-359.05],[789.26,-360.47],[794.92,-359.6],[798.41,-379.85]] },
     w1464553528: { h:11.9, rise:1.3, ring:[[731.56,-406.19],[731.47,-397.2],[740.38,-396.17],[743.25,-405.44]] },
@@ -35,10 +37,10 @@ export function emitUniriiStreetFront(b, walls, trim, colour, buildings) {
     const p=b.roofProfile;
     // Order each face from left to right as seen outside. Offsets are outward from
     // the original perimeter. The basic glazing stays visible at driving LOD.
-    function side([x,z],[u,v],top,base=0) {
+    function side([x,z],[u,v],top,base=0,tile=TILE.plain) {
         const L = Math.hypot(u-x,v-z), dx = (u-x)/L, dz = (v-z)/L;
         const nx = -dz, nz = dx, yaw = Math.atan2(nz,-nx);
-        walls.wall(x,z,u,v,base,top,nx,nz,colour,0,L/3.2,0,(top-base)/3.2,TILE.plain);
+        walls.wall(x,z,u,v,base,top,nx,nz,colour,0,L/3.2,0,(top-base)/3.2,tile);
         function panel(s,y,w,h,col,t=.04) {
             const a = s-w/2, b = s+w/2;
             walls.wall(x+dx*a+nx*t,z+dz*a+nz*t,x+dx*b+nx*t,z+dz*b+nz*t,y,y+h,nx,nz,col);
@@ -54,8 +56,13 @@ export function emitUniriiStreetFront(b, walls, trim, colour, buildings) {
             const pts=points.map(([s,y,t])=>[x+dx*s+nx*t,y,z+dz*s+nz*t]);
             trim.face3(...pts,col,[nx,0,nz]);
         }
-        return {L,panel,box,pediment,triangle};
+        function surface(points,col,direction) {
+            const pts=points.map(([s,y,t])=>[x+dx*s+nx*t,y,z+dz*s+nz*t]);
+            trim.face4(...pts,col,direction || [nx,0,nz]);
+        }
+        return {L,panel,box,pediment,triangle,surface};
     }
+    if (mitritaFronts[b.sourceId]) return emitMitrita(b,side,colour,buildings,fitted);
     if (b.sourceId==='w1480407691' || b.sourceId==='w1480407692') {
         const other=buildings?.find(o=>o.sourceId===(b.sourceId==='w1480407691' ? 'w1480407692' : 'w1480407691'));
         if (!other || other.skip || !fitted(other)) return null;

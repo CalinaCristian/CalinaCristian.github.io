@@ -19,6 +19,7 @@ import { aliaResidence, averescuStyle } from './arcul-alia.js';
 import { kiseleffVillas } from './arcul-kiseleff.js';
 import { addArcOffices } from './arcul-offices.js';
 import { addSontu } from './arcul-sontu.js';
+import { addCosr, cosrCourt } from './arcul-cosr.js';
 import { prepareArcHomes } from './arcul-homes.js';
 import { prepareVillage } from './arcul-village.js';
 import { parkWoods, dropMedianTrees, businessSigns, thinTrees, farCanopy } from './buc-green.js';
@@ -95,7 +96,9 @@ export default {
         aliaResidence(ctx);
         kiseleffVillas(ctx);
         addArcOffices(ctx);
-        const sontuSigns=addSontu(ctx);
+        const streetSigns=addSontu(ctx);
+        const museum=addCosr(ctx);
+        if(museum)streetSigns.add(museum);
         buildStand?.();
         const gateApron = buildGate?.();
         buildElias();
@@ -144,6 +147,7 @@ export default {
         // One even tree budget: the loader cap alone keeps the nearest trees and leaves a hard-edged wood.
         // (r3) far trees are cheap culled instances (farCanopy below): keep the whole estimated density.
         ctx.extras.arcTreeBudget=thinTrees(ctx,{budget:3400,far:.6,keep:t=>sourceTrees.has(Math.round(t.x*10)+','+Math.round(t.z*10)),core:(x,z)=>Math.hypot(x-AR.x,z-AR.z)<300});
+        if(museum)ctx.extras.cosrCourt=cosrCourt(ctx,onRoad);
         const edge=new GeoBatch();for(let i=1;i<island.length;i++)edge.rod([island[i-1][0],floor+.07,island[i-1][1]],[island[i][0],floor+.07,island[i][1]],.08,'#bbb7ad','stone',4);
         ctx.extras.arcChains = arcChains(ctx, edge);
         ctx.add(edge.build('source-roundabout-inner-kerb'));
@@ -186,7 +190,7 @@ export default {
         const NAMES={south:'the dedication over the arch',north:'King Ferdinand\'s entry, 1922',east:'"Glory to those who prepared the unity"',west:'"Glory to those who achieved the unity"'};
         for(const ins of INSCRIPTIONS){const p=faces[ins.face];ctx.interactables.push({kind:'inscription',...p,y:floor,r:2.3,label:`Read ${NAMES[ins.face]}`,use:s=>{read.add(ins.face);s.ui.toast(ins.ro,ins.en);}});}
         const activities=createArcActivities(ctx,{floor,arch:AR,local,onRoad,blocked:(x,z,r)=>!!collideBuildings(ctx.colliders,x,z,r,floor+.2),traffic:{cars:traffic.cars,lanes}});
-        ctx.extras.arcBusinessSigns=businessSigns(ctx,{name:'arc-business-signs',skip:sontuSigns});
+        ctx.extras.arcBusinessSigns=businessSigns(ctx,{name:'arc-business-signs',skip:streetSigns});
         // Frame cost: only the 900 trees nearest the walkable extent stay in the stock builder (about its original budget).
         // (round 4, r3-buc-spots-nth-5) no one-lump far crowns here: Kiseleff north of the museum and the Charles de Gaulle
         // entrance, 410–460 m from the walk extents, are walkable and the lean crown read faceted there

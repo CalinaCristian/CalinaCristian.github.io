@@ -7,10 +7,13 @@ import { polysCross } from './world-shared.js';
 import { pointInPolygon } from './util.js';
 
 const home='w545777374', shed='w1506649801', garden='w1097438890';
+const hotelYard='w545777384';
 function matched(b){
     if(!b.reviewedHeight || b.skip || b.assembly || b.minH || b.holes?.length || b.overlapCut ||
         b.passages?.length || b.ring.length!==4 || b.shop || b.canopy || !b.roofProfile)return false;
     const [x,z]=b.ring[0], [u,v]=b.ring[2];
+    if(b.sourceId===hotelYard)return b.h===8.5 && b.roofProfile.shape==='hipped' &&
+        Math.hypot(x+558.893,z-801.1284,u+536.4878,v-814.5087)<.025;
     if(b.sourceId===garden)return b.h===3.85 && b.roofProfile.shape==='gabled' &&
         Math.hypot(x+558.195,z-855.705,u+547.686,v-862.54)<.025;
     return b.sourceId===home ? b.h===4.6 && b.roofProfile.shape==='hipped' &&
@@ -23,10 +26,11 @@ function matched(b){
 // neighbouring building. The gate stays shut as in the winter image.
 export function emitDn1Screen(b,mb,detail,{bGrid,propColl,polyOnRibbon,obbPoly,treeClear}){
     if(!matched(b))return false;
-    const gate=b.sourceId===home, gardenGate=b.sourceId===garden;
-    const [length,angle,x,z,h]=gardenGate ? [13.45,Math.PI/2-.0355,-546.38,873.52,2.26] :
+    const gate=b.sourceId===home, gardenGate=b.sourceId===garden, hotel=b.sourceId===hotelYard;
+    const [length,angle,x,z,h]=hotel ? [22.7,Math.PI/2-.02782,-547.94,817.32,1.98] :
+        gardenGate ? [13.45,Math.PI/2-.0355,-546.38,873.52,2.26] :
         gate ? [15.25,-.015,-601.98,1002.55,2.42] : [31.2,-.034,-610.45,263.3,2.49];
-    const box={x,z,angle,hw:.193,hd:length/2+.17,r:length/2+.18,h,
+    const box={x,z,angle,hw:hotel ? .76 : .193,hd:length/2+.17,r:length/2+(hotel ? .21 : .18),h,
         estimated:true,sourceId:b.sourceId,kind:'fence',prop:true};
     box.poly=obbPoly(box);
     if(polyOnRibbon(box.poly))return false;
@@ -47,6 +51,45 @@ export function emitDn1Screen(b,mb,detail,{bGrid,propColl,polyOnRibbon,obbPoly,t
         treeClear?.push({x:tx,z:tz,r:1.4,inferredOnly:true});
     }
     propColl.push(box);
+    if(hotel){
+        // Calea Bucureștilor 204. The green uprights, pale ribbed panels
+        // and taller foliage behind them are visible in both operator views.
+        const green=rgb('#225141'), light=rgb('#d1d3c6'), edge=shadeRgb(light,.84);
+        for(let i=0;i<=9;i++){
+            const t=length*i/9;
+            bar(t-.054,t+.054,.01,h,.124,green,-.64,mb);
+            if(!i)continue;
+            const l=t-length/9+.053,r=t-.053;
+            bar(l,r,.01,.18,.122,edge,-.64,mb);
+            bar(l,r,.18,1.888,.043,light,-.64,mb);
+            bar(l,r,1.888,1.926,.067,green,-.64);
+            for(let j=1;j<8;j++){
+                const y=.18+j*.212;
+                bar(l,r,y,y+.014,.061,edge,-.64);
+            }
+        }
+        // Overlap irregular crowns in the existing detail mesh. The
+        // photograph provides the screen height relative to the balcony,
+        // but the individual plants and leaves are illustrative.
+        for(let j=0;j<17;j++){
+            const mid=.98+j*(length-1.96)/16, top=3.34+.38*Math.sin(j*2.44)+.24*Math.cos(j*1.18);
+            const foliage=rgb(['#506734','#3b5b36','#536d41','#364e2d'][j%4]);
+            const pt=(a,y,w)=>{
+                const [px,pz]=point(mid+Math.cos(a)*w*.96,.09+Math.sin(a)*w*.642);
+                return [px,y,pz];
+            };
+            for(let i=0;i<7;i++){
+                const a=(i+j*.33)*2*Math.PI/7,b=a+2*Math.PI/7;
+                const left=pt(a,top*.67,1),right=pt(b,top*.67,1);
+                const A=pt(a,top-.44,.75),B=pt(b,top-.44,.75);
+                const out=[s*Math.cos(a+.45)+c*Math.sin(a+.45),0,c*Math.cos(a+.45)-s*Math.sin(a+.45)];
+                detail.face3(pt(0,.02,0),left,right,shadeRgb(foliage,.76),out);
+                detail.face4(left,A,B,right,foliage,out);
+                detail.face3(A,pt(0,top,0),B,shadeRgb(foliage,1.06),[0,1,0]);
+            }
+        }
+        return true;
+    }
     if(gardenGate){
         // Mărăști, 1A. Cream render, red cap, square grilles over a
         // pale backing and two independent gate openings.

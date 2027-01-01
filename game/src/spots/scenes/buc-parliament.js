@@ -47,6 +47,9 @@ import { addIzvorInstitute } from './izvor-institute.js';
 import { addAntimElevations } from './antim-elevations.js';
 import { addSabinelor } from './sabinelor.js';
 import { addLuceafarului } from './luceafarului.js';
+import { addSabinelorEight } from './sabinelor-eight.js';
+import { prepareSabinelorStreet } from './sabinelor-street.js';
+import { prepareGheorghieni } from './gheorghieni.js';
 import { addJustitieiGarden } from './justitiei-garden.js';
 import { gemenii } from './gemenii.js';
 import { farCanopy } from './buc-green.js';
@@ -503,6 +506,7 @@ export default {
         const finishArena = prepareArena(ctx);
         const finishCampus = prepareVeterinaryCampus(ctx);
         const finishGarage = prepareIzvorGarage(ctx);
+        const finishGheorghieni = prepareGheorghieni(ctx);
         const antim = prepareAntim(ctx);
         const finishVigilentei = prepareVigilentei(ctx);
         const finishBloc110 = prepareBloc110(ctx);
@@ -518,6 +522,7 @@ export default {
         if (sq) ctx.roadOpts = { skip: (w) => w.k === 'service' && w.pts.filter((p) => inPoly(p[0], p[1], sq)).length >= w.pts.length * 0.6 };
         // Keep the planted rows. Small species batches also need low crowns
         // beyond the square, particularly with the surrounding skyline visible.
+        const paintSabinelor=prepareSabinelorStreet(ctx);
         const roofData = veterinaryRoofData(d,ctx.skipBuildings);
         ctx.data = roofData;
         try {
@@ -532,7 +537,10 @@ export default {
         const campus = finishCampus?.(roofData);
         addIzvorInstitute(ctx,roofData);
         addAntimElevations(ctx);
-        addSabinelor(ctx);
+        const sabinelorFinish=addSabinelor(ctx);
+        addSabinelorEight(ctx,sabinelorFinish);
+        finishGheorghieni?.();
+        paintSabinelor?.();
         addLuceafarului(ctx);
         addJustitieiGarden(ctx);
         const garageCars = finishGarage?.() || [];

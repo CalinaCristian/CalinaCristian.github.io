@@ -9,6 +9,8 @@ import { MeshBuilder } from '../src/geobuild.js';
 import { footprintCells } from '../src/building-parts.js';
 import { validRoofProfile } from '../src/building-roofs.js';
 import { bastilieiPlans } from '../src/bastiliei-houses.js';
+import { emitMendeleevWall } from '../src/romana-returns.js';
+import { signedArea } from '../src/world-shared.js';
 import { projector } from '../src/cities.js';
 
 function source(d,sourceId) {
@@ -30,6 +32,62 @@ function coverage(ring,mesh) {
 
 
 const key='bucharest-romana', d=readDistrictData(new URL('../data/'+key+'.bin.gz',import.meta.url));
+const returns=[
+    ['w241942889',18.4,6,[13.25,16.28,18.4]],
+    ['w860294476',19,6,[16.45,19]],
+    ['w245083649',7,2],
+    ['w1449310960',10,3],
+    ['w522204518',22,7],
+];
+for (const [id,h,levels,steps] of returns) test('Romană street return and roof contact on '+id,()=>{
+    const b=source(d,id), outline=structuredClone(b.ring);
+    applyBuildingReview({key,bRecs:[b]});
+    assert.deepEqual([b.h,b.levels],[h,levels]);
+    assert.ok(validRoofProfile(b.roofProfile,b.h));
+    const walls=new MeshBuilder(), details=new MeshBuilder(), draw=(rec,shop=0)=>emitRomanaRoofs(rec,walls,details,[132,117,95],shop);
+    const roof=draw(b);
+    assert.ok(roof);
+    assert.deepEqual(b.ring,outline);
+    coverage(b.ring,roof);
+    const area=roof.faces.reduce((n,t)=>n+Math.abs(signedArea(t.map(([x,,z])=>[x,z]))),0);
+    assert.ok(Math.abs(area-Math.abs(signedArea(b.ring)))<.001);
+    assert.equal(roof.heightAt(0,0),null);
+    if(steps) assert.deepEqual([...new Set(roof.faces.map(t=>t[0][1]))],steps);
+    if(id==='w860294476') {
+        const sign=b.monetarieiPlaque;
+        assert.ok(sign.singleLine && sign.nx>.5 && sign.nz>.8 && sign.centreY<3.8);
+    }
+    for(const batch of [walls,details]){
+        assert.ok(batch.vc>0 && batch.p.subarray(0,batch.vc*3).every(Number.isFinite));
+        assert.ok(batch.ic/3<2600,batch.ic/3+' triangles');
+    }
+    const before=walls.ic+details.ic;
+    assert.equal(draw({...b,sourceColour:true}),null);
+    assert.equal(draw({...b,ring:b.ring.slice().reverse()}),null);
+    assert.equal(draw({...b,h:h+1}),null);
+    assert.equal(draw(b,3.6),null);
+    assert.equal(before,walls.ic+details.ic);
+    for(const tag of ['building:levels','height','roof:shape','min_height']) {
+        const changed=source(d,id),original=changed.h;
+        applyBuildingReview({key,bRecs:[changed],buildingSourceTags:{[id]:{[tag]:tag==='roof:shape'?'hipped':4}}});
+        assert.equal(changed.h,original);
+        assert.equal(draw(changed),null);
+    }
+});
+
+test('The Mendeleev office and apartment wings retain mapped levels and unrelated walls',()=>{
+    for (const [id,where] of [['w171045127',[1,6]],['w161116568',[3]]]) {
+        const b=source(d,id), ring=structuredClone(b.ring);
+        applyBuildingReview({key,bRecs:[b]});
+        const draw=(rec,k)=>emitMendeleevWall(rec,k,new MeshBuilder(),new MeshBuilder(),[131,128,122]);
+        assert.deepEqual(ring.map((_,k)=>k).filter(k=>draw(b,k)),where);
+        assert.deepEqual([b.h,b.levels,b.ring],[7*3.2,7,ring]);
+        for(const k of where) {
+            assert.equal(draw({...b,levels:4},k),false);
+            assert.equal(draw({...b,flags:b.flags|1},k),false);
+        }
+    }
+});
 const plans={
     w1449310937:[5,7], w245083650:[5,7], w180556816:[6,8],
     w459100712:[3,9], w319776848:[7,10], w363435530:[13,14],

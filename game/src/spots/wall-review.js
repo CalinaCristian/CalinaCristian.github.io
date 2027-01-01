@@ -5,7 +5,7 @@ import { SEATTLE_VISIT_HEIGHTS } from './seattle-visit-heights.js';
 import { FREMONT_PERMIT_HEIGHTS } from './fremont-permit-heights.js';
 import { cismigiuFloors } from './reviewed-floors.js';
 import { IZVOR_BLOCKS } from './izvor-blocks.js';
-import { SABINELOR } from './sabinelor-profiles.js';
+import { SABINELOR, SABINELOR_EIGHT } from './sabinelor-profiles.js';
 import { JUSTITIEI_WEST, justitieiFootprint, justitieiTrees } from './justitiei-west.js';
 import { CISMIGIU_STREETS, EFORIE_STREETS } from './cismigiu-streets.js';
 import { PATRIA, PATRIA_PARTS } from '../patria-parts.js';
@@ -162,6 +162,7 @@ const VISIT_HEIGHTS = {
                 !b.holes?.length && !b.roof && !b.roofTags && b.roofH==null && !b.estimatedRoof &&
                 b.estimatedLevels==null && !b.shop && !b.amenity },
         ...SABINELOR,
+        ...SABINELOR_EIGHT,
         ...IZVOR_BLOCKS,
         ...SOUTH_OFFICES_AND_FLATS,
         // ARCEN 11984 and 16327–28. The single shed ring spans two small outbuildings.

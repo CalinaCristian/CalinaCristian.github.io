@@ -30,6 +30,7 @@ import { SEATTLE_REVIEW } from './building-review-seattle.js';
 import { SEATAC_SECTIONS, seatacRoofFrame } from './building-review-seatac-sections.js';
 import { REGISTER_REVIEW } from './building-review-register.js';
 import { STREET_HEIGHTS } from './building-review-street-heights.js';
+import { FLOREASCA_SOUTH_REVIEW } from './building-review-floreasca-south.js';
 import { INVENTORY } from './bucharest-inventory.js';
 import { SHARED_CENTRE } from './spots/shared-centre.js';
 import { OLD_TOWN_PROFILES } from './spots/old-town-profiles.js';
@@ -116,7 +117,7 @@ const INDIVIDUAL = {
         w661134295: { style: 'glass', colour: '#688796', frame: 'bridge', note: 'The Bridge 2, project glazing and dark framing from Forte Partners and Pavăl Holding.' },
         w799458253: { style: 'glass', colour: '#688796', frame: 'bridge', note: 'The Bridge 3, same project references as phase 2. Frame spacing estimated.' },
         w247015071: { style: 'plain', colour: '#E2E3E0', note: 'Brico Dépôt / Altex (Calea Giulești 1-3): long light-grey ribbed panel box with a red fascia band and a red Altex front at the south-east corner (drawn as a dark glass hall; OSM height=15 kept)' },
-        w23557062: { style: 'plain', colour: '#ECEBE6', note: 'Centrul Comercial Orhideea: pale panel façade with red bands, no continuous shop glazing (drawn with dark shopfront glazing round the hall; OSM height=8 kept). The red entrance canopy is not drawn' },
+        w23557062: { style: 'plain', colour: '#ECEBE6', note: 'Centrul Comercial Orhideea has pale panels and red bands along the 8 m hall. Tall glazing wraps the south-west entrance under the red and orange canopy parts w1185174945 and w1185174946.' },
     },
     // (round 3, 2026-11-13) official panoramas 47.447515, -122.293784 heading 265 and 47.439912, -122.294810 heading 185
     'seattle-seatac': {
@@ -178,7 +179,7 @@ for (const [id,pin,,districts,,h,levels,riseM] of INVENTORY) {
             ...(riseM ? {roofShape:'hipped',riseM} : {roof:'flat'}) };
     }
 }
-for (const source of [STREET_HEIGHTS, ESTATE_REVIEW, REGISTER_REVIEW, WA_EXTRA_REVIEW, SEATAC_SECTIONS,
+for (const source of [STREET_HEIGHTS, FLOREASCA_SOUTH_REVIEW, ESTATE_REVIEW, REGISTER_REVIEW, WA_EXTRA_REVIEW, SEATAC_SECTIONS,
     SEATTLE_REVIEW, NORTH_REVIEW, PIPERA_REVIEW, FLOREASCA_HOSPITAL, GROZAVESTI_REVIEW, OTP_REVIEW, DN1_REVIEW, INDIVIDUAL]) {
     for (const [key, rows] of Object.entries(source)) {
         BUILDING_REVIEW[key] = mergeLook(rows, BUILDING_REVIEW[key]);

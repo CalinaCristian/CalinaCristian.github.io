@@ -41,6 +41,26 @@ test('Avenue keeps the mapped upper floor and four ground parts through overlap 
     }
 });
 
+test('Avenue relief stays on its original side of the lane and only the observed service corner gains a tone',()=>{
+    const group = records(), [,,back,stair,,service] = group;
+    assert.ok(fitAvenueCourt(group));
+    assert.equal(WALL_TONES[service.sourceId],'#ab9b89');
+    const mesh = new MeshBuilder(true), collision = [];
+    for (const b of [back,stair,service]) {
+        const first = mesh.vc;
+        const count = emitAvenueCourt(b,mesh,collision,WALL_TONES,4);
+        assert.ok(count>24 && count<380);
+        for (let k=first;k<mesh.vc;k++) {
+            const [x,y,z] = mesh.p.subarray(3*k,3*k+3);
+            assert.ok(x>b.x0-.23 && x<b.x1+.23 && z>b.z0-.23 && z<b.z1+.23);
+            assert.ok(y>=0 && y<=3.441);
+            assert.ok(b===back ? z>-434.34 : z<-443.1);
+        }
+    }
+    assert.equal(collision.length,3);
+    for (const [i,b] of [back,stair,service].entries()) assert.deepEqual(collision[i].poly,b.ring);
+});
+
 test('Soffit, panels and supports are solid and both traffic lanes are clear',()=>{
     const group = records(), [,wing,...cores] = group, road = wing.passages;
     assert.ok(fitAvenueCourt(group));

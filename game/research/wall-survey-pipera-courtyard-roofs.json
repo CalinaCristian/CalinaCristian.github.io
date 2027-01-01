@@ -1,0 +1,37 @@
+{
+  "w1481306884": {
+    "colour": "#bd8797",
+    "source": "https://www.mapillary.com/app/?pKey=214487413816716&focus=photo",
+    "note": "Șoseaua Petricani, through the gap between the apartment block and the ochre house. Dusty rose upper wall under the unmistakable patched hip, behind the low bay with a white dish. The 2017 aerial shows the mottled hip immediately east of the long pale roof. Compare the return in 166893352022818 and the sunlit view in 3986627024737396. Only the older upper wall is visible. CC BY-SA 4.0. 2018-02, Mapillary contributor rsandu."
+  },
+  "w1481306885": {
+    "colour": "#d2cbb9",
+    "source": "https://www.mapillary.com/app/?pKey=3986627024737396&focus=photo",
+    "note": "Șoseaua Petricani. Short west face with two small square windows and a dark plinth, just right of the low screened bay. The left opening is in sun and the right one in shade. In 214487413816716 the two openings sit below a plain high band in front of the darker roof farther east. The two openings and the white dish line up differently in 166893352022818. Historic estimate from the lit portion only. CC BY-SA 4.0. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w1481331133": {
+    "colour": "#bcb7ac",
+    "source": "https://www.mapillary.com/app/?pKey=166893352022818&focus=photo",
+    "note": "Șoseaua Petricani. The grey upper return of the two-tier house behind the open plot, between the small square windows at the back and the ochre house in front. A recessed upper opening and projecting brown rail face the avenue. Frame 3986627024737396 shows the unfinished side, scaffold and stepped roof in profile. Warm grey estimate describes the plastered area during construction only. CC BY-SA 4.0. 2018-02, Mapillary contributor rsandu."
+  },
+  "w1481331134": {
+    "colour": "#907866",
+    "source": "https://www.mapillary.com/app/?pKey=212201813795963&focus=photo",
+    "note": "Șoseaua Petricani, low structure with a white dish in front of the pink house. The west front has a brown slatted screen on the right of a broad dark doorway below the shallow corrugated hood. Frames 166893352022818 and 3986627024737396 separate the foreground screen from the elevated pink wall. Estimate for that visible facing only. CC BY-SA 4.0. 2018-02, Mapillary contributor rsandu."
+  },
+  "w176792050": {
+    "colour": "#d8c7a5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/57965/19/189665/300153",
+    "note": "Punct Termic in Aviației. South wall below the long grey roof, to the left of the stepped block and directly below the yellow van. The pale buff band is interrupted by dark service openings near the centre and right. The more vertical July 2023 view (56450) separates the adjoining path from the wall. Historic, sunlit return only. Esri World Imagery Wayback 57965, Maxar, 16 July 2022."
+  },
+  "w547396765": {
+    "colour": "#e4e1d8",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189668/300147",
+    "note": "Lăculeț court. Short exposed south return at the southwest step under the joined brown-grey hips, just left of the white objects in the notch and north of the red roof. The pale strip follows the lower edge in July 2022 (57965) but disappears when seen from the other side in November 2020 (4905). Bright highlights limit this to an approximate light neutral on the exposed return only. Esri World Imagery Wayback 12718, Vantor, 25 October 2025."
+  },
+  "w1481333816": {
+    "colour": "#e6e2d7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/57965/19/189678/300191",
+    "note": "Petricani. Bright short southern elevation beneath the red roof with a single central vent, west of the white car and east of the long silver wing. The October 2025 view (12718) separates the pale return from the pinkish lower roof pitch. Strong sunlight clips the wall in this view. Approximate light neutral only. Esri World Imagery Wayback 57965, Maxar, 30 August 2022."
+  }
+}

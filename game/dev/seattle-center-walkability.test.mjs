@@ -93,6 +93,26 @@ test('Seattle Center boundaries match the playable scene', async t => {
             assert.equal(roof(x,(n+s)/2),undefined);
         }
     });
+    await t.test('the station shop ends at the soffit and the passengers wait on the island', () => {
+        const wall = colliders.find(c => c.source === 'w161609433' && c.poly);
+        const south = ground.surfaces.find(s => s.name === 'monorail-platform-w333355315');
+        const island = ground.surfaces.find(s => s.name === 'monorail-platform-w333355314');
+        assert.equal(wall.y1,south.bottom);
+        assert.ok(collideBuildings([wall],-13,-75.18,.29,.2));
+        assert.equal(collideBuildings([wall],-13,-75.18,.29,south.top()),null);
+        const ray = new THREE.Raycaster(new THREE.Vector3(-13,.2,-76),new THREE.Vector3(0,0,1),0,1);
+        const face = ray.intersectObject(scene.getObjectByName('monorail-platforms'))[0];
+        assert.ok(face && Math.abs(face.point.z+75.33)<.06);
+        const riders = visit.crowd.peds.filter(p => p.group?.line && p.group.y === island.top());
+        assert.equal(riders.length,6);
+        for (const p of riders) {
+            assert.ok(island.contains(p.x,p.z));
+            assert.equal(p.y,island.top());
+        }
+        for (const way of ctx.data.ways.filter(w => /^w(33335531[457]|516254425|637649471)$/.test(w.id))) {
+            assert.ok(!ctx.crowdCfg.paths.includes(way.pts));
+        }
+    });
     await t.test('all five Olympic Iliad feet meet the drawn lawn and retain their upper joints', () => {
         const mesh = scene.getObjectByName('olympic-iliad'), pos = mesh.geometry.attributes.position;
         mesh.updateWorldMatrix(true, false);

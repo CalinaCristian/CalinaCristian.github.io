@@ -319,7 +319,9 @@ export function addSabinelor(ctx) {
         ids.add(id);
     }
     if(!ids.size)return;
-    const group=batch.build('sabinelor',{castShadow:false,matOverrides:{finish:poianaFinish('sabinelor-masonry')}});
+    const finish=poianaFinish('sabinelor-masonry');
+    const group=batch.build('sabinelor',{castShadow:false,matOverrides:{finish}});
     group.userData.ids=[...ids];
     ctx.add(group);
+    return finish;
 }

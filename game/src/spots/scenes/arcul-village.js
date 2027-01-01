@@ -13,7 +13,9 @@ const sites = {
     w537327575:['yes',76.045,0,6.13,9.34,'tile','canton'],
     w537327580:['yes',105.45,2,2.74,7.22,'shake','poienile'],
     w277782527:['yes',-25.565,0,2.8,4.96,'gable','range'],
-    w525462864:['yes',124.33,3,2.97,6.81,'gable','lodge'],
+    w525462864:['yes',124.33,2,2.97,6.81,'gable','lodge'],
+    w537327579:['yes',-74.88,0,3.12,6.18,'half-hip','cut'],
+    w537327577:['yes',-234.965,3,3.36,8.05,'tin','inn'],
     w277782394:['house',49.735,3,2.39,5.84,'shake','workshop'],
     w277782425:['house',-18.66,2,2.05,4.61,'shake','granary'],
     w277782507:['yes',-29.18,1,2.18,3.58,'tile','kitchen'],
@@ -147,6 +149,77 @@ function elevation(batch,a,b,base) {
     return {w,at,face,box,beam,wood};
 }
 
+// The Cut house has a short sloping cap above the paired loft vents.
+// The same end points close the plaster, the tile courses and the cap.
+function cutRoof(batch,[a,b,c,d],base,top,wall) {
+    const len=gap(a,b), lip=.31/gap(a,d), red='#866045';
+    const from=(u,v,y)=>up(mix(mix(a,b,u),mix(d,c,u),v),y);
+    const lo=[from(0,-lip,base),from(1,-lip,base),from(1,1+lip,base),from(0,1+lip,base)];
+    const hi=lo.map(([x,y,z])=>[x,y+.13,z]);
+    const peak=[from(0,.5,top),from(1,.5,top)];
+    const ridge=[from(.92/len,.5,top),from(1-.92/len,.5,top)];
+    const edge=(i,t)=>{
+        const end=(i===0 || i===3)?0:1;
+        return t<.75 ? mix(hi[i],peak[end],t) :
+            mix(mix(hi[i],peak[end],.75),ridge[end],4*t-3);
+    };
+    batch.quad(...lo.slice().reverse(),'#41382e');
+    for(let i=0;i<4;i++) {
+        const j=(i+1)%4;
+        batch.quad(lo[i],lo[j],hi[j],hi[i],i%2?'#e5ddc7':'#514036');
+        if(i%2) {
+            const left=edge(i,.75), right=edge(j,.75), tip=edge(i,1);
+            batch.quad(hi[i],hi[j],right,left,wall);
+            batch.quad(left,right,tip,tip,red,'shingles');
+            for(const k of [i,j]) batch.rod(hi[k],edge(k,.75),.064,red,'concrete',5);
+        } else {
+            for(let n=0;n<16;n++) {
+                const t=n/16, end=(n+1)/16;
+                const a=edge(i,t), b=edge(j,t), u=edge(i,end), v=edge(j,end);
+                const c=mix(a,u,.10), d=mix(b,v,.10);
+                batch.quad(a,b,d,c,tone(red,.47),'roofs');
+                batch.quad(c,d,v,u,tone(red,.84+.043*(n%5)),'shingles',
+                    [0,0,4.2,0,4.2,.14,0,.14]);
+            }
+        }
+    }
+}
+
+function cutHouse(f,side) {
+    const {face,box,w}=f, cream='#e9dfc5';
+    if(side===3) {
+        // The short end faces the gate. Two shutters and two paired
+        // attic vents flank the small cross beneath the clipped ridge.
+        for(const x of [w*.31,w*.69]) {
+            box(x,.89,.055,.89,1.36,.13,cream);
+            for(const d of [-1,1]) {
+                const s=x+d*.19;
+                f.wood(s-.182,s+.182,.94,2.18,.132,'#54281e',true);
+                for(let j=0;j<9;j++) face(s-.146,s+.146,1.04+.124*j,1.066+.124*j,.143,'#82503c');
+            }
+        }
+        for(const x of [w/2-.49,w/2+.49]) {
+            box(x,4.16,.055,.8,.73,.14,cream);
+            for(const d of [-1,1]) face(x+d*.17-.123,x+d*.17+.123,4.26,4.77,.135,'#322921');
+        }
+        box(w/2,3.97,.061,.051,.47,.14,cream);
+        box(w/2,4.25,.061,.24,.055,.14,cream);
+    } else if(side===0) {
+        // Keep the five openings and cream doors within the
+        // shorter mapped return. Use the reference's left to right order.
+        for(const u of [.095,.465,.575,.675]) windowFrame(f,w*u,1.08,.69,1.05,cream);
+        for(const u of [.366,.78]) {
+            const x=w*u;
+            box(x,.17,.064,1.12,2.15,.16,cream);
+            face(x-.45,x+.45,.19,2.2,.155,'#b9a581');
+            face(x-.38,x-.08,1.63,2.05,.165,'#403a30');
+            box(x+.29,1.05,.19,.14,.043,.08,'#725c40');
+        }
+        windowFrame(f,w*.889,1.08,.69,1.05,cream,true);
+        face(w-.38,w-.14,1.35,1.78,.019,'#36302b');
+    }
+}
+
 const timber='#583827';
 function windowFrame(f,x,y,w,h,frame,shutters=false) {
     f.box(x,y-.07,.071,w+.17,h+.15,.16,frame);
@@ -155,6 +228,108 @@ function windowFrame(f,x,y,w,h,frame,shutters=false) {
     f.face(x-w/2,x+w/2,y+h*.54,y+h*.54+.044,.18,frame);
     f.box(x,y-.13,.11,w+.28,.075,.27,frame);
     if(shutters) for(const d of [-1,1]) f.box(x+d*(w*.71+.09),y-.04,.09,w*.4,h+.06,.11,timber);
+}
+
+// Hanul Galben, facing the northwest bend. The posts and muntins
+// sit ahead of the dark glass. Nothing is textured with the photo.
+function innVeranda(f,count,h) {
+    const {w,wood,face,box}=f, pitch=w/count;
+    for(let i=0;i<count;i++) {
+        const l=i*pitch, r=l+pitch;
+        wood(l,r,.18,.91,.024,'#70402b');
+        for(let j=0;j<3;j++) {
+            const p=l+j*pitch/3;
+            wood(p+.06,p+pitch/3-.06,.29,.80,.046,'#92583b');
+        }
+        for(let j=0;j<4;j++) {
+            const p=l+j*pitch/4;
+            face(p,p+pitch/4,.91,h,.033,(i*7+j)%5===1?'#3c4646':'#293134');
+            if(j) wood(p-.028,p+.028,.91,h,.071,'#865236',true);
+        }
+    }
+    for(let j=0;j<5;j++) {
+        const y=.91+j*(h-.99)/4;
+        wood(0,w,y-.036,y+.036,.09,'#754127');
+    }
+    for(let i=0;i<=count;i++) box(i*pitch,.17,.057,.138,h-.17,.14,'#70452e');
+}
+
+function inn(batch,ring,r,colour,h,ridge) {
+    const [a,b,c,d]=ring, width=gap(a,b), depth=gap(a,d), base=r.datum;
+    // Preserve the slight taper of the mapped footprint on both slopes.
+    const plan=(s,v)=>mix(mix(a,b,s/width),mix(d,c,s/width),v/depth);
+    const p=(s,v,y)=>up(plan(s,v),base+y);
+    const metal='#838b90', seam='#515e65', under='#4a392f';
+    const fold=2.28, knee=4.26, apex=depth*.5;
+    const eaves=[[-.84,h+.12],[fold,knee],[apex,ridge],[depth+.55,h+.12]];
+    for(let j=0;j<4;j++) {
+        const f=elevation(batch,ring[j],ring[(j+1)%4],base);
+        f.face(0,f.w,r.bottom-base,.19,0,'#8e8273');
+        f.face(0,f.w,.19,h,0,j===0?under:colour);
+        // The folded roof has already risen above the window heads at
+        // each wall. Close the strip up to the underside of that slope.
+        if(j===0 || j===2) {
+            const [v,y]=eaves[j], [end,top]=eaves[j+1];
+            const roofY=y+(top-y)*((j===0?0:depth)-v)/(end-v);
+            f.face(0,f.w,h,roofY-.084,0,under);
+        }
+        if(j===0) {
+            innVeranda(f,8,h);
+            for(const x of [.11,width*.51,width-.11]) {
+                batch.rod(f.at(x,h,.72),f.at(x,h-.52,.17),.047,seam,'concrete',6);
+                batch.rod(f.at(x,h-.52,.17),f.at(x,.15,.17),.047,seam,'concrete',6);
+            }
+        } else if(j%2) {
+            const first=j===1, next=ring[(j+1)%4];
+            const start=first?ring[j]:mix(next,ring[j],fold/f.w);
+            const end=first?mix(ring[j],next,fold/f.w):next;
+            innVeranda(elevation(batch,start,end,base),1,h);
+        }
+    }
+    for(let j=0;j<3;j++) {
+        const [v,y]=eaves[j], [z,t]=eaves[j+1], left=-.39, right=width+.39;
+        batch.quad(p(left,v,y),p(right,v,y),p(right,z,t),p(left,z,t),metal,'roofs');
+        batch.quad(p(left,z,t-.105),p(right,z,t-.105),p(right,v,y-.105),p(left,v,y-.105),under);
+        for(let k=0;k<=25;k++) {
+            const s=left+(right-left)*k/25;
+            batch.rod(p(s,v,y),p(s,z,t),.018,seam,'concrete',4);
+        }
+        for(const s of [0,width]) {
+            const l=s===0?z:v, u=s===0?v:z, a=s===0?t:y, b=s===0?y:t;
+            const trim=s===0?left:right;
+            batch.quad(p(trim,l,a-.105),p(trim,u,b-.105),p(trim,u,b),p(trim,l,a),seam);
+            batch.quad(p(s,l,h),p(s,u,h),p(s,u,b-.084),p(s,l,a-.084),colour);
+        }
+    }
+    for(const [v,y] of [eaves[0],eaves[3]])
+        batch.rod(p(-.39,v,y-.057),p(width+.39,v,y-.057),.09,seam,'concrete',7);
+    // Each dormer closes against the steep roof plane. Its ridge ends
+    // exactly where that plane reaches the same elevation.
+    function dormer(centre,w,v,shoulder,top,large) {
+        const l=centre-w/2, u=centre+w/2;
+        const y=knee+(ridge-knee)*(v-fold)/(apex-fold);
+        const at=height=>fold+(apex-fold)*(height-knee)/(ridge-knee);
+        const f=elevation(batch,plan(l,v),plan(u,v),base);
+        const fill=large?colour:'#8f5837';
+        f.face(0,f.w,y,shoulder,0,fill);
+        batch.quad(p(l,v,shoulder),p(u,v,shoulder),p(centre,v,top),p(centre,v,top),fill);
+        for(const s of [l,u]) {
+            const outer=p(s,v,shoulder), tip=p(s,at(shoulder),shoulder);
+            const near=p(centre,v,top), far=p(centre,at(top),top);
+            if(s===l) {
+                batch.quad(outer,tip,p(s,v,y),p(s,v,y),fill);
+                batch.quad(outer,near,far,tip,metal,'roofs');
+            } else {
+                batch.quad(p(s,v,y),tip,outer,outer,fill);
+                batch.quad(near,outer,tip,far,metal,'roofs');
+            }
+            batch.rod(outer,near,.065,seam,'concrete',5);
+        }
+        for(const j of large?[.286,.713]:[.5])
+            windowFrame(f,j*f.w,y+(large?.24:.14),large?.85:.36,large?1.20:.43,'#633a25');
+    }
+    dormer(width/2,4.36,fold,6.34,7.78,true);
+    for(const u of [.17,.83]) dormer(u*width,1.22,fold+.36,5.33,5.86,false);
 }
 
 function porch(f,h,n,d,rail,wood) {
@@ -326,9 +501,12 @@ function facade(batch,a,b,record,colour,wall,style,side) {
         }
     } else face(0,w,plinth,wall,0,colour);
     if(blue) face(0,w,plinth,.63,.018,'#b68a48');
+    if(style==='cut') return cutHouse(f,side);
     if(style==='shed' || style==='range') return;
     if(style==='lodge') {
-        if(side===0) woodenDoors(f,w*.53,.11,2.41,2.51,2);
+        // Stable passage opens on both long elevations. The exterior
+        // remains solid as the exhibit interior is outside the visit.
+        if(side===0 || side===2) woodenDoors(f,w*(side===0?.53:.47),.11,3.37,2.51,2);
         return;
     }
     if(style==='poienile') {
@@ -419,6 +597,10 @@ function facade(batch,a,b,record,colour,wall,style,side) {
 export function prepareVillage(ctx) {
     const matches=ctx.data.buildings.filter(b=>{
         const s=sites[b.id];
+        if (s?.[6]==='cut' && (b.poly[0]?.[0]!==22.6 || b.poly[0]?.[1]!==-397.7 ||
+            b.poly[1]?.[0]!==13.7 || b.poly[1]?.[1]!==-387.5)) return false;
+        if (s?.[6]==='inn' && (b.poly[3]?.[0]!==15.8 || b.poly[3]?.[1]!==-257.6 ||
+            b.poly[0]?.[0]!==4.6 || b.poly[0]?.[1]!==-245.9)) return false;
         return s && !ctx.skipBuildings.has(b.id) && b.k===s[0] && b.poly.length===(s[6]==='school'?8:4) &&
             Math.abs(polyArea(b.poly)-s[1])<.001 && !b.holes?.length && !b.part && !b.hasParts &&
             b.h==null && b.lv==null && b.minH==null && b.minLv==null && b.roofH==null &&
@@ -437,11 +619,13 @@ export function prepareVillage(ctx) {
             ids.push(b.id);
             const wall=spotWallColour(b);
             if(style==='school') school(batch,b.poly,r,wall,h,ridge);
+            else if(style==='inn') inn(batch,ring,r,wall,h,ridge);
             else {
                 if(style==='canton') roadHouse(batch,ring,r,wall,h);
                 else for(let i=0;i<4;i++) facade(batch,ring[i],ring[(i+1)%4],r,wall,h,style,i);
                 const roofRing=cover==='gable' || gap(ring[0],ring[1])>=gap(ring[1],ring[2])?ring:ring.slice(1).concat([ring[0]]);
-                roof(batch,roofRing,r.datum+h,r.datum+ridge,cover,
+                if(style==='cut') cutRoof(batch,roofRing,r.datum+h,r.datum+ridge,wall);
+                else roof(batch,roofRing,r.datum+h,r.datum+ridge,cover,
                     ['soveja','ieud','sant','afumati','serel'].includes(style)?1.03:.52,wall);
             }
             ctx.poly(b.poly,{source:b.id,sources:[b.id],holes:[],y0:r.bottom-30,y1:r.datum+ridge});

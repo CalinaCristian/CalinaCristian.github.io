@@ -13,6 +13,7 @@ import * as THREE from '../../../vendor/three.module.min.js';
 import { GeoBatch, M, rng, canvas, canvasTexture, clamp, lerp, headingFromBearing, alongPolyline, polylineLength, centroid, offsetPolyline, compactTriangles, capsuleGeometry, inPoly, distPolyline } from '../kit.js';
 import { railing } from '../props.js';
 import { buildStation } from './seattle-monorail-station.js';
+import { lowerStation, paintStationFloor, stationDeckWays } from './seattle-monorail-lower.js';
 import { seaNeedle, seaBackdrop, seaActivity } from './sea-common.js';
 import { NEEDLE as NL, needlePavilion } from '../space-needle.js';
 import { addTraffic } from '../cars.js';
@@ -45,7 +46,7 @@ import { LevelLiquid, makeCrumbs, bake, at as placed, heldMesh, bakedMaterial, s
 const NEEDLE = { x: 0.3, z: 0.7, y: 1.5 };
 const MONO = [[-46, -86], [-23, -87], [-8, -87], [10, -88], [37, -89], [49, -88], [56, -87], [64, -86], [71, -83], [78, -80], [96, -62], [102, -54], [105, -50], [109, -43], [115, -39], [124, -30], [129, -10], [129, 60], [126, 160], [126, 300]];
 const MONO_Y = 7.6; // guideway top above the plaza (≈ 2nd-floor level at MoPOP)
-// Seattle Center station (OSM w161609433, building=train_station, layer 3): an elevated deck, not a building. The two station
+// Seattle Center station (OSM w161609433, building=train_station, layer 3): elevated decks over service bays. The two station
 // tracks are OSM w394955906 + w4755065 (north) and w394955955 + w161609432 (south), which diverge round the island platform;
 // west of MoPOP the guideways follow them (east of x = 56 they keep the MONO offsets, the splice is inside MoPOP).
 // Platforms w333355315 (south), w333355314 (island), w333355317 (north); concourse w637649471 (highway=pedestrian, at grade
@@ -430,12 +431,16 @@ function buildMonorail(ctx) {
                   const x = ax + (bx - ax) * t / Le, z = az + (bz - az) * t / Le, gy = g.heightAt(x, z);
                   if (DY - SLAB - gy < 0.4) continue;
                   // Keep posts below the deck even when later ground conformance raises the plaza.
-                  dk.cyl(x, gy, z, 0.22, DY - SLAB - gy, '#9d998f', 'concrete', 8);
+                  // Square blue steel directly under the south track-facing edge.
+                  if (id === 'w333355315' && bx > ax + 40) {
+                      dk.box(x, gy - .15, z, .31, DY - SLAB - gy + .15, .31, '#205563', 'metal', -Math.atan2(bz-az,bx-ax));
+                  } else dk.cyl(x, gy, z, 0.22, DY - SLAB - gy, '#9d998f', 'concrete', 8);
                   ctx.circle(x, z, 0.22, DY - SLAB - gy, { y: gy, y0: gy, y1: DY - SLAB, source: id });
               } }
           railing(dk, edge, () => DY, { color: '#e9e9e4', post: 1.8 });
           for (let i = 1; i < edge.length; i++) { const [ax, az] = edge[i - 1], [bx, bz] = edge[i]; ctx.collider({ wall: true, ax, az, bx, bz, y0a: DY - 0.3, y1a: DY + 1.2, y0b: DY - 0.3, y1b: DY + 1.2, x: (ax + bx) / 2, z: (az + bz) / 2, r: Math.hypot(bx - ax, bz - az) / 2 + 0.5 }); }
       }
+      lowerStation(ctx, dk, DY - SLAB);
       ctx.add(dk.build('monorail-platforms')); }
     buildStation(ctx,STATION_DECK,[TRK_N,TRK_S]);
     return { cars };
@@ -576,6 +581,7 @@ export default {
         gifts.build(ctx);
         buildPacSciCanopies();
         fisher?.paintLanding();
+        paintStationFloor(ctx);
         chi.buildWalkway();
         ctx.extras.mopopSkin = mopopSkin(ctx);
         seattleCenterPlanting(ctx, { needle: { x: NEEDLE.x, z: NEEDLE.z, pavR: NL.pavR } }); // live OSM trees, the Armory's woods, the pavilion's beds
@@ -636,7 +642,7 @@ export default {
         ctx.crowdCfg = {
             personas: { tourist_us: 5, local: 2, tech: 1.5, tourist_cn: 2, tourist_kr: 1.5, tourist_jp: 1.5, tourist_de: 1, tourist_es: 1, tourist_ca: 1.5, tourist_in: 1.5, kid: 2, photographer: 1 },
             walkers: 40,
-            paths: [...d.ways.filter((w) => (w.k === 'pedestrian' || w.k === 'footway') && w.pts.length > 1 && !w.layer && w.indoor !== 'yes').map((w) => w.pts), ...chi.crowdPaths],
+            paths: [...d.ways.filter((w) => (w.k === 'pedestrian' || w.k === 'footway') && w.pts.length > 1 && !w.layer && w.indoor !== 'yes' && !stationDeckWays.has(w.id)).map((w) => w.pts), ...chi.crowdPaths],
             groups: [
                 { line: [[NEEDLE.x + 1.6, NEEDLE.z + 20.6], [NEEDLE.x + 6.5, NEEDLE.z + 21.6], [NEEDLE.x + 10.5, NEEDLE.z + 24.6]], n: 10, act: 'queue', personas: ['tourist_us', 'tourist_cn', 'tourist_in', 'tourist_kr', 'kid', 'tourist_es'] },
                 ...(bloomAt ? [{ x: bloomAt.x + 9, z: bloomAt.z - 8, r: 2.5, n: 4, act: 'photo', look: [bloomAt.x, bloomAt.z], personas: ['tourist_us', 'kid', 'tourist_jp', 'local'] }] : []),
@@ -647,7 +653,7 @@ export default {
                 { x: chi.watch[0], z: chi.watch[1], r: 1.1, n: 4, act: 'watch', look: [chi.sunC.x, chi.sunC.z], personas: ['tourist_us', 'tourist_de', 'kid'] },
                 { x: chi.staff.x, z: chi.staff.z, r: 0.3, n: 1, act: 'watch', look: chi.staff.look, personas: ['staff'] }, // beside the garden door
                 { x: 111.3, z: -73.5, r: 1.2, n: 3, act: 'watch', look: [111.3, -76], personas: ['local', 'tourist_us'] },
-                { x: -20, z: -78, r: 3, n: 6, act: 'watch', look: [-40, -86], personas: ['tourist_us', 'local', 'tech', 'kid'] },
+                { line: [[-19,-83.25],[-25,-82.84]], spacing: 1.05, y: STATION_DECK, n: 6, act: 'watch', look: [-40, -86], personas: ['tourist_us', 'local', 'tech', 'kid'] },
                 ...needle.groups,
                 // people down in the fountain's bowl and on its rim
                 { x: intl.cx + 19, z: intl.cz + 7, r: 4.5, n: 6, act: 'watch', look: [intl.cx, intl.cz], personas: ['kid', 'tourist_us', 'local', 'kid'] }, // on the slope, outside the ring of jets

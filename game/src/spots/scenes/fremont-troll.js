@@ -19,9 +19,11 @@ import { addTrollPlay } from './troll-activities.js';
 import { north36Fronts } from './fremont-homes.js';
 import { replacementHomes } from './fremont-replacement-homes.js';
 import { north35Backdrop } from './fremont-north-35th.js';
+import { data1Courtyard, data1Terrace } from './fremont-data1.js';
 import { reserveWatershedRoof } from './fremont-watershed.js';
 import { reserveAlleyRoof } from './fremont-alley-roof.js';
 import { reserveFremontAlley } from './fremont-carport.js';
+import { albionGarage } from './fremont-albion.js';
 import { reserveLinden } from './fremont-linden.js';
 import { whitman3615 } from './fremont-whitman.js';
 import { addTraffic } from '../cars.js';
@@ -323,10 +325,17 @@ export default {
         const alleyRoof = reserveAlleyRoof(ctx);
         const alley = reserveFremontAlley(ctx);
         const linden = reserveLinden(ctx);
-        north35Backdrop(ctx, { paint: { sidewalks: true }, streetTreeOpts: { spacing: 13, prob: 0.6 }, areaTreeOpts: { conifer: 0.55 } });
+        ctx.data = data1Courtyard(d);
+        const restored = ctx.data !== d;
+        try {
+            north35Backdrop(ctx, { paint: { sidewalks: true }, streetTreeOpts: { spacing: 13, prob: 0.6 },
+                areaTreeOpts: { conifer: 0.55 }, style: b => restored && b.id === 'r7296784' ? 'office' : undefined });
+        } finally { ctx.data = d; }
+        if (restored) data1Terrace(ctx);
         equipment?.();
         alleyRoof?.();
         alley?.();
+        albionGarage(ctx);
         linden?.();
         whitman3615(ctx);
         north36Fronts(ctx);

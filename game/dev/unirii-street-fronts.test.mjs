@@ -60,6 +60,67 @@ test('Șerban Vodă and Călărașilor keep the mapped plates and use the drawn 
     }
 });
 
+const mitrita=[
+    ['w230093250',4,1],['w230093249',4,1],['w230092242',10.5,2],['w227681189',11.5,2],
+    ['w227681187',5,1],['w322077724',10.3,2],['w1393368223',8,2],['w245117700',12,3],
+];
+
+test('Mitriță, Fetițelor and Georgescu preserve all OSM rings and use the visible pitches for contact',()=>{
+    const bRecs=mitrita.map(([id])=>source(id));
+    const rings=structuredClone(bRecs.map(b=>b.ring));
+    applyBuildingReview({key,bRecs});
+    assert.deepEqual(bRecs.map(b=>b.ring),rings);
+    const models=bRecs.map((b,i)=>{
+        const [id,h,levels]=mitrita[i];
+        assert.deepEqual([b.h,b.levels],[h,levels],id);
+        assert.equal(b.flags&1,0,id);
+        const walls=new MeshBuilder(), trim=new MeshBuilder();
+        const m=emitUniriiStreetFront(b,walls,trim,[142,133,131],bRecs);
+        assert.ok(m,id);
+        const tris=m.faces.map(face=>face.map(([x,,z])=>[x,z]));
+        const cells=footprintCells(b.ring,tris);
+        assert.ok(cells.length && cells.every(c=>c.covered.length===1),id);
+        const area=tris.reduce((v,tri)=>v+Math.abs(signedArea(tri)),0);
+        assert.ok(Math.abs(area-Math.abs(signedArea(b.ring)))<.001,id);
+        for(const face of m.faces) {
+            const [x,y,z]=[0,1,2].map(k=>face.reduce((n,v)=>n+v[k]/3,0));
+            assert.ok(Math.abs(m.heightAt(x,z)-y)<.001,id);
+        }
+        for (const batch of [walls,trim]){
+            assert.ok(batch.vc>0 && batch.p.subarray(0,batch.vc*3).every(Number.isFinite),id);
+            assert.ok(batch.ic/3<1800,id+' '+batch.ic/3);
+        }
+        assert.equal(m.heightAt(0,0),null);
+        return m;
+    });
+    // The centre of the shared edge is a ridge, not a second gutter.
+    const [a,z]=rings[0], x=(a[0]+z[0])/2, y=(a[1]+z[1])/2;
+    for(const roof of models.slice(0,2))assert.ok(Math.abs(roof.heightAt(x,y)-4)<.001);
+    // A contact just across the party edge should snap to the same ridge.
+    for (const [i,sign] of [1,-1].entries()) {
+        const roof=models[i], outside=y+sign*.08;
+        assert.equal(roof.heightAt(x,outside,.04),null);
+        assert.ok(Math.abs(roof.heightAt(x,outside,.1)-4)<.001);
+    }
+    assert.ok(models[1].plaque.y<.933);
+    assert.ok(!models[0].plaque);
+});
+
+test('A changed paired house leaves the shared roof to the generator, and source heights win',()=>{
+    const [north,south]=mitrita.slice(0,2).map(([id])=>source(id));
+    applyBuildingReview({key,bRecs:[north,south]});
+    const draw=(b,other)=>emitUniriiStreetFront(b,new MeshBuilder(),new MeshBuilder(),[1,2,3],[b,other]);
+    assert.equal(draw(north,{...south,skip:true}),null);
+    assert.equal(draw(north,{...south,ring:[...south.ring].reverse()}),null);
+    assert.equal(draw({...north,sourceColour:true},south),null);
+    for(const [id] of mitrita){
+        const b=source(id), h=b.h;
+        applyBuildingReview({key,bRecs:[b],buildingSourceTags:{[id]:{'roof:height':'1.2'}}});
+        assert.equal(b.h,h);
+        assert.equal(draw(b,south),null);
+    }
+});
+
 test('one mapped platform has four open bays and no fifth inferred shelter',()=>{
     const parts=Array.from({length:8},(_,i)=>source('w'+(1177070494+i)));
     const index=d.pois.findIndex(r=>d.poiKinds[r[0]]==='busstop' && r[1]===-3123 && r[2]===3234);

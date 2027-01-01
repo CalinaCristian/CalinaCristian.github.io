@@ -1,0 +1,24 @@
+# Romană · houses and offices seen around a corner
+
+The [survey file](wall-survey-romana-returns.json) gives the individual colour patches, photographs and capture dates. Photographs are from [ARCEN, Catalog București](https://catalogbucuresti.info/). OSM determines the footprint. The code uses separate terrace polygons for the inset roofs, including for contact queries. Dimensions of frames, canopy projections, partly hidden sides and equipment are estimates. The samples retain the light and shade in the photograph.
+
+## Jules Michelet 18
+
+[OSM way 241942889](https://www.openstreetmap.org/way/241942889) is the long, narrow parcel south of [number 18](https://www.openstreetmap.org/node/2615811332). Record 6526 identifies the same address and the office use. [The view along the lane](https://catalogbucuresti.info/img/6533/22787.jpeg) puts the curved corner beside the two windows at 20. [The other side](https://catalogbucuresti.info/img/6526/22757.jpeg) shows a brown side wall beyond the buff panels. [The street elevation](https://catalogbucuresti.info/img/6526/22758.jpeg) shows three rows above the recessed ground floor, a blue pair of fins and an upper storey behind them.
+
+The inventory lists 13 m and D+P+3+2R. The two set-back levels cannot both fit under a 13 m parapet with the visible front proportions. The model estimates 13.25 m to that parapet, 16.28 m to the first terrace roof and 18.4 m overall, using the 10.2 m street edge as scale. The highest level is inferred from the inventory and side view. The 2017 tenant letters are omitted. [Weber Shandwick](https://webershandwick.com/office-locations/bucharest) lists the address but does not establish which advertising is currently outside.
+
+## Monetăriei 8
+
+[OSM node 7122745612](https://www.openstreetmap.org/node/7122745612) lies inside [way 860294476](https://www.openstreetmap.org/way/860294476). [The clinic](https://drleventercentre.com/contact/) confirms number 8. [The street view](https://catalogbucuresti.info/img/9838/33243.jpg), [the side](https://catalogbucuresti.info/img/9838/33244.jpg) and [the lower house next door](https://catalogbucuresti.info/img/9839/33247.jpg) establish the placement of the four window bands and offset curved sign. ARCEN 9838 gives 19 m for a site with two different rooflines. The 10 m square on this way represents the taller front building. A 16.45 m parapet and the setback behind it are estimates. The lower building in the courtyard has a different outline.
+
+## Two houses
+
+* [Intrarea Moneasa 6](https://www.openstreetmap.org/way/1449310960) stands at the end of the lane, about 5 m behind [the address](https://www.openstreetmap.org/node/2533825243). [The window stack and circular opening](https://catalogbucuresti.info/img/7972/27865.jpg) distinguish this house from [9](https://catalogbucuresti.info/img/7974/27868.jpg) and [4](https://catalogbucuresti.info/img/7970/27858.jpg). The 10 m inventory height includes the stair tower. The terrace awnings project below that cap. Their woodwork and parapet curves are approximations.
+* [Povernei 12, second house](https://www.openstreetmap.org/way/245083649) is set well behind the gate. [The view into the yard](https://catalogbucuresti.info/img/8581/29560.jpg) shows the broad upper opening, eaves and canopy. [The turret](https://catalogbucuresti.info/img/8580/29557.jpg) is on the separate street house. The side wall colour is a shaded sample and the lower openings are inferred. The inventory gives two levels and 7 m in total.
+
+## Mendeleev and Piața Amzei
+
+Two office nodes, [2471893369](https://www.openstreetmap.org/node/2471893369) and [2471893370](https://www.openstreetmap.org/node/2471893370), place the [short wing](https://www.openstreetmap.org/way/522204518) at 21–25. The nearest catalogue point was 19. [The 21–25 plate](https://catalogbucuresti.info/img/5636/19539.jpg) is visible on the brown return beside the gated forecourt. [The end wall](https://catalogbucuresti.info/img/5636/19538.jpg) has dark green spandrels and a single off-axis opening. [The court](https://catalogbucuresti.info/img/5636/19541.jpg) has seven window tiers. The model uses ARCEN's 22 m for the complex on the short wing. The precise setback at its upper edge is unknown.
+
+[The office facing Piața Amzei](https://www.openstreetmap.org/way/171045127) and [the apartment building at 17](https://www.openstreetmap.org/way/161116568) already have seven levels mapped. The [office grid](https://catalogbucuresti.info/img/5636/19542.jpg) and [residential balconies](https://catalogbucuresti.info/img/6339/22044.jpg) use separate finishes. Both are background records in the driving catalogue. Their specific façade treatments apply only to photographed sides. The commercial room layouts, rooftop setbacks and exact balcony enclosures are outside the evidence provided by these photographs.

@@ -29,6 +29,7 @@ import { applyEntranceCanopies } from './underpass-mouths.js';
 import { applySeatacCanopies } from './seatac-canopies.js';
 import { applySeatacMemorial } from './seatac-memorial.js';
 import { applyMemorialPlot } from './seatac-memorial-plot.js';
+import { applyOtopeniGround } from './otopeni-ground.js';
 import { applyBowLake } from './seatac-bow-lake.js';
 import { fitSeatacService } from './seatac-service-buildings.js';
 import { applyBoardingRamp } from './seatac-walkway.js';
@@ -337,6 +338,7 @@ export async function buildBuildingsLandmarks(ctx) {
     applySeatacCanopies(districtKey, bRecs, data.buildingSourceTags);
     applySeatacMemorial(districtKey, bRecs, data.buildingSourceTags);
     applyMemorialPlot(districtKey, bRecs, data, cellOf, city.env?.grass);
+    applyOtopeniGround(districtKey, bRecs, data, cellOf, city.env?.grass);
     applyBoardingRamp(districtKey, bRecs, data.buildingSourceTags);
     const fuelCanopyReview = applyFuelCanopyReview(city.id + '-' + distId, bRecs, data.buildingIds); // (r2: reviewed open fuel roofs the pack draws as blocks: fuel-canopy-review.js)
     const entranceCanopies = applyEntranceCanopies(city.id + '-' + distId, bRecs, data.buildingIds); // (grozavesti-7: an OSM roof over a metro entrance is an open canopy, underpass-mouths.js)

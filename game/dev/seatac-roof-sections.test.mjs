@@ -6,7 +6,7 @@ import { applyBuildingReview } from '../src/building-review.js';
 import { SEATAC_SECTIONS } from '../src/building-review-seatac-sections.js';
 import { roofMesh, validRoofProfile } from '../src/building-roofs.js';
 import { triangulate } from '../src/triangulate.js';
-import { MeshBuilder } from '../src/geobuild.js';
+import { MeshBuilder, rgb } from '../src/geobuild.js';
 import { buildBuildingsLandmarks } from '../src/world-buildings.js';
 import { buildExtrusion } from '../src/world-extrusion.js';
 import { PALETTES, ROOF_COL } from '../src/world-shared.js';
@@ -14,6 +14,7 @@ import { applyBowLake } from '../src/seatac-bow-lake.js';
 import { fitSeatacService } from '../src/seatac-service-buildings.js';
 import { pointInPolygon } from '../src/util.js';
 import { collideOne } from '../src/world-collide.js';
+import { emitConcourseBStairs } from '../src/seatac-concourse-b.js';
 
 const key = 'seattle-seatac', rows = SEATAC_SECTIONS[key];
 const data = readDistrictData(new URL('../data/seattle-seatac.bin.gz', import.meta.url));
@@ -108,6 +109,16 @@ test('18109 carport leaves its lane open under the low roof and preserves the hi
     assert.ok(pointInPolygon(...home,low.polys[0]));
     near(c.roofHeightAt(...bay),2.85,.03);
     near(c.roofHeightAt(...home),4.2,.03);
+    const front = (u,depth) => c.poly[1].map((v,j)=>v+
+        (c.poly[2][j]-v)*u/12.71+(c.poly[0][j]-v)*depth/15.56);
+    near(c.roofHeightAt(...front(6.65,.2)),3.79,.025);
+    near(c.roofHeightAt(...front(8.5,1.4)),4.2,.09);
+    for (let u=3.74;u<12.6;u+=.15) {
+        for (const d of [.03,.48,.76,.79,1.1]) {
+            const height=c.roofHeightAt(...front(u,d));
+            assert.ok(height>=3.05-1e-5 && height<=4.2);
+        }
+    }
     assert.equal(collideOne(c,...bay,.9,.2,2),null);
     assert.ok(collideOne(c,...bay,.9,.2,2.5));
     assert.ok(collideOne(c,...home,.25,.2,1.8));
@@ -126,6 +137,59 @@ test('Bow Lake source dimensions and revised outlines supersede the photographed
     assert.ok(!trial({minH:1}));
     assert.ok(!trial({passages:[{}]}));
     assert.ok(!trial({ring:current.ring.map(([x,z])=>[x,z+.1])}));
+});
+
+test('Concourse B keeps the apron clear under the suspended stair landing and between flights',()=>{
+    const id='w1166103696', b=at(id);
+    const {collision,solid,roof,detail}=lakeHomes(false,[id]);
+    assert.equal(roof.ic,0);
+    for(const m of [solid,detail]){
+        assert.ok(m.ic>0);
+        for(let i=0;i<m.vc*3;i+=3){
+            const [x,y,z]=m.p.subarray(i,i+3);
+            assert.ok(y>=0 && y<=b.h+.001 && pointInPolygon(x,z,b.ring),[x,y,z].join());
+        }
+    }
+    const blocked=(x,z,y=0,height=1.8)=>collision.some(c=>collideOne(c,x,z,.2,y,height));
+    assert.ok(!blocked(-1393,892.5));
+    assert.ok(blocked(-1393,892.5,3.99,.1));
+    assert.ok(!blocked(-1393,892.5,4.26));
+    assert.ok(blocked(-1395.28,892.5,4.26));
+    assert.ok(!blocked(-1391.1,892.5,0,7));
+    for(const z of [885.4,899.8]){
+        assert.ok(!blocked(-1391,z));
+        assert.ok(blocked(-1391,z,1.95,.1));
+    }
+    const steps=collision.filter(c=>c.minHeightAt && c.hw>.5);
+    assert.equal(steps.length,4);
+    for(const c of steps){
+        const direction=c.roofHeightAt(c.x,c.z+c.hd)>c.roofHeightAt(c.x,c.z-c.hd)?1:-1;
+        const [start,n]=c.y1<3?[0,13]:[2.18,12];
+        const dz=2*c.hd/n*direction;
+        for(let i=0;i<n;i++){
+            const z=c.z-direction*c.hd+(i+.5)*dz, y=start+(c.y1-start)*(i+1)/n;
+            near(c.roofHeightAt(c.x,z),y);
+            assert.ok(collideOne(c,c.x,z,.01,y-.01,.02));
+            assert.equal(collideOne(c,c.x,z,.01,y+.01,.02),null);
+            assert.equal(collideOne(c,c.x,z,.01,y-.55,.08),null);
+        }
+    }
+});
+
+test('Concourse B reverts to the standard extrusion if the assessed outline or source data changes',()=>{
+    const b=at('w1166103696');
+    const cell={solid:new MeshBuilder(true),detail:new MeshBuilder()};
+    const trial=(change,tags)=>emitConcourseBStairs({...b,...change},cell,[],tags);
+    assert.ok(!trial({sourceId:'w1167169467'}));
+    assert.ok(!trial({ring:b.ring.map(([x,z])=>[x+.1,z])}));
+    assert.ok(!trial({minH:1}));
+    assert.ok(!trial({sourceColour:'#dfdfdf'}));
+    assert.ok(!trial({passages:[{}]}));
+    assert.ok(!trial({},{building:'roof'}));
+    assert.ok(!trial({},{height:'6.8'}));
+    assert.ok(!trial({roofProfile:{...b.roofProfile,originalOSM:{'roof:shape':'hipped'}}}));
+    assert.equal(cell.solid.ic+cell.detail.ic,0);
+    assert.ok(trial({},{building:'yes'}));
 });
 
 test('SeaTac sections agree with the survey and produce valid roofs and colliders', () => {
@@ -161,6 +225,17 @@ test('SeaTac sections agree with the survey and produce valid roofs and collider
         assert.deepEqual(p.raw,before.raw);
         assert.deepEqual(p.originalOSM,before.originalOSM);
         assert.ok(validRoofProfile(p,b.h,b.minH),id);
+        if (id==='w1166103696'){
+            // This profile records the frame's upper envelope. The stairs
+            // have many short colliders and no single solid box or roof.
+            const parts=collision.filter(c=>c.sourceId===id);
+            near(Math.max(...parts.map(c=>c.y1)),b.h);
+            for(const part of parts){
+                assert.ok(part.y0>=0 && part.y1>part.y0 && part.y1<=b.h);
+                assert.ok(part.poly.every(([x,z])=>pointInPolygon(x,z,b.ring)));
+            }
+            continue;
+        }
         assert.equal(c.y1,b.h,id);
         const mesh = roofMesh(b.ring,b.holes,p,triangulate);
         assert.ok(mesh.faces.length,id);
@@ -206,11 +281,37 @@ test('18113 low gable and south cover keep both the original walls and an open b
     const cover=collision.find(c=>c.canopy);
     near(cover.y0,2.39);
     near(cover.y1,2.55);
-    assert.equal(propColl.length,3);
+    assert.equal(propColl.filter(p=>p.kind==='canopy-support').length,3);
+    assert.equal(propColl.filter(p=>p.kind==='side-porch' && p.sourceId===b.sourceId).length,1);
     assert.ok(propColl.every(p=>pointInPolygon(p.x,p.z,cover.poly)));
+    const porch=propColl.find(p=>p.kind==='side-porch');
+    assert.ok(collideOne(porch,porch.x,porch.z,.2,.2,1.8));
+    const [a,c,,d] = cover.poly;
+    for (let i=0; i<20; i++) {
+        const lane=a.map((n,k)=>n+(c[k]-n)*i/20+(d[k]-n)*.64);
+        for(const obs of propColl) assert.equal(collideOne(obs,...lane,.85,.2,1.8),null);
+    }
     assert.equal(collideOne(cover,cover.x,cover.z,.8,.24,2),null);
     assert.ok(collideOne(cover,cover.x,cover.z,.8,.24,2.3));
     assert.ok(!lakeHomes(true,ids).collision.some(c=>c.canopy));
+    assert.equal(lakeHomes(true,ids).propColl.length,0);
+});
+
+test('18109 and 18113 keep separate measured siding tones and street details',()=>{
+    for (const [id,colour,detailHeight] of [['w647217422','#6e7e8c',3.87],['w647216805','#718796',3.04]]) {
+        const {solid,detail,roof}=lakeHomes(false,[id]);
+        const swatch=rgb(colour);
+        let walls=0,trim=false;
+        for (const m of [solid,detail,roof]) {
+            assert.ok(m.ic && m.p.subarray(0,m.vc*3).every(Number.isFinite));
+            for(let k=0;k<m.vc*3;k+=3) {
+                if (m===solid && swatch.every((n,i)=>m.c[k+i]===n)) walls++;
+                if (m!==roof && Math.abs(m.p[k+1]-detailHeight)<.001) trim=true;
+            }
+        }
+        assert.ok(walls>=8 && trim,id);
+        assert.ok((solid.ic+roof.ic+detail.ic)/3<1650,id);
+    }
 });
 
 test('SeaTac service structures retain their source rings without fabricated tenants',()=>{
@@ -234,6 +335,46 @@ test('SeaTac service structures retain their source rings without fabricated ten
     fitSeatacService(key,[probe],{[link.sourceId]:{'roof:shape':'gabled'}});
     assert.equal(probe.seatacService,undefined);
     assert.equal(probe.roofProfile,orig);
+});
+
+test('Washington Memorial yard separates the two stacks from the roof and retains the flat service roof',()=>{
+    const ids=['w647566885','w1299559359'];
+    const {bRecs:[west,east],propColl,collision,solid,roof}=lakeHomes(false,ids);
+    for (const b of [west,east]){
+        assert.equal(b.style,'plain',b.sourceId);
+        assert.equal(b.seatacService,b.ring);
+        assert.equal(b.reviewedColour,undefined);
+        assert.equal(b.ring,data.buildingFootprints[b.i]);
+        assert.ok(validRoofProfile(b.roofProfile,b.h,b.minH));
+        const c=collision.find(c=>c.sourceId===b.sourceId);
+        assert.equal(c.poly,b.ring);
+        near(c.roofHeightAt(...b.c),b.h);
+        near(c.roofHeightAt(...b.ring[0]),b.roofProfile.eavesM,.02);
+        for(const change of [{sourceRoofColour:'#ccc'},{ring:b.ring.map(([x,z])=>[x-.1,z])},{}]){
+            const probe={...b,style:'house',seatacService:undefined,...change,
+                roofProfile:b===west?{...b.roofProfile,riseM:.7,eavesM:3.7}:b.roofProfile};
+            const tags=Object.keys(change).length?{}:{[b.sourceId]:{'roof:height':'1.3'}};
+            fitSeatacService(key,[probe],{},tags);
+            assert.equal(probe.seatacService,undefined);
+            assert.equal(probe.style,'house');
+        }
+    }
+    assert.equal(east.roofColour,'#b7b2ac');
+    assert.equal(east.roofProfile.shape,'flat');
+    assert.equal(west.roofProfile.riseM,1.3);
+    assert.deepEqual(propColl.map(c=>c.y1),[6.3,6.1]);
+    for(const stack of propColl){
+        assert.equal(stack.kind,'roof-stack');
+        assert.equal(stack.sourceId,ids[0]);
+        assert.equal(collideOne(stack,stack.x,stack.z,.1,.1,1.8),null);
+        assert.ok(collideOne(stack,stack.x,stack.z,.1,stack.y1-.05,.2));
+        assert.equal(collideOne(stack,stack.x,stack.z,.1,stack.y1+.05,.2),null);
+        for (let i=0;i<16;i++){
+            const u=stack.x+Math.cos(i*Math.PI/8)*stack.r,v=stack.z+Math.sin(i*Math.PI/8)*stack.r;
+            assert.ok(pointInPolygon(u,v,west.ring));
+        }
+    }
+    for(const m of [solid,roof]) assert.ok(m.ic && m.p.subarray(0,m.vc*3).every(Number.isFinite));
 });
 
 test('Hilton Cascade link slopes west above the two passage bands',()=>{

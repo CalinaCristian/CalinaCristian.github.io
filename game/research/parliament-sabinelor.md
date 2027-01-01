@@ -2,7 +2,8 @@
 
 [OSM way 860666091](https://www.openstreetmap.org/way/860666091) is an
 L-shaped outline in the Parliament background, near 44.42158, 26.07968.
-It carries five levels. The game has no supported colour for it.
+It carries five mapped levels. A [later terrace photograph](gheorghieni-36.md)
+shows exposed warm grey concrete on the unfinished frame.
 
 The [Sabinelor view](https://www.mapillary.com/app/?pKey=298073938562770&focus=photo)
 looks past a nearer building and gateway. The pale apartment entrance on
@@ -26,9 +27,9 @@ west to east, the frames checked were
 [Esri Wayback north](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189784/300125)
 and [south](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189785/300125)
 help locate the site but projecting a roof or slab colour down the walls
-would be speculative. A later, oblique view from the eastern neighbour
-showing the long east return and the shorter south face would help resolve
-the match. Keep the original volume and leave the swatch unassigned.
+would be speculative. The [view from the adjoining terrace at number 34](https://www.czv.ro/apartament-2-camere-de-vanzare-p-ta-arsenalului-bucuresti-co-48813/)
+in photo 23 resolves the upper decks and the low walls at the south.
+The [construction-stage profile](gheorghieni-36.md) leaves the OSM source intact.
 
 ## Parcel check
 

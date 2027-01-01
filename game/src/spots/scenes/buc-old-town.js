@@ -40,6 +40,7 @@ import { gemenii } from './gemenii.js';
 import { centralFronts } from './central-offices.js';
 import { domnitaAnastasia, domnitaWays } from './domnita-anastasia.js';
 import { prepareEforie } from './eforie-balconies.js';
+import { prepareCityHall } from './cismigiu-city-hall.js';
 import { prepareSplai } from './splai-petrom.js';
 import { withColtea } from './coltea.js';
 import { withNifon } from './nifon.js';
@@ -56,6 +57,7 @@ import { prepareDoamnei } from './doamnei.js';
 import { prepareFilitti } from './filitti.js';
 import { cornerTerrain, prepareUniriiCorners } from './unirii-corners.js';
 import { prepareTonitza } from './tonitza.js';
+import { prepareTonitzaCec, prepareSplaiShop, splaiFrontage } from './tonitza-cec.js';
 import { addSlanicGate } from './old-town-slanic-gate.js';
 import { prepareUniversitySteps } from './university-steps.js';
 import { prepareMosilorEnclosure } from './mosilor-enclosure.js';
@@ -240,6 +242,8 @@ export default {
         const finishMosilor = prepareMosilorEnclosure(ctx);
         const finishBloc110 = prepareBloc110(ctx);
         const finishDoamnei = prepareDoamnei(ctx);
+        const finishTonitzaCec = prepareTonitzaCec(ctx);
+        const finishSplaiShop = prepareSplaiShop(ctx);
         // most old-town buildings have no height in OSM: 2–5 storeys (uneven skyline), lantern-lit ground floors
         for (const bd of d.buildings) {
             if (bd.part || bd.h || bd.lv || bd.estimatedHeight || bd.estimatedLevels ||
@@ -303,12 +307,17 @@ export default {
         // The far crop bisects the tracks by the surveyed Moșilor frontage.
         // Finish these short mapped runs, including the footway at the doors.
         ctx.roadOpts.detailWays = new Set(['w236434387','w236434681','w236434386',...domnitaWays]);
+        const finishCityHall = prepareCityHall(ctx);
+        if (finishTonitzaCec) splaiFrontage(ctx);
         if (finishBloc110) for (const id of ['w23485337','w23484595','w690300601','w305920984']) ctx.roadOpts.detailWays.add(id);
         const finishSplai = prepareSplai(ctx);
         // The narrow walk at 62–68 has bollards. Keep inferred trees
         // out of its shop doors. Preserve all source trees.
         const shop=d.buildings.find(b=>b.id==='w1111615327' && b.estimatedHeight===10);
-        const keepStreetTree=shop ? t=>distPolyline(t.x,t.z,[shop.poly[0],shop.poly[1]]).d>4 : null;
+        // The paved entrance to the parking yard is clear in the street panorama.
+        // This filter only affects generated rows. Mapped trees stay in place.
+        const keepStreetTree=t=>(!shop || distPolyline(t.x,t.z,[shop.poly[0],shop.poly[1]]).d>4) &&
+            !(finishTonitzaCec && t.x>=-97 && t.x<=-85 && t.z>=165 && t.z<=175);
         const finishHanulVerde = prepareHanulVerde(ctx);
         const finishFranceza = prepareFranceza(ctx);
         const finishCrossings = prepareCrossings(ctx);
@@ -371,6 +380,7 @@ export default {
         centralFronts(ctx);
         domnitaAnastasia(ctx);
         finishEforie?.();
+        finishCityHall?.();
         finishFranceza?.();
         if (hirschorn) hirschornScreen(ctx,hirschorn);
         if (passage) covaciThirteen(ctx,passage);
@@ -451,6 +461,8 @@ export default {
         filitti?.finish(signs);
         corners?.finish(signs);
         tonitza.finish(signs);
+        finishTonitzaCec?.(signs);
+        finishSplaiShop?.();
         smardan.finish(signs);
         lipscani.finish(signs);
         if (caruB) signs.push({ x: -111, y: g.heightAt(-111, -71.5) + 5.4, z: -71.4, yaw: 0, w: 6.2, h: 1.0, text: "CARU' CU BERE", bg: '#2a1d14', fg: '#e8c870', font: (q) => `700 ${q}px "Times New Roman", serif` });

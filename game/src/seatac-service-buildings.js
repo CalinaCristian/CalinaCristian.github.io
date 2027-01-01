@@ -3,10 +3,14 @@ import { rgb, shadeRgb } from './geobuild.js';
 import { ringArea } from './building-parts.js';
 import { roofMesh } from './building-roofs.js';
 import { triangulate } from './triangulate.js';
+import { emitB11 } from './seatac-b11.js';
 
 const link = 'w1340862557';
 const cascade = 'w1035290129';
+const stacked = 'w647566885', yard = 'w1299559359';
 const plans = {
+    [stacked]:[[-755.794,-627.896],[-757.827,-638.009],[-765.204,-636.564],[-763.171,-626.451]],
+    [yard]:[[-745.820,-637.342],[-737.539,-637.209],[-737.351,-648.689],[-745.632,-648.822]],
     [cascade]:[[-636.56,603.27],[-636.63,630.92],[-634.48,630.93],[-634.47,628.78],[-634.46,626.91],[-634.35,603.26]],
     [link]:[[-1431.96,988.32],[-1450.63,988.39],[-1467.62,994.99],[-1490.89,994.83],
         [-1490.91,998.44],[-1467.32,998.59],[-1449.47,991.99],[-1431.97,991.99],[-1431.96,990.14]],
@@ -25,7 +29,22 @@ export function fitSeatacService(key,records,tags,supplement) {
         if ([p.raw,p.originalOSM,tags?.[id],supplement?.[id]].some(t => t &&
             ((t.building && t.building!=='yes') || (t['building:levels'] && (id!==link || t['building:levels']!=='1')) ||
              Object.keys(t).some(k=>/^(height$|min_height$|roof:|building:(min_level|part)$|shop$)/.test(k))))) continue;
-        if (id === link) {
+        if (id===stacked || id===yard) {
+            if (p.heightSource!=='LiDAR estimate' || !b.reviewedHeight || b.levels!==1 ||
+                b.style!=='house' || b.overlapCut || b.shop || b.sourceRoofColour || b.sourceColour ||
+                b.reviewedColour || p.totalM!==b.h) continue;
+            if (id===stacked) {
+                if (p.shape!=='gabled' || b.h!==4.4 || p.riseM!==.7) continue;
+                // Steeper gable from two full transverse sections. The flues
+                // above this roof have their own colliders. See seatac-memorial.md.
+                b.roofProfile={...p,riseM:1.3,eavesM:3.1};
+            } else {
+                if (p.shape!=='flat' || b.h!==4 || p.riseM!==0) continue;
+                b.roofColour ||= '#b7b2ac';
+            }
+            b.style='plain';
+            b.reviewedNoShopfront=true;
+        } else if (id === link) {
             // The single tagged storey is 3.2 m in the district. Only the inferred
             // 1.77 m residential pyramid above it conflicts with the measured roof.
             if (p.heightSource!=='OSM building:levels estimate' || p.raw?.['building:levels']!=='1' ||
@@ -112,16 +131,42 @@ function cascadeLink(b,mb,col) {
     return roofMesh(ring,b.holes,p,triangulate);
 }
 
-export function emitSeatacService(b,mb,col) {
+// Both round roof openings remain visible in 2019 and 2025. The 2021
+// cloud resolves the rim elevations. Keep their dark interiors recessed.
+function roofStacks(b,mb,propColl) {
+    const [u,v]=b.roofProfile.axis, metal=rgb('#979c99'), lip=rgb('#c8c7bd'), dark=rgb('#363a39');
+    for(const [across,along,r,top] of [[-1.03,-2.12,.58,6.3],[1.92,-2.99,.50,6.1]]) {
+        const x=b.c[0]+u*across-v*along, z=b.c[1]+v*across+u*along;
+        const point=(i,r,h)=>[x+r*Math.cos(i*Math.PI/8),h,z+r*Math.sin(i*Math.PI/8)];
+        const low=b.roofProfile.eavesM;
+        for(let i=0;i<16;i++){
+            const a=(i+.5)*Math.PI/8, nx=Math.cos(a), nz=Math.sin(a);
+            const side=(radius,h0,h1,c,n=1)=>mb.face4(point(i,radius,h0),point(i+1,radius,h0),
+                point(i+1,radius,h1),point(i,radius,h1),c,[n*nx,0,n*nz]);
+            side(r,low,top-.11,metal);
+            side(r,top-.11,top,lip);
+            side(r*.56,top-.41,top,dark,-1);
+            mb.face4(point(i,r,top),point(i+1,r,top),point(i+1,r*.56,top),point(i,r*.56,top),lip,[0,1,0]);
+            mb.face3([x,top-.41,z],point(i,r*.56,top-.41),point(i+1,r*.56,top-.41),dark,[0,1,0]);
+        }
+        propColl.push({x,z,r,hw:r,hd:r,minH:low,y0:low,h:top,y1:top,angle:0,
+            sourceId:b.sourceId,kind:'roof-stack',prop:true,estimated:true});
+    }
+}
+
+export function emitSeatacService(b,mb,col,propColl) {
+    if (b.sourceId===link && b.seatacService===b.ring) return emitB11(b,mb);
     if (b.sourceId===cascade) return cascadeLink(b,mb,col);
-    const {ring,h,sourceId:id} = b;
+    const {ring,sourceId:id} = b;
+    const h=b.roofProfile.eavesM;
+    if (id===stacked) roofStacks(b,mb,propColl);
     const sign = Math.sign(ringArea(ring)), containers = id==='w1276579146';
     const edge = shadeRgb(col,.7), joint = shadeRgb(col,.5), trim = shadeRgb(col,1.2);
     for (const [i,[x,z]] of ring.entries()) {
         const [u,v] = ring[(i+1)%ring.length];
         const dx=u-x, dz=v-z, length=Math.hypot(dx,dz), nx=sign*dz/length, nz=-sign*dx/length;
         const band = (t0,t1,y,top,c) => mb.wall(x+t0*dx,z+t0*dz,x+t1*dx,z+t1*dz,y,top,nx,nz,c);
-        const width = containers ? (i%2 ? .31 : length/2) : id===link ? 2.4 : 3.4;
+        const width = containers ? (i%2 ? .31 : length/2) : 3.4;
         const n=Math.max(1,Math.round(length/width));
         band(0,1,0,.18,edge);
         band(0,1,h-.19,h-.13,joint);

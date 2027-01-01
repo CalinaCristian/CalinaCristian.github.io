@@ -45,12 +45,16 @@ function fits(b,site) {
 }
 
 export function fitBravern(buildings,data) {
+    const retail = buildings.find(b=>b?.sourceId==='w99884990');
+    if (retail && !retail.skip && retail.h===7.4 && data.buildingAssemblies?.[retail.i]?.geometry?.signature==='h1:1eb5de1c829306')
+        fitReturns(buildings,retail.assembly,plant);
     const base = buildings.find(b=>b?.sourceId==='w57883221');
     if (!base?.skip || data.buildingAssemblies?.[base.i]?.geometry?.signature!=='h1:09660d7a91b5cd') return;
     const pair = [south,north].map(site=>buildings.find(b=>b?.sourceId===site.id));
     if (!pair[0]?.assembly || pair[0].assembly!==pair[1]?.assembly || !fits(pair[0],south) || !fits(pair[1],north)) return;
     for (const part of cornerParts)
         fitCorner(buildings.find(b=>b?.sourceId===part.id),pair[0].assembly,part);
+    fitReturns(buildings,pair[0].assembly,returns);
     for (const [i,b] of pair.entries()) {
         b.bravern = i===0 ? south : north;
         b.h = top.at(-1);
@@ -113,6 +117,100 @@ function balcony(mb,ring,sign,stack,k,pane) {
         edge.strip(0,1,y+1.05,y+1.12,frame);
     }
     horizontal(hi,-1);
+}
+
+// The two equipment enclosures stand on the same retail deck. Absolute
+// elevations vary with grade, so transfer only their surveyed rise over it.
+const plant = [
+    {id:'w1474780187',area:194.1757,levels:3,h:10.6,top:14.5,louvres:true,faces:[7.4,7.4,7.4,7.4]},
+    {id:'w1474780188',area:95.8211,levels:3,h:10.6,top:11.3,faces:[7.4,7.4,7.4,7.4]},
+];
+const returns = [
+    {id:'w1474780180',area:10.7126,levels:4,h:13.8,faces:[null,null,null,null,.18,.18,7.2,7.2]},
+    {id:'w1474780181',area:193.7187,levels:5,h:17,faces:[null,7.2,13.8,13.8,13.8,13.8,.18,.18,.18,.18,.18,.18,.18,.18]},
+];
+
+function fitReturns(buildings,assembly,parts) {
+    if (!assembly) return;
+    for (const part of parts) {
+        const b = buildings.find(o=>o?.sourceId===part.id);
+        const p = b?.roofProfile, walls = b?.assemblySurface?.walls;
+        if (!b || b.assembly!==assembly || b.skip || b.overlapCut || b.name || b.minH || b.sourceColour ||
+            b.sourceRoofColour || b.sourceSurface || b.reviewedHeight || b.holes.length || b.passages?.length ||
+            b.canopy || b.levels!==part.levels || b.h!==part.h || b.flags!==(part.top ? 1 : 17) ||
+            b.roof!=='flat' || p?.shape!=='flat' || p.heightSource!=='OSM building:levels estimate' ||
+            Math.abs(p.totalM-part.h)>1e-6 || p.riseM || [p.raw,p.originalOSM].some(tags=>
+                Object.keys(tags || {}).some(k=>k!=='building:levels' && k!=='roof:shape')) ||
+            Math.abs(Math.abs(ringArea(b.ring))-part.area)>.001 || b.ring.length!==part.faces.length ||
+            walls?.length!==part.faces.length || !part.faces.every((base,k)=>base===null ? !walls[k].length :
+                walls[k].length===1 && walls[k][0].t0<1e-7 && walls[k][0].t1>1-1e-7 &&
+                walls[k][0].y0===base && Math.abs(walls[k][0].y1-part.h)<1e-6)) continue;
+        b.bravern = part;
+        if (part.top) {
+            b.h = part.top;
+            b.reviewedHeight = true;
+            b.roofProfile = {...p,eavesM:b.h,totalM:b.h,heightSource:'LiDAR estimate'};
+            b.assemblySurface = {...b.assemblySurface,walls:walls.map(([w])=>[{...w,y1:b.h}])};
+        }
+    }
+}
+
+function podium(mb,b) {
+    const {ring,h,bravern:part} = b, sign = Math.sign(ringArea(ring));
+    const surveyed = WALL_TONES[b.sourceId];
+    const col = surveyed ? rgb(surveyed) : part.top ? rgb('#aca599') : spandrel;
+    for (const [k,segments] of b.assemblySurface.walls.entries()) {
+        if (!segments.length) continue;
+        const lo = segments[0].y0;
+        const edge = frontage(mb,ring[k],ring[(k+1)%ring.length],sign);
+        const band = (bottom,top,tone)=>edge.strip(0,1,bottom,top,tone);
+        if (part.top) {
+            const cap = h-.2, line = part.louvres ? 11.3 : cap;
+            band(lo,lo+.2,metal);
+            const n = Math.round(edge.len/1.9);
+            for (let j=0;j<n;j++) {
+                edge.strip(j/n,(j+.025)/n,lo+.2,line,shadeRgb(col,.64));
+                edge.strip((j+.025)/n,(j+1)/n,lo+.2,line,col);
+            }
+            if (part.louvres) for (let j=0;j<7;j++) {
+                const y = line+(cap-line)*j/7;
+                band(y,y+.27,shadow);
+                band(y+.27,line+(cap-line)*(j+1)/7,metal);
+            }
+            band(cap,h,frame);
+        } else {
+            // The five-level return shares its first four steps with the
+            // narrow L-shaped part. Keep the hidden walls completely open.
+            if (lo<7.2) band(lo,7.2,stone);
+            for (let y=Math.max(lo,7.2);y<h-.01;y+=3.3) {
+                const upper = Math.min(y+3.3,h);
+                if (edge.len<2 || part.levels===4) {
+                    band(y,upper-.12,col);
+                    band(upper-.12,upper,metal);
+                } else {
+                    windows(edge,0,1,y,upper-.38,col,glass,1);
+                    band(upper-.38,upper,col);
+                }
+            }
+        }
+    }
+    const roof = roofMesh(ring,[],b.roofProfile,triangulate);
+    if (part.top) {
+        // Pale perimeter around the dark screen on both orthophoto years.
+        const inset = ring.map(([x,z],i)=>{
+            const along = d=>{
+                const [u,v] = ring[(i+d)%4], len = Math.hypot(u-x,v-z);
+                return [.24*(u-x)/len,.24*(v-z)/len];
+            };
+            const a = along(1), c = along(3);
+            return [x+a[0]+c[0],z+a[1]+c[1]];
+        });
+        const coping = roofMesh(ring,[inset],b.roofProfile,triangulate);
+        const screen = roofMesh(inset,[],b.roofProfile,triangulate);
+        roof.faces = [...coping.faces,...screen.faces];
+        roof.colours = [...coping.faces.map(()=>frame),...screen.faces.map(()=>metal)];
+    }
+    return roof;
 }
 
 const cornerParts = [
@@ -187,6 +285,7 @@ function corner(mb,b) {
 }
 
 export function emitBravern(b,mb) {
+    if (b.bravern.faces) return podium(mb,b);
     if (b.bravern.sides) return corner(mb,b);
     const {stacks,plates} = b.bravern, sign = Math.sign(ringArea(b.ring));
     // The north survey describes the piers. The south survey is the glazing.

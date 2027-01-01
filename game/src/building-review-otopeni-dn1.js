@@ -2,6 +2,37 @@
 // along Calea Bucureștilor. See research/otopeni-dn1.md for the scale checks.
 export const DN1_REVIEW = {
     'bucharest-otopeni': {
+        // Photographed elevations and roof-scale checks in research/otopeni-marasesti.md.
+        w312547041: {
+            h: 5.05, levels: 1, style: 'house', roofShape: 'gabled', riseM: 1.95,
+            roofColour: '#93999a', shopfront: false, unmeasuredRoof: true,
+            note: 'Calea Bucureștilor 182. Single white tier under a red timber gable facing DN1, with a projecting hood at the entry.',
+        },
+        w545777384: {
+            h: 8.5, levels: 2, style: 'house', roofShape: 'hipped', riseM: 2.2,
+            roofColour: '#939395', shopfront: false, unmeasuredRoof: true,
+            note: 'North of the hotel parking at 204. A shuttered upper tier and a covered balcony stand above the fence. One grey hip approximates the paired pitched sections.',
+        },
+        w546176713: {
+            h: 5, levels: 1, style: 'house', roofShape: 'hipped', riseM: 1.6,
+            roofColour: '#b55e49', shopfront: false, sourceType: 'oblique', unmeasuredRoof: true,
+            note: 'Narrow red roof south of Mărășești. The exposed east return below the two vents and the north shadow both suggest a single low tier.',
+        },
+        w546176744: {
+            h: 5.4, levels: 1, style: 'house', roofShape: 'hipped', riseM: 2,
+            roofColour: '#c67d55', shopfront: false, sourceType: 'oblique', unmeasuredRoof: true,
+            note: 'Stepped orange roof between the narrow red hip and the lane. Short shadow on the verge and a low garden projection. Connected pitches simplified to a hip.',
+        },
+        w312546984: {
+            h: 4.9, levels: 1, style: 'house', roofShape: 'hipped', riseM: 1.7,
+            roofColour: '#a0a2a0', shopfront: false, sourceType: 'oblique', unmeasuredRoof: true,
+            note: 'Silver roof west of the red L. A shallow west return, two small vents on the east slope and a short hip at each end.',
+        },
+        w413592035: {
+            h: 9.2, levels: 2, style: 'house', roofShape: 'hipped', riseM: 2.6,
+            roofColour: '#626b69', shopfront: false, sourceType: 'oblique', unmeasuredRoof: true,
+            note: 'Chamfered house south of the lane. Two parallel opening bands on a broad west return under a dark grey roof. A single hip approximates the crossing pitches.',
+        },
         w259171753: {
             h: 6.8, levels: 1, style: 'plain', roof: 'flat',
             note: 'Long showroom hall north of the pedestrian bridge. A glazed entrance and deep advertising fascia occupy one tall tier. The shallow cap is approximated as flat.',

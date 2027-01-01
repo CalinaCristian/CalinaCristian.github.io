@@ -4,11 +4,13 @@ import { triangulate } from './triangulate.js';
 import { rgb } from './geobuild.js';
 import { PIPERA_COURT } from './pipera-court.js';
 import { PIPERA_EAST } from './pipera-east.js';
+import { PIPERA_COURTYARD_ROOFS } from './pipera-courtyard-roofs.js';
 
 export const PIPERA_REVIEW = {
     'bucharest-pipera': {
         ...PIPERA_COURT,
         ...PIPERA_EAST,
+        ...PIPERA_COURTYARD_ROOFS,
         w256525668: {
             h: 11.1, levels: 3, roof: 'flat', unmeasuredRoof: true, sourceType: 'operator', style: 'interwar',
             note: 'Constantin Brâncuși, U-shaped teaching wing beside the road. Three levels above grade.'

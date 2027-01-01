@@ -246,6 +246,17 @@ export const LOOK_REVIEW = {
             note: 'ARCEN 7401. Str. Știrbei Vodă 24. D+P+M. See research/cismigiu-streets.md.' },
         w236193983: { style: 'bloc', levels: 8, h: 25, roofShape: 'hipped', riseM: 2.41, shopfront: false,
             note: 'ARCEN 8490. Ion Brezoianu 53 and 55 (street wing). P+6+1R. See research/cismigiu-streets.md.' },
+        // Address nodes, inventory discrepancies and elevation estimates in research/romana-returns.md.
+        w241942889: { style:'glass', h:18.4, levels:6, roof:'flat', sourceType:'oblique', unmeasuredRoof:true, shopfront:false,
+            note:'Jules Michelet 18. ARCEN 6526 shows three office floors over the entrance and two recessed levels. The listed 13 m matches the front parapet.' },
+        w522204518: { style:'bloc', h:22, levels:7, roof:'flat', sourceType:'arcen', shopfront:false,
+            note:'D. I. Mendeleev 21–25, eastern office wing. ARCEN 5636 shows the lower end wall and seven rows facing the courtyard.' },
+        w245083649: { style:'house', h:7, levels:2, roofShape:'hipped', riseM:1.08, sourceType:'arcen', shopfront:false,
+            note:'Povernei 12, second house. ARCEN 8581. Two floors, timber windows and a dark canopy under the shallow roof.' },
+        w1449310960: { style:'interwar', h:10, levels:3, roof:'flat', sourceType:'arcen', shopfront:false,
+            note:'Intrarea Moneasa 6. ARCEN 7972. Parapet around the stair and individually covered terraces.' },
+        w860294476: { style:'plain', h:19, levels:6, roof:'flat', sourceType:'arcen', shopfront:false,
+            note:'Monetăriei 8. ARCEN 9838, front block. Four ribbons and recessed rooftop above the clinic. Rear block excluded.' },
         // The police report describes the front block only. See research/romana-police.md.
         w171045066: { style: 'glass', levels: 4, h: 15.2, sourceType: 'operator', shopfront: false,
             note: 'Secția 1, Lascăr Catargiu 22. Four levels in the police inauguration report. Curved glass front with a raised entry.' },
@@ -442,7 +453,24 @@ export const LOOK_REVIEW = {
         // ARCEN profiles and photographs in research/romana-unirii-profiles.md.
         w197737747: { style:'eclectic', levels:3, h:11, roofShape:'hipped', riseM:1.6, shopfront:false,
             note:'Coposu 11, ARCEN 13011. Historic Electrecord building inside the court. Two upper floors over the gated entrance.' },
-        w230093249: { style:'eclectic', levels:1, h:4, roofShape:'hipped', riseM:.65, shopfront:false,
+        // See research/mitrita.md. The winter photographs put the eaves
+        // above the inventory heights at 9, 11 and 15. Estimate those from
+        // the mapped frontage and window rows, including the visible attic.
+        w230093250: { style:'eclectic', levels:1, h:4, roofShape:'hipped', riseM:.65, shopfront:false, roofColour:'#853e36', unmeasuredRoof:true,
+            note:'Mitriță St. Constantinescu 5. ARCEN 3760. North pair of windows on the shared elevation with no. 7.' },
+        w230092242: { levels:2, h:10.5, roofShape:'hipped', riseM:2.65, shopfront:false, roofColour:'#494746', unmeasuredRoof:true,
+            note:'Mitriță St. Constantinescu 9. ARCEN 3762. Two floors, balcony and pitched attic above a garden. Height follows the photograph.' },
+        w227681189: { levels:2, h:11.5, roofShape:'hipped', riseM:2.2, shopfront:false, roofColour:'#774638', unmeasuredRoof:true,
+            note:'Mitriță St. Constantinescu 11. ARCEN 3756. Raised basement, two window rows and hipped attic with dormers.' },
+        w227681187: { levels:1, h:5, roofShape:'hipped', riseM:.51, shopfront:false, roofColour:'#665854', unmeasuredRoof:true,
+            note:'Mitriță St. Constantinescu 13. ARCEN 3757. The street house has one storey. The taller extension is behind it.' },
+        w322077724: { levels:2, h:10.3, roofShape:'mansard', riseM:2.15, shopfront:false, roofColour:'#6c524c', unmeasuredRoof:true,
+            note:'Mitriță St. Constantinescu 15. ARCEN 3758. Set back behind a gate. Two residential storeys and a steep dormered roof.' },
+        w1393368223: { style:'interwar', levels:2, h:8, roofShape:'hipped', riseM:.52, shopfront:false, unmeasuredRoof:true,
+            note:'Fetițelor 20. ARCEN 19816. Shallow pitch behind a parapet with round openings and a raised right-hand bay.' },
+        w245117700: { levels:3, h:12, roofShape:'hipped', riseM:2.12, shopfront:false, roofColour:'#a05e4b', unmeasuredRoof:true,
+            note:'Prof. Dr. Mihail Georgescu 19B. ARCEN 17796. Residential building with arched courtyard windows and an attic behind a gated drive.' },
+        w230093249: { style:'eclectic', levels:1, h:4, roofShape:'hipped', riseM:.65, shopfront:false, roofColour:'#853e36', unmeasuredRoof:true,
             note:'Mitriță St. Constantinescu 7, ARCEN 3761. One storey, southern half of the paired façade shared with no. 5.' },
         w322077731: { style:'interwar', levels:2, h:9, roofShape:'hipped', riseM:1.6, shopfront:false,
             note:'Fetițelor 12, corp 2, ARCEN 19803. Two main floors and an attic behind the street wing.' },

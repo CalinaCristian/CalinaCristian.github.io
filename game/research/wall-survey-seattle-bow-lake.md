@@ -76,7 +76,8 @@ change of slope, with a 4.2 m ridge and a lower cover falling from
 3.05 m to 2.66 m. The front and rear measurements differ. Parallel
 roof sections, four supports, 2.47 m clearance and window positions
 are estimates. Cars and pedestrians can pass between the posts and
-the main wall. The game keeps the ordinary residential colour fallback.
+the main wall. The [subsequent sale-photo review](seatac-bow-fronts.md)
+identifies the siding and separates the two forward gables.
 
 ## 18129 and 18133
 

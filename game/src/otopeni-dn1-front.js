@@ -6,6 +6,8 @@ import { triangulate } from './triangulate.js';
 
 const fronts = {
     // left x/z, right x/z, packed vertex count, eaves, top, roof if hipped
+    w312547041: [-597.8106,1012.2014,-598.1913,1022.8589,4,3.1,5.05],
+    w545777384: [-559.2499,813.8752,-536.4878,814.5087,4,6.3,8.5,'hipped'],
     w545777382: [-500.1794,861.4508,-490.6066,861.4508,4,2.75,4.3],
     w312547001: [-538.4785,867.5075,-526.1853,867.7964,6,6.2,8.1],
     w546176723: [-607.5896,1132.7018,-607.7403,1139.6142,4,3.35,5.9],
@@ -84,7 +86,56 @@ export function emitDn1Front(mb,detail,b,{ax,az,bx,bz,L,nx,nz,y0,h},wall,bays){
     };
     panel(0,L,y0,h,0,wall);
     const mid=L/2;
-    if(b.sourceId==='w259171725'){
+    if(b.sourceId==='w312547041'){
+        // DN1 at 182. The red facing is on the gable alone. The roof is
+        // grey and its two pitches descend towards the side boundaries.
+        const red=rgb('#87382f'), beam=rgb('#512f2b');
+        mb.face3(p(.075,h,.023),p(mid,b.h-.045,.023),p(L-.075,h,.023),red,[nx,0,nz]);
+        for(let i=-14;i<=14;i++){
+            const t=mid+i*.34, hi=b.h-roof.riseM*Math.abs(t-mid)/mid-.075;
+            panel(t-.011,t+.011,h,hi,.04,shadeRgb(red,.75));
+        }
+        for(const t of [0,L])mb.face4(p(t,h-.11,.064),p(t,h,.064),p(mid,b.h-.012,.064),
+            p(mid,b.h-.122,.064),beam,[nx,0,nz]);
+        bar(0,L,h-.114,h,.004,.178,beam);
+        panel(mid-.35,mid+.35,4.39,4.62,.057,dark);
+        window(.24*L,1.4,1.08,2.17,beam);
+        const door=.49*L;
+        panel(door-.67,door+.67,y0,2.49,.012,sill);
+        panel(door-.56,door+.56,y0,2.38,.03,beam);
+        panel(door-.43,door+.43,1.02,2.26,.05,glass);
+        const left=door-1.02,right=door+1.02;
+        mb.face4(p(left,2.99,.02),p(right,2.99,.02),p(right,2.62,.83),p(left,2.62,.83),metal,[0,1,0]);
+        bar(left,right,2.52,2.62,.76,.83,red);
+        for(const t of [left+.11,right-.11])bar(t-.047,t+.047,y0,2.58,.64,.74,beam);
+        // Drooping tricolour on the right of the entrance.
+        const colours=['#324d8a','#eac245','#bf363e'];
+        for(let i=0;i<3;i++){
+            const t=door+.43+.195*i;
+            const cloth=[p(t,2.87-.055*i,.86),p(t+.195,2.815-.055*i,.86),
+                p(t+.12,1.48-.055*i,.96),p(t-.075,1.535-.055*i,.96)];
+            mb.face4(...cloth,rgb(colours[i]),[nx,0,nz]);
+            mb.face4(...cloth,rgb(colours[i]),[-nx,0,-nz]);
+        }
+    }else if(b.sourceId==='w545777384'){
+        // The operator's view from the barrier sees the western end of
+        // this elevation. Keep the lower elevation behind the hedge plain.
+        const trim=rgb('#914739'), shutter=rgb('#805c49');
+        bar(0,L,h-.136,h,.003,.258,trim);
+        const left=1.09,right=5.95;
+        window(2.35,1.55,3.35,5.35,sill);
+        window(4.57,1.85,3.96,5.35,sill);
+        panel(6.24,7.42,4.02,5.35,.042,shutter);
+        for(let i=1;i<8;i++)panel(6.24,7.42,4.02+i*.159,4.044+i*.159,.061,dark);
+        bar(left,right,3.06,3.25,.003,.998,sill);
+        for(const t of [left+.12,right-.12])bar(t-.065,t+.065,3.25,5.6,.825,.955,sill);
+        bar(left,right,5.6,5.74,.003,1.02,trim);
+        for(let i=0;i<=12;i++){
+            const t=left+.18+(right-left-.36)*i/12;
+            panel(t-.026,t+.026,3.25,4.09,.967,sill);
+        }
+        for(const y of [3.59,4.09])bar(left,right,y,y+.046,.941,.998,sill);
+    }else if(b.sourceId==='w259171725'){
         // West elevation beside the unfinished frame. The upper pair
         // continues into the gable above inward-facing balcony doors.
         const base=shadeRgb(wall,.91),pipe=rgb('#6b3c34');

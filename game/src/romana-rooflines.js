@@ -8,6 +8,7 @@ import { triangulate } from './triangulate.js';
 import { pointInPolygon } from './util.js';
 import { bastilieiPlans } from './bastiliei-houses.js';
 import { bastilieiFront } from './bastiliei-fronts.js';
+import { emitRomanaReturns } from './romana-returns.js';
 
 const plans = {
     ...bastilieiPlans,
@@ -124,6 +125,7 @@ function sameOutline(plan,ring) {
 
 export function emitRomanaRoofs(b, mb, trim, colour, shopTop) {
     const plan = plans[b.sourceId], ring = b.ring, p = b.roofProfile;
+    if (!plan && !shopTop) return emitRomanaReturns(b,mb,trim,colour);
     if (!plan || !b.reviewedHeight || b.sourceColour || b.sourceRoofColour || b.minH || b.assembly ||
         b.passages?.length || b.passageSolids || b.holes?.length || !!b.overlapCut !== !!plan.residual ||
         p?.heightSource !== 'ARCEN inventory estimate' || p.totalM !== b.h ||

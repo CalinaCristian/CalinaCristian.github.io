@@ -24,6 +24,74 @@ function records() {
     return [{i:index,sourceId:data.buildingIds[index],skip:true},...pair];
 }
 
+function podiumRecords() {
+    const all = records();
+    for (const id of ['w57883221','w99884990']) {
+        const index = data.buildingIds.indexOf(id), spec = data.buildingAssemblies[index];
+        // Residential outline is replaced. Retail outline stays as the deck
+        // and takes the first slot in its baked wall and roof surfaces.
+        const deck = id==='w99884990', group = deck ? [] : all[1].assembly;
+        if (deck) {
+            const base = {i:index,sourceId:id,h:data.buildings[index][1]/10,assembly:group};
+            all.push(base);
+            group.push(base);
+        }
+        for (const i of spec.parts) {
+            const sourceId = data.buildingIds[i];
+            if (!['w1474780180','w1474780181','w1474780187','w1474780188'].includes(sourceId)) continue;
+            const p = data.buildings[i], ordinal = spec.parts.indexOf(i)+Number(deck);
+            const b = {i,sourceId,assembly:group,ring:structuredClone(data.buildingFootprints[i]),
+                h:p[1]/10,levels:p[6],flags:p[5],roof:data.roofs[p[3]],holes:[],
+                roofProfile:structuredClone(data.buildingRoofProfiles[i]),
+                assemblySurface:geometrySurface(spec.geometry.surfaces[ordinal],data.buildingGeometryPoints)};
+            group.push(b);
+            if (deck) all.push(b);
+        }
+        if (!deck) all.push(...group.slice(4));
+    }
+    return all;
+}
+
+test('Bravern keeps the party walls open and steps the two roof screens above their own deck',()=>{
+    const group = podiumRecords(), mesh = new MeshBuilder(true);
+    fitBravern(group,data);
+    for (const [sourceId,height] of Object.entries({
+        w1474780180:13.8,w1474780181:17,w1474780187:14.5,w1474780188:11.3,
+    })) {
+        const b = group.find(o=>o.sourceId===sourceId);
+        assert.equal(b.bravern.id,sourceId);
+        assert.equal(b.h,height);
+        assert.ok(validRoofProfile(b.roofProfile,height));
+        const first = mesh.vc;
+        const roof = emitBravern(b,mesh);
+        const area = roof.faces.reduce((s,f)=>s+Math.abs(ringArea(f.map(([x,,z])=>[x,z]))),0);
+        assert.ok(Math.abs(area-Math.abs(ringArea(b.ring)))<.01);
+        assert.ok(roof.faces.flat().every(([,y])=>y===height));
+        assert.equal(roof.heightAt(...b.ring[0]),height);
+        const verts = mesh.p.subarray(first*3,mesh.vc*3);
+        assert.ok(verts.length && verts.every(Number.isFinite));
+        if (b.bravern.top) {
+            assert.equal(b.roofProfile.heightSource,'LiDAR estimate');
+            assert.ok(b.assemblySurface.walls.flat().every(w=>w.y0===7.4 && w.y1===height));
+            assert.ok(verts.every((v,k)=>k%3!==1 || v>=7.399 && v<=height+.001));
+            assert.equal(roof.faces.length,roof.colours.length);
+        }
+        if (sourceId==='w1474780180') assert.ok(b.assemblySurface.walls.slice(0,4).every(w=>!w.length));
+        if (sourceId==='w1474780181') assert.ok(b.assemblySurface.walls.slice(2,6).every(w=>w[0].y0===13.8));
+    }
+    assert.ok(mesh.ic/3<650);
+});
+
+test('Bravern leaves changed levels, names, party walls and directly surveyed roofs intact',()=>{
+    const group = podiumRecords();
+    group.find(o=>o.sourceId==='w1474780180').assemblySurface.walls[6][0].y0 = 6;
+    group.find(o=>o.sourceId==='w1474780181').levels++;
+    group.find(o=>o.sourceId==='w1474780187').name = 'New tenant';
+    group.find(o=>o.sourceId==='w1474780188').roofProfile.raw.height = '12';
+    fitBravern(group,data);
+    assert.ok(group.filter(b=>b.sourceId.startsWith('w147478018')&&b.levels<28).every(b=>!b.bravern));
+});
+
 test('Both residential plates follow their OSM rings and the south arcade stays open',()=>{
     const buildings = records(), [,south,north] = buildings;
     const before = structuredClone(buildings);

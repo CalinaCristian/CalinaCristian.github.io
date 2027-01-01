@@ -37,7 +37,31 @@ toward MoPOP. The original OSM platform polygons and the deck height of
 
 The letter shapes, spacing, sheet thickness, rib spacing, machine and
 gate dimensions and finish colours are estimates from these views. No
-interior of a booth or working fare service is implied. The station is
-open-sided. The booth's white lower wall and the pale edge of the eave
-do not supply a wall colour for the whole OSM outline. This entry remains
-outside the verified wall total.
+interior of a booth or working fare service is implied. The passenger
+platforms stay open. The booth and eave colours apply only to those features.
+
+## Lower level under the south platform
+
+Seattle's [designation report, pages 14–15](https://www.seattle.gov/Documents/Departments/Neighborhoods/HistoricPreservation/Landmarks/RelatedDocuments/seattle-monorail-designation.pdf#page=14)
+describes a second level below the platforms. Its open repair bays have
+concrete enclosure walls and rooms at the west end. A separate building
+across the walkway housed the original Alweg offices.
+
+Two views by donkey on Mapillary on 7 February 2016 UTC look west along
+the southern guideway. In the [approach view](https://www.mapillary.com/app/?pKey=962465861169688&focus=photo),
+the pale grey wall is on the left below the deck, behind the blue steel.
+The yellow line and crossing bars lie to the right of the beam. The
+[closer view](https://www.mapillary.com/app/?pKey=1018752671991383&focus=photo)
+shows the door and a small red fixture against the wall. The
+[Monorail Society view looking in from the west](https://www.monorails.org/tMspages/Seattlepix4.html)
+also shows light blocks and blue-green metal. The survey swatch estimates
+this shaded concrete only. Neither the booth nor the adjoining building
+supplied the colour.
+
+The game follows the outer edge of platform 333355315 with an inset wall
+under the slab. Its offset, door position, lighting, spacing of the steel
+supports and painted lines are estimates. Existing terrain hides the
+western part near the concourse. The repair interiors and west offices
+are outside the model. The six waiting passengers stand on the island
+platform at deck height. Terrain-following pedestrians no longer use the
+platform perimeters and centreline as walks through the maintenance level.

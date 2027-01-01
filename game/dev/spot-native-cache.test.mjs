@@ -372,6 +372,16 @@ for (const {id,scene} of SPOTS_ALL) {
             const b = spot.ctx.extras.buildings;
             assert.equal(b.sourceGeometry.cacheHit,true,'Rebake the visit with tourist-source-bake.cjs');
             assert.ok(b.geometryCache === shipped);
+            if(scene==='cismigiu'||scene==='buc-old-town'){
+                const hall='w198362240';
+                assert.equal(spot.scene.getObjectByName('cismigiu-city-hall').userData.source,hall);
+                assert.ok(!shipped.volumes.some(v=>v.source===hall));
+                const source=data.buildings.find(v=>v.id===hall);
+                const {datum}=sourceRecord(source,0,spot.ctx.ground);
+                const solids=spot.ctx.colliders.filter(v=>v.source===hall);
+                assert.deepEqual(solids.map(v=>v.poly),[source.poly]);
+                assert.ok(Math.abs(solids[0].y1-datum-38.86)<.001);
+            }
             if (scene === 'fremont-troll') {
                 for (const [source, height] of [['w234934665',3], ['w234934668',4.5], ['w234934671',4.5]]) {
                     const volumes = shipped.volumes.filter(v => v.source === source);
@@ -462,7 +472,7 @@ for (const {id,scene} of SPOTS_ALL) {
             }
             assert.equal(b.sourceMembers.length+(b.sourceGeometry.retiredVolumes || 0),shipped.volumes.length);
             checkInventory(scene, spot.ctx, shipped);
-            const count = { cismigiu:94, 'buc-old-town':186, 'buc-parliament':60 }[scene];
+            const count = { cismigiu:94, 'buc-old-town':186, 'buc-parliament':62 }[scene];
             if (scene==='cismigiu') {
                 const lookup = id => spot.ctx.data.buildings.find(v=>v.id===id);
                 const lantern=spot.scene.getObjectByName('radisson-garden-glass');
@@ -607,8 +617,11 @@ for (const {id,scene} of SPOTS_ALL) {
                 w396908807:[8.9,2], w563985803:[5.1,1], w563985789:[6.1,1], w563985740:[5.4,1],
                 w563985816:[9.5,2], w682940515:[9.2,2], w1485807910:[5.3,1], w1485807912:[5.5,1],
                 w579776507:[9.4,2], w579776522:[5.7,1], w579776510:[6.4,1],
+                w387423782:[13.2,3], w1449982765:[5.1,1],
             };
             if (scene==='buc-parliament') {
+                const court=spot.scene.getObjectByName('sabinelor-eight');
+                assert.deepEqual(court.userData.ids,['w387423782','w1449982765']);
                 const sabinelor=spot.scene.getObjectByName('sabinelor');
                 assert.equal(sabinelor.userData.ids.length,11);
                 for(const id of sabinelor.userData.ids){

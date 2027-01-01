@@ -41,6 +41,65 @@ export function fitAvenueCourt(records) {
 const glass = rgb('#718181'), frame = rgb('#3d3935'), soffit = rgb('#e4d9c7');
 const coping = rgb('#bbb9ae'), concrete = rgb('#b7afa1'), iron = rgb('#535250');
 
+// Bellevue Way entrance study. The proposal uses the same folded A on the
+// long backing blade and the opposite stair end. The outer and inner strokes
+// share a mitre. Give the strokes a real return when seen down the lane.
+function gatewayMark(mb,a,b,nx,nz,centre,y,width,height,depth) {
+    const dx = b[0]-a[0], dz = b[1]-a[1], len = Math.hypot(dx,dz);
+    const at = (u,v,d)=>[a[0]+dx*(centre+u*width/len)+nx*d,y+v*height,
+        a[1]+dz*(centre+u*width/len)+nz*d];
+    const base = rgb('#332e2e');
+    for (const side of [-1,1]) {
+        const p = at(side*.5,0,depth), q = at(side*.285,0,depth);
+        const r = at(0,.66,depth), s = at(0,1,depth);
+        mb.face4(p,q,r,s,base,[nx,0,nz]);
+        const tx = side*dx/len, tz = side*dz/len;
+        mb.face4(p,s,at(0,1,depth-.064),at(side*.5,0,depth-.064),coping,[tx,0,tz]);
+        mb.face4(q,r,at(0,.66,depth-.064),at(side*.285,0,depth-.064),iron,[-tx,0,-tz]);
+    }
+}
+
+// Positions along the north side of the access lane and its opposite wall
+// come from p.10 of the leasing plan. Keep all relief shallow enough that the
+// original four solid footprints still describe the collision envelopes.
+function returnWall(role,i,len,wall,bar,col,joint) {
+    const door = (u,span,count) => {
+        const bay = span/count;
+        bar(u,.24,span+.13,2.42,.047,iron);
+        for (let k=0;k<count;k++) {
+            const t = u+(k+.5-count/2)*bay/len;
+            bar(t,.265,bay-.035,2.32,.079,joint);
+            bar(t+(k===0 ? 1 : -1)*(bay*.5-.14)/len,1.16,.042,.34,.12,coping);
+        }
+    };
+    wall(0,.36,joint);
+    if (role==='service') {
+        wall(.36,2.8,col);
+        wall(2.8,ceiling,soffit);
+        if (len>.5) bar(.5,2.79,len,.63,.12,soffit);
+        if (i===7) door(.5,2.14,2);
+        if (i===1) bar(.52,1.57,.29,.24,.04,iron);
+    } else if (role==='stair') {
+        wall(.36,ceiling,col);
+        // Exit shown against the west jamb on the north face. There is no
+        // visible outdoor flight or open stair on the carriageway side.
+        if (i===3) door(.11,1.06,1);
+        for (let k=1,n=Math.ceil(len/1.9);k<n;k++) bar(k/n,.36,.018,ceiling-.36,.034,joint);
+    } else {
+        wall(.36,ceiling,col);
+        if (i!==3) return;
+        // The mapped edge runs east to west. Three square posts separate
+        // the recessed bays between the end blocks in the measured plan.
+        for (const u of [.317,.48,.644]) bar(u,.24,.62,ceiling-.24,.17,soffit);
+        for (const u of [.236,.398,.562,.724]) {
+            const span = .127*len;
+            bar(u,.39,span,2.95,.047,joint);
+            for (let k=0;k<3;k++) bar(u+(k-1)*span/3/len,.42,span/3-.03,2.89,.079,col);
+        }
+        bar(.084,.24,len*.165,ceiling-.24,.19,soffit);
+    }
+}
+
 // Six round supports read from the leasing plan, aligned to the mapped stair,
 // service and garden returns. Keep both the mesh and its collision off the road.
 function columns(mb,collision) {
@@ -117,13 +176,11 @@ export function emitAvenueCourt(b,mb,collision,tones,glassTile) {
                 wall(y+.025,y+.56,col);
             }
         } else {
-            wall(0,.36,joint);
-            wall(.36,ceiling,col);
-            // Paired doors facing the court on the north return (plan p.10).
-            if (b.avenueCourt === 'service' && i === 7) {
-                bar(.5,.24,2.66,2.36,.045,iron);
-                for (const u of [.32,.68]) bar(u,.25,1.2,2.24,.075,joint);
-            }
+            returnWall(b.avenueCourt,i,len,wall,bar,col,joint);
+            if (b.avenueCourt==='back' && i===3)
+                gatewayMark(mb,ring[i],ring[0],nx,nz,.084,.28,4.6,3.1,.22);
+            if (b.avenueCourt==='stair' && !i)
+                gatewayMark(mb,ring[i],ring[1],nx,nz,.5,1.91,1.04,.86,.061);
         }
     });
     collision.push({ x,z,poly:ring,holes:b.holes,r:Math.max(...ring.map(([u,v]) => Math.hypot(u-x,v-z))),

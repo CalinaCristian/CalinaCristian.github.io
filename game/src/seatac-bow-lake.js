@@ -6,6 +6,7 @@ import { triangulate } from './triangulate.js';
 import { polysCross } from './world-shared.js';
 import { pointInPolygon } from './util.js';
 import { bowSideLanding, bowSouthWall, bowSpindle } from './seatac-bow-porch.js';
+import { bow18109, bow18109Roof, bow18113, bow18113Side, bow18113Steps } from './seatac-bow-fronts.js';
 
 const plans = {
     w647216805: { old:3.4, shape:'gabled', street:0, plan:[
@@ -110,13 +111,19 @@ function entry(front, col, solid, detail, top) {
 
 function siding(solid,detail,ring,h,col,id) {
     const post = id === 'w647215120', yellow = id === 'w647215676';
+    const double = id === 'w647217422', narrow = id === 'w647216805';
     for (const [k,a] of ring.entries()) {
         const f=edge(solid,detail,a,ring[(k+1)%ring.length]);
         const {length:L,box,panel,window}=f, street=k===plans[id].street;
+        if (street && (double || narrow)) {
+            const next = edge(solid,detail,ring[k+1],ring[k+2]);
+            (double ? bow18109 : bow18113)(f,next,edge,solid,col,h);
+            continue;
+        }
         const end = post && k===0 ? L-1.87 : L;
-        const start = post && street ? 3.31 : 0;
+        const start = post && street ? 3.31 : double && k===2 ? 1.53 : narrow && k===1 ? 1.2 : 0;
         const plinth = post ? .84 : .57;
-        panel(start,end,.06,plinth,grey);
+        panel(start,end,.06,plinth,narrow ? white : grey);
         panel(start,end,plinth,h,col);
         if (post && street) entry(f,col,solid,detail,h);
         if (!post || !street) box((start+end)/2,h-.11,end-start,.11,.11,white);
@@ -129,10 +136,11 @@ function siding(solid,detail,ring,h,col,id) {
         } else if (yellow && street) {
             // Broad sliding panes on the near end. The southern end is obscured.
             for (const u of [2,5,7.93]) window(u,2.36,1.22,1.42);
+        } else if (narrow && k===3) {
+            bow18113Side(f,h,col);
         } else if (L>4) {
-            const count=Math.max(1,Math.floor(L/4.3));
-            const belowCover = id==='w647216805' && k===3;
-            for (let i=0;i<count;i++) window((i+.5)*L/count,1.56,belowCover ? 1.03 : 1.32,1.26);
+            const count=Math.max(1,Math.floor((end-start)/4.3));
+            for (let i=0;i<count;i++) window(start+(i+.5)*(end-start)/count,1.56,1.32,1.26);
         }
         if ((street || (yellow && k===8)) && (post || yellow)) {
             const seam=shadeRgb(col,.71);
@@ -154,7 +162,7 @@ function coveredParking(b,solid,detail,col) {
         return roofMesh(ring,[],{shape,eavesM,riseM,totalM:eavesM+riseM,axis,
             low:Math.min(...q), high:Math.max(...q)},triangulate);
     }
-    const roof=section(house,'gabled',3.05,1.15);
+    const roof=bow18109Roof(house,section,edge(solid,detail,front,e),solid);
     const cover=section(bay,'skillion',2.66,.39);
     siding(solid,detail,house,3.05,col,b.sourceId);
     // The adjacent wall closes the high edge. Omit its coincident cap.
@@ -201,7 +209,8 @@ function sideCover(b,solid,detail,{bGrid,polyOnRibbon,collision,propColl}) {
     const angle=Math.atan2(poly[1][0]-poly[0][0],poly[1][1]-poly[0][1]);
     box(mid,clearance,length,.16,width,white,width/2,solid);
     box(mid,.03,length,.075,width,grey,width/2,solid);
-    if(!older)bowSideLanding(wall,solid,detail,propColl,b.sourceId,start,end,clearance,width);
+    if (older) bow18113Steps(wall,solid,end,propColl,b.sourceId);
+    else bowSideLanding(wall,solid,detail,propColl,b.sourceId,start,end,clearance,width);
     for (const u of [start+.16,mid,end-.16]) {
         const d=width-.1,[cx,cz]=pt(u,d);
         box(u,clearance-.07,.115,.07,width-.1,white,width/2);

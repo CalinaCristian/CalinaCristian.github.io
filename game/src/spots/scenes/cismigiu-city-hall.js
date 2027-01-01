@@ -8,13 +8,22 @@ import { spotWallColour } from '../wall-review.js';
 import { streetWall } from '../street-wall.js';
 
 const id='w198362240';
-const ring=[[203.5,338],[187.1,338.3],[187,334],[178.5,334.2],[178.2,321.7],
+// Each visit projects the same OSM vertices onto its own decimetre grid.
+// Match all of them before relying on the indexed wing and portico edges.
+const parkRing=[[203.5,338],[187.1,338.3],[187,334],[178.5,334.2],[178.2,321.7],
     [182.8,321.6],[182.1,290.2],[173,290.4],[173.3,306.8],[141.2,307.5],
     [140.7,289.4],[131.3,289.6],[132.1,324.4],[135.6,324.3],[135.8,333.2],
     [124.5,333.5],[124.7,339.6],[111.9,339.9],[111.5,325],[114,324.9],
     [113.1,285.2],[109.9,285.3],[109.6,270.9],[143.8,270.1],[143.7,265.8],
     [166.1,265.3],[166.2,271],[202.5,270.2],[202.8,282.5],[200.9,282.5],
     [201.7,321.2],[203.2,321.2]];
+const oldTownRing=[[-457.4,-295.4],[-473.7,-295],[-473.8,-299.4],[-482.3,-299.2],
+    [-482.6,-311.7],[-478,-311.8],[-478.7,-343.2],[-487.9,-343],[-487.5,-326.6],
+    [-519.7,-325.9],[-520.1,-344],[-529.5,-343.8],[-528.7,-309],[-525.2,-309.1],
+    [-525,-300.1],[-536.3,-299.9],[-536.2,-293.8],[-549,-293.5],[-549.3,-308.4],
+    [-546.8,-308.5],[-547.7,-348.2],[-551,-348.1],[-551.3,-362.5],[-517,-363.3],
+    [-517.1,-367.6],[-494.7,-368.1],[-494.6,-362.4],[-458.3,-363.2],[-458.1,-350.9],
+    [-460,-350.8],[-459.2,-312.2],[-457.6,-312.2]];
 const ivory='#eadfcf', limestone='#d8cfc1', shadow='#a18b73', slate='#454953', lead='#303641';
 const eaves=20.15, tower=26.22, ridge=37.1, top=ridge+1.76;
 
@@ -373,8 +382,29 @@ function entrance(batch,f,wall) {
     }
 }
 
+// The two mapped footways along the boulevard lie about 11 m apart.
+// The default four-lane width adds parking on both sides and runs through
+// the portico. Keep the centre line, all four lanes and the separate paths.
+function frontageStreet({data,roadOpts}) {
+    if(!roadOpts || !data.ways)return;
+    const street=data.ways.find(w=>w.id==='w39725274');
+    if(!street || street.width!=null || street.sidewalk!=='separate' ||
+        street.lanes!=='4' || street.oneway!=='yes' || street.pts.length!==15)return;
+    const [x,z]=street.pts[7];
+    if(data.id==='cismigiu' ? x!==184.2 || z!==259.4 : x!==-476.6 || z!==-374)return;
+    const {width,sides}=roadOpts;
+    roadOpts.width=w=>w===street ? 10.2 : width?.(w);
+    roadOpts.sides=w=>w===street ? ['walk','walk'] : sides?.(w);
+    if(data.id==='buc-old-town'){
+        // Keep the boulevard and side streets sharp beyond the Old Town crop.
+        roadOpts.detailWays ??= new Set();
+        for(const key of [street.id,'w23485969','w23486178'])roadOpts.detailWays.add(key);
+    }
+}
+
 export function prepareCityHall(ctx) {
-    if(ctx.data.id!=='cismigiu' || ctx.skipBuildings.has(id) || ctx.retiredSourceIds?.has(id))return;
+    const ring=ctx.data.id==='cismigiu' ? parkRing : ctx.data.id==='buc-old-town' ? oldTownRing : null;
+    if(!ring || ctx.skipBuildings.has(id) || ctx.retiredSourceIds?.has(id))return;
     const b=ctx.data.buildings.find(v=>v.id===id);
     if(!b || !b.backdrop || b.k!=='yes' || b.amenity!=='townhall' || b.lv!==5 ||
         b.part || b.hasParts || b.holes?.length || b.h!=null || b.minH!=null || b.minLv!=null ||
@@ -383,6 +413,7 @@ export function prepareCityHall(ctx) {
         JSON.stringify(b.poly)!==JSON.stringify(ring))return;
     const wall=spotWallColour(b);
     if(!wall)return;
+    frontageStreet(ctx);
     ctx.skipBuildings.add(id);
     ctx.exclude.push(b.poly);
     return ()=>{

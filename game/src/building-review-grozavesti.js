@@ -1,6 +1,24 @@
 // Individual source checks and height estimates in research/grozavesti-sections.md.
 export const GROZAVESTI_REVIEW = {
     'bucharest-grozavesti': {
+        w360811529: { roofShape:'hipped', riseM:.82, roofColour:'#a83c31', unmeasuredRoof:true, shopfront:false,
+            note:'Calea Plevnei, yellow corner house. Red folded hip above the two OSM levels in Mapillary 520308659345376. Estimated pitch within the existing total. See grozavesti-small-shops.md.' },
+        // The four low retail units sit in front of the separate seven-level
+        // office. See grozavesti-apaca.md for the common parapet estimate.
+        w779735499: { h:4.65, levels:1, style:'shop', roof:'flat', unmeasuredRoof:true,
+            note:'Apaca, west shop by the exchange. One white shopfront and red sign under the flat parapet. Mapillary 189256653688021.' },
+        w779735500: { h:4.65, levels:1, style:'shop', roof:'flat', unmeasuredRoof:true,
+            note:'Apaca, middle shop row. One glazed storey beneath the magenta and red fascias. Mapillary 545309410822022.' },
+        w779735501: { h:4.65, levels:1, style:'shop', roof:'flat', unmeasuredRoof:true,
+            note:'Apaca, curved Fabrica de Ciorbe and TREEVI corner. Single tier of glazing, level fascia and no pitched roof. Mapillary 858200132054662 and 184093244289335.' },
+        w779735502: { h:4.65, levels:1, style:'shop', roof:'flat', unmeasuredRoof:true,
+            note:'Apaca, bank row on General Paul Teodorescu. One low return under the billboard, distinct from the office behind. Mapillary 684928863096925.' },
+        w905217306: { roofColour:'#886d5f', note:'Northern tank, weathered metal cap in Esri Wayback 4905. Retain OSM 10 m.' },
+        w188107474: { roofColour:'#916f5e', note:'Southern tank, weathered cap with dark radial ribs in Esri Wayback 4905. Retain OSM 10 m.' },
+        w905217288: { roofShape:'gabled', roofAcross:true, riseM:.78, unmeasuredRoof:true, shopfront:false,
+            note:'West face of the northern service hall under a shallow red-edged gable. Mapillary 474435730516200 and 253020216573741. Rise estimated inside the existing one-storey total.' },
+        w458458364: { h:6.35, levels:1, style:'plain', roofShape:'hipped', riseM:1.75, roofColour:'#984f41',
+            unmeasuredRoof:true, shopfront:false, note:'Calea Plevnei, corner by the wash yard. Single row of openings below a shallow hip and curved parapet in Mapillary 168746821831230. Roof colour from Esri Wayback 12718. Dimensions estimated in grozavesti-plevnei.md.' },
         // Address and photo checks, including uncertainty, in grozavesti-yards.md.
         w156816288: { h:34.8, levels:12, style:'bloc', roof:'flat', year:1976,
             unmeasuredRoof:true, sourceType:'plan', note:'Bloc 20, Titulescu 163. Ministry inventory row 1726 lists S+P+11E for the block. The lower flank is unresolved.' },

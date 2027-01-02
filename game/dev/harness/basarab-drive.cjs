@@ -4,8 +4,9 @@
 //   node game/dev/harness/basarab-drive.cjs . <out-dir> --accelerated
 // Optional --direction=ne or --direction=sw. Each direction gets a fresh page, a start
 // screenshot and a JSON file (raw frames and [p50, p95, p99, max] summaries, times in ms).
-// High, 2560×1440, summer season. Default: 15:00 snow, 400 m in 18 s (~80 km/h).
-// Accelerated stress case: 08:00 clear, nearly the entire bridge in the same 18 s.
+// High (or --quality=ultra), 2560×1440, summer season. Default: 15:00 snow, 400 m in 18 s (~80 km/h).
+// --rush-hour uses 08:00 clear, --accelerated covers nearly the entire bridge in that traffic.
+// --minimap turns on the HUD map alongside the dashboard navigation.
 // The driver follows a scripted distance along packed road edges before each real
 // player update. The physics seed is 17 m/s in both cases, independent of route
 // speed. Traffic, collisions, cockpit, HUD, mirror and rendering still run. This
@@ -18,12 +19,15 @@ const { parseArgs } = require('node:util');
 const { chromium } = require('playwright');
 
 const { positionals, values } = parseArgs({ allowPositionals: true, options: {
-    accelerated: { type: 'boolean' }, direction: { type: 'string' },
+    accelerated: { type: 'boolean' }, direction: { type: 'string' }, quality: { type: 'string', default: 'high' },
+    minimap: { type: 'boolean' }, 'rush-hour': { type: 'boolean' },
 } });
-if (positionals.length > 2 || (values.direction !== undefined && !['ne', 'sw'].includes(values.direction))) throw Error('Expected [repo-root] [out-dir] [--accelerated] [--direction=ne|sw]');
+if (!['high','ultra'].includes(values.quality)) throw Error('Expected --quality=high or --quality=ultra');
+if (positionals.length > 2 || (values.direction !== undefined && !['ne', 'sw'].includes(values.direction)) ||
+    (values.accelerated && values['rush-hour'])) throw Error('Expected [repo-root] [out-dir] [--accelerated|--rush-hour] [--direction=ne|sw] [--quality=high|ultra] [--minimap]');
 const root = path.resolve(positionals[0] || '.'), out = path.resolve(positionals[1] || 'game/dev/harness/report/basarab-drive');
-const mode = values.accelerated ? 'accelerated' : 'span';
-const conditions = values.accelerated ? { hour: 8, weather: 'clear', lane: 0 } : { hour: 15, weather: 'snow', lane: 1 };
+const mode = values.accelerated ? 'accelerated' : values['rush-hour'] ? 'rush' : 'span';
+const conditions = mode !== 'span' ? { hour: 8, weather: 'clear', lane: 0 } : { hour: 15, weather: 'snow', lane: 1 };
 const directions = {
     ne: { roads: [122, 127, 385, 386, 364, 363, 360, 362, 361, 365], node: 286, offset: 1075 },
     sw: { roads: [253, 389, 388, 179, 178, 128], node: 1014, offset: 235 },
@@ -70,6 +74,7 @@ function installTimer() {
             if (query) { gl.endQuery(ext.TIME_ELAPSED_EXT); t.pending.push({ query, frame: f }); }
             const { drawCalls, triangles } = game.r3d.stats;
             Object.assign(f, { calls: drawCalls, tris: triangles, edge: game.player.supportEdge?.road, y: game.player.surfY,
+                dashAge: performance.now() - game._screenDrawn, mapAge: game.opts.minimap ? performance.now() - game._mapDrawn : null,
                 dtProbe: game.traffic._dt, lod: game.traffic.stats.lodVehicles });
             t.last = stamp; t.frames.push(f); t.cur = null;
             if (f.s >= t.end || game.state !== 'drive') t.on = false;
@@ -189,7 +194,7 @@ function percentiles(values) {
 }
 
 async function measure(browser, base, direction) {
-    const name = mode + '-' + direction, errors = [];
+    const name = mode + '-' + direction + (values.quality === 'high' ? '' : '-' + values.quality) + (values.minimap ? '-minimap' : ''), errors = [];
     const page = await browser.newPage({ viewport: { width: 2560, height: 1440 }, deviceScaleFactor: 1 });
     try {
         page.on('pageerror', e => errors.push(e.message));
@@ -198,8 +203,9 @@ async function measure(browser, base, direction) {
         await page.goto(base + '/game/index.html?notrack', { waitUntil: 'domcontentloaded' });
         await page.waitForFunction(() => window.game?.explore && game.save);
         await page.evaluate(async () => { await game.save.ready; game.audio.setMuted(true); });
-        await page.selectOption('#quality', 'high', { force: true });
+        await page.selectOption('#quality', values.quality, { force: true });
         await page.selectOption('#lookmode', 'off', { force: true });
+        if (values.minimap) await page.evaluate(() => { game.opts.minimap = true; game.applyOpts(); });
         const started = Date.now();
         const ok = await page.evaluate(async ({ hour, weather }) => {
             game.setRoamHour(hour); game.setRoamWeather(weather); game.setRoamSeason('summer');
@@ -214,17 +220,18 @@ async function measure(browser, base, direction) {
         await page.screenshot({ path: path.join(out, name + '.jpg'), quality: 90 });
         await page.waitForTimeout(450);
         const env = await page.evaluate(startTiming);
+        if (env.quality !== values.quality) throw Error('Expected ' + values.quality + ', got ' + env.quality);
         await page.waitForFunction(() => !window.basarab.on, null, { timeout: 45000 });
         const data = await page.evaluate(finish);
         const frames = data.frames.slice(1); // first timestamp has no previous interval
         if (!frames.length || data.state !== 'drive' || frames.at(-1).s !== route.end)
             throw Error('Drive stopped before the end of the reference span');
-        const result = { name, loadMs, device: env.device, n: frames.length, measured: frames.filter(f => f.gpu != null).length,
+        const result = { name, loadMs, device: env.device, minimap: !!values.minimap, n: frames.length, measured: frames.filter(f => f.gpu != null).length,
             disjoint: data.disjoint, vehicles: env.vehicles, people: env.people,
             fps: +(1000 * frames.length / frames.reduce((sum, f) => sum + f.gap, 0)).toFixed(2),
             over25: frames.filter(f => f.gap > 25).length, over50: frames.filter(f => f.gap > 50).length, errors };
         for (const k of ['gap', 'js', 'gpu', 'traffic', 'player', 'draw', 'collide', 'followSurface', 'surfaceAt', 'hands', 'renderMirror',
-            'drawCarScreen', 'tram', 'peds', 'hud', 'overlapGuard', 'advanceEnvironment', 'cell', 'reindex', 'calls', 'tris'])
+            'drawCarScreen', 'dashAge', 'mapAge', 'tram', 'peds', 'hud', 'overlapGuard', 'advanceEnvironment', 'cell', 'reindex', 'calls', 'tris'])
             result[k] = percentiles(frames.map(f => f[k]));
         console.log(JSON.stringify(result));
         fs.writeFileSync(path.join(out, name + '.json'), JSON.stringify({ result, env, conditions, route, data, chrome: browser.version() }));

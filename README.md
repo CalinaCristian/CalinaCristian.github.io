@@ -190,7 +190,10 @@ driving. Public hosts and normal previews disable the overlay and omit the hint.
 
 To measure Basarab in installed Chrome, run `node game/dev/harness/basarab-drive.cjs . <output-dir>`.
 It runs a scripted 400 m section in each direction in afternoon snow at 80 km/h. Add `--accelerated` to
-stress the full crossing in clear morning traffic. Compare frame gaps over 25 and 50 ms as well as FPS.
+stress the full crossing in clear morning traffic or `--rush-hour` for 400 m at 80 km/h in the same traffic.
+Add `--quality=ultra` to measure Ultra instead of High.
+Use `--minimap` to run both displays. Compare frame gaps over 25 and 50 ms as well as FPS.
+The `dashAge` and `mapAge` readings give the time in milliseconds since each display last refreshed.
 The script records its conditions, timing samples and start views. Traffic and system load vary, so repeat
 each run on the same machine. The scripted path overrides the car position every frame.
 

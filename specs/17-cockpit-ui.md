@@ -84,7 +84,8 @@ R17.5 HUD (DOM): no overlapping elements, nothing off-screen at 16:9/21:9/phone;
 screen.
 R17.6 Instrument and navigation/media displays stay sharp at every quality tier (redrawn at bounded output resolution
 with physical occlusion), including in the mirror; their work counts in the frame budget and causes no first-headlight
-shader churn.
+shader churn. When both maps are visible, the dashboard navigation and HUD minimap both keep updating during
+slow frames. On desktop at 20 FPS each display refreshes at least once every two frames.
 R17.7 One map launcher: the Map button at the top right next to Menu (☰ / ⏸) on every device does what `M` does (the
 district map in the story, the world map while roaming or flying the drone, the spot map in a tourist spot, whose
 mini-map is display-only on touch); the district map's 🌍 button and Menu reach the world map. Phones (portrait and

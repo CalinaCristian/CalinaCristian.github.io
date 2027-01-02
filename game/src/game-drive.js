@@ -50,6 +50,7 @@ export class DriveMethods {
             cockpit.add(screen); cockpit.userData.screen = screen;
         }
         this.carScreen = new CarScreen(512, 320);
+        this._screenDrawn = undefined;
         const tex = this.screenTex = new THREE.CanvasTexture(this.carScreen.canvas);
         tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
         if (!(screen.material instanceof THREE.MeshBasicMaterial)) screen.material = new THREE.MeshBasicMaterial({ toneMapped: false });
@@ -307,14 +308,7 @@ export class DriveMethods {
         if (this.frame % 15 === 0) hud.setTrip(this.tripText());
         player.cockpit.userData.updateGauges?.(player.speed, clamp(0.12 + v / 45 + Math.max(0, input.throttle) * 0.15, 0, 1), frac, us);
         // ---- screens ----
-        // Canvas redraws and their texture uploads run on a clock, not per frame: a phone gets ~10 Hz, a desktop ~30 Hz.
-        const screenNow = performance.now(), mapEvery = this.touch ? 100 : 33, screenEvery = this.touch ? 125 : 50;
-        if (this.opts.minimap && screenNow - (this._mapDrawn || 0) >= mapEvery) {
-            this._mapDrawn = screenNow;
-            this.minimap.draw({ cx: player.x, cz: player.z, scale: 0.16, heading: player.heading, player, pois: world.pois, objective: this.objective });
-            this.drawRouteOverlay(this.minimap.ctx, $('#minimap'), { cx: player.x, cz: player.z, scale: 0.16, heading: player.heading });
-        }
-        if (screenNow - (this._screenDrawn || 0) >= screenEvery && screenNow !== this._mapDrawn) { this._screenDrawn = screenNow; this.drawCarScreen(streetName, fuelText); }
+        this.updateDriveDisplays(performance.now(), streetName, fuelText);
         const mirrorEnabled = this.quality !== 'low' && !/low/.test(this.r3d.stats?.quality || '');
         if (mirrorEnabled && !player.mirrorEnabled) player.mirrorWarm = Math.max(player.mirrorWarm || 0, 3);
         player.mirrorEnabled = mirrorEnabled;
@@ -380,6 +374,24 @@ export class DriveMethods {
         const wx = this.weatherText();
         // short lines: the bottom-right block is ≤ 220 px wide (R17.5: one long nowrap line ran into the hint)
         return `${this.phaseIcon} ${this.clockText()}${wx ? ' · ' + wx : ''}\nTrip ${dist} · Ø ${eco}${fines}`;
+    }
+
+    // Keep the two canvas redraws on separate frames. Below 30 fps the minimap
+    // can be due on every frame, so let the older display go first when both are due.
+    updateDriveDisplays(now, street, fuelText) {
+        const mapAge = now - (this._mapDrawn ?? -Infinity);
+        const dashAge = now - (this._screenDrawn ?? -Infinity);
+        const mapDue = this.opts.minimap && mapAge >= (this.touch ? 100 : 33);
+        if (dashAge >= (this.touch ? 125 : 50) && (!mapDue || dashAge >= mapAge)) {
+            this._screenDrawn = now;
+            this.drawCarScreen(street, fuelText);
+        } else if (mapDue) {
+            this._mapDrawn = now;
+            const player = this.player;
+            const view = { cx: player.x, cz: player.z, scale: 0.16, heading: player.heading };
+            this.minimap.draw({ ...view, player, pois: this.world.pois, objective: this.objective });
+            this.drawRouteOverlay(this.minimap.ctx, $('#minimap'), view);
+        }
     }
 
     drawCarScreen(street, fuelText) {

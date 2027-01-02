@@ -1,5 +1,5 @@
 {
-  "sourceSha": "8129caa31bc1a224d446429fe44089697efc21d2",
+  "sourceSha": "10ea7500971590f18afca3883ab74c50d96a02b3",
   "reviewedOn": "2026-12-06",
   "repository": "https://github.com/CalinaCristian/CalinaCristian.github.io",
   "counts": {
@@ -3102,7 +3102,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "e0a7271e14b40dcfdae2d299898a54d7e4c4a28c7652a7c35ef219c5c9702b7c"
+      "sha256": "54c49d8231e0ed3f8bc2551b1caad2d74959d0895cb24b0f5422a01ed5c891cc"
     },
     {
       "path": "specs/README.md",
@@ -3138,7 +3138,7 @@
     },
     {
       "path": "game/index.html",
-      "sha256": "0518d9823cb58463c7c8f781ae0dd7f064eec2a38d7ba6f03424b2d2903419c7"
+      "sha256": "311d9a3dd459fd8bf34fe99e2911b4e484f5b0af945aebb9f16f8411db8586c4"
     },
     {
       "path": "game/data/README.md",
@@ -3182,7 +3182,7 @@
     },
     {
       "path": "game/src/render.js",
-      "sha256": "66ab1f60ff56e33d4b0f00acff25921e51c0b05cbbb7f347efaf9e8626e3246e"
+      "sha256": "a9d5a8d4de47db961ea03b34653c07407d4adfce3c60180bcdc41ab6e3865c34"
     },
     {
       "path": "game/src/weather.js",
@@ -3198,11 +3198,11 @@
     },
     {
       "path": "game/src/crowd.js",
-      "sha256": "7b0154f9fee57b1680f26575c4f209a61738be2e07daef9458a364fdc75264ca"
+      "sha256": "0c6b205b498ebdd078228e955c48f6c2e9ba074591d630f0e5fe282e2147e79b"
     },
     {
       "path": "game/src/vehicles.js",
-      "sha256": "724f3225f630f034f673708570484c900139815e1c3e00c94b627cf09bb99b1a"
+      "sha256": "97fe34c5cb39cafb15a0c872e4c3766446e611cd9d93e45653de627a008b057b"
     },
     {
       "path": "game/src/onfoot.js",
@@ -3690,7 +3690,7 @@
     },
     {
       "path": "game/src/cell-frustum.js",
-      "sha256": "55ddc447c924d919d798be8c95f5368aabc5d0f24854f9160f3fb074a6d96054"
+      "sha256": "b944423d339309465c66f966e524f3bdef926990222a58656a919f924f077ba7"
     },
     {
       "path": "game/src/chapter-start.js",
@@ -3978,7 +3978,7 @@
     },
     {
       "path": "game/src/game-drive.js",
-      "sha256": "19437ef549c97f1472f31b285a15ada52b428b18a261d78b291f6b9d393cb89c"
+      "sha256": "55205813d9ab797d4da5fd323716951eaf01b0088b6783a8c4848f81ea7817b4"
     },
     {
       "path": "game/src/game-foot.js",
@@ -4286,7 +4286,7 @@
     },
     {
       "path": "game/src/landmarks/bucur.js",
-      "sha256": "7af6d20917524c99fd686ea405f8c159be5bc6f00af8f99e11989682ea8c31fb"
+      "sha256": "2dd6789a2702af6dd565de79652593468244ec7e4d021a659f07829687963285"
     },
     {
       "path": "game/src/landmarks/cathedral-towers.js",
@@ -4602,11 +4602,11 @@
     },
     {
       "path": "game/src/pedestrians-walk.js",
-      "sha256": "b6feac61604e86792c16c52d328733f5ed82fa67e60142b6da8e8783bafb6258"
+      "sha256": "f36e4a916a145c87ce1e2302b9957a112341c0830625d6a6380e50f28e3922d8"
     },
     {
       "path": "game/src/pedestrians.js",
-      "sha256": "a1c55ec7729b965d265e6a8bbbf270e45782e5671d580fc878d1df6504a46ffe"
+      "sha256": "cbebd7bf058fc1c7b7e46785b70344f67e070f4b5ac02ddc6f09eff86dfd4714"
     },
     {
       "path": "game/src/pipera-aviatiei.js",
@@ -6430,7 +6430,7 @@
     },
     {
       "path": "game/src/traffic-lanes.js",
-      "sha256": "10b7c344cf5d900f64d163338c3e2fbebd4e943d464eba2d06a3f758bc3e1666"
+      "sha256": "0764c4dba13293332793f1319caf3491616d6bc4130d1c834ace25559382fea7"
     },
     {
       "path": "game/src/traffic-motion.js",
@@ -6442,11 +6442,11 @@
     },
     {
       "path": "game/src/traffic-shared.js",
-      "sha256": "fcd66334b3dee5c026366f449572ea78128d97b24077a8ac867a490906ae79e4"
+      "sha256": "48343125b6f0d5929ec52573a9636c8537712192c3f8fd76625b97d769fb34f9"
     },
     {
       "path": "game/src/traffic-step.js",
-      "sha256": "048172b34a432e0fae6523e962858b5adae9a65831e0f32b1d6c551331852c23"
+      "sha256": "c35183c00027da3e90590851dbc5c3c03c2561d940fabfaba7c410e153d48aad"
     },
     {
       "path": "game/src/tram-body-support.js",

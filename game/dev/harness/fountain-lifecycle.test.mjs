@@ -7,6 +7,19 @@ const url = new URL('../../src/landmarks.js', import.meta.url);
 const source = (await fs.readFile(url, 'utf8')).replace(/from '([^']+)'/g, (_, p) => `from '${new URL(p, url).href}'`) + '\nexport { FOUNTAIN_WATER };';
 const { LANDMARKS, buildLandmark, FOUNTAIN_WATER, FOUNTAIN_STATE } = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
 
+test('the central Unirii bowls share one stone mesh with the boulevard fountains', t => {
+    const fountain = buildLandmark(LANDMARKS.find(l => l.id === 'fountains'));
+    t.after(() => fountain.mesh.traverse(m => m.geometry?.dispose()));
+    for (const id of ['r19943684', 'r19943685']) {
+        assert.ok(fountain.waterFootprints.some(f => f.sourceId === id), 'central pool present: ' + id);
+    }
+    const parts = fountain.mesh.children;
+    assert.equal(parts.length, 3, 'one mesh each for masonry, water and spray');
+    assert.ok(parts.some(m => m.material.name === 'landmark-masonry'));
+    assert.ok(parts.some(m => FOUNTAIN_WATER.has(m)));
+    assert.ok(parts.some(m => m.name === 'fountain-jets'));
+});
+
 test('retiring a real fountain releases its animation registry entry and preserves the other scene', () => {
     const lm = LANDMARKS.find(l => l.id === 'fountains'); assert(lm);
     const a = buildLandmark(lm, { realScale: true }), b = buildLandmark(lm, { realScale: true });

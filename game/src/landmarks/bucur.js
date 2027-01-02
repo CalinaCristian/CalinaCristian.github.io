@@ -47,7 +47,7 @@ function turnedStone(b) {
         const [y0,r0]=profile[j-1], [y,r,c]=profile[j];
         for(let i=0;i<40;i++){
             const a=(i+.5)*tau/40;
-            b.quad(point(r0,y0,i),point(r0,y0,i+1),point(r,y,i+1),point(r,y,i),c,
+            b.quad(point(r0,y0,i),point(r0,y0,i+1),point(r,y,i+1),point(r,y,i),c,'m',
                 [(y-y0)*Math.sin(a),r0-r,(y-y0)*Math.cos(a)]);
         }
     }

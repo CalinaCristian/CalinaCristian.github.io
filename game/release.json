@@ -1,7 +1,7 @@
 {
-  "releaseId": "game-081406c989f63e3f",
-  "sourceCommit": "bb3b52f2cfb08d031af94142f227e90ece11a3b2",
-  "fingerprint": "081406c989f63e3f755b7ac49016cd27b87551fef30d09c579f2c6a5ce360af7",
+  "releaseId": "game-1cf13dc63cbcf040",
+  "sourceCommit": "dbfc8886f162c4f424b8075723da4fe9b65b9c14",
+  "fingerprint": "1cf13dc63cbcf0400fe59ce2cfe25b1cac8226122bef6b05d1973525a17e3492",
   "normalization": "HTML release/source meta lines excluded to avoid a self-referential hash",
   "sources": [
     {
@@ -138,7 +138,7 @@
     },
     {
       "path": "game/data/spots/arcul-de-triumf.json",
-      "sha256": "52f3ced485bea060a8fa3cb7cccce4dd1c0f51a8eb85f6d5cca5e21a986fc64b"
+      "sha256": "53124e45806eb2925f06dd011049b0a17b744b90744cb7094aa36cd0003236b8"
     },
     {
       "path": "game/data/spots/buc-old-town-far.json.gz",
@@ -146,7 +146,7 @@
     },
     {
       "path": "game/data/spots/buc-old-town.json",
-      "sha256": "7f400a61e997b426ac3d468bc01a9b68193d23af9f8109cb0b0f4052e89a5a9f"
+      "sha256": "ec397560950427217335bd0e25dea9175d0a8b89096954c39a98396f0de14408"
     },
     {
       "path": "game/data/spots/buc-parliament-far.json.gz",
@@ -154,7 +154,7 @@
     },
     {
       "path": "game/data/spots/buc-parliament.json",
-      "sha256": "b45fd6909a5b663e1cfab726e78829e0b16382c3d87121f869bf7211e1d5b6e1"
+      "sha256": "a9b94b05c52f119dc08d9556ad1a4daef94162becdce93b6a8bd216314ebf890"
     },
     {
       "path": "game/data/spots/cismigiu-far.json.gz",
@@ -162,7 +162,7 @@
     },
     {
       "path": "game/data/spots/cismigiu.json",
-      "sha256": "ae433304c35346653f4fb67b83ca88d389a35d05f96aeb51cfc456f24f66ef9a"
+      "sha256": "52214f4cd91ee12e4b9ed0a7ee7cc62dd73ea4c8314617dadc4f0d80ba6095d6"
     },
     {
       "path": "game/data/spots/fremont-troll.json",
@@ -170,7 +170,7 @@
     },
     {
       "path": "game/data/spots/pike-place.json",
-      "sha256": "4384deb8491763dc3c8c5412114627c84326f3cbcfffea41a7ebf1a72c098cb8"
+      "sha256": "ce71187d405c8775b4a7f450d91fa68c6b5fae326615ab229bc2fafbbbc72568"
     },
     {
       "path": "game/data/spots/seattle-center.json",
@@ -205,12 +205,36 @@
       "sha256": "30f17a98a04a8a7a0160581a573eceaa792cbdcd050d22c539f46e8e4e0bd031"
     },
     {
+      "path": "game/src/actual-market.js",
+      "sha256": "78db869c7b0a2cbe251c20e751d6a0945e6143caeaf7d5ed21a56a3e626db919"
+    },
+    {
       "path": "game/src/airport-forecourt.js",
       "sha256": "0cc31e7ef72cf15b314ad385093d410e76db01a93a300fdf0ce696331ede5bb7"
     },
     {
       "path": "game/src/alexandrescu-court.js",
       "sha256": "162cf2ffe8816edc79f0229ddf1bb4c42b8ef7127879a67816118937c097d8e1"
+    },
+    {
+      "path": "game/src/alexandrescu-east.js",
+      "sha256": "9451b2c0949e23afd68483232fb988107ce162c91fda7ca076a2b1756757d353"
+    },
+    {
+      "path": "game/src/alexandrescu-site.js",
+      "sha256": "f1d6fce0f49808d6c533056f84493d6833a2e300edbf142375a789b47b181b93"
+    },
+    {
+      "path": "game/src/amman.js",
+      "sha256": "ffa807cbe44c557e7f1c1dbf8040f580d3c590d53d43320f2345aba2312504c4"
+    },
+    {
+      "path": "game/src/andreescu.js",
+      "sha256": "f721ca1834094c3142c1c0d22c61309d275e3f0770fbdede4311a34b2e911ec2"
+    },
+    {
+      "path": "game/src/antonache.js",
+      "sha256": "3f008c17b0754eb881a7ddaee3a7bbf571ecdcf55f5c47c06fe6172b79060053"
     },
     {
       "path": "game/src/archetype-atlas.js",
@@ -226,7 +250,7 @@
     },
     {
       "path": "game/src/arrival-programs.js",
-      "sha256": "595f5cb0f85185e9782df814634a3145ae23ef158019395cfcea5c9a8bcfdfef"
+      "sha256": "ba38096710dc79fe157b152dc12756b6be1e202ac36e170007bd1ac55894c4f6"
     },
     {
       "path": "game/src/audio.js",
@@ -239,6 +263,22 @@
     {
       "path": "game/src/backdrop-source-owner.js",
       "sha256": "28566da17373e4715ed22361f8f6672c896d1f4d3298e5ed88603474de6aa094"
+    },
+    {
+      "path": "game/src/baia-corner.js",
+      "sha256": "0a1ccb60583c4a970bdc8a773e67d0ee8bb6b1286535bdb41e9d0d45d3b24d0b"
+    },
+    {
+      "path": "game/src/balcesti-plan.js",
+      "sha256": "d33c30acbf51b277b9867f042ec2f39af5d7be772aec0068914e02f5f8867adb"
+    },
+    {
+      "path": "game/src/balcesti.js",
+      "sha256": "edfa068d591f78235d0bbd24bb595a5969c93dd5ae6851b5596a705d236efd92"
+    },
+    {
+      "path": "game/src/baratia-gate.js",
+      "sha256": "254b8ac312c1b3d769610a9e4bb94cf54aa5d9bd96eaab92d83446eb64dfd012"
     },
     {
       "path": "game/src/barbu-fronts.js",
@@ -277,12 +317,20 @@
       "sha256": "0e2cbb71606a3d021d589ca75357d8fcca3059299c48214356eadc946d231c7f"
     },
     {
+      "path": "game/src/bellevue-alley111.js",
+      "sha256": "e9eb88dc504e29f5e5f811328682e7950fded2feea7c8bce4e6ffca424f5f8a6"
+    },
+    {
+      "path": "game/src/bellevue-avenue-plaza.js",
+      "sha256": "d7856792e9de3ae7a476e6cec7de8f2e03aaecfca591d414ce5cb7cb308062bf"
+    },
+    {
       "path": "game/src/bellevue-avenue.js",
-      "sha256": "86c4a19d619f65d0aac5ffd510f40d0cd0205344ec1962bac6a0f2c1ad1e9581"
+      "sha256": "a4a7cee67099b4786c3621dcb771b790d0d4e91bf9df55fee09ec37b97ab1b9c"
     },
     {
       "path": "game/src/bellevue-bravern.js",
-      "sha256": "d5bf754cb3e120ebbce1277e40cd60fe4afa522f9a07d4ed1d040a14bcc5118c"
+      "sha256": "f48b59ac2c5d122388a2a4503ce9e0893dfb4107089e7d21b120dc1488cbd9e0"
     },
     {
       "path": "game/src/bellevue-brio.js",
@@ -298,7 +346,7 @@
     },
     {
       "path": "game/src/bellevue-low-rise.js",
-      "sha256": "8af6b7f30e478ceba3e4cba9fac0d981d3f57492c439c0b77df9a7b0c408d922"
+      "sha256": "4b9d2b2c863449dc80f90086ef3cdb96bbbb7148742263eb530067d94c151133"
     },
     {
       "path": "game/src/bellevue-pergola.js",
@@ -366,7 +414,7 @@
     },
     {
       "path": "game/src/bucharest-inventory.js",
-      "sha256": "8407e7caea6c63ea7b6d82cabbb84406c97520b6807d370e35d84cdbb26445b7"
+      "sha256": "7523c9623516fed999daa79938c230f1e7618b95e89b316d10778a01b5cf8382"
     },
     {
       "path": "game/src/build-pool.js",
@@ -422,11 +470,11 @@
     },
     {
       "path": "game/src/building-review-grozavesti.js",
-      "sha256": "57864b93b22fc0724bbc263dfa7a70ac8d22c2fded550f6d53d96bf27d6181cf"
+      "sha256": "b68e40cdddc391705d5e26c90ceba5a8fb231b6055b975592f2b6da6d3b3c643"
     },
     {
       "path": "game/src/building-review-look.js",
-      "sha256": "17ea98e836f653bf93815410bc9fff25bd1a1e745c16edc073daa997ba2789d8"
+      "sha256": "5352ed4b75ecfe6bc5a6406176487e57542037f08812e2e6d2bb4949f93fb3d1"
     },
     {
       "path": "game/src/building-review-north.js",
@@ -438,7 +486,7 @@
     },
     {
       "path": "game/src/building-review-otopeni.js",
-      "sha256": "602b0660f88130c0ec2a768049745609b726eb9c09610aeec2a32bdd778d86a8"
+      "sha256": "d7d17f23eb0aa432b409ff62a176eecee00af74b408eba47815517a4123d9d50"
     },
     {
       "path": "game/src/building-review-register.js",
@@ -454,11 +502,11 @@
     },
     {
       "path": "game/src/building-review-street-heights.js",
-      "sha256": "ce2d2c8c500ea8b8b9f267326988aaf1f212044aa1f0e3e8d85203ab68c96a2d"
+      "sha256": "0c2910cfcd14a39a8ce1c94a41df95c4cbdae1330cb2ca6490474af0af843471"
     },
     {
       "path": "game/src/building-review-street.js",
-      "sha256": "462e18565b9d7a3b061e3bc40b3195e80bab0d0defc599fe0f20456cf4e3a591"
+      "sha256": "52f8c56be0a4f9b0f8d68da4d937e9c10dc101f470de75000e8473d8d1c151a3"
     },
     {
       "path": "game/src/building-review-wa-extra.js",
@@ -466,7 +514,7 @@
     },
     {
       "path": "game/src/building-review.js",
-      "sha256": "bf7ba9c8d840aadaccf1d3e90c542942f9be0b5f28733ad765ad529e0d987111"
+      "sha256": "56323ddb361f44b3e8e558c9523c68c2df734131f205e971f6ea3b9a96171ea0"
     },
     {
       "path": "game/src/building-roofs.js",
@@ -518,15 +566,19 @@
     },
     {
       "path": "game/src/building-wall-tones.js",
-      "sha256": "b11bca5703505a79364e5ff3170e2509941c6752022df20d234f55b624bd42f3"
+      "sha256": "285aecc1ffc9027368f9c1c3fb7aef3637fbc3e097f0b3ea8cf6a7ef17d585f7"
     },
     {
       "path": "game/src/buildings.js",
       "sha256": "97a808766fa687f36d2d55af88c97abe67391ad9ab2d0537b073d57a4dc65aa3"
     },
     {
+      "path": "game/src/burghelea.js",
+      "sha256": "258a8d2c7fda2ca53766cea197548f68d25b8cbc1d4fad561d3d30ae959810b7"
+    },
+    {
       "path": "game/src/calarasi-gates.js",
-      "sha256": "d209347d64d61bcd4cbd65895f481eb37336944b6d8f5aa61e1cac9480bce6cc"
+      "sha256": "534e415b72cde98056f00b79a4cb81d6742ba328fbe7fb309c22db38f9b60ba7"
     },
     {
       "path": "game/src/canvasText.js",
@@ -565,6 +617,22 @@
       "sha256": "ef88ddf04a38291e8694f2b4af6f027afad351f85e33d365a2c39f2a833297ba"
     },
     {
+      "path": "game/src/chile-front.js",
+      "sha256": "6939c01cb21e3f9252a6f868a986c0cdc597a08a099f8dc037ef9c0ad6f811d8"
+    },
+    {
+      "path": "game/src/chile-six.js",
+      "sha256": "d355770f87408182b457eafa3601036a93e93d486cb593aa6a345260b18afecf"
+    },
+    {
+      "path": "game/src/chopin-15a.js",
+      "sha256": "e747a16ce5fd7d55ec375d21368bf81a6d1e411dbb6b3817263e77096ecb281d"
+    },
+    {
+      "path": "game/src/choral-plan.js",
+      "sha256": "01d450267b5090b1283c4fe535057c1527f73b0f4a3b83a62128a3e0d1e605f0"
+    },
+    {
       "path": "game/src/cities.js",
       "sha256": "3f85162680058318a9abb0be8612a2befe026db319f351a5e2bf061ea34d2b61"
     },
@@ -581,8 +649,24 @@
       "sha256": "7a74937d927a7481ded18e09be78e514392066b202f1db425a846e1b78745271"
     },
     {
+      "path": "game/src/constantinescu-plan.js",
+      "sha256": "d3cda71f1bfdd6823557661fe5e2cad3f4c578c42fec3c5efb4a115a081136dd"
+    },
+    {
+      "path": "game/src/constantinescu.js",
+      "sha256": "d2a1b23e0bf3a6b54a21e034d86e655a72f08453ec3934479c44c8790878c834"
+    },
+    {
       "path": "game/src/contraflow-bus.js",
       "sha256": "843a4e87dc02c426c2a29e03072aa6cb51a06a10881709a163cf0f4f16cb3353"
+    },
+    {
+      "path": "game/src/coposu-parts.js",
+      "sha256": "da2ed9e8faea4dcad0facbebb8b5e11542b6e955c716dfb53e9643bf93df8a51"
+    },
+    {
+      "path": "game/src/coposu-turret.js",
+      "sha256": "eecee36e62c8c50fbdcdb95ff7da6911a9e55353ea4505a2b038261911f7067d"
     },
     {
       "path": "game/src/covered-platform-canopies.js",
@@ -613,6 +697,14 @@
       "sha256": "7b0154f9fee57b1680f26575c4f209a61738be2e07daef9458a364fdc75264ca"
     },
     {
+      "path": "game/src/dacia-court.js",
+      "sha256": "7833cb4270376c0a76f92968920760071b64099403c50973adceb5eca1a50f05"
+    },
+    {
+      "path": "game/src/dacia.js",
+      "sha256": "90d09265a8d8ed8930acfa5a8cb083f61dad595d1f950e3c0f236971c55c89a8"
+    },
+    {
       "path": "game/src/data.js",
       "sha256": "85e3355ffd87edb438532415add86a4f9ba74b2fe49d16932df5eddff6d2f2cc"
     },
@@ -626,7 +718,7 @@
     },
     {
       "path": "game/src/dinamo-north.js",
-      "sha256": "5037b8f8dfdad2b9fac4d52c5bb22294cdff3c9f3894c4c90eb14c272f03c148"
+      "sha256": "8c6c6f1346016e50c2f458054dd1e64b1e5e90b139b96d506b81b1216f80395b"
     },
     {
       "path": "game/src/district-boundary.js",
@@ -673,6 +765,10 @@
       "sha256": "a39f3968b6de4189c2e229dc26e36e3619488f1c37a12038a09539575897193a"
     },
     {
+      "path": "game/src/exotique.js",
+      "sha256": "51d3382d9e14a6eb12c743328192ac2207a92895725390c23e71cec5c8366291"
+    },
+    {
       "path": "game/src/explore.js",
       "sha256": "8d8dd92d85a7a61741a91d5fb103252bc731156bba767daef3f02c9db058eef1"
     },
@@ -686,7 +782,7 @@
     },
     {
       "path": "game/src/facade-materials.js",
-      "sha256": "f54d5d7615007132affe9db82a60054366941d41055288adeaf1f0a2538034ff"
+      "sha256": "9bb7916d963b93343a5b9fe17e6fa2197fc42cfbd11711f809d5de9bf4ed6570"
     },
     {
       "path": "game/src/facade-panels.js",
@@ -707,6 +803,14 @@
     {
       "path": "game/src/fallback-partition.js",
       "sha256": "c13dffa80023e11338accb9af2be9f890eaa74f586f83ca27eeae3b9d45dbce1"
+    },
+    {
+      "path": "game/src/fetitelor-plan.js",
+      "sha256": "5b1a272a1e0326fd1303878eeb91fb4ebca390763176999a79f54d1d38c29011"
+    },
+    {
+      "path": "game/src/fetitelor.js",
+      "sha256": "9e8e3fc9615b8e4302df8cecd26cedc7838148e611ac6aac33d1e316e00efc7f"
     },
     {
       "path": "game/src/final-water-topology.js",
@@ -753,8 +857,16 @@
       "sha256": "7bdb450a3e353ff9d8464307f5c2c488a530857e3d2295d2656d0555b8fdd238"
     },
     {
+      "path": "game/src/floreasca-north.js",
+      "sha256": "76b190c347580bb8f79b27233df01bd39faa32a0204b9a975e78adbde4f8e5ac"
+    },
+    {
       "path": "game/src/floreasca-offices.js",
       "sha256": "141b51b311755f053c84226e826a1e4af85d9126ae3e81e1448a219a269be226"
+    },
+    {
+      "path": "game/src/floreasca-site.js",
+      "sha256": "f52419d4d87c0f2105c71e351e9de33d2aad5d1b1af8a13cb85780851a405b5d"
     },
     {
       "path": "game/src/floreasca-south.js",
@@ -842,7 +954,7 @@
     },
     {
       "path": "game/src/geobuild.js",
-      "sha256": "ce7c400bd4c6fd3e2c0449da75b55b01cb0a0216132d8ae2d1ec84aabd419e97"
+      "sha256": "a88534b69972a2930d0825aedd735237eb80147595568c8c18d4f6756243ae11"
     },
     {
       "path": "game/src/gion.js",
@@ -853,20 +965,64 @@
       "sha256": "37eb417b0d1e75cd8c6f735755550717967144072977c66886aca9dc76f61180"
     },
     {
+      "path": "game/src/golescu.js",
+      "sha256": "30f28cf7774f553d315f7d6577a0cf827c92ece963f6c5d7b0abbab7d0c7ef60"
+    },
+    {
       "path": "game/src/grade-review.js",
       "sha256": "f02d27d68052fc653d6d17ce95d66f3af64aeb03d2589a4dea89ff99f0ff2805"
     },
     {
       "path": "game/src/ground-review.js",
-      "sha256": "42312440a0053004b4e76ae5a6630957e61b453cdfb6986dec285dfc1524ea12"
+      "sha256": "1847e8e956469e0043814e820ea4d3dc91ddfb0f626f2db24da8165351e96316"
+    },
+    {
+      "path": "game/src/grozavesti-afluentului.js",
+      "sha256": "21d83c12c270c7dba5437c841d3d40d996715f81ec25e821a83c8abd0595f4a2"
     },
     {
       "path": "game/src/grozavesti-apaca.js",
-      "sha256": "065216725ce2db67816fc31d96336f7b1aa4195a3e0422f42b28cfb07d842c08"
+      "sha256": "8959021b0bca1dcbe5cfb4595004d96a555c805845b668a960e362e5ddca0a2f"
+    },
+    {
+      "path": "game/src/grozavesti-augustina.js",
+      "sha256": "acab77b90148878ed97c80de3afda6af20d66fa65ae34ba64cc5d2a56da328f4"
+    },
+    {
+      "path": "game/src/grozavesti-bogdan-upper.js",
+      "sha256": "7f21625b81cd3f3c12bc4eb81f0b0b55be6b1d4e96b6ae023e4994823a332389"
+    },
+    {
+      "path": "game/src/grozavesti-bogdan.js",
+      "sha256": "518237fbea45a7ffb12520d948d24c21b4db5336b305fe7c4787bc985af3269d"
+    },
+    {
+      "path": "game/src/grozavesti-brico.js",
+      "sha256": "69f7a191b6427ba2af2b0da7d81c2ef70309e9ea8dfad75a4d12dd4df9994035"
+    },
+    {
+      "path": "game/src/grozavesti-carol.js",
+      "sha256": "9faef48f430405450cef6d5463cbb31ce4701aea0b0c025bbaabe90a0a368fb8"
+    },
+    {
+      "path": "game/src/grozavesti-cezarescu.js",
+      "sha256": "aeecccfa3b5376b025ba26ef77e523a17c2687970ef5b0458dfd5433ac336015"
+    },
+    {
+      "path": "game/src/grozavesti-comana.js",
+      "sha256": "3b038463dde480c03841423b78953cede07df90b09c2dcc061d317bd880ad8c3"
+    },
+    {
+      "path": "game/src/grozavesti-despina.js",
+      "sha256": "4779bb12d4649ac13a023238959a316a9e7d7359b7d885f5b2cdadfd6d667f6a"
     },
     {
       "path": "game/src/grozavesti-entrances.js",
       "sha256": "25461a92539b494508d433978f89b068ab1cdd6af70ae272e234c891069a0990"
+    },
+    {
+      "path": "game/src/grozavesti-fluviului.js",
+      "sha256": "6a9a3ec330996a85fc93b7a58db5b3207f91cf332afdb4fcd00bb83f1be6d6dd"
     },
     {
       "path": "game/src/grozavesti-fronts.js",
@@ -874,7 +1030,23 @@
     },
     {
       "path": "game/src/grozavesti-high.js",
-      "sha256": "d496e22782713b66862dc25937d229a30afd96ec5c8df5e2e4075d8e3e38e86d"
+      "sha256": "628836cf6c48b13e7afdd8e21df22ca24f3daa1553a6e463def340ad3b0cc35c"
+    },
+    {
+      "path": "game/src/grozavesti-idm.js",
+      "sha256": "8b5680b391d0c7cf1c436cefb5e60bb4a2795d87b0c53b736fd0497fa94408e3"
+    },
+    {
+      "path": "game/src/grozavesti-orhideea-towers.js",
+      "sha256": "5268becb0cc454101dc1429ddad2582b6c578b9bc5edc236064c155e587e1b91"
+    },
+    {
+      "path": "game/src/grozavesti-orhideea-yard.js",
+      "sha256": "35a20ae5c743d88e3594ee63b56773c7c6e7067ed4ddeb79f64038c4357d5bfb"
+    },
+    {
+      "path": "game/src/grozavesti-plevnei-infill.js",
+      "sha256": "affb91e3c697f71a2eb0465094d8c89fb0753c8d0c60ff4cafbb14e4c87155ed"
     },
     {
       "path": "game/src/grozavesti-plevnei.js",
@@ -885,8 +1057,12 @@
       "sha256": "6fd310cc0a29862bf842755cd03e6f6120787e827a133865bb48686151f9040b"
     },
     {
+      "path": "game/src/grozavesti-terraces.js",
+      "sha256": "946cbde8768d6749e7d4b3908385131731f7f970cf3aa2d2bf53cf31ed12f928"
+    },
+    {
       "path": "game/src/grozavesti-yards.js",
-      "sha256": "dd500e62bc1dee1389362e803d4846d67803c058858e53f9c002f29630318971"
+      "sha256": "cac38a5e20e6922589f8c195f3697fa5e71f04ecefdd21de4141d9b0e8754215"
     },
     {
       "path": "game/src/guideway-ocs.js",
@@ -899,6 +1075,10 @@
     {
       "path": "game/src/hand-skin.js",
       "sha256": "9d2403d07096c8ab95153cd62a500f61f9704685ae2122703808937dbacc688d"
+    },
+    {
+      "path": "game/src/heritage-masonry.js",
+      "sha256": "3e33eac9fec6cc928d50f8570c5307ec9f20dbcee9832d1bca246aebcba793f2"
     },
     {
       "path": "game/src/hill-structures.js",
@@ -926,7 +1106,7 @@
     },
     {
       "path": "game/src/initial-traffic-admission.js",
-      "sha256": "52a6d6ce18d5010ec4fd56e07de103701388dda7c8600bf0f0d0b91064319ff6"
+      "sha256": "4999aa90fb738e8333e50a76349c9e46053dacc2e2ed052b6c14ce1a6aa242c1"
     },
     {
       "path": "game/src/initial-vehicle-admission.js",
@@ -941,12 +1121,20 @@
       "sha256": "1bd73770f2dc6c96dd6e3baacc44dc477d04ef41b5b46b2c49f868cb9336dfae"
     },
     {
+      "path": "game/src/ioan-piata.js",
+      "sha256": "9b473076c984bec92051bb3c39ce9fe5d0bfdeeafca3f9fd3ca43d218a7ca971"
+    },
+    {
       "path": "game/src/joined-corners.js",
       "sha256": "cade6d6ea61d1d17fd8a752adf84a881c6ca20f16aa1affa70ee6e04b4a935c6"
     },
     {
       "path": "game/src/keybank.js",
       "sha256": "a0c3c529b6b48bbcec9a2dfc01f7ab5d3603d30abf1e68387c4cf29c4200cd3a"
+    },
+    {
+      "path": "game/src/lahovari-cinema.js",
+      "sha256": "86886aec7b23f2af86165716907f29af5768ddee9922bff9b9fbc1b36edc0484"
     },
     {
       "path": "game/src/lamp-reviews.js",
@@ -998,7 +1186,7 @@
     },
     {
       "path": "game/src/landmark-source-identities.js",
-      "sha256": "a8b2f8b4c3241d20f633e796940c1e4325180c45b3c4f7d897855b50194a39ca"
+      "sha256": "14123d7afc1c333bd57000351ceb4ef6420ba5f71d001cf87fd9771d78be5433"
     },
     {
       "path": "game/src/landmark-us-geometry.js",
@@ -1014,11 +1202,15 @@
     },
     {
       "path": "game/src/landmarks.js",
-      "sha256": "9be9083e1dd5a7f89f70da537e1cb1358bb1294a8c7615a00cff03199d6494da"
+      "sha256": "b21e1eee045359a084d443bdad6e7985738cf5c8c06654ade0f15f7c765e70ea"
     },
     {
       "path": "game/src/landmarks/anchors.js",
       "sha256": "4cebf29962d46e5403767b061e81a8497f5dcfc47dbf50dce118ae6fba0e9433"
+    },
+    {
+      "path": "game/src/landmarks/arcul-stone.js",
+      "sha256": "f1dc60ee18439d15c6134744a475f3a4311a30ec29ccf6f9ec2e97ffc37a5752"
     },
     {
       "path": "game/src/landmarks/athenaeum-front.js",
@@ -1030,11 +1222,11 @@
     },
     {
       "path": "game/src/landmarks/bucharest-centre.js",
-      "sha256": "8913b3e47529960aa66ec285840fa9da665793b3db8d3b3f1503c182b8a105fe"
+      "sha256": "daa100673710e85f5b8c3bbee20093ff387524e80e60658dd067e509a4d47729"
     },
     {
       "path": "game/src/landmarks/bucharest-civic.js",
-      "sha256": "a0f84e3f49bc1da031c0f5fecf3d20728e01c22eafc5a9076f9c0a0cc8cf44a9"
+      "sha256": "ea7f02c110ebd1acfd60b49ee0b4ac5594b59c7f07f8e53ba4d24caeac3569a3"
     },
     {
       "path": "game/src/landmarks/bucharest-dinamo-monuments.js",
@@ -1042,11 +1234,23 @@
     },
     {
       "path": "game/src/landmarks/bucharest-districts.js",
-      "sha256": "36c7627c3ca536dd28b4c76a3e1239564e873dd2bb24f8d6340a883dd5c30a3f"
+      "sha256": "2db0079c6c598ef4aada9859d5755d4ab3d46b5538fa2ea7794fc81bd3b1f186"
     },
     {
       "path": "game/src/landmarks/bucharest-north.js",
       "sha256": "2d2a11655e21146b85bef2b1eb42625f6f80794a0a09d1c5e9cd0328b0f0868b"
+    },
+    {
+      "path": "game/src/landmarks/bucur-plan.js",
+      "sha256": "2786eaa63e3cd65ac22405f801fabbb5e6f9aa538d56c6094cda036b0de60156"
+    },
+    {
+      "path": "game/src/landmarks/bucur.js",
+      "sha256": "7af6d20917524c99fd686ea405f8c159be5bc6f00af8f99e11989682ea8c31fb"
+    },
+    {
+      "path": "game/src/landmarks/cathedral-towers.js",
+      "sha256": "38485c4bf4e16a2c0e410fe748757f29f715b2af58444441872183a41fffce3a"
     },
     {
       "path": "game/src/landmarks/footprints.js",
@@ -1054,11 +1258,11 @@
     },
     {
       "path": "game/src/landmarks/fountain-water.js",
-      "sha256": "c923884a1e86a4028315f23242e8dbf6702605f232ba653933bdf6dae8c5cb48"
+      "sha256": "12c725f103c1747b65afa0f8decd8394a213597fa40611faaa64c7014e1d639d"
     },
     {
       "path": "game/src/landmarks/fountains.js",
-      "sha256": "0d71c0d31eed0a6ef3fdb1bf3c3803931c58eff2701b3e16c9d4072b5011493d"
+      "sha256": "1694d3330248261c50897edd8c8aa007f0bbe401e8be2dca5ecae9a57a26c5da"
     },
     {
       "path": "game/src/landmarks/kit.js",
@@ -1070,7 +1274,7 @@
     },
     {
       "path": "game/src/landmarks/mnir-front.js",
-      "sha256": "4f56e204dde39438530b724fded0294b874cc151ccf62840e52be0bb28508bd9"
+      "sha256": "1d250195aaa2ac22a31f10206078c732440fa3a3c3e7876fcfbc1decdecd2f1c"
     },
     {
       "path": "game/src/landmarks/parts.js",
@@ -1082,7 +1286,7 @@
     },
     {
       "path": "game/src/landmarks/rosetti-hall.js",
-      "sha256": "7b71b72ae2b690df191fca378bf5c2d754a964edcaeb4268e5af2066221e60b1"
+      "sha256": "403f25b67eaeae367c0ccc8aacc1675cf93a8651d2e5771c235eb8b54baeb46c"
     },
     {
       "path": "game/src/landmarks/seattle.js",
@@ -1098,7 +1302,11 @@
     },
     {
       "path": "game/src/landmarks/victoria-front.js",
-      "sha256": "f3cd221c91529a95418dafc0e93be16f2e3d7cbaf0339855f9ae177e4153d7c8"
+      "sha256": "392aacc019ef6a7e1d4c8c183260122e0e763f337f0c82c2c3d457686817d637"
+    },
+    {
+      "path": "game/src/landmarks/victoria-sides.js",
+      "sha256": "e0e0c7df5b0eaf5ba8f22e31ba70bd370a3e64c74b38ab131bb361b4056c9cf0"
     },
     {
       "path": "game/src/lucaciu-house.js",
@@ -1129,6 +1337,14 @@
       "sha256": "c9800108bc42d77794bbf2ec5643b009babb74ac2eae1c163bb6a551942334cd"
     },
     {
+      "path": "game/src/mircea-site-plan.js",
+      "sha256": "f4dbea5445a4f08e9f6b4db2f4cc4c4a154ff0d936146299505899b95e00ec7d"
+    },
+    {
+      "path": "game/src/mircea-site.js",
+      "sha256": "574ed1bf8efa5afdab13fc28eb111b8ce839d7419e2bb92de3d4030dc21daef3"
+    },
+    {
       "path": "game/src/mitrita.js",
       "sha256": "f1d4d132c935989d4f4fb081534b76ab8c87c9b8c5a98f234c5360a2b696806f"
     },
@@ -1146,11 +1362,27 @@
     },
     {
       "path": "game/src/monuments.js",
-      "sha256": "8a4486de88102408b7f65fee0b3cdd20af2918fe1e7ccee7694e57499980a311"
+      "sha256": "915bdd9775ae3b8830f1f0efe8627aca17cd5cc47f161896cb027265ccd6a989"
+    },
+    {
+      "path": "game/src/mosilor-corner-plan.js",
+      "sha256": "46314bd4d42bf003b7664f7bab1ff105378b993921cbd1f1342e91d8a6a0708e"
+    },
+    {
+      "path": "game/src/mosilor-corner.js",
+      "sha256": "8acbda17edd0aff89a4a5722a989c9611cf3bea83fdb9e1c46e37075397a74fb"
+    },
+    {
+      "path": "game/src/mosilor-yard.js",
+      "sha256": "f96fa78af85576c80e0049e427174bd008f83dbd465d76eb9bcab11802aab843"
     },
     {
       "path": "game/src/motor-turn-restrictions.js",
       "sha256": "7f7b113b6f68db6721e9889280e42d1116619e2edf20fd969069095a79f22445"
+    },
+    {
+      "path": "game/src/mozart-verdi.js",
+      "sha256": "121f660f7684557077871a1e9dda8e9c6eb756246c78d88e7fbc4b4d2b855c00"
     },
     {
       "path": "game/src/nav.js",
@@ -1214,7 +1446,7 @@
     },
     {
       "path": "game/src/otopeni-dn1-front.js",
-      "sha256": "e0652d6bac4423c454ea3579b6db7c6c4c5b422adddfb6c9670ebba3dfa732ac"
+      "sha256": "13899f1781e28bd9028f48f06ece43682bc3fecc78ac1b4035aa153b0f0e5a59"
     },
     {
       "path": "game/src/otopeni-frame.js",
@@ -1223,6 +1455,10 @@
     {
       "path": "game/src/otopeni-ground.js",
       "sha256": "4bebc35cf6d34008ef36bb32348434ff6611204b3016f1cb627df5d921d2fdbf"
+    },
+    {
+      "path": "game/src/otopeni-marasesti.js",
+      "sha256": "346598c5f3483b9fd362e6a5184333680a4cbca7716a1048932297cf093739e8"
     },
     {
       "path": "game/src/otopeni-yard.js",
@@ -1245,8 +1481,16 @@
       "sha256": "092e2f2412de7149b2e49b2c1a5b8446a5e53e81fa191a520a37b1790ebf614f"
     },
     {
+      "path": "game/src/patrichi-plan.js",
+      "sha256": "43ef3a2f3a0590899537f7c01a6b27da0b5738983026eec08039bd8d55657184"
+    },
+    {
+      "path": "game/src/patrichi-villas.js",
+      "sha256": "50a32db2acadadc2b67e2775a4660d81212db691ce3d708e4d230191a3417174"
+    },
+    {
       "path": "game/src/pedestrian-bridges.js",
-      "sha256": "3077567ec70507e792b0d5ab7aabce397db7ab01e674d98f23676a8367a184db"
+      "sha256": "4f45affc9cd2ce2258f39cb3a251bc1cd92b893790abd4a40d3072bab975a37c"
     },
     {
       "path": "game/src/pedestrian-fall.js",
@@ -1334,15 +1578,15 @@
     },
     {
       "path": "game/src/pedestrians-road.js",
-      "sha256": "38c09395815d46d7f0157d03218d38818abafb918b3f985688daa6f38a0bab05"
+      "sha256": "30a974c30141a4222ff2e4645dbc7308d7073e49918e09b52bba5605764a0f1a"
     },
     {
       "path": "game/src/pedestrians-walk.js",
-      "sha256": "23a922c2866cba086bedcc3d722c2fcc9cd35465e65ac44834124262ebc956b1"
+      "sha256": "b6feac61604e86792c16c52d328733f5ed82fa67e60142b6da8e8783bafb6258"
     },
     {
       "path": "game/src/pedestrians.js",
-      "sha256": "dabf421d7f5d1f4d6643379980a9da9d989fcc2828747a55168fdfe3fe796265"
+      "sha256": "a1c55ec7729b965d265e6a8bbbf270e45782e5671d580fc878d1df6504a46ffe"
     },
     {
       "path": "game/src/photo.js",
@@ -1362,11 +1606,19 @@
     },
     {
       "path": "game/src/pipera-east.js",
-      "sha256": "16154bab8e9893c0145cb34c6f44cc66d4bc95c75fc1af7f4d3def9d8e1a259a"
+      "sha256": "a6c47c0cfdb6fbe30cb3c3ec5d8c9e52cd4a62a1bf6fcc3b47318af48cdfe170"
     },
     {
       "path": "game/src/pipera-halls.js",
-      "sha256": "47c4b1aa1df68c8afc5040159d669f0cf01bb45397341631df8c95b551afa1c9"
+      "sha256": "38d5b8d347db89b3fe43c07b33ba51a493ae9c5fae10a9e947a70fbe754a2a5c"
+    },
+    {
+      "path": "game/src/pipera-kinetic.js",
+      "sha256": "07c1b769a597a9b20747cec5fb6263552e86bd0217ce1468be9f38dcc4319c6d"
+    },
+    {
+      "path": "game/src/pipera-laculet.js",
+      "sha256": "0279be8680510085b3ed42a3c09414b88a80ff55ffe3f4d4ba17d369da808795"
     },
     {
       "path": "game/src/pipera-plaza.js",
@@ -1401,6 +1653,10 @@
       "sha256": "2db9020a263b54f6486ba1f58ae823c1a100066bda79a9702bc8b6806244e297"
     },
     {
+      "path": "game/src/popa-soare-return.js",
+      "sha256": "3abc4de79832a5e5f605c99e2741f380cf1bf5042738a6bda2d5bf3df64011d3"
+    },
+    {
       "path": "game/src/popa-soare.js",
       "sha256": "9de9b0ecd8b610210615d56d00af916ace95962edb982d0e95bb0bedbc47852c"
     },
@@ -1411,6 +1667,14 @@
     {
       "path": "game/src/progressive-pmrem.js",
       "sha256": "0e3bfc3ea2c79fc1464cff1c4126c011a2eae171dbca252084eeacb1fba15ae9"
+    },
+    {
+      "path": "game/src/protopopescu.js",
+      "sha256": "673745693197354b4c611e250fac6f8b1f3dfc82ce0c495931857cb6deeae822"
+    },
+    {
+      "path": "game/src/puccini.js",
+      "sha256": "54a9ddba1ede62fff6a5b85f2ae2d774754028eecfb373d77dbac21dcd29702d"
     },
     {
       "path": "game/src/quay-balustrades.js",
@@ -1485,12 +1749,20 @@
       "sha256": "2c87c2a25e403a47e356b2d2a0d482dc334416a5fb48cd5e7e024d7c5d02f79c"
     },
     {
+      "path": "game/src/robescu-corner.js",
+      "sha256": "9aad128d6bfd2da861f8ce12f247911eb5fd81a970f59970109787c4ba0436c0"
+    },
+    {
+      "path": "game/src/robescu-plan.js",
+      "sha256": "f588a8131bd9bf9feded34ec9a79520bdf1ec86c62e0844e87af21ae97cea284"
+    },
+    {
       "path": "game/src/robescu.js",
       "sha256": "8b6d8752ab03c2bfb66175cb5843722a7d9881fbc125c228cfff4e270cf142c8"
     },
     {
       "path": "game/src/romana-returns.js",
-      "sha256": "3d9a7f887985bd03d1c47454cc66265b3a8be562731f365fe6a6534de7c2414f"
+      "sha256": "d93e1617f7fea36eed16cc515fec7900fddec7ca453ba41239c3cacc94653f45"
     },
     {
       "path": "game/src/romana-rooflines.js",
@@ -1501,16 +1773,28 @@
       "sha256": "23d087c52ef160ce7f54b20bf3551cf6475fa6d662139d56c48fbd7559fb1b6f"
     },
     {
+      "path": "game/src/romulus-arches.js",
+      "sha256": "13b1aec41d812aafde892ada4ca6e7f437a8a2a992d5d42b5c29b6c74b67d9dc"
+    },
+    {
+      "path": "game/src/romulus.js",
+      "sha256": "1724e2559b71d66289b12646778f9b17656307ac9726d1d97efd184bfc57828c"
+    },
+    {
       "path": "game/src/route-fronts.js",
       "sha256": "8b6b442095e0ab5ef3ef26b430407c5ae6285377b4282484b9152e1ba839a29d"
     },
     {
       "path": "game/src/route-kiosks.js",
-      "sha256": "6f59368c3b61b456a8e3fcba38f0f743efb6cf4d407a9f87b04ec86a1b7bf950"
+      "sha256": "0236a5a0b13a32641b5b4b900d9f414d9dd85cb9d58c37a955d8c5004ee355ed"
     },
     {
       "path": "game/src/save.js",
       "sha256": "3d26f7370c1f2a5d4777b8afddadd89ab040dea3cdb0e0929a52d7e42a8a65a4"
+    },
+    {
+      "path": "game/src/scaune-house.js",
+      "sha256": "a701c64932c7b210252fe0acd792c8c5fb98b9c187251804b0654e1ec1bd7b5f"
     },
     {
       "path": "game/src/sceneResources.js",
@@ -1534,7 +1818,7 @@
     },
     {
       "path": "game/src/seatac-b11.js",
-      "sha256": "9259c6fb9e85f4d197b2065f8c8367898cbe23d398b69326435d13b586f93146"
+      "sha256": "0f344bc5bc430434eaf86567ee137e718568a3f125d89fd3de332fd538e8f616"
     },
     {
       "path": "game/src/seatac-bow-fronts.js",
@@ -1551,6 +1835,14 @@
     {
       "path": "game/src/seatac-canopies.js",
       "sha256": "30f1de60c1a6f81ac66999de160c92d24716a34369ce100dbfa9e1e4aa3296a9"
+    },
+    {
+      "path": "game/src/seatac-cascade-walk.js",
+      "sha256": "ad06dcdc9982d351724c899277819e4c81c606b1102c78253b6e58a1ea9ae7d9"
+    },
+    {
+      "path": "game/src/seatac-cascade.js",
+      "sha256": "1e2e0506c2a0f7e1a1c0ed9aa36e6f08c39b5d9b764ae7c357841dc9f29611f1"
     },
     {
       "path": "game/src/seatac-concourse-a.js",
@@ -1573,6 +1865,10 @@
       "sha256": "a176deb7b234c42516ed25fd5f81ba0269cac027f921e767ba75d7f9d33381a1"
     },
     {
+      "path": "game/src/seatac-hilton.js",
+      "sha256": "d761d45047e4a7ebd3e6945abe5e99ef127cafe195f9a5ee2445366f9fd3b855"
+    },
+    {
       "path": "game/src/seatac-international-place.js",
       "sha256": "e57d5e97db5f25bf112548b7a96d2d39de40a1aa4b1ca387f549a3e499ff8117"
     },
@@ -1590,7 +1886,7 @@
     },
     {
       "path": "game/src/seatac-service-buildings.js",
-      "sha256": "05630287da6eb4b8d53302440eaf2f89d7febc4bfc26cd5ecb60e2d8d1d13615"
+      "sha256": "ec4a39c253adbdf988a191ad733495d40cf6e42a2304c10a9e9815b76951a236"
     },
     {
       "path": "game/src/seatac-skybridge.js",
@@ -1754,7 +2050,7 @@
     },
     {
       "path": "game/src/spots/buc.js",
-      "sha256": "58dfd89cfd9bc1593a77495d66736f789dec199c4d5059dc329fc05875d1d937"
+      "sha256": "45aa112ead308bc2903d112ece84c76318d066dfa98e3068f01797b148a98a8b"
     },
     {
       "path": "game/src/spots/busker-audio.js",
@@ -1818,7 +2114,7 @@
     },
     {
       "path": "game/src/spots/cismigiu-streets.js",
-      "sha256": "263e3e0c7f064944cfeabd0f61c5a7b7e70e4a18fdfe6ca0786742163ed623e9"
+      "sha256": "1b1222195a7318682b8c786554691c23f23eba2caa9a3b887801174ca34b1831"
     },
     {
       "path": "game/src/spots/club-music.js",
@@ -1990,7 +2286,7 @@
     },
     {
       "path": "game/src/spots/old-town-shop-material.js",
-      "sha256": "7715180dcc09fd720d374eb0e85e73d054cb77912bb7b8c11c6d34ba04afd1a0"
+      "sha256": "3b39e9e31ad8c17c12630c31a244ed643379d3b860392cbd1b2a0977e965c5b5"
     },
     {
       "path": "game/src/spots/osm.js",
@@ -2090,7 +2386,7 @@
     },
     {
       "path": "game/src/spots/scenes/arcul-de-triumf.js",
-      "sha256": "1d4b1069634a53bf581489d783b6ea5175f9a265d4b9650d4e1564aae9b0f8cf"
+      "sha256": "313ebd7fc731bc04e070775cfd966cb1b9cd377bdddc57e765608c075123529c"
     },
     {
       "path": "game/src/spots/scenes/arcul-elias.js",
@@ -2102,7 +2398,7 @@
     },
     {
       "path": "game/src/spots/scenes/arcul-homes.js",
-      "sha256": "fae24ec68ee9793ada27810c25283271092fac176d19c30fc11a57cdec47b992"
+      "sha256": "931c929c5cf80c42303928fbfb0c5ef054605dde808d4ed70b4606f45504945c"
     },
     {
       "path": "game/src/spots/scenes/arcul-kiosk.js",
@@ -2125,6 +2421,10 @@
       "sha256": "2523b3c7a93a20e4103d9aaf62213cba59a701f3ae7650346fdb93a6121218cc"
     },
     {
+      "path": "game/src/spots/scenes/arcul-school.js",
+      "sha256": "78c153707369d48dee35d338f10952407c28979a9bca72f47dd6d0e4f2e8c8af"
+    },
+    {
       "path": "game/src/spots/scenes/arcul-sontu.js",
       "sha256": "57c00237b6aa1fec644ba07ee12bb2445be56029d538298c7bbc155bfcfc102b"
     },
@@ -2134,7 +2434,7 @@
     },
     {
       "path": "game/src/spots/scenes/arcul-village.js",
-      "sha256": "a31672b9c0bd7166279dce8adfd85212d6e52752af94b3a8ccf1d178ca8831e6"
+      "sha256": "769b12d38e2ac3d4cdc299ce06151e7a154c8cc4b16c33acf948b89eb0629dc2"
     },
     {
       "path": "game/src/spots/scenes/arena-centrala.js",
@@ -2143,6 +2443,14 @@
     {
       "path": "game/src/spots/scenes/bar-broadcast.js",
       "sha256": "4e104b29bc686237853d9391783ac764066ede3f1a701887ac7ebdacf31da34a"
+    },
+    {
+      "path": "game/src/spots/scenes/baratia-gate.js",
+      "sha256": "c0e203cb045119f97288036e4b7a9d5abca1d81231e2915cb75aa01b8beefb27"
+    },
+    {
+      "path": "game/src/spots/scenes/baratia.js",
+      "sha256": "6cffbe006b4704f74c09a2a915b941754877a3cf2fb9584894ce6bf10f53ad96"
     },
     {
       "path": "game/src/spots/scenes/bloc-110.js",
@@ -2157,6 +2465,10 @@
       "sha256": "2fccfddc38ea1efe61616a31d8116d92ffda66a2590bbe9669340fd1f5db66de"
     },
     {
+      "path": "game/src/spots/scenes/brezoianu-court.js",
+      "sha256": "0d45f898b4c33a86ea075b64919276e0306ca961795a531f2bc8c1fb1d96b93c"
+    },
+    {
       "path": "game/src/spots/scenes/brezoianu-park.js",
       "sha256": "a7cc578a5fcae4e978461781a3c93c8c9c36d3a847083b16908c821cb94ab7fe"
     },
@@ -2166,11 +2478,11 @@
     },
     {
       "path": "game/src/spots/scenes/buc-old-town.js",
-      "sha256": "27fea30c6e3c92c7676f87be2b724585b21300008c66326cdc7ede44b5dfd2cc"
+      "sha256": "928cd053af0aea0aedf858e6d91c173fe83fb3fedc86b46cd558594a296ce5df"
     },
     {
       "path": "game/src/spots/scenes/buc-parliament.js",
-      "sha256": "b05f74f333b65d1e7dd2f156b9351350f400162c4ed1b61c72e018e31e4fae58"
+      "sha256": "1a6a087e37249191a7fa8ca12391a12299874de3d21065e81781ab711d089aac"
     },
     {
       "path": "game/src/spots/scenes/buc-walls.js",
@@ -2209,6 +2521,10 @@
       "sha256": "8721fb63431acf00385197557c894a8eefebe240cbb011b34f1b7b38451b5e7b"
     },
     {
+      "path": "game/src/spots/scenes/cismigiu-bloc-eight.js",
+      "sha256": "d1ccec78ad1da02f778840fb30970b010353ba13a885c3ff1572d559ee27c305"
+    },
+    {
       "path": "game/src/spots/scenes/cismigiu-calvineum.js",
       "sha256": "57ee428d940223e63dbb0f6f248881a1b084653e37a90516265933e997f6c964"
     },
@@ -2217,8 +2533,16 @@
       "sha256": "3369418e09dc1fa073bcca40e6addfb59a60cc497427999e61df5be628f8a445"
     },
     {
+      "path": "game/src/spots/scenes/cismigiu-conservatory.js",
+      "sha256": "ecaf74380272ca8c1af8ac204b61581121c9eff0237480e975e0d5b83f19f91a"
+    },
+    {
       "path": "game/src/spots/scenes/cismigiu-courts.js",
-      "sha256": "eef8d2aa47eaa2ba39ebeb5b9b713fc20d79f33418ae63976eee9437bc5a92be"
+      "sha256": "bb738093e2cc45d342ef7351d479eb9847b85f90dc88628e5e1a751f8d1bb3e4"
+    },
+    {
+      "path": "game/src/spots/scenes/cismigiu-cretulescu.js",
+      "sha256": "a93154431ee746701773b60b2023761aaa2867d910da20f91e3ff72a3ff29dca"
     },
     {
       "path": "game/src/spots/scenes/cismigiu-furniture.js",
@@ -2242,7 +2566,15 @@
     },
     {
       "path": "game/src/spots/scenes/cismigiu.js",
-      "sha256": "b5e21dbf64e9fef97f476f8f5774bfb1d6dcb151b3e98814e32d19133c7dddf8"
+      "sha256": "8b5119c6be277dce02e1693ca510a257513113e3f0a774b79ca8d4afba10d63c"
+    },
+    {
+      "path": "game/src/spots/scenes/cobalcescu-yard.js",
+      "sha256": "8a778d36cb26806a75f072f03109c50245f7f55ef3b9c23f53ee60c2883be143"
+    },
+    {
+      "path": "game/src/spots/scenes/coltea-relief.js",
+      "sha256": "e1601376fa7379ab0636af75c6a40ff42aab1c0bf49b56202778b75aeefbab3c"
     },
     {
       "path": "game/src/spots/scenes/coltea-west.js",
@@ -2250,11 +2582,19 @@
     },
     {
       "path": "game/src/spots/scenes/coltea.js",
-      "sha256": "d169205bba8a2f12d9b8b0b3e58dacaaf94327918de395a345e2f79454ffd395"
+      "sha256": "8ffcd97a6daa49b4428a462edff09e331c74936703807fb83bf1203faf3cf6ce"
+    },
+    {
+      "path": "game/src/spots/scenes/coposu-turret.js",
+      "sha256": "6e7d4487c81a90beabf018bbf39d793e64bd7be05c4d3692bbe20bd3afa8aefa"
+    },
+    {
+      "path": "game/src/spots/scenes/coposu.js",
+      "sha256": "7548e3fc141b306476f79d7ef3aa4dd54cf6d90ab96b00433f80792cfbded976"
     },
     {
       "path": "game/src/spots/scenes/courts-detail.js",
-      "sha256": "d457bc901b1f664256bb15f62f692c1e5173f7d6e3b87a77a4af86dabaa45cd3"
+      "sha256": "1d31427f8162fbb92d543d9446288621c2810180ec93852989a461c0ca2dda19"
     },
     {
       "path": "game/src/spots/scenes/covaci-corner.js",
@@ -2265,16 +2605,28 @@
       "sha256": "c136fcc4a3de8442165008155e9b6db51797deab2951618d3955a8e14251a623"
     },
     {
+      "path": "game/src/spots/scenes/cretulescu-arcade.js",
+      "sha256": "0fc67af3d4ff1645e172908408ac632ef8f81e88da3f4aeaadc1f30afdc4c3f6"
+    },
+    {
+      "path": "game/src/spots/scenes/cretulescu-church.js",
+      "sha256": "d4cdc4982072f195626322d00ba9a8c121ac01a2d137a041e1629498fd2b9ac5"
+    },
+    {
       "path": "game/src/spots/scenes/dinamo-hint-tv.js",
       "sha256": "c1dbe2057ebb1fedb92a5c72adf409790f08806606b36e6996d0ff1b254ab8d8"
     },
     {
       "path": "game/src/spots/scenes/doamnei.js",
-      "sha256": "6a8df5c43fb883258759d85ccd8a7bf2f28879a9a766627ba7c74c40c545ecde"
+      "sha256": "ab6e76746dc2ba31f8de72c1ecd978110ab9a7b866335c425abed110dd3d4a3e"
     },
     {
       "path": "game/src/spots/scenes/domnita-anastasia.js",
       "sha256": "e02e9e3ee12caec4bab86c9d9569d84f8a0bee666bc0a352c8e80ce64851a873"
+    },
+    {
+      "path": "game/src/spots/scenes/domnita-balasa.js",
+      "sha256": "3ee8419cefad0c2b35b9fd68d0c30f5d7594b3d3ddf40a59795bfec00262ae73"
     },
     {
       "path": "game/src/spots/scenes/dona-wing.js",
@@ -2287,6 +2639,10 @@
     {
       "path": "game/src/spots/scenes/dumitru-church.js",
       "sha256": "1d90b7cc7b62655a3b59bd8887fb8efcf7242e7b40fa17459f138937882a57ee"
+    },
+    {
+      "path": "game/src/spots/scenes/dumitru-restaurants.js",
+      "sha256": "91246ead36789c31348e6c1cc6b1c83da3637db3bdee3850af60c4ee13367d61"
     },
     {
       "path": "game/src/spots/scenes/eforie-balconies.js",
@@ -2319,6 +2675,10 @@
     {
       "path": "game/src/spots/scenes/franceza-nine.js",
       "sha256": "cd679364b73e71acda018f37493e55daea3ad0d485efd92be72c106770a492b9"
+    },
+    {
+      "path": "game/src/spots/scenes/franceza-relief.js",
+      "sha256": "dd01c488fd7c4cc17f76305a23ea44471c7539fc40f0160d79b93289950fccfd"
     },
     {
       "path": "game/src/spots/scenes/freddo-dance.js",
@@ -2369,8 +2729,12 @@
       "sha256": "9ff5f6fedc8e9ad4af3630123357761fe6cfeeee2512a637aae2c8a3643b4eba"
     },
     {
+      "path": "game/src/spots/scenes/fremont-watershed-front.js",
+      "sha256": "4ab0c03e9ab4367af50cf0aded333bfa9ccee3e02bb22ee17ae21430ed4d980d"
+    },
+    {
       "path": "game/src/spots/scenes/fremont-watershed.js",
-      "sha256": "77f961a629f031861b3815bb8a9699c3ef2a5ff2d3e9046286ceb67738db95ce"
+      "sha256": "573d0e85b225af5a40a85ef74bcd57fb8c7743ef4f5587a7c89bcfa9b131564e"
     },
     {
       "path": "game/src/spots/scenes/fremont-whitman.js",
@@ -2387,6 +2751,14 @@
     {
       "path": "game/src/spots/scenes/hotel-venezia.js",
       "sha256": "a07cc1f33c8598883943221e09f5dc63dcc8d2821850049c1f589b6beb8fe56a"
+    },
+    {
+      "path": "game/src/spots/scenes/ioan-piata.js",
+      "sha256": "299beb5294d5627523b91e1a3f04367a391736c2cbf5f3ebd962beb406366788"
+    },
+    {
+      "path": "game/src/spots/scenes/iunie-garage.js",
+      "sha256": "54784ae60697b5dfac50d00bf038c14d73b7ddd95a5517fe4f3a6831e714b904"
     },
     {
       "path": "game/src/spots/scenes/ivo-andric.js",
@@ -2423,6 +2795,10 @@
     {
       "path": "game/src/spots/scenes/mosilor-enclosure.js",
       "sha256": "929649a8e9535070d32050f0a2ca6c55d7f462cab939520105839e77a9efa88a"
+    },
+    {
+      "path": "game/src/spots/scenes/mosilor-yard.js",
+      "sha256": "49f33db62ceecbc4bb963c5144f07d823b99257342e6caa1e8a5a49def1e52d4"
     },
     {
       "path": "game/src/spots/scenes/nifon.js",
@@ -2465,6 +2841,10 @@
       "sha256": "48c78816d8bdbfb2a2c2890cd9e8d0d43f2ccd9aaadca48d2854e0272f16e16d"
     },
     {
+      "path": "game/src/spots/scenes/old-town-wall-part.js",
+      "sha256": "0f04d71012c967c0a3a8688ce2123b08ee5d846440b641c302cfd6e5305d2682"
+    },
+    {
       "path": "game/src/spots/scenes/ot-fronts.js",
       "sha256": "5f44747bae98dbe00e04a569ff5316c513407d92f859f24614e3d5e9bd519ef3"
     },
@@ -2497,6 +2877,14 @@
       "sha256": "f4a8fb774395d0b0886ed9766e60c1a6068f51a3435ac9d0b8d1ad31d0ebc235"
     },
     {
+      "path": "game/src/spots/scenes/pike-1912.js",
+      "sha256": "14f1d29eb83a1fd615af8d98de251f385b0fb6a1ea63af78f83ba697eb6678df"
+    },
+    {
+      "path": "game/src/spots/scenes/pike-beechers.js",
+      "sha256": "a4a684ee375d74ba59b073ca48600c782251c0aafdccaa17c24425059830fe43"
+    },
+    {
       "path": "game/src/spots/scenes/pike-corner.js",
       "sha256": "c0b845fd6bdad0964b551bb0a556cbfd8a24a4b42cb800fcfdcba8b08651c0d4"
     },
@@ -2517,6 +2905,10 @@
       "sha256": "5752bcc9bf28aad26ace97bf3f0bf0e04a0e3d7e4a796836231582e60d4d981d"
     },
     {
+      "path": "game/src/spots/scenes/pike-garage.js",
+      "sha256": "1226d82917de5512b152bdfddbcab1c98421d86fefcdee9641d343ca51691445"
+    },
+    {
       "path": "game/src/spots/scenes/pike-garden-center.js",
       "sha256": "70adaad20e82df2d99016bbf29769f0567096f3f4cbe983c26a5765150ff17b4"
     },
@@ -2525,8 +2917,28 @@
       "sha256": "ede2278ce23ddc229c06b581d29a94aca0f05de740b221047b3ac297e72f9960"
     },
     {
+      "path": "game/src/spots/scenes/pike-harbor-steps.js",
+      "sha256": "074ee06d88681735dcbbdb2cdba0d505e64678f271315476fd9989cc3e180906"
+    },
+    {
+      "path": "game/src/spots/scenes/pike-heritage.js",
+      "sha256": "a1d4b92b59a8bcd9cef571cd986ceb06af6486c0459a84a568b4c6b58e3d6082"
+    },
+    {
+      "path": "game/src/spots/scenes/pike-marketfront.js",
+      "sha256": "ea250467f89cba29f1b2a86b6cdd182c8b3759e1173e645a54162d5e9932165e"
+    },
+    {
+      "path": "game/src/spots/scenes/pike-overlook.js",
+      "sha256": "79a5281b7388c71b94723e2c2dd89a965a7cf1cfd136e72f60677e46cb3f806f"
+    },
+    {
+      "path": "game/src/spots/scenes/pike-park-shelters.js",
+      "sha256": "b4ed2ea9d66b4469479466b396a591060bebc06ecc6647e4d824a97ab1f42e31"
+    },
+    {
       "path": "game/src/spots/scenes/pike-place-facades.js",
-      "sha256": "dd825708cc35e94c77e8b395096c8ed2c35b67097dde8b32ad5ab78a9ac50a92"
+      "sha256": "6e99ea2e598f371563216ddd1db5697b09199a88c0cfcc4b02186e07f95ae509"
     },
     {
       "path": "game/src/spots/scenes/pike-place-fish.js",
@@ -2546,11 +2958,11 @@
     },
     {
       "path": "game/src/spots/scenes/pike-place-shops.js",
-      "sha256": "8eea51376c243a00a003072e22f1ef3a25ae22c7610c1c5d70d16a0c735201f9"
+      "sha256": "d9fd678ec9c1b89d82fbbd0b8e07293a47ef5c32200853576dd0eb78430a5ee3"
     },
     {
       "path": "game/src/spots/scenes/pike-place-skybridge.js",
-      "sha256": "8efc9192747cfe843cfb246ae866c1b4d506a62a8f6c40e5f05a78c474bd9da4"
+      "sha256": "c6c8ba8da70516580e880f24aa99d36cc74a48e81f7870078653d036a68edec4"
     },
     {
       "path": "game/src/spots/scenes/pike-place-streets.js",
@@ -2558,11 +2970,11 @@
     },
     {
       "path": "game/src/spots/scenes/pike-place-westface.js",
-      "sha256": "c26056548eea832f29e28ec19779da6a4816e44e18ed6949c2d6284125539d82"
+      "sha256": "eb1903443bb9042bc992658a4c15cc8587b387859d3beb0fbe4ab2a4b4e670ed"
     },
     {
       "path": "game/src/spots/scenes/pike-place.js",
-      "sha256": "0e2fc4d97c97fbed925d37441b35044e9350bd72e4555ba52ffb63a45842d915"
+      "sha256": "bd56afe99283ee0855bd95d67a0bb7ed213cfb9f5c9e144468f6e517bb827a8a"
     },
     {
       "path": "game/src/spots/scenes/pike-rachel.js",
@@ -2601,6 +3013,10 @@
       "sha256": "06318197a3859cdf202bd33da2e50416d1062f9a3327639a02046e8b393cd36c"
     },
     {
+      "path": "game/src/spots/scenes/regina-service.js",
+      "sha256": "a69b9894ab22c72a05cdcb9aad3acf5364bac1bea4899d0e0a1698bf35b711df"
+    },
+    {
       "path": "game/src/spots/scenes/sabinelor-eight.js",
       "sha256": "49701f7ec7b806482d1691abefa4cf2a43b925e99d665b8b70d87c6e6afa8edb"
     },
@@ -2611,6 +3027,14 @@
     {
       "path": "game/src/spots/scenes/sabinelor.js",
       "sha256": "67fdb51f0741e2c7f00f05c1c87073d9ea71a78f3ae81257f0fe6919c40b66dd"
+    },
+    {
+      "path": "game/src/spots/scenes/scaune-church.js",
+      "sha256": "149ccb622ec674fa08635c962d911c24eb7a69ec16e79c967a56ddfb544df27d"
+    },
+    {
+      "path": "game/src/spots/scenes/scaune-house.js",
+      "sha256": "a338d3f40c205158f64cbc3aff313eb0287fa7c006a6d6a6852bd14634f27482"
     },
     {
       "path": "game/src/spots/scenes/schitu-court.js",
@@ -2639,6 +3063,10 @@
     {
       "path": "game/src/spots/scenes/seattle-center-armory.js",
       "sha256": "aa6721537a34e5d4d53460268820395559a982c45dbc711885e0ad7c3025e75a"
+    },
+    {
+      "path": "game/src/spots/scenes/seattle-center-arrival.js",
+      "sha256": "967d29c03e7a9436c05aa14fe580fd2fba18b06e37b867190c15410b71c25564"
     },
     {
       "path": "game/src/spots/scenes/seattle-center-chihuly.js",
@@ -2694,7 +3122,7 @@
     },
     {
       "path": "game/src/spots/scenes/seattle-center.js",
-      "sha256": "c8dcf795c89d9235472dfe4fc0a5024b3acc65eaa84b0f3447f9e3df2e4dbe0e"
+      "sha256": "4b39a8899e1d1d13fe5c0dadaaa84df72bf95f8182c9a360c9689babe6b96291"
     },
     {
       "path": "game/src/spots/scenes/seattle-monorail-lower.js",
@@ -2721,12 +3149,24 @@
       "sha256": "87a52bc957d640473124e2c440125e99942fea0ab0d07d1ff3ac5f0b3c1c085d"
     },
     {
+      "path": "game/src/spots/scenes/stavropoleos-belfry.js",
+      "sha256": "04439fdb1cf045246274d4be7d35b8bd5e6fbdf8f2a87538bd96987ef6dee206"
+    },
+    {
       "path": "game/src/spots/scenes/stirbei-corner.js",
       "sha256": "839bebad271427baa11eecc318465ae971f5f6bf44a0bd95281e4ef5d9539c4b"
     },
     {
       "path": "game/src/spots/scenes/stirbei.js",
       "sha256": "2ef75c2aa2425affed757459dff9741d936c29ba74248430e98081025e247201"
+    },
+    {
+      "path": "game/src/spots/scenes/tehnoimport.js",
+      "sha256": "56137bdb0823777738a4a944943bf0099a8f17ddd580265681f0ac6f51b70b75"
+    },
+    {
+      "path": "game/src/spots/scenes/templul-coral.js",
+      "sha256": "291ef25fa1cdf8df91b0fd14f30b1341bd6401c07038357a4ca6fd6db7cdaa36"
     },
     {
       "path": "game/src/spots/scenes/tonitza-cec.js",
@@ -2759,6 +3199,10 @@
     {
       "path": "game/src/spots/scenes/university-steps.js",
       "sha256": "f8b418ad28598a7286d9b81a989252405c2c0e2a62f20fcc0ada65784c456c81"
+    },
+    {
+      "path": "game/src/spots/scenes/vanatori-lot.js",
+      "sha256": "315a5cdc34340601eae15a79a265c12428bd758e3513b0aaac4e3ffceca8fc09"
     },
     {
       "path": "game/src/spots/scenes/veterinary-campus.js",
@@ -2886,7 +3330,7 @@
     },
     {
       "path": "game/src/spots/survey-tones.js",
-      "sha256": "28c094143746594c74b125fc170029b6da5057c8d24a20fa17b0139a76498132"
+      "sha256": "745d32731cf2f02eb79df72e7295429ede8feac45fcc655ca7d9bfeab8d04736"
     },
     {
       "path": "game/src/spots/tour.js",
@@ -2918,7 +3362,7 @@
     },
     {
       "path": "game/src/spots/wall-review.js",
-      "sha256": "630f5e46418a2a1f2c7f2c3f4404b8aad9ad13cd2e47b27cf5f205280f3b26c6"
+      "sha256": "62e7e786cb1a539a652341331e4d4146b6b8127561ac56ce451cd52b8be8f1d9"
     },
     {
       "path": "game/src/spots/water-route.js",
@@ -2931,6 +3375,18 @@
     {
       "path": "game/src/spots/window-finish.js",
       "sha256": "df980bdd132c774876ddf0463ea3eca902ae7f0719d66dbaab261bc67f655ace"
+    },
+    {
+      "path": "game/src/stefan-villa.js",
+      "sha256": "622fe720c14eb412089006c6532e4adaa8b24363821fc26e68a3e7ba3d5f47bd"
+    },
+    {
+      "path": "game/src/stelea-plan.js",
+      "sha256": "4cee37bad6f39c582de845b62eb4989f89cfbcf8f27d1bc5a6458f88b1fe8f88"
+    },
+    {
+      "path": "game/src/stelea.js",
+      "sha256": "bace770ffe28256b110d3a1aa25970d46d68cc9aa3171dc462f2219bc13490c3"
     },
     {
       "path": "game/src/storefront-bucharest.js",
@@ -2951,6 +3407,14 @@
     {
       "path": "game/src/telemetry-health.js",
       "sha256": "1c16a2ce6b24c6cf3d78ba898099ad4325a5a0e41a4d03735906a612d2d5d615"
+    },
+    {
+      "path": "game/src/templul-coral.js",
+      "sha256": "b0297af60c83ca8dd2841a95d0b2b10518dcc44a64ac1d064b4752dc43ec36e3"
+    },
+    {
+      "path": "game/src/timus-corner.js",
+      "sha256": "c024e82d3a6253ad62ab73dce08a10afb711820d30084f2fa50ec813b111dff4"
     },
     {
       "path": "game/src/titulescu.js",
@@ -3034,7 +3498,7 @@
     },
     {
       "path": "game/src/tree-reviews.js",
-      "sha256": "9436408c612f1b657871b512976288258ce95e93ed766fc8a5113eda82d47785"
+      "sha256": "1b95f992b028eeca8ce58b6577e77d583d88e32ad6a20e1e6c5f0a8f1e8ade8a"
     },
     {
       "path": "game/src/trees.js",
@@ -3073,6 +3537,10 @@
       "sha256": "76d23541c8cd09c1b2b7e9fa3482982e98591331f81245b46a881eb4859943c5"
     },
     {
+      "path": "game/src/unirii-east.js",
+      "sha256": "af3350227f9890792d5424fea54fc1478b2e8528367820ead026ddad17813940"
+    },
+    {
       "path": "game/src/unirii-elevations.js",
       "sha256": "9d4691ad9196f71ee0c0e2001a6c3a3b5eeaccefe78245fd303a28e3cd2c8d5c"
     },
@@ -3086,7 +3554,7 @@
     },
     {
       "path": "game/src/unirii-street-fronts.js",
-      "sha256": "f0232cf1a9a9213ab1c3c1aa97693e34e97e31161c54d8320ba3bf333441e0da"
+      "sha256": "530f800edf310e98c96436ba742d56d88819922bf8c977dc2660efb66f0a7cf4"
     },
     {
       "path": "game/src/urseanu.js",
@@ -3121,6 +3589,10 @@
       "sha256": "724f3225f630f034f673708570484c900139815e1c3e00c94b627cf09bb99b1a"
     },
     {
+      "path": "game/src/verona-court.js",
+      "sha256": "a5f6436c9632ab594ca5e7d3eacbc50674c81a4202c9cdd167c6ca3c713af4f8"
+    },
+    {
       "path": "game/src/walk-surface.js",
       "sha256": "a1e4903ebcceb6f965c175b7e63bd2d1c3da35c276819de28b90d22d8a2f4ffa"
     },
@@ -3145,6 +3617,10 @@
       "sha256": "c69bea49df53096df5a19642b82ab7e087d8422c0f6824663ea7ba8a4508cc73"
     },
     {
+      "path": "game/src/water-query.js",
+      "sha256": "67288fa25b30e88f89aff476b70790da866b296945fa39ddb64071af26ccd668"
+    },
+    {
       "path": "game/src/water-shore.js",
       "sha256": "95506b8c35193e7e01b7ed1fb86b549e6c18902afe7e5ed2e168e88aa0713625"
     },
@@ -3166,7 +3642,7 @@
     },
     {
       "path": "game/src/world-areas-water.js",
-      "sha256": "82e5933d01be16edb71386d5db57ba0c25c6027b1d427895a2a4af6331817bb4"
+      "sha256": "d3db746a2962dd9c6dffd86f63689c6307c62961b02dfd2f5ea3b5f9ac0a3f40"
     },
     {
       "path": "game/src/world-bridge-structures.js",
@@ -3178,11 +3654,11 @@
     },
     {
       "path": "game/src/world-buildings.js",
-      "sha256": "d4c8965273ae5397a348003763a190d95f332bb4e6a36474bf99db427ed3d5d9"
+      "sha256": "3d16611ac78fb9a4913e7facbc867f282962d7a8f40e9bae554aef85643478ed"
     },
     {
       "path": "game/src/world-collide.js",
-      "sha256": "e76a71dbd00b27449af334b791e73e131e6dd6198d89617236374c6673660c85"
+      "sha256": "e6c4b6188bcc052fc3cf166756296e467ec4da80a4fbfe658547ddccf6025f43"
     },
     {
       "path": "game/src/world-district-graph.js",
@@ -3194,11 +3670,11 @@
     },
     {
       "path": "game/src/world-extrusion.js",
-      "sha256": "aa4453cdfaf6bd107b1bfb3d7a52953ddb2c6f4f4776827e010e892bb9acb7ab"
+      "sha256": "c6e98553e20438ca15fe8ed1b4c4cdfbac6fa25543230390b2dd82ec3d40e80e"
     },
     {
       "path": "game/src/world-facade-detail.js",
-      "sha256": "84d007c709f22e695ee0ac9f3176461d095e563c3e504f5ce77c2a88fa0efea1"
+      "sha256": "5072831ca8b4962c6fcc0ac37a63bf2d33a0092a917d3c263d7475def3628701"
     },
     {
       "path": "game/src/world-facades-guards.js",
@@ -3218,7 +3694,7 @@
     },
     {
       "path": "game/src/world-landmark-grounds.js",
-      "sha256": "c85dbbbf7010321026112f4160df18638c5b36b9b5a9b82b6ad2b8a98e9657c2"
+      "sha256": "c2e7da6536c63bc4d0fb65fb7457aec56c3582dcd6dcb89c1056ec5029c5b5c4"
     },
     {
       "path": "game/src/world-levels-gore.js",
@@ -3234,7 +3710,7 @@
     },
     {
       "path": "game/src/world-materials.js",
-      "sha256": "1a0fdbdbf96adfd84d275b3efc9b96369608e72e85c2754e135ceef31169cc2e"
+      "sha256": "44c2ff034f502aad1c6e52a755ef810c80ef0a9b9b84474b91036a8529668873"
     },
     {
       "path": "game/src/world-paint-setup.js",
@@ -3270,7 +3746,7 @@
     },
     {
       "path": "game/src/world-scenery.js",
-      "sha256": "8bff6f5c19d7896f5f718c3f6df37835e66952fc34b39b0663b80645a9eddd9e"
+      "sha256": "ce8694232e9f653eb7c82680567735b8d3799cea6e9c2fac42d820ede3959d2e"
     },
     {
       "path": "game/src/world-shared.js",
@@ -3290,7 +3766,7 @@
     },
     {
       "path": "game/src/world-trees-lamps.js",
-      "sha256": "dbaf3505d0289258d52b667c91e16cebe7abe9307ff1d55dcba6a0451d254577"
+      "sha256": "35e60eef74813da1217a932a84e3769b23758dc5c1f20a9c7ed8683e2b41b202"
     },
     {
       "path": "game/src/world-walls.js",
@@ -3311,6 +3787,10 @@
     {
       "path": "game/src/worship.js",
       "sha256": "48367459b41a1e2178c31d86a3a4a8ded95b81ea59c26f50ffeaa91f2d131e51"
+    },
+    {
+      "path": "game/src/zamfir.js",
+      "sha256": "b441a6a6ac2323c7d2b832f8719eb14bd3eda4af2fcc61094cb5c8cd73d01f4a"
     },
     {
       "path": "game/style.css",

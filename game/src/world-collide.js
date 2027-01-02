@@ -45,7 +45,7 @@ function collisionHeightClear(b,x,z,radius,y,bodyHeight) {
 // the outline nor within `radius` of any of its edges: the full test below would return null. (SeaTac: the terminal's
 // passage solids were copied and walked edge by edge for every walker near it, 70 % of that district's simulation step.)
 const outlineBoxes = new WeakMap();
-function outsideOutline(poly, x, z, radius) {
+export function outsideOutline(poly, x, z, radius) {
     let box = outlineBoxes.get(poly);
     if (!box) { let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity; for (const p of poly) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < z0) z0 = p[1]; if (p[1] > z1) z1 = p[1]; } outlineBoxes.set(poly, box = [x0, z0, x1, z1]); }
     return x < box[0] - radius || x > box[2] + radius || z < box[1] - radius || z > box[3] + radius;

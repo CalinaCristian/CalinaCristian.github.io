@@ -39,6 +39,23 @@ test('the range of a stretch contains every vertex of that stretch and never lea
     assert.equal(vehicleVerticalIntervalAlong(flat, 40, 41).empty, true);
 });
 
+test('tram clearance skips roofs beyond a cover disc but checks edge contacts and separate passage bands', () => {
+    const v=tram({pitch:.03});
+    let samples=0;
+    function block(z) {
+        return {x:0,z:z+.2,r:2,hw:1,hd:.2,angle:0,y0:0,y1:13,h:13,
+            poly:[[-1,z],[1,z],[1,z+.4],[-1,z+.4]],roofHeightAt(){samples++;return 13;}};
+    }
+    const beside=block(2.14);
+    assert.ok(initialTrafficStaticClearance(world([beside]),v).valid);
+    assert.equal(samples,0);
+    const edge=block(1.25);
+    assert.equal(initialTrafficStaticClearance(world([edge]),v).valid,false);
+    assert.ok(samples>0);
+    beside.passageSolids=[{y0:0,y1:13,polys:[edge.poly]}];
+    assert.equal(initialTrafficStaticClearance(world([beside]),v).valid,false);
+});
+
 test('on a ramp the two ends no longer share one range', () => {
     const pitch = Math.atan(.08), v = tram({ pitch }), whole = vehicleVerticalInterval(v);
     const a = vehicleVerticalIntervalAlong(v, 17, 18), b = vehicleVerticalIntervalAlong(v, -18, -17), low = a.max < b.max ? a : b, high = a.max < b.max ? b : a;

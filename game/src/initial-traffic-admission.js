@@ -2,7 +2,7 @@
 // first publication. Preserve all original actors, source assignments and RNG.
 import { canTravel, canTravelBus, lanesDir } from './nav.js';
 import { ambientTrafficAccess } from './road-access.js';
-import { collideBuildings } from './world-collide.js';
+import { collideBuildings, outsideOutline } from './world-collide.js';
 import {sourceRoadClearance} from './source-road-clearance.js';
 import { planInitialVehicleAdmission, ordinaryVehicleStations, vehicleVerticalInterval, vehicleVerticalIntervalAlong, initialVehicleConflict } from './initial-vehicle-admission.js';
 import { canTravelTram, tramSectionPoses } from './tram-path.js';
@@ -106,6 +106,11 @@ export function initialTrafficStaticClearance(world, body, { cellM = 0.75 } = {}
                 hit = { kind: c.kind || 'source-tram-deck', sourceId: c.sourceId || null, edgeId: null, reason: c.supportPieceId ? railCertificate.reason : 'missing-native-tram-support-piece-id', exactRailDeck: railCertificate };
                 return;
             }
+            // The 2 m search margin also finds roofs beside the track. Reject
+            // the same out-of-bounds discs as collideOne before triangulated
+            // roof sampling. Keep composite bands, props and rail checks intact.
+            if (c.roofHeightAt && c.poly?.length && !c.passageSolids && !c.prop && !c.wall &&
+                outsideOutline(c.poly, sample.x, sample.z, sample.radius)) return;
             const band = colliderBand(c, sample.x, sample.z, sample.radius); if (!band) return;
             const lo = Math.max(range.min, band.min), hi = Math.min(range.max, band.max);
             if (!(hi > lo)) return;

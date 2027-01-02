@@ -155,14 +155,27 @@ export class PedestriansWalk {
     /** A local walking detour for a blocked recovery, including the corners of
      * parked cars. Every segment uses the same vehicle clearance as walking. */
     escapeRoute(p, goals, escaping) {
-        if(this._escapeFrame!==this._fr){this._escapeFrame=this._fr;this._escapeSearches=0;}
-        if(this._escapeSearches>=1)return null;this._escapeSearches++;
+        const search=this.detourSteps(p,goals,escaping);
+        let result;
+        do { result=search.next(); } while(!result.done);
+        return result.value;
+    }
+    // One yield per expanded grid point. Run the same search to completion
+    // for a synchronous route query, or share a frame budget between walkers.
+    *detourSteps(p, goals, escaping) {
         const stride = 0.7, extent = 16, key = (i, j) => (i + extent) * (2 * extent + 1) + j + extent;
         const first = { i: 0, j: 0, x: p.x, z: p.z, cost: 0, prev: null }, open = [first], seen = new Map([[key(0, 0), first]]);
-        const heuristic = q => Math.min(...goals.map(g => Math.hypot(g.x - q.x, g.z - q.z)));
+        const heuristic = q => {
+            let best=Infinity;
+            for(const g of goals) best=Math.min(best,Math.hypot(g.x-q.x,g.z-q.z));
+            return best;
+        };
+        const costs=new Float64Array((2*extent+1)**2);
         first.score = heuristic(first);
         for (let attempts = 0; open.length && attempts < 900; attempts++) {
+            if(attempts)yield;
             open.sort((a, b) => b.score - a.score); const q = open.pop();
+            if(seen.get(key(q.i,q.j))!==q)continue;
             for (const goal of goals) if (Math.hypot(q.x - goal.x, q.z - goal.z) < 1 && this.clearWalkSegment(q, goal, escaping)) {
                 const path = [goal]; for (let a = q; a.prev; a = a.prev) path.push({ x: a.x, z: a.z }); path.reverse();
                 // Remove redundant grid steps only when the entire shortcut is clear.
@@ -173,17 +186,59 @@ export class PedestriansWalk {
             for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
                 if (!di && !dj) continue;
                 const i = q.i + di, j = q.j + dj; if (Math.abs(i) > extent || Math.abs(j) > extent) continue;
-                const x = p.x + i * stride, z = p.z + j * stride, cost = q.cost + Math.hypot(di, dj) * stride * (this.roadAt(x, z) ? 1.8 : 1), old = seen.get(key(i, j));
+                const x=p.x+i*stride, z=p.z+j*stride, k=key(i,j), old=seen.get(k);
+                // Road geometry is static. Vehicle occupancy is checked live.
+                const penalty=costs[k] ||= this.roadAt(x,z)?1.8:1;
+                const cost=q.cost+Math.hypot(di,dj)*stride*penalty;
                 if ((old && old.cost <= cost) || !this.clearWalkSegment(q, { x, z }, escaping)) continue;
                 const next = { i, j, x, z, cost, score: cost + heuristic({ x, z }), prev: q }; seen.set(key(i, j), next); open.push(next);
             }
         }
         return null;
     }
-    replanWalk(p) {
+    // Direct sidewalk paths stay synchronous. In a blocked junction a
+    // complete 900-node detour used to occupy a frame on its own. Keep
+    // the physical walk running and validate the entire result again
+    // against the current vehicle positions before adopting any leg.
+    advanceDetours() {
+        const jobs=this._detours;
+        if (!jobs?.size)return;
+        for (let budget=16;budget && jobs.size;) {
+            const p=jobs.keys().next().value, job=jobs.get(p);
+            jobs.delete(p);
+            if (p.state!==job.state || p.recovery!==job.recovery || p.legs?.[0]!==job.leg ||
+                p.e!==job.edge || p.onRoad!==job.onRoad || p.agent || p.react || p.talkT>0 ||
+                p.relocating || Math.hypot(p.x-job.x,p.z-job.z)>.4) {
+                budget--;
+                continue;
+            }
+            let step;
+            do {
+                step=job.search.next();
+                budget--;
+            } while (budget && !step.done);
+            if (!step.done) {
+                jobs.set(p,job);
+                continue;
+            }
+            const route=step.value;
+            if (!route || !this.freeWalkPoint(route.goal.x,route.goal.z))continue;
+            if (job.escaping!==!!(p.onRoad || this.roadAt(p.x,p.z)))continue;
+            let from=p;
+            const clear=route.legs.every(leg=>{
+                if(!this.clearWalkSegment(from,leg,job.escaping))return false;
+                from=leg;
+                return true;
+            });
+            if (!clear)continue;
+            this.adoptDetour(p,route.goal,Infinity,route,job.escaping);
+            if (job.roadExit)this.stats.leaveRoadReplanned=(this.stats.leaveRoadReplanned||0)+1;
+        }
+    }
+    replanWalk(p,roadExit=false) {
         if ((p.onRoad && !p.recovery && !p.legs?.[0]?.escape) || p.agent || p.react || p.talkT > 0) return false;
         const escaping = !!(p.onRoad || this.roadAt(p.x, p.z)), goals = [];
-        let best = null, bd = Infinity, route = null;
+        let best = null, bd = Infinity;
         for (const e of this.t.index.near(p.x, p.z, 20, [])) {
             if (!this.ok(e)) continue;
             const dx = p.x - e.a.x, dz = p.z - e.a.z, along = dx * e.dirx + dz * e.dirz;
@@ -199,12 +254,25 @@ export class PedestriansWalk {
                 }
             }
         }
-        if (!best && goals.length) { route = this.escapeRoute(p, goals, escaping); if (route) { best = route.goal; bd = Infinity; } }
-        if (!best) return false;
+        if (!best) {
+            if (goals.length) {
+                const jobs=this._detours??=new Map();
+                if (!jobs.has(p)) {
+                    const {x,z,state,recovery,onRoad}=p;
+                    jobs.set(p,{x,z,state,recovery,onRoad,leg:p.legs?.[0],edge:p.e,escaping,roadExit,
+                        search:this.detourSteps({x,z},goals,escaping)});
+                }
+            }
+            return false;
+        }
+        this._detours?.delete(p);
+        return this.adoptDetour(p,best,bd,null,escaping);
+    }
+    adoptDetour(p,best,bd,route,escaping) {
         const dir = best.e === p.e ? -p.dir : 1;
         p.e = best.e; p.side = best.side; p.dir = dir; p.dodge = 0; p.dodgeEdge = p.e;
         p.recovery = null; p.legs = []; p.next = null; p.state = 'walk'; p.onRoad = false;
-        p.walkGoal = undefined; p.blockT = p.legStall = 0; p.legBest = undefined;
+        p.walkGoal = undefined; p.blockT = p.legStall = p.waitT = 0; p.legBest = undefined;
         this.syncWalkPose(p);
         if (bd > 0.25) {
             // The legs already cover the lateral distance to the new sidewalk.
@@ -228,6 +296,7 @@ export class PedestriansWalk {
             obs.push({ x: c.x, z: c.z, r: c.r, box, hw: box ? c.hw : c.r, hd: box ? c.hd : c.r, c: Math.cos(a), s: Math.sin(a), kind: c.kind || 'prop' });
         }
         this.obsGrid = new Grid(4, 15, true); this.obsGrid.build(obs);
+        this._obsVersion = (this._obsVersion || 0) + 1;
         this._side = new Map(); this._walkSpace = new Map();
         this.t.stats.pedObstacles = obs.length;
     }
@@ -251,20 +320,40 @@ export class PedestriansWalk {
         return m;
     }
     /** move a point / pedestrian out of every obstacle (a few relaxation passes); returns the total push [dx, dz] */
-    obsClamp(q, R = PED_R) {
+    obsClamp(q, R = PED_R, remember = false) {
         let tx = 0, tz = 0; if (!this.obsGrid) return null;
         for (let pass = 0; pass < 3; pass++) {
-            let any = false;
-            this.obsGrid.query(q.x, q.z, R + 3, (o) => { const r = this.obsPush(o, q.x, q.z, R); if (!r) return; const k = r[2] + 0.02; q.x += r[0] * k; q.z += r[1] * k; tx += r[0] * k; tz += r[1] * k; any = true; });
-            if (!any) break;
+            let any = false, free = Infinity;
+            this.obsGrid.query(q.x, q.z, R + 3, (o) => {
+                // The same conservative outer square as obsPush. Within the
+                // smallest gap no previously rejected obstacle can touch q.
+                const gap = Math.max(Math.abs(q.x - o.x), Math.abs(q.z - o.z)) - (R + (o.box ? o.hw + o.hd : o.r));
+                if (gap < free) free = gap;
+                if (gap > 0) return;
+                const r = this.obsPush(o, q.x, q.z, R);
+                if (!r) return;
+                const k = r[2] + 0.02;
+                q.x += r[0] * k; q.z += r[1] * k; tx += r[0] * k; tz += r[1] * k; any = true;
+            });
+            if (!any) {
+                if (!pass && remember) {
+                    // Only reuse an empty square while the next query is a
+                    // subset of the same grid cells, including for negative x/z.
+                    const c = this.obsGrid.cell, d = R + 3;
+                    const edge = v => Math.min(v - d - Math.floor((v - d) / c) * c, (Math.floor((v + d) / c) + 1) * c - v - d);
+                    q._obsFree = Math.max(0, Math.min(free, edge(q.x), edge(q.z)) - 1e-6);
+                    q._obsClearX = q.x; q._obsClearZ = q.z; q._obsVersion = this._obsVersion;
+                }
+                break;
+            }
         }
         return tx || tz ? [tx, tz] : null;
     }
     /** a pedestrian ends every step outside every obstacle; walkers shift their sidewalk line instead of being dragged back */
     clearObstacles(p) {
-        if(p._obsClearX===p.x&&p._obsClearZ===p.z)return false;
+        if (p._obsVersion === this._obsVersion && Math.abs(p.x - p._obsClearX) <= p._obsFree && Math.abs(p.z - p._obsClearZ) <= p._obsFree) return false;
         const oldX = p.x, oldZ = p.z;
-        const push = this.obsClamp(p); if (!push){p._obsClearX=p.x;p._obsClearZ=p.z;return false;}
+        if (!this.obsClamp(p, PED_R, true)) return false;
         // a waiter pushed off a shelter / pole into the road: back to the kerb, else another free spot close by
         if (p.state !== 'walk' && !p.onRoad && this.roadAt(p.x, p.z, 0.4)) {
             this.kerbClamp(p);

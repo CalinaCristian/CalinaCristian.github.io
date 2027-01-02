@@ -65,7 +65,7 @@ class Walker {
     e; side; dir; s; next; live; recovery; relocating;
     walkOff; walkGoal; dodge; dodgeEdge; dodgeFrame; onDodge; roadHits;
     _lodElapsed; _lodSkipped; drawStride; progressX; progressZ; progressT;
-    _obsClearX; _obsClearZ; _emptyStatic; peerBlockT; blockT;
+    _obsClearX; _obsClearZ; _obsFree; _obsVersion; _emptyStatic; peerBlockT; blockT;
     reach; _ov; sepLeft; ovT; unpiled; passT; passSide;
     vehiclePushFrame; vehiclePushLeft; _vehicleClearFrame; _vehicleClearX; _vehicleClearZ;
     drawFromX; drawFromZ; drawToX; drawToZ; drawT; drawX; drawZ;
@@ -360,6 +360,7 @@ export class Pedestrians {
         const lod = typeof T.viewerTier === 'function' && T.districtLod !== false;
         const cadence = T._districtDt || frameDt;
         this.stats.lodWalkers = 0;
+        this.advanceDetours();
         this.ensurePeerGrid(true);
         const deckLevel = T.world?.deckWalkLevel; // (bridge-walkways.js: a walker on a deck walkway is at its level: p.deckY)
         for (const p of this.list) {

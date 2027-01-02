@@ -89,7 +89,7 @@ export class PedestriansRoad {
     leaveRoad(p) {
         const x = p.x, z = p.z;
         this.relocate(p, 30, 200, true);
-        if (p.x === x && p.z === z && this.roadAt(p.x, p.z, 0.4) && this.replanWalk(p)) this.stats.leaveRoadReplanned = (this.stats.leaveRoadReplanned || 0) + 1;
+        if (p.x === x && p.z === z && this.roadAt(p.x, p.z, 0.4) && this.replanWalk(p,true)) this.stats.leaveRoadReplanned = (this.stats.leaveRoadReplanned || 0) + 1;
     }
     inWater(x, z) { const w = this.t.world.isWater; if (!w) return false; return w(x, z) || w(x + 1, z) || w(x - 1, z) || w(x, z + 1) || w(x, z - 1); }
     /** keep a pedestrian that is not crossing out of every carriageway: move it to the nearest kerb */

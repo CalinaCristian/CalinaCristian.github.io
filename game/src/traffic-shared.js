@@ -197,24 +197,79 @@ export function segDist(p0x, p0z, p1x, p1z, q0x, q0z, q1x, q1z) {
 
 // ---------- fixed-size spatial hash (no per-frame allocation) ----------
 export class Grid {
-    constructor(cell, bits = 12, fixed = false) { this.fixed=fixed;this.cell = cell; this.mask = (1 << bits) - 1; this.head = new Int32Array(1 << bits); this.next = new Int32Array(64); this.items = null; }
+    constructor(cell, bits = 12, fixed = false) {
+        this.fixed = fixed; this.cell = cell; this.mask = (1 << bits) - 1;
+        this.head = new Int32Array(1 << bits); this.next = new Int32Array(64); this.items = null;
+        this.stride = 0;
+    }
     hash(ix, iz) { return ((ix * 92837111) ^ (iz * 689287499)) & this.mask; }
     build(items) {
-        this.items = items; this.head.fill(-1);
+        this.items = items;
         if (this.next.length < items.length) this.next = new Int32Array(items.length * 2);
-        const c = this.cell;
-        if(this.fixed&&(!this.ix||this.ix.length<items.length)){this.ix=new Int32Array(items.length);this.iz=new Int32Array(items.length);}
-        for (let i = 0; i < items.length; i++) {const x=Math.floor(items[i].x/c),z=Math.floor(items[i].z/c);if(this.fixed){this.ix[i]=x;this.iz[i]=z;} const h = this.hash(x,z); this.next[i] = this.head[h]; this.head[h] = i; }
+        const c = this.cell, next = this.next;
+        if (this.fixed) {
+            // Static sidewalk props get an exact row-major table. Large sparse maps
+            // keep the hash instead. Both use the same per-cell reverse insertion order.
+            if (!this.ix || this.ix.length < items.length) {
+                this.ix = new Int32Array(items.length);
+                this.iz = new Int32Array(items.length);
+            }
+            let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+            const xs = this.ix, zs = this.iz;
+            for (let i = 0; i < items.length; i++) {
+                const o = items[i], x = Math.floor(o.x / c), z = Math.floor(o.z / c);
+                xs[i] = x; zs[i] = z;
+                if (x < x0) x0 = x; if (x > x1) x1 = x;
+                if (z < z0) z0 = z; if (z > z1) z1 = z;
+            }
+            const stride = z1 - z0 + 1, size = (x1 - x0 + 1) * stride;
+            this.stride = 0;
+            if (items.length && x0 >= -2147483648 && x1 <= 2147483647 && z0 >= -2147483648 && z1 <= 2147483647 &&
+                size <= Math.min(1 << 20, items.length * 64)) {
+                this.stride = stride;
+                this.x0 = x0; this.x1 = x1; this.z0 = z0; this.z1 = z1;
+                if (this.head.length < size) this.head = new Int32Array(size);
+                const head = this.head;
+                head.fill(-1, 0, size);
+                for (let i = 0; i < items.length; i++) {
+                    const h = (xs[i] - x0) * stride + (zs[i] - z0);
+                    next[i] = head[h]; head[h] = i;
+                }
+                return;
+            }
+            const head = this.head;
+            head.fill(-1, 0, this.mask + 1);
+            for (let i = 0; i < items.length; i++) {
+                const h = this.hash(xs[i], zs[i]); next[i] = head[h]; head[h] = i;
+            }
+            return;
+        }
+        const head = this.head;
+        head.fill(-1, 0, this.mask + 1);
+        for (let i = 0; i < items.length; i++) {
+            const o = items[i], x = Math.floor(o.x / c), z = Math.floor(o.z / c);
+            const h = this.hash(x, z); next[i] = head[h]; head[h] = i;
+        }
     }
     /** Call fn(item) for items in cells overlapping the square (x±r, z±r). */
     query(x, z, r, fn) {
-        const c = this.cell, x0 = Math.floor((x - r) / c), x1 = Math.floor((x + r) / c), z0 = Math.floor((z - r) / c), z1 = Math.floor((z + r) / c);
         const it = this.items;
+        if (!it.length) return;
+        const c = this.cell, x0 = Math.floor((x - r) / c), x1 = Math.floor((x + r) / c), z0 = Math.floor((z - r) / c), z1 = Math.floor((z + r) / c);
         if ((x1 - x0 + 1) * (z1 - z0 + 1) > 400) { for (const o of it) fn(o); return; }
         const head = this.head, next = this.next;
-        // Fixed obstacles have exact buckets. Keep property lookups on
-        // moving actors separate from this read-only hot loop.
         if (this.fixed) {
+            const stride = this.stride;
+            if (stride) {
+                const xb = Math.min(x1, this.x1), za = Math.max(z0, this.z0), zb = Math.min(z1, this.z1);
+                for (let ix = Math.max(x0, this.x0); ix <= xb; ix++) {
+                    const row = (ix - this.x0) * stride - this.z0;
+                    for (let iz = za; iz <= zb; iz++) {
+                        for (let i = head[row + iz]; i !== -1; i = next[i]) fn(it[i]);
+                    }
+                }
+                return;
+            }
             const xs = this.ix, zs = this.iz;
             for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
                 for (let i = head[this.hash(ix, iz)]; i !== -1; i = next[i]) {
@@ -223,6 +278,8 @@ export class Grid {
             }
             return;
         }
+        // Actors can move between build and query, even during a callback.
+        // Test their current coordinates against the original bucket each time.
         for (let ix = x0; ix <= x1; ix++) for (let iz = z0; iz <= z1; iz++) {
             for (let i = head[this.hash(ix, iz)]; i !== -1; i = next[i]) {
                 const o = it[i];

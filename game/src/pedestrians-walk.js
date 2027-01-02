@@ -520,7 +520,10 @@ export class PedestriansWalk {
     }
     staticWalkClear(p,x,z,oldX,oldZ) {
         const W=this.t.world,B=W.buildings||[],free=p._emptyStatic;
-        if(free&&Math.hypot(x-free.x,z-free.z)<=.24)return true;
+        if (free) {
+            const dx = x - free.x, dz = z - free.z;
+            if (dx * dx + dz * dz <= .24 * .24) return true;
+        }
         if(B.anyBoxNear){if(!B.anyBoxNear(x,z,PED_R+.25)){p._emptyStatic={x,z};return true;}}
         else if(B.query){let candidate=false;B.query(x,z,PED_R+.25,()=>{candidate=true;});if(!candidate){p._emptyStatic={x,z};return true;}}
         else if(!B.length)return true;
@@ -532,8 +535,8 @@ export class PedestriansWalk {
     /** Refuse a prospective body incursion before admitting the step. A
      * source-clear sidestep supplies bounded passing motion instead of a snap. */
     guardPeerStep(p, oldX, oldZ, dt = this._stepDt || 1 / 30, sidestep = false, correction = false) {
-        const dx = p.x - oldX, dz = p.z - oldZ, distance = Math.hypot(dx, dz);
-        if (!p.live || p.relocating || p.state === 'down' || distance < 1e-10) { this.notePeerMove(p, oldX, oldZ); return true; }
+        const dx = p.x - oldX, dz = p.z - oldZ;
+        if (!p.live || p.relocating || p.state === 'down' || dx * dx + dz * dz < 1e-20) { this.notePeerMove(p, oldX, oldZ); return true; }
         const staticClear=this.staticWalkClear(p,p.x,p.z,oldX,oldZ);
         if(!staticClear&&!correction){
             const now=this.t.time??this._fr*(this._stepDt||1/30);
@@ -552,6 +555,7 @@ export class PedestriansWalk {
         if (staticClear) p.peerBlockT = (p.peerBlockT || 0) + dt;
         p.x = oldX; p.z = oldZ;
         if (sidestep) {
+            const distance = Math.hypot(dx, dz);
             const step = Math.min(1.3 * dt, distance), rx = -dz / distance, rz = dx / distance;
             const first = p.passT > 0 && p.passSide === -1 ? -1 : 1;
             for (const side of [first, -first]) {

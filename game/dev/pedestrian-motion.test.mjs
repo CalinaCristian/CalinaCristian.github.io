@@ -19,6 +19,30 @@ function scene(Impl=Pedestrians) {
     const person=(id,s,dir=1,speed=1.6)=>({i:id,x:s,z:4.6,e,s,side:1,dir,state:'walk',legs:[],heading:-dir*Math.PI/2,speed,phase:0,scale:1,live:true,waitT:0,walkOff:0});
     return {C,e,person};
 }
+
+// The straight-ahead walk checks both buildings and peers once. If a
+// vehicle changes the endpoint later in the turn the new step must be
+// checked again, even when the difference is only a few centimetres.
+{
+    const {C,person} = scene(), walker = person(1,10), waiting = person(2,10.75);
+    waiting.state = 'stand';
+    C.list = [walker,waiting];
+    const checkpoints = [], check = C.staticWalkClear;
+    C.staticWalkClear = function (p,...args) {
+        if (p === walker) checkpoints.push(p.x);
+        return check.call(this,p,...args);
+    };
+    C.update(1/30);
+    const start = walker.x;
+    assert.deepEqual(checkpoints,[start]);
+    C.avoidVehicles = (p,x,z,moved) => {
+        if (p === walker && moved) p.x = 10.18;
+        return false;
+    };
+    C.update(1/30);
+    assert.deepEqual(checkpoints,[start,start+walker.speed/30,10.18]);
+    assert.equal(walker.x,start,'a vehicle correction may not push the walker into the waiting peer');
+}
 function run(C,steps){let minimum=Infinity,maxStep=0;for(let i=0;i<steps;i++){const old=C.list.map(p=>[p.x,p.z]);C.buildGrid();C.update(1/30);for(let a=0;a<C.list.length;a++){maxStep=Math.max(maxStep,Math.hypot(C.list[a].x-old[a][0],C.list[a].z-old[a][1]));for(let b=a+1;b<C.list.length;b++)minimum=Math.min(minimum,Math.hypot(C.list[a].x-C.list[b].x,C.list[a].z-C.list[b].z));}}return{minimum,maxStep};}
 const head=scene();head.C.list=[head.person(1,10),head.person(2,13,-1)];
 const h=run(head.C,240);

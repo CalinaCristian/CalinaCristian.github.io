@@ -34,6 +34,31 @@ function laneBlend(v, e, dir, next, nextDir, oldLane, nextLane, blend) {
 }
 const laneShift = (blend, s) => blend ? blend * Math.max(0, 1 - s / 12) : 0;
 
+function roadPoint(e, dir, s, offset, out) {
+    const st = dir > 0 ? e.a : e.b;
+    out.x = st.x + dir * (e.dirx * s + e.nx * offset);
+    out.z = st.z + dir * (e.dirz * s + e.nz * offset);
+    return out;
+}
+
+// On an ordinary stretch all three stations share one lateral offset. Use
+// the original point arithmetic so steering remains identical on diagonals.
+function bodyPoints(traffic, v, d, C, F, R) {
+    const e = v.edge, dir = v.dir, front = v.s + d, rear = v.s - d;
+    if (!e.rail && !(dir > 0 && e.widthRun && e.kerbTaper) && (!v.latBlend || rear >= 12)
+        && rear >= padOf(dir > 0 ? e.a : e.b, e) && front <= e.len - padOf(dir > 0 ? e.b : e.a, e)) {
+        const offset = traffic.latOn(v, e, dir, v.laneCur, v.s) + laneShift(v.latBlend, v.s);
+        roadPoint(e, dir, v.s, offset, C);
+        roadPoint(e, dir, front, offset, F);
+        roadPoint(e, dir, rear, offset, R);
+    } else {
+        // For rail, laneTarget has already sampled the centre and grade.
+        if (!e.rail) traffic.pathPoint(v, 0, C);
+        traffic.pathPoint(v, d, F);
+        traffic.pathPoint(v, -d, R);
+    }
+}
+
 export class TrafficLanes {
 
     // ------------------------------------------------------------------ transit (R13.3)
@@ -262,6 +287,16 @@ export class TrafficLanes {
             _lodElapsed: undefined, _motion: undefined, ovT: undefined, knotHold: undefined,
             jamHold: undefined, jam: undefined, leaderCross: undefined, stopD: undefined,
             stopWhy: undefined, redQ: undefined, dropGo: undefined, transition: undefined, latBlend: undefined,
+            // Signals, parking and recovery can happen in any order. Reserve the same
+            // slots even for a car that has not yet taken part in a queue or a merge.
+            sigCtl: undefined, sigCtlOdo: undefined, inactive: undefined, _moveGeneration: undefined,
+            dropAhead: undefined, zeroWhy: undefined, hazard: undefined, service: undefined,
+            _separateFrame: undefined, _separateLeft: undefined, revT: undefined, nudges: undefined,
+            backT: undefined, backYield: undefined, yieldT: undefined, yieldTo: undefined,
+            chainHead: undefined, chainHoldT: undefined, knotNoBackT: undefined,
+            laneSlope: undefined, extraSlope: undefined, _laneSlope0: undefined, _extraSlope0: undefined,
+            nextStopOdo: undefined, _railHist0: undefined, railSupport: undefined,
+            servedRailStop: undefined, servedRailStopOdo: undefined, flash: undefined, lightbar: undefined,
         };
         v.long = v.length >= LONG_LEN; v.hist = [];
         if (v.isPolice) this.addLightbar(v);
@@ -376,10 +411,8 @@ export class TrafficLanes {
         const S = v.s + off, road = v.edge;
         const startPad = padOf(v.dir > 0 ? road.a : road.b, road), endPad = padOf(v.dir > 0 ? road.b : road.a, road);
         if (S >= startPad && S <= road.len - endPad) {
-            const st = v.dir > 0 ? road.a : road.b, offset = this.latOn(v, road, v.dir, v.laneCur, S) + laneShift(v.latBlend, S);
-            out.x = st.x + v.dir * (road.dirx * S + road.nx * offset);
-            out.z = st.z + v.dir * (road.dirz * S + road.nz * offset);
-            return out;
+            const offset = this.latOn(v, road, v.dir, v.laneCur, S) + laneShift(v.latBlend, S);
+            return roadPoint(road, v.dir, S, offset, out);
         }
         const seq = [{ e: road, dir: v.dir, s0: 0, lane: v.laneCur, blend: v.latBlend }];
         let end = road.len, laneCur = v.laneCur;
@@ -442,16 +475,24 @@ export class TrafficLanes {
 
     placeOnLane(v, snap, dt) {
         if (snap && v.bus) v.laneSlope = v.extraSlope = 0;
-        const t = this.laneTarget(v, this._t || (this._t = {}));
-        v.fx = t.fx; v.fz = t.fz; v.rx = t.rx; v.rz = t.rz;
-        if (!snap && v.speed === 0) {
-            // A queued car holds its physical pose, including any unfinished steer.
-            // Time alone must not pull the body sideways toward a planned lane.
+        const e = v.edge, long = v.long && LONG_BODY, stopped = !snap && v.speed === 0;
+        const t = this._t || (this._t = {});
+        // A queued vehicle holds its physical pose. Moving vehicles sample the
+        // route below. Only a direct snap needs the road-axis position here.
+        if (e.rail || (snap && !long)) this.laneTarget(v, t);
+        else {
+            t.fx = e.dirx * v.dir; t.fz = e.dirz * v.dir;
+            t.rx = e.nx * v.dir; t.rz = e.nz * v.dir;
         }
-        else if (v.long && LONG_BODY) {
-            // body on the path: centre between the axle points, heading along them (same while stopped, snapped or not)
-            const d = v.length * 0.36, F = this.pathPoint(v, d, this._pf || (this._pf = {})), R = this.pathPoint(v, -d, this._pr || (this._pr = {}));
-            const hx = F.x - R.x, hz = F.z - R.z, C = this.pathPoint(v, 0, this._pc || (this._pc = {}));
+        v.fx = t.fx; v.fz = t.fz; v.rx = t.rx; v.rz = t.rz;
+        const C = e.rail ? t : this._pc || (this._pc = {});
+        const F = this._pf || (this._pf = {}), R = this._pr || (this._pr = {});
+        const axle = v.length * .36;
+        const d = long ? axle : Math.max(1.5, Math.min(3, v.length * .5));
+        const sampleBody = !stopped && (long || !snap);
+        if (sampleBody) bodyPoints(this, v, d, C, F, R);
+        if (!stopped && long) {
+            const hx = F.x - R.x, hz = F.z - R.z;
             // centre on the lane path itself (as every car), heading along the axle chord (a chord-midpoint centre cut
             // corners across the neighbouring lanes and knotted junction queues: rosetti / Bellevue finale)
             const chord = hx * hx + hz * hz > 1e-6 ? Math.atan2(-hx, -hz) : Math.atan2(-t.fx, -t.fz);
@@ -471,16 +512,13 @@ export class TrafficLanes {
             v.x = C.x; v.z = C.z;
         }
         else if (snap) { v.x = t.x; v.z = t.z; v.heading = Math.atan2(-t.fx, -t.fz); }
-        else {
+        else if (!stopped) {
             // Follow the same junction chord as the reservations/long bodies.
             // Projecting straight onto the next road axis moved a stopped estate
             // 7.55 m at the short Aviatorilor → Victoriei link.
             // Read a body-length chord. A 1 m tangent made the whole car
             // pivot almost instantly as a probe entered or left a junction.
-            const speed = Math.abs(v.speed), travel = speed * dt, d = Math.max(1.5, Math.min(3, v.length * .5));
-            const C = this.pathPoint(v, 0, this._pc || (this._pc = {}));
-            const F = this.pathPoint(v, d, this._pf || (this._pf = {}));
-            const R = this.pathPoint(v, -d, this._pr || (this._pr = {}));
+            const speed = Math.abs(v.speed), travel = speed * dt;
             const h = Math.hypot(F.x - R.x, F.z - R.z);
             t.x = C.x; t.z = C.z;
             if (h > 1e-6) { t.fx = (F.x - R.x) / h; t.fz = (F.z - R.z) / h; t.rx = -t.fz; t.rz = t.fx; }
@@ -502,8 +540,7 @@ export class TrafficLanes {
             const limit = Math.min(1.55 * dt, .35 * travel);
             v.heading += clamp(yaw, -limit, limit);
         }
-        const e = v.edge;
-        if (e.rail) { const p = sampleTramPath(v); if (!p) throw new Error('Unresolved native rail grade'); v.y = p.y + .24; }
+        if (e.rail) v.y = t.y + .24;
         else if (e.sourceBridgeGrade?.known) { v.y=e.sourceBridgeGrade.heightAtWorld(v.x,v.z)+.24; }
         else if (e.a.y !== undefined && e.b.y !== undefined) { const tt = clamp(v.dir > 0 ? v.s / e.len : 1 - v.s / e.len, 0, 1); v.y = e.a.y + (e.b.y - e.a.y) * tt + 0.24; }
         // a graded edge: the road's own vertical profile under the wheels (its curve between the nodes), so the car
@@ -516,15 +553,21 @@ export class TrafficLanes {
         }
         v.mesh.position.set(v.x, v.y, v.z);
         // pitch with the ramp (bridges / tunnels)
-        const railF = e.rail ? sampleTramPath(v, v.length * .36) : null, railR = e.rail ? sampleTramPath(v, -v.length * .36) : null;
-        const slope = e.rail ? (railF.y - railR.y) / Math.max(1e-6, Math.hypot(railF.x - railR.x, railF.z - railR.z)) : e.a.y !== undefined && e.b.y !== undefined ? (e.b.y - e.a.y) / Math.max(1, e.len) * v.dir : 0;
+        // Long vehicles already used these exact axle points for steering.
+        // Cars steer with a longer chord, so still sample their actual axles.
+        if ((e.rail || e.sourceBridgeGrade?.known) && (!sampleBody || d !== axle)) {
+            this.pathPoint(v, axle, F);
+            this.pathPoint(v, -axle, R);
+        }
+        const slope = e.rail ? (F.y - R.y) / Math.max(1e-6, Math.hypot(F.x - R.x, F.z - R.z)) : e.a.y !== undefined && e.b.y !== undefined ? (e.b.y - e.a.y) / Math.max(1, e.len) * v.dir : 0;
         let pitch = profilePitch ?? clamp(Math.atan(slope), -0.14, 0.14); // (grades stay under 8 %: a short joining edge between two levels is no 40° ramp)
         if(!e.rail&&e.sourceBridgeGrade?.known){
-            const d=v.length*.36,F=this.pathPoint(v,d,this._pf||(this._pf={})),R=this.pathPoint(v,-d,this._pr||(this._pr={}));
-            const height=p=>this.world?.roadHeight?this.world.roadHeight(p.x,p.z,{y:v.y,edge:e})-.24:e.sourceBridgeGrade.heightAtWorld(p.x,p.z);
-            pitch=Math.atan((height(F)-height(R))/Math.max(1e-6,Math.hypot(F.x-R.x,F.z-R.z)));
+            const hint = { y: v.y, edge: e }, span = Math.max(1e-6, Math.hypot(F.x - R.x, F.z - R.z));
+            const hF = this.world?.roadHeight ? this.world.roadHeight(F.x, F.z, hint) - .24 : e.sourceBridgeGrade.heightAtWorld(F.x, F.z);
+            const hR = this.world?.roadHeight ? this.world.roadHeight(R.x, R.z, hint) - .24 : e.sourceBridgeGrade.heightAtWorld(R.x, R.z);
+            pitch = Math.atan((hF - hR) / span);
             // (a wheel point that read another level, under or over the bridge: the bridge's own grade)
-            if(!(Math.abs(pitch)<.14))pitch=clamp(Math.atan((e.sourceBridgeGrade.heightAtWorld(F.x,F.z)-e.sourceBridgeGrade.heightAtWorld(R.x,R.z))/Math.max(1e-6,Math.hypot(F.x-R.x,F.z-R.z)))||0,-.14,.14);
+            if(!(Math.abs(pitch)<.14))pitch=clamp(Math.atan((e.sourceBridgeGrade.heightAtWorld(F.x,F.z)-e.sourceBridgeGrade.heightAtWorld(R.x,R.z))/span)||0,-.14,.14);
         }
         if (e.rail) {
             const support = fitTramBodySupport(v, { samplePath: sampleTramPath, supportAt: this.world?.tramDeckSupportAt, nativePitch: pitch });
@@ -532,7 +575,11 @@ export class TrafficLanes {
             v.railSupport = support; v.y = support.y; pitch = support.pitch;
             v.mesh.position.set(v.x, v.y, v.z);
         }
-        v.mesh.rotation.set(pitch, v.heading, 0, 'YXZ');
+        // Euler.set recomputes a quaternion even for an unchanged queue. Check
+        // the actual mesh since motion interpolation can change it between steps.
+        const rotation = v.mesh.rotation;
+        if (!Object.is(rotation.x, pitch) || !Object.is(rotation.y, v.heading) || !Object.is(rotation.z, 0) || rotation.order !== 'YXZ')
+            rotation.set(pitch, v.heading, 0, 'YXZ');
         if (e.rail) this.poseTramSections(v);
     }
 
@@ -634,13 +681,20 @@ export class TrafficLanes {
         // only on the vehicle's edge, direction and lane and on the route's own legs: while those are what they were at the
         // last validation, its result stands.
         const C = v._routeChecked;
+        let dist = from.len - v.s;
         let same = !!C && C.edge === from && C.dir === dir && C.lane === lane && C.n === R.length;
-        if (same) for (let i = 0; i < R.length; i++) if (C.item[i] !== R[i] || C.e[i] !== R[i].e || C.d[i] !== R[i].dir) { same = false; break; }
+        if (same) for (let i = 0; i < R.length; i++) {
+            const next = R[i];
+            if (C.item[i] !== next || C.e[i] !== next.e || C.d[i] !== next.dir) { same = false; break; }
+            dist += next.e.len;
+        }
         if (same) lane = C.endLane;
         else {
+            dist = from.len - v.s;
             for (let i = 0; i < R.length; i++) {
                 const next = R[i];
                 if (!this.turnLaneAllows(from, dir, lane, next, v)) { R.length = i; break; }
+                dist += next.e.len;
                 lane = this.laneOnNext(v, lane, next.e, next.dir); from = next.e; dir = next.dir;
             }
             const K = C || (v._routeChecked = { item: [], e: [], d: [] });
@@ -648,8 +702,6 @@ export class TrafficLanes {
             for (let i = 0; i < R.length; i++) { K.item[i] = R[i]; K.e[i] = R[i].e; K.d[i] = R[i].dir; }
             K.item.length = K.e.length = K.d.length = R.length;
         }
-        let dist = v.edge.len - v.s;
-        for (const r of R) dist += r.e.len;
         let last = R.length ? R[R.length - 1] : { e: v.edge, dir: v.dir };
         while ((dist < 140 || R.length < 2) && R.length < 24) {
             const nx = this.chooseNext(last.e, last.dir, v, lane);

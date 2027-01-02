@@ -130,7 +130,10 @@ export class TrafficStep {
             }
         }
         let curE = e, curDir = v.dir, curLane = v.lane, curLaneCur = v.laneCur, D = L - v.s - half, prevNode = null, prevD = 0;
-        const seenSignals = new Set();
+        // Most lookaheads have zero or one controller. Keep only the few
+        // references needed to recognise a split intersection on this step.
+        const seenSignals = this._stepSignals || (this._stepSignals = []);
+        seenSignals.length = 0;
         let claimDone = false;
         const maxLook = Math.max(70, v.speed * v.speed / 4 + 30);
         for (let k = -1; k < v.route.length && D < maxLook; k++) {
@@ -170,8 +173,8 @@ export class TrafficStep {
                 const committed = (v.sigCtl === controller && (v.odo || 0) - (v.sigCtlOdo || 0) < SAME_CONTROLLER_M) || this.boxes.get(controller)?.some(r => r.v === v && this.inBox(r, controller) && r.entered);
                 // A turn/short link within one controller is one movement. Its entry
                 // signal governs; once admitted the car clears all of the split box.
-                const st = committed || seenSignals.has(controller) ? 'green' : this.lightState(node, curE);
-                seenSignals.add(controller);
+                const st = committed || seenSignals.includes(controller) ? 'green' : this.lightState(node, curE);
+                seenSignals.push(controller);
                 let d = D - rad - 1.6;
                 if (d > -0.5 && (st === 'red' || (st === 'yellow' && d > v.speed * 1.1))) {
                     // A separate downstream controller must be clear before entering
@@ -362,7 +365,9 @@ export class TrafficStep {
             }
         }
         this.steerLane(v, dt);
-        if (!this.turnLaneAllows(v.edge, v.dir, v.lane, v.route[0], v)) this.ensureRoute(v);
+        // ensureRoute validated this turn at the beginning of the step. Only a
+        // lane change can invalidate the first leg before the vehicle moves.
+        if (v.lane !== v._ln0 && !this.turnLaneAllows(v.edge, v.dir, v.lane, v.route[0], v)) this.ensureRoute(v);
 
         // ---------------- move ----------------
         v.s += v.speed * dt; v.odo += v.speed * dt;
@@ -393,6 +398,7 @@ export class TrafficStep {
     /** Steering needs forward travel: a pending lane/bypass never slides a stopped car.
      * Both offsets share the same lateral-distance budget (also for long bodies). */
     steerLane(v, dt) {
+        if (v.lane === v.laneCur && v.lateralExtra === v.latExtraCur && !(v.bus && (v.laneSlope || v.extraSlope))) return;
         const travel = v.speed * dt, steerDt = dt * clamp(v.speed / 3, 0, 1);
         if (v.bus) {
             if (travel <= 0) return;
@@ -422,7 +428,7 @@ export class TrafficStep {
         let maxLane = Math.max(0, lanesDir(v.edge, v.dir) - 1), distance = v.edge.len - v.s - v.length / 2;
         let e = v.edge, dir = v.dir;
         for (const next of v.route) {
-            if (distance >= look || next.uturn || this.keepsTurnLane(e, dir, next)) break;
+            if (maxLane === 0 || distance >= look || next.uturn || this.keepsTurnLane(e, dir, next)) break;
             maxLane = Math.min(maxLane, Math.max(0, lanesDir(next.e, next.dir) - 1));
             distance += next.e.len; e = next.e; dir = next.dir;
         }

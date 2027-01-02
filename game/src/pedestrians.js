@@ -375,6 +375,7 @@ export class Pedestrians {
             this._stepDt = dt;
             this.ensurePeerGrid();
             const frameX = p.x, frameZ = p.z;
+            let checkedX, checkedZ;
             try {
             if (p.progressX === undefined || p.relocating || p.state === 'down' || p.state === 'stand' || p.state === 'wait' || p.talkT > 0 || p.agent || p.react) {
                 p.progressX = p.x; p.progressZ = p.z; p.progressT = 0;
@@ -443,7 +444,12 @@ export class Pedestrians {
                 if ((p.dir > 0 && p.s >= sEnd) || (p.dir < 0 && p.s <= sEnd)) {
                     p.s = sEnd; this.placeWalk(p);
                     if (this.guardPeerStep(p, ox, oz, dt, true)) this.planNode(p, endNode);
-                } else { this.placeWalk(p); this.guardPeerStep(p, ox, oz, dt, true); }
+                } else {
+                    this.placeWalk(p);
+                    if (this.guardPeerStep(p, ox, oz, dt, true) && ox === frameX && oz === frameZ && p.state === 'walk') {
+                        checkedX = p.x; checkedZ = p.z;
+                    }
+                }
                 // (h-sim) placeWalk may have started a recovery walk across a carriageway (recoverPose sets onRoad): keep it,
                 // so cars wait for them and the walk back counts as being on the road
                 if (!p.recovery) p.onRoad = false;
@@ -568,7 +574,12 @@ export class Pedestrians {
                     p.legs.length = 1; p.next = { e: p.e, dir: -p.dir, side: p.side, s: p.s };
                 }
             }
-            } finally { this.guardPeerStep(p, frameX, frameZ, dt); }
+            } finally {
+                // No other walker advances during this turn. A normal walk
+                // already checked these exact endpoints before prop and car
+                // corrections. Check again if either correction moved them.
+                if (p.x !== checkedX || p.z !== checkedZ) this.guardPeerStep(p, frameX, frameZ, dt);
+            }
         }
         this._stepDt = dt;
         this.ensurePeerGrid(true);
@@ -578,7 +589,8 @@ export class Pedestrians {
         for (const p of this.list) if (p.state !== 'down') {
             if (p._lodSkipped) continue;
             this.ensurePeerGrid(); const x = p.x, z = p.z;
-            this.avoidVehicles(p, p.x, p.z, false); this.clearObstacles(p); this.guardPeerStep(p, x, z, dt);
+            this.avoidVehicles(p, p.x, p.z, false); this.clearObstacles(p);
+            if (p.x !== x || p.z !== z) this.guardPeerStep(p, x, z, dt);
         }
         this.ensurePeerGrid();
         if (this._fr % 15 === 0) this.countObstacleOverlaps();
@@ -608,18 +620,28 @@ export class Pedestrians {
         const C = this.crowd;
         const wx = this.t.weatherKind ?? globalThis.game?.wxKind; if (wx !== undefined && wx !== C.weather) C.setWeather(wx);
         const w = this.t.world;
+        const k = dt > 0 ? 1 - Math.exp(-8 * dt) : 1;
         for (const p of this.list) {
             const s = p.scale ?? 1;
             if (p.state === 'down') { drawFallen(C,p); continue; }
             // A walker simulated every n-th frame is drawn on the way from where it was drawn to where it now is, arriving as
             // its next step is taken; one simulated every frame is drawn where it is, as before. A jump (relocation) is not eased.
-            if (p.drawToX !== p.x || p.drawToZ !== p.z) { p.drawFromX = p.drawX ?? p.x; p.drawFromZ = p.drawZ ?? p.z; p.drawToX = p.x; p.drawToZ = p.z; p.drawT = 0; if (Math.hypot(p.x - p.drawFromX, p.z - p.drawFromZ) > 1.5) { p.drawFromX = p.x; p.drawFromZ = p.z; p.drawHeading = undefined; } }
-            { const n = p.drawStride > 1 ? p.drawStride : 1, t = n > 1 ? Math.min(1, (p.drawT = (p.drawT || 0) + 1) / n) : 1; p.drawX = p.drawFromX + (p.x - p.drawFromX) * t; p.drawZ = p.drawFromZ + (p.z - p.drawFromZ) * t; }
-            const k = dt > 0 ? 1 - Math.exp(-8 * dt) : 1;
+            if (p.drawToX !== p.x || p.drawToZ !== p.z) {
+                p.drawFromX = p.drawX ?? p.x; p.drawFromZ = p.drawZ ?? p.z;
+                p.drawToX = p.x; p.drawToZ = p.z; p.drawT = 0;
+                const dx = p.x - p.drawFromX, dz = p.z - p.drawFromZ;
+                if (dx * dx + dz * dz > 1.5 * 1.5) { p.drawFromX = p.x; p.drawFromZ = p.z; p.drawHeading = undefined; }
+            }
+            if (p.drawStride > 1 && ++p.drawT < p.drawStride) {
+                const t = p.drawT / p.drawStride;
+                p.drawX = p.drawFromX + (p.x - p.drawFromX) * t;
+                p.drawZ = p.drawFromZ + (p.z - p.drawFromZ) * t;
+            } else { p.drawX = p.x; p.drawZ = p.z; }
             const vx = dt > 0 && p.animX !== undefined ? (p.x - p.animX) / dt : 0, vz = dt > 0 && p.animZ !== undefined ? (p.z - p.animZ) / dt : 0;
             p.animVX = (p.animVX || 0) + (vx - (p.animVX || 0)) * k; p.animVZ = (p.animVZ || 0) + (vz - (p.animVZ || 0)) * k;
             p.animX = p.x; p.animZ = p.z;
-            const talking = p.talkT > 0, speed = Math.hypot(p.animVX, p.animVZ), amp = talking || speed < 0.12 ? 0 : Math.min(1, speed / p.speed), moving = amp > 0;
+            const talking = p.talkT > 0, speed = Math.sqrt(p.animVX * p.animVX + p.animVZ * p.animVZ);
+            const amp = talking || speed < 0.12 ? 0 : Math.min(1, speed / p.speed), moving = amp > 0;
             p.phase += Math.min(speed, p.speed * 1.25) * dt * 5.5;
             // The drawn position can still be on the other side of a kerb
             // after a simulated sidestep. Use that exact point near a viewer.

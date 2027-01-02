@@ -347,7 +347,9 @@ if (!THREE.Scene.prototype.__fleetHook) {
     const prev = THREE.Scene.prototype.onBeforeRender;
     THREE.Scene.prototype.onBeforeRender = function (renderer, scene, camera, rt) {
         prev?.call(this, renderer, scene, camera, rt);
-        if (!camera) return;
+        // Ultra's normal pass follows the main view with the same camera. Repacking
+        // would also reveal crowd and shop meshes hidden for this pass.
+        if (!camera || this.overrideMaterial?.userData?.reuseMainView) return;
         fleetBeforeRender(renderer, this, camera);
         for (const fn of PRE_HOOKS) fn(renderer, this, camera);
     };

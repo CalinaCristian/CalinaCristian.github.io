@@ -539,33 +539,53 @@ export class Renderer3D {
         if (this.gtaoPass) return this.gtaoPass;
         const GTAOPass = this._gtaoClass; if (!GTAOPass || !this.scene || !this.camera) return null;
         this.gtaoPass = new GTAOPass(this.scene, this.camera, w, h);
-        // The pass draws the scene's normals with one override material. A mesh whose shape lives in its own vertex
-        // shader is drawn there in its rest shape: the walkers' hidden outfit parts (an umbrella canopy, a backpack, a
-        // coat skirt on everyone) and unposed limbs became faint boxes and stray dark patches around people at Ultra
-        // (owner: "shadows for pedestrians, invisible boxes"). Such meshes (userData.skipNormalPrepass) sit that
-        // prepass out; they are still drawn, lit and shadowed as before.
-        { const pass = this.gtaoPass, hide = pass.overrideVisibility.bind(pass), show = pass.restoreVisibility.bind(pass), parked = [];
-          // A transparent mesh (fountain jets and spray, glass, water) is drawn opaque by that override material too: the
-          // fountains' jets became grey ghost shapes ("fountains are still just a shadow"). Transparent meshes sit it out as well.
-          const skip = o => o.userData?.skipNormalPrepass || (o.isMesh && (Array.isArray(o.material) ? o.material.some(m => m?.transparent) : o.material?.transparent));
-          // (parked meshes are flagged too: a pre-render hook that sets its own mesh's visibility, the crowd's, must leave it off)
-          pass.overrideVisibility = () => { hide(); pass.scene?.traverse(o => { if (o.visible && skip(o)) { o.visible = false; o.userData.prepassParked = true; parked.push(o); } }); };
-          pass.restoreVisibility = () => { for (const o of parked) { o.visible = true; delete o.userData.prepassParked; } parked.length = 0; show(); };
-          // A parked mesh that brings its own posed prepass material (the crowd: crowd.js crowdNormalMaterial) is then drawn
-          // into the same normal / depth target alone (layer 31). Without its depth the occlusion of whatever stands behind a
-          // person was painted over them (owner, 2026-11-15: "people are seethrough?", a seated visitor at a café terrace).
-          const renderOverride = pass.renderOverride.bind(pass);
-          pass.renderOverride = (renderer, material, target, clearColor, clearAlpha) => {
-              renderOverride(renderer, material, target, clearColor, clearAlpha);
-              const own = material === pass.normalMaterial ? parked.filter(o => o.userData.prepassMaterial) : [];
-              if (!own.length || !pass.scene || !pass.camera) return;
-              const cam = pass.camera, scene = pass.scene, mask = cam.layers.mask, bg = scene.background, auto = renderer.autoClear, sm = renderer.shadowMap, smAuto = sm.autoUpdate, smNeeds = sm.needsUpdate;
-              const saved = own.map(o => [o, o.material, o.layers.mask]);
-              for (const o of own) { o.visible = true; delete o.userData.prepassParked; o.material = o.userData.prepassMaterial; o.layers.set(31); }
-              cam.layers.set(31); scene.background = null; sm.autoUpdate = false; sm.needsUpdate = false; renderer.setRenderTarget(target); renderer.autoClear = false;
-              try { renderer.render(scene, cam); }
-              finally { cam.layers.mask = mask; scene.background = bg; renderer.autoClear = auto; sm.autoUpdate = smAuto; sm.needsUpdate = smNeeds; for (const [o, m, l] of saved) { o.material = m; o.layers.mask = l; o.visible = false; o.userData.prepassParked = true; } }
-          }; }
+        // The main render has just packed the fleet, crowd and shops for this camera. The
+        // cockpit depth copy between the two passes has its own scene. Reuse these buffers
+        // and world matrices here, including the exact animation time of posed walkers.
+        const pass = this.gtaoPass;
+        pass.normalMaterial.userData.reuseMainView = true;
+        const parked = [], materials = [], posed = new THREE.Scene();
+        posed.matrixWorldAutoUpdate = false;
+        posed.onBeforeRender = THREE.Object3D.prototype.onBeforeRender;
+        // The generic normal shader renders spray and glass opaque, and animated
+        // meshes in their rest pose. Keep just the objects we actually hide instead
+        // of storing and restoring a visibility map of the whole district.
+        const park = o => {
+            if (!(o.isLine || o.isPoints || o.userData.skipNormalPrepass ||
+                (o.isMesh && (Array.isArray(o.material) ? o.material.some(m => m?.transparent) : o.material?.transparent)))) return;
+            parked.push(o);
+            o.visible = false;
+            if (o.userData.prepassMaterial && pass.camera.layers.test(o.layers)) {
+                // Borrow the mesh without reparenting it. Its matrixWorld already includes its parent.
+                posed.children.push(o);
+                materials.push(o.material);
+            }
+        };
+        // Scope visibility to the draw itself so a failed draw cannot leave actors hidden.
+        pass.overrideVisibility = pass.restoreVisibility = () => {};
+        const renderOverride = pass.renderOverride.bind(pass);
+        pass.renderOverride = (renderer, material, target, clearColor, clearAlpha) => {
+            const scene = pass.scene, auto = scene.matrixWorldAutoUpdate, override = scene.overrideMaterial;
+            const sm = renderer.shadowMap, smAuto = sm.autoUpdate, smNeeds = sm.needsUpdate, clear = renderer.autoClear;
+            try {
+                scene.traverseVisible(park);
+                scene.matrixWorldAutoUpdate = false;
+                renderOverride(renderer, material, target, clearColor, clearAlpha);
+                if (!posed.children.length || material !== pass.normalMaterial) return;
+                // Draw only the posed crowd into the same depth target. The rest of the
+                // district no longer needs to be traversed for a reserved camera layer.
+                for (const o of posed.children) { o.visible = true; o.material = o.userData.prepassMaterial; }
+                sm.autoUpdate = sm.needsUpdate = renderer.autoClear = false;
+                renderer.setRenderTarget(target);
+                renderer.render(posed, pass.camera);
+            } finally {
+                scene.matrixWorldAutoUpdate = auto; scene.overrideMaterial = override;
+                sm.autoUpdate = smAuto; sm.needsUpdate = smNeeds; renderer.autoClear = clear;
+                for (let i = 0; i < posed.children.length; i++) posed.children[i].material = materials[i];
+                for (const o of parked) o.visible = true;
+                parked.length = materials.length = posed.children.length = 0;
+            }
+        };
         this.gtaoPass.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.5, thickness: 1, scale: 1 });
         this.gtaoPass.blendIntensity = 0.85;
         return this.gtaoPass;

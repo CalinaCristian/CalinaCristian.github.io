@@ -1109,10 +1109,7 @@ export function makeCrowd({ max = 256, city = 'bucharest', season = seasonOf(), 
         const batches = [[near,nn],[far,nf]];
         if (guitars) batches.push([guitars,guitarCount]);
         for (const [x,n] of batches) {
-            // (owner, 2026-11-12: "shadows for people (texture like they are just standing that are transparent)") this hook also
-            // runs inside the ambient-occlusion prepass, which parks the crowd (its override material cannot pose it); turning
-            // the mesh visible again there drew everyone in the rest pose into that pass: light standing silhouettes in the AO
-            x.mesh.count = n; x.mesh.visible = n > 0 && !x.mesh.userData.prepassParked;
+            x.mesh.count = n; x.mesh.visible = n > 0;
             if (n) { x.mesh.instanceMatrix.needsUpdate = true; for (const k in x.at) x.at[k].needsUpdate = true; }
         }
         crowd.stats = { near: nn, far: nf, culled: nc, ms: Math.round((performance.now() - t0) * 100) / 100 };

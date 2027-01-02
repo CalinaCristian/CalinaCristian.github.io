@@ -4,16 +4,16 @@ const cameraFrusta = new WeakMap();
 function cameraFrustum(camera, coordinateSystem) {
     let cached = cameraFrusta.get(camera);
     if (!cached) {
-        cached = { projection: new THREE.Matrix4(), inverse: new THREE.Matrix4(), matrix: new THREE.Matrix4(), frustum: new THREE.Frustum(), planes: new Float64Array(24), ready: false };
+        cached = { projection: new THREE.Matrix4(), inverse: new THREE.Matrix4(), matrix: new THREE.Matrix4(), frustum: new THREE.Frustum(), planes: new Float64Array(24), version: 0 };
         cameraFrusta.set(camera, cached);
     }
-    if (!cached.ready || cached.coordinateSystem !== coordinateSystem || !cached.projection.equals(camera.projectionMatrix) || !cached.inverse.equals(camera.matrixWorldInverse)) {
+    if (!cached.version || cached.coordinateSystem !== coordinateSystem || !cached.projection.equals(camera.projectionMatrix) || !cached.inverse.equals(camera.matrixWorldInverse)) {
         cached.projection.copy(camera.projectionMatrix); cached.inverse.copy(camera.matrixWorldInverse);
         cached.frustum.setFromProjectionMatrix(cached.matrix.multiplyMatrices(cached.projection, cached.inverse), coordinateSystem);
         for (let i = 0; i < 6; i++) { const p = cached.frustum.planes[i], k = i * 4; cached.planes[k] = p.normal.x; cached.planes[k + 1] = p.normal.y; cached.planes[k + 2] = p.normal.z; cached.planes[k + 3] = p.constant; }
-        cached.coordinateSystem = coordinateSystem; cached.ready = true;
+        cached.coordinateSystem = coordinateSystem; cached.version++;
     }
-    return cached.planes;
+    return cached;
 }
 
 // Same positive-vertex plane test as THREE.Frustum.intersectsBox, using cached
@@ -65,18 +65,26 @@ export function cullMergedCells(mesh, parts, { blockTriangles = 0 } = {}) {
     geometry.setIndex(output);
     const visible = new Uint8Array(leafCount), previous = new Uint8Array(leafCount);
     const localBoundsBytes = localCoarse.byteLength + (localFine === localCoarse ? 0 : localFine.byteLength), worldBoundsBytes = worldCoarse.byteLength + (worldFine === worldCoarse ? 0 : worldFine.byteLength);
-    const debug = mesh.userData.cellFrustum = { sourceIndices: canonical.length, sourceComponents: cells.length, components: leafCount, childBoxes, worldBoxes: worldBoundsBytes / 48, blockTriangles: blockSize, localBoundsBytes, worldBoundsBytes, typedMetadataBytes: localBoundsBytes + worldBoundsBytes + ranges.byteLength + visible.byteLength + previous.byteLength, visibleIndices: canonical.length, updates: 0 };
-    let previousValid = false, selectedCount = 0;
+    const debug = mesh.userData.cellFrustum = { sourceIndices: canonical.length, sourceComponents: cells.length, components: leafCount, childBoxes, worldBoxes: worldBoundsBytes / 48, blockTriangles: blockSize, localBoundsBytes, worldBoundsBytes, typedMetadataBytes: localBoundsBytes + worldBoundsBytes + ranges.byteLength + visible.byteLength + previous.byteLength, visibleIndices: canonical.length, updates: 0, reuses: 0 };
+    let lastFrustum = null, lastVersion = 0, selectedCount = 0;
     const select = (renderer, camera) => {
-        const planes = cameraFrustum(camera, renderer.coordinateSystem);
+        const frustum = cameraFrustum(camera, renderer.coordinateSystem);
+        // Ultra draws the same view again for normals. Each mesh has a single
+        // index buffer, so an intervening mirror or shadow selection invalidates it.
         if (!boundsMatrix.equals(mesh.matrixWorld)) updateWorldBounds();
+        else if (frustum === lastFrustum && frustum.version === lastVersion) {
+            geometry.setDrawRange(0, selectedCount);
+            debug.reuses++;
+            return;
+        }
+        const planes = frustum.planes;
         visible.fill(0);
         for (let c = 0; c < cells.length; c++) {
             if (!intersects(worldCoarse, c * 6, planes)) continue;
             const cell = cells[c];
             for (let i = cell.first; i < cell.end; i++) visible[i] = cell.end - cell.first === 1 || intersects(worldFine, i * 6, planes) ? 1 : 0;
         }
-        let changed = !previousValid;
+        let changed = !lastFrustum;
         if (!changed) for (let i = 0; i < leafCount; i++) if (visible[i] !== previous[i]) { changed = true; break; }
         if (changed) {
             selectedCount = 0;
@@ -91,8 +99,10 @@ export function cullMergedCells(mesh, parts, { blockTriangles = 0 } = {}) {
             }
             if (runStart >= 0) { output.array.set(canonical.subarray(runStart, runEnd), selectedCount); selectedCount += runEnd - runStart; }
             if (selectedCount) { output.clearUpdateRanges(); output.addUpdateRange(0, selectedCount); output.needsUpdate = true; }
-            previous.set(visible); previousValid = true; debug.updates++;
+            previous.set(visible); debug.updates++;
         }
+        lastFrustum = frustum;
+        lastVersion = frustum.version;
         geometry.setDrawRange(0, selectedCount); debug.visibleIndices = selectedCount;
     };
     mesh.onBeforeRender = (renderer, scene, camera) => select(renderer, camera);

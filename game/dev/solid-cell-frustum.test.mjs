@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../vendor/three.module.min.js';
 import { MeshBuilder } from '../src/geobuild.js';
 import { buildFinalMeshes } from '../src/world-final-meshes.js';
+import { cullMergedCells } from '../src/cell-frustum.js';
 
 test('solid batches retain the visible wall in each camera and the full mesh for raycasts', () => {
     const empty = { empty: true }, cellsGroup = new THREE.Group();
@@ -43,4 +44,66 @@ test('solid batches retain the visible wall in each camera and the full mesh for
     const ray = new THREE.Raycaster(new THREE.Vector3(310.03, 4, 100), new THREE.Vector3(0, 0, -1));
     assert.equal(ray.intersectObject(mesh)[0]?.distance, 20);
     checkWall(0);
+    const stats = mesh.userData.cellFrustum;
+    const uploads = geo.index.version;
+    geo.setDrawRange(0, 0);
+    mesh.onBeforeRender(renderer, null, main); // Ultra normals after the colour pass
+    checkWall(0);
+    assert.equal(stats.reuses, 1);
+    assert.equal(geo.index.version, uploads);
+    mesh.onBeforeRender(renderer, null, mirror);
+    checkWall(1);
+    mesh.onBeforeRender(renderer, null, main);
+    checkWall(0);
+    mesh.onBeforeShadow(renderer, mesh, main, shadow);
+    checkWall(2);
+    mesh.onBeforeRender(renderer, null, main);
+    checkWall(0);
+    assert.equal(stats.reuses, 1);
+    mesh.onBeforeRender(renderer, null, main);
+    assert.equal(stats.reuses, 2);
+});
+
+test('each merged mesh invalidates its last selection on camera, projection, coordinate system and world transform changes', () => {
+    function pair() {
+        const solid = new MeshBuilder(true), parts = [];
+        for (const x of [0, 100]) {
+            const start = solid.ic;
+            solid.wall(x - 1, -5, x + 1, -5, -1, 1, 0, 1, [90, 90, 90]);
+            parts.push({ start, count: solid.ic - start, bounds: [x - 1, -1, -5, x + 1, 1, -5] });
+        }
+        const mesh = new THREE.Mesh(solid.build());
+        cullMergedCells(mesh, parts);
+        return mesh;
+    }
+    const a = pair(), b = pair(), camera = new THREE.PerspectiveCamera(60, 1, .1, 10);
+    const renderer = { coordinateSystem: THREE.WebGLCoordinateSystem };
+    function draw(mesh, expectedX, reuses) {
+        mesh.onBeforeRender(renderer, null, camera);
+        const g = mesh.geometry;
+        assert.equal(g.drawRange.count, expectedX === null ? 0 : 6);
+        if (expectedX !== null) assert.ok(Math.abs(g.attributes.position.getX(g.index.getX(0)) - expectedX) <= 1);
+        assert.equal(mesh.userData.cellFrustum.reuses, reuses);
+    }
+    draw(a, 0, 0);
+    draw(b, 0, 0);
+    draw(a, 0, 1);
+    camera.position.x = 100;
+    camera.updateMatrixWorld();
+    draw(b, 100, 0); // refreshes the shared camera cache before mesh a sees it
+    draw(a, 100, 1);
+    camera.far = 4;
+    camera.updateProjectionMatrix();
+    draw(a, null, 1);
+    draw(a, null, 2);
+    camera.far = 10;
+    camera.updateProjectionMatrix();
+    draw(a, 100, 2);
+    a.position.x = 100;
+    a.updateMatrixWorld();
+    draw(a, 0, 2);
+    draw(a, 0, 3);
+    renderer.coordinateSystem = THREE.WebGPUCoordinateSystem;
+    draw(a, 0, 3);
+    draw(a, 0, 4);
 });

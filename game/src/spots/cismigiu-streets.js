@@ -1,3 +1,11 @@
+const cobalcescu=[[-304.3,-5],[-314.4,7.3],[-301.4,17.9],[-297.5,13.2],[-302.8,9],[-303.2,3.6],[-299.4,-1]];
+const haret=[[-158.5,-428.6],[-149.3,-408.9],[-138.9,-413.7],[-148.1,-433.4]];
+function rearCourt(b,ring) {
+    return b.backdrop && !b.shop && !b.amenity && !b.name && !b.mat && !b.c && !b.holes?.length &&
+        !b.estimatedRoof && b.estimatedLevels==null && !b.roof && !b.roofTags && b.roofH==null &&
+        b.poly?.length===ring.length && ring.every(([x,z],i)=>b.poly[i]?.[0]===x && b.poly[i]?.[1]===z);
+}
+
 // ARCEN entries with no measured OSM height or floor count in the park.
 // See research/cismigiu-streets.md for the addresses and floor conventions.
 export const EFORIE_STREETS = {
@@ -76,4 +84,10 @@ export const CISMIGIU_STREETS = {
     w247329283: { h: 6, floors: 1, roofShape: 'hipped', home: true }, // 21021
     w1478732847: { h: 6, floors: 2, roofShape: 'hipped' }, // 10169
     w465801006: { h: 6, floors: 2, roofShape: 'hipped' }, // 7121
+    // ARCEN 12467 and 21482 label the parcels. Match the rear outlines
+    // separately from the gate houses. See research/cismigiu-rear.md.
+    w1478732470: { h:7, floors:1, roofShape:'hipped', roofColour:'#9c5746', home:true,
+        matches:b=>rearCourt(b, cobalcescu) },
+    w678558193: { h:7, floors:2, roofShape:'hipped', roofColour:'#985b44',
+        matches:b=>rearCourt(b, haret) },
 };

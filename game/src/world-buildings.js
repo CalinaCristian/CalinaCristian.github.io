@@ -19,6 +19,8 @@ import { WILBURTON_STATION } from './bellevue-guideway.js';
 import { applyBrioHeights } from './bellevue-brio.js';
 import { applyBuildingReview } from './building-review.js';
 import { keepPatriaCourtyard } from './patria-parts.js';
+import { keepCoposuCourt } from './coposu-parts.js';
+import { keepChoralTemple } from './choral-plan.js';
 import { fitAvenueCourt } from './bellevue-avenue.js';
 import { assignCatargiuShops, catargiuRemainder } from './romana-rooflines.js';
 import { addLeuUpperFloors } from './landmarks/leu-a.js';
@@ -30,9 +32,11 @@ import { applySeatacCanopies } from './seatac-canopies.js';
 import { applySeatacMemorial } from './seatac-memorial.js';
 import { applyMemorialPlot } from './seatac-memorial-plot.js';
 import { applyOtopeniGround } from './otopeni-ground.js';
+import { applySomoiogSite } from './floreasca-site.js';
 import { applyBowLake } from './seatac-bow-lake.js';
 import { fitSeatacService } from './seatac-service-buildings.js';
 import { applyBoardingRamp } from './seatac-walkway.js';
+import { applyIdmCanopy } from './grozavesti-idm.js';
 import { applyFuelCanopyReview } from './fuel-canopy-review.js';
 import { BoxGrid, Y, centroid, isMotorwayTrunk, landmarksModule, setProgress, shoulderOf, signedArea, tick, undelta } from './world-shared.js';
 
@@ -340,6 +344,7 @@ export async function buildBuildingsLandmarks(ctx) {
     applyMemorialPlot(districtKey, bRecs, data, cellOf, city.env?.grass);
     applyOtopeniGround(districtKey, bRecs, data, cellOf, city.env?.grass);
     applyBoardingRamp(districtKey, bRecs, data.buildingSourceTags);
+    applyIdmCanopy(districtKey, bRecs, data.buildingSourceTags);
     const fuelCanopyReview = applyFuelCanopyReview(city.id + '-' + distId, bRecs, data.buildingIds); // (r2: reviewed open fuel roofs the pack draws as blocks: fuel-canopy-review.js)
     const entranceCanopies = applyEntranceCanopies(city.id + '-' + distId, bRecs, data.buildingIds); // (grozavesti-7: an OSM roof over a metro entrance is an open canopy, underpass-mouths.js)
     coveredRoadModels.useNativeRibbons(ribbons);
@@ -571,7 +576,11 @@ export async function buildBuildingsLandmarks(ctx) {
             outlineParts.outlines++; if (outlineParts.samples.length < 40) outlineParts.samples.push({ outline: data.buildingIds?.[o.i] || o.i, parts: [...inside].map(p => data.buildingIds?.[p.i] || p.i), coverage: +(covered / n).toFixed(3), estimatedH: o.h });
         }
     }
-    if (districtKey === 'bucharest-unirii') keepPatriaCourtyard(bRecs, data.buildingSourceTags);
+    if (districtKey === 'bucharest-unirii') {
+        keepPatriaCourtyard(bRecs, data.buildingSourceTags);
+        keepCoposuCourt(bRecs, data.buildingSourceTags);
+        keepChoralTemple(bRecs, data.buildingSourceTags);
+    }
     if (districtKey === 'seattle-bellevue') fitAvenueCourt(bRecs);
     // ---- overlapping source buildings (building-overlap.js): a lower building is cut to stop at a taller one's walls
     const overlapCuts = { pairs: 0, cut: 0, removedM2: 0, skipped: {}, samples: [] };
@@ -600,6 +609,7 @@ export async function buildBuildingsLandmarks(ctx) {
     }
     for(const b of bRecs)if(b.derivedFrom!==undefined)configurePassages(b);
     addLeuUpperFloors(districtKey, data, bRecs);
+    applySomoiogSite(districtKey,bRecs,data);
     // (spec 10 load budget) the source roofs the building loop will mesh (a roof profile, no prepared roof surface) are
     // meshed in the build workers meanwhile, from the ring, holes and profile each building has now; the loop uses one only
     // while the building still has those same objects (else it meshes the roof itself, as before)

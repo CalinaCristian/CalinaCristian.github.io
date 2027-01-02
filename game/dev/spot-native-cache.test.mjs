@@ -334,6 +334,16 @@ test('Fremont keeps the two residential roof profiles and limits the deck colour
     assert.equal(sourceBuildingProfile(pitched).profile.shape, 'gabled');
 });
 
+function checkBaratia(ctx, shipped, row) {
+    const {id, poly, estimatedHeight} = row;
+    assert.ok(!shipped.volumes.some(v=>v.source===id),id);
+    const walls = ctx.colliders.filter(c=>c.source===id);
+    assert.equal(walls.length,1,id);
+    assert.deepEqual(walls[0].poly,poly,id);
+    assert.deepEqual(walls[0].holes,row.holes || [],id);
+    assert.equal(walls[0].y1,sourceRecord(row,0,ctx.ground).datum+estimatedHeight,id);
+}
+
 function checkInventory(scene, ctx, shipped) {
     const expected = INVENTORY.filter(([, , scenes]) => scenes.split(',').includes(scene));
     // Matched by the two yard photographs, outside the point-in-polygon inventory.
@@ -345,6 +355,10 @@ function checkInventory(scene, ctx, shipped) {
         assert.ok(row, id);
         assert.deepEqual([row.inventoryPin, row.estimatedHeight, row.reviewedFloors, row.estimatedRoof],
             [pin, height, levels, rise ? 'hipped' : 'flat'], id);
+        if (scene==='buc-old-town' && (id==='w658582886' || id==='w657987579')) {
+            checkBaratia(ctx, shipped, row);
+            continue;
+        }
         const volumes = shipped.volumes.filter(v => v.source === id);
         assert.equal(volumes.length, 1, id);
         const { roofTop, datum } = volumes[0];
@@ -472,7 +486,43 @@ for (const {id,scene} of SPOTS_ALL) {
             }
             assert.equal(b.sourceMembers.length+(b.sourceGeometry.retiredVolumes || 0),shipped.volumes.length);
             checkInventory(scene, spot.ctx, shipped);
-            const count = { cismigiu:94, 'buc-old-town':186, 'buc-parliament':62 }[scene];
+            if (scene==='buc-old-town') {
+                const gate=spot.scene.getObjectByName('baratia-gate');
+                assert.deepEqual(gate.userData.sourceIds,['w657987570','w657987571','w657987572',
+                    'w657987573','w657987574','w657987575','w657987579']);
+                assert.ok(!shipped.volumes.some(v=>gate.userData.sourceIds.includes(v.source)));
+                const supports=spot.ctx.colliders.filter(c=>c.source==='w657987570');
+                assert.equal(supports.length,3);
+                assert.equal(supports.filter(c=>c.y0>gate.position.y+2).length,1);
+                for(const source of ['n3462280486','n7942344847']) {
+                    const boards=spot.ctx.extras.outerVenueSigns.signs.filter(s=>s.source===source);
+                    assert.equal(boards.length,1);
+                    assert.equal(boards[0].text,spot.ctx.data.pois.find(p=>p.id===source).name);
+                }
+                const parent=spot.ctx.data.buildings.find(b=>b.id==='w1448388407');
+                const {datum}=sourceRecord(parent,0,spot.ctx.ground);
+                const model=spot.scene.getObjectByName('baratia');
+                const members=['w1448388406','w1448388408','w1448388409','w1448388410',
+                    'w1448388411','w1448388412','w1448388413'];
+                assert.deepEqual(new Set(model.userData.sourceIds),new Set([parent.id,...members,
+                    'w658582889','w658582890','w658582886','w1078908531']));
+                assert.ok(!shipped.volumes.some(v=>model.userData.sourceIds.includes(v.source)));
+                assert.ok(!spot.ctx.colliders.some(c=>c.source===parent.id));
+                for(const [i,id] of members.entries()) {
+                    const walls=spot.ctx.colliders.filter(c=>c.source===id);
+                    assert.equal(walls.length,1,id);
+                    assert.deepEqual(walls[0].poly,data.buildings.find(b=>b.id===id).poly,id);
+                    assert.ok(Math.abs(walls[0].y1-datum-[5.8,13.8,8,6.45,5.8,13.2,6.45][i])<.001,id);
+                }
+                const labels=spot.ctx.extras.outerVenueSigns.signs.filter(s=>s.source==='n1814904360');
+                assert.equal(labels.length,1);
+                assert.equal(labels[0].text,'Covrigi Calzi');
+                const bakery=spot.ctx.data.buildings.find(b=>b.id==='w1078908531');
+                const [a,b]=bakery.poly;
+                assert.ok(Math.hypot(labels[0].x-(a[0]+b[0])/2,labels[0].z-(a[1]+b[1])/2)<.32);
+                assert.ok(spot.scene.getObjectByName('shop-signs-outer'));
+            }
+            const count = { cismigiu:96, 'buc-old-town':192, 'buc-parliament':63 }[scene];
             if (scene==='cismigiu') {
                 const lookup = id => spot.ctx.data.buildings.find(v=>v.id===id);
                 const lantern=spot.scene.getObjectByName('radisson-garden-glass');
@@ -744,8 +794,10 @@ for (const {id,scene} of SPOTS_ALL) {
                 const tally=name=>lamps.children.filter(m=>m.name===name).reduce((n,m)=>n+m.count,0);
                 // Low eaves including the single-storey café on Covaci rule
                 // out spans that would hang below the 3 m clearance.
-                assert.equal(tally('festoon-glass'),5951);
-                assert.equal(tally('festoon-sockets'),5951);
+                // Removing attachment points on the Stavropoleos church and
+                // gallery also removes 216 bulbs and the matching sockets.
+                assert.equal(tally('festoon-glass'),5735);
+                assert.equal(tally('festoon-sockets'),5735);
                 let budget=0;
                 for(const group of [lamps,cables])group.traverse(m=>{
                     if(!m.isMesh)return;
@@ -856,7 +908,8 @@ for (const {id,scene} of SPOTS_ALL) {
                         continue;
                     }
                     const district = scene==='cismigiu' ? 'bucharest-romana' : 'bucharest-unirii';
-                    const local = { w170814764:6, w675050205:17, w172051237:13, w1111615326:10,
+                    const local = { w1563442953:3.6, w657436879:6.9, w1476179701:10.6, w1476179708:7, w1476179712:11,
+                        w170814764:6, w675050205:17, w172051237:13, w1111615326:10,
                         w1111615327:10, w198139730:11, w1453038823:4.2, w232502471:13, w232502547:25 };
                     const height = local[r.id] ?? OLD_TOWN_PROFILES[r.id]?.h ?? SHARED_CENTRE[r.id]?.h ?? izvor[r.id]?.[0] ?? IZVOR_BLOCKS[r.id]?.h ??
                         CISMIGIU_STREETS[r.id]?.h ?? OLD_TOWN_STREET_HEIGHTS[r.id]?.h ??
@@ -865,7 +918,9 @@ for (const {id,scene} of SPOTS_ALL) {
                     if (IZVOR_BLOCKS[r.id]) assert.equal(r.reviewedFloors,IZVOR_BLOCKS[r.id].floors);
                     assert.equal(r.estimatedHeight,height,r.id);
                     const v = shipped.volumes.find(v=>v.source===r.id);
-                    if (scene==='buc-old-town' && r.id==='w1472869050') {
+                    if (scene==='buc-old-town' && ['w658582889','w658582890','w1078908531'].includes(r.id)) {
+                        checkBaratia(spot.ctx,shipped,r);
+                    } else if (scene==='buc-old-town' && r.id==='w1472869050') {
                         assert.equal(v,undefined,'the bespoke mansard replaces the generic roof');
                         const {elevations}=spot.scene.getObjectByName('doamnei').userData;
                         const house=elevations.find(e=>e.id===r.id);

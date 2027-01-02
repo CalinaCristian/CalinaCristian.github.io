@@ -47,11 +47,31 @@ export const WALL_MATERIAL_GLSL = /* glsl */`
 // Returns a neutral multiplier, relief in metres, roughness adjustment,
 // and grain strength. All detail is in wall metres, independent of UV
 // breaks at doorways, clipped faces and partial floors.
+// A receding edge of render over an exposed brick wall. Only used where
+// the two finishes are visible together. Keep the transition on the wall
+// when the projected mortar joints become too fine to resolve.
+void weatheredRender(inout vec3 colour, inout vec4 relief, vec2 p, float px) {
+    float nearWall = 1. - smoothstep(.068,.23,px);
+    if (nearWall <= 0.) return;
+    float coarse = fdN(p * vec2(.98, 1.46));
+    float flake = fdN(p * vec2(5.4, 9.6));
+    float tooth = (fdN(p * 35.) - .5) * (1. - smoothstep(.009,.027,px));
+    float edge = (p.y - 3.05) * .52 + (coarse - .5) * 1.46 + (flake - .5) * .51 + tooth * .27;
+    float w = .013 + px * 1.7;
+    float coat = smoothstep(-w,w,edge);
+    float crumb = 1. - smoothstep(.014,.057+w,abs(edge));
+    vec3 plaster = colour * vec3(1.39,1.97,2.13) * (.80 + .22*coarse + .18*flake + tooth*.14);
+    colour = mix(colour,plaster,coat*nearWall);
+    colour *= 1. - nearWall * (.24*crumb + .1*(1.-flake));
+    relief.xy = mix(relief.xy,vec2(1.,.009 + tooth*.002),coat*nearWall);
+    relief.y -= .003 * crumb * nearWall;
+}
+
 vec4 wallMaterial(float kind, vec2 metres, vec2 widthM, float px) {
     float fade = 1.0 - smoothstep(.05, .105, px);
     if (fade <= 0.0) return vec4(1.,0.,0.,0.);
     float shade = 0., height = 0., rough = 0., grain = 1.;
-    if (kind == 8. || kind == 9. || kind == 15.) {
+    if (kind == 8. || kind == 9. || kind == 15. || kind == 19.) {
         // Broad masonry blocks, or a brick course if brick is explicit.
         bool block = kind == 9.;
         vec2 unit = block ? vec2(.4064,.2032) : kind == 15. ? vec2(.2032,.06773) : vec2(.25,.074);

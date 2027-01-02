@@ -1,3 +1,5 @@
+import { offset } from './kit.js';
+
 // Hall w545176891. game/research/bucharest-floreasca.md records the yellow
 // cladding, grey band and salmon annex from the Garibaldi street review.
 // The project description confirms changing rooms and halls in the annex.
@@ -69,5 +71,90 @@ export function rosettiAnnex(b, g, render) {
         const [px,pz] = pt(u,4.88);
         b.cyl(px,.12,pz,.055,.055,4.04,'#a1a7a5',8);
         for (const y of [.45,2.28,3.8]) block(u-.063,u+.063,y,y+.035,4.8,4.944,'#777f7d');
+    }
+}
+
+// Rosetti campus survey and source limits in research/bucharest-floreasca.md.
+// The tall hall's yard elevation is visible in the 2025 oblique. The earlier
+// yellow-over-grey street elevation returns above the existing east annex.
+export function rosettiHall(b, h) {
+    b.prism(h, 0, 12.3, '#c9cbc6', { top:false });
+    b.prism(offset(h,.12), 12.1, 12.5, '#a9adab', { top:false });
+    b.cap(offset(h,.12), 12.5, '#52615c');
+    for (let i=0; i<h.length; i++) {
+        const [x,z]=h[i], [x1,z1]=h[(i+1)%h.length];
+        const len=Math.hypot(x1-x,z1-z), ux=(x1-x)/len, uz=(z1-z)/len;
+        const pt=(u,y,d)=>[x+ux*u+uz*d, y, z+uz*u-ux*d];
+        const plane=(a,c,y,t,d,col,mat='m')=>b.quad(pt(a,y,d),pt(c,y,d),pt(c,t,d),pt(a,t,d),col,mat,[uz,0,-ux]);
+        if (i!==2) {
+            plane(0,len,7.4,12.1,.05,'#e2c64a');
+            for (let y=4.4; y<7.2; y+=.32) plane(0,len,y,y+.12,.06,'#8e9494');
+            const n=Math.round(len/1.2);
+            for (let k=1;k<n;k++) plane(k*len/n-.02,k*len/n+.02,7.4,12.1,.085,'#cdb23d');
+            continue;
+        }
+        // This edge runs east to west. The three bays and their piers follow
+        // the breaks in the aerial. The window subdivisions are estimates.
+        const side=len*.28;
+        plane(0,side,.34,12.1,.02,'#e6d579');
+        plane(side,len-side,.34,12.1,.02,'#e4dcc4');
+        plane(len-side,len,.34,12.1,.02,'#e7b391');
+        plane(0,len,0,.34,.04,'#a3a39a');
+        for (let k=0;k<3;k++) {
+            const a=.9+k*len*3/8, c=(k*3/8+.25)*len-.9;
+            plane(a-.1,c+.1,5.05,8.12,.052,'#f2f2ea');
+            const span=(c-a)/2;
+            for (let j=0;j<2;j++) {
+                const start=a+j*span, step=(span-.33)/3;
+                for (let n=0;n<3;n++) {
+                    const u=start+.165+n*step;
+                    plane(u+.04,u+step-.04,5.17,8,.08,'#48585f','g');
+                }
+            }
+            const [cx,,cz]=pt((a+c)*.5,5,.14);
+            b.box(cx,4.96,cz,c-a+.32,.13,.28,'#b8b8b0',{ry:Math.atan2(-uz,ux)});
+        }
+    }
+    b.colPolygon(h,{y1:12.5});
+}
+
+// w544207404. The four slopes meet over a shortened ridge. The former
+// triangular gables filled the ends right up to the ridge.
+export function rosettiGymRoof(b, g, y) {
+    const lo=offset(g,.45), eave=y+.17;
+    const [a,c,d,e]=lo.map(([x,z])=>[x,eave,z]);
+    function ridge(s,t,u,v) {
+        const mix=i=>.36*(s[i]+t[i])+.14*(u[i]+v[i]);
+        return [mix(0),y+1.4,mix(2)];
+    }
+    const north=ridge(a,e,c,d), south=ridge(c,d,a,e), up=[0,1,0];
+    b.lip(g,lo,y,'#d8d1bf',-1);
+    b.ring(lo,y,eave,'#504339');
+    b.quad(a,c,south,north,'#75594a','m',up);
+    b.quad(d,e,north,south,'#75594a','m',up);
+    b.tri(a,north,e,'#785e50','m',up);
+    b.tri(c,d,south,'#785e50','m',up);
+}
+
+// Both south-facing slopes of the U appear in the roof views. Size the
+// arrays in metres from the two west hips. Two 65-panel banks implement
+// the project total. Narrower rows up-slope clear the oblique roof ends.
+export function rosettiSolar(b, lo, hi, base, ridge) {
+    for (const i of [2,6]) {
+        const [x,z]=lo[i+1], [x1,z1]=lo[i], length=Math.hypot(x1-x,z1-z);
+        const ux=(x1-x)/length, uz=(z1-z)/length;
+        const run=(hi[i+1][0]-x)*uz-(hi[i+1][1]-z)*ux;
+        const pt=(u,v,h)=>[x+ux*u+uz*v,base+(ridge-base)*v/run+h,z+uz*u-ux*v];
+        const up=[0,1,0];
+        for (let row=0;row<4;row++) {
+            const n=row===0?17:16, start=4.78, end=start+n*1.51;
+            const v=.42+.95*row, far=v+.95;
+            b.quad(pt(start,v,.08),pt(end,v,.08),pt(end,far,.08),pt(start,far,.08),'#9da4a3','m',up);
+            if (!row) b.quad(pt(start,v,0),pt(end,v,0),pt(end,v,.08),pt(start,v,.08),'#485158','m',[-uz,0,ux]);
+            for (let k=0;k<n;k++) {
+                const a=start+k*1.51+.035, c=a+1.44;
+                b.quad(pt(a,v+.035,.105),pt(c,v+.035,.105),pt(c,far-.035,.105),pt(a,far-.035,.105),'#344857','m',up);
+            }
+        }
     }
 }

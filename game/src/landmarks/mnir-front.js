@@ -73,13 +73,13 @@ function column(b,z) {
     b.col(x,z,1.275,1.275,0,{y0:landing,y1:landing+12.50});
 }
 
-function stairs(b) {
+function stairs(b,base) {
     // Each riser meets the one above. The inner ends extend beneath the
     // landing. The walking surface uses the same constants and rotation.
-    b.box((apron-43.38)/2,-1,middle,-43.38-apron,landing+1,south-north,step);
+    b.box((apron-43.38)/2,base,middle,-43.38-apron,landing-base,south-north,step);
     for(let i=-lower;i<treads;i++) {
         const x=toe+i*run, y=(i+1)*rise, w=south-north;
-        b.box(x+run/2,-1,middle,run,y+.96,w,i%2?'#9f917e':'#a99a85');
+        b.box(x+run/2,base,middle,run,y-.04-base,w,i%2?'#9f917e':'#a99a85');
         b.box(x+run/2-.012,y-.04,middle,run+.024,.04,w,step);
     }
     for(const z of [middle-2.42,middle+2.42]){
@@ -92,8 +92,8 @@ function stairs(b) {
     }
 }
 
-function portal(b) {
-    stairs(b);
+function portal(b,base) {
+    stairs(b,base);
     for(const z of columns)column(b,z);
     // Barrel openings under the covered gallery. Glazed lunette above
     // each paired door, then the timber transoms behind the column row.
@@ -133,12 +133,12 @@ function portal(b) {
     for(let i=0;i<88;i++)b.box(-50.12,20.75,north+(i+.5)*pitch/8,.19,.65,.151,ashlar);
 }
 
-function pavilion(b,x,z,caps) {
+function pavilion(b,base,x,z,caps) {
     // Main drums w657426427/437 and the eight corner caps. The source
     // circles control the radius and centre, the vertical profile is estimated.
     const wing=18.94, face=-51.93;
-    b.box(x,-1,z,18.4,23.89,wing,ashlar);
-    b.box(-51.5,-.9,z,.78,3.41,wing,stone);
+    b.box(x,base,z,18.4,22.89-base,wing,ashlar);
+    b.box(-51.5,base,z,.78,2.51-base,wing,stone);
     for(const sign of [-1,1]){
         const u=z+sign*6.79;
         b.box(-51.69,2.51,u,.71,19.23,5.34,ashlar);
@@ -263,11 +263,11 @@ function posteiEntrance(b){
     }
 }
 
-export function museumFront(b) {
-    portal(b);
+export function museumFront(b,base) {
+    portal(b,base);
     posteiEntrance(b);
-    pavilion(b,-42.13,-37.28,[[-48.77,-31.1],[-35.76,-30.94],[-35.54,-43.88],[-48.32,-43.83]]);
-    pavilion(b,-42.38,33.03,[[-48.57,26.47],[-48.99,39.23],[-35.99,39.4],[-35.79,26.45]]);
+    pavilion(b,base,-42.13,-37.28,[[-48.77,-31.1],[-35.76,-30.94],[-35.54,-43.88],[-48.32,-43.83]]);
+    pavilion(b,base,-42.38,33.03,[[-48.57,26.47],[-48.99,39.23],[-35.99,39.4],[-35.79,26.45]]);
 }
 
 // Local -X points towards Calea Victoriei.
@@ -281,6 +281,16 @@ function projector({x,z},lm) {
 export function museumDatum(ctx,lm) {
     const pt=projector(ctx.ll(lm.lat,lm.lon),lm);
     return Math.max(...[north,middle,south].map(v=>ctx.ground.walkTop(...pt(toe-lower*run,v))));
+}
+
+// The southern pavilion reaches lower pavement than the staircase.
+// Extend only the buried courses, keeping all visible levels fixed.
+export function museumFoundation(ctx,lm,y) {
+    const pt=projector(ctx.ll(lm.lat,lm.lon),lm);
+    let base=-.45;
+    for(const u of [-51.97,-42.38,-33.18])for(const v of [-46.75,-27.81,23.56,42.5])
+        base=Math.min(base,ctx.ground.drawnHeightAt(...pt(u,v))-y-.061);
+    return base;
 }
 
 export function museumWalk(ctx,site) {

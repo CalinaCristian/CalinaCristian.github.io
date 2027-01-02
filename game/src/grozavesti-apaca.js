@@ -3,6 +3,10 @@
 import { rgb, shadeRgb } from './geobuild.js';
 import { wallTools } from './grozavesti-entrances.js';
 import { SMALL_SHOPS, emitSmallShop } from './grozavesti-small-shops.js';
+import { cezarescuFront, emitCezarescu } from './grozavesti-cezarescu.js';
+import { bogdanFront, emitBogdan } from './grozavesti-bogdan.js';
+import { plevneiInfillFront, emitPlevneiInfill } from './grozavesti-plevnei-infill.js';
+import { comanaReturn, emitComanaReturn } from './grozavesti-comana.js';
 import { TILE } from './world-shared.js';
 
 // Decimetre checks on every corner. Edge indices are valid only in the
@@ -20,6 +24,10 @@ const sites = {
     w905217306: ['tank','1041,3745 1055,3746 1069,3743 1081,3735 1089,3724 1093,3712 1093,3698 1088,3684 1079,3674 1066,3667 1053,3664 1039,3667 1026,3674 1014,3690 1011,3704 1014,3718 1020,3731 1031,3740']
 };
 export function grozavestiFront(b) {
+    if (cezarescuFront(b)) return 'cezarescu';
+    if (bogdanFront(b)) return 'bogdan';
+    if (plevneiInfillFront(b)) return 'plevneiInfill';
+    if (comanaReturn(b)) return 'comanaReturn';
     const site=sites[b.sourceId], p=b.roofProfile;
     if (!site || b.sourceColour || b.skip || b.overlapCut || b.passages?.length || b.holes?.length ||
         b.minH || b.assembly || !p || !Number.isFinite(p.totalM) ||
@@ -153,7 +161,11 @@ export function emitGrozavestiFront(b,kind,mb,detail,edge,faces,col,shops,displa
     const start=faces ? faces[0].y0 : y0;
     if (kind==='office' ? k>3 || (start!==y0 && start!==4.65) : start!==y0) return false;
     const tools=wallTools(mb,detail,edge);
-    if (kind==='shop') retail(b,tools,edge,col,shops,displayId,tile);
+    if (kind==='cezarescu') emitCezarescu(b,tools,edge,col,shops,tile);
+    else if (kind==='bogdan') emitBogdan(b,tools,edge,col,letter);
+    else if (kind==='plevneiInfill') emitPlevneiInfill(b,tools,edge,col,shops,tile);
+    else if (kind==='comanaReturn' && k===5) emitComanaReturn(tools,edge);
+    else if (kind==='shop') retail(b,tools,edge,col,shops,displayId,tile);
     else if (kind==='unit') emitSmallShop(b,tools,edge,col,shops,displayId,tile,letter);
     else if (kind==='office') office(tools,edge,start,col);
     else if (kind==='tank') shell(b,tools,edge,col);

@@ -5,7 +5,7 @@ import { fitBravern, emitBravern } from '../src/bellevue-bravern.js';
 import { geometrySurface, ringArea, insideRing } from '../src/building-parts.js';
 import { validRoofProfile } from '../src/building-roofs.js';
 import { passageSolids } from '../src/building-passages.js';
-import { MeshBuilder } from '../src/geobuild.js';
+import { MeshBuilder, rgb } from '../src/geobuild.js';
 
 const data = readDistrictData(new URL('../data/seattle-bellevue.bin.gz',import.meta.url));
 
@@ -80,6 +80,66 @@ test('Bravern keeps the party walls open and steps the two roof screens above th
         if (sourceId==='w1474780181') assert.ok(b.assemblySurface.walls.slice(2,6).every(w=>w[0].y0===13.8));
     }
     assert.ok(mesh.ic/3<650);
+});
+
+test('Bravern slatted cover has a through gap and narrow supports above the equipment',()=>{
+    const group = podiumRecords(), mesh = new MeshBuilder(true);
+    fitBravern(group,data);
+    const b = group.find(o=>o.sourceId==='w1474780187');
+    const roof = emitBravern(b,mesh);
+    const levels = new Set(), supports = new Set();
+    for (let k=0;k<mesh.ic;k+=3) {
+        const tri = Array.from(mesh.i.subarray(k,k+3),i=>Array.from(mesh.p.subarray(i*3,i*3+3)));
+        const heights = tri.map(p=>p[1]);
+        heights.forEach(y=>levels.add(Math.round(y*10)));
+        if (Math.min(...heights)>=13.7 || Math.max(...heights)<=13.7) continue;
+        const a = tri[0];
+        for (const [x,,z] of tri) {
+            assert.ok(insideRing([x,z],b.ring));
+            assert.ok(Math.hypot(x-a[0],z-a[2])<.20,'the upper opening must remain clear between uprights');
+            supports.add([x,z].join());
+        }
+    }
+    for (const dm of [113,130,143,145]) assert.ok(levels.has(dm));
+    assert.equal(supports.size,14*4);
+    assert.ok(roof.faces.length<=150 && roof.faces.every(f=>f.every(([,y])=>y===14.5)));
+    assert.ok(Math.abs(roof.heightAt(143,-248)-14.5)<1e-6);
+    assert.equal(roof.heightAt(100,-200),null);
+});
+
+test('Bravern uses the office photograph only on the east screen panel above its shadow band',()=>{
+    const group = podiumRecords(), mesh = new MeshBuilder(true);
+    fitBravern(group,data);
+    const b = group.find(o=>o.sourceId==='w1474780188');
+    const roof = emitBravern(b,mesh);
+    const target = rgb('#7f8595'), colours = new Set();
+    const matches = c=>target.every((v,i)=>v===c[i]);
+    for (let k=0;k<mesh.vc;k++) {
+        if (!matches(mesh.c.subarray(3*k,3*k+3))) continue;
+        assert.ok(mesh.n[3*k]>.99);
+        colours.add(Math.round(10*mesh.p[3*k+1]));
+    }
+    assert.deepEqual([...colours].sort((a,b)=>a-b),[86,111]);
+    assert.ok(!roof.colours.some(matches));
+});
+
+test('Bravern balcony follows the corner step and confines the pale panel to the east end',()=>{
+    const group = podiumRecords(), mesh = new MeshBuilder(true);
+    fitBravern(group,data);
+    const b = group.find(o=>o.sourceId==='w1474780180');
+    const roof = emitBravern(b,mesh), panel = rgb('#e7f4f9');
+    const ends = [], heights = new Set();
+    for (let k=0;k<mesh.vc;k++) {
+        const [x,y,z] = mesh.p.subarray(3*k,3*k+3);
+        heights.add(Math.round(y*100));
+        if (!panel.every((v,i)=>mesh.c[3*k+i]===v)) continue;
+        assert.ok(mesh.n[3*k]>.99 && y>=13.799 && y<14.781);
+        ends.push(z);
+    }
+    assert.equal(ends.length,4);
+    assert.ok(Math.abs(Math.max(...ends)-Math.min(...ends)-1.23)<.02);
+    assert.equal(roof.heightAt(...b.ring[5]),13.8);
+    for (const h of [720,1050,1360,1380,1478,1484]) assert.ok(heights.has(h));
 });
 
 test('Bravern leaves changed levels, names, party walls and directly surveyed roofs intact',()=>{

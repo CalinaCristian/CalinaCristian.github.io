@@ -11,7 +11,7 @@ import { buildBuildingsLandmarks } from '../src/world-buildings.js';
 import { buildExtrusion } from '../src/world-extrusion.js';
 import { PALETTES, ROOF_COL } from '../src/world-shared.js';
 import { applyBowLake } from '../src/seatac-bow-lake.js';
-import { fitSeatacService } from '../src/seatac-service-buildings.js';
+import { fitSeatacService, emitSeatacService } from '../src/seatac-service-buildings.js';
 import { pointInPolygon } from '../src/util.js';
 import { collideOne } from '../src/world-collide.js';
 import { emitConcourseBStairs } from '../src/seatac-concourse-b.js';
@@ -245,7 +245,9 @@ test('SeaTac sections agree with the survey and produce valid roofs and collider
         }
         const [x,y,z] = points.reduce((best,v)=>v[1]>best[1]?v:best);
         near(y,b.h);
-        near(c.roofHeightAt(x,z),y);
+        // The western 2 m of Windsor is a separate porch, shifting the
+        // centre of the gable 1 m east within the same overall roof ring.
+        near(c.roofHeightAt(id==='w647568722' ? x+1 : x,z),y);
     }
     assert.equal(at('w433205177').year,2000);
     assert.equal(at('w1167133006').style,'glass');
@@ -269,7 +271,70 @@ test('the crosswise gables peak across the short side and the Windsor shed falls
     const shed = at('w647568722'), height = collider(shed).roofHeightAt;
     near(height(...shed.ring[0]),2.6);
     near(height(...shed.ring[1]),2.6);
-    near(height(...shed.c),3.2);
+    near(height(shed.c[0]+1,shed.c[1]),3.2);
+    near(height(...shed.c),3.2-.6/(shed.c[0]-shed.ring[1][0]-1));
+});
+
+test('Windsor porch has a level low roof, paired slopes and clearance between three posts',()=>{
+    const id='w647568722';
+    const {bRecs:[shed],collision:[c],solid,roof}=lakeHomes(false,[id]);
+    assert.equal(shed.seatacService,shed.ring);
+    assert.equal(c.poly,shed.ring);
+    const [[east,north],[west],[,south]]=shed.ring, ridge=(east+west+2)/2;
+    const [base,upper]=c.passageSolids;
+    assert.equal(base.polys.length,4);
+    assert.equal(upper.polys[0],shed.ring);
+    near(base.y1,upper.y0);
+    for(let z=north+.08;z<south;z+=.32){
+        for (const offset of [.6,1,1.4]) {
+            near(c.roofHeightAt(west+offset,z),2.6);
+            assert.equal(collideOne(c,west+offset,z,.21,.18,1.82),null);
+            assert.ok(collideOne(c,west+offset,z,.21,.18,2.36));
+        }
+        assert.ok(collideOne(c,west+2.35,z,.21,.18,1.82));
+        near(c.roofHeightAt(ridge,z),3.2);
+        near(c.roofHeightAt(ridge-1,z),c.roofHeightAt(ridge+1,z));
+    }
+    for(const z of [north+.19,(north+south)/2,south-.19])
+        assert.ok(collideOne(c,west+.16,z,.12,.18,1.65));
+    for (const m of [solid,roof]) {
+        assert.ok(m.ic>0 && m.ic/3<950);
+        assert.ok(m.p.subarray(0,m.vc*3).every(Number.isFinite));
+    }
+    for(let i=0;i<roof.vc*3;i+=3) {
+        const [x,y,z]=roof.p.subarray(i,i+3);
+        near(c.roofHeightAt(x,z,.001),y);
+    }
+});
+
+test('the new SeaTac swatches stay on the photographed west surfaces and defer to source tags',()=>{
+    const vertices=(mesh,colour)=>{
+        const hits=[];
+        for(let i=0;i<mesh.vc*3;i+=3) if(rgb(colour).every((v,j)=>mesh.c[i+j]===v)) hits.push(i);
+        return hits;
+    };
+    for (const [id,colour,count] of [['w647568722','#f2d4aa',68],['w1035290129','#e7e0d0',4]]) {
+        const {bRecs:[b],solid,roof}=lakeHomes(false,[id]);
+        const hits=vertices(solid,colour);
+        assert.equal(hits.length,count);
+        assert.equal(vertices(roof,colour).length,0);
+        for(const i of hits) {
+            assert.ok(solid.n[i]<-.99);
+            const [x,y]=solid.p.subarray(i,i+2);
+            if (id==='w647568722') near(x,b.ring[1][0]+2);
+            else assert.ok(y>=2.75 && y<2.961);
+        }
+        const mesh=new MeshBuilder(true), tag='#164013';
+        emitSeatacService({...b,sourceColour:tag},mesh,rgb(tag),[]);
+        assert.equal(vertices(mesh,colour).length,0);
+        assert.ok(vertices(mesh,tag).length>=count);
+        for (const change of [{ring:b.ring.map(([x,z])=>[x+.1,z])},{h:9},{assembly:true},
+            {passages:[{}]},{overlapCut:true},{roofProfile:{...b.roofProfile,raw:{height:'4'}}}]) {
+            const other={...b,seatacService:undefined,...change};
+            fitSeatacService(key,[other]);
+            assert.equal(other.seatacService,undefined);
+        }
+    }
 });
 
 test('18113 low gable and south cover keep both the original walls and an open bay',()=>{

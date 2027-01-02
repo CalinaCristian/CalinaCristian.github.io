@@ -8,7 +8,8 @@ import { roofMesh, validRoofProfile } from '../src/building-roofs.js';
 import { triangulate } from '../src/triangulate.js';
 import { emitOtopeniChecks, emitOtopeniFrame } from '../src/otopeni-frame.js';
 import { dn1YardRoof, emitDn1Screen } from '../src/otopeni-yard.js';
-import { emitDn1Front, orchardRoof } from '../src/otopeni-dn1-front.js';
+import { emitDn1Front, orchardRoof, marastiRoof } from '../src/otopeni-dn1-front.js';
+import { marasestiRoof } from '../src/otopeni-marasesti.js';
 import { MeshBuilder, rgb } from '../src/geobuild.js';
 import { signedArea } from '../src/world-shared.js';
 
@@ -133,14 +134,21 @@ test('DN1 height estimates preserve footprints and produce closed roof profiles 
         assert.equal(b.ring, data.buildingFootprints[b.i], id);
         assert.equal(b.style, row.style, id);
         assert.ok(validRoofProfile(p, b.h), id);
-        if (!row.h) {
+        if (!row.h && !row.roofShape) {
             assert.equal(p, data.buildingRoofProfiles[b.i], id);
             continue;
         }
-        assert.equal(b.h, row.h, id);
-        assert.equal(b.levels, row.levels, id);
-        assert.equal(p.heightSource, row.sourceType === 'oblique'
-            ? 'oblique image review estimate' : 'street-level review estimate', id);
+        if (row.h) {
+            assert.equal(b.h, row.h, id);
+            assert.equal(b.levels, row.levels, id);
+            assert.equal(p.heightSource, row.sourceType === 'oblique'
+                ? 'oblique image review estimate' : 'street-level review estimate', id);
+        } else {
+            const original = data.buildingRoofProfiles[b.i];
+            assert.equal(p.heightSource, original.heightSource, id);
+            assert.equal(b.h, original.totalM + (row.atticAboveLevels ? row.riseM : 0), id);
+            assert.equal(b.levels, data.buildings[b.i][6], id);
+        }
         assert.equal(p.shape, row.roofShape ?? row.roof ?? data.buildingRoofProfiles[b.i].shape, id);
         const mesh = roofMesh(b.ring, b.holes, p, triangulate);
         const heights = mesh.faces.flat().map(v => v[1]);
@@ -149,15 +157,245 @@ test('DN1 height estimates preserve footprints and produce closed roof profiles 
     }
 });
 
+test('the car park roof slopes down at both short ends and keeps the OSM footprint', () => {
+    const b = record('w1506836375'), ring = b.ring;
+    applyBuildingReview({ key, bRecs: [b], buildingSourceTags: data.buildingSourceTags });
+    assert.equal(b.ring, ring);
+    assert.equal(b.levels, 1);
+    assert.equal(b.h, 5);
+    assert.equal(b.roofColour, '#8e7366');
+    assert.equal(b.roofProfile.shape, 'hipped');
+    assert.equal(b.roofProfile.eavesM, 3.2);
+    assert.equal(b.roofProfile.heightSource, 'oblique image review estimate');
+    const roof = roofMesh(ring, b.holes, b.roofProfile, triangulate);
+    for (const [i, j] of [[0,3], [1,2]]) {
+        const mid = ring[i].map((v,k) => (v + ring[j][k]) / 2);
+        assert.ok(Math.abs(roof.heightAt(...mid) - b.roofProfile.eavesM) < .01);
+    }
+});
+
+test('the Zborului ridges fit the three mapped envelopes and yield to new survey data', () => {
+    for (const [id, height, levels, rise, colour] of [
+        ['w312546977', 3, 1, .55, '#b8b9b4'],
+        ['w312546945', 3, 1, .45, '#f6f6eb'], ['w545777386', 7, 2, 1.8, '#3c4245'],
+    ]) {
+        const b = record(id), original = b.roofProfile.originalOSM;
+        applyBuildingReview({ key, bRecs: [b] });
+        const p = b.roofProfile;
+        assert.equal(b.h, height);
+        assert.equal(b.levels, levels);
+        assert.equal(p.originalOSM, original);
+        assert.equal(p.heightSource, 'OSM height');
+        assert.equal(p.shape, 'hipped');
+        assert.equal(p.riseM, rise);
+        assert.equal(p.riseSource, 'oblique image review estimate');
+        assert.ok(Math.abs(p.axis[0]) > .99);
+        assert.equal(b.roofColour, colour);
+        for (const change of [
+            r => { r.ring[0][0] += .2; },
+            r => { r.roofProfile.originalOSM['roof:height'] = '1'; },
+            r => { r.roofProfile.raw['roof:shape'] = 'gabled'; },
+            r => { r.levels++; },
+            r => { r.h++; },
+            r => { r.roofProfile.originalOSM['roof:levels'] = '2'; },
+        ]) {
+            const r = structuredClone(record(id));
+            change(r);
+            const before = structuredClone(r);
+            const audit = applyBuildingReview({ key, bRecs: [r] });
+            assert.deepEqual(audit.osmKept, [id]);
+            assert.deepEqual(r, before);
+        }
+        const r = record(id), profile = r.roofProfile;
+        applyBuildingReview({ key, bRecs: [r], buildingSourceTags: { [id]: { 'roof:height': '1' } } });
+        assert.equal(r.roofProfile, profile);
+    }
+});
+
+test('the two low Zborului gables and the eastern hip follow their photographed footprints', () => {
+    for (const [id, h, eaves, shape, colour] of [
+        ['w1322339468', 4.35, 3.1, 'gabled', '#9ca69e'],
+        ['w312546971', 3.8, 3, 'gabled', '#f6f6f0'],
+        ['w545777385', 4.65, 3.15, 'hipped', '#7b8b92'],
+    ]) {
+        const b = record(id), source = b.roofProfile.originalOSM;
+        b.h = +b.h.toFixed(4); // packed runtime height
+        applyBuildingReview({ key, bRecs: [b], buildingSourceTags: data.buildingSourceTags });
+        const p = b.roofProfile, roof = roofMesh(b.ring, b.holes, p, triangulate);
+        assert.equal(p.originalOSM, source);
+        assert.equal(p.shape, shape);
+        assert.equal(p.totalM, h);
+        assert.equal(p.eavesM, eaves);
+        assert.equal(b.roofColour, colour);
+        assert.equal(b.levels, 1);
+        assert.equal(b.reviewedNoShopfront, true);
+        assert.ok(Math.abs(p.axis[0]) > .99);
+        for (const [i,j] of [[0,1],[2,3],[1,2],[3,0]]) {
+            const mid = b.ring[i].map((a,n) => (a + b.ring[j][n]) * .5);
+            const target = shape === 'gabled' && !(i % 2) ? h : eaves;
+            assert.ok(Math.abs(roof.heightAt(...mid) - target) < .02, id);
+        }
+        for (const change of [
+            r => { r.ring[0][0] += .2; }, r => { r.levels = 1; },
+            r => { r.heightSourceCode = 0; }, r => { r.roofProfile.raw['roof:angle'] = '12'; },
+            r => { r.roofProfile.totalM += .01; },
+            r => { r.holes = [[[1,2],[3,4],[4,2]]]; }, r => { r.minH = .5; },
+        ]) {
+            const r = structuredClone(record(id));
+            change(r);
+            const before = structuredClone(r);
+            assert.deepEqual(applyBuildingReview({ key, bRecs: [r] }).osmKept, [id]);
+            assert.deepEqual(r, before);
+        }
+    }
+});
+
+test('Mărășești keeps the west gable separate from the stepped roof and its collision surface', () => {
+    const gable = record('w312547049'), b = record('w312547035');
+    applyBuildingReview({ key, bRecs: [gable,b] });
+    assert.equal(gable.roofProfile.shape, 'gabled');
+    assert.ok(Math.abs(gable.roofProfile.axis[1]) > .99);
+    assert.equal(gable.h, 8.4);
+    assert.equal(marasestiRoof(gable), null);
+    const solid = new MeshBuilder();
+    const roof = marasestiRoof(b, solid);
+    assert.ok(roof);
+    assert.ok(solid.ic > 0);
+    const mapped = new MeshBuilder();
+    const preserved = marasestiRoof({ ...b, sourceRoofColour: '#555555' }, mapped);
+    assert.equal(mapped.ic, 0);
+    assert.ok(preserved.wallColours.every(c => c === undefined));
+    const area = roof.faces.reduce((sum,f) => sum + Math.abs(signedArea(f.map(([x,,z]) => [x,z]))), 0);
+    assert.ok(Math.abs(area - Math.abs(signedArea(b.ring))) < .001);
+    assert.equal(roof.walls.length, roof.wallNormals.length);
+    assert.equal(roof.walls.length, roof.wallColours.length);
+    for (const [l,r,tr,tl] of roof.walls) {
+        assert.ok(tl[1] >= l[1] && tr[1] >= r[1]);
+        assert.ok(tl[1] > l[1] || tr[1] > r[1]);
+    }
+    for (const face of [...roof.walls, ...roof.faces]) {
+        for (const [x,y,z] of face) {
+            assert.ok([x,y,z].every(Number.isFinite));
+            assert.ok(y >= 3.35 - .001 && y <= b.h + .001);
+        }
+    }
+    for (const face of roof.faces) {
+        const [x,y,z] = [0,1,2].map(k => face.reduce((s,p) => s + p[k],0)/3);
+        assert.ok(Math.abs(roof.heightAt(x,z) - y) < .001);
+    }
+    assert.ok(roof.heightAt(-552,1024) < 5.1);  // west lean-to
+    assert.ok(roof.heightAt(-548,1024) > 6.4);  // west wing
+    assert.ok(roof.heightAt(-538,1016) > 6.4);  // north return
+    assert.ok(roof.heightAt(-538,1024) < 4.5);  // lower street slope
+    assert.equal(roof.heightAt(-530,1024), null);
+    for (const changed of [{ assembly: true }, { minH: 2 }, { reviewedHeight: false },
+        { passages: [{}] }, { ring: [...b.ring].reverse() }]) {
+        assert.equal(marasestiRoof({ ...b, ...changed }), null);
+    }
+});
+
+test('Otopeni Homes keeps both mapped storeys under a north–south ridge on all three middle pairs', () => {
+    const pairs = ['w918040939', 'w918040940', 'w918040941'].map(record);
+    applyBuildingReview({ key, bRecs: pairs });
+    for (const b of pairs) {
+        const p = b.roofProfile;
+        assert.equal(p.originalOSM['building:levels'], '2');
+        assert.equal(b.levels, 2);
+        assert.equal(p.shape, 'gabled');
+        assert.ok(Math.abs(p.axis[0]) > .99, b.sourceId);
+        assert.equal(p.eavesM, 6.4);
+        assert.equal(p.riseM, 2.6);
+        assert.equal(b.h, 9);
+        assert.equal(p.riseSource, 'oblique image review estimate');
+    }
+});
+
+test('DN1 garden house has west and east gables inside the original total, with mapped roof colour taking priority', () => {
+    const b = record('w312546989'), original = b.roofProfile;
+    applyBuildingReview({ key, bRecs: [b] });
+    const p = b.roofProfile;
+    assert.equal(b.h, original.totalM);
+    assert.equal(p.shape, 'gabled');
+    assert.ok(Math.abs(p.axis[1]) > .99);
+    assert.equal(p.riseM, 2.4);
+    assert.equal(b.roofColour, '#b2564f');
+    const roof = roofMesh(b.ring, b.holes, p, triangulate);
+    for (const [i,j] of [[0,3],[1,2]]) {
+        const mid = b.ring[i].map((v,k) => (v + b.ring[j][k]) / 2);
+        assert.ok(Math.abs(roof.heightAt(...mid) - b.h) < .01);
+    }
+    const explicit = { ...record(b.sourceId), sourceRoofColour: '#654321', roofColour: '#654321' };
+    applyBuildingReview({ key, bRecs: [explicit] });
+    assert.equal(explicit.roofColour, '#654321');
+});
+
 test('new OSM dimensions supersede the unmeasured DN1 profiles', () => {
-    const ids = Object.keys(rows).filter(id => rows[id].unmeasuredRoof);
-    assert.ok(ids.length > 0);
-    for (const tag of ['building:levels', 'height', 'roof:height', 'roof:shape']) {
+    const unmeasured = Object.keys(rows).filter(id => rows[id].unmeasuredRoof);
+    const tags = { 'building:levels': '2', height: '7.3', 'roof:height': '2', 'roof:shape': 'flat',
+        'roof:direction': '90', 'roof:orientation': 'along' };
+    for (const [tag, value] of Object.entries(tags)) {
+        // A floor count only supersedes a proposed building height. Roof-only rows
+        // keep the mapped floors and defer to explicit roof dimensions or shape.
+        const ids = unmeasured.filter(id => tag !== 'building:levels' || rows[id].h);
+        assert.ok(ids.length > 0);
         const bRecs = ids.map(record), before = structuredClone(bRecs);
-        const buildingSourceTags = Object.fromEntries(ids.map(id => [id, { [tag]: tag === 'roof:shape' ? 'flat' : '2' }]));
+        const buildingSourceTags = Object.fromEntries(ids.map(id => [id, { [tag]: value }]));
         const audit = applyBuildingReview({ key, bRecs, buildingSourceTags });
         assert.deepEqual(audit.osmKept.sort(), [...ids].sort(), tag);
         assert.deepEqual(bRecs, before, tag);
+    }
+});
+
+test('Mărăști paired ridges share one valley and preserve the packed OSM outline', () => {
+    const id='w312546982',b=record(id),original=structuredClone(b.ring);
+    applyBuildingReview({key,bRecs:[b],buildingSourceTags:data.buildingSourceTags});
+    assert.deepEqual(b.ring,original);
+    assert.equal(b.roofProfile.heightSource,'oblique image review estimate');
+    assert.deepEqual([b.levels,b.h,b.roofProfile.eavesM],[2,8.35,6.3]);
+    const caps=new MeshBuilder(), roof=marastiRoof(b,caps,rgb('#d2c4b1')),[nw,ne,se,sw]=b.ring;
+    const mix=(a,c,t)=>a.map((x,i)=>x+(c[i]-x)*t);
+    const total=roof.faces.reduce((s,f)=>s+Math.abs(signedArea(f.map(([x,,z])=>[x,z]))),0);
+    assert.ok(Math.abs(total-Math.abs(signedArea(b.ring)))<1e-6);
+    assert.equal(roof.faces.length,10);
+    assert.equal(roof.walls.length,0); // Two textured gables are already batched.
+    assert.equal(caps.ic,6);
+    for(let i=0;i<=12;i++){
+        const t=i/12,w=mix(nw,sw,t),e=mix(ne,se,t);
+        assert.ok(Math.abs(roof.heightAt(...mix(w,e,.47))-6.3)<1e-6);
+        for(const end of [w,e])assert.ok(Math.abs(roof.heightAt(...end)-(8.35-2.05*Math.abs(2*t-1)))<1e-6);
+    }
+    assert.equal(roof.heightAt(-590,846,.1),null);
+    assert.ok(caps.n[0]<-.98 && caps.n[9]>.98);
+    for(const change of [{reviewedHeight:false},{assembly:{}},{minH:1},{holes:[[]]},
+        {passages:[{}]},{shop:true},{overlapCut:true},{ring:[nw,ne,se,[sw[0]+.1,sw[1]]]}]){
+        assert.equal(marastiRoof({...b,...change}),null);
+    }
+    for(const tag of ['height','building:levels','roof:shape','roof:height','roof:direction']){
+        const subject=record(id),before=structuredClone(subject);
+        applyBuildingReview({key,bRecs:[subject],buildingSourceTags:{[id]:{[tag]:'1'}}});
+        assert.deepEqual(subject,before,tag);
+    }
+    const changed=record(id);
+    changed.ring=changed.ring.map(([x,z])=>[x+.1,z]);
+    applyBuildingReview({key,bRecs:[changed]});
+    assert.equal(marastiRoof(changed),null);
+    assert.ok(!changed.reviewedHeight);
+});
+
+test('Mărăști courtyard windows only replace the observed end walls', () => {
+    const b=record('w312546982');
+    applyBuildingReview({key,bRecs:[b]});
+    for(let i=0;i<4;i++){
+        const [ax,az]=b.ring[i],[bx,bz]=b.ring[(i+1)%4],L=Math.hypot(bx-ax,bz-az);
+        const side={ax,az,bx,bz,L,nx:(bz-az)/L,nz:(ax-bx)/L,h:6.3,y0:.18};
+        const mb=new MeshBuilder(),detail=new MeshBuilder(),bays=[];
+        const emit=change=>emitDn1Front(mb,detail,{...b,...change},side,rgb('#d2c4b1'),bays);
+        for(const change of [{sourceColour:'#bbbbbb'},{levels:3},{h:9},{overlapCut:true}])assert.ok(!emit(change));
+        assert.equal(mb.ic+detail.ic,0);
+        assert.equal(emit({}),i===1||i===3);
+        if(i%2===0)assert.equal(mb.ic+detail.ic,0);
+        else assert.ok(mb.ic>0 && detail.ic>0 && (mb.ic+detail.ic)/3<275);
+        assert.equal(bays.length,0);
     }
 });
 

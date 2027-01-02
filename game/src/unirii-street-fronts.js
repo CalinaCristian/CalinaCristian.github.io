@@ -3,6 +3,12 @@ import { roofMesh } from './building-roofs.js';
 import { triangulate } from './triangulate.js';
 import { rgb, shadeRgb } from './geobuild.js';
 import { TILE } from './world-shared.js';
+import { emitStelea } from './stelea.js';
+import { emitMosilor } from './mosilor-corner.js';
+import { emitBalcesti } from './balcesti.js';
+import { emitRobescuCorner } from './robescu-corner.js';
+import { emitFetitelor } from './fetitelor.js';
+import { emitConstantinescu } from './constantinescu.js';
 import { emitMitrita, mitritaFronts } from './mitrita.js';
 
 const fronts = {
@@ -32,15 +38,18 @@ function fitted(b) {
     return true;
 }
 
-export function emitUniriiStreetFront(b, walls, trim, colour, buildings) {
+export function emitUniriiStreetFront(b, walls, trim, colour, buildings, contacts) {
+    const special=emitMosilor(b,side,colour) || emitBalcesti(b,side,colour,contacts) || emitStelea(b,side,colour,contacts) || emitConstantinescu(b,side,colour) || emitFetitelor(b,side,colour) ||
+        emitRobescuCorner(b,side,colour,buildings);
+    if (special)return special;
     if (!fitted(b)) return null;
     const p=b.roofProfile;
     // Order each face from left to right as seen outside. Offsets are outward from
     // the original perimeter. The basic glazing stays visible at driving LOD.
-    function side([x,z],[u,v],top,base=0,tile=TILE.plain) {
+    function side([x,z],[u,v],top,base=0,tile=TILE.plain,finish=colour) {
         const L = Math.hypot(u-x,v-z), dx = (u-x)/L, dz = (v-z)/L;
         const nx = -dz, nz = dx, yaw = Math.atan2(nz,-nx);
-        walls.wall(x,z,u,v,base,top,nx,nz,colour,0,L/3.2,0,(top-base)/3.2,tile);
+        walls.wall(x,z,u,v,base,top,nx,nz,finish,0,L/3.2,0,(top-base)/3.2,tile);
         function panel(s,y,w,h,col,t=.04) {
             const a = s-w/2, b = s+w/2;
             walls.wall(x+dx*a+nx*t,z+dz*a+nz*t,x+dx*b+nx*t,z+dz*b+nz*t,y,y+h,nx,nz,col);
@@ -52,9 +61,9 @@ export function emitUniriiStreetFront(b, walls, trim, colour, buildings) {
             const point = (a,b)=>[x+dx*a+nx*.2,b,z+dz*a+nz*.2];
             trim.face3(point(s-w/2,y),point(s+w/2,y),point(s,y+.39),stone,[nx,0,nz]);
         }
-        function triangle(points,col) {
+        function triangle(points,col,direction) {
             const pts=points.map(([s,y,t])=>[x+dx*s+nx*t,y,z+dz*s+nz*t]);
-            trim.face3(...pts,col,[nx,0,nz]);
+            trim.face3(...pts,col,direction || [nx,0,nz]);
         }
         function surface(points,col,direction) {
             const pts=points.map(([s,y,t])=>[x+dx*s+nx*t,y,z+dz*s+nz*t]);

@@ -80,3 +80,39 @@ test('Rosetti sports hall has recessed glass, a real corridor and solid frames',
     assert.equal(blocks(5.2,.1),null);
     assert.equal(blocks(2.4,5),null);
 });
+
+test('Rosetti has 130 solar modules above the two south-facing roof planes', () => {
+    const shell=part('landmark-floodlit'), {position,color,normal}=shell.geometry.attributes;
+    const module=new THREE.Color('#344857'), banks=[0,0];
+    for (let i=0;i<position.count;i+=3) {
+        if (Math.abs(color.getX(i)-module.r)+Math.abs(color.getY(i)-module.g)+Math.abs(color.getZ(i)-module.b)>1e-6) continue;
+        const center=new THREE.Vector3();
+        for(let j=0;j<3;j++) center.add(new THREE.Vector3().fromBufferAttribute(position,i+j));
+        center.divideScalar(3);
+        assert.ok(normal.getZ(i)>.25 && normal.getY(i)>.8);
+        const hits=down(center.x,center.y+.02,center.z,.2).intersectObject(shell);
+        assert.ok(hits.some(h=>Math.abs(center.y-h.point.y-.105)<.001), 'module sits on the red roof');
+        banks[center.z<0?0:1]++;
+    }
+    assert.deepEqual(banks,[130,130]); // two triangles per module
+    assert.ok(mesh.children.reduce((n,o)=>n+o.geometry.attributes.position.count/3,0)<9500);
+});
+
+test('West gym slopes down at both ends and the yard side of the main hall has three colour fields',()=>{
+    const [a,c,d,e]=P2.rosettiGym.map(pts)[0];
+    function surface(t) {
+        const [x,z]=a.map((v,j)=>((v+e[j])*(1-t)+(c[j]+d[j])*t)/2);
+        return down(x,12,z,7).intersectObject(mesh)[0].point.y;
+    }
+    assert.ok(surface(.5)>7.55);
+    for(const t of [.04,.96]) assert.ok(surface(t)>6.2 && surface(t)<6.8);
+    const [,,east,west]=P2.rosettiHall.map(pts)[0];
+    const u=new THREE.Vector3(west[0]-east[0],0,west[1]-east[1]);
+    const towards=new THREE.Vector3(-u.z,0,u.x).normalize();
+    for (const [t,paint] of [[.15,'#e6d579'],[.5,'#e4dcc4'],[.85,'#e7b391']]) {
+        const start=new THREE.Vector3(east[0],2,east[1]).addScaledVector(u,t).addScaledVector(towards,-2);
+        const hit=new THREE.Raycaster(start,towards,0,3).intersectObject(mesh)[0];
+        const actual=new THREE.Color().fromBufferAttribute(hit.object.geometry.attributes.color,hit.face.a);
+        assert.equal(actual.getHexString(),paint.slice(1));
+    }
+});

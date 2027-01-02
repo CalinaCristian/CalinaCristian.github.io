@@ -3,6 +3,9 @@
 import { rgb, shadeRgb } from './geobuild.js';
 import { roofMesh } from './building-roofs.js';
 import { triangulate } from './triangulate.js';
+import { roofFromFaces } from './dinamo-north.js';
+import { OTP_REVIEW } from './building-review-otopeni.js';
+import { TILE } from './world-shared.js';
 
 const fronts = {
     // left x/z, right x/z, packed vertex count, eaves, top, roof if hipped
@@ -55,8 +58,41 @@ export function orchardRoof(b){
         }};
 }
 
+function marastiPair(b){
+    if(b.sourceId!=='w312546982' || !b.reviewedHeight || b.levels!==2 || b.minH || b.assembly ||
+        b.overlapCut || b.shop || b.holes?.length || b.passages?.length || b.ring.length!==4 ||
+        b.h!==8.35 || b.roofProfile?.shape!=='gabled' || b.roofProfile.eavesM!==6.3 ||
+        b.roofProfile.totalM!==b.h || b.roofProfile.riseM!==2.05) return false;
+    const {ring}=OTP_REVIEW['bucharest-otopeni'].w312546982.zborului;
+    return ring.every(([x,z],i)=>Math.hypot(x-b.ring[i][0],z-b.ring[i][1])<.01);
+}
+
+// The outer ridges project to the gables. In the middle, two triangular
+// slopes descend into a shared transverse valley. See otopeni-marasti-hips.md.
+export function marastiRoof(b,mb,wallCol){
+    if(!marastiPair(b))return null;
+    const eave=b.roofProfile.eavesM;
+    const [nw,ne,se,sw]=b.ring.map(([x,z])=>[x,eave,z]);
+    const point=(a,c,t,h)=>[a[0]+t*(c[0]-a[0]),h,a[2]+t*(c[2]-a[2])];
+    const n=point(nw,ne,.47,eave),s=point(sw,se,.47,eave);
+    const w=point(nw,sw,.5,b.h),e=point(ne,se,.5,b.h);
+    const left=point(w,e,.37,b.h),right=point(w,e,.57,b.h);
+    const faces=[[nw,n,left],[nw,left,w],[w,left,s],[w,s,sw],[n,s,left],
+        [n,ne,e],[n,e,right],[right,e,se],[right,se,s],[n,right,s]];
+    // Carry the wall UVs up to the ridge. A separate flat-colour triangle
+    // would leave a seam across the two plastered ends.
+    for(const [a,c,ridge] of [[nw,sw,w],[se,ne,e]]){
+        const normal=[a[2]-c[2],0,c[0]-a[0]],u=Math.hypot(normal[0],normal[2])/8;
+        mb.face3(a,c,ridge,wallCol,normal,TILE.plain,
+            [[0,(eave-.18)/8],[u,(eave-.18)/8],[u/2,(b.h-.18)/8]]);
+    }
+    return roofFromFaces(faces,[],[],Math.hypot(nw[0]-sw[0],nw[2]-sw[2])/2);
+}
+
 export function emitDn1Front(mb,detail,b,{ax,az,bx,bz,L,nx,nz,y0,h},wall,bays){
-    const face=fronts[b.sourceId], roof=b.roofProfile;
+    const pair=marastiPair(b);
+    const face=pair ? (nx<0 ? [...b.ring[0],...b.ring[3],4,6.3,8.35]
+        : [...b.ring[2],...b.ring[1],4,6.3,8.35]) : fronts[b.sourceId], roof=b.roofProfile;
     if(!face || !b.reviewedHeight || b.sourceColour || b.minH || b.assembly || b.overlapCut ||
         b.holes?.length || b.passages?.length || b.ring.length!==face[4] ||
         b.h!==face[6] || h!==face[5] || y0<0 || y0>.2 || roof?.eavesM!==h ||
@@ -68,7 +104,8 @@ export function emitDn1Front(mb,detail,b,{ax,az,bx,bz,L,nx,nz,y0,h},wall,bays){
     const yaw=Math.atan2(nx,nz), p=(t,y,d)=>[a+nz*t+nx*d,y,c-nx*t+nz*d];
     const panel=(l,r,lo,hi,d,col)=>{
         const [x0,,z0]=p(l,lo,d),[x1,,z1]=p(r,lo,d);
-        mb.wall(x0,z0,x1,z1,lo,hi,nx,nz,col);
+        if(pair && !d)mb.wall(x0,z0,x1,z1,lo,hi,nx,nz,col,0,L/8,0,(hi-lo)/8,TILE.plain);
+        else mb.wall(x0,z0,x1,z1,lo,hi,nx,nz,col);
     };
     const bar=(l,r,lo,hi,back,d,col)=>{
         detail.box(...p((l+r)/2,lo,(back+d)/2),r-l,hi-lo,d-back,yaw,col);
@@ -79,14 +116,44 @@ export function emitDn1Front(mb,detail,b,{ax,az,bx,bz,L,nx,nz,y0,h},wall,bays){
     };
     const window=(mid,w,lo,hi,frame)=>{
         const l=mid-w/2,r=mid+w/2;
-        panel(l,r,lo,hi,.034,frame);
-        panel(l+.085,r-.085,lo+.085,hi-.085,.053,glass);
-        if(w>1.25) panel(mid-.034,mid+.034,lo,hi,.067,frame);
+        if(pair){
+            panel(l-.05,r+.05,lo-.05,hi+.05,.018,shadeRgb(wall,.63));
+            bar(l-.032,l+.071,lo,hi,.04,.105,frame);
+            bar(r-.071,r+.032,lo,hi,.04,.105,frame);
+            bar(l-.032,r+.032,hi,hi+.068,.04,.119,frame);
+            // One residential atlas bay per opening keeps the normal room
+            // projection, reflections and night response on both elevations.
+            const u=(Math.floor(mid/L*4)+.5)/4,v=lo>3?.75:.25;
+            mb.face4(p(l,lo,.034),p(r,lo,.034),p(r,hi,.034),p(l,hi,.034),frame,[nx,0,nz],TILE.bloc+8,
+                [[u-.081,v-.117],[u+.081,v-.117],[u+.081,v+.117],[u-.081,v+.117]]);
+        }else{
+            panel(l,r,lo,hi,.034,frame);
+            panel(l+.085,r-.085,lo+.085,hi-.085,.053,glass);
+            if(w>1.25) panel(mid-.034,mid+.034,lo,hi,.067,frame);
+        }
         bar(l-.029,r+.029,lo-.06,lo+.016,.012,.169,sill);
     };
     panel(0,L,y0,h,0,wall);
     const mid=L/2;
-    if(b.sourceId==='w312547041'){
+    if(pair){
+        // Keep the two ends distinct. Only the pale returns and groups of
+        // dark openings resolve on the obliques. Frame dimensions are estimates.
+        const frame=shadeRgb(wall,1.08), lip=rgb('#77433a');
+        panel(0,L,y0,.42,.022,shadeRgb(wall,.72));
+        for(const t of [0,L])mb.face4(p(t,h-.095,.05),p(t,h,.05),
+            p(mid,b.h,.05),p(mid,b.h-.095,.05),lip,[nx,0,nz]);
+        if(nx<0){
+            window(.29*L,1.19,.87,2.4,frame);
+            window(.55*L,1.34,.87,2.4,frame);
+            window(.38*L,1.22,4.06,5.55,frame);
+            window(.79*L,1.05,4.06,5.55,frame);
+        }else{
+            for(const lo of [.92,4.08]){
+                window(.55*L,1.58,lo,lo+1.46,frame);
+                window(.78*L,1.64,lo,lo+1.46,frame);
+            }
+        }
+    }else if(b.sourceId==='w312547041'){
         // DN1 at 182. The red facing is on the gable alone. The roof is
         // grey and its two pitches descend towards the side boundaries.
         const red=rgb('#87382f'), beam=rgb('#512f2b');

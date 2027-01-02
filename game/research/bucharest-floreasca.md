@@ -38,9 +38,21 @@ sidewalk) of the residential streets. Calea Floreasca is the food and nightlife 
   school. Listed by the Ministry of Education among Bucharest school buildings at seismic risk (class not given)
   [osm] [edupedu_seismic] [bucharest_ro_rosetti].
 - **Look.** 1950s–60s rendered masonry, cream / light yellow (#E8DDB8, estimate), white window frames, a regular grid of tall
-  windows, flat or low roof (row in **Key buildings** below). Street level: from Garibaldi 28 a yellow-topped hall with a
+  windows, red hipped roof. From Garibaldi 28 the hall has a yellow top with a
   grey centre panel, a low pink annex, mesh fence and lawn; at 44.4687, 26.1061 h352 the game's school block and painted
   fence plinth match.
+- **Main roof w28240279.** The [Regio project account](https://www.antena3.ro/economic/regio/p-liceul-teoretic-c-a-rosetti-bucuresti-infrastructura-moderna-pentru-invatamant-de-performanta-249229.html)
+  gives 130 photovoltaic panels. Maxar’s [north wing](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189691/300163)
+  and [south wing](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189692/300163)
+  show banks on both south-facing slopes. The split into 65 modules per wing, row counts and mounting offsets are estimates.
+- **Sala Eugen Trofin w545176891.** The [yard wall](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189690/300163)
+  shows peach, cream and light yellow from west to east. The [earlier overhead](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189690/300163)
+  shows three dark runs at the edge. The [regional agency’s hall photo, page 25](https://2014-2020.adrbi.ro/media/4228/regio-instrument-de-sustinere-a-educatiei-in-regiunea-bucuresti-ilfov.pdf#page=25)
+  shows three lights between deep piers. The model interprets the runs as high windows. Their exact position and dimensions remain estimates.
+- **West gym w544207404.** The pale yard strip beside the east eave is hard to distinguish from paving. The wall finish and high windows remain estimates.
+  The brown roof hips are visible across the [west](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189691/300162)
+  and [east](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189691/300163)
+  halves in the June 2023 Maxar view. The ridge rise retains the existing 1.4 m estimate.
 - **Deutsche Bank.** The 2017 `db` chapter is in Pipera, not here: DB Global Technology has been on Bd. Dimitrie Pompeiu
   (6A, BOB Tower, n12252625817) since at least 2015; no source places it in Floreasca [db_careers] [db_hq_2015]. See
   `bucharest-pipera.md`.
@@ -87,7 +99,7 @@ sidewalk) of the residential streets. Calea Floreasca is the food and nightlife 
 |---|---|---|---|---|---|---|
 | w245407585 | Nusco Floreasca 2 (Calea Floreasca 141-143) | 5 / – | #C8C8C4 glass + aluminium panels | | | [osm] |
 | w872211888 | One Tower (Calea Floreasca 151 / 165) | 16 / – | #6F8A94 glass curtain wall | | 2020s | [osm] |
-| w28240279 | Liceul Teoretic C.A. Rosetti (main block) | 3 / 11 | #E8DDB8 | flat / low | post-war school block (est.) | rosetti [osm] [edupedu_seismic] |
+| w28240279 | Liceul Teoretic C.A. Rosetti (main block) | 3 / 11 | #E8DDB8 | low red hips and PV | post-war school block (est.) | rosetti [osm] [edupedu_seismic] |
 
 **Reviewed buildings** (`building-review.js`; official panoramas):
 

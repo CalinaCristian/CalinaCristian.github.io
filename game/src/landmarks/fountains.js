@@ -3,6 +3,7 @@
 //  Part of the landmark models of landmarks.js (split out of it, spec 22); conventions in landmarks.js' header.
 // ============================================================================
 import * as THREE from '../../vendor/three.module.min.js';
+import { bucurFits, bucurFountain, bucurSpray } from './bucur.js';
 import { fountainTick, fountainMaterials } from './fountain-water.js';
 import { rgb, ellipse, offset, hash } from './kit.js';
 
@@ -136,6 +137,10 @@ export function bFountains(b, ctx, basins = null) {
             add(new THREE.LatheGeometry(profile.map(([r, v]) => new THREE.Vector2(r, v)), basin ? 6 : 10), jx, surface, jz, 1, seed, h);
             add(new THREE.RingGeometry(0.05, R * 1.12, basin ? 8 : 16, basin ? 1 : 2).rotateX(-Math.PI / 2), jx, surface + 0.02, jz, 2, seed, h);
         }
+    }
+    if (!basins && bucurFits(ctx?.sourceBuildings)) {
+        bucurFountain(b,ctx?.sourceBuildings);
+        bucurSpray(add,()=>hash(++n));
     }
     if (!I.length) return;
     // The shared jet shader pulses local vertex heights about zero. Keep

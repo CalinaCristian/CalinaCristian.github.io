@@ -3,6 +3,49 @@
 const edge='#e3d8c1', pale='#efe7d5', trim='#c9bda4', recess='#a99b83', bronze='#574737';
 const glass=['#49545a','#414c52','#576068','#475459'];
 const out=[0,0,1];
+// Centre the runners in clear openings, including between piers 9 and 10.
+const runners=[-29.385,.29,26.745];
+
+// OSM w1516914669 is one run across the arcade. Replace only the exposed
+// front metre of the base and its flat top with the stepped profile. The
+// original collision envelope and the four remote supports stay intact.
+export function victoriaStairs(layers){
+    const base=layers.find(l=>l.y0===0 && l.height===1);
+    const nose=[[-36.21,21.26],[-7.44,21.17],[4.22,21.13],[33.69,21.1]];
+    const same=(a,p)=>a?.[0]===p[0] && a?.[1]===p[1];
+    const block=base?.polygons.find(q=>q.ring.some(a=>same(a,nose[0])));
+    const i=block?.ring.findIndex(a=>same(a,nose[0]));
+    const cap=base?.caps.find(q=>q.ring.length===10 && same(q.ring[0],nose[3])
+        && same(q.ring[1],[33.7,19.49]) && same(q.ring[6],[-36.22,19.73]));
+    if(!block || !cap || !nose.every((p,j)=>same(block.ring[i+j],p)))return;
+    // Keep the new lip in front of all 17 pierced holes despite rounding
+    // along the skewed mapped edge. This uses 4 cm of the stair run.
+    const deck=cap.ring.slice(1,7).map(([x,z],i)=>[x,z+(i===0 || i===5 ? .04 : 0)]);
+    const shape=[...block.ring.slice(0,i+1),deck[5],deck[0],...block.ring.slice(i+3)];
+    return {nose,deck,faces:new Map([[block,shape],[cap,deck]])};
+}
+
+function stairFlight(b,{nose,deck}){
+    const treads=5;
+    const ends=[deck[5],deck[0]];
+    const cuts=[...nose.map(p=>p[0]),...runners.flatMap(x=>[x-.965,x+.965])].sort((a,b)=>a-b);
+    function point(x,step,level){
+        const i=x<=nose[1][0]?0:x<=nose[2][0]?1:2;
+        const [a,p]=nose[i],[c,q]=nose[i+1],t=step/treads;
+        const u=(x-nose[0][0])/(nose[3][0]-nose[0][0]);
+        const z=p+(q-p)*(x-a)/(c-a);
+        const X=ends[0][0]*(1-u)+ends[1][0]*u, Z=ends[0][1]*(1-u)+ends[1][1]*u;
+        return [x+(X-x)*t,level/treads,z+(Z-z)*t];
+    }
+    for(let i=1;i<cuts.length;i++){
+        const l=cuts[i-1],r=cuts[i],runner=runners.some(x=>x>l && x<r);
+        for(let j=0;j<treads;j++){
+            const a=point(l,j,j+1),c=point(r,j,j+1);
+            b.quad(point(l,j,j),point(r,j,j),c,a,runner?'#365746':'#c6b29a','m',out);
+            b.quad(a,c,point(r,j+1,j+1),point(l,j+1,j+1),runner?'#3f6853':edge,'m',[0,1,0]);
+        }
+    }
+}
 
 // Take clear spans from the independent piers at the first full upper
 // level, where the entrance terrace no longer joins the middle piers.
@@ -45,7 +88,7 @@ function arch(b,l,r,z){
     }
 }
 
-export function victoriaFront(b,layers){
+export function victoriaFront(b,layers,steps){
     const piers=arcadePiers(layers);
     if(piers.length!==17)return;
     const bounds=[{right:-36.206,front:19.73},...piers,{left:33.677,front:19.49}];
@@ -91,14 +134,10 @@ export function victoriaFront(b,layers){
     // Keep all four round supports and the original drive clearance.
     b.box(-1.401,8.775,33.221,15.892,.23,.372,edge);
     for(let i=1;i<11;i++)pane(b,-9.194+i*1.561,7.517,33.293,.027,1.253,recess);
-    for(const x of [-29.31,-1.81,27.134]){
-        for(let i=0;i<5;i++){
-            const d=1.672-i*.298;
-            b.box(x,i*.2,21.112+d/2,5.203,.2,d,edge);
-            b.box(x,i*.2+.003,21.118+d/2,1.93,.205,d+.026,'#365746');
-        }
+    if(steps)stairFlight(b,steps);
+    for(const x of runners){
         for(const s of [-1,1]){
-            const u=x+s*1.61;
+            const u=x+s*1.21;
             b.cyl(u,1,18.261,.309,.203,.562,'#8e5941',8);
             b.cyl(u,1.551,18.261,.064,.348,1.299,'#36512e',8);
         }

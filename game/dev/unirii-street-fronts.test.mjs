@@ -5,6 +5,8 @@ import { applyBuildingReview } from '../src/building-review.js';
 import { footprintCells } from '../src/building-parts.js';
 import { MeshBuilder } from '../src/geobuild.js';
 import { signedArea } from '../src/world-shared.js';
+import { fetitelorFence } from '../src/fetitelor.js';
+import { constantinescuGate } from '../src/constantinescu.js';
 import { emitUniriiStreetFront } from '../src/unirii-street-fronts.js';
 import { uniriiPlatform, furnishUniriiPlatform, mappedPlatformDecision, uniriiCanopyFascia } from '../src/unirii-platform.js';
 
@@ -143,6 +145,150 @@ test('one mapped platform has four open bays and no fifth inferred shelter',()=>
         const bay=bays.find(b=>b.wall===seat.sourceId);
         assert.ok(Math.abs((seat.z-bay.origin[1])*bay.ux-(seat.x-bay.origin[0])*bay.uz-.43)<.001);
     }
+});
+
+const fetitelor=['w1480407696','w1480407697','w1480407698','w230400918','w1480407699'];
+test('Fetițelor terraces, roof turns and rear gable cover the same polygons as the contact surfaces',()=>{
+    const rows=fetitelor.map(source), original=structuredClone(rows);
+    applyBuildingReview({key,bRecs:rows});
+    assert.deepEqual(rows.map(b=>b.h),[8,4,7.7,5,original[4].h]);
+    assert.deepEqual(rows.map(b=>b.ring),original.map(b=>b.ring));
+    assert.equal(rows[1].levels,1);
+    assert.equal(rows[1].roofProfile.heightSource,'ARCEN inventory estimate');
+    assert.equal(rows[4].roofProfile.heightSource,'style estimate');
+    for(const b of rows){
+        const walls=new MeshBuilder(), trim=new MeshBuilder();
+        const m=emitUniriiStreetFront(b,walls,trim,[180,165,161],rows);
+        assert.ok(m && walls.ic && trim.ic,b.sourceId);
+        const tris=m.faces.map(t=>t.map(([x,,z])=>[x,z]));
+        const cells=footprintCells(b.ring,tris);
+        assert.ok(cells.length && cells.every(c=>c.covered.length===1),b.sourceId);
+        const area=tris.reduce((a,t)=>a+Math.abs(signedArea(t)),0);
+        assert.ok(Math.abs(area-Math.abs(signedArea(b.ring)))<.001,b.sourceId);
+        for(const f of m.faces){
+            const [x,y,z]=[0,1,2].map(i=>(f[0][i]+f[1][i]+f[2][i])/3);
+            assert.ok(Math.abs(m.heightAt(x,z)-y)<.001 && y<=b.h+.001,b.sourceId);
+        }
+        for(const change of [{ring:b.ring.slice().reverse()},{flags:1},{h:b.h+1},{sourceColour:'#551144'},
+            {sourceRoofColour:'#001100'},{sourceSurface:{}},{skip:true},{minH:2},{assembly:true}])
+            assert.equal(emitUniriiStreetFront({...b,...change},walls,trim,[181,132,197],rows),null);
+    }
+});
+
+test('Fetițelor rear observations defer to updated measurements or outlines',()=>{
+    for(const id of ['w1480407697','w1480407698','w1480407699']){
+        for (const tag of ['height','roof:direction','roof:shape']){
+            const b=source(id);
+            applyBuildingReview({key,bRecs:[b],buildingSourceTags:{[id]:{[tag]:'20'}}});
+            assert.deepEqual(b,source(id));
+        }
+        const b=source(id);
+        b.ring=[...b.ring].reverse();
+        const prev=structuredClone(b);
+        applyBuildingReview({key,bRecs:[b]});
+        assert.deepEqual(b,prev);
+    }
+});
+
+test('Fetițelor gates only replace the original checked lengths, with a continuous collision edge',()=>{
+    const rows=['w1480407696','w230400918'].map(source);
+    applyBuildingReview({key,bRecs:rows});
+    const c={solid:new MeshBuilder(),detail:new MeshBuilder()},coll=[];
+    let draws=0,lifts=0;
+    for (let k=0;k<2;k++) {
+        const pts=Array.from({length:9-k},(_,j)=>[763.478+1.3046*(j+8*k),-330.587+1.515928*(j+8*k)]);
+        const run=p=>fetitelorFence(rows[k],p,k===0?'hedge':'rail',.14,()=>c,()=>lifts++,coll,()=>draws++);
+        assert.equal(run(pts.slice(1)),false);
+        assert.equal(run([...pts].reverse()),false);
+        assert.equal(run(pts.map(([x,z])=>[x,z+.35])),false);
+        assert.equal(run(pts),true);
+        const hit=coll[k];
+        assert.equal(hit.hd,8-k);
+        assert.equal(hit.kind,'fence');
+        for(const [x,z] of pts){
+            const d=Math.hypot(x-hit.x,z-hit.z);
+            assert.ok(d<=hit.r);
+        }
+    }
+    assert.equal(lifts,2);
+    assert.equal(draws,48);
+    assert.equal(coll.length,2);
+    assert.ok(Math.abs(Math.hypot(coll[0].x-coll[1].x,coll[0].z-coll[1].z)-15)<.01);
+});
+
+test('Constantinescu 6, 8, 10 and the bevel retain their outlines and have continuous roof contact',()=>{
+    const rows=['w230196591','w245117604','w1393368220','w245117758'].map(source);
+    const rings=structuredClone(rows.map(b=>b.ring));
+    const office=structuredClone(rows[0].roofProfile);
+    applyBuildingReview({key,bRecs:rows});
+    assert.deepEqual(rows.map(b=>b.ring),rings);
+    assert.deepEqual(rows[0].roofProfile,office);
+    const meshes=rows.map(b=>{
+        const walls=new MeshBuilder(), trim=new MeshBuilder();
+        const m=emitUniriiStreetFront(b,walls,trim,[177,173,170],rows);
+        const id=b.sourceId;
+        assert.ok(m,id);
+        assert.ok(walls.ic>12 && trim.ic>12 && walls.ic+trim.ic<4500,id);
+        for(const mesh of [walls,trim])assert.ok(mesh.p.subarray(0,mesh.vc*3).every(Number.isFinite));
+        const tris=m.faces.map(face=>face.map(([x,,z])=>[x,z]));
+        const area=tris.reduce((s,tri)=>s+Math.abs(signedArea(tri)),0);
+        assert.ok(Math.abs(area-Math.abs(signedArea(b.ring)))<.0001,id+' '+area+' / '+signedArea(b.ring));
+        const cells=footprintCells(b.ring,tris);
+        assert.ok(cells.length && cells.every(c=>c.covered.length===1),id);
+        assert.equal(m.heightAt(0,0),null);
+        assert.ok(Math.abs(Math.max(...m.faces.flat().map(p=>p[1]))-b.h)<.0001,id);
+        for(const face of m.faces){
+            const [x,y,z]=[0,1,2].map(i=>face.reduce((s,p)=>s+p[i]/3,0));
+            assert.ok(Math.abs(m.heightAt(x,z)-y)<.0001,id);
+        }
+        return m;
+    });
+    const m=meshes[1];
+    assert.equal(m.heightAt(806,-314),10);
+    assert.equal(m.heightAt(821.41,-313.84),4);
+    assert.ok(m.heightAt(820,-314)<=4);
+    assert.ok(m.heightAt(811,-314)>8);
+});
+
+test('the Constantinescu gate follows both neighbours, clears the road and collides on the same line',()=>{
+    const rows=['w245117604','w1393368220'].map(source);
+    applyBuildingReview({key,bRecs:rows});
+    const mb=new MeshBuilder(), collision=[];
+    constantinescuGate(rows[0],rows,mb,collision,()=>true);
+    constantinescuGate(rows[0],[rows[0]],mb,collision,()=>false);
+    constantinescuGate(rows[0],[rows[0],{...rows[1],skip:true}],mb,collision,()=>false);
+    assert.equal(collision.length+mb.ic,0);
+    const clearance=[];
+    constantinescuGate(rows[0],rows,mb,collision,()=>false,clearance);
+    assert.equal(clearance.length,1);
+    assert.ok(clearance[0].inferredOnly && clearance[0].r>3 && clearance[0].r<3.2);
+    assert.equal(collision.length,1);
+    assert.ok(mb.ic>0);
+    const [c]=collision;
+    assert.ok(Math.abs(signedArea(c.poly))>.9);
+    assert.ok(c.x<824 && c.x>822 && c.z>-309 && c.z<-305);
+    const p=mb.p;
+    for(let i=0;i<mb.vc;i++){
+        const x=p[3*i],z=p[3*i+2];
+        assert.ok(Math.hypot(x-c.x,z-c.z)<c.r+.05);
+        assert.ok(Math.abs(x-c.x)<.55);
+    }
+});
+
+test('updated geometry or mapped measurements invalidate only the affected Constantinescu model',()=>{
+    for(const id of ['w230196591','w245117758','w245117604','w1393368220']){
+        const b=source(id), walls=new MeshBuilder(), trim=new MeshBuilder();
+        applyBuildingReview({key,bRecs:[b]});
+        for(const change of [{ring:[...b.ring].reverse()},{minH:.3},{holes:[b.ring]},{flags:1},{sourceSurface:{}},
+            {sourceColour:'#804020'},{sourceRoofColour:'#555555'},{overlapCut:true},{assembly:true},{h:15}]){
+            assert.equal(emitUniriiStreetFront({...b,...change},walls,trim,[120,110,105]),null);
+        }
+        assert.equal(walls.ic+trim.ic,0);
+    }
+    const b=source('w245117604');
+    applyBuildingReview({key,bRecs:[b],buildingSourceTags:{w245117604:{height:'14'}}});
+    assert.equal(b.h,source('w245117604').h);
+    assert.notEqual(b.reviewedHeight,true);
 });
 
 test('new mapped heights or altered footprints use the regular builder without stray details',()=>{

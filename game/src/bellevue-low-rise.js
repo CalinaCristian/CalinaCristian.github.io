@@ -3,6 +3,7 @@
 // for every wall, including the two deep cuts at Bellegrove.
 import { rgb, shadeRgb } from './geobuild.js';
 import { TILE, signedArea } from './world-shared.js';
+import { emitAlley111 } from './bellevue-alley111.js';
 
 const retail='w31538831', clinic='w379158181', office='w44613442';
 const sites={
@@ -20,6 +21,7 @@ const dark=rgb('#393736'), graphite=rgb('#484646'), blue=rgb('#294b87');
 const glass=TILE.glass+14*16, panes=['#384554','#63737d','#566675','#415566'].map(c=>rgb(c));
 
 export function emitBellevueLowRise(b,mb,detail,colour){
+    if(b.sourceId==='w243990028')return emitAlley111(b,mb,detail,colour);
     const {sourceId:id,ring,h,roofProfile:p}=b, site=sites[id];
     if(!site || h!==site[0] || b.levels!==site[1] || p?.shape!=='flat' || p.eavesM!==h ||
         p.heightSource!=='LiDAR estimate' || b.minH || b.passages?.length || b.holes?.length ||

@@ -133,10 +133,13 @@ export function buildShopSigns(ctx, o = {}) {
             const c = []; let end = 0.2; its.forEach((it, i) => { c[i] = Math.max(it.t, end + ws[i] / 2); end = c[i] + ws[i] / 2 + gap; });
             let lim = W.L - 0.2; for (let i = its.length - 1; i >= 0; i--) { c[i] = Math.min(c[i], lim - ws[i] / 2); lim = c[i] - ws[i] / 2 - gap; }
             its.forEach((it, i) => {
-                const tri = triangleSign(ctx.extras.facades?.triangle, W.host.id, it.biz);
-                const market = sanitarySign(ctx.extras.facades?.sanitary,W,it), out = market?.out ?? tri?.out ?? .16, u=market?.u ?? c[i];
+                const dairy = ctx.extras.facades?.beechers;
+                const custom = dairy && W.host.id === 'w231360587' && it.biz.id === dairy.pin
+                    ? { w:5.26, h:.44, y:dairy.floor+4.58, out:.16, bg:'#eee4d2', fg:'#283936' }
+                    : triangleSign(ctx.extras.facades?.triangle, W.host.id, it.biz);
+                const market = sanitarySign(ctx.extras.facades?.sanitary,W,it), out = market?.out ?? custom?.out ?? .16, u=market?.u ?? c[i];
                 const x = W.ax + W.ux * u + W.nx * out, z = W.az + W.uz * u + W.nz * out, gy = yAt(x + W.nx * 1.4, z + W.nz * 1.4);
-                const y = tri?.y ?? gy + (market?.above ?? (W.lv <= 0 ? 3.2 : W.host.id === CORNER_ID ? 4.18 : 3.9 * W.lv + 2.3)) + row * 0.62;
+                const y = custom?.y ?? gy + (market?.above ?? (W.lv <= 0 ? 3.2 : W.host.id === CORNER_ID ? 4.18 : 3.9 * W.lv + 2.3)) + row * 0.62;
                 const st = marketSignStyle(it.biz);
                 if (market) for (const side of [-1,1]) {
                     const dx=x+W.ux*market.w*.35*side, dz=z+W.uz*market.w*.35*side;
@@ -144,13 +147,13 @@ export function buildShopSigns(ctx, o = {}) {
                     aw.rod([dx,y+market.h*.43,dz],[dx,top-.04,dz],.016,'#453735','paint',5);
                     aw.rod([dx,top-.04,dz],[dx-W.nx*.32,top-.04,dz-W.nz*.32],.016,'#453735','paint',5);
                 }
-                items.push({ text: tri ? it.biz.name.toUpperCase() : st.text, w: market?.w ?? tri?.w ?? ws[i], h: market?.h ?? tri?.h ?? (W.lv > 0 ? 0.42 : st.h), x, y, z, yaw: Math.atan2(W.nx, W.nz), bg: market?.bg ?? tri?.bg ?? st.bg, fg: market?.fg ?? tri?.fg ?? st.fg, font: tri ? FONTS[0][0] : st.font });
+                items.push({ text: custom ? it.biz.name.toUpperCase() : st.text, w: market?.w ?? custom?.w ?? ws[i], h: market?.h ?? custom?.h ?? (W.lv > 0 ? 0.42 : st.h), x, y, z, yaw: Math.atan2(W.nx, W.nz), bg: market?.bg ?? custom?.bg ?? st.bg, fg: market?.fg ?? custom?.fg ?? st.fg, font: custom ? FONTS[0][0] : st.font });
                 const kind = !market && W.lv === 0 && row === 0 ? o.awning?.(W) : null;
                 if (kind) { const n = Math.max(1, Math.round((ws[i] + 0.5) / 0.55)), w = (ws[i] + 0.5) / n; // a canvas awning under the sign, in stripes
                     for (let q = 0; q < n; q++) { const u = c[i] - (ws[i] + 0.5) / 2 + q * w, ax = W.ax + W.ux * u, az = W.az + W.uz * u, bx = ax + W.ux * w, bz = az + W.uz * w, col = kind === 'stripe' ? (q % 2 ? '#f3efe2' : '#2f6b48') : kind;
                         aw.quad([bx + W.nx * 0.1, y - 0.3, bz + W.nz * 0.1], [ax + W.nx * 0.1, y - 0.3, az + W.nz * 0.1], [ax + W.nx * 1.25, y - 0.85, az + W.nz * 1.25], [bx + W.nx * 1.25, y - 0.85, bz + W.nz * 1.25], col, 'fabric');
                         aw.quad([bx + W.nx * 1.25, y - 0.85, bz + W.nz * 1.25], [ax + W.nx * 1.25, y - 0.85, az + W.nz * 1.25], [ax + W.nx * 1.25, y - 1.05, az + W.nz * 1.25], [bx + W.nx * 1.25, y - 1.05, bz + W.nz * 1.25], col, 'fabric'); } }
-                rows.push({ name: it.biz.name, placed: true, host: W.host.id, name2: W.host.name || '', level: tri?.level ?? it.lv, x: +x.toFixed(1), z: +z.toFixed(1), y: +y.toFixed(1), moved: +Math.hypot(x - it.biz.x, z - it.biz.z).toFixed(1), open: W.open });
+                rows.push({ name: it.biz.name, placed: true, host: W.host.id, name2: W.host.name || '', level: custom?.level ?? it.lv, x: +x.toFixed(1), z: +z.toFixed(1), y: +y.toFixed(1), moved: +Math.hypot(x - it.biz.x, z - it.biz.z).toFixed(1), open: W.open });
             });
         }
     }

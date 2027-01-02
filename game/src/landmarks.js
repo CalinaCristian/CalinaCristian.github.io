@@ -211,6 +211,6 @@ export function buildLandmark(lm, ctx = {}) {
         gates: (f.gates || []).map(g => ({ ...g, x: g.x * hs * c + g.z * hs * s, z: -g.x * hs * s + g.z * hs * c })) }));
     const covers = lm.backdrop ? [] : b.covers.map(rot), grounds = lm.backdrop ? [] : b.grounds.map(g => g.map(rot)); // grounds: surfaces kept clear of trees
     const coverPolys = lm.backdrop ? [] : b.coverPolys.map(g => g.map(rot)); // polygons: every OSM building centred inside is the model's own
-    const waterFootprints = lm.backdrop ? [] : (b.waterFootprints || []).map(a => ({ ...a, ring: a.ring.map(rot) }));
+    const waterFootprints = lm.backdrop ? [] : (b.waterFootprints || []).map(a => ({ ...a, ring: a.ring.map(rot), ...(a.holes ? {holes:a.holes.map(h=>h.map(rot))} : {}) }));
     return { waterFootprints, mesh: group, clear: lm.radiusM, clearM: lm.radiusM, collision, triangles: tris, authoredScale: hs, fences, covers, grounds, coverPolys };
 }

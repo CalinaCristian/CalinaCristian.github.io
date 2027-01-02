@@ -9,7 +9,8 @@ import { P } from './footprints.js';
 import { flag, storeys, facadeQuad, edgeN } from './parts.js';
 import { A } from './anchors.js';
 import { athenaeumBase } from './athenaeum-front.js';
-import { victoriaFront } from './victoria-front.js';
+import { victoriaFront, victoriaStairs } from './victoria-front.js';
+import { victoriaElevations, victoriaSides } from './victoria-sides.js';
 import { museumFront, museumRecess } from './mnir-front.js';
 
 // Ateneul Român. Use the 41 m overall height from w16291602 and the
@@ -123,16 +124,19 @@ export function bVictoria(b) {
     const S = '#d9cdb4', WIN = '#4c5157';
     b.wall = S;
     const {layers}=bucharestSourceMasses().victoria;
+    const sides=victoriaElevations(layers);
+    const stairs=victoriaStairs(layers);
     // Complete mapped part envelopes (20/23/30 m core, 34 m returns), with exact concave source roofs.
     // Interval unions remove coincident internal caps and preserve courtyard recesses and the 7–9 m bridge.
     for (const layer of layers) {
         for (const q of layer.polygons) {
-            b.prism(q.ring, layer.y0, layer.height, S, { holes: q.holes, top: false });
+            b.prism(stairs?.faces.get(q)??q.ring, layer.y0, layer.height, S, { holes: q.holes, top: false });
             // Seal the two elevated slabs over the recessed wall and drive.
             if (layer.y0===7 || layer.y0===19) b.cap(q.ring, layer.y0, '#c9bda4', q.holes, -1, 'm');
             if (layer.y0 < 30 && layer.height - layer.y0 > 2) {
                 const edges=q.ring.flatMap(([x,z],i)=>{
                     const [u,v]=q.ring[(i+1)%q.ring.length];
+                    if(layer.y0<19 && sides.some(s=>s.matches([x,z],[u,v])))return [];
                     return Math.min(z,v)>14 && Math.abs(x-u)>Math.abs(z-v) ? [] : [i];
                 });
                 b.windows(q.ring,layer.y0,layer.height,4.2,WIN,{edges,bay:3.9,wf:.4,hf:.62,minL:5});
@@ -140,9 +144,10 @@ export function bVictoria(b) {
             b.colPolygon(q.ring, { holes: q.holes, y0: layer.y0, y1: layer.height });
         }
         for (const [key, color, mat] of [['caps', '#dcdcdc', 'm'], ['greenCaps', '#8fbc8f', 'm'], ['glassCaps', '#7898a2', 'g']])
-            for (const q of layer[key]) b.cap(q.ring, layer.height, color, q.holes, 1, mat);
+            for (const q of layer[key]) b.cap(stairs?.faces.get(q)??q.ring, layer.height, color, q.holes, 1, mat);
     }
-    victoriaFront(b,layers);
+    victoriaFront(b,layers,stairs);
+    victoriaSides(b,sides);
     b.cyl(-1.2, 30, -9, 0.12, 0.16, 9, '#dddddd', 6); flag(b, -1.2, 38.8, -9, 3);
     // the two flagpoles in front of the portico (Romania + EU) — research: "19-bay arcade/colonnade; two flagpoles"
     for (const [x, eu] of [[-16, false], [13.6, true]]) {
@@ -202,12 +207,12 @@ export function bCEC(b) {
 
 // Palatul Poștelor. The courtyard and street envelope use r19919941.
 // Below the gallery, the mapped portico is open. See research/mnir-portico.md.
-export function bMNIR(b) {
+export function bMNIR(b, { foundationY=-.45 }={}) {
     const [p, hole] = P.mnir.map(pts), body=museumRecess(p);
     const S='#e8e0cf', TR='#ddd3bf';
     b.wall=S;
     const edges=body.map((_,i)=>i).filter(i=>Math.max(body[i][0],body[(i+1)%body.length][0])>-33);
-    b.prism(body,-1,17.1,S,{holes:[hole]});
+    b.prism(body,foundationY,17.1,S,{holes:[hole]});
     for(const [y,h,wf,hf,arch] of [[0,6.5,.44,.66,true],[6.5,5.6,.4,.62,false],[12.1,5,.38,.55,false]])
         b.windows(body,y,y+h,h,'#4f4a43',{edges,bay:4.4,wf,hf,arch,start:h*(1-hf)*.45,minL:6});
     b.pilasters(body,0,17.1,8.8,.9,.35,TR,{edges});
@@ -217,7 +222,7 @@ export function bMNIR(b) {
     b.cornice(p,17.1,1.1,.9,TR,{holes:[hole]});
     b.ring(offset(p,-.3),18.2,19.3,TR);
     b.sourceRoof(p,19.2,4,'#8f9599',4.5,{holes:[hole],mansard:true});
-    museumFront(b);
+    museumFront(b,foundationY);
     // Trajan's Column replica (cast, 1967) in the courtyard
     const [hx, hz] = centroid(hole); b.cyl(hx, 0, hz, 2, 2, 3, '#d9d1c1', 8); b.cyl(hx, 3, hz, 1.6, 1.8, 24, '#d6cdb9', 10); b.box(hx, 27, hz, 2.4, 1.2, 2.4, '#d9d1c1');
     b.colPolygon(body,{holes:[hole],y1:19.2});

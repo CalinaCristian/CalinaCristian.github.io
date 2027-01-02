@@ -5,7 +5,7 @@ import { bucBackdrop, placeLandmark } from '../buc.js';
 import { buildFarContext } from '../far-context.js';
 import { roadWidth } from '../osm.js';
 import { addTraffic } from '../cars.js';
-import { ARC_SOURCE_PARTS } from '../../landmark-arcul-source.js';
+import { ARC_SOURCE_PARTS, ARC_SOURCE_FLAGPOLE } from '../../landmark-arcul-source.js';
 import { collideBuildings } from '../../world-collide.js';
 import { arcRaceCourse, arcRoundabout, arcActiveCarriageway, arcPlaquePlacements } from './arcul-layout.js';
 import { createArcActivities } from './arcul-activities.js';
@@ -39,6 +39,15 @@ const INSCRIPTIONS = [
     { face: 'west', ro: 'GLORIE CELOR CE PRIN VITEJIA ȘI PRIN JERTFA LOR DE SÂNGE AU ÎNFĂPTUIT UNITATEA NAȚIONALĂ',
         en: 'Glory to those who, by their bravery and the sacrifice of their blood, achieved the national unity.' },
 ];
+
+// The landmark batches the roof mast and its flag into the stonework mesh.
+// The furniture pass cannot recognise this as a named flag. Exclude just its
+// projected point (the extract rounds each axis to 0.1 m) from that pass.
+export function excludeArcRoofPole(ctx) {
+    if (!ctx.flagpoleExclude) return;
+    const {lat,lon} = ARC_SOURCE_FLAGPOLE, {x,z} = ctx.ll(lat,lon), r = .051;
+    ctx.flagpoleExclude = [...ctx.flagpoleExclude, [[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]]];
+}
 
 export default {
     finishTerrain: drawAthleticsLanes,
@@ -93,6 +102,7 @@ export default {
         ctx.roadOpts.markings = w => !drive(w);
         bucBackdrop(ctx,{urban:false,style:averescuStyle,species:{plane:.55,linden:.3,chestnut:.15},doubleCentre:true,lampStyle:'cobra',lampColor:'#9a9fa4',lampH:10,lampPad:30,
             treeLod:{cap:3200,max:420},lampOpts:{spacing:34,kinds:['primary','secondary']},streetTreeOpts:{spacing:8.5,prob:.92,kinds:['primary','secondary','tertiary']}});
+        excludeArcRoofPole(ctx);
         aliaResidence(ctx);
         kiseleffVillas(ctx);
         addArcOffices(ctx);

@@ -10,7 +10,7 @@ const yellowRender = rgb('#e6d39c');
 
 // Interpolate the same faces we draw. At an outer edge match the
 // radius fallback used for other hand-built roofs.
-function roofFromFaces(faces,walls,wallNormals,runM) {
+export function roofFromFaces(faces,walls,wallNormals,runM) {
     return {faces,walls,wallNormals,runM,heightAt(x,z,radius=0) {
         let edge=null;
         for(const [a,b,c] of faces) {

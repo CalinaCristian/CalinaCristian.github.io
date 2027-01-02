@@ -23,7 +23,8 @@ import { activityFlow } from '../participation.js';
 import { carriagewayTest, facadeMaterial, streetBands } from '../osm.js';
 import {prepareSourceContext,addSourceContext} from '../source-context.js';
 import { horizonCuller, solidShells, onRenderCamera, distanceHide } from '../frame-budget.js';
-import { sourceRecord } from '../source-buildings.js';
+import { glassCanopy, buildArrival } from './seattle-center-arrival.js';
+export { glassCanopy };
 import { internationalFountain } from './seattle-center-fountain.js';
 import { needleNerve, fountainDare, sonicBloom, sonicBloomLayout } from './seattle-center-activities.js';
 import { seattleCenterHeroes, ARENA, arenaParts } from './seattle-center-heroes.js';
@@ -446,56 +447,6 @@ function buildMonorail(ctx) {
     return { cars };
 }
 
-// The three steel-framed glass canopies keep their 4.3 m mapped heights and rings.
-// Member sizes, frame stations and post spacing are visual estimates.
-export function glassCanopy(ctx, id, posts) {
-    const bd = ctx.data.buildings.find(b => b.id === id); if (!bd?.poly || bd.k !== 'roof' || !/glass/.test(bd.mat || '')) return null;
-    ctx.skipBuildings.add(id);
-    const r = sourceRecord(bd, 0, ctx.ground), y = r.datum + r.height, ring = bd.poly, b = new GeoBatch();
-    const glass = new THREE.MeshStandardMaterial({ color: '#c5d8da', transparent: true, opacity: .32, roughness: .08, metalness: .1, side: THREE.DoubleSide, depthWrite: false });
-    glass.forceSinglePass = true;
-    b.flat(ring, y, '#ffffff', 'canopyGlass');
-    const steel = '#57636b';
-    const path = ctx.data.ways.find(w => w.id === 'w1136496123')?.pts;
-    const frame = ([ax,az], [bx,bz], h, w) => {
-        const length = Math.hypot(bx - ax, bz - az);
-        b.box((ax + bx) / 2, y - h, (az + bz) / 2, length + .04, h, w, steel, 'metal', Math.atan2(az - bz, bx - ax));
-    };
-    for (let i = 0; i < ring.length; i++) {
-        const [ax, az] = ring[i], [bx, bz] = ring[(i + 1) % ring.length], L = Math.hypot(bx - ax, bz - az);
-        frame(ring[i], ring[(i+1) % ring.length], .23, .14);
-        for (let t = 0; t < L; t += 7) {
-            const x = ax + (bx - ax) * t / L, z = az + (bz - az) * t / L, g0 = ctx.ground.heightAt(x, z);
-            // The public footway shares a vertex with the canopy at (-.2, 22.6).
-            // It is a crossing, not a support point. Shared roof corners also
-            // need just one column and a single matching collider.
-            if (path && distPolyline(x, z, path).d < 1.2) continue;
-            if (y - g0 <= 1.8 || posts.some(p => Math.hypot(x - p.x, z - p.z) < 1.2)) continue;
-            posts.push({ x, z });
-            b.cyl(x, g0, z, .09, y - g0, steel, 'metal', 8);
-            ctx.circle(x, z, .15, y - g0);
-        }
-    }
-    // Cross beams run between the two mapped arcs. The lighter glazing bars follow
-    // the queue around the bend. Each pair is [inside edge, outside edge].
-    const stations = {
-        w241876407: [[7,9],[6,10],[4,11],[2,11],[23,12],[21,13],[19,14],[18,15]],
-        w394260006: [[0,9],[1,8],[2,7],[3,6],[4,5]],
-        w394260012: [[0,6],[2,5],[3,4]],
-    }[id];
-    let previous;
-    for (const [i, j] of stations || []) {
-        const a = ring[i], end = ring[j];
-        if (!a || !end) continue;
-        frame(a, end, .18, .12);
-        const bars = [.25,.5,.75].map(t => [lerp(a[0],end[0],t), lerp(a[1],end[1],t)]);
-        if (previous) bars.forEach((p, k) => frame(previous[k], p, .075, .055));
-        previous = bars;
-    }
-    const mesh = b.build('glass-canopy-' + id, { castShadow: false, matOverrides: { canopyGlass: glass } });
-    ctx.add(mesh);
-    return [...ring, ring[0]];
-}
 
 // Two ways half a kilometre away inherited a Space Needle Loop coordinate
 // in the local extract. Restore their shared crossing (OSM node 14361952499)
@@ -595,6 +546,7 @@ export default {
         P.circle(NEEDLE.x, NEEDLE.z, 30, '#b4afa6', 'slab'); P.circle(NEEDLE.x, NEEDLE.z, NL.pavR + 0.4, '#8d8a84', 'slab');
         chi.paint(P); // the Glasshouse floor and the paving to its doors, over the mapped garden areas
         if (gallery) paintPromenade(ctx);
+        buildArrival(ctx, NEEDLE);
         buildFountain(ctx);
         // the International Fountain (OSM w35352476), west of the spot extract: the native ground grows to take it
         const intl = internationalFountain(ctx);

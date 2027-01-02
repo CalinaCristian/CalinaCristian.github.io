@@ -1,0 +1,22 @@
+{
+  "w1189550043": {
+    "colour": "#c79e6b",
+    "source": "https://www.mapillary.com/app/?pKey=330523461789766&focus=photo",
+    "note": "Banul Antonache 19 at Ștefan Negulescu. Ochre north facing plaster above the recessed door and dark base on the one-storey corner beneath a sloping metal edge. The same doorway is behind the 3.5 t sign in frame 929621487860404. The short taller rear part shown on the plan is distinct. See antonache.md. CC BY-SA 4.0. 2019-11, Mapillary contributor tavi."
+  },
+  "w1189550044": {
+    "colour": "#aa9986",
+    "source": "https://www.mapillary.com/app/?pKey=4586674638026523&focus=photo",
+    "note": "Banul Antonache 15–17. Taupe wall over the fence directly under the dark tiled hip and right of the vertical downpipe. The tile pitch and corner are also visible in 330523461789766, immediately beyond the ochre corner at 19. The taller rear section and red pitch farther south were not sampled. See antonache.md. CC BY-SA 4.0. 2019-11, Mapillary contributor tavi."
+  },
+  "w1068718909": {
+    "colour": "#cfae7e",
+    "source": "https://www.mapillary.com/app/?pKey=501261571228753&focus=photo",
+    "note": "Banul Antonache 13. Yellow render beneath the two-pane window on the south front toward Andreescu, immediately left of the closer green-glass balcony. Facing west from the junction, this is the first two-storey frontage before the white garage. OSM w1189550045 is a low court structure behind this and screened from this angle. Only the yellow section is sampled. See antonache.md. CC BY-SA 4.0. 2019-11, Mapillary contributor tavi."
+  },
+  "w547626904": {
+    "colour": "#dcd3c6",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189707/300153",
+    "note": "Ștefan Negulescu 54. Broad P+4 block behind Banul Antonache 19 in the Cornescu 14 plan. The pale east end abuts the red roof near the bottom right of this tile, x227–242 y175–210 in shade. This wall is also visible at x246–252 y169–189 in 22869. The opposite bright end is overexposed in 12718. No street front sampled. See antonache.md. Esri World Imagery Wayback release 4905 of 29 June 2022, capture date unknown."
+  }
+}

@@ -7,6 +7,8 @@ import { bucharestSourceMasses } from './source-data.js';
 import { emitArcGround, emitArcSourceColliders, ARC_SOURCE_FLAGPOLE } from '../landmark-arcul-source.js';
 import { pts, rect, ellipse, signedArea, offset, zAt, hash, M } from './kit.js';
 import { P } from './footprints.js';
+import { archStone } from './arcul-stone.js';
+import { cathedralWings } from './cathedral-towers.js';
 import { C, flag, storeys } from './parts.js';
 
 // Palatul Parlamentului (Anca Petrescu, 1984-97) — 240 m E-W x 270 m N-S, 84 m high (en.wikipedia
@@ -85,20 +87,17 @@ export function bParliament(b) {
 export function bCathedral(b) {
     const S = '#f4f0e7', TR = '#e3dccb', NI = '#d6cdb9', WIN = '#3e434a', GOLD = '#d2a645', GOLDR = '#b88d3a', CL = '#fbf8f1';
     b.wall = S;
-    const [outer] = P.cathedral.map(pts), domesLater = [];
+    const [outer] = P.cathedral.map(pts);
     const HW = 48; // OSM primary height52 includes the4m nave roof; do not add a roof above52.
     b.prism(offset(outer, 2.5), 0, 1.4, '#cfc6b4', { topCol: '#d9d1c1' });                      // stylobate
     b.prism(outer, 1.4, HW, S, { topCol: TR });
-    const skipWest = i => outer[i][0] < -60 && outer[(i + 1) % outer.length][0] < -60;
-    b.windows(outer, 1.4, 9, 7.6, '#6d6a62', { bay: 4.4, wf: 0.5, hf: 0.7, start: 1.2, arch: true, minL: 7, skip: skipWest });
-    b.windows(outer, 9, 33, 8, WIN, { bay: 4.6, wf: 0.36, hf: 0.5, start: 1.6, arch: true, minL: 9, skip: skipWest });
-    b.windows(outer, 33.2, 39.6, 6.4, NI, { bay: 2.3, wf: 0.6, hf: 0.62, start: 1, arch: true, minL: 9, skip: skipWest });
+    // Short return walls only. cathedralWings follows the three curved apses
+    // and the long nave walls. The entrance screen below faces west.
+    const returns = [1, 2, 25, 40, 58, 59, 60];
+    b.windows(outer, 1.4, 9, 7.6, '#6d6a62', { bay: 4.4, wf: 0.5, hf: 0.7, start: 1.2, arch: true, minL: 7, edges: returns });
+    b.windows(outer, 9, 33, 8, WIN, { bay: 4.6, wf: 0.36, hf: 0.5, start: 1.6, arch: true, minL: 9, edges: returns });
+    b.windows(outer, 33.2, 39.6, 6.4, NI, { bay: 2.3, wf: 0.6, hf: 0.62, start: 1, arch: true, minL: 9, edges: returns });
     b.cornice(outer, 9, 0.6, 0.5, GOLDR); b.cornice(outer, 32.6, 0.6, 0.4, TR); b.cornice(outer, HW - 0.6, 1, 0.9, TR);
-    // round corner turrets with gilded domes at the ends of the arms
-    for (const [x, z] of [[-58.5, -13.5], [-58.5, 13.5], [6.5, -31], [21.5, -31], [6.5, 31], [21.5, 31], [-31, -24], [-31, 24]]) {
-        b.cyl(x, 1.4, z, 3.4, 3.6, HW + 4.6, S, 10);
-        b.cyl(x, HW + 6, z, 3.9, 3.9, 0.8, TR, 8); domesLater.push([x, HW + 6.8, z, 3.5, 4.2, 10, 0]);
-    }
     b.sourceRoof(outer, HW, 4, GOLDR, 3);
     const cross = (x, y, z, h) => { b.box(x, y, z, h * 0.09, h, h * 0.09, GOLD, { mat: 'g' }); b.box(x, y + h * 0.62, z, h * 0.09, h * 0.09, h * 0.52, GOLD, { mat: 'g' }); };
     // gilded ribbed hemispherical dome (slightly raised), ribs, collar; lantern when `lan` > 0
@@ -111,15 +110,16 @@ export function bCathedral(b) {
         return y + h;
     };
     // drum: white stone polygon, tall arched windows (recessed dark) between paired colonnettes, arcaded cornice
-    const drum = (x, z, y0, y1, r, seg, winH, sourceRing = null) => {
+    const drum = (x, z, y0, y1, r, seg, winH, sourceRing = null, wall = S) => {
         const ring = sourceRing || ellipse(x, z, r, r, seg, Math.PI / seg), side = 2 * r * Math.sin(Math.PI / seg);
-        b.prism(ring, y0, y1, S, { top: false });
+        b.prism(ring, y0, y1, wall);
         b.cornice(ring, y0, 0.9, 0.5, TR);
         b.windows(ring, y0 + 1, y1 - 1.6, y1 - y0 - 2.6, WIN, { bay: side, wf: 0.34, hf: winH, start: (y1 - y0) * 0.12, arch: true, minL: 0.5, off: 0.05 });
         const ch = (y1 - y0) * 0.86, cr = Math.max(0.16, side * 0.045);
         for (let i = 0; i < seg; i++) {
             const a = i / seg * Math.PI * 2 + Math.PI / seg, px = x + Math.cos(a) * (r + cr), pz = z + Math.sin(a) * (r + cr), tx = -Math.sin(a), tz = Math.cos(a);
-            for (const d of [-1, 1]) b.cyl(px + tx * d * cr * 1.6, y0 + 0.9, pz + tz * d * cr * 1.6, cr, cr, ch - 0.9, CL, 6);
+            // The upper and lower ledges already close both ends.
+            for (const d of [-1, 1]) b.cyl(px + tx * d * cr * 1.6, y0 + 0.9, pz + tz * d * cr * 1.6, cr, cr, ch - 0.9, CL, 6, { open: true });
         }
         b.cornice(ring, y0 + ch, 0.5, 0.35, TR); b.cornice(ring, y1 - 1.2, 1.2, 0.7, TR);
     };
@@ -138,20 +138,12 @@ export function bCathedral(b) {
     const crownScale=(127.05-97.8)/(133.04-97.8);
     b.push(M(0,97.8*(1-crownScale),0,0,1,crownScale,1));
     const ly=domeG(mx,97.8,mz,14.6,23.2,24,7.2);cross(mx,ly,mz,6);b.pop();
-    // four secondary towers at the corners of the crossing (≈ 62 m)
-    for (const [x, z] of [[mx - 21.5, -21], [mx + 21.5, -21], [mx - 21.5, 21], [mx + 21.5, 21]]) {
-        const q = rect(x - 5.2, z - 5.2, x + 5.2, z + 5.2);
-        b.prism(q, HW, 52, S, { topCol: GOLDR }); b.windows(q, HW, 52, 4, WIN, { bay: 3.4, wf: 0.36, hf: 0.6, start: 1, arch: true }); b.cornice(q, 51.4, 0.6, 0.6, TR);
-        drum(x, z, 52, 65, 4.6, 8, 0.6);
-        const y2 = domeG(x, 65, z, 4.9, 7, 12, 1.6);
-        cross(x, y2, z, 3.2);
-    }
+    cathedralWings(b, outer, drum, domeG, cross);
     // Western source body w1282739666 height78; the conflicting height4 dome tag is not an absolute tower height.
     const bx=-46.69,bz=-0.42,bq=source.bell;
     b.prism(bq,HW,64.5,S,{top:false});b.windows(bq,HW,64.5,8.25,WIN,{bay:5,wf:0.4,hf:0.6,start:1,arch:true});
     b.cornice(bq,63.5,1,0.8,TR);drum(bx,bz,64.5,78,11.4,12,0.6);
     const by=domeG(bx,78,bz,11.4,8.5,16,2.6);cross(bx,by,bz,4.5); // dome/cross rise remains a photo-led estimate
-    for (const [x, y, z, r, h, sg, lan] of domesLater) { const y2 = domeG(x, y, z, r, h, sg, lan); cross(x, y2 - 0.2, z, 2.4); }
     // West elevation, Commons National Cathedral of Romania (2025 November).
     // Between the two turrets the projecting screen carries a tall arched
     // light, five smaller windows and a rose above them. Dimensions estimated.
@@ -166,10 +158,7 @@ export function bCathedral(b) {
         }
     };
     arch(0, 19.65, 30, 2.85, '#333a43');
-    for (const z of [-13.5, 13.5]) {
-        for (const y of [20, 28, 38]) arch(z, y, y + 3.4, .84, WIN, -62.04);
-        for (const y of [16, 34, 43.5]) b.cyl(-58.5, y, z, 3.78, 3.78, .42, TR, 10);
-    }
+    for (const z of [-13.5, 13.5]) for (const y of [20, 28, 38]) arch(z, y, y + 3.4, .84, WIN, -60.46);
     for (const z of [-1.4, 0, 1.4]) b.box(west - .4, 19.65, z, .12, 12.7, .11, '#827765');
     for (let i = 1; i <= 6; i++) b.box(west - .42, 19.65 + i * 1.75, 0, .12, .11, 5.7, '#827765');
     for (const z of [-6, -3, 0, 3, 6]) arch(z, 36.7, 39.6, .91, WIN);
@@ -193,13 +182,7 @@ export function bCathedral(b) {
     b.colPolygon(outer, { y1: HW }); b.col(px - 6, 0, 6.5, 17);
 }
 
-// Arcul de Triumf (Petre Antonescu, 1936 stone version) — 27 m high, single opening (ro.wikipedia "Arcul de
-// Triumf din București"); base 25 x 9.3 m (OSM way 217851530). Proportions measured on Commons photos
-// "Arco de Triunfo, Bucarest, 2016-05-30, DD 24" / "Arcul de Triumf (24396923048)": opening ≈ 8.8 m wide x 15.7 m,
-// recessed frame 14.4 m, inscription band 18.4-20.8 m, cornice 23.2-24.6 m (overhang to ≈ 27 m), attic to 27 m.
-// No columns: plain Rușchița-marble piers with corner strips, Jalea/Baraschi medallions, winged-Victory reliefs
-// flanking the inscription, royal crown/arms; the four inscriptions in full (arcBand).
-// Src: https://ro.wikipedia.org/wiki/Arcul_de_Triumf_din_București ; OSM way 217851530
+// Arcul de Triumf (Petre Antonescu, 1936). See research/arcul-vault.md.
 // The four Arcul de Triumf texts, ro.wikipedia "Arcul de Triumf din București", section "Arhitectura monumentului"
 // (accessed 2026-11-13); the same wording the arcul-de-triumf scene quotes at its read-points.
 const ARC_TEXT = {
@@ -217,48 +200,14 @@ function arcBand(b, text, lines, x, z, ry, yTop, width, col) {
     out.forEach((l, i) => b.text(l, x, yTop - (i + 1) * pitch, z, ry, h, col));
 }
 export function bArcul(b) {
-    const W = 25, D = 9.6, S = '#ebe3d2', S2 = '#e0d5bf', TR = '#f2ecdf', RL = '#cdbfa3', TX = '#857660';   // pale Rușchița marble
-    emitArcGround(b); // four literal pier bases and the .01/.1m public passage, never a solid plinth across it
-    b.archWall(W, 17.1, D, [{ x: 0, w: 8.8, h: 15.7 }], S, M(0, 1.3, 0));                     // piers + vault
-    b.archWall(D + 0.1, 4.4, 2.2, [{ x: 0, w: 1.8, h: 3.2 }], S, M(-W / 2 + 1.1, 1.3, 0, Math.PI / 2));   // small side doors
-    b.archWall(D + 0.1, 4.4, 2.2, [{ x: 0, w: 1.8, h: 3.2 }], S, M(W / 2 - 1.1, 1.3, 0, Math.PI / 2));
-    for (const s of [-1, 1]) {
-        const z = s * (D / 2), zo = s * 0.12;
-        b.archWall(14.4, 17.1 - 1.3, 0.25, [{ x: 0, w: 9.6, h: 16.1 }], S2, M(0, 1.3, z - zo));       // recessed arch frame (shadow rim)
-        for (const x of [-W / 2 + 0.5, -7.6, 7.6, W / 2 - 0.5]) b.box(x, 1.3, z + zo, 1, 17.1, 0.24, TR); // vertical strips
-        for (const x of [-9.9, 9.9]) {
-            b.cyl(x, 12.4, z + s * 0.25, 1.25, 1.25, 0.35, '#efe7d7', 16, { rx: Math.PI / 2 });     // medallion (Bărbăția / Credința)
-            b.cyl(x, 12.4, z + s * 0.45, 0.9, 0.9, 0.2, RL, 12, { rx: Math.PI / 2 });
-            b.box(x, 14.4, z + s * 0.2, 1.1, 1, 0.3, RL);                                            // crown above
-            b.box(x, 4.4, z + s * 0.12, 2.6, 1.1, 0.2, RL);                                          // lower panel
-        }
-        b.box(0, 15.8, z + s * 0.18, 1.4, 1.6, 0.4, TR);                                            // keystone
-        b.geo(new THREE.TorusGeometry(4.75, 0.28, 4, 18, Math.PI), TR, M(0, 1.3 + 15.7 - 4.4, z + s * 0.12));        // archivolt moulding
-        for (const x of [-4.75, 4.75]) b.box(x, 1.3, z + s * 0.12, 0.56, 11.9, 0.3, TR);                          // jamb mouldings
-        // entablature: inscription band with winged Victories either side
-        b.box(0, 18.4, 0, W, 2.4, D, S);
-        b.box(0, 18.45, z + s * 0.1, 15.2, 2.3, 0.2, '#e3d6bd');
-        for (const x of [-10.2, 10.2]) { b.box(x, 18.5, z + s * 0.15, 3.8, 2.2, 0.3, RL); b.box(x - 0.6, 18.9, z + s * 0.35, 1.2, 1.5, 0.3, '#b5a283'); b.box(x + 0.7, 19.6, z + s * 0.35, 1.8, 0.5, 0.3, '#b5a283', { rz: -0.4 }); }
-    }
-    // inscriptions: the full texts as ro.wikipedia.org/wiki/Arcul_de_Triumf_din_București gives them (section „Arhitectura
-    // monumentului”, accessed 2026-11-13; no footnote there), carved as long lines of small capitals: five lines across each
-    // long face's band between the Victories, three on each short face. Wording from the article only, never from
-    // panoramas; the carved line breaks are not in the source (lines are balanced by length: an estimate). The model's
-    // local +z face is north, -z south; local +x is west after the placement rotation, -x east.
-    const n = D / 2 + 0.18;
-    arcBand(b, ARC_TEXT.north, 5, 0, n, 0, 20.62, 14.4, TX);
-    arcBand(b, ARC_TEXT.south, 5, 0, -n, Math.PI, 20.62, 14.4, TX);
-    arcBand(b, ARC_TEXT.west, 3, W / 2 + 0.1, 0, Math.PI / 2, 20.45, 8.4, TX);
-    arcBand(b, ARC_TEXT.east, 3, -W / 2 - 0.1, 0, -Math.PI / 2, 20.45, 8.4, TX);
-    // royal arms in the passage + coffered vault ribs
-    for (const s of [-1, 1]) b.box(s * 4.3, 8, 0, 0.3, 2.6, 2.2, RL);
-    // cornice, attic with acroteria, flag
-    b.box(0, 20.8, 0, W + 0.6, 0.6, D + 0.6, TR);
-    b.box(0, 22.6, 0, W + 1.2, 0.6, D + 1.2, TR);
-    b.box(0, 23.2, 0, W + 2.2, 1.4, D + 2.2, '#e9dfcb');
-    b.box(0, 21.4, 0, W - 0.2, 1.2, D - 0.2, S2);
-    b.box(0, 24.6, 0, W - 1.2, 2.4, D - 1.2, S);
-    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) b.box(-9.4 + i * 3.76, 27, s * (D / 2 - 0.8), 0.9, 0.8, 0.9, TR);
+    emitArcGround(b);
+    archStone(b);
+    // Full texts on the four outer faces. Line wrapping is estimated.
+    const ink = '#7d7059';
+    arcBand(b, ARC_TEXT.north, 5, 0, 4.56, 0, 22.34, 13.9, ink);
+    arcBand(b, ARC_TEXT.south, 5, 0, -4.56, Math.PI, 22.34, 13.9, ink);
+    arcBand(b, ARC_TEXT.west, 3, 12.33, 0, Math.PI / 2, 22, 7.32, ink);
+    arcBand(b, ARC_TEXT.east, 3, -12.33, 0, -Math.PI / 2, 22, 7.32, ink);
     const fp = ARC_SOURCE_FLAGPOLE;
     b.cyl(fp.point[0], fp.minimumM, fp.point[1], .05, .05, fp.heightM - fp.minimumM, '#dddddd', 6);
     flag(b, fp.point[0], fp.heightM - .05, fp.point[1], 1.8);

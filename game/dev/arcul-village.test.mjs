@@ -12,6 +12,7 @@ const roofs = {
     w537327575:9.34, w537327580:7.22, w277782527:4.96, w525462864:6.81,
     w537327579:6.18,
     w537327577:8.05,
+    w537327573:6.92, w525462874:3.57,
     w277782394:5.84, w277782425:4.61, w277782431:6.48, w277782447:6.65,
     w277782449:7.85, w277782472:7.35, w277782479:3.23, w277782487:7.92,
     w277782507:3.58, w277782528:6.83, w277782564:7.2, w277782579:5.10, w277782588:6.45,
@@ -108,6 +109,38 @@ test('Cut has two facing stable doors and a shuttered gable on the gate side of 
     assert.ok(timber('w537327579',3,.357));
     assert.ok(!timber('w537327579',1,.357));
     groups.forEach(disposeTree);
+});
+
+test('the Huțulă porch faces the press and its open gable faces the path',()=>{
+    for(const id of ['w537327573','w525462874']) {
+        const b=scene.buildings.find(b=>b.id===id);
+        const {groups}=prepare([b]);
+        assert.equal(groups.length,1);
+        assert.equal(prepare([{...b,poly:b.poly.slice(2).concat(b.poly.slice(0,2))}]).solids.length,0);
+        const at=(edge,u,h)=>{
+            const p=b.poly[edge], q=b.poly[(edge+1)%4];
+            const out=new Vector3(p[1]-q[1],0,q[0]-p[0]).normalize();
+            const origin=new Vector3(p[0]+(q[0]-p[0])*u,1.75+h,p[1]+(q[1]-p[1])*u);
+            const ray=new Raycaster(origin.addScaledVector(out,1),out.clone().negate());
+            return ray.intersectObject(groups[0])[0];
+        };
+        if(id==='w537327573') {
+            // Timber below the diamond cutouts on both panels.
+            assert.equal(at(2,.505,.425).object.material.name,'spot-wood');
+            assert.equal(at(2,.829,.425).object.material.name,'spot-wood');
+            assert.ok(at(1,.173,1.33).distance<.9);
+        } else {
+            assert.ok(at(1,.05,1.3).distance<=1.001);
+            for(const u of [.536,.636]) {
+                const post=at(1,u,1.3);
+                assert.ok(post.distance>3 && post.distance<6);
+            }
+            assert.ok(at(1,.586,1.3).distance>6);
+            assert.ok(at(1,.5,2.85).distance<1);
+            assert.ok(at(3,.5,1.3).distance<=1.001);
+        }
+        groups.forEach(disposeTree);
+    }
 });
 
 test('Hanul Galben keeps the three dormers facing the northwest approach',()=>{

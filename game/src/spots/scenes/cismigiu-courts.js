@@ -1,5 +1,5 @@
-// Sfântul Constantin, the two façades on either side of the service gate.
-// The survey and limits of the overhead evidence are in cismigiu-courts.md.
+// Sfântul Constantin and the Grigore Cobălcescu and Spiru Haret courtyards.
+// See research/cismigiu-courts.md and research/cismigiu-rear.md.
 import { GeoBatch } from '../kit.js';
 import { streetWall } from '../street-wall.js';
 import { cream, iron, metal, shadow, silver, white, wood, current, front,
@@ -197,6 +197,66 @@ function houseTen(ctx,f){
     solidPanel(ctx,f,tenA,x,1.004,w,.195,1.424);
 }
 
+// Only cover the elevations visible in the two approach photographs.
+// Keep the standard terrain, roof solids and collision for both courts.
+function rearCourt(batch,b,v) {
+    const haret=b.id==='w678558193';
+    const elevations=haret ? [[2,3]] : [[2,3],[3,4],[4,5],[5,6],[6,0]];
+    for(const [i,j] of elevations){
+        const f=front(batch,b,v,i,j),w=f.span;
+        plaster(f,w/2,f.bottom,w,f.top-f.bottom,.057);
+        f.box(w/2,f.top-.134,w,.135,.219,.227,haret?stone:brown);
+        f.box(w/2,f.top-.182,w,.049,.233,.237,metal);
+        if(haret) {
+            // ARCEN 21482. The worn left bay and the cleaner right bay
+            // meet at a tall return. Only the latter has a white sash.
+            const join=w*.44;
+            plaster(f,join/2,2.42,join,2.61,.078,'#c7baa2');
+            f.box(w/2,2.314,w,.124,.142,.162,stone);
+            f.box(w/2,2.46,w,.052,.18,.2,cream);
+            for(const [x,y,h,c] of [[w*.36,2.98,1.35,metal],[w*.565,2.62,1.81,white]]) {
+                pane(f,x,y,1.045,h,.103,1,c);
+                f.box(x,y+h*.49,1.045,.071,.15,.05,c);
+                f.box(x,y-.088,1.26,.093,.19,.202,stone);
+            }
+            f.box(join+.151,2.51,.31,2.607,.193,.2,cream);
+            f.box(join+.151,4.89,.427,.123,.272,.284,stone);
+            f.box(w*.496,f.bottom,.087,f.top-f.bottom,.25,.127,silver);
+            f.box((w+join)/2,5.211,w-join,.184,.23,.41,cream);
+            // Visible chimney pots just behind the eave. Sink the shafts
+            // through the pitched surface and keep the caps below the ridge.
+            for(const [x,h,r,c] of [[join,.99,.35,'#945c44'],[w*.496,.611,.447,brown],[w*.58,1.041,.639,stone]]) {
+                const [X,Z]=f.point(x,-.561-r/2);
+                batch.box(X,v.h,Z,r,h,r,c,'paint',f.yaw);
+                batch.box(X,v.h+h,Z,r+.122,.116,r+.122,stone,'paint',f.yaw);
+                batch.box(X,v.h+h+.116,Z,r-.08,.011,r-.08,metal,'paint',f.yaw);
+            }
+        } else {
+            // The projecting timber eaves turn the corner of the L.
+            f.box(w/2,f.bottom,w,.579-f.bottom,.091,.107,shadow);
+            if(i===4) {
+                const x=w*.54;
+                f.box(x,.46,1.093,3.239,.107,.103,brown);
+                for(const s of [-1,1])f.box(x+s*.576,.41,.082,3.883,.184,.167,wood);
+                f.box(x,.603,.96,.8,.128,.046,wood);
+                pane(f,x,1.49,.96,2.155,.117,2,wood);
+                pane(f,x,3.715,1.09,.53,.104,3,wood,3);
+                f.box(x,f.bottom,1.52,.506-f.bottom,.217,.25,stone);
+            } else if(i===5) {
+                for(const x of [w*.325,w*.68]) {
+                    pane(f,x,1.611,1.182,2.47,.093,2,wood);
+                    f.box(x,3.509,1.18,.073,.142,.046,wood);
+                    f.box(x,1.53,1.31,.083,.16,.163,stone);
+                }
+            } else if(i===2 || i===6) {
+                f.box(i===2?.53:w-.53,f.bottom,.102,f.top-f.bottom,.213,.128,'#706561');
+                pane(f,w*.5,1.94,1.48,1.49,.106,4,wood);
+                f.box(w*.5,1.86,1.67,.082,.187,.19,stone);
+            }
+        }
+    }
+}
+
 export function prepareCourts(ctx){
     if(ctx.data.id!=='cismigiu')return;
     const local=ctx.data.buildings.filter(b=>accepted(b)&&!ctx.skipBuildings.has(b.id));
@@ -238,6 +298,15 @@ export function prepareCourts(ctx){
                 ids.push(b.id);
             }
             corner?.finish(batch,ids);
+            for (const b of ctx.data.buildings) {
+                if ((b.id!=='w1478732470' && b.id!=='w678558193') || b.estimatedHeight!==7 ||
+                    b.estimatedRoof!=='hipped' || ctx.skipBuildings.has(b.id))continue;
+                const v=ctx.extras.buildings?.geometryCache?.volumes.find(o=>o.source===b.id);
+                if(!v || v.residual || Math.abs(v.roofTop-v.datum-7)>.001 ||
+                    !v.surface.walls.every(bands=>bands.length===1 && bands[0][0]===0 && bands[0][1]===1))continue;
+                rearCourt(batch,b,v);
+                ids.push(b.id);
+            }
             if(!ids.length)return;
             const group=batch.build('cismigiu-courts',{castShadow:false,matOverrides:{detail:material()}});
             group.userData={ids,hut};

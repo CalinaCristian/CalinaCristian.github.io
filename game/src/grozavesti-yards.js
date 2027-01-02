@@ -1,9 +1,11 @@
 // Street elevations tied to the packed rings. See research/grozavesti-yards.md.
 import { rgb, shadeRgb } from './geobuild.js';
 import { TILE } from './world-shared.js';
+import { carolSide } from './grozavesti-carol.js';
+import { matchesCarolMain } from './building-review-grozavesti.js';
 
 const forms = {
-    w80036986:   [8,111.8271,  3.0117, 7, 9,    36.77],
+    w80036986:   [8,111.8271,  3.0117, 7, 9.55, 36.77],
     w256807103:  [5,276.468, -847.3815,0,12.3,  38.2],
     w1558940801: [4,299.6917,-806.196,2,3.65,9.02],
     w553088730:  [7,-76.9755,-440.3272,3, 8.05, 63.88],
@@ -19,6 +21,8 @@ const glass=rgb('#465363'), dark=rgb('#272930'), frame=rgb('#454347');
 const colours=['#a14657','#b99b45','#345477','#744578'].map(c=>rgb(c));
 
 export function emitYardWall(b,k,mb,detail,face,wall,facade) {
+    if (carolSide(b,k,mb,detail,face,wall,facade)) return true;
+    if (b.sourceId==='w80036986' && (!matchesCarolMain(b) || b.h!==14.95 || b.roofProfile?.shape!=='mansard')) return false;
     const spec=forms[b.sourceId];
     if (!spec || !b.reviewedHeight || b.overlapCut || b.assembly || b.passages?.length ||
         b.holes?.length || b.sourceColour || b.sourceRoofColour) return false;
@@ -139,15 +143,19 @@ export function emitYardWall(b,k,mb,detail,face,wall,facade) {
         }
         return true;
     }
-    box(0,L,0,.78,.11,sill,mb);
     if (b.sourceId==='w80036986') {
+        const m=L/2;
+        box(0,m-1.52,0,.78,.11,sill,mb);
+        box(m+1.52,L,0,.78,.11,sill,mb);
+        box(m-1.55,m+1.55,0,.23,.39,sill,mb);
         box(0,L,4.21,4.48,.21,chalk,mb);
-        box(0,L,8.63,9,.23,chalk,mb);
+        box(0,L,h-.34,h,.23,chalk,mb);
         for (const side of [1,-1]) {
             const fromEnd=u=>side===1?u:L-u;
             for(const u of [.34,6.57,15.87]){
                 const s=fromEnd(u);
-                box(s-.22,s+.22,.8,8.62,.17,chalk,mb);
+                box(s-.22,s+.22,.8,h-.34,.17,chalk,mb);
+                if (u>1) box(s-.04,s+.04,.4,h-.34,.29,brick);
             }
             for (const u of [2.16,4.47,8.62,11.2,13.78,17.55]) {
                 const s=fromEnd(u),blind=u<6,entry=u>15,r=entry?.47:.75;
@@ -158,12 +166,41 @@ export function emitYardWall(b,k,mb,detail,face,wall,facade) {
                 if(blind) continue;
                 panel(s-.045,s+.045,5.22,7.26+r,.126,chalk);
                 panel(s-r,s+r,6.8,6.9,.126,chalk);
-                panel(s-r-.15,s+r+.15,.85,3.9,.065,chalk);
-                pane(s-r,s+r,entry?.9:1.16,3.68,.1);
-                box(s-r-.18,s+r+.18,.91,1.13,.17,chalk);
+                if (!entry) panel(s-r-.15,s+r+.15,.85,3.9,.065,chalk);
+                const bottom=entry?.29:1.16;
+                panel(s-r,s+r,bottom,3.68,.10,glass);
+                for (const d of [-r/3,r/3]) panel(s+d-.035,s+d+.035,bottom,3.68,.143,chalk);
+                panel(s-r,s+r,3.02,3.1,.143,chalk);
+                if (entry) {
+                    panel(s-r,s+r,bottom,.92,.123,chalk);
+                    box(s+side*.32-.02,s+side*.32+.02,1,1.4,.19,frame);
+                }
+                if(!entry) box(s-r-.18,s+r+.18,.91,1.13,.17,chalk);
+            }
+            for (const u of [9.86,12.49]) {
+                const s=fromEnd(u);
+                box(s-.43,s+.43,6.36,6.94,.48,sill);
+                panel(s-.38,s+.38,6.41,6.89,.49,chalk);
+                panel(s-.28,s+.28,6.48,6.82,.51,frame);
+            }
+        }
+        panel(m-1.52,m+1.52,.18,3.95,.058,chalk);
+        panel(1.19,4.55,1.94,3.96,.044,chalk);
+        panel(1.38,4.36,2.12,3.78,.069,wall);
+        box(1.91,3.84,2.45,3.5,.105,frame);
+        box(m-1.83,m+1.83,4.47,4.57,.52,frame,mb);
+        // Folded flags at either side of the doorway in the January view.
+        for (const side of [-1,1]) {
+            const x=m+side*.81;
+            box(x-.02,x+.02,4,4.045,.67,frame);
+            const stripes=side>0?[rgb('#304f85')]:[rgb('#254d94'),rgb('#e9be45'),rgb('#af423c')];
+            for (const [i,col] of stripes.entries()) {
+                const y=4-i*1.15/stripes.length;
+                panel(x-.22,x+.22,y-1.15/stripes.length,y,.65,col);
             }
         }
     } else {
+        box(0,L,0,.78,.11,sill,mb);
         box(0,L,h-.26,h,.28,brick,mb);
         for(const u of [4.9,14.5,17.6,21.6,24.7,34.2]) box(u,u+.11,.8,h-.3,.14,brick);
         for(const s of [1.7,4,6.85,9.64,12.43,15.95,19.62,23,26.15,28.94,31.73,35,37]) {

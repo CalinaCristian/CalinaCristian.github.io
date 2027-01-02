@@ -7,6 +7,7 @@ import { streetWall } from '../street-wall.js';
 import { spotWallColour } from '../wall-review.js';
 import { addTraffic } from '../cars.js';
 import { hospitalFront } from './coltea-west.js';
+import { addColteaRelief } from './coltea-relief.js';
 
 const area = ring => Math.abs(polyArea(ring));
 const same = (a,b) => a && b && a[0]===b[0] && a[1]===b[1];
@@ -65,6 +66,7 @@ export function withColtea(ctx,build) {
     drawLink(ctx,B,floor,north,north.poly[2],north.poly[3],north.poly[0],north.poly[1]);
     drawLink(ctx,B,floor,south,south.poly[5],south.poly[0],south.poly[1],south.poly[2]);
     clinic(B,floor,p,spotWallColour(wing));
+    addColteaRelief(ctx,B,shell,volume);
     pavilion(B,floor,p[64],p[65],true);
     pavilion(B,floor,p[45],p[46],false);
     const group=B.build('coltea');

@@ -1,0 +1,27 @@
+{
+  "w918040941": {
+    "colour": "#e6f3e3",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189499/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Middle north–south row, north pair 19–20. Bright off-white on the short west-facing return just under the southern roof step at (60,16). The upper roof extends over the north edge of the tile. Compare Maxar 56102 for the pale paving farther west. Small patch with clipped highlights. Approximate historical return only. Vantor LG03, 5 September 2025, via Esri Wayback."
+  },
+  "w918040940": {
+    "colour": "#e3e9e2",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189499/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Middle north–south row, middle pair 21–22. Bright off-white on the short west-facing return just under the southern roof step at (58,88). A small skylight sits on the roof just above. Compare Maxar 56102 for the pale paving farther west. Small patch with clipped highlights. Approximate historical return only. Vantor LG03, 5 September 2025, via Esri Wayback."
+  },
+  "w918040939": {
+    "colour": "#eeefe7",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189499/300108",
+    "note": "Otopeni Homes, Nicolae Grigorescu 1. Middle north–south row, south pair 23–24. Bright off-white on the short west-facing return just under the southern roof step at (55,157). The return meets the light end wall above the road bend. Compare Maxar 56102 for the pale paving farther west. Small patch with clipped highlights. Approximate historical return only. Vantor LG03, 5 September 2025, via Esri Wayback."
+  },
+  "w312546989": {
+    "colour": "#fceed5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189509/300108",
+    "note": "Otopeni, west of DN1. Cream west gable beneath the two contrasting slopes of the detached roof along the tree line, north of the long blue roof. The narrow end has dark marks across it and rises at the ridge. See (206,132), away from the brighter lower roof plane. Opposite end on Maxar 4905. Approximate exposed colour only. Vantor LG03, 5 September 2025, via Esri Wayback."
+  },
+  "w259171745": {
+    "colour": "#d8d4e0",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189512/300110",
+    "note": "Otopeni, south of Mărășești. In the lower half of the tile, red-roofed house with small vents and a raised dormer. The pale upper east end turns above a low grey projection. Look just below the northeast eave at (189,144). Maxar 4905 shows the narrow upright with dark breaks below and the lower projection extending right. Only a light colour family is reliable. Maxar WV02, 7 April 2020, via Esri Wayback."
+  }
+}

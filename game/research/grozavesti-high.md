@@ -21,4 +21,6 @@ The northwest corner (1331395965) lacks a height. The roof in the northwest view
 
 ## Orhideea Towers
 
+The [follow-up drone survey](grozavesti-orhideea-towers.md) resolves the screen above the link and revises the wing panel spacing. The measurements below document the earlier street-based model.
+
 [CA Immo](https://www.caimmo.com/en/press-corner/news/news-detail/ca-immo-to-start-a-new-office-development-in-bucharest/) describes the glazed connection. The [SIMS panorama of 23 December 2022](https://www.mapillary.com/app/?pKey=697060061859735&focus=photo) shows the river side with staggered fins. The [entrance photograph](https://s3-eu-west-1.amazonaws.com/agents-society-assets/8be6e6a2a8652a894305ba2d6992d0a4-orhideea-tower-3.JPG) shows the darker glass of the link. The game follows the exposed assembly surfaces of 661134294 (12 levels, 50 m), 740780913 (16 levels, 64 m) and 925541090 (11 levels, 46 m). The estimated pane pitch is 2.03 m and the fin projection 13 cm. The [aerial](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/94869/150048) does not separate wall and roof colours on the small upper unit 1559344855. Its 46 m minimum comes from OSM and its top remains an estimate.

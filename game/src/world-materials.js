@@ -4,7 +4,7 @@
 // ============================================================================
 import * as THREE from '../vendor/three.module.min.js';
 import { isTouch, makeCanvasTexture, makeRng } from './util.js';
-import { rgb } from './geobuild.js';
+import { rgb, ROOM_FILL, ROOM_LAMP } from './geobuild.js';
 import { makeTextures, paintCurtainWall, paintWindowTrim } from './buildings.js';
 import { FACADE_DETAIL_GLSL } from './facade-detail.js';
 import { BUCHAREST_WALL_GLSL } from './bucharest-facades.js';
@@ -335,6 +335,7 @@ export function solidMaterial(atlas, preparedNight = null) {
             int fdT = int(vTile + 0.5); float fdK = (fdT >= 0 && fdT < 16) ? FD_KIND[fdT] : -1.0;
             if (finishId >= 6.0 && finishId != 13.0 && finishId != 14.0) {
                 vec4 relief = wallMaterial(finishId, vWallMetres, abs(wallDx) + abs(wallDy), wallPixel);
+                if (finishId == 19.) weatheredRender(diffuseColor.rgb, relief, vWallMetres, wallPixel);
                 diffuseColor.rgb *= relief.x;
                 wallHeight = relief.y;
                 wallRough = relief.z;
@@ -526,6 +527,15 @@ export function solidMaterial(atlas, preparedNight = null) {
             mask = 1.0 - panelMask; lit = mix(lit, 0.24, far) + 0.03;
         }
         totalEmissiveRadiance *= mask * lit * col;
+    } else if (vTile == ${ROOM_FILL}.0) {
+        // Local diffuse bounce for modelled rooms, including their daytime
+        // shadows. Keep the tint and value variation of the actual furniture.
+        vec3 n = inverseTransformDirection(normal, viewMatrix);
+        float bounce = .71 + .29 * dot(n, vec3(.31,.91,.27));
+        totalEmissiveRadiance = diffuseColor.rgb * vec3(.58,.453,.321)
+                              * bounce * (.73 + .26 * totalEmissiveRadiance.r);
+    } else if (vTile == ${ROOM_LAMP}.0) {
+        totalEmissiveRadiance = diffuseColor.rgb * 3.1;
     } else totalEmissiveRadiance *= 0.0;
 #else
     totalEmissiveRadiance *= 0.0;
@@ -540,7 +550,7 @@ void main() {
     float finishId = floor(max(vTile, 0.0) / 16.0);
     vTile -= finishId * 16.0;`);
     }; }
-    m.customProgramCacheKey = () => 'osm-solid-atlas-pbr15-wall-panels';
+    m.customProgramCacheKey = () => 'osm-solid-atlas-pbr16-rooms';
     return m;
 }
 

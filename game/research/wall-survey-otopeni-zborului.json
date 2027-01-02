@@ -1,0 +1,22 @@
+{
+  "w1506836375": {
+    "colour": "#fbf3dc",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189485/300108",
+    "note": "Otopeni, east edge of the car park north of Vienna House. Narrow bright west face against the brown hipped roof, with dark breaks above the cars. Sample (213,25)–(216,30). Compare Maxar 56102 for the adjacent paving. Highlight clipping limits this to a warm off-white family. Vantor LG03, 5 September 2025, via Esri Wayback."
+  },
+  "w312546945": {
+    "colour": "#beb9b5",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189504/300112",
+    "note": "Strada Zborului 2B, Otopeni. Shaded light east wall on the west side of the courtyard under the white roof. Sample (34,126)–(38,134) between dark breaks, above the narrow southern extension. Wayback 47568 corroborates the separate white roof and end return. Historical surface only, the adjoining house to the east has since changed. Maxar WV03, 22 November 2020, via Esri Wayback."
+  },
+  "w545777386": {
+    "colour": "#dfd3bb",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189504/300112",
+    "note": "Strada Zborului 4, Otopeni. Warm pale wall immediately under the west eave of the new dark roof. Sample (87,116)–(90,123) above the garden path. Compare Wayback 22869, where the shadow of the same eave meets the lawn without the bright strip. The older house in Maxar 4905 differs. Limited to the exposed west return. Vantor LG03, 5 September 2025, via Esri Wayback."
+  },
+  "w312547035": {
+    "colour": "#d3cacf",
+    "source": "https://www.mapillary.com/app/?pKey=258371329408243&focus=photo",
+    "note": "Otopeni, north side of Mărășești east of DN1. Look left of Mega Image down the street, just beyond the cream house with chimney. Pale wall below the red canopy, between two narrow verticals above the white cars. Median at (731,454)–(738,465) on the 1920 × 1080 frame. Only this small lower return is unobstructed. The dark red upper band is separate. Compare Esri Wayback 22869, tile 19/189510/300111. 2019-01, Mapillary contributor kaartcam."
+  }
+}

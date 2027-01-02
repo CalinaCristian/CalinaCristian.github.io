@@ -41,7 +41,7 @@ test('Ministry inventory and school profiles replace inherited heights until mea
     const [[x,z],[u,v]]=shed.ring;
     assert.equal(shed.roofProfile.shape,'gabled');
     assert.ok(Math.abs((u-x)*ux+(v-z)*uz)/Math.hypot(u-x,v-z)>.999);
-    for (const [id,levels,top] of [['w156816288',12,34.8],['w80036986',2,12.7],['w312139189',1,7.55],
+    for (const [id,levels,top] of [['w156816288',12,34.8],['w80036986',2,14.95],['w312139189',1,7.55],
         ['w458458371',1,6.75],['w458458373',1,5.35],['w170952560',2,8.2],['w170952566',1,7],['w170952568',1,7]]) {
         const b=reviewed(id);
         assert.equal(b.levels,levels,id);
@@ -58,7 +58,7 @@ test('the supported corridor crosses the yard without the floating-volume fallba
 });
 test('Ghercu, Carol I, Calea Giulești and tower frames are finite and stay above the source base',()=>{
     let tris=0;
-    for(const [id,walls] of [['w80036986',[7]],['w256807103',[0]],['w553088730',[0,1,2,3,4,5,6]],
+    for(const [id,walls] of [['w80036986',[6,7]],['w256807103',[0]],['w553088730',[0,1,2,3,4,5,6]],
         ['w553088724',[1]],['w553088722',[5]],['w1331434735',[0,1,2,3]],['w1558940801',[0,1,2,3]],
         ['w170952560',[0]],['w170952566',[2]],['w170952568',[2]]]) {
         const b=reviewed(id),mb=new MeshBuilder(true),detail=new MeshBuilder();

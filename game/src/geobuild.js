@@ -6,6 +6,10 @@ import * as THREE from '../vendor/three.module.min.js';
 //  and optionally `tile` (facade atlas tile index, -1 = untextured).
 // ============================================================================
 
+// Solid-mesh presets for occupied rooms. Both bypass the facade atlas.
+// The second is only for luminous surfaces such as pendant diffusers.
+export const ROOM_FILL = -2, ROOM_LAMP = -3;
+
 const colCache = new Map();
 /** '#rrggbb' | THREE.Color | [r,g,b] (0..255) → [r,g,b] 0..255 */
 export function rgb(c) {

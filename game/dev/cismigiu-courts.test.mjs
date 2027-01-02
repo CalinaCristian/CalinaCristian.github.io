@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { Raycaster, Vector3 } from '../vendor/three.module.min.js';
+import { PerspectiveCamera, Raycaster, Vector3 } from '../vendor/three.module.min.js';
+import { LocalWalker, collide } from '../src/spots/walker.js';
 import { loadSpot } from '../src/spots/index.js';
 import { centroid, inPoly } from '../src/spots/kit.js';
 import { spotHeightData } from '../src/spots/wall-review.js';
@@ -10,7 +11,7 @@ import { localAssets } from './spot-test-assets.mjs';
 
 const file=new URL('../data/spots/cismigiu.json',import.meta.url);
 const data=JSON.parse(readFileSync(file));
-const heights={w267943783:7,w1478732475:4,w232502471:13,w232502547:25};
+const heights={w267943783:7,w1478732475:4,w232502471:13,w232502547:25,w1478732470:7,w678558193:7};
 const gate='w1478732476',rear='w232502549',road='w23489782';
 const way=data.ways.find(w=>w.id===road);
 const source=id=>data.buildings.find(b=>b.id===id);
@@ -51,7 +52,18 @@ test('Cișmigiu street models reject remapped footprints, new uses and height ta
     }
 });
 
-test('Cișmigiu keeps four profiled cores and roofs, with a gated open approach on the fifth ring',async t=>{
+test('Rear court matches are tied to the exact back buildings and untagged profiles',()=>{
+    for(const id of ['w1478732470','w678558193']){
+        const b=source(id);
+        const row=change=>spotHeightData({id:data.id,buildings:[{...b,...change}]}).buildings[0];
+        assert.equal(row().reviewedFloors,id==='w1478732470'?1:2);
+        for (const change of [{shop:'yes'},{c:'#c5c5c5'},{h:6},{lv:2},{backdrop:false},{roof:'flat'},
+            {poly:b.poly.slice(1)},{poly:[[0,0],...b.poly.slice(1)]},{part:true},{roofH:2}])
+            assert.equal(row(change).estimatedHeight,undefined);
+    }
+});
+
+test('Cișmigiu keeps six profiled cores and roofs, with a separate gated approach',async t=>{
     localAssets(t);
     const ids=[gate,...Object.keys(heights)];
     const originals=structuredClone(ids.map(source));
@@ -82,7 +94,34 @@ test('Cișmigiu keeps four profiled cores and roofs, with a gated open approach 
         const collision=c.colliders.filter(q=>q.source===gate);
         const {hut}=g.userData,record=source(gate);
         assert.ok(collision.some(q=>q.poly===hut));
-        assert.ok(collision.some(q=>q.wall&&q.hw>3.4&&q.hd<.11&&!c.onRoad(q.x,q.z,.1)));
+        const doors=collision.find(q=>q.hw>3.4&&q.hd<.11&&!c.onRoad(q.x,q.z,.1));
+        assert.ok(doors);
+        const nx=Math.sin(doors.angle),nz=Math.cos(doors.angle);
+        const at=d=>[doors.x+nx*d,doors.z+nz*d];
+        const walker=new LocalWalker({scene:spot.scene,camera:new PerspectiveCamera(),colliders:c.colliders,
+            input:{keys:new Set(['KeyW'])},groundAt:(x,z)=>c.ground.heightAt(x,z)});
+        try{
+            for(const sign of [1,-1]){
+                walker.enter(...at(sign*1.2),doors.angle+(sign<0?Math.PI:0));
+                for(let step=0;step<70;step++){
+                    walker.update(1/60);
+                    assert.ok([walker.x,walker.z,walker.y,walker.speed].every(Number.isFinite));
+                }
+                const offset=sign*((walker.x-doors.x)*nx+(walker.z-doors.z)*nz);
+                assert.ok(Math.abs(offset-(doors.hd+.3))<.005);
+                walker.exit();
+            }
+        }finally{walker.exit();}
+        // Each side return is a rotated box too. Sample the whole approach
+        // including the old false hits within the gate's broad-phase radius.
+        for(const panel of collision.filter(q=>q.hd<.11)){
+            for(const d of [-1,-.2,.2,1]){
+                const r=collide([panel],panel.x+Math.sin(panel.angle)*d,
+                    panel.z+Math.cos(panel.angle)*d,.3,panel.y0+1.16);
+                if(Math.abs(d)>.5)assert.equal(r,null);
+                else assert.ok(r && Number.isFinite(r.px) && Number.isFinite(r.pz));
+            }
+        }
         const [x,z]=centroid(record.poly);
         assert.ok(inPoly(x,z,record.poly)&&!inPoly(x,z,hut));
         const cast=([x,z])=>new Raycaster(new Vector3(x,40,z),new Vector3(0,-1,0)).intersectObject(g,true);

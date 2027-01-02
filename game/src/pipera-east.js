@@ -1,6 +1,7 @@
 // Petricani, west-facing yards. See research/pipera-east.md for the photographs.
 import { rgb, shadeRgb } from './geobuild.js';
 import { emitCourtyardWall } from './pipera-courtyard-roofs.js';
+import { emitLaculetWall } from './pipera-laculet.js';
 
 export const PIPERA_EAST = {
     w1481696713: { h:3.55, levels:1, style:'plain', unmeasuredRoof:true, roof:'flat',
@@ -21,7 +22,7 @@ export const PIPERA_EAST = {
 // Check the edge lengths as well as the source ID so a remap can fall back.
 export function emitPetricaniWall(solid, detail, id, edge, wall) {
     const row=PIPERA_EAST[id];
-    if (!row) return emitCourtyardWall(solid,detail,id,edge,wall);
+    if (!row) return emitCourtyardWall(solid,detail,id,edge,wall) || emitLaculetWall(solid,detail,id,edge,wall);
     const {ax,az,bx,bz,L,nx,nz,y0,h}=edge;
     if (y0>.19 || Math.abs(h-row.h+(row.riseM||0))>.01) return false;
     const spans=(...lengths)=>lengths.some(len=>Math.abs(len-L)<.055);

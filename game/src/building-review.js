@@ -26,19 +26,27 @@ import { LOOK_REVIEW } from './building-review-look.js'; // (r3: church / downto
 import { NORTH_REVIEW } from './building-review-north.js';
 import { PIPERA_REVIEW } from './pipera-halls.js';
 import { FLOREASCA_HOSPITAL } from './floreasca-hospital.js';
+import { matchesPatrichi } from './patrichi-plan.js';
 import { SEATTLE_REVIEW } from './building-review-seattle.js';
 import { SEATAC_SECTIONS, seatacRoofFrame } from './building-review-seatac-sections.js';
 import { REGISTER_REVIEW } from './building-review-register.js';
 import { STREET_HEIGHTS } from './building-review-street-heights.js';
 import { FLOREASCA_SOUTH_REVIEW } from './building-review-floreasca-south.js';
+import { matchesMosilor } from './mosilor-corner-plan.js';
+import { matchesStelea } from './stelea-plan.js';
+import { matchesBalcesti } from './balcesti-plan.js';
+import { mirceaSite } from './mircea-site-plan.js';
+import { robescuOutline, robescuPair } from './robescu-plan.js';
+import { fetitelorOutline } from './fetitelor-plan.js';
+import { matchesConstantinescu } from './constantinescu-plan.js';
 import { INVENTORY } from './bucharest-inventory.js';
 import { SHARED_CENTRE } from './spots/shared-centre.js';
 import { OLD_TOWN_PROFILES } from './spots/old-town-profiles.js';
 import { restoreRomanianLevels } from './romanian-levels.js';
 import { ESTATE_REVIEW } from './building-review-estates.js';
 import { WA_EXTRA_REVIEW } from './building-review-wa-extra.js';
-import { GROZAVESTI_REVIEW } from './building-review-grozavesti.js';
-import { OTP_REVIEW } from './building-review-otopeni.js';
+import { GROZAVESTI_REVIEW, matchesCarolMain, matchesAfluentului } from './building-review-grozavesti.js';
+import { OTP_REVIEW, matchesZboruluiRoof } from './building-review-otopeni.js';
 import { DN1_REVIEW } from './building-review-otopeni-dn1.js';
 // rows of both tables per OSM id; this file's own row wins field by field; null when neither has the district
 const mergeLook = (own, look) => { if (!own && !look) return null; const t = { ...(look || {}) }; for (const [id, r] of Object.entries(own || {})) t[id] = { ...(t[id] || {}), ...r }; return t; };
@@ -88,6 +96,15 @@ const INDIVIDUAL = {
         // 44.450834, 26.094312 h 60, and 19 / 25 m from the other two outlines. Storeys from that view; heights are estimates
         w546500256: { h: 9, levels: 2, style: 'house', roofShape: 'gabled', colour: '#8A4334', roofColour: '#5A3A2E', shopfront: false, note: 'Muzeul Storck: red-brick two-storey gabled house (drawn as a cream 12.8 m four-storey block with a glazed shop floor)' },
         w546500238: { h: 4.5, levels: 1, style: 'house', colour: '#EDE3CC', shopfront: false, note: 'cream one-storey house beside the Storck museum (drawn as a 12.8 m four-storey block)' },
+        w1476650480: {h:6.6,levels:2,roof:'flat',shopfront:false,unmeasuredRoof:true,sourceType:'street',note:'Bd. Dacia 23 rear. ARCEN 6428 describes the separate P+1 wing. Height estimated from the street. See dacia-court.md.'},
+        w1476649893: {h:8,levels:2,roofShape:'hipped',riseM:2,roofColour:'#b36d53',shopfront:false,unmeasuredRoof:true,sourceType:'arcen',note:'Nicolae Iorga 27. ARCEN 17824, body 4, P+1+M, 8 m. Roof rise and colour estimated. See dacia-court.md.'},
+        w1100942498: {h:8.35,levels:2,style:'interwar',roofShape:'hipped',riseM:1.4,roofColour:'#944735',shopfront:false,unmeasuredRoof:true,sourceType:'listing',note:'Episcopul Timuș 31. Two storeys and an attic per MHT 8672. Height and rise estimated. See timus-corner.md.'},
+        w373440298: {h:13.7,levels:4,style:'interwar',roofShape:'hipped',riseM:1.45,roofColour:'#ad5d47',shopfront:false,unmeasuredRoof:true,sourceType:'oblique',note:'Episcopul Timuș 25. September 2012 oblique. Three visible upper window rows, inferred base and low hip. All heights and the total count are estimates. See timus-corner.md.'},
+        w183889450: {h:11.1,levels:3,roofShape:'hipped',riseM:1.85,roofColour:'#b96e4a',unmeasuredRoof:true,sourceType:'oblique',note:'Amman 23. Garage, arched lights and recessed upper floor under an orange pitch. Estimated dimensions from the 2012 view. See amman.md.'},
+        w183889453: {h:15.45,levels:4,roofShape:'mansard',riseM:2.89,roofColour:'#984937',unmeasuredRoof:true,sourceType:'oblique',note:'Amman 19–21. Curved bay, terrace, upper tier and paired roof lights. Estimated dimensions from the 2012 view. See amman.md.'},
+        w183889443: {h:11.68,levels:3,roofShape:'hipped',riseM:2.08,roofColour:'#aea99c',unmeasuredRoof:true,sourceType:'oblique',note:'Amman 15. Silver hip above the arched upper opening. Retain the estimated three levels and 9.6 m eaves. See amman.md.'},
+        w437256701: {h:11,levels:2,roofShape:'hipped',riseM:2.42,sourceType:'arcen',unmeasuredRoof:true,note:'Gina Patrichi 9 and 11. Envelope of two villas. ARCEN 4887 records 11 m and 4877 records 10 m. See patrichi-villas.md for the internal division.'},
+        w1100942495: {h:8.4,levels:2,style:'interwar',roofShape:'hipped',riseM:1.75,roofColour:'#98604a',unmeasuredRoof:true,sourceType:'oblique',note:'Amman 20A–22. The square upper light is below the weathered hip. Levels, pitch and height estimated from the 2012 view. See amman.md.'},
         w131269864: { style: 'eclectic', colour: '#E8DCC4', roofColour: '#4B5057', roofShape: 'mansard', dormers: 'oval', note:'Casa Filipescu-Cesianu (Calea Victoriei 151): cream two-storey eclectic palace under a dark slate mansard with oval dormers (OSM roof:shape=quadruple_saltbox and building:levels=2 kept; drawn plain with a light roof)' },
         // (r3-builder-5, 2026-11-13) official panorama 0IR_4oFjbwg7c8euMfNEkw; OSM building=retail, building:levels=8 and height kept
         w171045151: { style: 'interwar', colour: '#CBBFA8', note: 'Hotel Minerva: plastered grey-beige block with white window surrounds (drawn as a glazed shop block, default colour #5e7f8c)' },
@@ -95,6 +112,15 @@ const INDIVIDUAL = {
     // (round 3, 2026-11-13) official panoramas on Calea Floreasca: 44.460443, 26.101023 h 240; 44.461341, 26.101235 h 262;
     // 44.462811, 26.101521 h 265; 44.454184, 26.100804 h 40
     'bucharest-floreasca': {
+        // Street photographs on Puțul lui Zamfir, including the two houses beyond the road closure. See research/zamfir.md.
+        w547822239: {h:12.12,levels:2,roofShape:'hipped',riseM:5.52,roofColour:'#9c493b',shopfront:false,unmeasuredRoof:true,sourceType:'street',note:'No. 65. Two-storey front, dormers and pointed turret. Height includes the estimated turret peak.'},
+        w731853702: {h:9.88,levels:3,roof:'flat',shopfront:false,unmeasuredRoof:true,sourceType:'street',note:'No. 63. Rose bay over iron balcony, flat parapet. Estimated height.'},
+        w1504303036: {h:15.24,levels:5,roof:'flat',shopfront:false,unmeasuredRoof:true,sourceType:'street',note:'No. 61. Parking, glass blocks, two balconies and enclosed upper terrace. Estimated height.'},
+        // Archived views, address checks and estimated dimensions in research/floreasca-north.md.
+        w545983791: {h:13.2,levels:4,style:'interwar',roof:'flat',shopfront:false,unmeasuredRoof:true,sourceType:'street',note:'Grădiștea Floreștilor 12. Four storeys and an open parapet beside the green garage. Mapillary 3857994604431029.'},
+        w545983806: {h:12.95,levels:4,style:'interwar',roof:'flat',shopfront:false,unmeasuredRoof:true,sourceType:'street',note:'Grădiștea Floreștilor 10. Curved glazing, a recessed top floor and one plum bay over the garage. Mapillary 1111216873468019.'},
+        w545983799: {h:5.35,levels:1,style:'house',roofShape:'hipped',riseM:1.2,shopfront:false,unmeasuredRoof:true,sourceType:'street',note:'Sergent Constantin Șomoiog 10. Low villa with a projecting tiled hip. Mapillary 810598670963120.'},
+        w545983794: {h:7.85,levels:2,style:'interwar',roof:'flat',shopfront:false,unmeasuredRoof:true,sourceType:'street',note:'Sergent Constantin Șomoiog 8. Two levels of glazing, roof terrace behind a parapet. Mapillary 994979138932990.'},
         w245414410: { colour: '#e0d3b9', note: 'Calea Floreasca 88, cream block above moft. Street review in game/research/bucharest-floreasca.md. Retain mapped levels and roof.' },
         w245418765: { levels: 2, colour: '#E8B18D', shopfront: false, note: 'La Magie and Bun și Tot, Calea Floreasca 110. Raised ground floor and one upper storey in peach stucco. See floreasca-villa.js for the Bulugea frontage. Original height and roof retained.' },
         w34832556: { h: 9, levels: 2, style: 'glass', colour: '#c5cacc', note: 'Piața Floreasca / Agora (Calea Floreasca 111-113): two-storey light glass curtain-wall front with hedges and terraces (drawn as a dark slatted 7.4 m shop box); the lower single-storey Banul Antonache side is part of the same footprint and is not split' },
@@ -104,8 +130,36 @@ const INDIVIDUAL = {
     },
     // Sources and dimension estimates in game/research/bucharest-central.md.
     'bucharest-unirii': {
+        w1130933459: { h:22, levels:3, roofShape:'hipped', riseM:8.4, unmeasuredRoof:true, shopfront:false, sourceType:'street',
+            note:'Templul Coral. Estimate to the portal finials, not a measured ridge. Source dimensions and the separate roof heights in research/templul-coral.md.' },
+        // The north wall and falling timber eave are visible in ARCEN 21862.
+        w863531359: {h:5,levels:1,roofShape:'skillion',riseM:1.28,unmeasuredRoof:true,sourceType:'arcen',
+            openNormal:[-.0686,-.9976],
+            note:'Iuliu Valaori 6, corp 2. ARCEN 21862, single-storey with the high side of the roof at the street.'},
+        // Upper floors, stepped parapets and roof limits in research/burghelea.md.
+        w178706155: {h:15.35,levels:2,roofShape:'hipped',riseM:6.7,roofColour:'#9c4935',unmeasuredRoof:true,
+            note:'ARCEN 17595, Burghelea 14. Two principal wall tiers, a timber lantern and a taller finial above the main hip.'},
+        w227681188: {h:9,levels:2,roofShape:'gabled',riseM:1.58,unmeasuredRoof:true,
+            note:'ARCEN 3759, Constantinescu 3. Two four-bay tiers above the cellar. Retain the estimated 9 m ridge.'},
+        w1393368222: {h:13,levels:4,roof:'flat',unmeasuredRoof:true,style:'interwar',
+            note:'ARCEN 19809, Fetițelor 18. Three full-height rows of balcony glazing under the roof terrace. Four tiers including ground.'},
+        w1480407694: {h:8,levels:2,roof:'flat',unmeasuredRoof:true,style:'interwar',
+            note:'ARCEN 19800, Fetițelor 10. Terrace on the primary two-storey mass with a setback behind.'},
+        w236368859: {h:8,levels:3,roof:'flat',unmeasuredRoof:true,style:'interwar',
+            note:'ARCEN 3783, Romulus 24. Two horizontal rows above exposed garage doors and a squared parapet.'},
+        w245117539: {h:11.4,levels:3,roofShape:'hipped',riseM:1.42,unmeasuredRoof:true,style:'interwar',
+            note:'ARCEN 3792, Sf. Ștefan 9. Arched lower level with two full window rows below a broad cornice. Basement is not a fourth full tier.'},
+        w269823333: {h:9,levels:3,roof:'flat',unmeasuredRoof:true,style:'interwar',
+            note:'ARCEN 19441, Popa Soare 8. Exposed base and two tiers of windows below the terrace railing.'},
+        w863531339: {h:8,levels:2,roof:'flat',unmeasuredRoof:true,
+            note:'ARCEN 17547, Ștefan Mihăileanu 18–20. Two tiers below a balustraded parapet. Rear pitch and attic concealed from street.'},
+        w263168892: {h:20.3,levels:5,roofShape:'hipped',riseM:1.78,unmeasuredRoof:true,
+            note:'ARCEN 18820, Bibescu Vodă 20. Tall shop plus four upper tiers, the last with rounded heads. Estimated using the window spacing, see burghelea.md.'},
         w309155252: { h:8, levels:1, sourceType:'arcen', roofShape:'hipped', riseM:2.6, roofColour:'#a6614b',
             note:'Vasile Lucaciu 49. ARCEN 20514, D+P+M, total estimate 8 m. Red cross-gable visible from the neighbouring construction site in ARCEN 20516.' },
+        w418249649: { h:10, levels:2, roofShape:'hipped', riseM:2.3, unmeasuredRoof:true, shopfront:false,
+            sourceType:'arcen', roofColour:'#a75837',
+            note:'Piața Sfântul Ștefan 13 and 13B. Two houses on one footprint. ARCEN 17644 supplies the higher 10 m ridge, 17646 the shorter 8 m ridge.' },
         w1065602540: { h:7.4, levels:2, roof:'flat', style:'plain', unmeasuredRoof:true, shopfront:false,
             note:'Vasile Lucaciu 51. Replacement house in the August 2022 photographs, two levels with a flat parapet. Height estimated from the 5.3 m frontage.' },
         w649953603: { style: 'glass', colour: '#768A93', frame: 'day', note: 'Day Tower, K-Box. Reflective glazing with opaque vertical cladding above a horizontal ground floor.' },
@@ -177,6 +231,12 @@ for (const [id,pin,,districts,,h,levels,riseM] of INVENTORY) {
         const rows = BUILDING_REVIEW['bucharest-'+district] ??= {};
         rows[id] = { sourceType:'arcen', h, levels, note:'Catalog București, ARCEN '+pin,
             ...(riseM ? {roofShape:'hipped',riseM} : {roof:'flat'}) };
+        // The Rieber archive has full-height industrial lights, no retail bays.
+        // Manu 5 is an office and Boema 33 is mapped as a disused restaurant.
+        if (id==='w162570065'||id==='w437256700'||id==='w378139122') rows[id].shopfront=false;
+        if (id==='w541428914') Object.assign(rows[id],{shopfront:false,roofColour:'#aa5736'});
+        // The Hoptimist (n7293870985) opens on Dacia, beside the courtyard gate.
+        if (id==='w206361373') rows[id].shopFaceAt=[44.4468362,26.0951465];
     }
 }
 for (const source of [STREET_HEIGHTS, FLOREASCA_SOUTH_REVIEW, ESTATE_REVIEW, REGISTER_REVIEW, WA_EXTRA_REVIEW, SEATAC_SECTIONS,
@@ -188,7 +248,8 @@ for (const source of [STREET_HEIGHTS, FLOREASCA_SOUTH_REVIEW, ESTATE_REVIEW, REG
 // The two packs overlap on Calea Floreasca. Keep one fact per OSM way
 // across both copies, including buildings visible only in the distance.
 const romana = BUILDING_REVIEW['bucharest-romana'], floreasca = BUILDING_REVIEW['bucharest-floreasca'];
-for (const id of ['w546500238','w546500256','w583612401','w1183964550','w387467646','w372247951']) floreasca[id] = romana[id];
+for (const id of ['w546500238','w546500256','w583612401','w1183964550','w387467646','w372247951','w1100942498','w373440298',
+    'w183889450','w183889453','w183889443','w1100942495']) floreasca[id] = romana[id];
 romana.w245345976 = floreasca.w245345976;
 
 /**
@@ -218,6 +279,51 @@ export function applyBuildingReview({ key, bRecs, buildingSourceTags }) {
         }
         const p = b.roofProfile, osmHeight = b.heightSourceCode === 0 || /^OSM/.test(p?.heightSource || '');
         const osmRoof = !!(p && (p.originalOSM?.['roof:shape'] || p.raw?.['roof:shape']));
+        if (r.mosilor && (!matchesMosilor(b) || (r.atticAboveLevels ?
+            (p?.heightSource!=='OSM building:levels estimate' || b.levels!==2 || p.shape!=='flat' ||
+             p.totalM!==6.4 || buildingSourceTags?.[id]?.['building:levels']!=null &&
+             +buildingSourceTags[id]['building:levels']!==2) : osmHeight))) {
+            audit.osmKept.push(id);
+            continue;
+        }
+        if (r.afluentului && (osmHeight || b.sourceRoofColour || !matchesAfluentului(b) ||
+            [p?.originalOSM,p?.raw,buildingSourceTags?.[id]].some(t=>t?.['building:levels']!=null))) {
+            audit.osmKept.push(id);
+            continue;
+        }
+        if (r.carol && (osmHeight || !matchesCarolMain(b))) {
+            audit.osmKept.push(id);
+            continue;
+        }
+        if (r.balcesti && (osmHeight || !matchesBalcesti(b,true))) {
+            audit.osmKept.push(id);
+            continue;
+        }
+        if (r.stelea && (osmHeight || !matchesStelea(b))) {
+            audit.osmKept.push(id);
+            continue;
+        }
+        if (r.mirceaSite && (osmHeight || !mirceaSite(b,buildingSourceTags?.[id]))) {
+            audit.osmKept.push(id);
+            continue;
+        }
+        if (r.robescu && (osmHeight || b.sourceRoofColour || (id==='w263459432'
+            ? !robescuPair(b,byId.get('w263459435')) : !robescuOutline(b)))) {
+            audit.osmKept.push(id);
+            continue;
+        }
+        if (r.fetitelor && (!fetitelorOutline(b) || osmHeight || b.sourceRoofColour)) {
+            audit.osmKept.push(id);
+            continue;
+        }
+        if (id==='w437256701' && !matchesPatrichi(b,buildingSourceTags?.[id])) {
+            audit.osmKept.push(id);
+            continue;
+        }
+        if (r.zborului && !matchesZboruluiRoof(b, r.zborului, buildingSourceTags?.[id])) {
+            audit.osmKept.push(id);
+            continue;
+        }
         // The Garibaldi evidence describes the silhouette of these unmeasured
         // roofs. A single mapped component supersedes the combined estimate.
         if (r.unmeasuredRoof && [p?.originalOSM,p?.raw,buildingSourceTags?.[id]].some(tags =>
@@ -236,6 +342,7 @@ export function applyBuildingReview({ key, bRecs, buildingSourceTags }) {
         const evidence = r.sourceType === 'arcen' ? 'ARCEN inventory' :
             r.sourceType === 'lidar' ? 'LiDAR' : r.sourceType === 'register' ? 'AMCCRS floor count' :
             r.sourceType === 'permit' ? 'building permit floor count' :
+            r.sourceType === 'design' ? 'design sheet' :
             r.sourceType === 'plan' ? 'municipal plan floor count' :
             r.sourceType === 'adjoining' ? 'adjoining roof' :
             r.sourceType === 'oblique' ? 'oblique image review' :
@@ -263,16 +370,33 @@ export function applyBuildingReview({ key, bRecs, buildingSourceTags }) {
             if (!osmRoof && !measured && p?.shape==='flat' && !p.riseM && p.heightSource==='OSM building:levels estimate' &&
                 r.riseM>0 && r.roofShape) {
                 b.h=+(p.eavesM+r.riseM).toFixed(2);
-                b.roofProfile={...p, shape:r.roofShape, totalM:b.h, riseM:r.riseM,
-                    riseSource:'adjoining roof estimate',shapeSource:r.roofShapeSource+' estimate'};
+                b.roofProfile={...p, ...seatacRoofFrame(r,b.ring), shape:r.roofShape, totalM:b.h, riseM:r.riseM,
+                    riseSource:r.sourceType==='oblique'?heightSource:'adjoining roof estimate',shapeSource:r.roofShapeSource+' estimate'};
             }
         } else if (r.roofShape && b.roofProfile && !keepGeometry &&
             (!osmRoof || b.roofProfile.issues?.some(s => /^unsupported roof:shape/.test(s)))) {
-            const q = b.roofProfile, rise = r.riseM > 0 && r.riseM < q.totalM ? r.riseM : q.riseM; // (riseM: a reviewed roof rise inside the unchanged total height)
+            // A roof-only observation can remove the synthetic pyramid without
+            // turning its unmeasured total height into an observed height.
+            const q = b.roofProfile, rise = r.roofShape === 'flat' ? 0 : r.riseM > 0 && r.riseM < q.totalM ? r.riseM : q.riseM;
             const shapeSource = r.roofShapeSource || evidence;
-            b.roofProfile = { ...q, ...seatacRoofFrame(r,b.ring), shape: r.roofShape, riseM: rise, eavesM: +(q.totalM - rise).toFixed(2), riseSource: r.riseM > 0 ? heightSource : q.riseSource, shapeSource: osmRoof ? shapeSource + ' (OSM roof:shape not drawable)' : shapeSource + ' estimate' };
+            // Avoid rounding away the original surveyed total on a roof-only change.
+            const eaves = q.totalM - rise, cm = +eaves.toFixed(2);
+            b.roofProfile = { ...q, ...seatacRoofFrame(r,b.ring), shape: r.roofShape, riseM: rise,
+                eavesM: Math.abs(cm-eaves)<1e-8 ? cm : eaves,
+                riseSource: r.roofShape === 'flat' ? 'flat' : r.carol ? 'street-level review estimate' : r.riseM > 0 ? heightSource : q.riseSource,
+                shapeSource: osmRoof ? shapeSource + ' (OSM roof:shape not drawable)' : shapeSource + ' estimate' };
+            if (r.roofShape === 'flat') b.roof = 'flat';
         }
         if (r.levels && !r.h && !osmHeight) b.levels = r.levels; // (a storey count seen from the street, height unchanged)
+        // ARCEN 19830 describes the low street wing only. Its adjoining
+        // rear section (19832) raises the envelope, leaving the street
+        // roof at the recorded 4 m. The renderer splits this exact ring.
+        if (id === 'w245117604' && r.sourceType === 'arcen' && !keepGeometry &&
+            b.h === 4 && b.roofProfile?.riseM === .78 && matchesConstantinescu(b)) {
+            b.h = 10;
+            b.levels = 3;
+            b.roofProfile = { ...b.roofProfile, shape:'mansard', totalM:10, eavesM:8.25, riseM:1.75 };
+        }
         if (r.dormers) b.dormers = r.dormers;
         if (r.shopFaceAt) b.shopFaceAt = r.shopFaceAt;
         if (r.style) b.style = r.style;

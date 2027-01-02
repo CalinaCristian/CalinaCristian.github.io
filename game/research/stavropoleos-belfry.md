@@ -1,0 +1,9 @@
+# Stavropoleos bell tower, Strada Poștei
+
+The square tower in the western gallery has its own [lower part](https://www.openstreetmap.org/way/657432482) and [upper part](https://www.openstreetmap.org/way/1472656871). These are distinct from the octagonal drum over the church. The old model put a 0.94 m roof above more than 13 m of wall, with domestic window textures across both parts.
+
+- [The street view by fusion-of-horizons](https://commons.wikimedia.org/wiki/File:STAVROPOLEOS_%26_Rahova_054_(9256725346).jpg) shows the broad, dark soffit, red clay cap and three small lights below the square grille. The windows and frieze of the [lower gallery](https://www.openstreetmap.org/way/1472434285) continue to the right.
+- [The corner view by fusion-of-horizons](https://commons.wikimedia.org/wiki/File:Flickr_-_fusion-of-horizons_-_Stavropoleos_(27).jpg) separates the upper grille, corbels and arched band on each face. The two photographs are CC BY 2.0. The local comparison links to the originals.
+- [ARCEN 9672, Monica Buică, October 2019](https://catalogbucuresti.info/img/9672/32795.jpg) confirms the same tower and the lower roof along Poștei. The strings of bulbs in the game previously used the whole property outline at its estimated height as an anchor. The gallery roof only reaches 5 m. The church and monastic buildings now stay clear of these strings.
+
+The original 9 m and 14 m tops, 9 m minimum of the upper volume, roof shape and tagged clay colour are retained. The 2.8 m rise is an estimate from the ratio of the visible roof to the whole tower. It applies only to this pair of rings in the absence of a recorded rise, angle or roof level. The projecting eave, clay courses and dark grilles are separate geometry. The reverse sides repeat the visible motifs. The profile of the masonry, the precise tile shapes and the floral stonework are approximate.

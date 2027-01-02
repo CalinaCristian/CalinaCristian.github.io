@@ -1,0 +1,17 @@
+{
+  "w1453379397": {
+    "colour": "#c6b48b",
+    "source": "https://www.propertyindex.ro/uploads/2024/11/Casa-Ioan-Pascu-Bogdan-Voda-15-12.jpg",
+    "note": "Strada Bogdan Vodă 11, OSM address n6944351099. At the far left, the weathered yellow-tan party wall under the red cap projects above the ochre house numbered 13. Exposed courses and broad brick flue at the right. Sample from the intact plaster only, x 44–73 y 316–355 in 1023 × 768. Compare views 11 and 15 and the red roof on Esri 12718. Property INDEX, Casa Ioan Pascu, image 12, 28 October 2024. See grozavesti-bogdan-upper.md."
+  },
+  "w539570255": {
+    "colour": "#a9aaa2",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/63116/19/189735/300109",
+    "note": "Strada Bogdan Vodă 21, address n6944351104. Upper right edge of the image, diffuse light grey northwest wall directly below the brown roof. Strip narrows under the eaves in the near-overhead view and disappears in the opposing 2020 oblique. Median of 84 pixels at y 54–67, x floor(292−0.81y) + 0…5. Shaded side only, street finish unknown. Esri World Imagery Wayback, Vantor LG03, 5 September 2025. See grozavesti-bogdan-upper.md."
+  },
+  "w539570254": {
+    "colour": "#d4cacd",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/4905/19/189735/300110",
+    "note": "Strada Bogdan Vodă 23, address n6944351105. Left edge of the image, pale southeast flank of the terraced roof above the narrow open court. East of the bright rooftop reflection. Wall narrows at both ends in November 2020 and disappears from the reverse 2025 view. Median of 120 pixels at y 108–137, x floor(142−0.81y) + 2…5. Side wall only, exact tint uncertain. Esri World Imagery Wayback, Maxar WV03_VNIR, 22 November 2020. See grozavesti-bogdan-upper.md."
+  }
+}

@@ -104,10 +104,13 @@ that chapter tells its part of the CV.
 - **Real light and weather.** Sun and moon from each place's position and local time, street lights, headlights, lit
   windows at night, live weather (Open-Meteo, 1991–2020 climate fallback) with rain, snow and fog, and seasons
   (autumn colours, bare winter trees, the Unirii fountains drained in winter).
+  [Fântâna lui Bucur](game/research/bucur-fountain.md) has two pools, a tiered centrepiece and mapped jets.
 - **Landmarks and buildings.** 74 hand-modelled landmarks (every CV-stop building plus Hala Traian, the Parliament,
   Victoria Palace, Sky Tower, Stadionul Dinamo, the SeaTac garage and tower, …). Every other building comes from OSM
   footprints. Height, roof and façade details use OSM tags, local research and estimates where records are incomplete.
-  Selected Bucharest blocks have location-specific finishes. Mapped shops use photographed or estimated sign colours
+  [Surveyed buildings](game/research/wall-evidence.md) in Bucharest and the Seattle area have location-specific finishes.
+  At Pike Place, [Beecher’s](game/research/pike-beechers.md) has separate windows into the café and cheesemaking room.
+  Mapped shops use photographed or estimated sign colours
   on eligible street fronts. The Floreasca villa at the La Magie point has its own corner treatment.
   Nearby pedestrians share an animated mesh with separate Bucharest and Seattle portrait sets, side profiles,
   hair and clothing. The original synthetic artwork depicts fictional people. Vehicles, street surfaces and visit

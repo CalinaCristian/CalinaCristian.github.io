@@ -1,0 +1,10 @@
+# Șomoiog and Rahmaninov
+
+The [2017 OSM outline w545176880](https://www.openstreetmap.org/way/545176880) is tagged `building=yes` without levels or dimensions. The old game put three levels of windows, balconies and an 11.6 m collision volume on the long plot south of Rahmaninov. The following observations apply to this footprint only.
+
+- The [2020 Maxar view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/47568/19/189689/300162) shows the old, narrow roof against the long side of the street. The large building on the other side of the cross street remains a useful registration point.
+- In [June 2023](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189689/300162) the roof is gone and the plot is bare.
+- Follow the east side of Șomoiog from the [north corner](https://www.mapillary.com/app/?pKey=328474916688367&focus=photo) past the [dark wrapped fencing](https://www.mapillary.com/app/?pKey=736828571867254&focus=photo) to the [southern approach](https://www.mapillary.com/app/?pKey=1648668785538003&focus=photo). SIMS, 11 April 2024, Mapillary CC BY-SA 4.0. The scaffolded structure opposite is a separate property.
+- The [October 2025 Vantor view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189689/300162) shows construction including a pale slab with dark projections. A completed building, elevations and finish are unconfirmed.
+
+The model uses the existing OSM polygon as a conservative limit on occupied ground. It keeps the site out of prop placement and caps collision at the estimated 2.1 m fence height. The street panels suggest the amber and red marks in the panoramas. Their spacing and opacity, the exact fence return and the positions of individual footings are estimates. No wall colour has been credited for the old building. A future OSM plan or tagged building supersedes this dated site model.

@@ -10,6 +10,7 @@ import { footprintCells } from '../src/building-parts.js';
 import { validRoofProfile } from '../src/building-roofs.js';
 import { bastilieiPlans } from '../src/bastiliei-houses.js';
 import { emitMendeleevWall } from '../src/romana-returns.js';
+import { stefanVilla } from '../src/stefan-villa.js';
 import { signedArea } from '../src/world-shared.js';
 import { projector } from '../src/cities.js';
 
@@ -32,7 +33,30 @@ function coverage(ring,mesh) {
 
 
 const key='bucharest-romana', d=readDistrictData(new URL('../data/'+key+'.bin.gz',import.meta.url));
+test('two houses at Sfântul Ștefan 13 and 13B share one solid with separate roof heights',()=>{
+    const key='bucharest-unirii';
+    const data=readDistrictData(new URL('../data/'+key+'.bin.gz',import.meta.url));
+    const b=source(data,'w418249649'), outline=structuredClone(b.ring);
+    applyBuildingReview({key,bRecs:[b],buildingSourceTags:data.buildingSourceTags});
+    const mb=new MeshBuilder(),draw=rec=>stefanVilla(rec,mb,[164,145,96],.18);
+    assert.equal(b.flags&1,0);
+    for(const bad of [{ring:b.ring.slice().reverse()},{h:8},{minH:1},{holes:[b.ring]},{sourceRoofColour:true},{sourceColour:true}])
+        assert.equal(draw({...b,...bad}),undefined);
+    assert.equal(mb.ic,0);
+    const roof=draw(b);
+    coverage(outline,roof);
+    assert.deepEqual(b.ring,outline);
+    assert.equal(roof.faces.length,roof.colours.length);
+    const sector=(a,z)=>Math.max(...roof.faces.flat().filter(([x,y,v])=>v>=a&&v<=z).map(([,y])=>y));
+    assert.equal(sector(-538,-524),8);
+    assert.equal(sector(-521,-505),10);
+    assert.equal(roof.heightAt(572,-542),null);
+    assert.ok(mb.ic/3<4100);
+    assert.ok(mb.p.subarray(0,mb.vc*3).every(Number.isFinite));
+});
+
 const returns=[
+    ['w437256700',25,8,[18.6,25]],
     ['w241942889',18.4,6,[13.25,16.28,18.4]],
     ['w860294476',19,6,[16.45,19]],
     ['w245083649',7,2],

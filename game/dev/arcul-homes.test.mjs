@@ -10,6 +10,7 @@ import { replacedBuildingParts } from '../src/spots/hero-parts.js';
 
 const input = JSON.parse(readFileSync(new URL('../data/spots/arcul-de-triumf.json',import.meta.url)));
 const expected = {
+    w1077209818:[7.2], w1077209819:[7.2], w1077209822:[4],
     w162545115:[9], w384221086:[12], w384221127:[9], w389742094:[7.2],
     w496849738:[7,9], w496849765:[7,10], w501046937:[6,3.95],
     w580708746:[6,4,9], w1157428528:[4],
@@ -18,7 +19,7 @@ const expected = {
     w203592791:[31], w488056483:[23.5],
 };
 
-function prepare(buildings=input.buildings,ways=input.ways) {
+function prepare(buildings=input.buildings,ways=input.ways,heightAt=()=>2) {
     const data = spotHeightData({id:input.id,buildings,ways});
     const groups = new Map(), solids = [];
     const strokes=[];
@@ -27,7 +28,7 @@ function prepare(buildings=input.buildings,ways=input.ways) {
         add(g) { g.updateMatrixWorld(true); groups.set(g.userData.sourceId,g); },
         poly(poly,o) { solids.push({...o,poly}); } };
     const emit = prepareArcHomes(ctx);
-    ctx.ground = {heightAt:()=>2};
+    ctx.ground = {heightAt};
     ctx.parked=emit();
     return ctx;
 }
@@ -67,6 +68,41 @@ test('Arc street and courtyard elevations preserve the footprint union and all m
         const hit=new Raycaster(start,out.clone().negate()).intersectObject(levels)[0];
         assert.ok(hit.distance>1.07 && hit.distance<1.16,'recessed curtain or pane in each row');
     }
+});
+
+test('Brătianu retains the recessed arcade, classroom glass and three roof finishes', () => {
+    const sites=input.buildings.filter(b=>['w1077209818','w1077209819','w1077209822'].includes(b.id));
+    const {groups}=prepare(sites);
+    const [wing,annex]=['w1077209818','w1077209822'].map(id=>sites.find(b=>b.id===id));
+    const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+    const a=wing.poly[4], b=wing.poly[3], out=new Vector3(a[1]-b[1],0,b[0]-a[0]).normalize();
+    function distance(t,y) {
+        const [x,z]=mix(a,b,t);
+        const start=new Vector3(x,2+y,z).addScaledVector(out,1);
+        return new Raycaster(start,out.clone().negate()).intersectObject(groups.get(wing.id))[0]?.distance;
+    }
+    assert.ok(distance(.9575,2)>2.1,'the doorway is behind the arch');
+    assert.ok(distance(.9575,3.6)>2.1,'open curved head');
+    assert.ok(distance(.96,4.78)>1.09,'upper opening');
+    assert.ok(distance(.735*.45,2)>1.09,'classroom glazing');
+    assert.ok(distance(.735*.4,2)<.95,'projecting pilaster');
+    const slope=(x,z)=>2+(263-z)*.01;
+    const downhill=prepare([wing],input.ways,slope).groups.get(wing.id);
+    const [x,z]=mix(a,b,.9575);
+    const low=new Vector3(x,slope(x,z)+.4,z).addScaledVector(out,1);
+    const stair=new Raycaster(low,out.clone().negate()).intersectObject(downhill)[0];
+    assert.ok(stair.distance>1.4 && stair.distance<1.55,'steps follow the local pavement below the building datum');
+    const roof=[.18,.5,.88].map(t=>{
+        const p=annex.poly;
+        const [x,z]=mix(mix(p[0],p[3],t),mix(p[1],p[2],t),.5);
+        const hit=new Raycaster(new Vector3(x,12,z),new Vector3(0,-1,0)).intersectObject(groups.get(annex.id))[0];
+        assert.ok(Math.abs(hit.point.y-6)<.001);
+        return hit.object.geometry.attributes.color.getX(hit.face.a);
+    });
+    assert.ok(roof[1]>roof[0] && roof[1]>roof[2]);
+    for(const patch of [{c:'#ffffff'},{mat:'wood'},{rc:'#ffffff'},{roofTags:{'roof:shape':'gabled'}}])
+        assert.equal(prepare(sites.map(b=>({...b,...patch}))).groups.size,0);
+    assert.equal(prepare(sites.map(b=>({...b,poly:b.poly.map(([x,z],i)=>[x+i*.2,z])}))).groups.size,0);
 });
 
 test('Clucerului arches, setback and corner slab are built in depth', () => {

@@ -4,6 +4,7 @@
 // ============================================================================
 import { coveredWaterHulls, projectCoveredWater } from './final-water-topology.js';
 import { pointInPolygon } from './util.js';
+import { prepareWaterQuery } from './water-query.js';
 import { triangulate } from './triangulate.js';
 import { makeVehicle } from './vehicles.js';
 import { MeshBuilder, rgb } from './geobuild.js';
@@ -86,7 +87,7 @@ export async function buildAreasWater(ctx) {
         areas.push(...seatacAprons(data.proj));
     }
     const inArea = (a, x, z) => x >= a.x0 && x <= a.x1 && z >= a.z0 && z <= a.z1 && pointInPolygon(x, z, a.outer) && !a.holes.some(h => pointInPolygon(x, z, h));
-    const isWater = (x, z) => { let w = false; waterGrid.each(x, z, x, z, (a) => { if (!w && inArea(a, x, z)) w = true; }); return w; };
+    const isWater = prepareWaterQuery(areas,waterGrid);
     // nothing stands in water / fountain basins (play-test note 17): `m` = margin for the basin rim / coping
     const nearWater = (x, z, m = 1.5) => isWater(x, z) || (m > 0 && (isWater(x + m, z) || isWater(x - m, z) || isWater(x, z + m) || isWater(x, z - m)));
     const isPark = (x, z) => { let w = false; parkGrid.each(x, z, x, z, (a) => { if (!w && inArea(a, x, z)) w = true; }); return w; };

@@ -32,7 +32,7 @@ Measure west from x −574.3734 in 0.4 m strips. Negative positions lie east of 
 | 2.3 | 3.03 | 3.01 |
 | 5.1 | 2.60 | 2.60 |
 
-The model centres a north–south ridge on the OSM footprint, approximating the asymmetrical section with two 0.6 m slopes. The 3.2 m crest preserves the survey's rounded 95th percentile. The [housing authority](https://www.kcha.org/find-housing/search-for-housing/windsor-heights/) describes the overall property. It does not establish the use or finish of this small structure.
+The [2019 assessor photograph and aerial](seatac-cascade.md) place a covered porch on the west side. The north–south ridge is centred on the enclosure east of the porch. The 3.2 m crest preserves the survey's rounded 95th percentile. The [housing authority](https://www.kcha.org/find-housing/search-for-housing/windsor-heights/) describes the overall property. The use of this small structure remains unconfirmed.
 
 ## Skybridge hotel and service lot
 
@@ -58,7 +58,7 @@ For z 604–626 m, use the local datum 108.24 m. The table shows return counts a
 
 Between x −635.7 and −632.8, restrict to 5.7–6.4 m above datum. In z ranges 609–611, 615–618 and 623.5–626.5, groups of 10, 10 and 12 returns centre at z 609.97, 616.93 and 625.08 m with median heights 6.12, 6.12 and 6.13 m. The small rooftop fittings are visual details outside the sloped roof collision profile.
 
-The model approximates the horizontal bands as two parapets. The openings, support spacing, thickness and western upper sill are estimates. The hotel map establishes a guest corridor. It does not resolve whether the sides are glazed. Preserve the continuous collision boundary and leave the wall material and colour unverified.
+The hotel map establishes a guest corridor. [Two assessor views](seatac-cascade.md) show glass on both levels with an opaque inter-storey band. The measured west panel now has a local swatch. The glazing, bars and other faces use estimated tones. The continuous collision boundary remains intact.
 
 ## Concourse B
 

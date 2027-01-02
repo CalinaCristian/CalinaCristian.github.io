@@ -198,6 +198,9 @@ export function buildLandmarkGrounds(ctx) {
             const R = (lm.radiusM || 0) * data.proj.scale;
             const sourcePolicy = data.buildingGeometryPolicy === 'source';
             const replacementIds = new Set(lm.sourceIds || []), replacedSources = new Set();
+            // The older 44 pools still render if a future central deck no
+            // longer matches. Keep all four native records in that case.
+            if(lm.id==='fountains' && !res.waterFootprints?.some(f=>f.sourceId==='r19943684'))replacementIds.clear();
             if (sourcePolicy) {
                 for (const b of bRecs) if (replacementIds.has(data.buildingIds?.[b.derivedFrom ?? b.i])) {
                     b.skip = true;
@@ -241,7 +244,8 @@ export function buildLandmarkGrounds(ctx) {
                 collisionBoxes.push({ x: p.x + cb.x * lk, z: p.z + cb.z * lk, hw: cb.hw * lk, hd: cb.hd * lk, angle: cb.angle || 0, r: Math.hypot(cb.hw, cb.hd) * lk, ...bands, poly: null, landmark: lm.id });
             }
             const toW = ([x, z]) => [p.x + x * lk, p.z + z * lk];
-            for (const a of res.waterFootprints || []) landmarkWaterFootprints.push({ ...a, ring: a.ring.map(toW) });
+            for (const a of res.waterFootprints || []) landmarkWaterFootprints.push({ ...a, ring: a.ring.map(toW),
+                ...(a.holes ? {holes:a.holes.map(h=>h.map(toW))} : {}) });
             for (const f of res.fences || []) landmarkFences.push({ ...f, ring: f.ring.map(toW), inside: f.inside ? f.inside.map(toW) : (f.closed ? f.ring.map(toW) : null), gates: (f.gates || []).map(g => ({ ...g, x: p.x + g.x * lk, z: p.z + g.z * lk, w: (g.w || 4) * lk })) });
             for (const g of res.grounds || []) { const q = g.map(toW); lmGrounds.push({ p: q, x0: Math.min(...q.map(v => v[0])), x1: Math.max(...q.map(v => v[0])), z0: Math.min(...q.map(v => v[1])), z1: Math.max(...q.map(v => v[1])) }); }
             for (const g of res.coverPolys || []) { // every OSM building centred inside (a stadium's own stands / boxes)

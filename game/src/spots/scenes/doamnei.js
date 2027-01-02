@@ -92,14 +92,17 @@ function build(ctx,rows){
         elevations.push({id:b.id,eave:e,height:profile.totalM,datum});
     }
     pave(ctx,rows);
-    const group=batch.build('doamnei',{matOverrides:{'pp-shop':shopPaneMaterial(),render:stucco()}});
+    const group=batch.build('doamnei',{matOverrides:{'pp-shop':shopPaneMaterial(),render:stucco(ctx)}});
     group.userData={elevations};
     ctx.add(group);
 }
 
 // Neutral limewash, coarse patches under finer grain and narrow vertical
 // weathering streaks. The wall mesh already has UV coordinates in metres.
-function stucco(){
+// Franceză shares this texture within the visit. Dispose with the scene.
+const finishes=new WeakMap();
+export function stucco(ctx){
+    if (finishes.has(ctx)) return finishes.get(ctx);
     const n=128, data=new Uint8Array(n*n*4);
     let seed=14460;
     const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -125,7 +128,9 @@ function stucco(){
     map.minFilter=LinearMipmapLinearFilter;
     map.generateMipmaps=true;
     map.needsUpdate=true;
-    return new MeshStandardMaterial({vertexColors:true,roughness:.93,map});
+    const finish=new MeshStandardMaterial({vertexColors:true,roughness:.93,map});
+    finishes.set(ctx,finish);
+    return finish;
 }
 
 function pave(ctx,rows){

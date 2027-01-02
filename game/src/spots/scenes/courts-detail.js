@@ -48,7 +48,8 @@ export function pane(f,x,y,w,h,d,seed,frame=wood,count=2){
 
 export function solidPanel(ctx,f,id,x,depth,w,thickness,top){
     const [X,Z]=f.point(x,depth-thickness/2);
-    ctx.box(X,Z,w/2,thickness/2,f.yaw,{source:id,sources:[id],wall:true,y0:f.base-1,y1:f.base+top});
+    // The walker reserves "wall" for line segments with explicit endpoints.
+    ctx.box(X,Z,w/2,thickness/2,f.yaw,{source:id,sources:[id],y0:f.base-1,y1:f.base+top});
 }
 
 export function material(){

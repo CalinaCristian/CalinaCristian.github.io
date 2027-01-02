@@ -9,7 +9,7 @@ can be older. The game uses no embedded street photographs for these walls.
 
 ## Scope and limitations
 
-Of the 692 records, 436 give 174 placements in Old Town, 139 at Parliament, 106 at
+Of the 706 records, 436 give 174 placements in Old Town, 139 at Parliament, 106 at
 Cișmigiu and 45 at Arcul de Triumf. There are 28 overlaps. The Unirii drive
 also has 253 of these outlines including scenery, and Romană has 12.
 The [street sequence](shared-centre.md) places record 2599 next door to its
@@ -33,6 +33,12 @@ wall estimate. At [George-Ionescu Gion 13](https://catalogbucuresti.info/img/207
 the visible plaster over the garage is warm cream. The pink material is
 construction netting. The 2020 photograph cannot establish the eventual
 finish. Both addresses have a 7 m profile in the inventory.
+
+Four additional [Romană profiles](romana19.md) supply heights for Puțul de Piatră 1,
+Nicolae Golescu 17, Arthur Verona 2 and Louis Blanc 8. Each already had wall evidence.
+
+Six [Unirii profiles](romulus.md) cover four playable buildings and two roadside buildings.
+Iuliu Valaori 6 uses a separate single-slope model outside this ledger.
 
 ## Strada Crișului showroom
 
@@ -107,6 +113,12 @@ lower 28 rooflines and raise four. Fifteen change by more than five metres.
 The [street elevations](enescu.md) at Povernei 5 and Popa Soare 6 and 9
 use this set. Popa Soare 7 already had a profile. This brings the
 district-only group to 137 in Romană and 119 in Unirii.
+
+The more recent 14 additions bring the district-only group to 270.
+That includes [three street profiles at Manu and Dacia](manu-dacia.md)
+and [the villa at Piața Sfântul Ștefan 12](romulus.md). The paired
+houses at 13 and 13B use [a separate split model](actual-market.md).
+The shared OSM way is counted once and has no row in this ledger.
 
 ## Method
 

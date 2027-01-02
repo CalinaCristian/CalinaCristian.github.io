@@ -16,6 +16,8 @@ const sites = {
     w525462864:['yes',124.33,2,2.97,6.81,'gable','lodge'],
     w537327579:['yes',-74.88,0,3.12,6.18,'half-hip','cut'],
     w537327577:['yes',-234.965,3,3.36,8.05,'tin','inn'],
+    w537327573:['yes',-89.91,1,3.16,6.92,'pale','hutula'],
+    w525462874:['yes',-39.605,0,2.36,3.57,'gable','wax'],
     w277782394:['house',49.735,3,2.39,5.84,'shake','workshop'],
     w277782425:['house',-18.66,2,2.05,4.61,'shake','granary'],
     w277782507:['yes',-29.18,1,2.18,3.58,'tile','kitchen'],
@@ -77,7 +79,7 @@ function fibreMaterials() {
     return materials;
 }
 
-function roof(batch,ring,base,top,cover,lip,wallColour) {
+function roof(batch,ring,base,top,cover,lip,wallColour,open=false) {
     // Start with the long eave. Opposing hips end at the same ridge
     // point on square buildings, retaining a single continuous cap.
     const [a,b,c,d]=ring, len=gap(a,b), width=gap(a,d);
@@ -88,7 +90,7 @@ function roof(batch,ring,base,top,cover,lip,wallColour) {
     const left=up(plane(t,.5),top), right=up(plane(1-t,.5),top);
     const hips=[left,right,right,left], straw=cover==='thatch', metal=cover==='sheet';
     const tile=cover==='tile'||gable;
-    const colour=tile?'#99604c':straw?'#594536':metal?'#676969':'#726b63';
+    const colour=tile?'#99604c':straw?'#594536':metal?'#676969':cover==='pale'?'#a49684':'#726b63';
     const thick=straw ? .29:.12, n=metal?1:Math.ceil((top-base)/(straw ? .18:.30));
     if(gable) for(const i of [1,3]) {
         const j=(i+1)%4;
@@ -99,9 +101,20 @@ function roof(batch,ring,base,top,cover,lip,wallColour) {
         // the overhang instead of letting a hip slope over the whole end.
         hips[i]=hips[j]=up(plane(i===1?1+U:-U,.5),top);
         batch.quad(a,b,hips[i],hips[i],wallColour);
+        if(open) {
+            batch.quad(b,a,hips[i],hips[i],tone(wallColour,.5));
+            const g=elevation(batch,corners[i],corners[j],base+thick), n=18;
+            const rise=x=>(top-base-thick)*(1-Math.abs(x/g.w*2-1));
+            for(let j=0;j<n;j++) {
+                const x=g.w*j/n+.006, xx=g.w*(j+1)/n-.006;
+                const l=rise(x), r=rise(xx);
+                batch.quad(g.at(x,0,.018),g.at(xx,0,.018),g.at(xx,r,.018),g.at(x,l,.018),
+                    tone(wallColour,.8+.045*((j*7)%11)),'wood',[0,0,.069,0,.069,r/2,0,l/2]);
+            }
+        }
     }
     // One underside and a dark fascia, even at an oblique upward view.
-    batch.quad(...corners.slice().reverse().map(p=>up(p,base)), '#44382c');
+    if(!open) batch.quad(...corners.slice().reverse().map(p=>up(p,base)), '#44382c');
     for(let i=0;i<4;i++) {
         const j=(i+1)%4, lo=up(corners[i],base+thick), hi=up(corners[j],base+thick);
         batch.quad(up(corners[i],base),up(corners[j],base),hi,lo,tone(colour,.70));
@@ -110,6 +123,7 @@ function roof(batch,ring,base,top,cover,lip,wallColour) {
             continue;
         }
         const span=gap(corners[i],corners[j]);
+        if(open) batch.quad(hi,lo,hips[i],hips[j],'#50372b');
         const u=([x,,z])=>((hi[0]-lo[0])*(x-lo[0])+(hi[2]-lo[2])*(z-lo[2]))/span;
         const L=k=>mix(lo,hips[i],k/n), R=k=>mix(hi,hips[j],k/n);
         for (let k=0;k<n;k++) {
@@ -228,6 +242,125 @@ function windowFrame(f,x,y,w,h,frame,shutters=false) {
     f.face(x-w/2,x+w/2,y+h*.54,y+h*.54+.044,.18,frame);
     f.box(x,y-.13,.11,w+.28,.075,.27,frame);
     if(shutters) for(const d of [-1,1]) f.box(x+d*(w*.71+.09),y-.04,.09,w*.4,h+.06,.11,timber);
+}
+
+// The white trim wraps two sides. The southeast porch has two
+// pierced panels, a door in between and one panel around the corner.
+function hutula(batch,f,h,side) {
+    const {w,box,wood,face}=f, trim='#f3ece0', frame='#644433', rail='#7b654f';
+    for (const x of [.09,w-.09]) box(x,.29,.012,.18,h-.29,.054,trim);
+    face(0,w,h-.19,h,.048,trim);
+    if(side===0) {
+        for(const x of [w*.17,w*.63]) windowFrame(f,x,.92,x<w/2?.97:1.53,1.61,frame);
+        box(w*.30,.29,.013,.2,h-.29,.054,trim);
+        return;
+    }
+    if(side===3) return;
+    const panel=(l,r)=>{
+        face(l,r,.27,h-.1,.085,'#2c2a25');
+        wood(l,r,.32,1.03,.106,rail);
+        for(let j=0;j<6;j++) {
+            const x=l+(j+.5)*(r-l)/6, y=.67;
+            wood(x-.016,x+.016,.33,1.03,.127,rail,true);
+            for(const d of [-1,1]) {
+                const X=x+.079*d, p=(a,b)=>f.at(X+a,y+b,.135);
+                batch.quad(p(-.058,0),p(0,-.174),p(.058,0),p(0,.174),'#332b24');
+            }
+            wood(x-.017,x+.017,1.07,2.59,.126,rail,true);
+            const half=(r-l)/12;
+            f.beam(x-half,2.38,x,2.24,.143,.018,rail);
+            f.beam(x,2.24,x+half,2.38,.143,.018,rail);
+        }
+        for(const y of [.32,1.03,1.18,2.38,2.61,h-.12])
+            box((l+r)/2,y,.142,r-l,.07,.085,rail);
+        for(const x of [l+.052,r-.052]) box(x,.28,.118,.105,h-.28,.16,rail);
+        for(let j=0;j<16;j++) {
+            const x=l+(j+.5)*(r-l)/16;
+            wood(x-.033,x+.033,2.65,h-.12,.123,rail,true);
+        }
+    };
+    if(side===1) {
+        windowFrame(f,.167*w,1.04,1.26,1.42,frame);
+        const mid=.663*w;
+        panel(.34*w,mid-.59);
+        panel(mid+.59,w);
+        box(mid,.19,.148,1.18,.115,.34,'#afa389');
+        box(mid,.298,.113,1.18,.094,.25,'#cabfad');
+        face(mid-.59,mid+.59,.392,h,.076,'#554434');
+        face(mid-.46,mid+.46,.392,h-.3,.086,'#746353');
+        face(mid-.38,mid+.38,1.45,h-.51,.107,'#1f2220');
+    } else {
+        panel(0,w*.236);
+        windowFrame(f,.594*w,1.04,1.14,1.42,frame);
+    }
+}
+
+// Sebeșu de Jos. Fit the press, flue and open bay to the narrow OSM
+// width. The opposite long walls are not quite parallel.
+function waxPress(batch,ring,r,wall,h,ridge) {
+    const [a,b,c,d]=ring, base=r.datum;
+    const corner=(u,v)=>mix(mix(b,c,u),mix(a,d,u),v);
+    const P=(u,v,y)=>up(corner(u,v),base+y);
+    const timber='#976039', lime='#d9cdbb', inset=.115;
+    const lining=(u,l,t)=>batch.quad(P(u,l,0),P(u,t,0),P(u,t,h+.445),P(u,l,h+.445),lime);
+    // Vary course heights and tilt the mortar joints using the bay's
+    // own coordinates, so opposite stones share the same joints.
+    const stonework=f=>{
+        const rows=12, stride=h/rows;
+        const level=(j,x)=>j*stride+(j===0||j===rows?0:.035*Math.sin(j*7.5)*(2*x/f.w-1));
+        for(let j=0;j<rows;j++) {
+            let x=0, k=0;
+            while(x<f.w-.025) {
+                const l=x;
+                x=Math.min(f.w,x+.235+.235*(1+Math.sin(4.13*k+2.73*j)));
+                const a=l+.008, b=x-.008;
+                const lo=level(j,l)+.007, hi=level(j+1,l)-.007;
+                const low=level(j,x)+.007, high=level(j+1,x)-.007;
+                const s=Math.min(.05,(b-a)*.21), shade=.6+((k*7+j*3)%11)*.067;
+                const pt=(u,y)=>f.at(u,y,.022);
+                batch.quad(pt(a,lo+s),pt(b-s,low),pt(b,high-s*.66),pt(a+s*.7,hi),tone(wall,shade));
+                k++;
+            }
+        }
+    };
+    for(const i of [0,2,3]) {
+        const f=elevation(batch,ring[i],ring[(i+1)%4],base);
+        f.face(0,f.w,r.bottom-base,h,0,tone(wall,.46));
+        f.face(0,f.w,h,h+(i===3?.12:.24),0,'#715440');
+        stonework(f);
+        if(i===2) windowFrame(f,.26*f.w,1.29,.33,.55,'#714d33');
+    }
+    const front=elevation(batch,b,c,base), w=front.w;
+    for(const u of [0,1-inset]) {
+        front.face(u*w,(u+inset)*w,r.bottom-base,h,0,tone(wall,.46));
+        stonework(elevation(batch,corner(u,0),corner(u+inset,0),base));
+    }
+    lining(inset,0,1);
+    lining(1-inset,1,0);
+    batch.quad(P(inset,1,0),P(1-inset,1,0),P(1-inset,1,h+.12),P(inset,1,h+.12),lime);
+    batch.quad(P(0,0,.02),P(1,0,.02),P(1,1,.02),P(0,1,.02),'#917966');
+    front.face(0,w,r.bottom-base,.02,0,'#917966');
+    for(const sign of [0,1]) {
+        const x=sign===0?inset:1-inset;
+        const room=elevation(batch,corner(x,sign),corner(x,1-sign),base);
+        if(sign===0) woodenDoors(room,.39*room.w,.035,.84,1.86);
+        windowFrame(room,(sign===0?.22:.74)*room.w,1.29,.33,.55,'#8c745a');
+    }
+    // White firebox, flue and the two uprights around the press screw.
+    const {box}=front;
+    box(.25*w,.02,-3.28,.45,.51,1.56,lime);
+    box(.204*w,.53,-2.64,.218,h-.38,.24,lime);
+    for(const d of [-3.69,-3.06]) batch.cyl(...front.at(.25*w,.54,d),.148,.03,'#31291e','concrete',9);
+    for(const s of [-1,1]) box(.586*w+s*.13,.02,-3.85,.13,2.33,.37,timber);
+    for(const y of [.05,1.83,2.28]) box(.586*w,y,-3.85,.44,.12,.43,'#6d492f');
+    box(.586*w,.92,-4.17,.154,.26,1.78,'#896642');
+    box(.586*w,.04,-5.82,.42,.18,4.12,'#775034');
+    for(let n=0;n<=11;n++) {
+        const v=n/11;
+        for(const u of [0,1])
+            batch.rod(P(u,v,h+.025),P(.5,v,ridge-.076),.058,'#a37a50','concrete',5);
+    }
+    roof(batch,ring,base+h,base+ridge,'gable',.155,'#ad7851',true);
 }
 
 // Hanul Galben, facing the northwest bend. The posts and muntins
@@ -501,6 +634,7 @@ function facade(batch,a,b,record,colour,wall,style,side) {
         }
     } else face(0,w,plinth,wall,0,colour);
     if(blue) face(0,w,plinth,.63,.018,'#b68a48');
+    if(style==='hutula') return hutula(batch,f,wall,side);
     if(style==='cut') return cutHouse(f,side);
     if(style==='shed' || style==='range') return;
     if(style==='lodge') {
@@ -597,6 +731,10 @@ function facade(batch,a,b,record,colour,wall,style,side) {
 export function prepareVillage(ctx) {
     const matches=ctx.data.buildings.filter(b=>{
         const s=sites[b.id];
+        if (s?.[6]==='hutula' && (b.poly[1]?.[0]!==20.7 || b.poly[1]?.[1]!==-431.1 ||
+            b.poly[2]?.[0]!==28.4 || b.poly[2]?.[1]!==-426)) return false;
+        if (s?.[6]==='wax' && (b.poly[1]?.[0]!==36.9 || b.poly[1]?.[1]!==-417.3 ||
+            b.poly[2]?.[0]!==39 || b.poly[2]?.[1]!==-415.7)) return false;
         if (s?.[6]==='cut' && (b.poly[0]?.[0]!==22.6 || b.poly[0]?.[1]!==-397.7 ||
             b.poly[1]?.[0]!==13.7 || b.poly[1]?.[1]!==-387.5)) return false;
         if (s?.[6]==='inn' && (b.poly[3]?.[0]!==15.8 || b.poly[3]?.[1]!==-257.6 ||
@@ -620,6 +758,7 @@ export function prepareVillage(ctx) {
             const wall=spotWallColour(b);
             if(style==='school') school(batch,b.poly,r,wall,h,ridge);
             else if(style==='inn') inn(batch,ring,r,wall,h,ridge);
+            else if(style==='wax') waxPress(batch,ring,r,wall,h,ridge);
             else {
                 if(style==='canton') roadHouse(batch,ring,r,wall,h);
                 else for(let i=0;i<4;i++) facade(batch,ring[i],ring[(i+1)%4],r,wall,h,style,i);

@@ -2,7 +2,7 @@
 
 The museum appears at the edge of the Arc visit. Its [exhibit map](https://muzeul-satului.ro/wp-content/uploads/2022/11/harta-actualizata-muzeu.jpg) identifies household groups. The saved OSM footprints set the ground plans. We used the neighbouring buildings, gate and road direction to place the photographed elevations. The [new survey](spot-survey-village-timber.json), [previous field views](spot-survey-bucharest.json) and [museum references](spot-survey-arc-extended.json) record each colour estimate.
 
-[The builder](../src/spots/scenes/arcul-village.js) separates the low wall height from the roof ridge. Numbers below are visual estimates in metres from local ground. None of these twenty OSM buildings supplies a height or level count. A new height, roof tag, opening in the footprint or independent building part returns it to the source renderer.
+[The builder](../src/spots/scenes/arcul-village.js) separates the low wall height from the roof ridge. Numbers below are visual estimates in metres from local ground. None of these 22 OSM buildings supplies a height or level count. A new height, roof tag, opening in the footprint or independent building part returns it to the source renderer.
 
 | Way | Eaves to ridge | Evidence used |
 |---|---|---|
@@ -26,6 +26,14 @@ The museum appears at the edge of the Arc visit. Its [exhibit map](https://muzeu
 | w277782579 | 2.95 to 5.10 | [Afumați](https://muzeul-satului.ro/despre-noi/patrimoniul-muzeului/expozitia-permanenta-in-aer-liber/gospodaria-afumati/). Folded metal cover, reddish joinery and a partly enclosed porch facing the small outbuilding in the [courtyard view](https://www.mapillary.com/app/?pKey=827483574792118&focus=photo) by rsandu. |
 | w277782507 | 2.18 to 3.58 | The [Afumați site plan](https://muzeul-satului.ro/wp-content/uploads/2022/10/afumati-copy.jpg) places this low [tiled kitchen](https://muzeul-satului.ro/wp-content/uploads/2022/10/DSC01820a.jpg) parallel to the main house. The junction of plaster and timber is approximate. |
 | w277782588 | 3.35 to 6.45 | [Soveja](https://muzeul-satului.ro/despre-noi/patrimoniul-muzeului/expozitia-permanenta-in-aer-liber/casa-soveja/). Seven posts and fretwork across the long face, paired shuttered windows, hipped roof. |
+| w537327573 | 3.16 to 6.92 | [Huțulă household](https://muzeul-satului.ro/despre-noi/patrimoniul-muzeului/expozitia-permanenta-in-aer-liber/sectorul-nou-gospodaria-hutuli/). Pale plaster, white trim, timber lattice around the southeast porch, hipped shingle roof. |
+| w525462874 | 2.36 to 3.57 | [Sebeșu de Jos wax press](https://muzeul-satului.ro/despre-noi/patrimoniul-muzeului/expozitia-permanenta-in-aer-liber/teasc-de-stors-ceara-sebesu-de-jos/). Open southwest end, pale rubble walls, timber gables, red tile. |
+
+## Huțulă household and Sebeșu de Jos wax press
+
+The [museum view of the press](https://muzeul-satului.ro/wp-content/uploads/2022/10/DSC_5336-e1641622533408.jpg) includes the cream wall and the low, covered log fence at the left. The [end view](https://muzeul-satului.ro/wp-content/uploads/2022/10/DSC05852.jpg) shows both windows. The [corner view](https://muzeul-satului.ro/wp-content/uploads/2022/10/DSC03777AA.jpg) links them to the [porch](https://muzeul-satului.ro/wp-content/uploads/2022/10/DSC03774A.jpg) on the right. The [western](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/16062/19/189685/300123) and [eastern](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/16062/19/189685/300124) tiles of Esri World Imagery Wayback show the near-square hip northwest of the narrow press, on the same side of the path. The neighbouring long roof northeast of the house belongs to a different structure. The [plaster estimate](spot-survey-arc-hutula.json) excludes the trim and wood. Heights follow the visible proportions of the 9.24 m southwest wall. The porch uses shallow joinery. The yard fence, roof vent and ornament are omitted.
+
+The [front view](https://muzeul-satului.ro/wp-content/uploads/2022/10/DSC_5338-e1641622518230.jpg) and [interior](https://muzeul-satului.ro/wp-content/uploads/2022/10/DSC_5339-e1641622498705.jpg) show the press uprights, firebox at left, whitewashed walls and visible rafters. The mapped front is 2.64 m wide and looks narrower than the reference. The equipment is compressed to fit that outline. The model keeps the [existing masonry estimate](spot-survey-arc-extended.json) and solid footprint. The opening is for viewing the exhibit from the path. Both buildings are outside the playable boundary.
 
 ## Hanul Galben
 

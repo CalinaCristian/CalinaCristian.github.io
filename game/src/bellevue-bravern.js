@@ -73,7 +73,7 @@ function frontage(mb,a,b,sign) {
     const point = u=>[a[0]+u*dx,a[1]+u*dz];
     const strip = (start,end,lo,hi,col,rows=0,panes=1)=>mb.wall(...point(start),...point(end),
         lo,hi,sign*dz/len,-sign*dx/len,col,0,panes/4,0,rows/2,rows ? 14*16+4 : -1);
-    return {len,strip};
+    return {len,strip,nx:sign*dz/len};
 }
 
 function windows(edge,start,end,lo,hi,frameCol,pane,rows,beams=false) {
@@ -155,27 +155,128 @@ function fitReturns(buildings,assembly,parts) {
     }
 }
 
+// The west plant has an open band under its slatted cover. Keep three
+// distinct elevations measured in the returns at 69.1, 70.8 and 72.3 m.
+// The 2021 survey and west views are described in bellevue-bravern.md.
+function plantBay(mb,ring,sign,h,lo,col) {
+    const sill = 11.3, equipment = 13, cap = h-.2;
+    const at = (u,v,y)=>{
+        const point = k=>(1-v)*((1-u)*ring[0][k]+u*ring[3][k])+v*((1-u)*ring[1][k]+u*ring[2][k]);
+        return [point(0),y,point(1)];
+    };
+    const flat = (y,tone,ny)=>mb.face4(at(0,0,y),at(0,1,y),at(1,1,y),at(1,0,y),tone,[0,ny,0]);
+    flat(sill,shadeRgb(col,.71),1);
+    flat(cap,shadow,-1);
+    const loop = (u,v,w,d,low,high,tone)=>{
+        const points = [[u,v],[u,v+d],[u+w,v+d],[u+w,v]].map(([s,t])=>{
+            const [x,,z] = at(s,t,0);
+            return [x,z];
+        });
+        for (let k=0;k<4;k++) frontage(mb,points[k],points[(k+1)%4],sign).strip(0,1,low,high,tone);
+    };
+    // Short internal equipment and a clear gap above it. The two end
+    // elevations have a smaller span and one fewer intermediate support.
+    loop(.16,.12,.68,.76,sill,equipment,shadow);
+    mb.face4(at(.16,.12,equipment),at(.16,.88,equipment),at(.84,.88,equipment),
+        at(.84,.12,equipment),metal,[0,1,0]);
+    for (const u of [.03,.97]) for (const v of [.03,.34,.66,.97])
+        loop(u-.006,v-.007,.012,.014,sill,cap,metal);
+    for (const v of [.03,.97]) for (const u of [.265,.5,.735])
+        loop(u-.006,v-.007,.012,.014,sill,cap,metal);
+    for (let k=0;k<4;k++) {
+        const edge = frontage(mb,ring[k],ring[(k+1)%4],sign);
+        for (let j=0;j<5;j++) {
+            const y = lo+(sill-lo)*j/5;
+            edge.strip(0,1,y,y+.04,shadeRgb(col,.72));
+            edge.strip(0,1,y+.04,lo+(sill-lo)*(j+1)/5,col);
+        }
+        edge.strip(0,1,cap,h,metal);
+    }
+}
+
+// Keep a continuous contact face. Pair the fine north–south slats into
+// wider bands to avoid subpixel striping and use the transverse seams on
+// the small screen. Each band replaces its area of the lid exactly.
+function screenLid(roof,inset,h,louvres) {
+    const [a,b,c,d] = louvres ? inset : [...inset.slice(1),inset[0]];
+    const at = (p,q,t)=>[p[0]+t*(q[0]-p[0]),h,p[1]+t*(q[1]-p[1])];
+    const add = (u,v,col)=>{
+        const p=at(a,d,u), q=at(b,c,u), r=at(b,c,v), s=at(a,d,v);
+        roof.faces.push([p,q,r],[p,r,s]);
+        roof.colours.push(col,col);
+    };
+    const n = louvres ? 35 : 5;
+    for (let j=0;j<n;j++) {
+        if (!louvres && j===n-1) {
+            add(j/n,1,metal);
+            break;
+        }
+        const t=(j+(louvres ? .57 : .96))/n;
+        add(j/n,t,louvres ? spandrel : metal);
+        add(t,(j+1)/n,louvres ? metal : spandrel);
+    }
+}
+
+// At the northeast corner the OSM return includes the balcony. Fit the
+// projection to the 1.23 m outer step. Keep the roof at the slab elevation.
+function cornerBalcony(mb,ring,sign,h,col) {
+    const [a,b,c,d] = ring.slice(4);
+    const t = Math.hypot(a[0]-b[0],a[1]-b[1])/Math.hypot(d[0]-c[0],d[1]-c[1]);
+    const foot = [c[0]+(d[0]-c[0])*t,c[1]+(d[1]-c[1])*t];
+    const front = frontage(mb,b,c,sign), end = frontage(mb,c,foot,sign);
+    const left = frontage(mb,a,b,sign), side = frontage(mb,foot,d,sign);
+    const back = frontage(mb,a,foot,sign), slab=h-.2;
+    left.strip(0,1,.18,7.2,stone);
+    front.strip(0,1,.18,7.2,stone);
+    frontage(mb,d,ring[0],sign).strip(0,1,7.2,h,frame);
+    for (const edge of [back,side]) {
+        for (const y of [7.2,10.5]) {
+            const top = Math.min(slab,y+3.3);
+            edge.strip(0,1,y,y+.22,metal);
+            windows(edge,0,1,y+.22,top,frame,glass,1);
+        }
+    }
+    side.strip(0,1,slab,h,metal);
+    for (const [y,ny,tone] of [[7.2,1,stone],[slab,-1,shadow]]) {
+        const at = p=>[p[0],y,p[1]];
+        mb.face4(at(a),at(b),at(c),at(foot),tone,[0,ny,0]);
+    }
+    for (const edge of [left,front,end]) {
+        edge.strip(0,1,slab,h,shadow);
+        edge.strip(0,1,h+.98,h+1.04,metal);
+    }
+    left.strip(0,1,h,h+.98,glass);
+    end.strip(0,1,h,h+.98,col);
+    for (let i=0;i<3;i++) {
+        front.strip(i/3,(i+.04)/3,h,h+.98,metal);
+        front.strip((i+.04)/3,(i+1)/3,h,h+.98,glass);
+    }
+}
+
 function podium(mb,b) {
     const {ring,h,bravern:part} = b, sign = Math.sign(ringArea(ring));
     const surveyed = WALL_TONES[b.sourceId];
-    const col = surveyed ? rgb(surveyed) : part.top ? rgb('#aca599') : spandrel;
-    for (const [k,segments] of b.assemblySurface.walls.entries()) {
+    const neutral = part.top ? rgb('#aca599') : spandrel;
+    const col = surveyed ? rgb(surveyed) : neutral;
+    if (part.louvres) plantBay(mb,ring,sign,h,part.faces[0],col);
+    else if (part.id==='w1474780180') cornerBalcony(mb,ring,sign,h,col);
+    else for (const [k,segments] of b.assemblySurface.walls.entries()) {
         if (!segments.length) continue;
         const lo = segments[0].y0;
         const edge = frontage(mb,ring[k],ring[(k+1)%ring.length],sign);
         const band = (bottom,top,tone)=>edge.strip(0,1,bottom,top,tone);
         if (part.top) {
-            const cap = h-.2, line = part.louvres ? 11.3 : cap;
-            band(lo,lo+.2,metal);
+            // The office brochure resolves just the long east panel and
+            // its lower shadow band. The west face is floodlit in other views.
+            const cap = h-.2;
+            const east = edge.nx>.99;
+            const base = lo+(east ? 1.2 : .2);
+            const panel = east ? col : neutral;
+            band(lo,base,east ? shadow : metal);
             const n = Math.round(edge.len/1.9);
             for (let j=0;j<n;j++) {
-                edge.strip(j/n,(j+.025)/n,lo+.2,line,shadeRgb(col,.64));
-                edge.strip((j+.025)/n,(j+1)/n,lo+.2,line,col);
-            }
-            if (part.louvres) for (let j=0;j<7;j++) {
-                const y = line+(cap-line)*j/7;
-                band(y,y+.27,shadow);
-                band(y+.27,line+(cap-line)*(j+1)/7,metal);
+                edge.strip(j/n,(j+.025)/n,base,cap,shadeRgb(panel,.64));
+                edge.strip((j+.025)/n,(j+1)/n,base,cap,panel);
             }
             band(cap,h,frame);
         } else {
@@ -184,7 +285,7 @@ function podium(mb,b) {
             if (lo<7.2) band(lo,7.2,stone);
             for (let y=Math.max(lo,7.2);y<h-.01;y+=3.3) {
                 const upper = Math.min(y+3.3,h);
-                if (edge.len<2 || part.levels===4) {
+                if (edge.len<2) {
                     band(y,upper-.12,col);
                     band(upper-.12,upper,metal);
                 } else {
@@ -206,9 +307,9 @@ function podium(mb,b) {
             return [x+a[0]+c[0],z+a[1]+c[1]];
         });
         const coping = roofMesh(ring,[inset],b.roofProfile,triangulate);
-        const screen = roofMesh(inset,[],b.roofProfile,triangulate);
-        roof.faces = [...coping.faces,...screen.faces];
-        roof.colours = [...coping.faces.map(()=>frame),...screen.faces.map(()=>metal)];
+        roof.faces = coping.faces;
+        roof.colours = coping.faces.map(()=>frame);
+        screenLid(roof,inset,h,part.louvres);
     }
     return roof;
 }

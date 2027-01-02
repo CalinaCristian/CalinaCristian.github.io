@@ -1,0 +1,37 @@
+{
+  "w39348395": {
+    "colour": "#e1dabf",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189695/300165",
+    "note": "Wolfgang Amadeus Mozart 37. Narrow warm ivory band on the upper south wall below the brown end hip at the right edge. Compare the narrow light return beyond the last stack in east oblique 47568 and the roof line in 4905. The brown pitch above and the pale roof of the building to the south are separate. Low-resolution estimate limited to the upper strip. Esri World Imagery Wayback release 12718 of 17 December 2026, acquisition date unknown."
+  },
+  "w39348394": {
+    "colour": "#efe8dc",
+    "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189694/300165",
+    "note": "Frédéric Chopin. Upper south wall on the street end of the red hipped wing immediately below the flat grey link in plan. Bright near-white band below the western portion of the red eave, above the shaded side yard and the next brown roof. Compare the much thinner edge in 4905. Sunlit and partly clipped, so the off-white estimate has low precision. Esri World Imagery Wayback release 12718 of 17 December 2026, acquisition date unknown."
+  },
+  "w39349668": {
+    "colour": "#c3b28e",
+    "source": "https://www.mapillary.com/app/?pKey=859502371445937&focus=photo",
+    "note": "West of Barbu Văcărescu, immediately south of the pediment of Mozart 20. Pale ochre upper wall around the small dark opening below the long snowy pitched roof at the rear of the gap to the right of the foreground villa. Also visible between that villa and the blue office in frame 186108873381396. The pitched roof, north end and separate setback from the road distinguish this block from the much nearer yellow villa. Trees screen the base. CC BY-SA 4.0. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w39349661": {
+    "colour": "#d3c8ac",
+    "source": "https://www.mapillary.com/app/?pKey=196610558957043&focus=photo",
+    "note": "Barbu Văcărescu 163, n2411468187. Cream plaster either side of the stair screen, to the left of the olive and pale metal balcony stack. Excludes the dark rendered plinth and separate block with two pairs of green balcony fronts farther south. The south gable is visible in 2573301519645890. CC BY-SA 4.0. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w545174772": {
+    "colour": "#d9d2bf",
+    "source": "https://www.mapillary.com/app/?pKey=772065930336887&focus=photo",
+    "note": "Verdi 1, east gable above the burgundy vehicle and just left of the bus shelter. Pale warm grey-cream render by the small square vents on the tall plain wall with red bargeboards. Compare the same three vents in 870926006822066. CC BY-SA 4.0. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w245495539": {
+    "colour": "#927c70",
+    "source": "https://www.mapillary.com/app/?pKey=772065930336887&focus=photo",
+    "note": "Short east-facing end in the courtyard between Barbu Văcărescu 163 and Verdi 1. Muted brown wall strip immediately to the right of the stacked windows on the upper levels, clear of the darker balcony fronts. The hipped roof and bare trees frame this recessed end in 870926006822066. Approximate value lifted for shade. Numbering on nearby OSM address pins conflicts. CC BY-SA 4.0. 2019-01, Mapillary contributor kaartcam."
+  },
+  "w39349662": {
+    "colour": "#cdb995",
+    "source": "https://www.mapillary.com/app/?pKey=876421226274943&focus=photo",
+    "note": "Rear of the vacant frontage south of Barbu Văcărescu 163. Warm buff plaster left of the upper dark window at the far side of the gap, immediately left of the brighter foreground gable with the glazed stair. In 2573301519645890 the same ochre wall and its white gabled return appear behind the tree. Distinct from the dark block behind the fence. Numbering on nearby OSM address pins conflicts. CC BY-SA 4.0. 2019-01, Mapillary contributor kaartcam."
+  }
+}

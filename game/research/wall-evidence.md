@@ -100,6 +100,12 @@ Run `node tools/osm/spot-wall-coverage.mjs --csv Tourist-walls.csv` to export on
 - [Pasajul Francez, Covaci 11 and Gabroveni 18 and 20](pasajul-francez.md)
 - [Votive wall and canopy at Sfântul Anton](anton-candles.md)
 - [Sfântul Dumitru Poștă belfry](dumitru-bells.md)
+- [Sfântul Dumitru 3, Jeonjuu and District 42](dumitru-restaurants.md)
+- [Stavropoleos bell tower and western gallery](stavropoleos-belfry.md)
+- [Blocul Tehnoimport and the Academiei setbacks](tehnoimport.md)
+- [Conservatory entrance and brick return](cismigiu-conservatory.md)
+- [11 Iunie garage](iunie-garage.md) and [the service yard by Piața Regina Maria](regina-service.md)
+- [Alley 111 in Bellevue](bellevue-alley111.md)
 - [Sfântul Dumitru Poștă church and entrance](dumitru-church.md)
 - [Pike Place, Seattle Center and Fremont](tourist-seattle-review.md)
 - [Fremont and Seattle Center heights and North 36th Street](seattle-visit-heights.md)
@@ -132,5 +138,10 @@ Run `node tools/osm/spot-wall-coverage.mjs --csv Tourist-walls.csv` to export on
 - [DN1 sheds and open concrete structure](otopeni-scale.md)
 - [Otopeni frontages on DN1 and Mărăști](otopeni-dn1.md)
 - [Cămin Artifex and the Politehnica station](grozavesti-sections.md)
+- [The Bărăției tower, footway and bookshop](baratia-gate.md)
+- [Coposu 1D and the turret facing Strada Bărăției](coposu-turret.md)
+- [The three houses on Puțul lui Zamfir](zamfir.md)
+- [Calea Plevnei 230 and the shop on Afluentului](grozavesti-plevnei-infill.md)
+- [Overlook Walk and the café above Alaskan Way](pike-overlook27.md)
 
 For the three central Bucharest skylines, request building ways and multipolygon building relations with geometry from [Overpass](https://overpass-api.de/) in the bounds given in [the extractor](../src/spots/tools/fetch-far-context.mjs). Run it with `--scene=buc-parliament`, `--scene=buc-old-town` or `--scene=cismigiu` and the documented buildings-only arguments. Each compressed file records its source date and bounds. Small distant buildings are omitted, outer contours simplified, and missing heights estimated by area. These silhouettes are outside the near-colour count.

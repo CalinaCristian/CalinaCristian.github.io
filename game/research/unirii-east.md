@@ -27,7 +27,7 @@ w178837516 and w246137419 (Sfânta Vineri 25) stay unchanged.
   has one storey and a 4 m profile (19830). The [rear building](https://catalogbucuresti.info/img/19832/60868.jpg)
   with the large numeral 8 has a 10 m profile (19832, P+2+M). Its pin
   touches the edge of the same outline and the catalogue notes a possible
-  extension. Neither height reliably describes the entire long footprint.
+  extension. The [later roof comparison](constantinescu-return.md) supports separate heights within the one footprint.
 - **General Ion Emanoil Florescu, w1071303666.** The [covered gate](https://catalogbucuresti.info/img/4070/14492.jpeg)
   sits beside [no. 21](https://catalogbucuresti.info/img/4070/14488.jpeg).
   Both profiles at that address (4070 and 4071) place their pins in

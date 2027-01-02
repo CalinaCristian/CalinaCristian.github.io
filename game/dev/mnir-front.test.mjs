@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Vector3, Raycaster } from '../vendor/three.module.min.js';
+import { Box3, Vector3, Raycaster } from '../vendor/three.module.min.js';
 import { LANDMARKS, buildLandmark } from '../src/landmarks.js';
 import { P } from '../src/landmarks/footprints.js';
 import { pts } from '../src/landmarks/kit.js';
-import { museumDatum, museumRecess, museumWalk } from '../src/landmarks/mnir-front.js';
+import { museumDatum, museumFoundation, museumRecess, museumWalk } from '../src/landmarks/mnir-front.js';
 import { Ground } from '../src/spots/ground.js';
 
 const lm=LANDMARKS.find(l=>l.id==='mnir');
@@ -64,6 +64,20 @@ test('Pavement and physical floors meet the drawn treads on the sloping, rotated
         assert.ok(Math.abs(ground.terrainHeightAt(...pt(x,-55))-y-h)<.001);
         assert.ok(Math.abs(1-first(x,1,-55,0,-1,0)-h)<.002);
     }
+});
+
+test('Only the buried museum base extends to meet the low end of Calea Victoriei',()=>{
+    const ground=new Ground(),ctx={ground,ll:()=>({x:0,z:0})};
+    ground.mod((x,z)=>-.008*mesh.worldToLocal(new Vector3(x,0,z)).z);
+    const y=museumDatum(ctx,lm),foundationY=museumFoundation(ctx,lm,y);
+    assert.ok(Math.abs(foundationY+(.008*(42.5+27.87)+.061))<.005);
+    const slope=buildLandmark(lm,{foundationY});
+    const before=new Box3().setFromObject(mesh),after=new Box3().setFromObject(slope.mesh);
+    assert.ok(Math.abs(before.min.y+.45)<1e-5);
+    assert.ok(Math.abs(after.min.y-foundationY)<1e-5);
+    assert.equal(after.max.y,before.max.y);
+    assert.equal(slope.triangles,triangles);
+    assert.deepEqual(slope.collision,collision);
 });
 
 test('Street ornament stays in the museum batch and dome finials match the mapped drums',()=>{

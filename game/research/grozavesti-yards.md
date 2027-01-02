@@ -4,6 +4,8 @@ The game retains its packed OSM footprints and courtyard rings. The entries belo
 
 ## Șoseaua Grozăvești 9
 
+The [Carol I design sheet and gate survey](grozavesti-carol.md) supersede the early 12.7 m estimate below. The current model uses 14.95 m for C1 and adds the yard-facing return and covered walk.
+
 [OSM changeset 194048971](https://www.openstreetmap.org/changeset/194048971) on 30 December 2026 identifies the [school grounds](https://www.openstreetmap.org/way/1598817580), [two-storey main building with a mansard](https://www.openstreetmap.org/way/80036986/history/3) and [single-storey annex](https://www.openstreetmap.org/way/312139189/history/3). The [school plan](https://ctcarol.ro/wp-content/uploads/2019/10/PAS-2015-2020-CT-Carol-I-revizuit-sept-2019.pdf#page=25) describes the secondary site and its workshop. Assignment of the workshop to the larger detached body is inferred. The newer trace differs by several metres in places. Moving these footprints independently of their neighbours would change the schoolyard.
 
 - [Main elevation, kaartcam, 20 January 2019](https://www.mapillary.com/app/?pKey=462867984807746&focus=photo). The gap between the decks shows two groups of three upper arched lights, narrower openings at centre and blind bays at the ends. The roofline is partly hidden. The model estimates a 9 m eave and 3.7 m roof rise. The west face is specific to edge 7.

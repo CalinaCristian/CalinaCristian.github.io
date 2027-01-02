@@ -6,6 +6,7 @@ import { GeoBatch, polyArea } from '../kit.js';
 import { sourceRecord, sourceBuildingProfile, triangulateSource } from '../source-buildings.js';
 import { roofMesh } from '../../building-roofs.js';
 import { spotWallColour } from '../wall-review.js';
+import { schoolElevation } from './arcul-school.js';
 
 const plans = {
     w162545115: [4,244.84,-84.6,17.1,9,villa],
@@ -35,8 +36,9 @@ const mixed = new Set(['w580708746','w384221086']);
 
 function matches(b) {
     const plan = plans[b.id];
-    if (!plan || b.h!=null || b.part || b.hasParts || b.holes?.length ||
+    if (b.h!=null || b.part || b.hasParts || b.holes?.length ||
         b.minH!=null || b.minLv!=null || b.roofTags || b.roof || b.roofH!=null || b.rc || b.shop || b.amenity) return false;
+    if (!plan) return !!schoolElevation(b);
     const [n,area,x,z,height] = plan;
     if (mixed.has(b.id) && (b.c || b.mat)) return false;
     if (height) {
@@ -114,9 +116,10 @@ export function prepareArcHomes(ctx) {
                 sections.push({ring, h});
                 return eave;
             }
-            plans[b.id][5]({batch, solid, p:b.poly, col:spotWallColour(b), datum:r.datum, painter:ctx.painter,
-                parked, ways:ctx.data.ways, roads:ctx.roads,
-                bottom:r.bottom-r.datum, height:r.height, sections});
+            const build = plans[b.id]?.[5] ?? schoolElevation(b);
+            build({batch, solid, p:b.poly, col:spotWallColour(b), datum:r.datum, painter:ctx.painter,
+                parked, ways:ctx.data.ways, roads:ctx.roads, ground:ctx.ground,
+                bottom:r.bottom-r.datum, height:r.height, sections},wall);
             const group = batch.build('arc-'+b.id,{matOverrides});
             group.userData.sourceId = b.id;
             ctx.add(group);

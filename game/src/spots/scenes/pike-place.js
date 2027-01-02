@@ -18,8 +18,14 @@ import { seaActivity, seaWheel, seaBackdrop, signAtlas } from './sea-common.js';
 import { coinDrop } from '../coin-drop.js';
 import {prepareSourceContext,addSourceContext} from '../source-context.js';
 import { SURVEY, profile, gradeStreets, gradeWesternEastBank, marketRoadOptions } from './pike-place-streets.js';
-import { marketWestMaterial, prepareWestSide, westFaceDressing, westSideSigns } from './pike-place-westface.js';
+import { marketWestMaterial, prepareWestSide, westFaceDressing } from './pike-place-westface.js';
+import { prepareHeritage } from './pike-heritage.js';
+import { prepareHarborSteps } from './pike-harbor-steps.js';
 import { skyBridge, SKYBRIDGE_ID } from './pike-place-skybridge.js';
+import { prepareParkShelters } from './pike-park-shelters.js';
+import { prepareOverlook, buildOverlook } from './pike-overlook.js';
+import { prepareMarketFront, buildMarketFront } from './pike-marketfront.js';
+import { prepareGarageLink, buildGarageLink } from './pike-garage.js';
 import { prepareLower, buildLower, GUM } from './pike-place-lower.js';
 import { prepareHalls, buildHalls, HALLS } from './pike-place-market.js';
 import { buildShopSigns } from './pike-place-shops.js';
@@ -31,7 +37,6 @@ import { marketFloors, floorWalls } from './pike-place-floors.js';
 import { buildFishToss } from './pike-place-fish.js';
 import { farmTables } from './pike-farm-tables.js';
 import { prepareFacades, buildFacades, FACADE_IDS } from './pike-place-facades.js';
-import { shopPane, shopPaneMaterial } from '../shop-pane.js';
 import { horizonCuller, solidShells, onRenderCamera, distanceHide, boxDistanceHide } from '../frame-budget.js';
 
 // ---------------------------------------------------------------------------- street profile (OSM centrelines; levels surveyed: pike-place-streets.js)
@@ -252,33 +257,20 @@ function buildArcade(ctx, tables, names = []) {
     ctx.lampPoints.push(...lamps.filter((_, i) => i % 5 === 2).map((l) => ({ x: l.x, z: l.z, y: l.y - 3.1, h: 3.0, noPost: true })));
 }
 
-// ---------------------------------------------------------------------------- the original Starbucks (1912 Pike Place, Soames-Dunn Building)
+// The physical store is cut into its host by buildFacades. Anchor the queue
+// at that same threshold. Retain a street projection if a future extract
+// changes the host and falls back to ordinary storefronts.
 function buildStarbucks(ctx) {
-    const grp = new THREE.Group(); grp.name = 'original-starbucks';
-    const d = distPolyline(STARBUCKS.x, STARBUCKS.z, PIKE_PLACE), ux = STARBUCKS.x - d.cx, uz = STARBUCKS.z - d.cz, ul = Math.hypot(ux, uz) || 1;
-    const fx = -ux / ul, fz = -uz / ul, yaw = Math.atan2(fx, fz);
-    // on its building line: where the line from the street to the mapped shop meets the footprint that holds it
-    let face = 6.0; { const host = ctx.data.buildings.find((bd) => bd.k !== 'roof' && !bd.part && inPoly(STARBUCKS.x, STARBUCKS.z, bd.poly)), dx = ux / ul, dz = uz / ul;
-        if (host) { let best = 1e9; for (let i = 0; i < host.poly.length; i++) { const [ax, az] = host.poly[i], [bx, bz] = host.poly[(i + 1) % host.poly.length], ex = bx - ax, ez = bz - az, den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
-            const t = ((ax - d.cx) * ez - (az - d.cz) * ex) / den, q = ((ax - d.cx) * dz - (az - d.cz) * dx) / den; if (t > 0 && q >= 0 && q <= 1 && t < best) best = t; } if (best < 30) face = best; } }
-    const x = d.cx + ux / ul * face, z = d.cz + uz / ul * face, y = ctx.ground.heightAt(x - ux / ul * 1.2, z - uz / ul * 1.2);
-    // storefront: dark brown wood frame, big windows, transom; 2-storey building above it is the OSM extrusion
-    const b = new GeoBatch(), rx = Math.cos(yaw), rz = -Math.sin(yaw);
-    b.box(x, y, z, 6.2, 3.25, 0.3, '#4a2c1e', 'wood', yaw);
-    for (const u of [-1.9, 1.9]) {
-        shopPane(ctx, b, x + rx * u + fx * .185, y + .6, z + rz * u + fz * .185, yaw, 1.9, 2.3, 0);
-        b.box(x + rx * u + fx * .20, y + 2.4, z + rz * u + fz * .20, 1.9, .065, .06, '#4a2c1e', 'wood', yaw);
+    const { x, z, fx, fz, yaw } = ctx.extras.pike1912 || projectedDoor(ctx);
+    function projectedDoor(ctx) {
+        const d = distPolyline(STARBUCKS.x, STARBUCKS.z, PIKE_PLACE), ux = STARBUCKS.x - d.cx, uz = STARBUCKS.z - d.cz, ul = Math.hypot(ux, uz) || 1;
+        const fx = -ux / ul, fz = -uz / ul, yaw = Math.atan2(fx, fz);
+        // on its building line: where the line from the street to the mapped shop meets the footprint that holds it
+        let face = 6.0; { const host = ctx.data.buildings.find((bd) => bd.k !== 'roof' && !bd.part && inPoly(STARBUCKS.x, STARBUCKS.z, bd.poly)), dx = ux / ul, dz = uz / ul;
+            if (host) { let best = 1e9; for (let i = 0; i < host.poly.length; i++) { const [ax, az] = host.poly[i], [bx, bz] = host.poly[(i + 1) % host.poly.length], ex = bx - ax, ez = bz - az, den = dx * ez - dz * ex; if (Math.abs(den) < 1e-9) continue;
+                const t = ((ax - d.cx) * ez - (az - d.cz) * ex) / den, q = ((ax - d.cx) * dz - (az - d.cz) * dx) / den; if (t > 0 && q >= 0 && q <= 1 && t < best) best = t; } if (best < 30) face = best; } }
+        return { x: d.cx + ux / ul * face, z: d.cz + uz / ul * face, fx, fz, yaw };
     }
-    b.box(x + fx * 0.16, y, z + fz * 0.16, 1.3, 2.4, 0.06, '#2b1a12', 'wood', yaw);
-    b.box(x + fx * .198, y + .78, z + fz * .198, .94, 1.38, .012, '#1f3237', 'glass', yaw);
-    b.box(x + rx * .54 + fx * .228, y + .92, z + rz * .54 + fz * .228, .035, .31, .052, '#bb9659', 'metal', yaw);
-    grp.add(b.build('starbucks-front', { matOverrides: { 'pp-shop': shopPaneMaterial() } }));
-    // Street View: a pale band along the canopy's edge over the front with the name in plain dark capitals
-    const word = signBoard('S T A R B U C K S', 5.6, 0.6, { bg: '#f1ede2', fg: '#2a2a2a', depth: 0.06, font: (s) => `800 ${s}px "Helvetica Neue", Arial, sans-serif`, glow: 0.05, night: 0.9 });
-    word.position.set(x + fx * 2.45, y + 3.42, z + fz * 2.45); word.rotation.y = yaw; grp.add(word);
-    ctx.add(grp);
-    // queue along the sidewalk (front = door), going south-east down Pike Place
-    const t = alongPolyline(PIKE_PLACE, 0); void t;
     const along = [-(PIKE_PLACE[12][0] - PIKE_PLACE[11][0]), -(PIKE_PLACE[12][1] - PIKE_PLACE[11][1])]; const al = Math.hypot(...along);
     const qx = along[0] / al, qz = along[1] / al;
     const line = [[x + fx * 0.9, z + fz * 0.9], [x + fx * 0.9 + qx * 9, z + fz * 0.9 + qz * 9]];
@@ -293,7 +285,7 @@ const STEINBRUECK_Y = -5.7;
 function benchFoot(x, z) { return 1 - smooth(-4, 0, (x + 277) * 0.692 - (z + 83) * 0.721); }
 // The two poles (James Bender, 1984) at their OSM nodes: "Farmer's Pole" n3211770167 (50 ft) and the untitled Haida-style
 // pole n3211770169 (no height mapped: the same height is an estimate) — stylised, no reproduced carving
-function buildSteinbrueck(ctx) {
+function buildSteinbrueck(ctx, drawShelters) {
     const b = new GeoBatch(), g = ctx.ground;
     for (const [x, z, h, sd] of [[-297.6, -110.4, 15.2, 3], [-320.3, -130.7, 15.2, 8]]) { totemPole(b, x, g.heightAt(x, z), z, h, 0.5, { seed: sd }); ctx.circle(x, z, 0.5, h); }
     // the park is a lid on the bluff: where its edge drops to the slope below (its west wall over Western Ave, the south-east
@@ -306,6 +298,7 @@ function buildSteinbrueck(ctx) {
                 if (drop > 1.5) { const p = [x - nx * 0.35, z - nz * 0.35]; if (!run) runs.push(run = []); if (!run.length || Math.hypot(p[0] - run[run.length - 1][0], p[1] - run[run.length - 1][1]) > 0.05) run.push(p); } else run = null; }
         }
         const rb = new GeoBatch(), yAt = (x, z) => g.heightAt(x, z);
+        drawShelters(rb);
         for (const r of runs) { if (r.length < 2) continue; railing(rb, r, yAt, { h: 1.07 });
             for (let i = 1; i < r.length; i++) { const [ax, az] = r[i - 1], [bx, bz] = r[i], L = Math.hypot(bx - ax, bz - az) || 1; ctx.collider({ wall: true, ax, az, bx, bz, y0a: yAt(ax, az) - 1, y1a: yAt(ax, az) + 1.3, y0b: yAt(bx, bz) - 1, y1b: yAt(bx, bz) + 1.3, nx: (bz - az) / L, nz: -(bx - ax) / L }); } }
         ctx.add(rb.build('steinbrueck-rail')); ctx.extras.steinbrueckRail = runs.reduce((a, r) => a + r.length, 0);
@@ -365,14 +358,23 @@ export default {
         // panoramas at 1st Ave x Pike St (tT8x8F7kggeRi_KoY1vLng, looking 235° / 265°) show the corner open
         ctx.exclude.push([[-42, -10], [-14, -10], [-8, 14], [-42, 14]]);
         prepareLower(ctx); prepareHalls(ctx); prepareFacades(ctx);
+        const drawShelters = prepareParkShelters(ctx);
+        const overlook = prepareOverlook(ctx);
+        const marketFront = prepareMarketFront(ctx,overlook);
+        const garage = prepareGarageLink(ctx,overlook);
         // (r3-sea-spots-b-5) the Pike Place Market Parking garage (w184870422, building=parking amenity=parking) took the
         // generic shop ground floor (amenity on a tall urban volume), so its long Western Ave wall read as shopfront glazing;
         // panorama iFZRr4o9WP2yFdlbuLUkeQ shows a garage wall there. The parking style stays (building=parking).
         { const gp = ctx.data.buildings.find((b) => b.id === 'w184870422'); if (gp && gp.k === 'parking') delete gp.amenity; }
-        const westStyle = prepareWestSide(ctx); // (r3-sea-spots-b-5) Western Ave west side, Market Place One / Two (pike-place-westface.js)
+        const heritage = prepareHeritage(ctx);
+        const harbor = prepareHarborSteps(ctx);
+        const westStyle = prepareWestSide(ctx, heritage);
         ctx.roadOpts = marketRoadOptions(ctx.terrainOpts.innerStep);
-        ctx.osmBackdrop({ paint: {}, shopStyle: 'bucshop', streetTreeOpts: { spacing: 14, prob: 0.5, kinds: ['primary', 'secondary', 'tertiary'] }, lampOpts: { kinds: ['primary', 'secondary', 'tertiary'] }, style: (b) => westStyle(b) || (/hotel|apartments/.test(b.k) && (b.h || 0) < 25 ? 'brick' : buildingStyle(b, true)) });
+        ctx.osmBackdrop({ paint: {}, shopStyle: 'bucshop', streetTreeOpts: { spacing: 14, prob: 0.5, kinds: ['primary', 'secondary', 'tertiary'] }, lampOpts: { kinds: ['primary', 'secondary', 'tertiary'] }, style: (b) => b.id===harbor?.id ? 'industrial' : westStyle(b) || (/hotel|apartments/.test(b.k) && (b.h || 0) < 25 ? 'brick' : buildingStyle(b, true)) });
         buildGlobeLamps(ctx);
+        if (overlook) buildOverlook(ctx,overlook,!!garage);
+        if (garage) ctx.extras.garageLink = buildGarageLink(ctx,garage);
+        if (marketFront) ctx.extras.marketFront = buildMarketFront(ctx,marketFront);
         { const W = profile(SURVEY.western); skyBridge(ctx, { roadYAt: (x, z) => W.at(x, z).y }); } // the green truss over Western Ave (sea-spots-a-13)
         const P = ctx.painter;
         P.line(PIKE_PLACE, 17, '#a39e93', 'slab'); P.line(PIKE_PLACE, 9.2, '#8c4b39', 'brick', { cap: 'butt' }); // (under the street geometry, roads.js)
@@ -409,13 +411,15 @@ export default {
         }
         const tables = farmTables();
         buildHalls(ctx, { line: PIKE_PLACE, at: ppAt }, tables);
-        { const W = profile(SURVEY.western); ctx.extras.westFace = westFaceDressing(ctx, W); ctx.extras.westSideSigns = westSideSigns(ctx, W); } // colonnade + lettering, PARKING sign
+        ctx.extras.westFace = westFaceDressing(ctx, profile(SURVEY.western));
+        ctx.extras.heritage = heritage?.finish();
+        ctx.extras.harborSteps = harbor?.finish();
         buildFacades(ctx, { at: ppAt }, { low: HALL_IDS, tables }); // each market building's own front
         buildArcade(ctx, tables);
         tables.disposeTemplates();
         // every mapped business at its own frontage; the hero storefronts below carry their own signs
         const doyle = buildDoyle(ctx), thompson = buildThompson(ctx);
-        buildShopSigns(ctx, { skip: (p) => doyle?.has(p.id) || thompson?.(p) || (/starbucks/i.test(p.name) && Math.hypot(p.x - STARBUCKS.x, p.z - STARBUCKS.z) < 12) || /^(Pike Place Fish Market|Market Theater|Ghost Alley Espresso)$/.test(p.name),
+        buildShopSigns(ctx, { skip: (p) => marketFront?.shops.has(p.id) || (overlook && p.name===overlook.coffee.name) || doyle?.has(p.id) || thompson?.(p) || (/starbucks/i.test(p.name) && Math.hypot(p.x - STARBUCKS.x, p.z - STARBUCKS.z) < 12) || /^(Pike Place Fish Market|Market Theater|Ghost Alley Espresso)$/.test(p.name),
             // awnings along Pike Place and Pike St (Street View: green-and-white stripes on the Corner Market and the Sanitary Market)
             awning: (W) => { const mx = (W.ax + W.bx) / 2, mz = (W.az + W.bz) / 2; if (HALL_IDS.has(W.host.id) || (FACADE_IDS.has(W.host.id) && !/^(w206858876|w206858888)$/.test(W.host.id)) || /^(w1190291980|w231360587)$/.test(W.host.id) || Math.min(distPolyline(mx, mz, PIKE_PLACE).d, distPolyline(mx, mz, PIKE_ST).d) > 17) return null;
                 return /^(w206858876|w206858888)$/.test(W.host.id) ? 'stripe' : ['#2f5a44', '#7a2e1d', '#1f3a52', '#3b3b3b'][Math.abs(Math.round(mx * 7 + mz * 3)) % 4]; } });
@@ -424,7 +428,7 @@ export default {
         const fish = buildFishToss(ctx, { line: PIKE_PLACE, seaActivity }); // Pike Place Fish Market: the everyday toss + the catch challenge (pike-place-fish.js)
         const sb = buildStarbucks(ctx);
         ctx.extras.starbucksCoffee = addStarbucksCoffee(ctx, sb); // (owner, 2026-11-15) the first Starbucks: stand in its line, get a name on the cup
-        buildSteinbrueck(ctx);
+        buildSteinbrueck(ctx, drawShelters);
         // Elliott Bay view: the Great Wheel at Pier 57 (≈ 370 m south of MarketFront)
         { const w = ctx.ll(47.60617, -122.3425), wh = seaWheel(w.x, -33.5, w.z, -0.35, { spin: true }); ctx.add(wh.group); ctx.onUpdate((dt, s) => wh.update(dt, s.nightK, s.t)); }
         // the city + bay context: downtown towers beyond the OSM extract, ferries on the Bainbridge run, port cranes, the Olympics
@@ -440,7 +444,7 @@ export default {
             ctx.extras.horizonCull = cull.stats; ctx.extras.trunkLod = far.stats; ctx.extras.plantLod = flora.stats; onRenderCamera(ctx.scene, (cam) => { cull.update(cam); far.update(cam); flora.update(cam); }); });
         ctx.extras.seaBackdrop = seaBackdrop(ctx, { clear: 330, needle: true, towers: false, bay: false, eyeY: 1.6 });
         // MarketFront viewpoint railing
-        { const b = new GeoBatch(); railing(b, [[-268, -98], [-262, -72], [-250, -50], [-238, -36]], (x, z) => g.heightAt(x, z)); ctx.add(b.build('marketfront-rail')); }
+        if (!marketFront) { const b = new GeoBatch(); railing(b, [[-268, -98], [-262, -72], [-250, -50], [-238, -36]], (x, z) => g.heightAt(x, z)); ctx.add(b.build('marketfront-rail')); }
         // 1st Ave traffic (Pike Place itself is car-free)
         const firstAve = FIRST_AVE;
         addTraffic(ctx, { lanes: [{ pts: offsetPolyline(firstAve, 3.2), n: 4, speed: 8.5 }, { pts: offsetPolyline([...firstAve].reverse(), 3.2), n: 4, speed: 8.5 }] });

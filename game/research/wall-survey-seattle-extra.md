@@ -11,7 +11,7 @@
 
 ### The Bravern rooftop enclosure
 
-Keep [w1474780188](https://www.openstreetmap.org/way/1474780188) open. The [DCI Engineers evening view](https://www.dci-engineers.com/uploads/projects/_carouselGallery/The20Bravern207_s.jpg) shows a small vertical panel on the narrow enclosure east of the larger louvred cap behind the former Neiman Marcus roof. In the 1468 × 1043 photograph the visible strip spans approximately x 554–586 and y 805–818. Strong warm lighting gives the panel an ochre cast. The foreground roof obscures the panel in the [daylight view](https://commons.wikimedia.org/wiki/File:The_Bravern_Building_2_and_The_Bravern_-_North_Tower.jpg). Neither view establishes the diffuse wall colour to use during the day.
+The west face of [w1474780188](https://www.openstreetmap.org/way/1474780188) remains unresolved. The [DCI Engineers evening view](https://www.dci-engineers.com/uploads/projects/_carouselGallery/The20Bravern207_s.jpg) shows a small vertical panel on the narrow enclosure east of the larger louvred cap behind the former Neiman Marcus roof. In the 1468 × 1043 photograph the visible strip spans approximately x 554–586 and y 805–818. Strong warm lighting gives the panel an ochre cast. The foreground roof obscures the panel in the [daylight view](https://commons.wikimedia.org/wiki/File:The_Bravern_Building_2_and_The_Bravern_-_North_Tower.jpg). Neither view establishes the diffuse wall colour to use during the day. A [subsequent observation](wall-survey-bellevue-16.md) resolves the east face separately.
 
 ## Structures without an independent building façade
 

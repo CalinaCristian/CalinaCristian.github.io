@@ -24,7 +24,7 @@ test('Seattle canopy supports leave the mapped Space Needle approach open', () =
     const ctx = { data, ground: { heightAt: () => 0 }, skipBuildings: new Set(),
         circle(x, z) { collisions.push({ x, z }); }, add() {} };
     for (const id of ['w241876407', 'w394260006', 'w394260012']) assert.ok(glassCanopy(ctx, id, posts));
-    assert.ok(posts.length > 20);
+    assert.equal(posts.length,8, 'four kerb columns and four supports along the west walk');
     assert.deepEqual(collisions, posts);
     for (const [i, { x, z }] of posts.entries()) {
         assert.ok(distPolyline(x, z, path).d >= 1.2, 'post blocks the footway');

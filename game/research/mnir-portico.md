@@ -19,7 +19,11 @@ building’s local Z axis. Eleven equal openings give the ten shaft axes.
 The landing and column bases collide separately from the main wall.
 The stair treads share their geometry with walkable floors in the Old Town
 visit. The paving slopes to the south. The lowest courses are buried at
-the high end.
+the high end. On the flat driving map the buried course reaches 45 cm
+below the origin. In Old Town the pavement near the southern pavilion
+reaches about 56 cm below the stair datum. The base follows the lowest
+sampled height with 6 cm of overlap. The tops of the steps, walls and
+pavilions are unchanged.
 
 The local centres of [427](https://www.openstreetmap.org/way/657426427)
 and [437](https://www.openstreetmap.org/way/657426437) locate the main

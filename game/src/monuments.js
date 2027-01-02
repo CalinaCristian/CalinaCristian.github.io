@@ -8,6 +8,7 @@
 // skipped (MONUMENT_LANDMARK_OWNED + any small landmark disc at the place). Nothing is placed on a carriageway, in a
 // tram's swept body, inside a building or in water; such records are reported, never moved.
 import { MONUMENT_SOURCES, MONUMENT_NOT_FREESTANDING } from './monument-sources.js';
+import { avenuePlaza } from './bellevue-avenue-plaza.js';
 
 // names (lower case, as tagged) of monuments that landmarks.js builds itself: extend when a landmark is added
 const MONUMENT_LANDMARK_OWNED = ['lascăr catargiu', 'monumentul eroilor aerului', 'monumentul aerului'];
@@ -59,6 +60,11 @@ export function emitMonuments(env) {
         if (done.some(d => Math.hypot(d.x - m.x, d.z - m.z) < 1.6)) { out.skipped.push({ ...rec, reason: 'duplicate-position' }); continue; }
         const r = MONUMENT_MODEL.colliderM[m.form] || 0.9, why = env.blocked(m.x, m.z, r);
         if (why) { out.skipped.push({ ...rec, reason: why }); continue; }
+        if (avenuePlaza(env,m,rec)) {
+            done.push(m);
+            out.placed.push({ ...rec, totalM:4.46, heightSource:'estimate', model:'avenue-plaza' });
+            continue;
+        }
         const subj = MONUMENT_SUBJECT[m.id], total = m.heightM > 0 ? m.heightM : subj?.heightM > 0 ? subj.heightM : MONUMENT_MODEL.totalM[m.form];
         build(env, subj ? { ...m, form: subj.form } : m, total);
         env.addCollider(m.x, m.z, r, Math.min(total, 4), rec);

@@ -123,8 +123,8 @@ export async function buildFacadeDetail(ctx) {
     // reads those builders' contents: until then (passages, shops, trees) the builders are only appended to, and the
     // splice shifts what was appended after each range, as it did here
     {
-        // Skybridge's porte-cochère has an open underside and individual columns.
-        const sourceBodies=bRecs.filter(b=>!b.skip&&!b.skybridgeEntrance&&b.passages?.length),unique=new Map();
+        // The two surveyed hotel drives have open undersides and individual columns.
+        const sourceBodies=bRecs.filter(b=>!b.skip&&!b.skybridgeEntrance&&!b.hiltonEntrance&&b.passages?.length),unique=new Map();
         for(const b of sourceBodies)for(const p of b.passages)unique.set(p.key,p);
         const interior=passageInterior([...unique.values()],sourceBodies.map(b=>({...b,h:b.roofProfile?.eavesM??b.h})));
         for(const w of interior.walls){const c=cellOf((w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2);c.solid.wall(...w.a,...w.b,w.y0,w.y1,...w.normal,rgb('#8e9190'));}
@@ -400,26 +400,38 @@ export async function buildFacadeDetail(ctx) {
     // let a primary-street face win) do not apply, and the anchor's own edge counts as a front even without a street
     // within reach of the normal test (it still may not face an adjoining building)
     function addUnitSign(b, x, z, text, kind, poiIndex = -1, anchored = false) {
-        if (poiIndex >= 0 && poiIndex === independentFlorist) return;
+        if (poiIndex >= 0 && poiIndex === independentStand) return;
         const source = { poiIndex, building: b.i, text, kind };
         const skipped = status => { fasciaLayoutAudit.push({ ...source, status, x, z }); };
         if (b.skip && !b.landmarkUnitSigns) return skipped('separate-building-model');
         if (b.cv) return skipped('cv-building');
         if ((b.minH || 0) > 0.5 || b.h < 3) return skipped('no-ground-floor');
+        if (b.kineticPlaque && text === 'kinetic') {
+            // The west podium face already carries the shop's raised lettering.
+            const { x,z,nx,nz,width,height,centreY } = b.kineticPlaque;
+            const y = centreY - height / 2;
+            fasciaLayoutAudit.push({ ...source, status:'placed', lettering:text, original:{ x,z,width },
+                x,z,nx,nz,width,height,y,plaque:true });
+            facadeBoards.push(facadeSignBoard(x,z,nz,-nx,width,y,y+height,text));
+            signedSpots.push([x,z,y]); unitSigns++;
+            return;
+        }
         const market = b.marketPlaque && text === 'MINI MARKET';
         const aghires = b.aghiresPlaque && text === 'Shop&Go';
         const salon = text === 'Hair Story by Amelie' ? b.mantuleasaPlaque :
             text === 'La Magie Beauty Salon' ? b.salonPlaque : null;
-        const hotel = b.skybridgeEntrance && poiIndex === b.poiSign ? b.skybridgeEntrance : null;
+        const hotel = poiIndex === b.poiSign ? b.skybridgeEntrance || b.hiltonEntrance || b.guestPlaque || b.exotiquePlaque : null;
         const primus = text === 'Primus auto - Volvo' && b.primusPlaque;
+        const bakery = poiIndex === b.poiSign && text === 'Covrigi Calzi' && b.covrigiUnit?.covrigiPlaque;
         const clinic = poiIndex === b.poiSign && (distId === 'pipera' ? b.aviatieiPlaque :
             distId === 'romana' && b.monetarieiPlaque);
-        if (aghires || market || salon || hotel || primus || clinic) {
-            const { x, z, nx, nz, width, height, centreY } = aghires ? b.aghiresPlaque : market ? b.marketPlaque : salon || hotel || primus || clinic;
-            const lettering = aghires ? 'Shop & Go' : market ? 'Mini Market' : hotel ? 'SKYBRIDGE' : primus ? 'VOLVO' : clinic ? clinic.lettering : text;
-            const bg = aghires ? '#303139' : market ? '#f7f5ed' : hotel ? '#42463e' : primus ? primus.blue : clinic ? clinic.bg : '#87603b';
-            const fg = aghires ? '#f8f7ef' : market ? '#bf3032' : hotel || primus || clinic ? '#fffdf4' : '#ffedc6';
-            const s = signs.get(lettering, bg, fg, null, false, !clinic?.singleLine);
+        const coposu = b.coposuLabels?.get(text);
+        if (aghires || market || salon || hotel || primus || clinic || bakery || coposu) {
+            const { x, z, nx, nz, width, height, centreY } = aghires ? b.aghiresPlaque : market ? b.marketPlaque : salon || hotel || primus || clinic || bakery || coposu;
+            const lettering = aghires ? 'Shop & Go' : market ? 'Mini Market' : hotel ? hotel.lettering || 'SKYBRIDGE' : primus ? 'VOLVO' : clinic ? clinic.lettering : text;
+            const bg = aghires ? '#303139' : market ? '#f7f5ed' : hotel ? hotel.bg || '#42463e' : primus ? primus.blue : clinic ? clinic.bg : bakery ? '#1b5b82' : coposu?.bg || '#87603b';
+            const fg = aghires ? '#f8f7ef' : market ? '#bf3032' : hotel || primus || clinic ? hotel?.fg || '#fffdf4' : coposu?.fg || '#ffedc6';
+            const s = signs.get(lettering, bg, fg, null, false, !bakery && !clinic?.singleLine);
             if (!s) return skipped('atlas-full');
             const hh = Math.min(height, width / s.aspect), y = centreY - hh / 2;
             addSignQuad(cellOf(x, z), x, z, Math.atan2(nx, nz), 1, width, hh, centreY, s, 0);
@@ -464,7 +476,12 @@ export async function buildFacadeDetail(ctx) {
         const s = signs.get(lettering, bs[0], bs[1], bs[2], false, true);
         if (!s) return skipped('atlas-full');
         const { ax, az, bx, bz, L, nx, nz } = best, tx = (bx - ax) / L, tz = (bz - az) / L;
+        const arcade = best.k === 7 && !anchored && b.arcadeLettering?.(text,L);
         let w = Math.min(6.5, L - 0.8), hh = Math.min(0.7, w / s.aspect); w = Math.min(w, hh * s.aspect);
+        if (arcade) {
+            w=Math.min(w,arcade.width); hh=Math.min(.347,w/s.aspect); w=hh*s.aspect;
+            best.t=arcade.centre/L;
+        }
         const shop = (b.flags & 1) && b.h > 6, proud = shop ? 0.14 : 0.36; // (r2-builder) no shopfront band: the board stands proud of the window surrounds (0.32 m), which cut through the name
         let tc = clamp(best.t * L, w / 2 + 0.4, L - w / 2 - 0.4), mx = ax + tx * tc + nx * proud, mz = az + tz * tc + nz * proud;
         let y = b.signY != null ? b.signY - hh / 2 : shop ? (b.gfh || 4.2) - hh - 0.1 : Math.min(3.0, b.h - hh - 0.3); // (archetypes: their fascia height)
@@ -486,7 +503,7 @@ export async function buildFacadeDetail(ctx) {
             const from = tc; if (okR && (pref || !okL)) tc = right; else if (okL) tc = left; if (tc !== from) slid = { reason: 'portal', fromM: +from.toFixed(2), toM: +tc.toFixed(2) };
             mx = ax + tx * tc + nx * proud; mz = az + tz * tc + nz * proud;
         }
-        y = clearPortal(b, mx, mz, w, y);
+        y = clearPortal(b, mx, mz, w, arcade ? arcade.y : y);
         const fitted = fitFacadeSign(best, { centre: tc, width: w, minWidth: Math.min(w, s.aspect * 0.3), y0: y - 0.1, y1: y + hh + 0.1 }, facadeBoards);
         if (!fitted) return skipped('no-clear-inferred-fascia-span');
         const original = { x: mx, z: mz, width: w };
@@ -496,7 +513,7 @@ export async function buildFacadeDetail(ctx) {
         facadeBoards.push(facadeSignBoard(mx, mz, tx, tz, w + 0.5, y - 0.1, y + hh + 0.1, text));
         clearance.reserve(b, best.k, tc, w + .5, y - .1, y + hh + .1);
         const cc = cellOf(mx, mz), white = [255, 255, 255], mbS = signMB(cc, s.page);
-        if (poiIndex >= 0) __buildExtrusion.shops.sign(cc.solid, b, best, tc, w + .5, y, proud,
+        if (poiIndex >= 0 && !arcade) __buildExtrusion.shops.sign(cc.solid, b, best, tc, w + .5, y, proud,
             tenantDisplayId(data, data.pois[poiIndex], str, kind, text), facadeBoards[facadeBoards.length - 1]);
         const lx = mx - tx * w / 2, lz = mz - tz * w / 2, rx = mx + tx * w / 2, rz = mz + tz * w / 2;
         // viewer outside looks along -n; their right-hand vector is (nz, -nx) = +t when the ring is ccw-out
@@ -505,7 +522,7 @@ export async function buildFacadeDetail(ctx) {
         const i2 = mbS.v(Rx, y + hh, Rz, nx, 0, nz, s.u1, s.v1, white), i3 = mbS.v(Lx, y + hh, Lz, nx, 0, nz, s.u0, s.v1, white);
         mbS.tri(i0, i1, i2); mbS.tri(i0, i2, i3);
         cc.solid.box(mx - nx * (shop ? 0.07 : 0.17), y - 0.1, mz - nz * (shop ? 0.07 : 0.17), shop ? 0.1 : 0.32, hh + 0.2, w + 0.5, Math.atan2(tx, tz), rgb(bs[0])); // fascia board
-        if (tc + w / 2 + 1.3 < L && (b.flags & 1)) { // projecting blade sign (both faces), on a bracket — shopfronts only (owner: a stray plate on a blank wall)
+        if (!arcade && tc + w / 2 + 1.3 < L && (b.flags & 1)) { // projecting blade sign (both faces), on a bracket — shopfronts only (owner: a stray plate on a blank wall)
             // (2026-11-12 render review, BRD by ING at Grozăvești: the blade hung below a separate bracket box, 0.5 m out with
             // one face, and read as a detached plate at an angle) the blade now stands 0.12 m off the wall, faces both ways
             // and hangs from a flat arm along its top edge that runs from the wall; the arm is two quads, not a 12-triangle box
@@ -596,7 +613,7 @@ export async function buildFacadeDetail(ctx) {
     }
     // Independent stands do not borrow the closest unrelated street wall.
     const previousSigns = signedSpots.length;
-    const independentFlorist = addRouteKiosks({data, bRecs, str, signs, cellOf, addSignQuad, addPropColl,
+    const independentStand = addRouteKiosks({data, bRecs, str, signs, cellOf, addSignQuad, addPropColl,
         nearestEdge, buildingAt, onRibbon, raisedTop, DY_SIDE, facadeBoards, fasciaLayoutAudit, signedSpots});
     unitSigns += signedSpots.length - previousSigns;
     // (world roof ads and fuel: world-roofads-fuel.js)

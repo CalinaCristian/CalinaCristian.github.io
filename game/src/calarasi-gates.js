@@ -177,6 +177,13 @@ export function calarasiFence(bRecs,cellOf,propColl,obbPoly,onRibbon) {
 
 export function emitCalarasiWall(mb,detail,b,edge,wall) {
     const {ax,az,bx,bz,L,nx,nz,y0,h} = edge;
+    // The short return west of the chamfered corner is blank above the
+    // parked car in two January 2019 views, unlike the two flanking houses.
+    if (b.sourceId==='w178837519' && b.ring.length===8 && !b.sourceColour && !b.minH && nz<-.99 &&
+        Math.hypot(ax-569.007,az+561.306,bx-564.842,bz+561.005)<.03 && h===6.4){
+        mb.wall(ax,az,bx,bz,y0,h,nx,nz,wall);
+        return true;
+    }
     // The buff wall in the image of 63 is the exposed east side of 61.
     if (b.sourceId==='w236368860' && !b.sourceColour && nx>.99 && L>34.8 && L<35.1 &&
         Math.abs(ax-350.59)<.1 && Math.abs(bx-349.95)<.1) {

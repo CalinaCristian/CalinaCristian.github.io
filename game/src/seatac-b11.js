@@ -4,6 +4,7 @@ import { rgb, shadeRgb } from './geobuild.js';
 import { ringArea } from './building-parts.js';
 import { triangulate } from './triangulate.js';
 import { roofMesh } from './building-roofs.js';
+import { WALL_TONES } from './building-wall-tones.js';
 
 export function emitB11(b, mb) {
     const { ring, roofProfile:p } = b;
@@ -11,6 +12,8 @@ export function emitB11(b, mb) {
     const top = p.eavesM, soffit = top-.16, sill = 1.52;
     const steel = rgb('#c4cace'), trim = shadeRgb(steel,.63);
     const panel = rgb(b.sourceColour || '#afb9bf');
+    // Only edge 4, looking south from the western straight, has a measured exterior.
+    const westScreen = rgb(b.sourceColour || WALL_TONES[b.sourceId] || panel);
     const side = Math.sign(ringArea(ring)), sides = [], posts = [];
     const up = [0,1,0], down = [0,-1,0];
     const tint = rgb(b.sourceRoofColour || '#ccd4de');
@@ -39,7 +42,7 @@ export function emitB11(b, mb) {
         const start = inset(i,.30), end = inset(i+1,.30);
         const a = inset(i,.41), d = inset(i+1,.41);
         sides.push([start,end,d,a]);
-        mb.wall(...start,...end,0,sill,nx,nz,panel);
+        mb.wall(...start,...end,0,sill,nx,nz,i===4 ? westScreen : panel);
         mb.wall(...a,...d,0,sill,-nx,-nz,shadeRgb(panel,.8));
         const at = ([x,z])=>[x,sill,z];
         mb.face4(at(start),at(end),at(d),at(a),trim,up);

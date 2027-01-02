@@ -30,9 +30,23 @@ import { prepareCovaci } from './covaci-corner.js';
 import { preparePasajulFrancez } from './pasajul-francez.js';
 import { prepareDumitruBells } from './dumitru-bells.js';
 import { prepareDumitruChurch } from './dumitru-church.js';
+import { prepareDumitruRestaurants } from './dumitru-restaurants.js';
+import { prepareStavropoleosBelfry } from './stavropoleos-belfry.js';
+import { prepareTehnoimport } from './tehnoimport.js';
+import { prepareBaratia } from './baratia.js';
+import { prepareScauneChurch } from './scaune-church.js';
+import { prepareScauneHouse } from './scaune-house.js';
+import { prepareIoanPiata } from './ioan-piata.js';
+import { prepareBaratiaGate } from './baratia-gate.js';
+import { prepareCoposuTurret } from './coposu-turret.js';
+import { prepareChoralTemple } from './templul-coral.js';
+import { prepareDomnitaBalasa } from './domnita-balasa.js';
+import { addMosilorYard, addBaiaCorner } from './mosilor-yard.js';
+import { prepareCoposu } from './coposu.js';
+import { addFrancezaRelief } from './franceza-relief.js';
 import { prepareZet } from './zet.js';
 import { LANDMARKS } from '../../landmarks.js';
-import { museumDatum, museumWalk } from '../../landmarks/mnir-front.js';
+import { museumDatum, museumFoundation, museumWalk } from '../../landmarks/mnir-front.js';
 import { hasAntonCandles, antonCandles } from './anton-candles.js';
 import { covaciThirteen, covaciThirteenFits } from './covaci-thirteen.js';
 import { smardanHotel } from './smardan-hotel.js';
@@ -62,6 +76,7 @@ import { addSlanicGate } from './old-town-slanic-gate.js';
 import { prepareUniversitySteps } from './university-steps.js';
 import { prepareMosilorEnclosure } from './mosilor-enclosure.js';
 import { prepareHanulVerde } from './old-town-hanul-verde.js';
+import { prepareVanatori } from './vanatori-lot.js';
 import { prepareTei } from './old-town-hanul-cu-tei.js';
 import { buildSecretWcpBar } from './wcp-secret-bar.js';
 import { createVenueActivities } from '../venue-activities.js';
@@ -200,6 +215,9 @@ function festoons(ctx, ways, { spacing = 5.5, height = 5.6 } = {}) {
                 const cx = ax + ux * acc, cz = az + uz * acc;
                 const A = rayFacade(blds, cx, cz, nx, nz, 11), B = rayFacade(blds, cx, cz, -nx, -nz, 11);
                 if (!A || !B || A.t + B.t < 3.5 || A.t + B.t > 18) continue;
+                // The enclosing monastery outline has no suitable lamp anchors.
+                // Its western gallery sits below cable height on Strada Poștei.
+                if ([A,B].some(hit=>hit.wall.source.id==='w1472434283' || hit.wall.source.id==='w78444014')) continue;
                 const pavement = g.heightAt(cx,cz), span = A.t+B.t, sag = .18+span*.035;
                 const y = Math.min(pavement+height, eave(A.wall)-.14, eave(B.wall)-.14);
                 if (y-sag-.16 < pavement+3) continue;
@@ -240,10 +258,17 @@ export default {
         // Reserve the mapped parts before assigning fallback levels to their enclosing outline.
         const finishSteps = prepareUniversitySteps(ctx);
         const finishMosilor = prepareMosilorEnclosure(ctx);
+        const finishScauneHouse=prepareScauneHouse(ctx);
+        const finishIoanPiata=prepareIoanPiata(ctx);
+        const finishBaratiaGate=prepareBaratiaGate(ctx);
+        const finishTurret=prepareCoposuTurret(ctx);
+        const finishChoralTemple=prepareChoralTemple(ctx);
+        const finishDomnitaBalasa=prepareDomnitaBalasa(ctx);
         const finishBloc110 = prepareBloc110(ctx);
         const finishDoamnei = prepareDoamnei(ctx);
         const finishTonitzaCec = prepareTonitzaCec(ctx);
         const finishSplaiShop = prepareSplaiShop(ctx);
+        const dumitru = prepareDumitruRestaurants(ctx);
         // most old-town buildings have no height in OSM: 2–5 storeys (uneven skyline), lantern-lit ground floors
         for (const bd of d.buildings) {
             if (bd.part || bd.h || bd.lv || bd.estimatedHeight || bd.estimatedLevels ||
@@ -277,8 +302,9 @@ export default {
             const bd = d.buildings.find((x) => x.id === osmId);
             if (!bd) continue;
             ctx.skipBuildings.add(osmId);
-            const y = lmId==='mnir' ? museumDatum(ctx,LANDMARKS.find(l=>l.id===lmId)) : null;
-            const L2 = placeLandmark(ctx, lmId, {y});
+            const museum=lmId==='mnir' && LANDMARKS.find(l=>l.id===lmId);
+            const y = museum ? museumDatum(ctx,museum) : null;
+            const L2 = placeLandmark(ctx, lmId, {y,foundationY:museum ? museumFoundation(ctx,museum,y) : undefined});
             for(const sourceId of L2?.lm.sourceIds||[])ctx.skipBuildings.add(sourceId);
             // r13104229 is one real relation with two prepared outer records.
             // Canonical CEC now includes both exact outer volumes and all holes.
@@ -319,6 +345,7 @@ export default {
         const keepStreetTree=t=>(!shop || distPolyline(t.x,t.z,[shop.poly[0],shop.poly[1]]).d>4) &&
             !(finishTonitzaCec && t.x>=-97 && t.x<=-85 && t.z>=165 && t.z<=175);
         const finishHanulVerde = prepareHanulVerde(ctx);
+        const finishVanatori = prepareVanatori(ctx);
         const finishFranceza = prepareFranceza(ctx);
         const finishCrossings = prepareCrossings(ctx);
         const finishVigilentei = prepareVigilentei(ctx);
@@ -333,13 +360,20 @@ export default {
         const lipscani=prepareLipscaniCorner(ctx);
         const covaci=prepareCovaci(ctx);
         const passageFronts=preparePasajulFrancez(ctx);
+        const belfry=prepareStavropoleosBelfry(ctx);
+        const tehno=prepareTehnoimport(ctx);
         const finishDumitruBells=prepareDumitruBells(ctx);
         const finishDumitruChurch=prepareDumitruChurch(ctx);
+        const east=prepareBaratia(ctx);
+        const finishScauneChurch=prepareScauneChurch(ctx);
+        const coposu=prepareCoposu(ctx);
         const finishZet=prepareZet(ctx);
         const fitted=new Set([...smardan.fitted,...lipscani.fitted,...covaci.fitted,...passageFronts.fitted,...(corners?.ids || []),...tonitza.ids]);
         const hirschorn=d.buildings.find(hasHirschornScreen);
         const passage=d.buildings.find(covaciThirteenFits);
         const votiveWall=d.buildings.find(hasAntonCandles);
+        for (const id of belfry?.ids || []) fitted.add(id);
+        for (const id of dumitru?.ids || []) fitted.add(id);
         if (votiveWall) fitted.add(votiveWall.id);
         if (passage) fitted.add(passage.id);
         if (hirschorn) fitted.add(hirschorn.id);
@@ -361,6 +395,8 @@ export default {
         // ARCEN street photos show offices and a courtyard here. Keep the
         // glazing and furniture off the rear wing and the Eforie frontage.
         const nonRetail = [...tonitza.ids,...(filitti?.ids || []),...(corners?.ids || []),...d.buildings.filter(lipscaniCovered).map(b=>b.id),
+            ...(belfry?.ids || []),
+            ...(dumitru?.ids || []),
             ...(hirschorn ? [hirschorn.id] : []),
             ...(passage ? [passage.id] : []),
             ...passageFronts.fitted,
@@ -368,11 +404,15 @@ export default {
             'w1210146218','w1474722948','w1075487130','w232361474',
             'w172051237','w1472869050','w1410523444','w1476369526',
             'w1111615361','w1111615360','w1111615359','w1111615366','w1111615365','w1111615332','w198139730','w1453038823'];
-        const backdrop=() => withoutShopfront(ctx, nonRetail, () => bucBackdrop(ctx, { shopEvidence: false, wallOpenings:FRONT?[FRONT.opening,...covaci.openings]:covaci.openings,lampStyle: 'lantern', lampColor: '#191b1c', lampH: 4.4, lampPad: 15, treeLod: { cap: 1600, max: 400 }, lampOpts: { spacing: 24, kinds: ['pedestrian', 'living_street'] }, keepStreetTree, streetTreeOpts: { kinds: ['primary', 'secondary', 'tertiary'], prob: 0.5 }, style: (bd) => (OT.decoratedIds.has(bd.id) || bd.k === 'church' || HERO_STONE.has(bd.id) ? 'eclectic' : bucStyle(bd)) }));
-        withColtea(ctx, () => withNifon(ctx, () => tonitza.build(backdrop)));
+        const backdrop=() => withoutShopfront(ctx, nonRetail, () => bucBackdrop(ctx, { shopEvidence: false, wallOpenings:FRONT?[FRONT.opening,...covaci.openings]:covaci.openings,lampStyle: 'lantern', lampColor: '#191b1c', lampH: 4.4, lampPad: 15, treeLod: { cap: 1600, max: 400 }, lampOpts: { spacing: 24, kinds: ['pedestrian', 'living_street'] }, keepStreetTree, streetTreeOpts: { kinds: ['primary', 'secondary', 'tertiary'], prob: 0.5 }, style: (bd) => coposu?.id===bd.id ? 'bloc' : (OT.decoratedIds.has(bd.id) || bd.k === 'church' || HERO_STONE.has(bd.id) ? 'eclectic' : bucStyle(bd)) }));
+        const withTehno=()=>tehno?tehno.build(backdrop):backdrop();
+        const withBelfry=()=>belfry?belfry.build(withTehno):withTehno();
+        withColtea(ctx, () => withNifon(ctx, () => tonitza.build(withBelfry)));
+        addFrancezaRelief(ctx);
         addElisabeta(ctx);
         addSlanicGate(ctx);
         addBratianu(ctx);
+        coposu?.finish();
         addPasajNorth(ctx);
         // (r3) Calea Victoriei at CEC / the History Museum, the Bank's Lipscani front, the Macca-Vilacrosse portal (ot-fronts.js)
         caleaVictoriei(ctx); bnrLipscani(ctx);
@@ -385,8 +425,18 @@ export default {
         if (hirschorn) hirschornScreen(ctx,hirschorn);
         if (passage) covaciThirteen(ctx,passage);
         passageFronts.finish();
+        belfry?.finish();
         finishDumitruBells?.();
         finishDumitruChurch?.();
+        east?.build();
+        finishScauneChurch?.();
+        finishScauneHouse?.();
+        finishIoanPiata?.();
+        finishChoralTemple?.();
+        finishDomnitaBalasa?.();
+        const gateLabels=[...(finishBaratiaGate?.() || []), ...(finishTurret?.() || [])];
+        addMosilorYard(ctx);
+        addBaiaCorner(ctx);
         finishZet?.();
         if (votiveWall) antonCandles(ctx,votiveWall);
         francezaNine(ctx);
@@ -400,7 +450,7 @@ export default {
         finishCrossings?.();
         finishSplai?.();
         // (round 4) the mapped walls, fences, hedges and plinths (osmBarriers); the CEC garden railing is ot-fronts' own
-        osmBarriers(ctx, { skip: ['w657976539', 'w657976540'], pad: 60, survey: {
+        osmBarriers(ctx, { skip: ['w657976539', 'w657976540', ...(dumitru?.gate ? [dumitru.gate.id] : [])], pad: 60, survey: {
             w23782121_b: { height:2.2, plinth:.82 }, // Sf. Gheorghe
             w1171521053: { height:2.2, plinth:.58 }, // Colțea
             w1551709868: { height:2.1 }, // Splai
@@ -441,6 +491,7 @@ export default {
         smardan33(ctx, TR.signs);
         ctx.extras.sourceFrontages = { signs: TR.signs, terraces: TR.terraces };
         finishHanulVerde?.(TR.terraces);
+        finishVanatori?.();
         ctx.add(TR.group); ctx.lampPoints.push(...TR.lamps.filter((_, i) => i % 2 === 0));
         // Real OSM POIs, on their existing street-facing footprint. Camera-held props only:
         // no invented kiosk/interior, source footprint, terrace or collision changes.
@@ -460,6 +511,8 @@ export default {
             signs.push(...X.signs); ctx.extras.extraVenueSigns = { signs: X.signs.map((s) => ({ source: s.source, text: s.text })), skipped: X.skipped }; }
         filitti?.finish(signs);
         corners?.finish(signs);
+        dumitru?.finish(signs);
+        tehno?.finish(signs);
         tonitza.finish(signs);
         finishTonitzaCec?.(signs);
         finishSplaiShop?.();
@@ -521,6 +574,16 @@ export default {
               if (opening && board) {
                   board.y = opening.base + .852*opening.height;
                   colteiMarket(ctx,opening,board);
+              }
+              for(const label of gateLabels) if(!have.has(label.source)) {
+                  const prior=aligned.find(s=>s.source===label.source);
+                  if(prior) Object.assign(prior,label);
+                  else aligned.push(label);
+              }
+              if (east?.sign && !signs.some(s=>s.source===east.sign.source)) {
+                  const prior=aligned.find(s=>s.source===east.sign.source);
+                  if(prior) Object.assign(prior,east.sign);
+                  else aligned.push(east.sign);
               }
               const OA = signAtlas(aligned, { name: 'shop-signs-outer' }); if (OA) ctx.add(OA);
               const ids = new Set(aligned.map(q => q.source));

@@ -70,7 +70,7 @@ export function primeArrival(host, {kind,id,city}, tod, confirmed = false, { sel
         if (!canDraw || pending.size || host.scene || host.lean ||
             host.tier !== proxy.tier || host.tier.post === 'off' || r.getContext().isContextLost()) return;
         canDraw = false;
-        try { drawCrowdTriangle(host, proxy, spot); }
+        try { drawCrowdTriangle(host, proxy); }
         catch (e) { console.warn('[render] crowd warm-up', e); }
     }
     function scheduleCrowd() {
@@ -264,7 +264,7 @@ function primePrograms(host, {spot, city, night, extraLights, batched, market, c
 // On ANGLE the first draw also builds a pipeline for the vertex formats.
 // Match crowd.js (including byte colours and part IDs) with one instance,
 // without uploading a real crowd or touching the visible drawing buffer.
-function drawCrowdTriangle(host, { lights, crowd, env }, spot) {
+function drawCrowdTriangle(host, { lights, crowd, env }) {
     const r = host._renderer, rb = host.composer.readBuffer;
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera();
     scene.add(...lights);
@@ -289,9 +289,10 @@ function drawCrowdTriangle(host, { lights, crowd, env }, spot) {
         r.shadowMap.autoUpdate = r.shadowMap.needsUpdate = false;
         r.setRenderTarget(target);
         r.render(scene, camera);
-        if (spot && lights[0].castShadow) {
-            // The depth pass has its own vertex pipeline. Keep the scene
-            // lights for the program key, but match the shadow map pass.
+        if (lights[0].castShadow) {
+            // Drivers can first encounter a nearby shadow caster well into
+            // the trip. Exercise its separate vertex pipeline here too.
+            // Keep the light counts but match the fog-free shadow pass.
             scene.fog = scene.environment = null;
             const depth = crowdDepthMaterial(), side = depth.side;
             mesh.material = depth;

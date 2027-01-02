@@ -6,14 +6,16 @@
 //  and is repeated in the report (world.stats.pedestrianBridges).
 //    'covered-glass'  concrete deck with a solid cream parapet band and a glazed pitched canopy on light steel frames
 //                     (ASE, Piața Romană: 44.447532, 26.097783 h160 looking up)
-//    'enclosed'       closed white corridor with a glazing band and a flat roof (Hilton wing skybridge, SeaTac:
-//                     47.444099, -122.293207 h330)
+//    'enclosed'       closed corridor fallback. The verified Hilton parking approach
+//                     now uses a covered ground-level walk (seatac-cascade-walk.js).
 //    'arched'         humped open footbridge with green steel railings, at street level at both ends (Regie footbridge
 //                     over the Dâmbovița, 44.444677, 26.053527 h220)
 //  Elevated decks (covered-glass, enclosed) join buildings at their ends: no stairs, no column on a carriageway. The arched
 //  bridge lies in the scenery ring outside the playable area (no collision there); it is drawn in the near-only detail
 //  layer so it costs nothing in far frames.
 // ============================================================================
+
+import { cascadeCover } from './seatac-cascade-walk.js';
 
 export const PEDESTRIAN_BRIDGES = {
     'bucharest-romana': [
@@ -52,6 +54,11 @@ export function emitPedestrianBridges(env) {
         let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
         let g = 0, n = 0; for (const p of pts) { const h = env.groundAt(p[0], p[1]); if (h != null) { g += h; n++; } }
         const ground = n ? g / n : 0, W = b.widthM, hw = W / 2, rec = { id: b.id, cls: b.cls, lengthM: +L.toFixed(1), widthM: W, groundM: +ground.toFixed(2), pano: b.pano };
+        const cover = cascadeCover(env,b,pts,ground);
+        if (cover) {
+            report.bridges.push({...rec,...cover});
+            continue;
+        }
         for (let i = 1; i < pts.length; i++) {
             const a = pts[i - 1], q = pts[i], len = Math.hypot(q[0] - a[0], q[1] - a[1]); if (len < 0.05) continue;
             const ux = (q[0] - a[0]) / len, uz = (q[1] - a[1]) / len, nx = -uz, nz = ux, ang = Math.atan2(ux, uz);

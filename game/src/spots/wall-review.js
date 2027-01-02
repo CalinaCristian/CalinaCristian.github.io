@@ -152,11 +152,19 @@ const VISIT_HEIGHTS = {
         w1069679921: 26.1, w1069679922: 23.2,
         // AMCCRS register, Bărăției, Calea Moșilor, Baia de Fier and Colței.
         w658281427: 6.4, w658281440: 9.6, w658582890: 9.6, w1069684964: 6.4,
+        // Shared with the Unirii drive. See research/unirii-baratia.md.
+        w1078908531: {h:3.9,floors:1,roofShape:'flat'},
+        w658582889: {h:4,floors:1,roofShape:'flat'},
         w1069684966: 6.4, w1069684978: 12.8, w1069684982: 6.4,
         w414194643: 6.5,
     },
     'buc-parliament': {
         w239902333: JUSTITIEI_WEST,
+        // 11 Iunie 31, one storey behind the gate. The height allows for the vehicle doors.
+        w1563442953: { h:3.6, floors:1, roofShape:'flat',
+            matches:b=>b.backdrop && b.poly?.length===9 && b.poly[3][0]===471.8 && b.poly[3][1]===599.2 &&
+                b.poly[4][0]===470 && b.poly[4][1]===586.3 && !b.holes?.length && !b.roof && !b.roofTags &&
+                b.roofH==null && !b.estimatedRoof && b.estimatedLevels==null && !b.shop && !b.amenity },
         w563983986: { h:12.8, floors:4, roofShape:'flat', home:true,
             matches:b=>b.backdrop && b.poly?.length===7 && b.poly[3][0]===-1000.9 && b.poly[4][1]===499 &&
                 !b.holes?.length && !b.roof && !b.roofTags && b.roofH==null && !b.estimatedRoof &&

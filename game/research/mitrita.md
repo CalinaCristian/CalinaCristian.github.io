@@ -17,7 +17,7 @@ The catalogue views are from 11 February 2018, except for number 9 on 17 Februar
 * **Fetițelor 20**. Way w1393368223 and node n7154018767 at the entrance. [The rounded corner](https://catalogbucuresti.info/img/19816/60825.jpg) and [the portholes and grooves](https://catalogbucuresti.info/img/19816/60826.jpg) are visible on 14 October 2020. The façade is about 7.74 m wide. The 8 m height and shallow roof behind the parapet are estimates. No fence line inferred.
 * **Prof. Dr. Mihail Georgescu 19B**. Way w245117700 and node n2843582847. [The arched windows](https://catalogbucuresti.info/img/17796/62689.jpg) appear through the courtyard gate about 6.6 m behind the street address. The street walls on either side belong to other buildings. The record gives access dates in September 2021 and March 2022. The original capture date is unknown. The 12 m height, hipped roof, lower windows and shaded finish carry more uncertainty here.
 
-The house behind the high wall at Fetițelor 11 and the two rear dwellings inside w197737744 remain unresolved. The visible material cannot be confidently assigned to the corresponding house.
+The [later Fetițelor review](fetitelor.md) identifies the roof, height and gate at 11. The [Bălcești review](balcesti.md) identifies the exposed courtyard wall inside w197737744. The separate western dwelling is still obscured.
 
 ## Verification
 

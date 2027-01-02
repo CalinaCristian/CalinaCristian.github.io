@@ -6,7 +6,7 @@ import { facadePanels, facadePiers } from '../facade-panels.js';
 import * as THREE from '../../vendor/three.module.min.js';
 import { pts, centroid, offset, M } from './kit.js';
 import { P2 } from './footprints.js';
-import { rosettiAnnex } from './rosetti-hall.js';
+import { rosettiAnnex, rosettiGymRoof, rosettiHall, rosettiSolar } from './rosetti-hall.js';
 import { rosettiCourts } from './rosetti-courts.js';
 import { flag, facadeQuad, edgeN, faceEdge, curtainTower, nearestFacade, entrance } from './parts.js';
 
@@ -129,6 +129,7 @@ export function bRosetti(b) {
     const lo = offset(p, 0.6), hi = offset(p, -4.6), y0 = 11.3, y1 = 13.4;
     for (let i = 0; i < lo.length; i++) { const j = (i + 1) % lo.length; b.quad([lo[i][0], y0, lo[i][1]], [lo[j][0], y0, lo[j][1]], [hi[j][0], y1, hi[j][1]], [hi[i][0], y1, hi[i][1]], RF, 'm', [lo[i][0] - hi[i][0], 1.5, lo[i][1] - hi[i][1]]); }
     b.cap(hi, y1, '#a52d33'); b.lip(p, lo, y0, '#d9d4c8', -1);
+    rosettiSolar(b, lo, hi, y0, y1);
     const f = nearestFacade(p, 40, 7.4);                                                    // on the Garibaldi (east) face, level with the address node
     { const x = f.x + f.nx * 1.6, z = f.z + f.nz * 1.6, ry = Math.atan2(f.nx, f.nz); b.box(x, 0, z, 4.2, 3.4, 3.2, W, { ry }); b.box(x + f.nx * 0.2, 3.4, z + f.nz * 0.2, 4.8, 0.25, 3.8, '#e9e6de', { ry }); }   // entrance porch
     entrance(b, { x: f.x + f.nx * 3.2, z: f.z + f.nz * 3.2, nx: f.nx, nz: f.nz }, { w: 1.8, h: 2.5, frame: '#ece9e2', door: '#7a8a92', plate: { w: 0.9, h: 0.5, y: 1.25, gap: 0.25, bg: '#1d4f91', border: '#e8eef6', lines: [['LICEUL TEORETIC', 0.06, '#ffffff'], ['C.A. ROSETTI', 0.09, '#ffffff']] } }); // (owner: "sign goes outside": inside the porch face)
@@ -152,33 +153,16 @@ export function bRosetti(b) {
             b.box(x, (ya + yb) / 2 - 0.05, z, 2.4 / Math.cos(sl), 0.08, 0.9, ST, { ry, rz: (u0 > 0 ? 1 : -1) * sl });
             const [hx, hz] = at(0, o - 0.02); b.box(hx, (ya + yb) / 2 + 0.95, hz, 2.4 / Math.cos(sl), 0.05, 0.05, ST, { ry, rz: (u0 > 0 ? 1 : -1) * sl }); } }   // flights + handrails
     b.colPolygon(p, { y1: 11.3 });
-    // the school's sports hall (OSM w545176891, building=yes without tags; the world hides that footprint): one tall
-    // volume measured on the aerial imagery (south facade seen obliquely: ≈ 12.5 m, scaled on the school's 11.3 m wall;
-    // dark flat roof #52615c; yellow cladding over a grey band), a salmon single-storey entrance block on the yard side.
-    { const [h] = P2.rosettiHall.map(pts), HY = '#e2c64a', HG = '#c9cbc6', HL = '#8e9494';
-        b.prism(h, 0, 12.3, HG, { top: false });
-        b.prism(offset(h, 0.05), 7.4, 12.1, HY, { top: false });                                 // yellow cladding
-        for (let y = 4.4; y < 7.2; y += 0.32) b.prism(offset(h, 0.06), y, y + 0.12, HL, { top: false });   // louvre slats
-        b.prism(offset(h, 0.12), 12.1, 12.5, '#a9adab', { top: false }); b.cap(h, 12.45, '#52615c');   // flashing + dark flat roof
-        for (let i = 0; i < h.length; i++) { const [ax, az] = h[i], [bx, bz] = h[(i + 1) % h.length], L = Math.hypot(bx - ax, bz - az), n = Math.round(L / 1.2);   // cladding seams
-            const ux = (bx - ax) / L, uz = (bz - az) / L, nx = uz, nz = -ux, ry = Math.atan2(ux, uz);
-            for (let k = 1; k < n; k++) { const x = ax + ux * L * k / n + nx * 0.1, z = az + uz * L * k / n + nz * 0.1; b.box(x, 7.4, z, 0.04, 4.7, 0.04, '#cdb23d', { ry }); } }
-        rosettiAnnex(b, nearestFacade(h, 40, -60), SA);
-        b.colPolygon(h, { y1: 12.5 }); }
-    // the school gym west of the north wing (OSM w544207404, untagged; the world drew a 4-storey block): one hall measured
-    // on the aerial — a long dark low-pitched roof, short shadow ≈ 6.5 m; plastered walls, a band of high windows, a door
-    // toward the yard (2026-11-08, owner: "isn't the left building the gym?")
+    // The main sports hall w545176891 and low east entrance beside the courts.
+    { const [h] = P2.rosettiHall.map(pts);
+        rosettiHall(b, h);
+        rosettiAnnex(b, nearestFacade(h, 40, -60), SA); }
+    // Separate western gym w544207404. Retain the estimated render and high windows.
     { const [g] = P2.rosettiGym.map(pts), GW = '#e4dccb', y1 = 6.2;
         b.prism(g, 0, y1, GW, { top: false }); b.prism(offset(g, 0.05), 0, 0.5, '#a7a49b', { top: false });
         b.windows(g, 3.9, y1, 2.0, '#f2f2ee', { bay: 3.0, wf: 0.8, hf: 0.62, start: 0, minL: 6, off: 0.06 });          // high window band (frames)
         b.windows(g, 3.9, y1, 2.0, '#4c5660', { bay: 3.0, wf: 0.74, hf: 0.52, start: 0.1, minL: 6, off: 0.09, mat: 'g' });
-        const lo = offset(g, 0.45), [c0, c1] = [g[0], g[1]], long01 = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]) > Math.hypot(g[2][0] - c1[0], g[2][1] - c1[1]);
-        const [p0, p1, p2, p3] = long01 ? lo : [lo[1], lo[2], lo[3], lo[0]], yr = y1 + 1.4;        // low gable roof along the long side
-        const r0 = [(p0[0] + p3[0]) / 2, (p0[1] + p3[1]) / 2], r1 = [(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2], RC = '#45423b';
-        b.quad([p0[0], y1, p0[1]], [p1[0], y1, p1[1]], [r1[0], yr, r1[1]], [r0[0], yr, r0[1]], RC, 'm', [p0[0] - r0[0], 2, p0[1] - r0[1]]);
-        b.quad([p2[0], y1, p2[1]], [p3[0], y1, p3[1]], [r0[0], yr, r0[1]], [r1[0], yr, r1[1]], RC, 'm', [p2[0] - r1[0], 2, p2[1] - r1[1]]);
-        const gp = long01 ? [g[1], g[2], g[3], g[0]] : g;                                         // gable ends: plastered triangles
-        for (const [a, c2] of [[gp[0], gp[1]], [gp[2], gp[3]]]) { const m2 = [(a[0] + c2[0]) / 2, (a[1] + c2[1]) / 2]; b.quad([a[0], y1, a[1]], [c2[0], y1, c2[1]], [m2[0], yr - 0.05, m2[1]], [m2[0], yr - 0.05, m2[1]], GW, 'm', [m2[0] - (g[0][0] + g[2][0]) / 2, 0, m2[1] - (g[0][1] + g[2][1]) / 2]); }
+        rosettiGymRoof(b, g, y1);
         const d = nearestFacade(g, -20, -15); entrance(b, { x: d.x + d.nx * 0.12, z: d.z + d.nz * 0.12, nx: d.nx, nz: d.nz }, { w: 1.8, h: 2.4, frame: '#e9e6de', door: '#6b7a82' });
         b.colPolygon(g, { y1: 6.2 }); }
     b.covers.push([-41, -17]);                                                               // the gym's OSM footprint

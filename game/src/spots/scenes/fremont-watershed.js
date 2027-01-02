@@ -2,6 +2,7 @@
 import { GeoBatch } from '../kit.js';
 import { polyCollider } from '../osm.js';
 import { sourceRecord } from '../source-buildings.js';
+import { watershedFront } from './fremont-watershed-front.js';
 
 const partId = 'w694937497', hostId = 'w694937499', outlineId = 'w117861643';
 const zone = [[41.7,124.2],[40.1,130.8],[38.7,136.7],[38,139.8],[23,136.3],[26.7,120.7]];
@@ -26,6 +27,7 @@ export function reserveWatershedRoof(ctx) {
         const support = ctx.extras.buildings.sourceMembers.find(m => m.source === hostId);
         const base = support?.top ?? sourceRecord(outline, 0, ctx.ground).datum + part.minH;
         drawEquipment(ctx, part, base);
+        watershedFront(ctx,host,support);
     };
 }
 
@@ -50,9 +52,13 @@ function drawEquipment(ctx, part, base) {
     batch.prism(part.poly,base,base+.10,'#babbb8','paint',{ bottom:false });
     block(part.poly,0,.10);
 
-    // Four banks of condensers at the southwest end. Flat fan faces keep
-    // the grilles inexpensive in views across the Aurora Bridge.
-    for (const u of [.92,2.46,4,5.54]) {
+    // 2021 and 2025 orthophotos show 4, 4, 4 and 5 fan faces from west
+    // to east, with differently spaced gaps and a short northern cover.
+    const fans=[
+        [9.76,10.74,12.98,14.20], [9.91,11.23,12.92,14.22],
+        [9.79,11.32,13.48,14.48], [10.52,11.52,12.52,13.52,14.52],
+    ];
+    for (const [n,u] of [.92,2.46,4,5.54].entries()) {
         box(u,12.16,1.19,5.93,.1,.47,seam);
         box(u,12.16,1.36,6.10,.47,3.05,pale);
         bounds(u,12.16,1.42,6.15,.10,3.13);
@@ -61,7 +67,9 @@ function drawEquipment(ctx, part, base) {
             box(u+side*.678,12.16,.05,5.91,.82,2.71,grille);
             for (const v of [10.76,12.16,13.56]) box(u+side*.71,v,.055,.085,.73,2.88,pale);
         }
-        for (const v of [9.84,11,12.16,13.32,14.48]) {
+        if (n===3) box(u,9.52,.80,.82,3.05,3.12,seam);
+        else box(u,(fans[n][1]+fans[n][2])/2,1.24,fans[n][2]-fans[n][1]-1,3.05,3.08,grille);
+        for (const v of fans[n]) {
             const ring = r => Array.from({length:8}, (_,i) => at(
                 u+r*Math.cos(i*Math.PI/4), v+r*Math.sin(i*Math.PI/4)));
             batch.flat(ring(.48),base+3.09,grille,'paint');

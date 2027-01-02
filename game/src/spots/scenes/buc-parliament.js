@@ -42,6 +42,7 @@ import { prepareArena } from './arena-centrala.js';
 import { preparePorticoes } from './cathedral-porticoes.js';
 import { prepareVeterinaryCampus } from './veterinary-campus.js';
 import { prepareIzvorGarage } from './izvor-garage.js';
+import { prepareVanatori } from './vanatori-lot.js';
 import { veterinaryRoofData } from './veterinary-roofs.js';
 import { addIzvorInstitute } from './izvor-institute.js';
 import { addAntimElevations } from './antim-elevations.js';
@@ -51,6 +52,8 @@ import { addSabinelorEight } from './sabinelor-eight.js';
 import { prepareSabinelorStreet } from './sabinelor-street.js';
 import { prepareGheorghieni } from './gheorghieni.js';
 import { addJustitieiGarden } from './justitiei-garden.js';
+import { addIunieGarage } from './iunie-garage.js';
+import { addReginaService } from './regina-service.js';
 import { gemenii } from './gemenii.js';
 import { farCanopy } from './buc-green.js';
 import { osmBarriers } from '../buc-barriers.js';
@@ -506,6 +509,7 @@ export default {
         const finishArena = prepareArena(ctx);
         const finishCampus = prepareVeterinaryCampus(ctx);
         const finishGarage = prepareIzvorGarage(ctx);
+        const finishVanatori = prepareVanatori(ctx);
         const finishGheorghieni = prepareGheorghieni(ctx);
         const antim = prepareAntim(ctx);
         const finishVigilentei = prepareVigilentei(ctx);
@@ -529,6 +533,7 @@ export default {
             bucBackdrop(ctx, { ...antim?.options, treeLod: { cap: 6000, max: 240, near: 55, force: true }, lampPad: 25, lampStyle: 'candelabra', lampColor: '#2c2f2c', lampOpts: { spacing: 50, kinds: ['primary'] }, streetTreeOpts: { spacing: 10, prob: 0.8, kinds: ['primary', 'secondary', 'tertiary', 'residential'] } });
         } finally { ctx.data = d; }
         izvorHotel(ctx);
+        finishVanatori?.();
         antim?.finish();
         finishVigilentei?.();
         finishBloc110?.();
@@ -543,6 +548,8 @@ export default {
         paintSabinelor?.();
         addLuceafarului(ctx);
         addJustitieiGarden(ctx);
+        addIunieGarage(ctx);
+        addReginaService(ctx);
         const garageCars = finishGarage?.() || [];
         const signed = new Set(gemenii(ctx).map(s => s.source));
         C?.paintPiazza();

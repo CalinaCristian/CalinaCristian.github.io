@@ -129,8 +129,8 @@ The [district height ledger](seattle-building-heights.md) covers the full pack. 
   - Rodeway Inn w647567422: two-storey orange motel, blue trim and entrance canopy → 6.5 m, 2 storeys.
   - Red Lion Inn w364221560: beige wing with a brick-red end, three window rows above a 4 m hedge → 13 m, 4 storeys.
   - SureStay w314940622: only an old panorama (Clarion signage), at least three storeys behind a one-storey front.
-- **Hilton wing skybridge** (corridor w1035290131 in outline w1035290130): low white enclosed corridor with a glazing band
-  and a flat roof (`pedestrian-bridges.js` 'enclosed').
+- **Hilton garage approach** (corridor w1035290131 in outline w1035290130). The [assessor photos, aerial and height section](seatac-cascade.md)
+  show an open-sided curved cover at the parking entrance. The mapped indoor corridor tags remain in the source.
 - **MasterPark** w433205175 (`parking=multi-storey`, no height in OSM): glazed ground floor, five open decks and a glazed stair
   tower (panorama 47.452126, −122.295417 h95) → 6 levels, 18.6 m (`car-parks.js`).
 - **Car park w479818870** (47.44449, −122.29277): white clad curved walls with a PARKING portal, not open decks; drawn

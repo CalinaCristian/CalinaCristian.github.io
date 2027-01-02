@@ -1,0 +1,27 @@
+# Grădiștea Floreștilor and Sergent Constantin Șomoiog
+
+Three new wall observations and one correction to the use of a previously recorded colour. The district still uses the four packed OSM outlines. Heights and recess dimensions below are visual estimates. The unmeasured profiles yield to OSM height, levels and roof information. All panoramas in this note are by SIMS on 11 April 2024, via Mapillary under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+## The grey and plum façades
+
+The [western approach](https://www.mapillary.com/app/?pKey=799948605531951&focus=photo) shows the grey block next to the plum projection, a separate property. [The next camera](https://www.mapillary.com/app/?pKey=1563158714245337&focus=photo) looks into the recess with the entrance light. [The oblique from the east](https://www.mapillary.com/app/?pKey=3857994604431029&focus=photo) also shows the small metal gate farther east. The [aerial view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189692/300160) separates two adjacent flat-roofed buildings on the south side of the road.
+
+The three computed camera positions and longitudes of the grey frontage at x = 1280, 1445 and 1622 in the respective 2048-wide panoramas give pairwise intersections within about 2.3 m of one another. With the local origin at 26.1° E, 44.46° N, x east and z south, the intersections cluster around (314, −785) m. The projected plum bay from the first two views lies near (303, −793) m. This distinguishes the two narrow footprints. Positions derived from panoramas carry metre-scale camera and heading errors.
+
+* [Number 12](https://www.openstreetmap.org/node/7106638158), [w545983791](https://www.openstreetmap.org/way/545983791). The warm grey spandrel in [the east view](https://www.mapillary.com/app/?pKey=3857994604431029&focus=photo) measures #7f7262, a 15 × 9 pixel median centred at (1549, 333). Four levels are visible, with a door and small light, offset upper frames, narrow ochre inserts and a recessed top balcony. The model estimates 13.2 m including the edge of the parapet.
+* [Number 10](https://www.openstreetmap.org/node/7106638159), [w545983806](https://www.openstreetmap.org/way/545983806). The [earlier survey image](https://www.mapillary.com/app/?pKey=1111216873468019&focus=photo) shows two bands of curved glazing, a setback upper row and the garage beneath the large gold-bordered plum face. The model now confines #734562 to that face and estimates four storeys at 12.95 m. Hidden surfaces use neutral render. Radii, metalwork, the garage subdivisions and window reveals are approximations. The comparison isolates this change with the new grey profile already active in both views.
+
+## The two homes on Șomoiog
+
+[One panorama](https://www.mapillary.com/app/?pKey=810598670963120&focus=photo) and [the next view west](https://www.mapillary.com/app/?pKey=994979138932990&focus=photo) show both homes together. Rays through the low front at x = 1390 and 1265 meet near (355, −943) m. Rays through the taller home at x = 1745 and 1592 meet near (344, −946) m. The first is the low russet house east of the taller one. The separate [tiled and flat roof areas](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/19/189689/300161) support this ordering. These two footprints are district scenery.
+
+* [Number 10](https://www.openstreetmap.org/node/7106638120), [w545983799](https://www.openstreetmap.org/way/545983799). The side under the cornice gives #5c3933 in deep shade, a 15 × 9 median centred at (1317, 468) in the first frame. One principal storey, a hipped roof and a higher arch are visible. The 4.15 m eaves, 5.35 m overall height and arch radius are estimates. A single hip approximates the varying eaves and the lower door is hidden behind the gate.
+* [Number 8](https://www.openstreetmap.org/node/7106638121), [w545983794](https://www.openstreetmap.org/way/545983794). The upper plaster between the narrow window and broad opening in the second image gives #8f8176, a 15 × 9 median at (1565, 371). The model uses two levels, a low parapet, a narrow entrance bay and a grille at ground level. The 7.85 m height is approximate.
+
+The surveyed values represent shaded appearance. Neither image measures paint reflectance. The hedges, gates and small changes of grade are outside this façade correction.
+
+## Still open
+
+The red and green gates, high yard wall and tree screen [w545176905](https://www.openstreetmap.org/way/545176905) in [this view](https://www.mapillary.com/app/?pKey=1169710927802981&focus=photo). [Looking back across the lot](https://www.mapillary.com/app/?pKey=812471867442750&focus=photo) shows the perimeter wall against the separate construction. At Radu Captariu, [the street side](https://www.mapillary.com/app/?pKey=1903471856778008&focus=photo) shows a garage and the house already surveyed at number 12. The blue gate and trees obscure the rear [w545983790](https://www.openstreetmap.org/way/545983790). [From Postelnicul Stroe](https://www.mapillary.com/app/?pKey=1504512216769095&focus=photo) the street houses hide this small footprint. Neither rear building receives a sample.
+
+Run `node --test game/dev/floreasca-north.test.mjs` to check wall coverage, recesses, retained OSM measurements and the roof profiles.

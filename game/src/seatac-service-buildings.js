@@ -4,11 +4,14 @@ import { ringArea } from './building-parts.js';
 import { roofMesh } from './building-roofs.js';
 import { triangulate } from './triangulate.js';
 import { emitB11 } from './seatac-b11.js';
+import { cascadeLink, windsorGable } from './seatac-cascade.js';
 
 const link = 'w1340862557';
 const cascade = 'w1035290129';
+const windsor = 'w647568722';
 const stacked = 'w647566885', yard = 'w1299559359';
 const plans = {
+    [windsor]:[[-574.3734,389.1843],[-580.9979,389.1843],[-580.9979,398.186],[-574.3734,398.186]],
     [stacked]:[[-755.794,-627.896],[-757.827,-638.009],[-765.204,-636.564],[-763.171,-626.451]],
     [yard]:[[-745.820,-637.342],[-737.539,-637.209],[-737.351,-648.689],[-745.632,-648.822]],
     [cascade]:[[-636.56,603.27],[-636.63,630.92],[-634.48,630.93],[-634.47,628.78],[-634.46,626.91],[-634.35,603.26]],
@@ -55,80 +58,15 @@ export function fitSeatacService(key,records,tags,supplement) {
             b.roofProfile={...p,shape:'flat',totalM:b.h,riseM:0,riseSource:'flat',shapeSource:'LiDAR estimate'};
         } else if (id===cascade) {
             if (p.shape!=='skillion' || p.heightSource!=='LiDAR estimate' || !b.reviewedNoShopfront ||
-                p.eavesM!==5.2 || p.totalM!==5.5) continue;
+                p.eavesM!==5.2 || p.totalM!==5.5 || b.h!==5.5 || b.overlapCut || b.shop) continue;
+        } else if (id===windsor) {
+            if (p.shape!=='gabled' || p.heightSource!=='LiDAR estimate' || !b.reviewedHeight ||
+                p.eavesM!==2.6 || p.totalM!==3.2 || p.riseM!==.6 || b.h!==3.2 || b.levels!==1 ||
+                b.style!=='plain' || b.overlapCut || b.shop || Math.abs(p.axis[0])<.999) continue;
+            b.reviewedNoShopfront=true;
         } else if (p.shape!=='flat' || p.heightSource!=='LiDAR estimate' || !b.reviewedNoShopfront) continue;
         b.seatacService = b.ring;
     }
-}
-
-// The Hilton plan locates this link on the east side of Cascade courtyard.
-// Model the two runs of returns as parapets. Positions of uprights and the
-// gaps above the sills are estimates. No public entrance or walking route
-// through the hotel is mapped, so retain the original collision volume.
-function cascadeLink(b,mb,col) {
-    const {ring,roofProfile:p} = b;
-    const trim = shadeRgb(col,1.1), edge = shadeRgb(col,.65);
-    const reveal = shadeRgb(col,.43), shadow = shadeRgb(col,.23);
-    const sign = Math.sign(ringArea(ring));
-    const depth=.16, inner=ring.map(([x,z],i)=>[x+(i<2 ? depth : -depth),z]);
-    const {pts,tris}=triangulate(inner);
-    for (const tri of tris) {
-        for (const [height,ny] of [[.06,1],[2.75,-1],[2.96,1],[5.03,-1]]) {
-            const face=tri.map(i=>[pts[i][0],height,pts[i][1]]);
-            mb.face3(...face,ny>0 ? edge : shadow,[0,ny,0]);
-        }
-    }
-    for (const [i,[x,z]] of ring.entries()) {
-        const [u,v] = ring[(i+1)%ring.length];
-        const dx=u-x, dz=v-z, len=Math.hypot(dx,dz), nx=sign*dz/len, nz=-sign*dx/len;
-        const at=(t,y,inset=false)=>{
-            const [s,z0]=inset ? inner[i] : ring[i];
-            const [e,z1]=inset ? inner[(i+1)%ring.length] : ring[(i+1)%ring.length];
-            return [s+(e-s)*t,y,z0+(z1-z0)*t];
-        };
-        const panel=(a,b,y,top,c)=>mb.wall(x+dx*a,z+dz*a,x+dx*b,z+dz*b,y,top,nx,nz,c);
-        const inside=(a,b,y,top)=> {
-            const [s,,t]=at(a,y,true), [p,,q]=at(b,y,true);
-            mb.wall(s,t,p,q,y,top,-nx,-nz,reveal);
-        };
-        if (len<3) {
-            panel(0,1,0,p.eavesM,col);
-            inside(0,1,0,p.eavesM);
-            continue;
-        }
-        panel(0,1,0,.16,edge);
-        panel(0,1,.16,.88,col);
-        panel(0,1,.88,.96,trim);
-        panel(0,1,2.75,2.96,edge);
-        panel(0,1,2.96,3.74,col);
-        panel(0,1,3.74,3.81,trim);
-        panel(0,1,5.03,p.eavesM,edge);
-        inside(0,1,0,.96);
-        inside(0,1,2.75,3.81);
-        inside(0,1,5.03,p.eavesM);
-        const n=Math.round(len/3), half=.08/len;
-        for (let j=0;j<n;j++) {
-            const a=j/n, b=(j+1)/n, l=a+half, r=b-half;
-            for (const [y,top] of [[.96,2.75],[3.81,5.03]]) {
-                panel(a,l,y,top,col);
-                panel(r,b,y,top,col);
-                inside(a,l,y,top);
-                inside(r,b,y,top);
-                mb.face4(at(l,y),at(r,y),at(r,y,true),at(l,y,true),trim,[0,1,0]);
-                mb.face4(at(l,top),at(r,top),at(r,top,true),at(l,top,true),reveal,[0,-1,0]);
-                for (const [t,s] of [[l,1],[r,-1]])
-                    mb.face4(at(t,y),at(t,top),at(t,top,true),at(t,y,true),reveal,[s*dx/len,0,s*dz/len]);
-            }
-        }
-    }
-    // Three square raised features repeat in both the aerial and the returns.
-    // Place them relative to the west edge of the mapped roof.
-    for (const z of [610,616.93,625.08]) {
-        const x=ring[0][0]+.83;
-        mb.box(x,p.eavesM,z,1.04,.85,1.04,0,edge);
-        mb.box(x,p.eavesM+.85,z,1.13,.07,1.13,0,trim);
-    }
-    return roofMesh(ring,b.holes,p,triangulate);
 }
 
 // Both round roof openings remain visible in 2019 and 2025. The 2021
@@ -156,7 +94,8 @@ function roofStacks(b,mb,propColl) {
 
 export function emitSeatacService(b,mb,col,propColl) {
     if (b.sourceId===link && b.seatacService===b.ring) return emitB11(b,mb);
-    if (b.sourceId===cascade) return cascadeLink(b,mb,col);
+    if (b.sourceId===cascade) return cascadeLink(b,mb);
+    if (b.sourceId===windsor) return windsorGable(b,mb);
     const {ring,sourceId:id} = b;
     const h=b.roofProfile.eavesM;
     if (id===stacked) roofStacks(b,mb,propColl);

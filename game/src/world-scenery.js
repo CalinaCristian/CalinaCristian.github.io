@@ -23,6 +23,7 @@ import { emitBellevueGuideway } from './bellevue-guideway.js';
 import { emitSeatacGuideway } from './seatac-guideway.js';
 import { buildElevatedSources } from './elevated-sources.js';
 import { emitAirportForecourt } from './airport-forecourt.js';
+import { fetitelorFence } from './fetitelor.js';
 import { emitAreaFences } from './area-fences.js';
 import { emitUnderpassMouths } from './underpass-mouths.js';
 import { PALETTES, Y, props, shoulderOf, undelta } from './world-shared.js';
@@ -162,6 +163,11 @@ float rfLine(float x, float w, float fw){ float d = abs(fract(x + 0.5) - 0.5); r
                     // (2026-11-08, owner: "some of them end abruptly") no stubs under 6 m; railings / walls end on a pier
                     let runL = 0; for (let i = 0; i < pts.length - 1; i++) runL += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
                     if (runL < 6) { run = null; return; }
+                    if (distId==='unirii' && fetitelorFence(curPlot,pts,k,Y.side,cellOf,liftOnSide,propColl,fRng)) {
+                        fenceM+=runL;
+                        run=null;
+                        return;
+                    }
                     if (k !== 'hedge') for (const q of [pts[0], pts[pts.length - 1]]) { const cq = cellOf(q[0], q[1]), v0 = cq.solid.vc; cq.solid.box(q[0], Y.side, q[1], k === 'low' ? 0.12 : 0.42, k === 'low' ? 0.8 : 1.75, k === 'low' ? 0.12 : 0.42, 0, k === 'wall' || k === 'wallrail' ? shadeRgb(col, 0.95) : k === 'low' ? col : rgb('#cfc8b8')); liftOnSide(cq, v0, null, q[0], q[1], 0.6); }
                     for (let i = 0; i < pts.length - 1; i++) {
                         const [ax, az] = pts[i], [bx, bz] = pts[i + 1], L = Math.hypot(bx - ax, bz - az); if (L < 0.2) continue;
@@ -396,7 +402,7 @@ float rfLine(float x, float w, float fw){ float d = abs(fract(x + 0.5) - 0.5); r
         visible: (x, z, len) => !ringGeometry || sceneryMargin(x, z) <= (distCfg?.outerRing ?? 600) + len / 2,
         overTrunk: (x, z) => { const q = nearestEdge(x, z, e => /^(motorway|trunk)$/.test(e.type) && !e.virtual, 40); return !!q && q.d < q.edge.halfW + 1.5; } });
     // (round 3) footbridges / skybridges by reviewed class (pedestrian-bridges.js: ASE covered footbridges, the Hilton wing skybridge, the Regie footbridge)
-    const pedestrianBridges = emitPedestrianBridges({ dataset: elevatedDataset, proj: (la, lo) => city.proj(la, lo), cellOf, rgb,
+    const pedestrianBridges = emitPedestrianBridges({ dataset: elevatedDataset, proj: (la, lo) => city.proj(la, lo), cellOf, rgb, onRibbon, propColl,
         groundAt: (x, z) => { let g = null; surfacesAt(x, z, h => { if (h < 3 && (g === null || h > g)) g = h; }); return g; }, inBuilding: (x, z) => !!buildingAt(x, z) });
     // (fidelity pass r2) free-standing monuments / memorials / artworks at their mapped OSM positions (monuments.js): districts only
     const monuments = emitMonuments({ pois: data.pois.filter(r => data.poiKinds[r[0]] === 'landmark').map(r => ({ name: str(r[3]), sub: str(r[5]), x: r[1] / 10, z: r[2] / 10, building: r[6] })),

@@ -9,6 +9,7 @@ import { PALETTES, ROOF_COL } from '../src/world-shared.js';
 import { collideOne, buildingBlocksRoad } from '../src/world-collide.js';
 import { roofMesh } from '../src/building-roofs.js';
 import { triangulate } from '../src/triangulate.js';
+import { emitB11 } from '../src/seatac-b11.js';
 
 const id = 'w1340862557';
 const data = readDistrictData(new URL('../data/seattle-seatac.bin.gz',import.meta.url));
@@ -59,4 +60,28 @@ test('B11 side screens and supports collide where drawn and keep the source roof
         assert.ok(Math.abs(roof.p[i+1]-3.2)<1e-4);
         assert.deepEqual([...roof.c.subarray(i,i+3)],rgb('#ccd4de'));
     }
+});
+
+test('B11 measured tone is confined to the outer south screen on the western straight',()=>{
+    const observed = rgb('#b0b9bd'), fallback = rgb('#afb9bf');
+    const vertices = (mesh,col) => {
+        const hits = [];
+        for (let i=0;i<mesh.vc*3;i+=3) {
+            if (col.every((v,j)=>mesh.c[i+j]===v)) hits.push(i);
+        }
+        return hits;
+    };
+    const hits = vertices(solid,observed);
+    assert.equal(hits.length,4);
+    assert.equal(vertices(solid,fallback).length,5*4);
+    for (const i of hits) {
+        const [x,y,z] = solid.p.subarray(i,i+3);
+        assert.ok(x>=-1491 && x<=-1467 && z>998 && z<998.4);
+        assert.ok(y===0 || Math.abs(y-sides.y1)<1e-4);
+        assert.ok(solid.n[i+2]>.99);
+    }
+    const tagged = new MeshBuilder(true);
+    emitB11({...b,sourceColour:'#7f6432'},tagged);
+    assert.equal(vertices(tagged,observed).length,0);
+    assert.equal(vertices(tagged,rgb('#7f6432')).length,6*4);
 });

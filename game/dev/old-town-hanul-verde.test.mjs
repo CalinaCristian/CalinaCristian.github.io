@@ -41,12 +41,16 @@ test('the pub forecourt is open on cached and fresh Old Town loads', async t => 
             const {ctx,scene,colliders,ground} = visit;
             const {sourceGeometry:stats,sourceMembers,geometryCache} = ctx.extras.buildings;
             assert.equal(stats.cacheHit,warm);
-            assert.deepEqual(stats.retiredSourceIds,ids);
-            assert.equal(stats.retiredVolumes,4);
+            // Both the Șelari forecourt and the fenced Vânători lot keep
+            // their original outlines in the cache only.
+            const retired = new Set([...ids, 'w198264174']);
+            assert.deepEqual(new Set(stats.retiredSourceIds),retired);
+            assert.equal(stats.retiredVolumes,retired.size);
             assert.deepEqual(sourceMembers.map(m => m.source),
-                geometryCache.volumes.filter(v => !ids.includes(v.source)).map(v => v.source));
+                geometryCache.volumes.filter(v => !retired.has(v.source)).map(v => v.source));
             const map = spotMapData(visit);
-            assert.equal(map.buildings.length,data.buildings.length - 4);
+            assert.equal(map.buildings.length,data.buildings.length - retired.size);
+            assert.equal(find(map,'w198264174'),undefined);
             for (const [i,id] of ids.entries()) {
                 const b = find(data,id);
                 assert.deepEqual(b.poly,original[i]);

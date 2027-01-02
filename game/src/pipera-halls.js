@@ -5,12 +5,14 @@ import { rgb } from './geobuild.js';
 import { PIPERA_COURT } from './pipera-court.js';
 import { PIPERA_EAST } from './pipera-east.js';
 import { PIPERA_COURTYARD_ROOFS } from './pipera-courtyard-roofs.js';
+import { LACULET, laculetRoof } from './pipera-laculet.js';
 
 export const PIPERA_REVIEW = {
     'bucharest-pipera': {
         ...PIPERA_COURT,
         ...PIPERA_EAST,
         ...PIPERA_COURTYARD_ROOFS,
+        ...LACULET,
         w256525668: {
             h: 11.1, levels: 3, roof: 'flat', unmeasuredRoof: true, sourceType: 'operator', style: 'interwar',
             note: 'Constantin Brâncuși, U-shaped teaching wing beside the road. Three levels above grade.'
@@ -36,6 +38,7 @@ export const PIPERA_REVIEW = {
 // of the vault. Carry that joint north along the long axis of the walls.
 // The two roof meshes share one eaves height and one collision callback.
 export function piperaHallRoof(b) {
+    if (b.sourceId === 'w547396700') return laculetRoof(b);
     if (b.sourceId !== 'w1454614349' || !b.reviewedHeight || b.assembly || b.overlapCut ||
         b.minH || b.holes?.length || b.passages?.length || b.ring.length !== 8) return null;
     const p = b.roofProfile;

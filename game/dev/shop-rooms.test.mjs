@@ -156,6 +156,11 @@ test('Lipscani aligns real fixtures below the transom and keeps the doors and aw
     assert.equal(mesh.material.name, 'old-town-shopfront-atlas');
     mesh.material.onBeforeCompile(shader);
     assert.match(shader.fragmentShader, /otSeed/);
+    // The ground-floor quad continues below the highest point of a sloped site.
+    // Repeating it vertically used to draw a second glowing shop in the foundation.
+    assert.doesNotMatch(shader.fragmentShader, /fract\(otU\.y\)/);
+    assert.match(shader.fragmentShader, /clamp\(otU\.y,/);
+    assert.match(shader.fragmentShader, /emissiveColor\.rgb \* \(1\.0 - otFoundation\)/);
     assert.doesNotMatch(shader.fragmentShader, /shopRoom/);
     assert.equal(shader.uniforms.shopAtlas, undefined);
     // White wall seed (63*15) selects cells 1 and 6.

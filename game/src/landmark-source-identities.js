@@ -1,7 +1,7 @@
 // Exact authored Bucharest replacement identities. No proximity/name-based neighbour deletion.
 // Associated parts were checked against complete OSM parent outlines/courtyards; provenance: ../research/landmark-source-bucharest.json.
 export const LANDMARK_SOURCE_IDS = {
-    "fountains": [],
+    "fountains": ["w1176895992", "w1176895995", "w1176895996", "w1176895997"],
     "parliament": [
         "r2230391",
         "w232360843",

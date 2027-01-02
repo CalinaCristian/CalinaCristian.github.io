@@ -3,8 +3,10 @@
 //  (moved out of world.js' buildWorld, spec 22: the same statements, run as one step of the build)
 // ============================================================================
 import { sourceWaterTreeConflicts } from './source-water-tree-conflicts.js';
-import { reviewedTreeExclusions } from './tree-reviews.js';
+import { reviewedTreeExclusions, mosilorCornerCrown, templeWalkCrown, orhideeaYardCrown, carolGateCrown } from './tree-reviews.js';
 import { southFountainCrown } from './unirii-decks.js';
+import { cinemaCrown } from './lahovari-cinema.js';
+import { veronaTrees } from './verona-court.js';
 import { clamp, pointInPolygon } from './util.js';
 import { sourceTreeCentrePolicy, treeCentreDuplicate, treeCentreWater } from './source-tree-centres.js';
 import { SPECIES, buildSpeciesTrees, defaultSpecies, speciesFromOSM, treeGeometries } from './trees.js';
@@ -67,7 +69,7 @@ export async function buildTreesLamps(ctx) {
         if (elevatedPlan.decks && elevatedPlan.under(x, z, 1.5)) { elevatedPlan.skipped.trees++; return false; }
         // Mapped/measured crowns arrive first as 'osm'. Where a canopy survey
         // actually covers the ground, do not fill its lawns/gaps with invented trees.
-        if (kind !== 'osm' && !opt.openStand && measuredCanopyAt(x, z)) return false;
+        if (kind !== 'osm' && !opt.openStand && !opt.veronaLawn && measuredCanopyAt(x, z)) return false;
         if (treeList.length >= maxTrees) return false;
         if (kind === 'street' && treeNear(x, z, 4.5)) return false; // (a mapped OSM tree already stands there)
         { let under = false; surfacesAt(x, z, (hh,raised,surface) => { if(surface?.kind?.startsWith('basarab-')||surface?.kind==='bridge-slot-infill')return;if (hh > Y.road + 2.5) under = true; }); if (under) return false; } // New Basarab survey conflicts and slot slabs are audited after generation, preserving retained instances/RNG.
@@ -145,6 +147,17 @@ export async function buildTreesLamps(ctx) {
     let treesOSM = 0, treesRows = 0;
     const pitchConflicts = [];
     const fountainConflicts = [];
+    const templeConflicts = [];
+    const cornerConflicts = [];
+    const atCinema=distId==='romana' && city.id==='bucharest' && propColl.some(p=>p.kind==='cinema-screen');
+    const atMosilor = distId==='unirii' && city.id==='bucharest' &&
+        buildingAt(-142,-400)?.sourceId==='w162456253' && buildingAt(-118,-442)?.sourceId==='w1173133013';
+    const bayConflicts = [];
+    const orhideea = distId==='grozavesti' && city.id==='bucharest' &&
+        buildingAt(142.84,-726.09)?.sourceId==='w247015174';
+    const carol = distId==='grozavesti' && city.id==='bucharest' &&
+        buildingAt(118,-14)?.sourceId==='w80036986' && buildingAt(116,14)?.sourceId==='w458458371';
+    const temple = distId==='unirii' && city.id==='bucharest' && buildingAt(-185,-150)?.choralTemple;
     for (let i = 0; i + 2 < osmTrees.length; i += 3) {
         const x = osmTrees[i] / 10, z = osmTrees[i + 1] / 10, t = osmTrees[i + 2], hh = (t >> 1) / 10;
         // treeInfo (world-data): taxon text → species, circumference → size, leaf bits (2 needleleaved, 1 broadleaved)
@@ -160,6 +173,17 @@ export async function buildTreesLamps(ctx) {
                 pitchConflicts.push(treeList.at(-1));
             if (distId === 'unirii' && city.id === 'bucharest' && southFountainCrown(x,z,leaf))
                 fountainConflicts.push(treeList.at(-1));
+            if (atMosilor && mosilorCornerCrown(x,z,t,data.treeCrownRadii?.[k],taxon,circ,leaf))
+                cornerConflicts.push(treeList.at(-1));
+            if (atCinema && cinemaCrown(x,z,t,data.treeCrownRadii?.[k],taxon,circ,leaf))
+                cornerConflicts.push(treeList.at(-1));
+            if (temple && templeWalkCrown(x,z,t,data.treeCrownRadii?.[k],taxon,leaf))
+                templeConflicts.push(treeList.at(-1));
+            if (carol && x===114.3 && carolGateCrown(x,z,t,data.treeCrownRadii?.[k],taxon,circ,leaf))
+                bayConflicts.push(treeList.at(-1));
+            if (orhideea && x>=142 && x<=168 && z>=-747 && z<=-702 && !circ &&
+                orhideeaYardCrown(x,z,t,data.treeCrownRadii?.[k],taxon,leaf))
+                bayConflicts.push(treeList.at(-1));
         }
     }
     for (const [x, z, s, kind, road, sp] of treeSpots) if (placeTree(x, z, s, kind, null, null, { road, species: sp || undefined })) treesRows++;
@@ -197,11 +221,12 @@ export async function buildTreesLamps(ctx) {
         tramTreeConflicts.add(t); tramSweepConflicts.trees.push({ x: t.x, z: t.z, kind: t.kind, species: t.species ?? null, trunkRadiusM: body.r, acrossBodyAxisM: Math.abs(dz * hit.fx - dx * hit.fz), bodyHalfWidthM: hit.body.widthM / 2, bodyLengthM: hit.body.lengthM });
     }
     const treeAdditions = placeTreeAdditions(distId, city.proj, placeTree); // (r3-look-8: aerial-measured crowns the survey missed, tree-additions.js)
+    if (distId==='romana' && city.id==='bucharest' && propColl.some(p=>p.kind==='verona-railing')) veronaTrees(placeTree);
     treeAdditions.outlineException = placeOutlineExceptionCrowns(distId, city.proj, placeTree); // (pipera-2: measured crowns inside a narrowed coarse water outline, sunken-lakes.js)
     // Aerial-reviewed garden crowns inside an open spectator terrace.
     if (distId === 'pipera' && city.id === 'bucharest') placePiperaStandTrees(buildingAt,placeTree);
     const reviewedTreeOut = reviewedTreeExclusions(treeList, city.proj, distId); // (tree-reviews.js: street-level reviewed crowns)
-    const excludedTrees = new Set([...coveredCanopies.excluded, ...waterTreeConflicts.excluded, ...tramTreeConflicts, ...reviewedTreeOut, ...pitchConflicts, ...fountainConflicts]);
+    const excludedTrees = new Set([...coveredCanopies.excluded, ...waterTreeConflicts.excluded, ...tramTreeConflicts, ...reviewedTreeOut, ...pitchConflicts, ...fountainConflicts, ...templeConflicts, ...cornerConflicts, ...bayConflicts]);
     const treeCount = treeList.length - excludedTrees.size;
     // instanced trees in district 250 m / legacy 500 m chunks; crowns keep a per-instance colour (instanceColor)
     // so the season / weather code can tint each tree (world.vegetation)

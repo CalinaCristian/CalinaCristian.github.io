@@ -343,9 +343,9 @@ export function flagpole(x, y, z, h, kind = 'ro', { w = null, yaw = 0, pole = '#
  * place a landmarks.js model at its own lat/lon (1:1); y = base height. Adds colliders (oriented boxes) to ctx.
  * @returns {{ mesh, x, z }} or null
  */
-export function placeLandmark(ctx, id, { y = null, collide = true, colliderH = 60 } = {}) {
+export function placeLandmark(ctx, id, { y = null, collide = true, colliderH = 60, foundationY } = {}) {
     const lm = LANDMARKS.find((l) => l.id === id); if (!lm) return null;
-    const r = buildLandmark(lm, { THREE, realScale: true }); if (!r) return null;
+    const r = buildLandmark(lm, { THREE, realScale: true, foundationY }); if (!r) return null;
     const p = ctx.ll(lm.lat, lm.lon), yy = y ?? ctx.ground.heightAt(p.x, p.z);
     r.mesh.position.set(p.x, yy, p.z); ctx.add(r.mesh);
     r.mesh.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });

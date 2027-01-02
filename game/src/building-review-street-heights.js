@@ -77,7 +77,7 @@ const romana = {
 };
 
 const floreasca = {
-    w159308369: profile(4, 13.2, 'interwar'),
+    w159308369: profile(4, 13.2, 'interwar', 'hipped', 1.25, '#666c70'),
     w1189550035: profile(2, 8.2, 'interwar', 'hipped', 1.3),
     w1068718922: profile(1, 6.5, 'interwar', 'hipped', 2.4, '#994b36'),
     w1441700117: profile(1, 6.6, 'interwar', 'hipped', 2.35, '#964a37'),

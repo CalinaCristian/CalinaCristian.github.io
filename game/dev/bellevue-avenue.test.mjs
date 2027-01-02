@@ -41,6 +41,59 @@ test('Avenue keeps the mapped upper floor and four ground parts through overlap 
     }
 });
 
+test('InterContinental bays follow the signed ground-floor part only',()=>{
+    const sourceId='w1223091249', i=data.buildingIds.indexOf(sourceId);
+    const b={sourceId, name:'InterContinental', minH:0, h:3.6, holes:[],
+        ring:data.buildingFootprints[i], roofProfile:data.buildingRoofProfiles[i]};
+    const fit=patch=>{
+        const all=[...records(),{...b,...patch}];
+        assert.ok(fitAvenueCourt(all));
+        return all[1];
+    };
+    const wing=fit({});
+    assert.deepEqual(wing.plazaShop,b.ring.slice(7,25));
+    const changed=structuredClone(b.ring);
+    changed[9][0]+=.05;
+    for(const patch of [{ring:changed},{name:'New tenant'},{skip:true},{h:4},{minH:.1}])
+        assert.equal(fit(patch).plazaShop,undefined);
+    const a=[], c=[], front=new MeshBuilder(true), plain=new MeshBuilder(true);
+    emitAvenueCourt(wing,front,a,WALL_TONES,4);
+    emitAvenueCourt(fit({skip:true}),plain,c,WALL_TONES,4);
+    assert.ok(front.ic>plain.ic && (front.ic-plain.ic)/3<1500);
+    assert.ok(front.p.slice(0,front.vc*3).every(Number.isFinite));
+    assert.deepEqual(a.map(v=>v.poly),c.map(v=>v.poly));
+});
+
+test('Avenue roof planting, pale panels and paths share a single OSM roof without overdraw',()=>{
+    for (const source of [null,'#316497']) {
+        const group = records(), wing = group[1], mesh = new MeshBuilder(), collision = [];
+        assert.ok(fitAvenueCourt(group));
+        wing.sourceRoofColour = source;
+        emitAvenueCourt(wing,new MeshBuilder(true),collision,WALL_TONES,4,mesh);
+        const byColour = new Map();
+        for (let k=0;k<mesh.ic;k+=3) {
+            const points = Array.from(mesh.i.subarray(k,k+3),i=>Array.from(mesh.p.subarray(i*3,i*3+3)));
+            assert.ok(points.every(([,y])=>Math.abs(y-wing.h)<.0001));
+            const centre = [0,2].map(j=>points.reduce((s,p)=>s+p[j]/3,0));
+            assert.ok(insideRing(centre,wing.ring));
+            const area = Math.abs(ringArea(points.map(([x,,z])=>[x,z])));
+            const at = mesh.i[k]*3, tone = mesh.c.subarray(at,at+3).join();
+            byColour.set(tone,(byColour.get(tone) || 0)+area);
+        }
+        const total = [...byColour.values()].reduce((s,m)=>s+m,0);
+        assert.ok(Math.abs(total-wing.area)<.01);
+        if (source) assert.deepEqual([...byColour.keys()],[rgb(source).join()]);
+        else {
+            assert.ok(Math.abs(byColour.get(rgb('#737942').join())-206.91)<.02);
+            assert.ok(Math.abs(byColour.get(rgb('#727541').join())-299.52)<.02);
+            assert.ok(Math.abs(byColour.get(rgb('#e4d9c7').join())-6.264)<.01);
+        }
+        const roof = collision.find(c=>c.sourceId===wing.sourceId);
+        assert.ok(Math.abs(roof.roofHeightAt(-567.02,-440.35)-wing.h)<1e-6);
+        assert.ok(Math.abs(roof.roofHeightAt(-532,-445)-wing.h)<1e-6);
+    }
+});
+
 test('Avenue relief stays on its original side of the lane and only the observed service corner gains a tone',()=>{
     const group = records(), [,,back,stair,,service] = group;
     assert.ok(fitAvenueCourt(group));
@@ -77,6 +130,10 @@ test('Soffit, panels and supports are solid and both traffic lanes are clear',()
     assert.ok(mb.p.subarray(0,mb.vc*3).every(Number.isFinite));
     assert.ok(mb.ic/3 < 4000);
     const posts = collision.filter(c => c.kind === 'pier');
+    const screen = collision.find(c=>c.kind==='avenue-screen');
+    for(const x of [screen.x-screen.hw,screen.x+screen.hw])
+        for(const z of [screen.z-screen.hd,screen.z+screen.hd]) assert.ok(insideRing([x,z],wing.ring));
+    assert.ok(collideOne(screen,-587,-440.24,.29,.24,1.68));
     assert.equal(posts.length,6);
     assert.ok(posts.every(c => c.poly.every(p => insideRing(p,wing.ring))));
     for (const core of cores) assert.ok(collision.some(c => buildingBlocksRoad(c,...core.c,.24)));

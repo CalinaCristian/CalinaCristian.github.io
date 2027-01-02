@@ -27,4 +27,4 @@ The municipal drawing identifies the western wing as S+D+P+4E with a maximum hei
 
 ## Outstanding evidence
 
-Construction imagery of Gheorghieni 36 does not establish a completed facade for [way 860666091](https://www.openstreetmap.org/way/860666091). For [way 287227484](https://www.openstreetmap.org/way/287227484), [one view](https://www.mapillary.com/app/?pKey=2872526176393754&focus=photo) is screened by trees and the [opposite view](https://www.mapillary.com/app/?pKey=245498567325447&focus=photo) includes intervening roofs. Neither wall has been attributed a finish from those images.
+Construction imagery of Gheorghieni 36 does not establish a completed facade for [way 860666091](https://www.openstreetmap.org/way/860666091). For [way 287227484](https://www.openstreetmap.org/way/287227484), the [view past the sheds](https://www.mapillary.com/app/?pKey=245498567325447&focus=photo) remains obstructed. A [second angle at original resolution](regina-service.md) resolves the shaded north wall and light west return through gaps in the trees. Other sides remain unverified.

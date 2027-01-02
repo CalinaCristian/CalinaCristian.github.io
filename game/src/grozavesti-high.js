@@ -4,6 +4,7 @@ import { signedArea, TILE } from './world-shared.js';
 import { triangulate } from './triangulate.js';
 import { pointInPolygon, distPointSeg } from './util.js';
 import { WALL_TONES } from './building-wall-tones.js';
+import { orhideeaWingWall } from './grozavesti-orhideea-towers.js';
 
 // Split the retained outline only when *all* the surveyed parts are
 // suppressed. New OSM profiles or unpaired parts go through normal assembly.
@@ -143,6 +144,7 @@ export function emitOrhideea(b, mb, edge, faces, colour) {
     const pair = towers[b.sourceId];
     if (!pair || b.levels !== pair[0] || b.h !== pair[1] || b.minH || !b.assembly ||
         b.passages?.length || b.overlapCut || b.sourceColour || !faces) return false;
+    if (b.orhideeaWing) return orhideeaWingWall(b,mb,edge,faces,colour);
     const {ax,az,bx,bz,nx,nz,L,y0,k} = edge;
     const pitch=(b.h-y0)/b.levels, n=Math.max(1,Math.round(L/2.03));
     const fin = rgb('#202a31'), edgeLight = rgb('#717e83'), band = shadeRgb(colour,.65);

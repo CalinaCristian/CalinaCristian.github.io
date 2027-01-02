@@ -43,27 +43,25 @@ const MARKET_WEST_TINT = '#ffffff';
 // ---------------------------------------------------------------------------- (r3-sea-spots-b-5) Western Ave dressing
 // The dossier's panorama notes (seattle-spots.md "Pike Place Market") list, on the market's west face over Western Ave, a
 // street-level colonnade and "Pike Place Market" lettering, and on the avenue's west side a low pink-stucco building with
-// a parking sign and a cream three-storey block, without saying which mapped volumes those are. Assignments (estimates):
-// the low pink building is the Market Heritage Center (w231359028, the small block next to the garage north of the
-// SkyBridge), the cream three-storey block the Fix Building (w231359020, south of the garage); the garage (w184870422)
+// a parking sign and a cream three-storey block. The small building at the stair has its own sign and exhibit
+// windows (pike-heritage.js). The cream three-storey block is assigned to the Fix Building. The garage (w184870422)
 // keeps its parking front. Market Place North (tan with ribbon windows) is not a name in OSM: the two "Market Place"
 // buildings of the mapped complex north of the market (landuse "Market Place" w403552339) take that look — Market Place
 // One (w231355701) and Two (w231355696). Colours, storey heights and the window band are estimates.
 const WEST_SIDE_LOOKS = {
-    w231359028: { c: '#d8a598', lv: 1, h: 4.6, style: 'concrete' }, // Market Heritage Center: low pink stucco (PARKING sign: westSideSigns)
     w231359020: { c: '#e6dcc4', lv: 3, h: 11.1, style: 'concrete' }, // Fix Building: cream, three storeys
     w231355696: { c: '#c8b08a', style: 'concrete' },                 // Market Place Two: tan, ribbon windows
     w231355701: { c: '#c8b08a', style: 'concrete' },                 // Market Place One
 };
 /** before ctx.osmBackdrop(): colours / storeys of the west-side blocks; returns the style hook for their ids */
-export function prepareWestSide(ctx) {
+export function prepareWestSide(ctx, heritage) {
     for (const b of ctx.data.buildings) {
         const L = WEST_SIDE_LOOKS[b.id];
         if (!L) continue;
         if (!spotWallColour(b)) b.c = L.c;
         if (L.h) { b.h = L.h; b.lv = L.lv; }
     }
-    return (b) => WEST_SIDE_LOOKS[b.id]?.style;
+    return (b) => b.id===heritage?.id ? 'concrete' : WEST_SIDE_LOOKS[b.id]?.style;
 }
 
 const COLONNADE_HOSTS = ['w1271653801', 'w1271653800', 'w231357660']; // the Main Arcade / Leland Hotel volumes over Western Ave
@@ -95,16 +93,4 @@ export function westFaceDressing(ctx, W) {
     const sg = signBoard('PIKE PLACE MARKET', w, 1.5, { bg: '#f2efe6', fg: '#b3261e', font: (s) => `800 ${s}px Georgia, "Times New Roman", serif`, frame: '#f2efe6', depth: 0.06 });
     sg.position.set(f.mx + f.nx * 0.06, y, f.mz + f.nz * 0.06); sg.rotation.y = Math.atan2(f.nx, f.nz); ctx.add(sg);
     return { faces: faces.length, piers, lettering: [+f.mx.toFixed(1), +f.mz.toFixed(1), +y.toFixed(1)] };
-}
-
-/** after ctx.osmBackdrop(): the PARKING sign on the Market Heritage Center's avenue face */
-export function westSideSigns(ctx, W) {
-    const bd = ctx.data.buildings.find((q) => q.id === 'w231359028'); if (!bd) return null;
-    const P = bd.poly, n = P.length, A = P.reduce((s, p, i) => s + p[0] * P[(i + 1) % n][1] - P[(i + 1) % n][0] * p[1], 0) > 0 ? 1 : -1; let best = null;
-    for (let i = 0; i < n; i++) { const [ax, az] = P[i], [bx, bz] = P[(i + 1) % n], L = Math.hypot(bx - ax, bz - az); if (L < 3) continue; const nx = A * (bz - az) / L, nz = -A * (bx - ax) / L, mx = (ax + bx) / 2, mz = (az + bz) / 2, r = W.at(mx, mz);
-        const s = ((r.cx - mx) * nx + (r.cz - mz) * nz) / (r.d || 1) - r.d / 100; if (!best || s > best.s) best = { s, mx, mz, nx, nz, L }; }
-    if (!best) return null;
-    const sg = signBoard('PARKING', Math.min(4.5, best.L * 0.6), 0.9, { bg: '#1f3f73', fg: '#ffffff', font: (s) => `800 ${s}px Arial, sans-serif`, depth: 0.08 });
-    sg.position.set(best.mx + best.nx * 0.08, ctx.ground.heightAt(best.mx + best.nx, best.mz + best.nz) + 3.4, best.mz + best.nz * 0.08); sg.rotation.y = Math.atan2(best.nx, best.nz); ctx.add(sg);
-    return { at: [+best.mx.toFixed(1), +best.mz.toFixed(1)] };
 }

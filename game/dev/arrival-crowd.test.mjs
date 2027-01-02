@@ -7,7 +7,7 @@ const { addVisitSurfaces } = await import('../src/spots/arrival-surfaces.js');
 const { addVisitSurfaces:addOldTownSurfaces } = await import('../src/spots/old-town-arrival.js');
 const { landmarkShellMaterials } = await import('../src/landmarks/kit.js');
 const { contactMaterial } = await import('../src/spots/crowd-contacts.js');
-const { DoubleSide, MeshLambertMaterial } = await import('../vendor/three.module.min.js');
+const { BackSide, DoubleSide, MeshLambertMaterial } = await import('../vendor/three.module.min.js');
 delete globalThis.location;
 const drive = { kind:'district', city:'bucharest', id:'grozavesti' };
 
@@ -28,7 +28,9 @@ function harness(t) {
         compile() { this.info.programs.push({ isReady:() => state.ready, getUniforms() {} }); },
         render(scene) {
             const meshes = scene.children.filter(m => m.isMesh);
-            state.draws.push({ target:state.target, meshes, shadows:{ ...this.shadowMap } });
+            const material = meshes[0].material;
+            state.draws.push({ target:state.target, meshes, material, side:material.side,
+                fog:scene.fog, environment:scene.environment, shadows:{ ...this.shadowMap } });
             this.info.render.calls++;
             this.info.render.frame++;
             this.info.render.triangles++;
@@ -48,7 +50,7 @@ function harness(t) {
     } };
 }
 
-for (const first of ['link','confirm']) test('one offscreen crowd draw after both link and commitment, first ' + first, t => {
+for (const first of ['link','confirm']) test('warm drive colour and shadow once after link and commitment, first ' + first, t => {
     const { host, state, tick, check } = harness(t);
     primeArrival(host, drive, 'day');
     if (first === 'link') state.ready = true;
@@ -60,14 +62,33 @@ for (const first of ['link','confirm']) test('one offscreen crowd draw after bot
     tick();
     primeArrival(host, drive, 'day', true);
     tick();
-    assert.equal(state.draws.length, 1);
-    const [{ meshes, target, shadows }] = state.draws;
+    assert.equal(state.draws.length, 2);
+    const [{ meshes, target, shadows, material }, depth] = state.draws;
+    assert.ok(!material.isMeshDepthMaterial);
+    assert.equal(depth.material.isMeshDepthMaterial, true);
+    assert.equal(depth.side, BackSide);
+    assert.equal(depth.target, target);
+    assert.equal(depth.meshes[0], meshes[0]);
+    assert.equal(depth.fog, null);
+    assert.equal(depth.environment, null);
+    assert.deepEqual(depth.shadows, shadows);
     assert.deepEqual(shadows, { autoUpdate:false, needsUpdate:false });
     assert.equal(target.width, 4);
     assert.equal(meshes.length, 1);
     assert.equal(meshes[0].count, 1);
     assert.equal(meshes[0].geometry.index.count, 3);
     assert.ok(meshes[0].geometry.attributes.aPart.array instanceof Uint8Array);
+    check();
+});
+
+for (const tod of ['night','day']) test('omit shadow warm-up without active sun shadows at ' + tod, t => {
+    const { host, state, tick, check } = harness(t);
+    if (tod === 'day') host.tier.shadow = 0;
+    state.ready = true;
+    primeArrival(host, drive, tod, true);
+    tick();
+    assert.equal(state.draws.length, 1);
+    assert.ok(!state.draws[0].material.isMeshDepthMaterial);
     check();
 });
 
@@ -163,7 +184,7 @@ test('visit preparation matches the fixed lights, batching, façade detail and p
             assert.ok(keys.includes(name + '|wxsurf4'));
         assert.equal(keys.includes('sea-water-v1'),batch);
         assert.equal(materials.some(m => m.name === 'shop-fixtures'),batch || oldTown);
-        for (const key of ['old-town-shopfront-glazing-2','landmark-glass-night2','landmark-floodlit-masonry',
+        for (const key of ['old-town-shopfront-glazing-3','landmark-glass-night2','landmark-floodlit-masonry',
             'willow-sway|wxtree3','willow-sway']) assert.equal(keys.includes(key),oldTown,key);
         if (oldTown) {
             assert.ok(objects.some(o => o.isInstancedMesh && !o.instanceColor && o.material.isMeshLambertMaterial &&

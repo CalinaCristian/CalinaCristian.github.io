@@ -30,6 +30,8 @@ import { CORNER_ID, CORNER_NAME, cornerFronts, cornerDress, marketArch } from '.
 import { trianglePlan, gradeTriangle, dressTriangle } from './pike-triangle.js';
 import { gardenPlan, gardenFace, gradeGarden, dressGarden } from './pike-garden-center.js';
 import { sanitaryPlan, dressSanitary, sanitaryCover } from './pike-sanitary.js';
+import { coffeePlan, gradeCoffeeShop, cutCoffeeFront, installCoffeeShop } from './pike-1912.js';
+import { dairyPlan, gradeDairy, dairyFace, dairyFront, dairyCover, dairyLoft } from './pike-beechers.js';
 import { shopPane, shopPaneMaterial, shopSlot } from '../shop-pane.js';
 import { batchUnits, castProxy, multiDrawGuard } from '../frame-budget.js';
 
@@ -110,6 +112,9 @@ export function prepareFacades(ctx) {
     if (plan) gradeTriangle(ctx.ground, plan);
     const garden = gardenPlan(ctx.data);
     if (garden) gradeGarden(ctx.ground, garden);
+    const dairy = dairyPlan(ctx.data,garden);
+    if (dairy) gradeDairy(ctx.ground,dairy);
+    gradeCoffeeShop(ctx);
 }
 
 // Leave the 62 × 100 cm door lite open to the same room as the window,
@@ -170,6 +175,8 @@ export function buildFacades(ctx, street, { low: lowIds = new Set(), tables }) {
     };
     const stats = { buildings: 0, fronts: 0, windows: 0, shopBays: 0, stalls: 0 }, letters = [], triangle = trianglePlan(d);
     const garden = gardenPlan(d), sanitary = sanitaryPlan(d);
+    const dairy = dairyPlan(d,garden);
+    if (dairy) mats['dairy-glass'] = new THREE.MeshBasicMaterial({ vertexColors:true, transparent:true, opacity:.046, depthWrite:false });
     if (sanitary) stats.sanitary = { shops:sanitary.shops, roof:sanitary.roof.id, balconies:0 };
     for (const src of d.buildings) {
         const spec = SPECS[src.id]; if (!spec) continue;
@@ -198,15 +205,32 @@ export function buildFacades(ctx, street, { low: lowIds = new Set(), tables }) {
             b = unit();
             const y0 = from ?? Math.min(f.gA, f.gB, low + 1.2) - 0.6, T = S.mat === 'siding' ? 1.6 : 2.15, service = S.back === 'service' && f.sd > 22, wallTop = service ? Math.max(roofY, Math.max(f.gA, f.gB) + 4.8) : roofY;
             const face = gardenFace(garden, src, f);
+            const dairySide = dairyFace(dairy, src, f);
             const edge = src === sanitary?.host && f.front ? src.poly.indexOf(f.A) : -1, market = edge>=2 && edge<=4;
-            if (!market) b.quad([f.B[0], y0, f.B[1]], [f.A[0], y0, f.A[1]], [f.A[0], wallTop, f.A[1]], [f.B[0], wallTop, f.B[1]], S.wall, face === 'brick' ? 'pp-brick' : key, [f.L / T, y0 / T, 0, y0 / T, 0, wallTop / T, f.L / T, wallTop / T]);
+            const coffee = src.id === 'w367894553' && f.front && f.A === src.poly[0] && f.B === src.poly[1] && coffeePlan(d);
+            if (coffee) {
+                const floor = g.heightAt(coffee.x + coffee.fx * .45, coffee.z + coffee.fz * .45) + .02;
+                cutCoffeeFront(b, f, coffee, y0, wallTop, floor, S.wall, key);
+                installCoffeeShop(ctx, coffee, floor);
+            } else if (!market && !dairySide) b.quad([f.B[0], y0, f.B[1]], [f.A[0], y0, f.A[1]], [f.A[0], wallTop, f.A[1]], [f.B[0], wallTop, f.B[1]], S.wall, face === 'brick' ? 'pp-brick' : key, [f.L / T, y0 / T, 0, y0 / T, 0, wallTop / T, f.L / T, wallTop / T]);
             sh.quad([f.B[0], y0, f.B[1]], [f.A[0], y0, f.A[1]], [f.A[0], wallTop, f.A[1]], [f.B[0], wallTop, f.B[1]], SH, 'concrete');
             if (wallTop > roofY + 0.05) b.quad([f.A[0], roofY, f.A[1]], [f.B[0], roofY, f.B[1]], [f.B[0], wallTop, f.B[1]], [f.A[0], wallTop, f.A[1]], S.wall, key, [0, roofY / T, f.L / T, roofY / T, f.L / T, wallTop / T, 0, wallTop / T]); // (its back, seen over the roof)
-            if (!f.front && !face) continue;
+            if (src === dairy?.upper && !f.front) dairyLoft(b,f,roofY,src);
+            if (!f.front && !face && !dairySide) continue;
             stats.fronts++;
             const at = (u, y, out = 0) => [f.A[0] + f.ux * u + f.nx * out, y, f.A[1] + f.uz * u + f.nz * out], box = (u, y, out, w, h, dp, col, k = 'paint') => { const [x, , z] = at(u, y, out); b.box(x, y, z, w, h, dp, col, k, f.yaw); }, cbox = (u, y, out, w, h, dp, col, k = 'paint') => { box(u, y, out, w, h, dp, col, k); const [x, , z] = at(u, y, out); sh.box(x, y, z, w, h, dp, SH, 'concrete', f.yaw); };
             const plan = corner?.get(f), first = plan?.name === 'First';
-            const nb = plan?.count || Math.max(1, Math.round(f.L / S.bay)), bw = f.L / nb, gnd = (u) => lerp(f.gA, f.gB, u / f.L), lined = /^(gum|alley|alleyGum|under|espresso|door)$/.test(f.lower || '');
+            const start = coffee?.reserve ?? 0;
+            const nb = plan?.count || Math.max(1, Math.round((f.L - start) / S.bay)), bw = (f.L - start) / nb, gnd = (u) => lerp(f.gA, f.gB, u / f.L), lined = /^(gum|alley|alleyGum|under|espresso|door)$/.test(f.lower || '');
+            // Preserve seeded window choices elsewhere after reserving this shop.
+            if (coffee) for (let j = nb * 9; j < Math.round(f.L / S.bay) * 9; j++) r();
+            if (dairySide) {
+                dairyFront({b,ctx,p:dairy,side:dairySide,at,box,f,wall:S.wall,letters,stats,roofY,low:y0,S});
+                for (let k=0;k<nb;k++) if (roofY-parapet-gnd((k+.5)*bw)>=2.4) {
+                    for (let j=0;j<9;j++) r();
+                }
+                continue;
+            }
             if (market) {
                 dressSanitary({ctx,b,sh,at,box,f,edge,roofY,low:y0,wall:S.wall,detail:stats.sanitary,tables,stats,letters});
                 // Preserve the old two window rows and the shop RNG sequence.
@@ -261,7 +285,7 @@ export function buildFacades(ctx, street, { low: lowIds = new Set(), tables }) {
             const G = lined ? { kind: 'none' } : service ? { kind: 'service' } : first || (S.ground.kind === 'open' && !S.ground.everywhere && !(f.sd <= 11 && f.toStreet > 0.6)) ? { kind: 'shop', trim: S.ground.posts, bulk: '#3a3a36' } : S.ground, coveredAt = (u) => roofs.some((q) => [0.5, 1.2, 2.0].some((o) => inPoly(f.A[0] + f.ux * u + f.nx * o, f.A[1] + f.uz * u + f.nz * o, q.poly))); // a mapped canopy already stands there
             if (first) yTop = roofY - 4.95;
             for (let k = 0; k < nb && G.kind !== 'none'; k++) {
-                const u = (k + 0.5) * bw, y = gnd(u), room = yTop - y; if (room < 2.4) continue;
+                const u = start + (k + 0.5) * bw, y = gnd(u), room = yTop - y; if (room < 2.4) continue;
                 if (G.kind === 'shop') { stats.shopBays++;
                     const door = k % 3 === 1 && bw > 2.6, gw = bw - 0.55;
                     cbox(u - bw / 2 + 0.01, y, 0.05, 0.42, 2.9, 0.18, G.trim); if (k === nb - 1) cbox(u + bw / 2 - 0.01, y, 0.05, 0.42, 2.9, 0.18, G.trim);          // piers
@@ -302,6 +326,10 @@ export function buildFacades(ctx, street, { low: lowIds = new Set(), tables }) {
         if (!CANOPIES.includes(src.id) || src.id === stats.triangle?.roof) continue;
         const poly = src.poly, yAt = (x, z) => g.heightAt(x, z) + 3.55, T = 0.14, ring = [...poly, poly[0]];
         b = unit(); sh = shBlock(poly.reduce((a, q) => a + q[0], 0) / poly.length, poly.reduce((a, q) => a + q[1], 0) / poly.length);
+        if (src === dairy?.canopy && stats.beechers) {
+            dairyCover(b,sh,dairy,stats.beechers.floor);
+            continue;
+        }
         if (src === sanitary?.roof) {
             sanitaryCover(ctx,b,sh,src);
             stats.posts = (stats.posts || 0)+4;

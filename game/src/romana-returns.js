@@ -6,6 +6,8 @@ import { roofMesh } from './building-roofs.js';
 import { triangulate } from './triangulate.js';
 
 const sites = {
+    w437256700: { height:25, top:18.6, draw:manu,
+        outline:[[-41.96,-60.47],[-25.55,-28.59],[-11.86,-35.63],[-28.27,-67.49]] },
     w241942889: { height:18.4, top:13.25, draw:michelet, outline:[[671.4,484.97],[678.22,528.8],[686.31,527.1],
         [686.31,514.54],[685.68,504.33],[683.75,492.84],[681.16,482.01]] },
     w860294476: { height:19, top:16.45, draw:monetariei,
@@ -78,10 +80,11 @@ function edges(r,mb,trim) {
 function setbacks(b,mb,trim,steps) {
     let ring=b.ring, base=0;
     const meshes=[];
-    for (const {top,inset,col} of steps) {
+    for (const {top,inset,col,draw} of steps) {
         const terrace=roofMesh(ring,inset?[inset]:[],{...b.roofProfile,totalM:top,eavesM:top},triangulate);
         meshes.push(terrace);
-        if (base) for (const s of edges(ring,mb,trim)) {
+        if (base && draw) draw(edges(ring,mb,trim),base,top);
+        else if (base) for (const s of edges(ring,mb,trim)) {
             s.panel(s.L/2,base,s.L,top-base,col,0);
             s.box(s.L/2,top-.13,s.L+.08,.13,.18,graphite);
             if (s.L>3.2) s.window(s.L/2,base+.36,s.L-.64,top-base-.68,Math.ceil(s.L/1.5));
@@ -167,6 +170,76 @@ export function emitMendeleevWall(b,k,mb,trim,col,y0=.18) {
         for(let j=0;j<8;j++) f.window((j+.5)*L/8,.2,L/8-.38,2.67,3);
     }
     return true;
+}
+
+// General Gheorghe Manu, ARCEN 4169. The grey-green box stops short
+// of the glass crown. The entrance and the gated side are on the right.
+function manu(s,col,b,mb,trim) {
+    const f=s[3], west=s[0], seam=shadeRgb(col,.64), dark=rgb('#38484c');
+    const turquoise=rgb('#75aeb2'), blue=rgb('#7995a7'), joint=rgb('#405358');
+    const split=11.22, fin=.83, shoulder=18.6;
+    function curtain(face,a,z,lo,hi,n,rows,tint) {
+        const step=(z-a)/n, dh=(hi-lo)/rows;
+        face.panel((a+z)/2,lo,z-a,hi-lo,joint,.044);
+        for (let i=0;i<n;i++) {
+            const x=a+(i+.5)*step;
+            face.glass(x,lo+.025,step-.047,hi-lo-.05,shadeRgb(tint,1-.046*(i%3)),.075);
+        }
+        for (let j=1;j<rows;j++) face.panel((a+z)/2,lo+j*dh-.024,z-a,.048,joint,.11);
+    }
+    // The two glass colours meet over the deep, dark entry. The steps
+    // and projecting canopy leave the doors behind the plane of the piers.
+    f.panel(f.L/2,0,f.L,4.52,dark,.017);
+    curtain(f,3.21,split,.82,4.52,5,3,shadeRgb(turquoise,.53));
+    f.box(7.21,.03,8,.78,.12,steel);
+    f.window(1.55,.06,2.86,3.28,3,dark,2,.092,false);
+    f.window(12.88,.82,2.59,2.6,3,graphite,0,.059,false);
+    for(const x of [11.29,14.46]) f.box(x,.03,.22,4.5,.61,dark);
+    for(let i=0;i<5;i++) f.box(12.87,i*.161,2.96,.161,1.28-i*.219,stone);
+    f.box(12.87,3.66,3.56,.15,1.12,graphite);
+    f.box(f.L-fin/2,0,fin,shoulder,.43,col);
+    curtain(f,8.33,split,4.52,shoulder,3,15,turquoise);
+    curtain(f,split,f.L-fin,4.52,shoulder,3,15,blue);
+    // Five narrow vent slots with real projecting hoods and panel joints.
+    f.box(4.22,4.47,8.44,shoulder-4.47,.84,col);
+    for(let i=1;i<6;i++) f.panel(8.44*i/6,4.48,.022,14.1,seam,.862);
+    for(let i=0;i<5;i++) {
+        const y=5.06+2.8*i;
+        for(const dy of [-.53,.82,1.82]) f.panel(4.22,y+dy,8.44,.024,seam,.865);
+        f.panel(3.12,y,5.58,.73,graphite,.893);
+        for(let j=0;j<3;j++) f.box(3.12,y+.095+j*.182,5.54,.047,.123,dark,.88);
+        f.box(3.12,y+.62,5.92,.29,.56,col,.83);
+    }
+    // The narrow west windows line up above the drive. Farther back,
+    // the dark three-storey bay sits next to the red property fence.
+    const returnPanels=(face,lo,hi)=>{
+        for(let x=1.47;x<11;x+=1.47) face.panel(x,lo,.022,hi-lo,seam,.027);
+        for(let y=lo+1.5;y<hi;y+=1.5) face.panel(5.52,y,11.04,.024,seam,.03);
+    };
+    returnPanels(west,0,shoulder);
+    for(let j=0;j<4;j++) west.window(3.07,2.1+4.15*j,.41,2.42,1,dark,1,.063,false);
+    west.box(8.16,0,4.64,11.31,.56,shadeRgb(col,.54));
+    for(let j=0;j<3;j++) west.window(7.64,1.52+j*3.89,3.25,1.35,3,dark,j,.583,false);
+    for(let i=1;i<8;i++) west.panel(8.16,i*1.41,4.64,.025,graphite,.574);
+
+    const inset=[[2.1,.31],[f.L-.22,.31],[f.L-.22,34.2],[2.1,34.2]].map(([x,d])=>{
+        const [u,,v]=f.point(x,0,-d);
+        return [u,v];
+    });
+    function crown(t,lo,hi) {
+        for(const face of t) {
+            face.panel(face.L/2,lo,face.L,hi-lo,col,0);
+            face.box(face.L/2,hi-.1,face.L,.1,.12,steel);
+        }
+        const g=t[0], side=t[1];
+        curtain(g,.32,split-2.1,lo,hi-.1,8,8,turquoise);
+        curtain(g,split-2.1,g.L-fin,lo,hi-1.3,3,6,blue);
+        g.panel(g.L-2.04,hi-1.3,2.42,1.16,steel,.055);
+        returnPanels(side,lo,hi);
+        for(let j=0;j<2;j++) for(const x of [6.2,9.48])
+            side.window(x,lo+.58+j*2.89,2.57,1.34,2,dark,j);
+    }
+    return setbacks(b,mb,trim,[{top:shoulder,inset},{top:b.h,draw:crown}]);
 }
 
 // Jules Michelet. The east glass return, the panelled front and the

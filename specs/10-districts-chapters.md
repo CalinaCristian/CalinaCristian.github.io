@@ -14,7 +14,7 @@ R10.2 District list:
 |---|---|---|---|
 | `floreasca` | bucharest | Calea Floreasca, Barbu Văcărescu, Garibaldi, Floreasca Park | rosetti · 2009 |
 | `grozavesti` | bucharest | Grozăvești, Politehnica, Splaiul, Podul Grozăvești | upb · 2013 |
-| `unirii` | bucharest | Piața Unirii (fountains), Calea Călărașilor, Hala Traian, Bd. Unirii east | gts · 2015 |
+| `unirii` | bucharest | Piața Unirii (including both pools of Fântâna lui Bucur and its seasonal jets), Calea Călărașilor, Hala Traian, Bd. Unirii east | gts · 2015 |
 | `pipera` | bucharest | Pipera, Bd. Dimitrie Pompeiu | luxoft · 2017 (Hermes Business Campus, Bd. Dimitrie Pompeiu 5-7), db · 2017 (BOB Tower, Bd. Dimitrie Pompeiu 6A) |
 | `romana` | bucharest | Piața Romană, Lascăr Catargiu, Vasile Alecsandri, Piața Victoriei | arnia · 2019, uipath-buc · 2020 |
 | `otopeni` | bucharest | Henri Coandă terminal + short DN1 approach | otopeni · 2022 (boarding) |

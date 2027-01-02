@@ -23,5 +23,15 @@
     "colour": "#e9e4d7",
     "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/189764/300127",
     "note": "Centrul Universitar de Medicină Experimentală, opposite the lawn. Bottom left under the shorter dark roof the west return has contrasting narrow openings and a broader dark one. This near-white finish continues in row 189765. The long hospital to the north is a separate structure. Approximate sunlit wall tone. Esri World Imagery Wayback, release 12718, oblique view."
+  },
+  "w1061804454": {
+    "colour": "#a6a1a6",
+    "source": "https://tours.toe.hubproedus.ro/facultati/11147/media/panorama_63C7E726_362A_6094_41C3_0137AEF510E0_0/r/2/0_1.jpg",
+    "note": "USAMV Bucharest veterinary faculty tour, Riegler exterior, Hub Proedus. Grey horizontal wall below the cream upper band on the lower east return behind the timber horse shelter. Excludes the extra west arm outside the OSM outline and the temporary site cabins. Capture undated, tour tile last modified June 2025."
+  },
+  "w915944637": {
+    "colour": "#848c97",
+    "source": "https://tours.toe.hubproedus.ro/facultati/11147/media/panorama_63C7E726_362A_6094_41C3_0137AEF510E0_0/r/1/1_0.jpg",
+    "note": "USAMV Bucharest veterinary faculty tour, Riegler exterior, Hub Proedus. Shaded grey wall below the open metal canopy at the west end of the long low service building. Visible above the green construction fence, left of the small tree. The taller cream centre to the north is separate. Capture undated, tour tile last modified June 2025."
   }
 }

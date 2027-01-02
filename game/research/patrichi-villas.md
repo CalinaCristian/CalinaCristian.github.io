@@ -1,0 +1,22 @@
+# Gina Patrichi 9 and 11, Romană
+
+[OSM w437256701](https://www.openstreetmap.org/way/437256701) covers two adjoining villas. The undifferentiated building previously used a 17.6 m estimate. Only **one** OSM way is counted in the wall survey. The survey swatch represents the principal west section, and the model assigns a second observed finish east of the internal divide. The [earlier review](manu-dacia.md) explains why the terracotta house across the street is a different property.
+
+## Evidence by address
+
+Both records are in [ARCEN's Catalog București](https://catalogbucuresti.info/), under Str. Gina Patrichi, zona Nicolae Iorga. Both 2019 profiles credit Tudor Mihnea Ionuț for photographs taken on 9 December 2018. The heights below are catalogue figures for the buildings as a whole. No new height survey was made.
+
+* **9, ARCEN 4887**, Vila Gheorghe D. Ionescu-Clejani, Paul Smărăndescu, 1914. The inventory gives S+P+1E, 11 m and a pitched roof. [The recessed front door, lanterns and short balcony](https://catalogbucuresti.info/img/4887/16910.jpg) face [Puțul de Piatră](https://www.openstreetmap.org/way/309265220). The [corner view](https://catalogbucuresti.info/img/4887/16909.jpg) and [south elevation](https://catalogbucuresti.info/img/4887/16908.jpg) put three grilled openings below the longer balcony along [Gina Patrichi](https://www.openstreetmap.org/way/23632631). The [service corner](https://catalogbucuresti.info/img/4887/16911.jpg) supports a different treatment at the rear.
+* **11, ARCEN 4877**, D+P+1+M and 10 m. The [OSM address point](https://www.openstreetmap.org/node/2378233632) is in the eastern section. [The street side with two dormers](https://catalogbucuresti.info/img/4877/16877.jpg) and [entry grille and upper balcony](https://catalogbucuresti.info/img/4877/16881.jpg) identify the ochre villa. Its [garden-facing loggia](https://catalogbucuresti.info/img/4877/16878.jpg) has three arches between taller casements. [The yard](https://catalogbucuresti.info/img/4877/16880.jpg) and [rear stairs](https://catalogbucuresti.info/img/4877/16879.jpg) give partial views only. The rear stairs and private yard features are omitted.
+
+## Colour and geometry limits
+
+On the 1600 × 1067 source photographs, sample boxes use left, top, width, height in pixels. The median RGB on the pale pier above the entrance in 16910 at (704, 405, 56, 67) was (167, 170, 170). Lifting its shade by 20% gives **#c8cccc**. Plaster below the dormer at (871, 434, 20, 36) in 16877 gave **#d4be98**. Both are visual estimates under the lighting of that day. Trim and roof colours are approximate.
+
+The two primary roof masses can also be compared in Esri World Imagery Wayback, [January 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/42663/19/189727/300139), [December 2023](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/56102/19/189727/300139) and March 2026 [west tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189727/300139) and [east tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/19/189727/300140). Dates refer to imagery releases. The visible divide and the inset corner along Gina Patrichi guide an estimated seam from packed vertex 12 to 26.2% along edge 2. We preserve all exterior vertices and the combined 798.12 m² footprint. The data do not establish a separate light well.
+
+The model sets eaves at 8.58 and 7.78 m. Roof pitches, opening depths, balcony dimensions, ornament, dormers and concealed elevations are approximations. Two collision polygons share the same seam and interpolate the roof facets, including dormer caps. Mapped colours, material, roof or height tags, changes to the footprint, and conflicting building parts or cut-outs bypass this interpretation. The fallback renderer excludes the west swatch from whole-building application.
+
+## Checks
+
+Run `node --test game/dev/patrichi-villas.test.mjs` from the repository root. The tests cast rays into both main storeys on each exposed side, inspect the entrance and loggia recesses, compare the roof and collision coverage with the packed polygon, and check source overrides. Local Chrome comparisons used 18 fixed camera poses, including the western entrance, southern street, eastern garden and roof views.
